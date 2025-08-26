@@ -121,7 +121,7 @@ export namespace WorkLogsClient {
 
     Navigator.getSettings(OrderPositionEntity)!.overrideView((rep) => {
       var ctx = rep.ctx;
-      rep.replaceElement(a => a.props.id == "WorkLogReplacer", d => {
+      rep.replaceElement(a => (a as React.ReactElement<HTMLDivElement>).props.id == "WorkLogReplacer", d => {
         return [<div className="mt-4">
           <h3>{WorkLogEntity.nicePluralName()}</h3>
           <SearchControl

@@ -5,7 +5,7 @@ import { classes, isNumber, } from '@framework/Globals';
 import { TimeTextBox } from '@framework/Lines/TimeLine';
 import { isNumberKey } from '@framework/Lines/NumberLine';
 
-export default function DurationLine(p: { ctx: TypeContext<number | null | undefined>, label?: string, mandatory?: boolean, onChange?: () => void}): JSX.Element {
+export default function DurationLine(p: { ctx: TypeContext<number | null | undefined>, label?: string, mandatory?: boolean, onChange?: () => void}): React.JSX.Element {
 
   const format = "h:mm";
 

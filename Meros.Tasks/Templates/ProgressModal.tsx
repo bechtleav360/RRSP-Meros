@@ -9,7 +9,7 @@ import ProgressBar from '@framework/Components/ProgressBar';
 
 interface ProgressModalProps extends IModalProps<boolean | undefined> {
   project: Lite<ProjectEntity>;
-  closeRef?: React.RefObject<{ close: () => void }>;
+  closeRef?: React.RefObject<{ close: () => void } | null>;
 }
 
 export function ProgressModal(p: ProgressModalProps): React.JSX.Element {
@@ -63,7 +63,7 @@ export function ProgressModal(p: ProgressModalProps): React.JSX.Element {
 }
 
 export namespace ProgressModal {
-  export function show (project: Lite<ProjectEntity>, closeRef?: React.RefObject<{ close: () => void }>): Promise<boolean | undefined> {
+  export function show (project: Lite<ProjectEntity>, closeRef?: React.RefObject<{ close: () => void } | null>): Promise<boolean | undefined> {
     return openModal<boolean | undefined>(<ProgressModal project={project} closeRef={closeRef} />);
   }
 }

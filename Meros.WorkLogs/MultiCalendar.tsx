@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
-import { Calendar } from 'react-widgets'
+import { Calendar } from 'react-widgets-up'
 import { JavascriptMessage, MList, newMListElement } from '@framework/Signum.Entities';
 import { classes } from '@framework/Globals';
 import { IModalProps, openModal } from '@framework/Modals';
@@ -19,7 +19,7 @@ function CalendarModal(p: CalendarModalProps,): React.JSX.Element {
 
   const dates = React.useMemo(() => [p.initialDate && DateTime.fromISO(p.initialDate).toISODate()!].notNull(), []);
 
-  const answer = React.useRef<string[] | undefined>();
+  const answer = React.useRef<string[] | undefined>(undefined);
 
   const forceUpdate = useForceUpdate();
 

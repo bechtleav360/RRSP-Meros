@@ -21,7 +21,7 @@ import { Color } from '@framework/Basics/Color'
 import {
   DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot,
   DraggableProvided, DraggableStateSnapshot, ResponderProvided
-} from 'react-beautiful-dnd';
+} from '@hello-pangea/dnd';
 import { useAPI, useForceUpdate, useUpdatedRef } from '@framework/Hooks'
 import { toNumberFormat } from '@framework/Reflection'
 import { UserSelector } from './UserSelector'
