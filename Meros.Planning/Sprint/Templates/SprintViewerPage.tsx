@@ -30,7 +30,10 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import SelectorModal from '@framework/SelectorModal'
-import { DragDropContext, Draggable, Droppable, DroppableProvided, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
+import {
+  DragDropContext, Draggable, Droppable, DroppableProvided, DropResult,
+  DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided
+} from '@hello-pangea/dnd';
 import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
 import TaskFilter from './TaskFilter'
 import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension'
@@ -730,7 +733,7 @@ function ActionTracker(p: { projectId: string }) {
   var protocolPoints = useAPI(signal => Finder.fetchEntities({
     queryName: ProtocolPointEntity,
     filterOptions: [
-      { token: ProtocolPointEntity.token(pp => pp.project.id), value: p.projectId },
+      { token: ProtocolPointEntity.token(pp => pp.project), value: newLite(ProjectEntity, p.projectId) },
       { token: ProtocolPointEntity.token(pp => pp.entity).expression("Following").count(), value: 0 },
       { token: ProtocolPointEntity.token(pp => pp.type.id), value: 1 },
       { token: ProtocolPointEntity.token(pp => pp.state), value: ProtocolPointState.value('Open') },
