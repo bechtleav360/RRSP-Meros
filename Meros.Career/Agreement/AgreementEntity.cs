@@ -34,20 +34,7 @@ public static class AgreementOperation
     public static readonly ExecuteSymbol<AgreementEntity> Close;
     public static readonly ExecuteSymbol<AgreementEntity> Reopen;
     public static readonly ExecuteSymbol<AgreementEntity> Save;
-    public static readonly ExecuteSymbol<AgreementEntity> CreateDocument;
     public static readonly DeleteSymbol<AgreementEntity> Delete;
-}
-
-[AutoInit]
-public static class AgreementTask
-{
-    public static SimpleTaskSymbol AgreementCreateMarkdownFile;
-}
-
-[AutoInit]
-public static class AgreementProcessAlgorithm
-{
-    public static readonly ProcessAlgorithmSymbol AgreementCreateMarkdownFile;
 }
 
 [AutoInit]
@@ -140,12 +127,13 @@ public enum AgreementMessage
     AgreementRejection,
     [Description("User {0} rejected the agreement made previous with the following comment {1}")]
     User0RejectedTheAgreementMadePreviousWithTheFollowingComment1,
+    DownloadSelection,
 }
 
 public class AgreementDownloadModel : ModelEntity {
 
     public bool DownloadAll { get; set; }
 
-    public Lite<PracticeEntity> Practice { get; set; }
+    public Lite<PracticeEntity>? Practice { get; set; }
 
 };

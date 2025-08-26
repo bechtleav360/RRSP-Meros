@@ -2,6 +2,7 @@ using Meros.Career.Agreement;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Signum.Authorization;
+using Signum.Files;
 using Signum.Mailing;
 using System.ComponentModel.DataAnnotations;
 using System.DirectoryServices.AccountManagement;
@@ -42,28 +43,38 @@ public class CareerController : ControllerBase
     public FileStreamResult ExportMarkdownZip([Required, FromBody] AgreementDownloadModel adm)
     {
         var files = new List<(string FileName, MemoryStream Stream)>();
+        var agreements = Database.RetrieveAll<AgreementEntity>().Where(ae => ae.Document != null).OrderBy(a => a.Id).ToList();
         if (adm.DownloadAll)
         {
-            Database.RetrieveAll<AgreementEntity>().Where(ae => ae.Document != null).ToList().ForEach(ae =>
+            agreements.ForEach(ae =>
             {
                 try
                 {
                     var doc = ae.Document;
-                    var principal = ae.User.Retrieve().Mixin<UserCareerMixin>().Practice!.Retrieve().PrincipalForNotifications;
-                    var notifyPrincipal = (principal == null) ? "PrincipalNotSet" : principal.ToString();
-                    var ms = new MemoryStream(doc!.BinaryFile);
+                    //principals do not have practices
+                    var practice = ae.User.Retrieve().Mixin<UserCareerMixin>().Practice;
+                    var principal = practice != null ? practice.Retrieve().PrincipalForNotifications : null;
+                    var notifyPrincipal = principal == null ? "PrincipalNotSet" : principal.ToString();
+                    var ms = new MemoryStream();
+                    using (var bytes = doc!.OpenRead())
+                    {
+                        bytes.CopyTo(ms);
+                    }
                     ms.Seek(0, SeekOrigin.Begin);
-                    files.Add(($"{ae.User.ToString()}_{ae.AgreedOn}_{notifyPrincipal}_AgreementExport.pdf", ms));
+                    files.Add(($"{ae.User.ToString()}-{ae.AgreedOn.ToString("yyyy-MM-dd")}-{notifyPrincipal}-AgreementExport.md", ms));
                 }
                 catch (Exception ex)
                 {
-                    throw new ApplicationException($"Problem with Exporting Documents with User {ae.User.ToString()}", ex);
+                    ex.Data["Aggreement"] = ae;
+                    throw new ApplicationException($"Problem with Exporting Documents with User {ae.User.ToString()}");
                 }
             });
         }
         else
         {
-            Database.RetrieveAll<AgreementEntity>().Where(ae => ae.Document != null).ToList().ForEach(ae =>
+            if (adm.Practice == null)
+                throw new ApplicationException(ValidationMessage._0IsNotSet.NiceToString("Practice"));
+            agreements.ForEach(ae =>
             {
                 var practice = ae.User.Retrieve().Mixin<UserCareerMixin>().Practice;
                 if(practice != null && practice.Is(adm.Practice))
@@ -71,9 +82,13 @@ public class CareerController : ControllerBase
                     try
                     {
                         var doc = ae.Document;
-                        var ms = new MemoryStream(doc!.BinaryFile);
+                        var ms = new MemoryStream();
+                        using (var bytes = doc!.OpenRead())
+                        {
+                            bytes.CopyTo(ms);
+                        }
                         ms.Seek(0, SeekOrigin.Begin);
-                        files.Add(($"{ae.User.ToString()}_{ae.AgreedOn}_AgreementExport.pdf", ms));
+                        files.Add(($"{ae.User.ToString()}-{ae.AgreedOn.ToString("yyyy-MM-dd")}-AgreementExport.md", ms));
                     }
                     catch (Exception ex)
                     {
