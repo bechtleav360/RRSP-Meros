@@ -15,6 +15,7 @@ import Notify from "../../../Framework/Signum/React/Frames/Notify";
 import Agreement from "./Templates/Agreement";
 import { Lite } from "@framework/Signum.Entities";
 import { ajaxPost, ajaxPostRaw, saveFile } from "../../../Framework/Signum/React/Services";
+import { newLite } from "@framework/Reflection";
 
 export namespace AgreementClient {
   
@@ -72,51 +73,37 @@ export namespace AgreementClient {
       queryName: AgreementEntity,
       rowAttributes: (row, sc) => {
         const stateDisplay = sc.tryGetRowValue(row, AgreementEntity.token(a => a.entity.state));
-        console.log("hi");
         const ags = stateDisplay?.value;
         var className = undefined;
         
-        if (ags == null)
-          className = undefined;
+        className = (ags == null) ? undefined : (ags == "Active" || ags == "Closed") ? "" : (ags == "Draft") ? "table-active" : (ags == "Rejected") ? "table-warning" : undefined;
 
-        else if (ags == "Active")
-          className = "text-success";
-
-        else if (ags == "Closed")
-          className = "text-warning";
-
-        else if (ags == "Draft")
-          className = "text-danger";
-
-        else if (ags == "Rejected")
-          className = "text-danger";
-
-        return className ? { className: className } : { className: "className" };
+        return className ? { className: className } : { className: "" };
       },
     });
   }
 
   export function showRejectModal(ctx: EntityOperationContext<AgreementEntity>): Promise<void> {
-    var promise = AutoLineModal.show({
+    return AutoLineModal.show({
       type: { name: "string" },
       modalSize: "md",
       title: ctx.entity.toStr,
-      message: <HelpIcon/>,
+      message: <HelpIcon />,
       allowEmptyValue: false,
-      customComponent: alp => <TextAreaLine {...alp} valueHtmlAttributes={{ rows: 5, placeholder: AgreementMessage.LetYourPricipleKnowWhatYouWishToRevise.niceToString() + " ..."}} />,
-    }) as Promise<string>;
-
-    promise.then(str => API.sendRejectEmail(ctx.entity.id, str)
-      .then(() => { 
-        MessageModal.show({
-          title: "Info",
-          message: AgreementMessage.TheRejectionMessageWasSendToYourPrincipal.niceToString(),
-          buttons: "ok",
-          icon: "info",
+      customComponent: alp => <TextAreaLine {...alp} valueHtmlAttributes={{ rows: 5, placeholder: AgreementMessage.LetYourPricipleKnowWhatYouWishToRevise.niceToString() + " ..." }} />,
+    }).then(promise => {
+      API.sendRejectEmail(ctx.entity.id, promise)
+        .then(() => {
+          MessageModal.show({
+            title: "Info",
+            message: AgreementMessage.TheRejectionMessageWasSendToYourPrincipal.niceToString(),
+            buttons: "ok",
+            icon: "info",
+          });
         });
-      }));
-    return ctx.defaultClick();
-}
+      return ctx.defaultClick();
+    });
+    }
     Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
       if (ctx.findOptions.queryKey != AgreementEntity.typeName)
         return undefined;
@@ -132,7 +119,7 @@ export namespace AgreementClient {
                 modalSize: "md"
               }).then(adm => API.downloadAgreementAsZip(adm));
             }}>
-            <FontAwesomeIcon icon="file-excel" /> Download
+            <FontAwesomeIcon icon="file-text" /> Download
           </button>
         }
       );
@@ -141,18 +128,28 @@ export namespace AgreementClient {
 
   export function HelpIcon(): React.JSX.Element {
     const popover = (
-      <Popover id="popover-basic" style={{ "--bs-popover-max-width": "unset" } as React.CSSProperties}>
+      <Popover id="popover-basic" style={{ "--bs-popover-max-width": "30%" } as React.CSSProperties}>
         <Popover.Body>
           <ul className="ps-3">
-            <li style={{ whiteSpace: "nowrap" }}>{AgreementMessage.HelpTextRejectionComment.niceToString()}</li>
+            <span>{AgreementMessage.HelpTextRejectionComment.niceToString()}</span>
           </ul>
         </Popover.Body>
       </Popover>
     );
 
     return (
-      <OverlayTrigger trigger="hover" placement="bottom-start" overlay={popover} >
-        <span>{AgreementMessage.AddAComment.niceToString()}<a href="#" className="mx-2"><FontAwesomeIcon icon="info-circle" title="syntax" className="me-1" /></a></span>
+      <OverlayTrigger
+        trigger="hover"
+        placement="bottom-start"
+        overlay={popover}
+        container={document.querySelector(".modal") as HTMLElement | null}>
+
+        <span>
+          {AgreementMessage.AddAComment.niceToString()}
+          <a href="#" className="mx-2">
+            <FontAwesomeIcon icon="info-circle" title="syntax" className="me-1" />
+          </a>
+        </span>
       </OverlayTrigger>
     );
 

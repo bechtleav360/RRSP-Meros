@@ -43,7 +43,7 @@ public class CareerController : ControllerBase
     public FileStreamResult ExportMarkdownZip([Required, FromBody] AgreementDownloadModel adm)
     {
         var files = new List<(string FileName, MemoryStream Stream)>();
-        var agreements = Database.RetrieveAll<AgreementEntity>().Where(ae => ae.Document != null).OrderBy(a => a.Id).ToList();
+        var agreements = Database.RetrieveAll<AgreementEntity>().Where(ae => ae.Document != null).ToList();
         if (adm.DownloadAll)
         {
             agreements.ForEach(ae =>

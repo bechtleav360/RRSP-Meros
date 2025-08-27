@@ -119,9 +119,10 @@ public enum AgreementMessage
     GeneralSkills,
     CreateCertificate,
     CreateTraining,
+    [Description("Add a comment*")]
     AddAComment,
     LetYourPricipleKnowWhatYouWishToRevise,
-    [Description("Letting your principle know what changes you wish to make, helps them revie and adjust the agreement more quickly.")]
+    [Description("Letting your principle know what changes you wish to make, helps them review and adjust the agreement more quickly.")]
     HelpTextRejectionComment,
     TheRejectionMessageWasSendToYourPrincipal,
     AgreementRejection,

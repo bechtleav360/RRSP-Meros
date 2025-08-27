@@ -57,11 +57,11 @@ public static class AgreementLogic
 
     public static void GenerateAgreementDocuments(AgreementEntity agreement)
     {
-        void CreateMarkdownContent(StringBuilder sb, string heading, IEnumerable<string> args)
+        void CreateMarkdownContent(StringBuilder sb, string heading, bool completed, IEnumerable<string> args)
         {
             sb.AppendLine($"## {heading}");
             sb.AppendLine();
-            sb.AppendLine("[ ] Abgeschlossen");
+            sb.AppendLine($"{(completed ? "[x]" : "[ ]")} Abgeschlossen");
             sb.AppendLine();
 
             foreach (var item in args)
@@ -87,12 +87,12 @@ public static class AgreementLogic
                 {
                     case AgreementTargetType.Certificate:
                         var cert = t.Certificate!.Retrieve();
-                        CreateMarkdownContent(sb, $"{AgreementTargetType.Certificate.NiceToString()}: {cert.Name}", [$"Deadline: {deadline}", cert.Issuer!]);
+                        CreateMarkdownContent(sb, $"{AgreementTargetType.Certificate.NiceToString()}: {cert.Name}",t.Completed, [$"Deadline: {deadline}", cert.Issuer!]);
                         break;
 
                     case AgreementTargetType.Training:
                         var training = t.Training!.Retrieve();
-                        CreateMarkdownContent(sb, $"{AgreementTargetType.Training.NiceToString()}: {training.Name}", [$"Deadline: {deadline}", training.Issuer!]);
+                        CreateMarkdownContent(sb, $"{AgreementTargetType.Training.NiceToString()}: {training.Name}",t.Completed, [$"Deadline: {deadline}", training.Issuer!]);
                         break;
 
                     case AgreementTargetType.Learning:
@@ -105,13 +105,12 @@ public static class AgreementLogic
                             var skillLevelDesc = skill.LevelDescriptions
                                 .FirstOrDefault(sl => sl.Level == skillLevel)?.Description ?? "";
 
-                            CreateMarkdownContent(sb,
-                                $"{t.Type.NiceToString()}: {skill.Name} ({skillLevel})", [$"Deadline: {deadline}", "Skill Description:", skill.Description ?? "", "Skill Level Description:", skillLevelDesc]);
+                            CreateMarkdownContent(sb,$"{t.Type.NiceToString()}: {skill.Name} ({priorSkillLevel}->{skillLevel})",t.Completed, [$"Deadline: {deadline}", "Skill Description:", skill.Description ?? "", "Skill Level Description:", skillLevelDesc]);
                         });
                         break;
 
                     case AgreementTargetType.Text:
-                        CreateMarkdownContent(sb, "Personal Agreement:", [$"Deadline: {deadline}", t.Text!]);
+                        CreateMarkdownContent(sb, "Personal Agreement:",t.Completed, [$"Deadline: {deadline}", t.Text!]);
                         break;
                 }
             });
