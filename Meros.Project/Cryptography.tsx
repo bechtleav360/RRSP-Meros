@@ -11,18 +11,18 @@ import { ProjectEntity, ProjectMessage } from './Meros.Project';
 import { ProjectClient } from './ProjectClient';
 
  export async function getWebCryptoKey(pass: string): Promise<CryptoKey> {
-  var encoded = await crypto.subtle.digest({ name: "SHA-256" }, encode(pass));
+   var encoded = await crypto.subtle.digest({ name: "SHA-256" }, encode(pass) as BufferSource);
   var key = await window.crypto.subtle.importKey("raw", encoded, { name: "AES-CBC" }, false, ["encrypt", "decrypt"]);
   return key;
 }
 
-export async function encryptData(key: CryptoKey, data: string, vector?: Uint8Array): Promise<string> {
+export async function encryptData(key: CryptoKey, data: string, vector?: Uint8Array<ArrayBuffer>): Promise<string> {
   vector = vector ?? crypto.getRandomValues(new Uint8Array(16));
-  var result = await crypto.subtle.encrypt({ name: "AES-CBC", iv: vector }, key, encode(data));
+  var result = await crypto.subtle.encrypt({ name: "AES-CBC", iv: vector as BufferSource }, key, encode(data) as BufferSource);
 
   var packedResult = JSON.stringify({
     cipher: pack(result),
-    iv: pack(vector)
+    iv: pack(vector.buffer)
   });
 
   return packedResult;
@@ -45,7 +45,7 @@ export async function decryptData(key: CryptoKey, encryptedData: string, project
   }
 }
 
-export const encode = (data: string): Uint8Array => {
+export const encode = (data: string): Uint8Array<ArrayBuffer> => {
   const encoder = new TextEncoder()
   return encoder.encode(data)
 }
@@ -56,7 +56,7 @@ const decode = (bytestream: Uint8Array) : string => {
 }
 
 
-export const pack = (buffer: ArrayBuffer): string => {
+export const pack = (buffer: ArrayBuffer | Uint8Array<ArrayBuffer>): string => {
   return window.btoa(
     String.fromCharCode.apply(null, new Uint8Array(buffer) as any)
   )
@@ -77,7 +77,7 @@ export interface EncryptedPair {
   iv: Uint8Array,
 }
 
-export function numToUint8Array(num: number): Uint8Array {
+export function numToUint8Array(num: number): Uint8Array<ArrayBuffer> {
   let arr = new Uint8Array(16);
 
   for (let i = 0; i < 16; i++) {
@@ -159,7 +159,7 @@ export async function setPassword(project: Lite<ProjectEntity>): Promise<void> {
 }
 
 export function setProjectPassword(project: Lite<ProjectEntity>, password: any): void {
-    window.localStorage.setItem(`passKey${project.id}`, pack(encode(password)));
+  window.localStorage.setItem(`passKey${project.id}`, pack(encode(password)));
     cryptoKeyCache.delete(project.id as number);
     document.dispatchEvent(new CustomEvent("projectPassword", { detail: project.id }));
 }
