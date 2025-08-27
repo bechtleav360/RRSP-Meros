@@ -44,7 +44,7 @@ interface DependencyLine {
 }
 export function ProjectPlannerChart(p: {
   div: HTMLDivElement;
-  svgRef: React.RefObject<SVGSVGElement>;
+  svgRef: React.RefObject<SVGSVGElement | null>;
   connections: PSCClient.PSCConnection[];
   nodes: NodeInfo[];
   startDate: DateTime;

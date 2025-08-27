@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { unstable_useBlocker, useParams } from "react-router-dom"
+import { useBlocker, useParams } from "react-router-dom"
 import { TypeContext, EnumLine, EntityCombo, CheckboxLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks'
 import { JavascriptMessage, Lite, getToString, is, newMListElement, toLite } from '@framework/Signum.Entities'
@@ -776,7 +776,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   );
 }
 
-function handleDownloadChartClick(svgRef: React.RefObject<SVGSVGElement>, nodes: NodeInfo[] | null, expandedNodes: number[], projectPlan: ProjectPlanEntity): React.MouseEventHandler<HTMLButtonElement> | undefined {
+function handleDownloadChartClick(svgRef: React.RefObject<SVGSVGElement | null>, nodes: NodeInfo[] | null, expandedNodes: number[], projectPlan: ProjectPlanEntity): React.MouseEventHandler<HTMLButtonElement> | undefined {
 
   if (!svgRef.current)
     return
@@ -920,7 +920,7 @@ function useBeforeUnload(shouldWarn: boolean) {
 
 export function useLooseChanges(hasChanges: boolean): void {
 
-  let blocker = unstable_useBlocker(() => hasChanges);
+  let blocker = useBlocker(() => hasChanges);
 
   React.useEffect(() => {
     if (blocker.state === "blocked") {

@@ -35,7 +35,7 @@ export namespace RiskClient {
         vr.replaceElement(e => e.type == ProtocolPointTable, et => {
 
           return [React.cloneElement(et, {
-            ...et.props,
+            ...(et.props as any),
             extraColumns: [
               ({
                 header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
