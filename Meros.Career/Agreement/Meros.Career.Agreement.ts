@@ -6,8 +6,18 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Career from '../Meros.Career'
+import * as Scheduler from '../../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
+import * as Processes from '../../../Framework/Extensions/Signum.Processes/Signum.Processes'
 
+
+export const AgreementDownloadModel: Type<AgreementDownloadModel> = new Type<AgreementDownloadModel>("AgreementDownloadModel");
+export interface AgreementDownloadModel extends Entities.ModelEntity {
+  Type: "AgreementDownloadModel";
+  downloadAll: boolean;
+  practice: Entities.Lite<Career.PracticeEntity>;
+}
 
 export const AgreementEntity: Type<AgreementEntity> = new Type<AgreementEntity>("Agreement");
 export interface AgreementEntity extends Entities.Entity {
@@ -17,6 +27,11 @@ export interface AgreementEntity extends Entities.Entity {
   state: AgreementState;
   previous: Entities.Lite<AgreementEntity> | null;
   targets: Entities.MList<AgreementTargetEntity>;
+  document: Files.FilePathEmbedded | null;
+}
+
+export namespace AgreementFileType {
+  export const MarkdownFileType : Files.FileTypeSymbol = registerSymbol("FileType", "AgreementFileType.MarkdownFileType");
 }
 
 export namespace AgreementMessage {
@@ -29,6 +44,12 @@ export namespace AgreementMessage {
   export const GeneralSkills: MessageKey = new MessageKey("AgreementMessage", "GeneralSkills");
   export const CreateCertificate: MessageKey = new MessageKey("AgreementMessage", "CreateCertificate");
   export const CreateTraining: MessageKey = new MessageKey("AgreementMessage", "CreateTraining");
+  export const AddAComment: MessageKey = new MessageKey("AgreementMessage", "AddAComment");
+  export const LetYourPricipleKnowWhatYouWishToRevise: MessageKey = new MessageKey("AgreementMessage", "LetYourPricipleKnowWhatYouWishToRevise");
+  export const HelpTextRejectionComment: MessageKey = new MessageKey("AgreementMessage", "HelpTextRejectionComment");
+  export const TheRejectionMessageWasSendToYourPrincipal: MessageKey = new MessageKey("AgreementMessage", "TheRejectionMessageWasSendToYourPrincipal");
+  export const AgreementRejection: MessageKey = new MessageKey("AgreementMessage", "AgreementRejection");
+  export const User0RejectedTheAgreementMadePreviousWithTheFollowingComment1: MessageKey = new MessageKey("AgreementMessage", "User0RejectedTheAgreementMadePreviousWithTheFollowingComment1");
 }
 
 export const AgreementModel: Type<AgreementModel> = new Type<AgreementModel>("AgreementModel");
@@ -43,18 +64,25 @@ export namespace AgreementOperation {
   export const CreateAgreementFromUser : Operations.ConstructSymbol_From<AgreementEntity, Authorization.UserEntity> = registerSymbol("Operation", "AgreementOperation.CreateAgreementFromUser");
   export const CreateNext : Operations.ConstructSymbol_From<AgreementEntity, AgreementEntity> = registerSymbol("Operation", "AgreementOperation.CreateNext");
   export const Activate : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Activate");
+  export const Reject : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Reject");
   export const BackToDraft : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.BackToDraft");
   export const Close : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Close");
   export const Reopen : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Reopen");
   export const Save : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Save");
+  export const CreateDocument : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.CreateDocument");
   export const Delete : Operations.DeleteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Delete");
+}
+
+export namespace AgreementProcessAlgorithm {
+  export const AgreementCreateMarkdownFile : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "AgreementProcessAlgorithm.AgreementCreateMarkdownFile");
 }
 
 export const AgreementState: EnumType<AgreementState> = new EnumType<AgreementState>("AgreementState");
 export type AgreementState =
   "Draft" |
   "Active" |
-  "Closed";
+  "Closed" |
+  "Rejected";
 
 export const AgreementTargetEntity: Type<AgreementTargetEntity> = new Type<AgreementTargetEntity>("AgreementTarget");
 export interface AgreementTargetEntity extends Entities.Entity {
@@ -77,4 +105,8 @@ export type AgreementTargetType =
   "Learning" |
   "Experience" |
   "Text";
+
+export namespace AgreementTask {
+  export const AgreementCreateMarkdownFile : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "AgreementTask.AgreementCreateMarkdownFile");
+}
 

@@ -128,6 +128,7 @@ export interface ExperienceEntity extends Entities.Entity {
 export namespace ExperienceMessage {
   export const OpenInNewTab: MessageKey = new MessageKey("ExperienceMessage", "OpenInNewTab");
   export const PleaseFillOtherSkills: MessageKey = new MessageKey("ExperienceMessage", "PleaseFillOtherSkills");
+  export const Skill: MessageKey = new MessageKey("ExperienceMessage", "Skill");
 }
 
 export namespace ExperienceOperation {
@@ -167,12 +168,21 @@ export interface PracticeEntity extends Entities.Entity {
   goals: string | null;
   tasks: string | null;
   technologies: string | null;
+  state: PracticeState;
 }
 
 export namespace PracticeOperation {
   export const Save : Operations.ExecuteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Save");
+  export const Reactivate : Operations.ExecuteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Reactivate");
+  export const Deactivate : Operations.ExecuteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Deactivate");
   export const Delete : Operations.DeleteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Delete");
 }
+
+export const PracticeState: EnumType<PracticeState> = new EnumType<PracticeState>("PracticeState");
+export type PracticeState =
+  "New" |
+  "Active" |
+  "Deactivated";
 
 export const RoleAssignmentEntity: Type<RoleAssignmentEntity> = new Type<RoleAssignmentEntity>("RoleAssignment");
 export interface RoleAssignmentEntity extends Entities.Entity {

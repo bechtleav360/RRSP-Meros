@@ -25,7 +25,7 @@ public static class CareerLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<CareerPathStepEntity> CareerPathRanges(this CareerPathEntity cp) =>
+    public static IQueryable<CareerPathStepEntity> CareerPathSteps(this CareerPathEntity cp) =>
         As.Expression(() => Database.Query<CareerPathStepEntity>().Where(a => a.CareerPath.Is(cp)));
 
     [AutoExpressionField]
@@ -76,8 +76,6 @@ public static class CareerLogic
             RoleAssignmentGraph.Register();
             
             sb.Include<PracticeEntity>()
-                  .WithSave(PracticeOperation.Save)
-                  .WithDelete(PracticeOperation.Delete)
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -86,7 +84,10 @@ public static class CareerLogic
                       e.FullName,
                       e.OrganizationalUnit,
                       e.PrincipalForNotifications,
+                      e.State
                   });
+
+            PracticeGraph.Register();
 
             sb.Include<RoleDefinitionEntity>()
                   .WithSave(RoleDefinitionOperation.Save)
@@ -124,7 +125,7 @@ public static class CareerLogic
                       .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Element.Skill.IsGeneral && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
                       .UnsafeDeleteMList();
                   })
-                  .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathRanges().UnsafeDelete(); cp.Delete(); })
+                  .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathSteps().UnsafeDelete(); cp.Delete(); })
                   .WithQuery(() => e => new
                   {
                       Entity = e,
@@ -141,7 +142,8 @@ public static class CareerLogic
                 .WithLiteModel(cs => new  CareerPathStepLiteModel{ CareerPath = cs.CareerPath, Step = cs.Step })
                 .WithUniqueIndex(a => new { a.Step, a.CareerPath })
                 .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
-                .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathRanges())
+                .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathSteps())
+                .WithExpressionWithParameter(ExperienceMessage.Skill, qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()), (cp, sk) => cp.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level)
                 .WithSave(CareerPathStepOperation.Save)
                 .WithDelete(CareerPathStepOperation.Delete)
                 .WithQuery(() => e => new
@@ -151,11 +153,6 @@ public static class CareerLogic
                     e.CareerPath,
                     e.Step,
                 });
-
-            QueryLogic.Expressions.RegisterWithParameter(
-                (CareerPathStepEntity sr, Lite<SkillEntity> sk) => sr.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level, "Skill",
-                qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()));
-
 
             new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)
             {
@@ -211,6 +208,53 @@ public static class CareerLogic
     public static PracticeEntity RetrieveFromCache(this Lite<PracticeEntity> lite) => PracticeCache.Value.GetOrThrow(lite);
 }
 
+
+public class PracticeGraph : Graph<PracticeEntity, PracticeState>
+{
+    public static void Register()
+    {
+        GetState = f => f.State;
+
+        new Execute(PracticeOperation.Save)
+        {
+            FromStates = { PracticeState.New },
+            ToStates = { PracticeState.Active},
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => 
+            {
+                e.State = PracticeState.Active;            
+            },
+        }.Register();
+
+        new Execute(PracticeOperation.Deactivate)
+        {
+            FromStates = { PracticeState.Active},
+            ToStates = { PracticeState.Deactivated},
+            Execute = (e, _) =>
+            {
+                e.State = PracticeState.Deactivated;
+            },
+        }.Register();
+
+        new Execute(PracticeOperation.Reactivate)
+        {
+            FromStates = { PracticeState.Deactivated},
+            ToStates = { PracticeState.Active },
+            Execute = (e, _) =>
+            {
+                e.State = PracticeState.Active;
+            },
+        }.Register();
+
+        new Delete(PracticeOperation.Delete)
+        {
+            FromStates = { PracticeState.Active, PracticeState.Deactivated },
+            Delete = (e, _) => { e.Delete(); },
+        }.Register();
+    }
+}
+
 public class RoleAssignmentGraph : Graph<RoleAssignmentEntity>
 {
     public static void Register()
@@ -228,7 +272,7 @@ public class RoleAssignmentGraph : Graph<RoleAssignmentEntity>
                     EmailModel<RoleAssignmentEntity> model = e.Status == RoleAssignmentStatus.Interested ? new InterestedToRoleEmailModel(e) : 
                         new RoleAssignmentStatusChangedEmailModel(e);
                     var email = model.CreateEmailMessage(CultureInfo.GetCultureInfo("de-DE")).SingleEx();
-                    email.SendMail();
+                    email.SendMailAsync();
                 }
             },
         }.Register();
