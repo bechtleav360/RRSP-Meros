@@ -85,7 +85,6 @@ export interface AgreementTargetEntity extends Entities.Entity {
   type: AgreementTargetType;
   deadline: string /*DateOnly*/;
   completed: boolean;
-  completedByUser: boolean;
   text: string | null;
   order: number;
   certificate: Entities.Lite<Career.CertificateEntity> | null;
