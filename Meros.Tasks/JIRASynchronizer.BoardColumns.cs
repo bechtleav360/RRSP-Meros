@@ -46,13 +46,13 @@ public partial class JIRASynchronizer
 
         int columnChanges = Synchronize(
             "SyncColumns",
-            newDictionary: status.ToDictionaryEx(st => {return  this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + st.Id!; } ),
+            newDictionary: status.ToDictionaryEx(st => {return  this.project.Mixin<ProjectTaskMixin>().Prefix + st.Id!; } ),
             oldDictionary: Database.Query<ColumnEntity>().Where(oc => oc.Project.Is(project)).Where(a => a.JiraLegacyId != null/*eternity*/).ToDictionary(o => o.JiraLegacyId!),
             createNew: (k, n) =>
             {
                 newColumns.Add(new ColumnEntity
                 {
-                    JiraLegacyId = this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + n.Id,
+                    JiraLegacyId = this.project.Mixin<ProjectTaskMixin>().Prefix + n.Id,
                     Name = n.Name!,
                     Project = project.ToLite(),
                 });
@@ -91,17 +91,17 @@ public partial class JIRASynchronizer
 
         int boardChanges = Synchronize(
             "SyncBoardsColumns",
-            newDictionary: boardList.ToDictionary(bl => { return project.Mixin<ProjectTaskMixin>().ProjectPrefix + bl.Board.Id; }),
+            newDictionary: boardList.ToDictionary(bl => { return project.Mixin<ProjectTaskMixin>().Prefix + bl.Board.Id; }),
             oldDictionary: Database.Query<BoardEntity>().Where(b => b.Project.Is(project)).ToDictionaryEx(o => o.JiraLegacyId!),
             createNew: (k, n) =>
             {
                 newBoards.Add(new BoardEntity
                 {
-                    JiraLegacyId = this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + n.Board.Id!,
+                    JiraLegacyId = this.project.Mixin<ProjectTaskMixin>().Prefix + n.Board.Id!,
                     Name = n.Board.Name!,
                     Project = project.ToLite(),
                     State = BoardState.Active,
-                    Columns = n.Statuses.Select(c => columns.GetOrThrow(this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + c.Id).ToLite()).ToMList(),
+                    Columns = n.Statuses.Select(c => columns.GetOrThrow(this.project.Mixin<ProjectTaskMixin>().Prefix + c.Id).ToLite()).ToMList(),
                 });
 
                 return true;
@@ -115,7 +115,7 @@ public partial class JIRASynchronizer
             {
                 o.State = BoardState.Active;
                 o.Name = n.Board.Name!;
-                o.Columns.ResetRange(n.Statuses.Select(c => columns.GetOrThrow(this.project.Mixin<ProjectTaskMixin>().ProjectPrefix + c.Id).ToLite()).ToMList());
+                o.Columns.ResetRange(n.Statuses.Select(c => columns.GetOrThrow(this.project.Mixin<ProjectTaskMixin>().Prefix + c.Id).ToLite()).ToMList());
 
                 if (GraphExplorer.IsGraphModified(o))
                 {

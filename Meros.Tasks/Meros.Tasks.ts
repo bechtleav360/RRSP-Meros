@@ -276,7 +276,7 @@ export type ProjectSynchronizationType =
 export const ProjectTaskMixin: Type<ProjectTaskMixin> = new Type<ProjectTaskMixin>("ProjectTaskMixin");
 export interface ProjectTaskMixin extends Entities.MixinEntity {
   Type: "ProjectTaskMixin";
-  projectPrefix: string;
+  prefix: string;
   tfsLegacyId: string /*Guid*/ | null;
   syncIntegration: SyncIntegrationEmbedded | null;
   labelTypes: Entities.MList<LabelTypeEntity>;
@@ -512,7 +512,6 @@ export namespace TaskOperation {
   export const ChangeAssignedTo : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ChangeAssignedTo");
   export const ChangePriority : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ChangePriority");
   export const MigrateToExistingProject : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.MigrateToExistingProject");
-  export const MigrateToNewProject : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.MigrateToNewProject");
 }
 
 export const TaskPriority: EnumType<TaskPriority> = new EnumType<TaskPriority>("TaskPriority");

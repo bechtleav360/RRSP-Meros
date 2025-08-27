@@ -182,7 +182,15 @@ export namespace TasksClient {
         .then(boards => boards.map(b => new QuickLinkLink("Viewboard", () => getToString(b), ()=> getBoardUrl(b),
           { icon: "border-all", group: boards.length == 1 ? null : boardGroup, iconColor: "ProjectClient.violet", color: "info", }))));
     });
-  
+
+    Constructor.registerConstructor(BoardEntity, props => (props?.project ? Promise.resolve(props.project) :
+      Finder.find(ProjectEntity))
+      .then(p => p && BoardEntity.New({
+        state: "Active",
+        project: p,
+        ...props
+      })));
+
     Constructor.registerConstructor(TaskEntity, props => (props?.project ? Promise.resolve(props.project) : Finder.find(ProjectEntity, {
       title: TaskMessage.ProjectForNewTask.niceToString(),
       message: TaskMessage.PleaseSelectTheProjectForTheNewTask.niceToString(),

@@ -1,37 +1,40 @@
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using DocumentFormat.OpenXml.Packaging;
-using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Meros.Project;
+using Meros.Project.Customers;
 using Microsoft.AspNetCore.Html;
+using Microsoft.Graph;
+using Microsoft.Graph.Models;
+using Microsoft.VisualStudio.Services.Common;
+using Newtonsoft.Json;
 using Signum.Alerts;
+using Signum.API;
 using Signum.Authorization;
+using Signum.Authorization.ActiveDirectory;
+using Signum.Authorization.ActiveDirectory.Azure;
+using Signum.Authorization.Rules;
+using Signum.DynamicQuery.Tokens;
+using Signum.Excel;
 using Signum.Files;
 using Signum.Mailing;
+using Signum.Mailing.Templates;
+using Signum.Security;
 using Signum.Templating;
+using Signum.UserAssets.Queries;
 using Signum.Utilities.Reflection;
+using Signum.Word;
+using System;
+using System.Collections.Frozen;
 using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using Newtonsoft.Json;
-using Signum.Authorization.Rules;
-using Signum.DynamicQuery.Tokens;
-using Signum.Mailing.Templates;
-using Signum.Authorization.ActiveDirectory;
-using Meros.Project;
-using Signum.Security;
-using Meros.Project.Customers;
-using DocumentFormat.OpenXml;
-using Signum.Word;
-using Signum.Excel;
-using Microsoft.Graph;
-using Microsoft.Graph.Models;
 using Filter = Signum.DynamicQuery.Filter;
-using Signum.Authorization.ActiveDirectory.Azure;
-using Signum.API;
-using Microsoft.VisualStudio.Services.Common;
-using System.Collections.Frozen;
-using DocumentFormat.OpenXml.EMMA;
-using DocumentFormat.OpenXml.Wordprocessing;
+using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 namespace Meros.Protocol;
 
 public static class ProtocolLogic
@@ -97,9 +100,9 @@ public static class ProtocolLogic
     public static MeetingProtocolEntity? Next(this MeetingProtocolEntity e) => As.Expression(() => Database.Query<MeetingProtocolEntity>().SingleOrDefault(mp => mp.Previous.Is(e)));
 
     [AutoExpressionField]
-    public static ProjectProtocolTemplateEntity? ReportTemplate(this MeetingProtocolEntity e) =>
-    As.Expression(() => Database.Query<ProjectProtocolTemplateEntity>()
-        .Where(pt => pt.Project.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+    public static ProtocolTemplateEntity? ReportTemplate(this MeetingProtocolEntity e) =>
+    As.Expression(() => Database.Query<ProtocolTemplateEntity>()
+        .Where(pt => pt.Owner.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
         .OrderByDescending(pt => pt.Customer)
         .FirstOrDefault());
 
@@ -239,18 +242,20 @@ public static class ProtocolLogic
                       e.Name,
                   });
 
-            sb.Include<ProjectProtocolTemplateEntity>()
-                .WithSave(ProjectProtocolTemplateOperation.Save)
-                .WithDelete(ProjectProtocolTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Project, t.Customer })
+            sb.Include<ProtocolTemplateEntity>()
+                .WithSave(ProtocolTemplateOperation.Save)
+                .WithDelete(ProtocolTemplateOperation.Delete)
+                .WithUniqueIndex(t => new { t.Owner, t.Customer })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Project,
+                    e.Owner,
                     e.Customer,
                     e.Template
                 });
+
+            WordModelLogic.RegisterWordModel<MeetingProtocolWordModel>(null);
 
             if (sb.WebServerBuilder != null)
             {
@@ -265,12 +270,12 @@ public static class ProtocolLogic
         public static void Register()
         {
 
-            int GetNextSubIndex(Lite<ProjectEntity> pr)
+            int GetNextSubIndex(Lite<Signum.Entities.Entity> pr)
             {
                 return (Database.Query<ProtocolPointEntity>().Where(pp => pp.Project.Is(pr) && pp.AgendaIndex == 0).Max(a => (int?)a.SubIndex) ?? 0) + 1;
             }
 
-            new ConstructFrom<ProjectEntity>(ProtocolPointOperation.CreateProtocolPointFromProject)
+            new ConstructFrom<Signum.Entities.Entity>(ProtocolPointOperation.CreateProtocolPointFromProject)
             {
                 Construct = (pr, args) =>
                 {
@@ -409,7 +414,7 @@ public static class ProtocolLogic
 
             new Execute(ProtocolPointOperation.MigrateToAnotherProject)
             {
-                CanExecute = e => e.MeetingProtocol != null ? ProtocolMessage.MigrateRelatedProtocol.NiceToString() : e.Project.IsEncrypted() ?
+                CanExecute = e => e.MeetingProtocol != null ? ProtocolMessage.MigrateRelatedProtocol.NiceToString() : e.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ?
                     ProtocolMessage.YouCanNotMigrateFromEncryptedProtocol.NiceToString() : null,
                 Execute = (pp, args) =>
                 {
@@ -557,7 +562,7 @@ public static class ProtocolLogic
     {
         public static void Register()
         {
-            new ConstructFrom<ProjectEntity>(MeetingProtocolOperation.CreateMeetingProtocolFromProject)
+            new ConstructFrom<Signum.Entities.Entity>(MeetingProtocolOperation.CreateMeetingProtocolFromProject)
             {
                 Construct = (pr, args) =>
                 {
@@ -569,7 +574,7 @@ public static class ProtocolLogic
 
                     if (createFollowUp)
                     {
-                        var last = pr.MeetingProtocols().Where(a => a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
+                        var last = Database.Query<MeetingProtocolEntity>().Where(a => a.Project.Is(pr) && a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
                         return last.ConstructFrom(MeetingProtocolOperation.CreateNextFromMeetingProtocol);
                     }
 
@@ -646,7 +651,7 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.MigrateToAnotherProject)
             {
-                CanExecute = e => e.Project.IsEncrypted() ? ProtocolMessage.YouCanNotMigrateFromEncryptedProtocol.NiceToString() : null,
+                CanExecute = e => e.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotMigrateFromEncryptedProtocol.NiceToString() : null,
                 Execute = (mp, args) =>
                 {
                     var project = args.GetArg<Lite<ProjectEntity>>();
@@ -698,7 +703,7 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.Generate)
             {
-                CanExecute = e => e.Project.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null,
+                CanExecute = e => e.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null,
 
                 Execute = (pr, _) =>
                 {
@@ -712,8 +717,10 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.SendToConfluence)
             {
-                CanExecute = (pr) => pr.Project.Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
-                        pr.Project.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null,
+                CanExecute = (pr) => pr.Project is Lite<ProjectEntity> ? (
+                    pr.Project.Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
+                        pr.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null) : 
+                    ProjectMessage.NeedsAProject.NiceToString(),
 
                 Execute = (pr, _) =>
                 {
@@ -768,9 +775,11 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.SendEmail)
             {
-                CanExecute = (pr) => pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
+                CanExecute = (pr) => pr.Project is Lite<ProjectEntity> ? (
+                    pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
                          pr.Project.InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ?
-                            ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null,
+                            ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null) : 
+                  ProjectMessage.NeedsAProject.NiceToString(),
 
                 Execute = (pr, args) =>
                 {
@@ -984,7 +993,7 @@ public static class ProtocolLogic
 
     public static string? GetProtocolEmailBody(ProtocolEmailRecipientsModel model)
     {
-        var project = model.Protocol.InDB(p => p.Project).RetrieveFromCache();
+        var project = ((Lite<ProjectEntity>)model.Protocol.InDB(p => p.Project)).RetrieveFromCache();
         var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ?
             project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate :
             project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate;

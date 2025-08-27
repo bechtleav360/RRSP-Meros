@@ -1,0 +1,484 @@
+import * as React from 'react'
+import { AutoLine, EntityLine, TypeContext, EntityTable, EntityCombo, EnumLine, CheckboxLine, TextAreaLine, FontAwesomeIcon, TextBoxLine } from '@framework/Lines'
+import { Finder } from '@framework/Finder';
+import { Navigator } from '@framework/Navigator'
+import { toAbsoluteUrl } from '@framework/AppContext'
+import { FileLine } from '@extensions/Signum.Files/Files';
+import { SearchValueLine } from '@framework/Search';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
+import { EntityControlMessage, getToString, Lite, toLite } from '@framework/Signum.Entities';
+import { StatusReportEntity, ProjectStatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded } from '../Meros.StatusReport';
+import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
+import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
+import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
+import { ColorCircle, getStatusColor, StatusReportClient} from '../StatusReportClient';
+import { classes } from '@framework/Globals';
+import { IconProp } from '@fortawesome/fontawesome-svg-core'
+import SelectorModal from '@framework/SelectorModal';
+
+export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element {
+  var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
+  const forceUpdate = useForceUpdate();
+
+  var responsibles = useAPI(() => getResponsibles(ctx.value.owner), []);
+
+  return (
+    <div>
+      <div className="row" >
+        <div className="col-sm-6 text-start">
+          <PreviousProjectStatusReport psr={ctx.value} />
+        </div>
+        <div className="col-sm-6 text-end">
+          <NextProjectStatusReport psr={ctx.value} />
+        </div>
+      </div>
+      <div className="row bg-light" >
+        <div className="col-sm-3">
+          <EntityLine ctx={ctx.subCtx(p => p.owner)} readOnly />
+          <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
+          <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
+            queryName: CustomerEntity,
+            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.owner }]
+          }} onChange={forceUpdate} />
+        </div>
+        {(ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
+          <ConsumedTime ctx={ctx.subCtx(p => p.consumedTime)} />
+          <br />
+          {ctx.value.consumedCost && < ConsumedCost ctx={ctx.subCtx(p => p.consumedCost!)} />}
+        </div>}
+        <div className="col-sm-3">
+          <FileLine ctx={ctx.subCtx(p => p.generatedFile)} readOnly hideIfNull />
+          <SearchValueLine ctx={ctx}
+            findOptions={{
+              queryName: OrderPositionEntity,
+              includeDefaultFilters: false,
+              filterOptions: [
+                { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value.owner },
+                { token: OrderPositionEntity.token(a => a.order.entity?.customer), value: ctx.value.customer },
+                { token: OrderPositionEntity.token(a => a.state), value: OrderPositionState.value("Active") },
+                !ctx.value.includeNonBillableOrderPositions ? { token: OrderPositionEntity.token(a => a.entity.type.type), value: OrderPositionType.value('Billable') } : undefined,
+              ],
+            }}
+          />
+          <CheckboxLine ctx={ctx.subCtx(p => p.addOrderPositionsToReport)} inlineCheckbox={'block'} />
+          <CheckboxLine ctx={ctx.subCtx(p => p.includeNonBillableOrderPositions)} inlineCheckbox={'block'} onChange={forceUpdate} />
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="col-sm-3">
+          <fieldset>
+            <legend>{ProjectStatusReportMessage.ProjectStatusOverview.niceToString()}</legend>
+            <fieldset>
+              <legend>{StatusReportEntity.nicePropertyName(a => a.lastOverallProgress)}</legend>
+              <OveralProgress ctx={ctx.subCtx(p => p.lastOverallProgress, { readOnly: true })} />
+            </fieldset>
+            <fieldset>
+              <legend>{StatusReportEntity.nicePropertyName(a => a.overallProgress)}</legend>
+              <OveralProgress ctx={ctx.subCtx(p => p.overallProgress)} children={p.children} />
+            </fieldset>
+          </fieldset>
+        </div>
+        <div className="col-sm-9">
+          <fieldset>
+            <legend>{ProjectStatusReportMessage.KeyProjectIndicators.niceToString()} (KPI)</legend>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">{ProjectStatusReportMessage.KeyIndicator.niceToString()}</th>
+                  <th scope="col">{StatusReportEntity.nicePropertyName(a => a.budget.lastStatus)}</th>
+                  <th scope="col" style={{ minWidth: "76px" }}>{StatusReportEntity.nicePropertyName(a => a.budget.status)}</th>
+                  <th scope="col"></th>
+                  <th scope="col">{StatusReportEntity.nicePropertyName(a => a.budget.comment)}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <KeyIndicator ctx={ctx.subCtx(p => p.budget)} children={p.children} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.scope)} children={p.children} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.timeLine)} children={p.children} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.resources)} children={p.children} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.risksAndIssues)} children={p.children} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.dependencies)} children={p.children} />
+              </tbody>
+            </table>
+          </fieldset>
+        </div>
+      </div>
+
+      <div className="row">
+        {StatusReportClient.Options.KeyResults && <div className="col-sm-3">
+          {StatusReportClient.Options.KeyResults?.(ctx)}
+        </div>
+        }
+        <div className={StatusReportClient.Options.KeyResults ? "col-sm-9" : "col-sm-12"}>
+          <EntityTable  ctx={ctx.subCtx(p => p.topRisksAndIssues)}
+            label={<span>
+              {StatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
+              {StatusReportClient.Options.RiskLink?.(ctx)}
+            </span>}
+            columns={[
+              {
+                property: p => p.type,
+                template: (ectx, row) => <EnumLine ctx={ectx.subCtx(p => p.type)} initiallyFocused />,
+                headerHtmlAttributes: { style: { width: "15%" } },
+              },
+              {
+                property: p => p.riskOrIssue,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.riskOrIssue)} />,
+                headerHtmlAttributes: { style: { width: "45%" } },
+              },
+              {
+                property: p => p.mitigationMeasure,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.mitigationMeasure)} />,
+                headerHtmlAttributes: { style: { width: "40%" } },
+              },
+            ]}
+          />
+          <EntityTable ctx={ctx.subCtx(p => p.recentMilestones)}
+            label={<span>
+              {StatusReportEntity.nicePropertyName(sr => sr.recentMilestones)}
+              {StatusReportClient.Options.MilestoneLink?.(ctx) }              
+            </span>}
+
+            columns={[
+              {
+                property: p => p.milestone,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.milestone)} initiallyFocused />,
+                headerHtmlAttributes: { style: { width: "60%" } },
+              },
+              {
+                property: p => p.targetDate,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.targetDate)} />,
+                headerHtmlAttributes: { style: { width: "20%" } },
+              },
+              {
+                property: p => p.actualDate,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.actualDate)} />,
+                headerHtmlAttributes: { style: { width: "20%" } },
+              },
+            ]}
+          />
+   
+          <EntityTable ctx={ctx.subCtx(p => p.lastImportantActivities)}
+            columns={[
+              {
+                property: p => p.activity,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.activity)} initiallyFocused />,
+                headerHtmlAttributes: { style: { width: "75%" } },
+              },
+              {
+                property: p => p.completedOn,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.completedOn)} />,
+                headerHtmlAttributes: { style: { width: "25%" } },
+              },
+            ]}
+          />
+      
+          <EntityTable ctx={ctx.subCtx(p => p.nextImportantActivities)}
+            label={<span>
+              {StatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
+              {StatusReportClient.Options.NextActivitiesLink?.(ctx)}
+            </span>}
+            columns={[
+              {
+                property: p => p.activity,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.activity)} initiallyFocused />,
+                headerHtmlAttributes: { style: { width: "75%" } },
+              },
+              {
+                property: p => p.targetDate,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.targetDate)} />,
+                headerHtmlAttributes: { style: { width: "25%" } },
+              },
+            ]}
+          />
+        </div>
+      </div>
+
+      <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
+        label={<span>
+          {StatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
+          {StatusReportClient.Options.PendingDecsisionLink?.(ctx)}
+        </span>}
+        columns={[
+          {
+            property: p => p.description,
+            template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.description)} initiallyFocused />,
+            headerHtmlAttributes: { style: { width: "30%" } },
+          },
+          {
+            property: p => p.responsible,
+            template: (ectx, row) => <EntityCombo ctx={ectx.subCtx(p => p.responsible)} data={responsibles ?? []} toStringFromData />,
+            headerHtmlAttributes: { style: { width: "20%" } },
+          },
+          {
+            property: p => p.date,
+            template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.date)} />,
+            headerHtmlAttributes: { style: { width: "20%" } },
+          },
+          {
+            property: p => p.comment,
+            template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.comment)} />,
+            headerHtmlAttributes: { style: { width: "30%" } },
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+
+
+function ConsumedTime(p: { ctx: TypeContext<ConsumedTimeStatisticsEmbedded> }) {
+  var ctx = p.ctx;
+  return (
+    <>
+      <div className="row">
+        <div className="col-sm-4">
+          <AutoLine ctx={ctx.subCtx(p => p.billedTime)} />
+        </div>
+        <div className="col-sm-4">
+          <AutoLine ctx={ctx.subCtx(p => p.consumedTime)} />
+        </div>
+        <div className="col-sm-4">
+          <AutoLine ctx={ctx.subCtx(p => p.maxTime)} />
+        </div>
+      </div>
+      <StackedProgressBar  maxValue={ctx.value.maxTime} values={[{ forgroundValue: ctx.value.billedTime, backgroundValue: ctx.value.consumedTime, color: "primary" }]}
+      />
+    </>
+  );
+}
+
+function ConsumedCost(p: { ctx: TypeContext<ConsumedCostStatisticsEmbedded> }) {
+  var ctx = p.ctx;
+  return (
+    <>
+      <div className="row">
+        <div className="col-sm-4">
+          <AutoLine ctx={ctx.subCtx(p => p.billedCost)} />
+        </div>
+        <div className="col-sm-4">
+          <AutoLine ctx={ctx.subCtx(p => p.consumedCost)} />
+        </div>
+        <div className="col-sm-4">
+          <AutoLine ctx={ctx.subCtx(p => p.maxCost)} />
+        </div>
+      </div>
+      <StackedProgressBar  maxValue={ctx.value.maxCost} values={[{ forgroundValue: ctx.value.billedCost, backgroundValue: ctx.value.consumedCost, color: "success" }]} />
+    </>
+  );
+}
+
+function AggegateButton(p: { onClick: () => void }) {
+  return <a href="#" aria-disabled={p.onClick == null} className={classes("sf-line-button", "sf-view", "input-group-text")}
+    title={ProjectStatusReportMessage.AggregateChildrens.niceToString()}
+    onClick={e => {
+      e.preventDefault()
+      p.onClick();
+    }}>
+    <FontAwesomeIcon icon="list-tree" />
+  </a>
+}
+
+function weightSum(children: StatusReportEntity[], val: (p: StatusReportEntity) => number) {
+  var result = children.sum(a => val(a) * (a.consumedCost?.maxCost ?? 0)) / children.sum(a => (a.consumedCost?.maxCost ?? 0));
+  if (isNaN(result) || !isFinite(result))
+    return 0;
+
+  return result;
+}
+
+function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, children?: StatusReportEntity[] }) {
+  var ctx = p.ctx;
+  const forceUpdate = useForceUpdate();
+  return (
+    <div data-property-path={ctx.propertyPath}>
+      <div className="row">
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(p => p.progress)}
+            extraButtons={() => p.children && <AggegateButton onClick={() => {
+
+              ctx.value.progress = weightSum(p.children!, c => c.overallProgress.progress);
+              var indexStatus = weightSum(p.children!, c => ProgressType.index(c.overallProgress.status));
+              ctx.value.status = ProgressType.values()[Math.round(indexStatus)];
+              ctx.value.modified = true;
+              forceUpdate();
+
+            }} />}
+          />
+        </div>
+        <div className="col-sm-6 ">
+          {ctx.readOnly ?
+            <label>
+              {StatusReportEntity.nicePropertyName(a => a.overallProgress.status)}
+              <div className="rounded-circle mt-1"
+                style={{
+                  width: "20px",
+                  height: "20px",
+                  backgroundColor: getStatusColor(ctx.value.status)
+                }}
+              />
+            </label> :
+            <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} />
+          }
+        </div>
+      </div>
+      <AutoLine ctx={ctx.subCtx(p => p.comment)} />
+    </div>
+  );
+}
+
+function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, children?: StatusReportEntity[] }) {
+  var ctx = p.ctx.subCtx({ formGroupStyle: "None", placeholderLabels: true });
+
+  const forceUpdate = useForceUpdate();
+
+
+  const hasFicticious = Boolean(p.ctx.value.tempReportingComment || p.ctx.value.tempReportingLastStatus || p.ctx.value.tempReportingStatus);
+  const [forceShow, setForceShow] = React.useState<boolean>(hasFicticious);
+  return (
+    <>
+      <tr>
+
+        <th scope="row" style={{ whiteSpace: "nowrap" }}>{ctx.niceName()}</th>
+        <td style={{ verticalAlign: "middle" }}> {<div className="rounded-circle"
+          style={{
+            width: "20px",
+            height: "20px",
+            backgroundColor: getStatusColor(ctx.value.lastStatus)
+          }}
+        />} </td>
+        <td className={hasFicticious ? "opacity-50" : undefined}>
+          <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} style={{ marginTop: "2px" }} />}
+            extraButtons={() => p.children && <AggegateButton onClick={() => {
+
+              var member = p.ctx.propertyRoute!.member!.name.firstLower() as keyof StatusReportEntity;
+
+              var indexStatus = weightSum(p.children!, c => {
+                const pro = (c[member] as ProjectProgressStatusEmbedded)
+                return ProgressType.index(pro.tempReportingStatus ?? pro.status);
+              });
+              ctx.value.status = ProgressType.values()[Math.round(indexStatus)];
+              ctx.value.modified = true;
+              forceUpdate();
+
+            }}
+          />} />
+        </td>
+        <td className={hasFicticious ? "opacity-50" : undefined}>
+          {!forceShow && !hasFicticious && <a href="#" className="opacity-25" onClick={e => { e.preventDefault(); setForceShow(true); }} title={p.ctx.niceName(a => a.tempReportingStatus)}>
+            <FontAwesomeIcon icon="hand-fingers-crossed" />
+          </a>}
+        </td>
+        <td className={hasFicticious ? "opacity-50" : undefined}> <TextBoxLine ctx={ctx.subCtx(p => p.comment)} extraButtons={() => p.children && <AggegateButton onClick={async () => {
+
+          var member = p.ctx.propertyRoute!.member!.name.firstLower() as keyof StatusReportEntity;
+
+          var texts = p.children!.map(c => {
+            const pro = (c[member] as ProjectProgressStatusEmbedded)
+            return ({ comment: pro.tempReportingComment ?? pro.comment, project: c.owner });
+          });
+
+          ctx.value.comment = (await SelectorModal.chooseManyElement(texts, {
+            size: "lg",
+            minElements: 1,
+            buttonDisplay: a => <span>
+              {a.comment}
+              <br />
+              <small className="text-muted ms-4">{getToString(a.project)}</small>
+            </span>,
+          }))?.map(a => a.comment).join("/") ?? null;
+          ctx.value.modified = true;
+          forceUpdate();
+
+        }} />}/>
+        </td>
+      </tr>
+      {(forceShow || hasFicticious) && <tr>
+        <td scope="row" className="bg-light py-1 ps-3 text-" >{ctx.niceName(a => a.tempReportingStatus)}</td>
+        <td className="bg-light" style={{ verticalAlign: "middle" }}> {ctx.value.tempReportingLastStatus && <div className="rounded-circle"
+          style={{
+            width: "20px",
+            height: "20px",
+            backgroundColor: getStatusColor(ctx.value.tempReportingLastStatus)
+          }}
+        />} </td>
+        <td className="bg-light py-1"> <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
+        <td className="bg-light py-1"> {!hasFicticious && <a href="#" className="sf-line-button sf-remove" onClick={e => { e.preventDefault(); setForceShow(false); }} title={p.ctx.niceName(a => a.tempReportingStatus)}><FontAwesomeIcon icon="xmark" title={EntityControlMessage.Remove.niceToString()} /></a>} </td>
+        <td className="bg-light py-1">
+          <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
+          <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingReason)} formGroupStyle="LabelColumns" label={ProjectStatusReportMessage.Reason.niceToString()} labelColumns={2} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
+        </td>
+      </tr>}
+    </>
+  );
+}
+
+export function NextProjectStatusReport(p: { psr: StatusReportEntity }): React.JSX.Element | null {
+
+  const nextPSR = Finder.useQuery(p.psr.isNew ? null : {
+    queryName: StatusReportEntity,
+    filterOptions: [
+      { token: StatusReportEntity.token(a => a.owner), value: p.psr.owner },
+      { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer },
+      { token: StatusReportEntity.token(a => a.reportDate), operation: 'GreaterThan', value: p.psr.reportDate }
+    ],
+    orderOptions: [{ token: StatusReportEntity.token(a => a.reportDate), orderType: "Ascending" }],
+    columnOptions: [],
+    columnOptionsMode: "ReplaceAll"
+  });
+
+  if (nextPSR == null || nextPSR.rows.length == 0)
+    return <span>&nbsp;</span>; //To keep hight
+
+  var lite = nextPSR.rows[0].entity!;
+  return <a href={toAbsoluteUrl(Navigator.navigateRoute(lite))} target="_blank"><strong>{ProjectStatusReportMessage.Next.niceToString()}</strong> </a>
+}
+
+export function PreviousProjectStatusReport(p: { psr: StatusReportEntity }): React.JSX.Element | null {
+
+  const previousPSR = Finder.useQuery(p.psr.isNew ? null : {
+    queryName: StatusReportEntity,
+    filterOptions: [
+      { token: StatusReportEntity.token(a => a.owner), value: p.psr.owner },
+      { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer },
+      { token: StatusReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.psr.reportDate }
+    ],
+    orderOptions: [{ token: StatusReportEntity.token(a => a.reportDate), orderType: "Descending" }],
+    columnOptions: [],
+    columnOptionsMode: "ReplaceAll"
+  });
+
+  if (previousPSR == null || previousPSR.rows.length == 0)
+    return <span>&nbsp;</span>; //To keep hight
+
+  var lite = previousPSR.rows[0].entity!;
+
+  return <a href={toAbsoluteUrl(Navigator.navigateRoute(lite))} target="_blank"><strong>{ProjectStatusReportMessage.Previous.niceToString()}</strong> </a>
+}
+
+async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IProjectMember>[]> {
+  var projectMembers: IProjectMember[] = await Finder.fetchEntities({
+    queryName: ProjectMemberEntity,
+    filterOptions: [
+      { token: ProjectMemberEntity.token(e => e.project), value: project },
+    ],
+  });
+  var externalProjectMembers: IProjectMember[] = await Finder.fetchEntities({
+    queryName: ExternalProjectMemberEntity,
+    filterOptions: [
+      { token: ExternalProjectMemberEntity.token(e => e.project), value: project },
+    ],
+  });
+
+  var result: Lite<IProjectMember>[] = [];
+  if (projectMembers && projectMembers.length > 0)
+    result.push(...projectMembers.map(m => toLite(m, false, m.abbreviation || undefined)));
+
+  if (externalProjectMembers && externalProjectMembers.length > 0)
+    result.push(...externalProjectMembers.map(m => toLite(m, false, m.abbreviation || undefined)));
+  return result.orderBy(m => getToString(m));
+}
+

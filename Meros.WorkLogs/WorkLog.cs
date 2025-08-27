@@ -54,9 +54,8 @@ public class WorkLogEntity : Entity
 
     public BillableEmbedded? Billable { get; set; }
 
-    public bool IsFicticious { get; set; }
-
-    public Lite<WorkLogEntity>? FicticiousFrom { get; set; }
+    [AutoExpressionField]
+    public bool IsExtension => As.Expression(() => false);
 
     public WorkLogState State { get; set; }
 
@@ -103,13 +102,6 @@ public class WorkLogEntity : Entity
                     return WorkLogMessage.OrderPositionBookableToDoesntAllowToBookAfter0.NiceToString(op.BookableTo.ToString());
             }
         }
-
-        if (pi.Name == nameof(IsFicticious) && IsFicticious && Billable == null)
-            return ValidationMessage._0ShouldBeNullWhen1IsNotSet.NiceToString(pi.NiceName(), NicePropertyName(() => Billable));
-
-
-        if (pi.Name == nameof(FicticiousFrom) && !IsFicticious && FicticiousFrom != null)
-            return ValidationMessage._0ShouldBeNullWhen1IsNotSet.NiceToString(pi.NiceName(), NicePropertyName(() => IsFicticious));
         
         return base.PropertyValidation(pi);
     }
@@ -135,8 +127,6 @@ public class BillableEmbedded : EmbeddedEntity
     public Lite<OrderTimeCategoryEntity> TimeCategory { get; set; }
 
     public Lite<BillingDocumentEntity>? Document { get; set; }
-
-    public Lite<DelimitationDocumentEntity>? DelimitationDocument { get; set; }
 }
 
 public class OulookEventInfoEmbedded : EmbeddedEntity
@@ -249,7 +239,6 @@ public enum WorkLogMessage
 [AutoInit]
 public static class WorkLogOperation
 {
-    public static readonly ConstructSymbol<WorkLogEntity>.From<WorkLogEntity> CloneAsFicticious;
     public static readonly ExecuteSymbol<WorkLogEntity> Save;
     public static readonly ExecuteSymbol<WorkLogEntity> Approve;
     public static readonly ExecuteSymbol<WorkLogEntity> Reject;
@@ -257,9 +246,6 @@ public static class WorkLogOperation
     public static readonly ExecuteSymbol<WorkLogEntity> CloneForDates;
     public static readonly ExecuteSymbol<WorkLogEntity> RecalculateBillable;
     public static readonly ExecuteSymbol<WorkLogEntity> SetOrderPosition;
-
-    public static readonly ExecuteSymbol<WorkLogEntity> AddToDelimitationDocument;
-    public static readonly ExecuteSymbol<WorkLogEntity> RemoveFromDelimitationDocument;
 
     public static readonly ExecuteSymbol<HolidayCalendarEntity> SyncWorkPlans;
 
@@ -330,7 +316,6 @@ public enum BillingMessage
 public enum BillingQuery
 {
     LogsByUserAndDate,
-    BillableWorkLogDelimitation
 }
 
 public class SyncWorkPlanModel : ModelEntity

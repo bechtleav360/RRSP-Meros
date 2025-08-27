@@ -15,7 +15,8 @@ public class ProtocolPointEntity : Entity
     }
 
     [NotNullValidator(DisabledInModelBinder = true)]
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<Entity> Project { get; set; }
 
     public Lite<MeetingProtocolEntity>? MeetingProtocol { get; set; }
 
@@ -120,7 +121,7 @@ public enum ProtocolPointState
 public static class ProtocolPointOperation
 {
     public static readonly ConstructSymbol<ProtocolPointEntity>.From<MeetingProtocolEntity> CreateProtocolPointFromMeetingProtocol;
-    public static readonly ConstructSymbol<ProtocolPointEntity>.From<ProjectEntity> CreateProtocolPointFromProject;
+    public static readonly ConstructSymbol<ProtocolPointEntity>.From<Entity> CreateProtocolPointFromProject;
     public static readonly ConstructSymbol<ProtocolPointEntity>.From<ProtocolPointEntity> CreateNextFromProtocolPoint;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Save;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Move;

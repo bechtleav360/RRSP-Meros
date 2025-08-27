@@ -181,8 +181,8 @@ export interface ISO9001SettingsEmbedded extends Entities.EmbeddedEntity {
 export const ISODocumentEmbedded: Type<ISODocumentEmbedded> = new Type<ISODocumentEmbedded>("ISODocumentEmbedded");
 export interface ISODocumentEmbedded extends Entities.EmbeddedEntity {
   Type: "ISODocumentEmbedded";
-  lastStatus: Project.ProjectProgressType | null;
-  status: Project.ProjectProgressType;
+  lastStatus: Project.ProgressType | null;
+  status: Project.ProgressType;
   comment: string | null;
 }
 
@@ -225,8 +225,8 @@ export interface ISOReportEntity extends Entities.Entity {
   kickOffOrInitialSprintPlanning: ISODocumentEmbedded;
   backlogReference: ISODocumentEmbedded;
   listOfContactPersons: ISODocumentEmbedded;
-  iSODocuments: Project.ProjectProgressType;
-  iSOFolder: Project.ProjectProgressType;
+  iSODocuments: Project.ProgressType;
+  iSOFolder: Project.ProgressType;
   fileLocationLink: string;
   comment: string | null;
 }

@@ -65,7 +65,6 @@ export interface BillableEmbedded extends Entities.EmbeddedEntity {
   orderPosition: Entities.Lite<Orders.OrderPositionEntity>;
   timeCategory: Entities.Lite<Orders.OrderTimeCategoryEntity>;
   document: Entities.Lite<Documents.BillingDocumentEntity> | null;
-  delimitationDocument: Entities.Lite<Documents.DelimitationDocumentEntity> | null;
 }
 
 export namespace BillingMessage {
@@ -82,7 +81,6 @@ export namespace BillingMessage {
 
 export namespace BillingQuery {
   export const LogsByUserAndDate: QueryKey = new QueryKey("BillingQuery", "LogsByUserAndDate");
-  export const BillableWorkLogDelimitation: QueryKey = new QueryKey("BillingQuery", "BillableWorkLogDelimitation");
 }
 
 export const CalendarModelEntiy: Type<CalendarModelEntiy> = new Type<CalendarModelEntiy>("CalendarModelEntiy");
@@ -264,8 +262,6 @@ export interface WorkLogEntity extends Entities.Entity {
   warning: DayLogWarning | null;
   align15Mins: boolean;
   billable: BillableEmbedded | null;
-  isFicticious: boolean;
-  ficticiousFrom: Entities.Lite<WorkLogEntity> | null;
   state: WorkLogState;
   assessedBy: Entities.Lite<Authorization.UserEntity> | null;
   rejectComment: string | null;
@@ -322,7 +318,6 @@ export namespace WorkLogMessage {
 }
 
 export namespace WorkLogOperation {
-  export const CloneAsFicticious : Operations.ConstructSymbol_From<WorkLogEntity, WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.CloneAsFicticious");
   export const Save : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Save");
   export const Approve : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Approve");
   export const Reject : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Reject");
@@ -330,8 +325,6 @@ export namespace WorkLogOperation {
   export const CloneForDates : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.CloneForDates");
   export const RecalculateBillable : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.RecalculateBillable");
   export const SetOrderPosition : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.SetOrderPosition");
-  export const AddToDelimitationDocument : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.AddToDelimitationDocument");
-  export const RemoveFromDelimitationDocument : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.RemoveFromDelimitationDocument");
   export const SyncWorkPlans : Operations.ExecuteSymbol<Scheduler.HolidayCalendarEntity> = registerSymbol("Operation", "WorkLogOperation.SyncWorkPlans");
   export const Delete : Operations.DeleteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Delete");
   export const SetBillableLabelAndRecalculate : Operations.ConstructSymbol_FromMany<Tasks.TaskEntity, WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.SetBillableLabelAndRecalculate");

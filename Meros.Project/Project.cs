@@ -1,5 +1,6 @@
 using Meros.Project.Orders;
 using Microsoft.SqlServer.Types;
+using Microsoft.VisualStudio.TestPlatform.TestHost;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
@@ -9,23 +10,24 @@ using System.Security.Authentication;
 namespace Meros.Project;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class ProjectEntity : Entity
+public class ProjectEntity : Entity, IProject
 {
     [UniqueIndex]
     [StringLengthValidator(Min = 3, Max = 100)]
     public string Name { get; set; }
 
-    public Lite<ProjectEntity>? Parent { get; set; }
+    public ProjectType Type { get; set; }
+    
+    public ProjectClassificationType? ClassificationType { get; set; }
 
-    [InTypeScript(false)]
-    public SqlHierarchyId Route { get; set; }
-
-    public Lite<UserEntity>? ProjectManager { get; set; }
+    public Lite<UserEntity>? Manager { get; set; }
 
     [StringLengthValidator(Min = 3, MultiLine = true)]
     public string? Description { get; set; }
 
     public ProjectState State { get; set; }
+
+    public ProjectPhase? Phase { get; set; }
 
     public DateOnly? PlannedStartDate { get; set; }
 
@@ -39,10 +41,10 @@ public class ProjectEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string? EncryptedSecret { get; set; }
     
-    public bool IsInternalProject { get; set; }
+    public bool IsInternal { get; set; }
 
     [DefaultFileType(nameof(ProjectFileType.ChartFile), nameof(ProjectFileType))]
-    public FilePathEmbedded? ProjectOrganizationChart { get; set; }
+    public FilePathEmbedded? OrganizationChart { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -53,6 +55,14 @@ public class ProjectEntity : Entity
             return true;
 
         return base.IsPropertyReadonly(pi);
+    }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Phase))
+            return (pi, Phase).IsSetOnlyWhen(State == ProjectState.Active);
+
+        return base.PropertyValidation(pi);
     }
 }
 
@@ -150,7 +160,8 @@ public static class ProjectMemberOperation
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class ExternalProjectMemberEntity : Entity, IProjectMember
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<Entity> Project { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string FirstName { get; set; }
@@ -272,6 +283,14 @@ public enum ProjectState
     Archived,
 }
 
+public enum ProjectPhase
+{
+    Initiating, 
+    Planing, 
+    Executing, 
+    Closing,
+}
+
 public enum ProjectMessage
 {
     Working,
@@ -326,7 +345,7 @@ public enum ProjectMessage
     CurrentUserEmailIsEmpty,
 
     ProjectSplitSuccesfullyExecuted,
-    [Description("All the selected entities habe been sucessfully migrated")]
+    [Description("All the selected entities have been sucessfully migrated")]
     AllTheSelectedEntitiesHaveBeenSucesfullyMigrated,
     [Description("Do you want to open the target project ({0})?")]
     DoYouWantToOpenTheTargetProject0,
@@ -368,10 +387,17 @@ public enum ProjectMessage
     ChildProjects,
     PD,
     DownloadChart,
+    NeedsAProject,
+    Members,
+    Plans,
+    [Description("Project {0} inside program")]
+    Project0InsideProgram,
+    Parent,
+    IsAdmin
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
-public enum ProjectPhase
+public enum ProjectTab
 {
     Initiation,
     Planning,
@@ -388,7 +414,7 @@ public enum RemoveProjectFromUser
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
-public enum ProjectProgressType
+public enum ProgressType
 {
     Ok,
     Warning,
@@ -419,7 +445,7 @@ public class UserProjectMixin : MixinEntity
 
     public Lite<UserEntity>? PrincipalForNotification { get; set; }
 
-    public OrganizationalUnitEntity? OrganizationlUnit { get; set; }
+    public OrganizationalUnitEntity? OrganizationalUnit { get; set; }
 
     public PracticeEntity? Practice { get; set; }
 }
@@ -458,4 +484,33 @@ public static class ProjectPermission
 public static class ProjectFileType
 {
     public static readonly FileTypeSymbol ChartFile;
+}
+
+public interface IProject : IEntity
+{
+    [Unit("€")]
+    public decimal AverageDailyRate { get; set; }
+}
+
+public enum ProjectType
+{
+    StandaloneProject,
+    Program,
+    ProjectInsideProgram
+}
+
+public class ProjectLiteModel : ModelEntity
+{
+    public string Name { get; set; }
+
+    public ProjectType Type { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+public enum ProjectClassificationType
+{
+    Small,
+    Medium,
+    Large
 }

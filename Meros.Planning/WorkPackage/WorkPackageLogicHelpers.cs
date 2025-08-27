@@ -269,14 +269,14 @@ static class WorkPackageLogicHelpers
                 {
                     var sd = document.GetCellValue(startCell);
                     if(!sd.IsNullOrEmpty())
-                        item.StartDate = ExcelExtensions.FromExcelDate(sd, DateTimeKind.Utc);
+                        item.StartDate = TryImportDate(sd);
                 }
 
                 if (endCell != null)
                 {
                     var ed = document.GetCellValue(endCell);
                     if (!ed.IsNullOrEmpty())
-                        item.EndDate = ExcelExtensions.FromExcelDate(ed, DateTimeKind.Utc);
+                        item.EndDate = TryImportDate(ed);
                 }
 
                 if (prerequisitesCell != null)
@@ -381,6 +381,22 @@ static class WorkPackageLogicHelpers
         }
 
 
+    }
+
+    public static DateTime? TryImportDate(string str)
+    {
+        string[] formats = {
+            "dd/MM/yyyy", "MM/dd/yyyy", "yyyy-MM-dd",
+            "dd.MM.yyyy", "d-M-yyyy", "M/d/yyyy",
+            "yyyy/MM/dd", "dd MMM yyyy"
+        };
+
+        if (DateTime.TryParseExact(str, formats,
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None,
+            out DateTime exactDate))
+            return DateTime.SpecifyKind(exactDate, DateTimeKind.Utc);
+        return null;
     }
 
     public static void AddError(WorkPackageImportResultModel result, string error)

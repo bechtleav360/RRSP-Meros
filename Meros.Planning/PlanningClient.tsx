@@ -14,13 +14,13 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import {
     AbsenceOverviewModel,
-  AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, ProjectRASCIMatrixEntity,
-  ProjectRASCIMatrixOperation, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, RASCIRoleEntity, ResourcePlanRequest,
+  AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, RASCIMatrixEntity,
+  RASCIMatrixOperation, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, RASCIRoleEntity, ResourcePlanRequest,
   TaskAbsenceMixin
 } from './Meros.Planning'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { PlanningGroupEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
+import { PlanningGroupEntity, ProjectEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
 import { getQueryKey } from '@framework/Reflection'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
@@ -30,6 +30,8 @@ import { BaseClient } from './Base/BaseClient'
 import { WorkPackageClient } from './WorkPackage/WorkPackageClient'
 import { BusinessCaseClient } from './BusinessCase/BusinessCaseClient'
 import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics'
+import { PortfolioEntity } from '../Meros.Portfolio/Meros.Portfolio'
+import { EscalationLevel } from '../Meros.Risk/Meros.Risk'
 
 export namespace PlanningClient {
   
@@ -45,15 +47,15 @@ export namespace PlanningClient {
     Navigator.addSettings(new EntitySettings(AbsenceTimeEntity, m => import('./Templates/AbsenceTime')));
     Navigator.addSettings(new EntitySettings(AbsenceTimeEmailModel, m => import('./Templates/AbsenceTimeEmail')));  
     Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate'), {modalSize: 'xl'}));
-    Navigator.addSettings(new EntitySettings(ProjectRASCIMatrixEntity, m => import('./Templates/ProjectRasciMatrix'), {modalSize: 'xl'}));
+    Navigator.addSettings(new EntitySettings(RASCIMatrixEntity, m => import('./Templates/RasciMatrix'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(RASCIRoleEntity, m => import('./Templates/RASCIRole')));
   
-    Constructor.registerConstructor(ProjectRASCIMatrixEntity, async props => {
+    Constructor.registerConstructor(RASCIMatrixEntity, async props => {
       var template = await Finder.find<RASCIMatrixTemplateEntity>({queryName: RASCIMatrixTemplateEntity});
       if (template == null)
-        return ProjectRASCIMatrixEntity.New({project: props?.project});
-  
-      return await Operations.API.constructFromLite(template, ProjectRASCIMatrixOperation.CreateFromTemplate, props?.project);
+        return RASCIMatrixEntity.New({ owner: props?.owner });
+
+      return await Operations.API.constructFromLite(template, RASCIMatrixOperation.CreateFromTemplate, props?.owner);
     });
   
     Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
@@ -201,7 +203,7 @@ export namespace PlanningClient {
       return ajaxGet({ url: "/api/planning/getAbsenceEmailRecipients/" });
     }
   
-    export function exportRASCIToExcel(projectRasci: Lite<ProjectRASCIMatrixEntity>): Promise<void> {
+    export function exportRASCIToExcel(projectRasci: Lite<RASCIMatrixEntity>): Promise<void> {
       return ajaxPostRaw({ url: `/api/planning/exportRASCIToExcel` }, projectRasci)
         .then(response => saveFile(response));
     }
@@ -235,3 +237,4 @@ export interface UserAbsence {
   date: string;
   isFullDay: boolean;
 }
+

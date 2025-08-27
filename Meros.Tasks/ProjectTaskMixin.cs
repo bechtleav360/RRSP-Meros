@@ -12,7 +12,7 @@ public class ProjectTaskMixin : MixinEntity
     }
 
     [StringLengthValidator(Min = 1, Max = 10)]
-    public string ProjectPrefix { get; set; }
+    public string Prefix { get; set; }
 
     [UniqueIndex(AllowMultipleNulls = true)]
     public Guid? TfsLegacyId { get; set; }
@@ -50,9 +50,9 @@ public class ProjectTaskMixin : MixinEntity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(ProjectPrefix))
+        if (pi.Name == nameof(Prefix))
         {
-            if (!Regex.IsMatch(ProjectPrefix, @"^[A-Z]+$"))
+            if (!Regex.IsMatch(Prefix, @"^[A-Z]+$"))
             {
                 return ValidationMessage._0DoesNotHaveAValid1Format.NiceToString(pi.NiceName(), "Uppercase Letters");
             }

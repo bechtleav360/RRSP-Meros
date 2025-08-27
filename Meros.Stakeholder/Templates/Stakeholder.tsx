@@ -21,16 +21,16 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }):
         <Tab eventKey="identification" title={StakeholderMessage.Identification.niceToString()}>
           <div className="row">
             <div className="col-sm-6">
-              <EntityLine ctx={ctx.subCtx(s => s.project)} readOnly />
-              <ProjectMemberLine ctx={ctx.subCtx(b => b.projectMember)} project={ctx.value.project}
+              <EntityLine ctx={ctx.subCtx(s => s.owner)} readOnly />
+              <ProjectMemberLine ctx={ctx.subCtx(b => b.member)} project={ctx.value.owner}
                 onChange={async v => {
                   if (v.newValue == null) {
                     ctx.value.name = getToString(v.newValue);
                     ctx.value.email = null;
                   }
                   else {
-                    if (ProjectMemberEntity.isLite(ctx.value.projectMember)) {
-                      var m = await Finder.inDBMany(ctx.value.projectMember!, {
+                    if (ProjectMemberEntity.isLite(ctx.value.member)) {
+                      var m = await Finder.inDBMany(ctx.value.member!, {
                         email: ProjectMemberEntity.token(pm => pm.entity.user.entity?.email),
                         role: ProjectMemberEntity.token(pm => pm.entity.position?.entity?.name),
                       });
@@ -39,7 +39,7 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }):
                       if (m.role)
                         ctx.value.role = m.role;
                     } else {
-                      var ex = await Finder.inDBMany(ctx.value.projectMember!, {
+                      var ex = await Finder.inDBMany(ctx.value.member!, {
                         email: ExternalProjectMemberEntity.token(pm => pm.entity.email),
                         role: ExternalProjectMemberEntity.token(pm => pm.entity.position?.entity?.name),
                       });
@@ -54,9 +54,9 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }):
                   forceUpdate();
                 }}
                 />
-              <AutoLine ctx={ctx.subCtx(s => s.name)} readOnly={ctx.value.projectMember != null ? true : undefined} />
-              <AutoLine ctx={ctx.subCtx(s => s.role)} readOnly={ExternalProjectMemberEntity.isLite(ctx.value.projectMember) ? true : undefined} />
-              <AutoLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.projectMember != null ? true : undefined} mandatory={'warning'} />
+              <AutoLine ctx={ctx.subCtx(s => s.name)} readOnly={ctx.value.member != null ? true : undefined} />
+              <AutoLine ctx={ctx.subCtx(s => s.role)} readOnly={ExternalProjectMemberEntity.isLite(ctx.value.member) ? true : undefined} />
+              <AutoLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.member != null ? true : undefined} mandatory={'warning'} />
               <AutoLine ctx={ctx.subCtx(s => s.email2)} />
               <AutoLine ctx={ctx.subCtx(s => s.phone)} mandatory={'warning'} />
               <AutoLine ctx={ctx.subCtx(s => s.preferredCommunicationType)} />
@@ -75,10 +75,10 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }):
         </Tab>
         <Tab eventKey="measurePlanning" title={StakeholderMessage.MeasurePlanning.niceToString()}>
           <AutoLine ctx={ctx2.subCtx(s => s.behavioralStrategy)} readOnly />
-          {ctx.value.behavioralStrategy == 'Informed' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.informed)} />}
-          {ctx.value.behavioralStrategy == 'CloselyManaged' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.closelyManaged)} />}
-          {ctx.value.behavioralStrategy == 'Observed' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.observed)} />}
-          {ctx.value.behavioralStrategy == 'Satisfied' && <SearchValueLine ctx={ctx2.subCtx(s => s.project)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.satisfied)} />}          
+          {ctx.value.behavioralStrategy == 'Informed' && <SearchValueLine ctx={ctx2.subCtx(s => s.owner)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.informed)} />}
+          {ctx.value.behavioralStrategy == 'CloselyManaged' && <SearchValueLine ctx={ctx2.subCtx(s => s.owner)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.closelyManaged)} />}
+          {ctx.value.behavioralStrategy == 'Observed' && <SearchValueLine ctx={ctx2.subCtx(s => s.owner)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.observed)} />}
+          {ctx.value.behavioralStrategy == 'Satisfied' && <SearchValueLine ctx={ctx2.subCtx(s => s.owner)} valueToken={ProjectEntity.token(p => p.entity).mixin(ProjectStakeholderMixin).append(s => s.stakeholderStrategies?.satisfied)} />}          
           <AutoLine ctx={ctx2.subCtx(s => s.partnershipInclusionMeasure)} />
           <AutoLine ctx={ctx2.subCtx(s => s.listeningReactiveMeasure)} />
           <AutoLine ctx={ctx2.subCtx(s => s.restrictiveListeningMeasure)} />

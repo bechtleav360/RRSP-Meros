@@ -9,15 +9,8 @@ import * as Orders from '../../Meros.Project/Orders/Meros.Project.Orders'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
-import * as UserQueries from '../../../Framework/Extensions/Signum.UserQueries/Signum.UserQueries'
 import * as WorkLogs from '../Meros.WorkLogs'
 
-
-export const AccountingEmbedded: Type<AccountingEmbedded> = new Type<AccountingEmbedded>("AccountingEmbedded");
-export interface AccountingEmbedded extends Entities.EmbeddedEntity {
-  Type: "AccountingEmbedded";
-  delimitationDocumentUserQuery: Entities.Lite<UserQueries.UserQueryEntity> | null;
-}
 
 export const BillingDocumentEntity: Type<BillingDocumentEntity> = new Type<BillingDocumentEntity>("BillingDocument");
 export interface BillingDocumentEntity extends Entities.Entity {
@@ -73,73 +66,6 @@ export type BillingDocumentState =
   "SignatureRequested" |
   "Signed" |
   "SentToAccounting";
-
-export const DelimitationDocumentEntity: Type<DelimitationDocumentEntity> = new Type<DelimitationDocumentEntity>("DelimitationDocument");
-export interface DelimitationDocumentEntity extends Entities.Entity {
-  Type: "DelimitationDocument";
-  generatedOn: string /*DateTime*/ | null;
-  createdBy: Entities.Lite<Authorization.UserEntity>;
-  month: string /*DateOnly*/;
-  state: DelimitationDocumentState;
-  excelAttachment: Files.FilePathEmbedded | null;
-}
-
-export namespace DelimitationDocumentFileType {
-  export const DelimitationDocument : Files.FileTypeSymbol = registerSymbol("FileType", "DelimitationDocumentFileType.DelimitationDocument");
-}
-
-export namespace DelimitationDocumentMessage {
-  export const SomeWorkLogsAreNotBillable: MessageKey = new MessageKey("DelimitationDocumentMessage", "SomeWorkLogsAreNotBillable");
-  export const ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines: MessageKey = new MessageKey("DelimitationDocumentMessage", "ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines");
-  export const SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument: MessageKey = new MessageKey("DelimitationDocumentMessage", "SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument");
-  export const DelimitationUserQueryIsNotDefinedInApplicationConfiguration: MessageKey = new MessageKey("DelimitationDocumentMessage", "DelimitationUserQueryIsNotDefinedInApplicationConfiguration");
-  export const BillableWorkLogMonth: MessageKey = new MessageKey("DelimitationDocumentMessage", "BillableWorkLogMonth");
-  export const AddBillableWorkLogs: MessageKey = new MessageKey("DelimitationDocumentMessage", "AddBillableWorkLogs");
-  export const RemoveBillableWorkLogs: MessageKey = new MessageKey("DelimitationDocumentMessage", "RemoveBillableWorkLogs");
-}
-
-export namespace DelimitationDocumentOperation {
-  export const CreateDelimitaionDocument : Operations.ConstructSymbol_FromMany<DelimitationDocumentEntity, WorkLogs.WorkLogEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.CreateDelimitaionDocument");
-  export const Save : Operations.ExecuteSymbol<DelimitationDocumentEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.Save");
-  export const Generate : Operations.ExecuteSymbol<DelimitationDocumentEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.Generate");
-  export const Send : Operations.ExecuteSymbol<DelimitationDocumentEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.Send");
-  export const Rollback : Operations.ExecuteSymbol<DelimitationDocumentEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.Rollback");
-  export const Delete : Operations.DeleteSymbol<DelimitationDocumentEntity> = registerSymbol("Operation", "DelimitationDocumentOperation.Delete");
-}
-
-export const DelimitationDocumentState: EnumType<DelimitationDocumentState> = new EnumType<DelimitationDocumentState>("DelimitationDocumentState");
-export type DelimitationDocumentState =
-  "Draft" |
-  "Generated" |
-  "Sent";
-
-export const DelimitationLineEntity: Type<DelimitationLineEntity> = new Type<DelimitationLineEntity>("DelimitationLine");
-export interface DelimitationLineEntity extends Entities.Entity {
-  Type: "DelimitationLine";
-  delimitationDocument: Entities.Lite<DelimitationDocumentEntity>;
-  orderPosition: Entities.Lite<Orders.OrderPositionEntity>;
-  user: Entities.Lite<Authorization.UserEntity>;
-  sumHours: number;
-  state: DelimitationLineState;
-}
-
-export namespace DelimitationLineOperation {
-  export const Save : Operations.ExecuteSymbol<DelimitationLineEntity> = registerSymbol("Operation", "DelimitationLineOperation.Save");
-  export const Send : Operations.ExecuteSymbol<DelimitationLineEntity> = registerSymbol("Operation", "DelimitationLineOperation.Send");
-  export const Rollback : Operations.ExecuteSymbol<DelimitationLineEntity> = registerSymbol("Operation", "DelimitationLineOperation.Rollback");
-  export const Resolve : Operations.ExecuteSymbol<DelimitationLineEntity> = registerSymbol("Operation", "DelimitationLineOperation.Resolve");
-  export const Delete : Operations.DeleteSymbol<DelimitationLineEntity> = registerSymbol("Operation", "DelimitationLineOperation.Delete");
-}
-
-export const DelimitationLineState: EnumType<DelimitationLineState> = new EnumType<DelimitationLineState>("DelimitationLineState");
-export type DelimitationLineState =
-  "Draft" |
-  "Sent" |
-  "Resolved";
-
-export namespace DelimitationMessage {
-  export const RealTimeSumHours: MessageKey = new MessageKey("DelimitationMessage", "RealTimeSumHours");
-}
 
 export const OrderDocumentMixin: Type<OrderDocumentMixin> = new Type<OrderDocumentMixin>("OrderDocumentMixin");
 export interface OrderDocumentMixin extends Entities.MixinEntity {

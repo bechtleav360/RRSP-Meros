@@ -79,7 +79,7 @@ export default function WorkLoadPage(): React.JSX.Element {
     filterOptions: [
       { token: DayPlanEntity.token(dp => dp.date), operation: 'GreaterThanOrEqual', value: model.startDate },
       { token: DayPlanEntity.token(dp => dp.date), operation: 'LessThanOrEqual', value: model.endDate },
-      model.organizationalUnit ? { token: DayPlanEntity.token(dp => dp.user).mixin(UserProjectMixin).append(u => u.organizationlUnit), value: model.organizationalUnit } : undefined
+      model.organizationalUnit ? { token: DayPlanEntity.token(dp => dp.user).mixin(UserProjectMixin).append(u => u.organizationalUnit), value: model.organizationalUnit } : undefined
     ]
   }).then(array => {
     var result: PlanPack = {
@@ -201,9 +201,16 @@ export default function WorkLoadPage(): React.JSX.Element {
         newValue = day.minus({ month: 1 }).endOf('month').toISODate()!;
         break;
       default:
-        newValue = !currentSprints!.some(s => s.sprintStart <= model.endDate && s.sprintEnd >= model.endDate) ? // model.end is after last sprint in range
-          currentSprints!.last(s => s.sprintEnd < model.endDate && s.sprintEnd > model.startDate).sprintEnd :
-          currentSprints!.filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate).at(-2)!.sprintEnd;
+
+        const overlappingSprints = currentSprints!
+          .filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate);
+
+        if (!currentSprints!.some(s => s.sprintStart <= model.endDate && s.sprintEnd >= model.endDate)) {
+          newValue = overlappingSprints.last(s => s.sprintEnd < model.endDate)?.sprintEnd!;
+        } else {
+          const count = overlappingSprints.length;
+          newValue = count >= 2 ? overlappingSprints[count - 2].sprintEnd : overlappingSprints[0].sprintEnd;
+        }
         break;
     }
 
@@ -518,7 +525,7 @@ function getModelFromSearch(search: string): UserWorkLoadModel {
     startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate()!,
     endDate: p.endDate ?? DateTime.now().endOf("month").toISODate()!,
     viewType: p.viewType as ResourcePlanViewType ?? (viewType || "Monthly"),
-    organizationalUnit: getMixin(AuthClient.currentUser(), UserProjectMixin).organizationlUnit,
+    organizationalUnit: getMixin(AuthClient.currentUser(), UserProjectMixin).organizationalUnit,
     userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : PlanningGroupEntity.tryTypeInfo() == null ? toLite(AuthClient.currentUser()) : undefined,
   });
   
@@ -544,7 +551,7 @@ async function getUsers(users: Lite<UserEntity>[], ou: OrganizationalUnitEntity 
     queryName: UserEntity,
     filterOptions: [
       { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: 'Deactivated' },
-      ou ? { token: UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.organizationlUnit), value: ou } : undefined,
+      ou ? { token: UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.organizationalUnit), value: ou } : undefined,
       users.length ? {
         token: UserEntity.token(a => a.entity),
         operation: 'IsIn',

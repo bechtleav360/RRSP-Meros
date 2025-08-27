@@ -14,9 +14,9 @@ export default function ProjectBusinessCase(p: { ctx: TypeContext<ProjectEntity>
 
   const businessCase = useAPI(() => Finder.fetchEntities({
     queryName: BusinessCaseEntity,
-    filterOptions: [{ token: BusinessCaseEntity.token(bc => bc.entity.project), value: ctx.value }]
+    filterOptions: [{ token: BusinessCaseEntity.token(bc => bc.entity.owner), value: ctx.value }]
   }).then(list => {
-    return list.firstOrNull() ?? BusinessCaseEntity.New({ project: toLite(ctx.value) });
+    return list.firstOrNull() ?? BusinessCaseEntity.New({ owner: toLite(ctx.value) });
   }), [version]);
 
   if (businessCase === undefined)

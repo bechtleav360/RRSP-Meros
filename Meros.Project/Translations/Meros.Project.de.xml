@@ -83,6 +83,9 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="IProject">
+    <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+  </Type>
   <Type Name="IProjectMember">
     <Member Name="Abbreviation" Description="Abkürzung" />
     <Member Name="Company" Description="Firma" />
@@ -258,6 +261,11 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="ProgressType">
+    <Member Name="Danger" Description="Gefahr" />
+    <Member Name="Ok" Description="Ok" />
+    <Member Name="Warning" Description="Warnung" />
+  </Type>
   <Type Name="ProjectAccessType" Description="Projektzugriffstyp">
     <Member Name="Admin" Description="Admin" />
     <Member Name="Read" Description="Lesen" />
@@ -275,6 +283,74 @@
     <Member Name="YouHaveBeenAddedAsMemberOfTarget" Description="Sie wurden als Mitglieder von [Target] hinzugefügt" />
     <Member Name="YouHaveBeenRemovedAsMemberOfTarget" Description="Sie wurden als Mitglieder von [Target] entfernt" />
   </Type>
+  <Type Name="ProjectArtifactEntity" Description="Projektartefakt" PluralDescription="Projekt-Artefakte" Gender="n">
+    <Member Name="Artifact" Description="Artefakt" />
+    <Member Name="ArtifactGroup" Description="Artefakt-Gruppe" />
+    <Member Name="ClassificationTypes" Description="Klassifizierungstypen" />
+  </Type>
+  <Type Name="ProjectArtifactGroupEntity" Description="Projekt-Artefaktgruppe">
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="ProjectArtifactGroupOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectArtifactOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectClassificationAnswerEmbedded" Description="Antwort auf die Projektklassifizierung">
+    <Member Name="Answer" Description="Antwort" />
+    <Member Name="Question" Description="Frage" />
+    <Member Name="Score" Description="Punktzahl" />
+  </Type>
+  <Type Name="ProjectClassificationAnswerEntity" Description="Projektklassifizierung-Antwort" PluralDescription="Projektklassifizierung-Antworten" Gender="f">
+    <Member Name="ClassificationItem" Description="Klassifizierungsartikel" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Score" Description="Punktzahl" />
+    <Member Name="Title" Description="Titel" />
+  </Type>
+  <Type Name="ProjectClassificationEntity" Description="Projektklassifikation" PluralDescription="Projekt-Klassifizierungen">
+    <Member Name="Answers" Description="Antworten" />
+    <Member Name="Classification" Description="Klassifikation" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="ProjectClassificationItemEntity" Description="Projektklassifikationselement">
+    <Member Name="Answers" Description="Antworten" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Number" Description="Zahl" />
+    <Member Name="Title" Description="Titel" />
+  </Type>
+  <Type Name="ProjectClassificationItemOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectClassificationMessage">
+    <Member Name="ApplicationGuideLines" Description="Richtlinien für die Anwendung" />
+    <Member Name="DocumentYourEvaluationBasisForLaterTraceability" Description="Dokumentieren Sie Ihre Auswertungsgrundlage für die spätere Nachvollziehbarkeit" />
+    <Member Name="EvaluateEachFactorIndependentlyAndObjectively" Description="Bewerten Sie jeden Faktor unabhängig und objektiv" />
+    <Member Name="Next" Description="Nächster" />
+    <Member Name="PleaseSelectOneOfTheOptions" Description="Bitte wählen Sie eine der Optionen aus" />
+    <Member Name="Previous" Description="Vorherige" />
+    <Member Name="ProjectArtifactsFor0ProjectClassAre" Description="Projektartefakte für {0} Projektklasse sind:" />
+    <Member Name="ProjectClassificationAndTailoringWizard" Description="Assistent für Projektklassifizierung und -anpassung" />
+    <Member Name="SaveResults" Description="Ergebnisse speichern" />
+    <Member Name="SeekASecondOpinionForComplexEvaluations" Description="Holen Sie bei komplexen Auswertungen eine Zweitmeinung ein" />
+    <Member Name="Start" Description="Start" />
+    <Member Name="TheTotalSumIsAGuidelineAlsoConsiderQualitativeFactors" Description="Die Gesamtsumme ist ein Richtwert – berücksichtigen Sie auch qualitative Faktoren" />
+    <Member Name="WelcomeToTheProjectClassificationAndTailoringWizard" Description="Willkommen beim Project Classification &amp; Tailoring Wizard. Dieser geführte Prozess hilft Ihnen, den am besten geeigneten Ansatz und die am besten geeigneten Kontrollen für Ihr Projekt auf der Grundlage seiner spezifischen Merkmale zu bestimmen. Bitte beantworten Sie die folgenden Fragen, um eine maßgeschneiderte Empfehlung zu erhalten, die auf die Komplexität, die Risiken und die Ziele Ihres Projekts abgestimmt ist." />
+    <Member Name="WhenUncertainChooseTheHigherScorePrecautionaryPrinciple" Description="Wenn Sie sich nicht sicher sind, wählen Sie die höhere Punktzahl (Vorsorgeprinzip)" />
+  </Type>
+  <Type Name="ProjectClassificationOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectClassificationType" Description="Art der Projektklassifizierung">
+    <Member Name="Large" Description="Groß" />
+    <Member Name="Medium" Description="Mittel" />
+    <Member Name="Small" Description="Klein" />
+  </Type>
   <Type Name="ProjectEmailRecipientEmbedded" Description="Projekt E-Mail-Empfänger">
     <Member Name="Email" Description="E-Mail" />
     <Member Name="Name" Description="Name" />
@@ -283,21 +359,26 @@
   </Type>
   <Type Name="ProjectEntity" Description="Projekt" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="ClassificationType" Description="Art der Klassifizierung" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EnableEncryption" Description="Verschlüsselung aktivieren" />
     <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
-    <Member Name="IsInternalProject" Description="Ist ein internes Projekt" />
+    <Member Name="IsInternal" Description="Ist intern" />
+    <Member Name="Manager" Description="Manager" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="OrganizationChart" Description="Organigramm" />
+    <Member Name="Phase" Description="Phase" />
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
-    <Member Name="ProjectManager" Description="Projektleiter" />
-    <Member Name="ProjectOrganizationChart" Description="Projektorganigramm" />
-    <Member Name="Route" Description="Route" />
     <Member Name="State" Description="Zustand" />
+    <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="ProjectFileType">
     <Member Name="ChartFile" Description="Diagramm-Datei" />
+  </Type>
+  <Type Name="ProjectLiteModel" Description="Projekt lite">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="ProjectMemberEntity" Description="Projektmitglied" Gender="n">
     <Member Name="Abbreviation" Description="Abkürzung" />
@@ -349,21 +430,27 @@
     <Member Name="IncorrectPassword" Description="Falsches Passwort" />
     <Member Name="Initiation" Description="Initialisierung" />
     <Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
+    <Member Name="IsAdmin" Description="Ist admin" />
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
+    <Member Name="Members" Description="Mitglieder" />
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
     <Member Name="MyProjects" Description="Meine Projekte" />
+    <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
     <Member Name="OldISOReportOlderThan6Month" Description="Alter ISO-Bericht (kein Bericht oder älter als 6 Monate)" />
     <Member Name="OnlyActive" Description="Nur aktive" />
     <Member Name="OnlyForMe" Description="Nur für mich" />
     <Member Name="OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling" Description="Wird nur wirksam, wenn die Benutzerrolle Standardbenutzer mit Abrechnung ist" />
     <Member Name="Options" Description="Optionen" />
+    <Member Name="Parent" Description="Elternteil" />
     <Member Name="Parents" Description="Eltern" />
     <Member Name="PasswordSuccessfullyChanged" Description="Passwort erfolgreich geändert" />
     <Member Name="PD" Description="PT" />
     <Member Name="Planning" Description="Planung" />
+    <Member Name="Plans" Description="Pläne" />
     <Member Name="PleaseEnterCurrentEncryptionPassword" Description="Bitte geben Sie das aktuelle Verschlüsselungspasswort ein" />
     <Member Name="PleaseEnterYourDataEncryptionPassword" Description="Bitte geben Sie Ihr Passwort für die Datenverschlüsselung ein" />
     <Member Name="PleaseSelectTheEmailRecipientsFromStakeholdersList" Description="Bitte wählen Sie die E-Mail-Empfänger aus der Liste der Beteiligten aus" />
+    <Member Name="Project0InsideProgram" Description="Projekt {0} im Programm" />
     <Member Name="ProjectDurationIsFrom0To1" Description="Die Projektdauer ist von {0} bis {1}" />
     <Member Name="ProjectEncrypted" Description="Projekt verschlüsselt" />
     <Member Name="ProjectHasNotEncryptionPassword" Description="Projekt hat kein Verschlüsselungspasswort" />
@@ -404,12 +491,11 @@
     <Member Name="AddNewUserToProjects" Description="Neue Benutzer zu Projekten hinzufügen" />
     <Member Name="CanCreateProject" Description="Kann Projekt erstellen" />
   </Type>
-  <Type Name="ProjectPhase">
-    <Member Name="Billing" Description="Abrechnung" />
-    <Member Name="Configuration" Description="Konfiguration" />
-    <Member Name="Execution" Description="Ausführung" />
-    <Member Name="Initiation" Description="Initialisierung" />
-    <Member Name="Planning" Description="Planung" />
+  <Type Name="ProjectPhase" Description="Projektphase">
+    <Member Name="Closing" Description="Schließen" />
+    <Member Name="Executing" Description="Ausführen" />
+    <Member Name="Initiating" Description="Initiieren" />
+    <Member Name="Planing" Description="Planung" />
   </Type>
   <Type Name="ProjectPositionEntity" Description="Projektposition">
     <Member Name="Name" Description="Name" />
@@ -418,14 +504,21 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectProgressType">
-    <Member Name="Danger" Description="Gefahr" />
-    <Member Name="Ok" Description="Ok" />
-    <Member Name="Warning" Description="Warnung" />
-  </Type>
   <Type Name="ProjectState" Description="Projektstatus">
     <Member Name="Active" Description="Aktiv" />
     <Member Name="Archived" Description="Archiviert" />
+  </Type>
+  <Type Name="ProjectTab">
+    <Member Name="Billing" Description="Abrechnung" />
+    <Member Name="Configuration" Description="Konfiguration" />
+    <Member Name="Execution" Description="Ausführung" />
+    <Member Name="Initiation" Description="Initialisierung" />
+    <Member Name="Planning" Description="Planung" />
+  </Type>
+  <Type Name="ProjectType" Description="Projekttyp">
+    <Member Name="Program" Description="Programm" />
+    <Member Name="ProjectInsideProgram" Description="Projekt im Programm" />
+    <Member Name="StandaloneProject" Description="Eigenständiges Projekt" />
   </Type>
   <Type Name="ProtocolAccess" Description="Protokollzugriff">
     <Member Name="None" Description="Keine" />
@@ -446,7 +539,7 @@
     <Member Name="FirstName" Description="Vorname" />
     <Member Name="LastName" Description="Nachname" />
     <Member Name="LastNameFirstName" Description="Nachname Vorname" />
-    <Member Name="OrganizationlUnit" Description="Organizationl unit" />
+    <Member Name="OrganizationalUnit" Description="Organisationseinheit" />
     <Member Name="PersonnelNumber" Description="Personalnummer" />
     <Member Name="PhoneNumber" Description="Telefonnummer" />
     <Member Name="Practice" Description="Practice" />

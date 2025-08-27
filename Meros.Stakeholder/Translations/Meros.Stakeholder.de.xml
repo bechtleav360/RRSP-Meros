@@ -3,14 +3,6 @@
   <Type Name="ProjectStakeholderMixin">
     <Member Name="StakeholderStrategies" Description="Stakeholder-Strategien" />
   </Type>
-  <Type Name="ProjectStakeholderTemplateEntity" Description="Vorlage für Projektbeteiligte" PluralDescription="Vorlagen für Projektbeteiligte">
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Template" Description="Vorlage" />
-  </Type>
-  <Type Name="ProjectStakeholderTemplateOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="StakeholderAffectednessType" Description="Art der Betroffenheit der Stakeholder">
     <Member Name="Negative" Description="Negativ" />
     <Member Name="Positive" Description="Positiv" />
@@ -48,13 +40,13 @@
     <Member Name="Email2" Description="E-Mail2" />
     <Member Name="Expectations" Description="Erwartungshaltung" />
     <Member Name="ListeningReactiveMeasure" Description="Anhörend reaktive Maßnahme" />
+    <Member Name="Member" Description="Mitglied" />
     <Member Name="Name" Description="Name" />
+    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="PartnershipInclusionMeasure" Description="Partnerschaftliche Einbindungsmaßnahme" />
     <Member Name="Phone" Description="Telefon" />
     <Member Name="PotentialForConflict" Description="Konfliktpotenzial" />
     <Member Name="PreferredCommunicationType" Description="Bevorzugter Kommunikationstyp" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="ProjectMember" Description="Projektmitglied" />
     <Member Name="Responsible" Description="Verantwortlich" />
     <Member Name="RestrictiveListeningMeasure" Description="restriktiert anhörende Maßnahme" />
     <Member Name="Role" Description="Rolle" />
@@ -80,15 +72,13 @@
     <Member Name="InfluenceLevel" Description="Grad des Einflusses" />
     <Member Name="MeasurePlanning" Description="Maßnahmenplanung" />
     <Member Name="NegativeStakeholders" Description="Negative Stakeholder" />
-    <Member Name="PleaseSelectTheEmailRecipientsFromStakeholdersList" Description="Bitte wählen Sie die E-Mail-Empfänger aus der Liste der Stakeholder aus" />
     <Member Name="PositiveStakeholders" Description="Positive Stakeholder" />
     <Member Name="StakeholderManagement" Description="Stakeholder-Management" />
     <Member Name="StrategyDescription" Description="Strategiebeschreibung" />
     <Member Name="SupplierContacts" Description="Lieferantenkontakte" />
-    <Member Name="ThereIsNotAnyStakeholdersForThisProject" Description="Für dieses Projekt gibt es keine Stakeholder" />
   </Type>
   <Type Name="StakeholderModel" Description="Stakeholder">
-    <Member Name="Project" Description="Projekt" />
+    <Member Name="Owner" Description="Eigentümer" />
   </Type>
   <Type Name="StakeholderOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -102,5 +92,13 @@
     <Member Name="Informed" Description="Informiert halten" />
     <Member Name="Observed" Description="Beobachten" />
     <Member Name="Satisfied" Description="Zufrieden stellen" />
+  </Type>
+  <Type Name="StakeholderTemplateEntity" Description="Stakeholder-Vorlage">
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="StakeholderTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
 </Translations>

@@ -18,9 +18,19 @@ namespace Meros.WorkLogs;
 
 public static class WorkLogLogic
 {
+    static Func<bool> getWarningConfig = null!;
+    public static bool WorkLogWarningConfig
+    {
+        get { return getWarningConfig(); }
+    }
+
     [AutoExpressionField]
-    public static OrderPositionType BillingType(this WorkLogEntity wl) =>
-        As.Expression(() => (wl.Billable == null ? OrderPositionType.NotBillable : wl.Billable.OrderPosition.Entity.Type.Type).InSql());
+    public static OrderPositionType OrderPositionType(this WorkLogEntity wl) =>
+        As.Expression(() => (wl.Billable == null ? Project.Orders.OrderPositionType.NotBillable : wl.Billable.OrderPosition.Entity.Type.Type).InSql());
+
+    [AutoExpressionField]
+    public static BillingTypeEntity? BillingType(this WorkLogEntity entity) =>
+        As.Expression(() => entity.Billable!.OrderPosition.Entity.Type);
 
     [AutoExpressionField]
     public static DateTime? MyLastWorkLog(this TaskEntity task) =>
@@ -48,12 +58,12 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> WorkLogs(this TaskEntity task) =>
-        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => wl.Task.Is(task) && !wl.IsFicticious));
+        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => wl.Task.Is(task) && !wl.IsExtension));
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> WorkLogsRecursive(this TaskEntity task) =>
         As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => task.Project.Is(wl.Task.Entity.Project) && 
-            (bool)wl.Task.Entity.Route.IsDescendantOf(task.Route) && !wl.IsFicticious));
+            (bool)wl.Task.Entity.Route.IsDescendantOf(task.Route) && !wl.IsExtension));
 
     [AutoExpressionField]
     public static decimal WorkedHours(this TaskEntity task) =>
@@ -73,15 +83,15 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static decimal BillableTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable ? wl.Duration : 0);
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.Billable ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static decimal MicroMacroTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.MicroMacro ? wl.Duration : 0);
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.MicroMacro ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static decimal IBOFTime(this WorkLogEntity wl) =>
-        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.IBOF ? wl.Duration : 0);
+        As.Expression(() => wl.Billable != null && wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.IBOF ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> BillableWorkLogs(this OrderPositionEntity op) =>
@@ -93,7 +103,7 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static decimal Difference(this WorkLogEntity wl) =>
-        As.Expression(() => wl.IsFicticious ? wl.Duration : 0);
+        As.Expression(() => wl.IsExtension ? wl.Duration : 0);
 
     [AutoExpressionField]
     public static WorkLogEntity? LastBillableWorkLog(this OrderPositionEntity op) =>
@@ -116,7 +126,7 @@ public static class WorkLogLogic
     [AutoExpressionField]
     public static decimal ThisYearBillableAndProductive(this UserEntity e) =>
         As.Expression(() => e.WorkLogs().Where(wl => wl.Date.YearStart() == Clock.Today.YearStart() && wl.Billable != null && 
-            (wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type.Type == OrderPositionType.MicroMacro))
+            (wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.Billable || wl.Billable.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.MicroMacro))
             .Sum(wl => wl.Duration));
 
     [AutoExpressionField]
@@ -131,11 +141,13 @@ public static class WorkLogLogic
 
     public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, Func<bool> getDisplayWarningConfig)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserWorkLogMixin));
+
+            getWarningConfig = getDisplayWarningConfig;
 
             sb.Include<WorkLogEntity>()
                 .WithExpressionFrom((TaskEntity t) => t.WorkLogs())
@@ -165,8 +177,6 @@ public static class WorkLogLogic
                     e.Task!.Entity.Project,
                     e.Comment
                 });
-
-            QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
 
             As.ReplaceExpression((OrderPositionEntity op) => op.ConsumedTime(), op => op.BillableWorkLogs().Sum(bh => bh.Duration) + op.ExternalConsumedTime());
 
@@ -328,15 +338,19 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.IBOFTime(), OrderMessage.IBOFTime).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
             QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType());
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.OrderPositionType());
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType()).Do(ex =>
+            {
+                ex.ForceIsAllowed = () => Schema.Current.IsAllowed(typeof(BillingTypeEntity), true);
+                ex.ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(BillingTypeEntity)));
+            });
+            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
 
             QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs";
             QueryLogic.Expressions.Register((UserEntity u) => u.CurrentProgress()).ForceFormat = "p1";
-
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
+            QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
 
             QueryLogic.Expressions.Register((OrderPositionEntity op) => op.LastBillableWorkLog(), OrderMessage.LastBillableWorkLog);
-
 
             QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastWorkLog());
             QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastTransition());
@@ -345,33 +359,12 @@ public static class WorkLogLogic
             QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHours(), WorkLogMessage.WorkedHours);
             QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHoursRecursive(), WorkLogMessage.WorkedHoursRecursive);
 
-
-
             Validator.PropertyValidator((WorkLogEntity w) => w.Comment).StaticPropertyValidation = (wl, pi) =>
             {
                 if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => a.Project.Entity.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory)))
                     return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
                 return null;
             };
-
-            QueryLogic.Queries.Register(BillingQuery.BillableWorkLogDelimitation, () =>
-                from e in Database.Query<WorkLogEntity>()
-                where e.Billable != null
-                select new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Date,
-                    e.StartTime,
-                    e.EndTime,
-                    e.Duration,
-                    e.Billable!.OrderPosition,
-                    e.User,
-                    e.IsFicticious,
-                    Difference = e.Difference(),
-                    e.Billable!.DelimitationDocument,
-                    e.Comment,
-                });
 
             QueryLogic.Queries.Register(BillingQuery.LogsByUserAndDate, () => DynamicQueryCore.Auto(
                 from u in Database.Query<UserEntity>()
@@ -452,9 +445,9 @@ public static class WorkLogLogic
 
 
     [AutoExpressionField]
-    public static bool IsSupervised(this Lite<UserEntity> user) => As.Expression(() =>
-    !SupervisedUsersCache.Value.ContainsKey(UserEntity.Current) ? false :
-    SupervisedUsersCache.Value.GetOrThrow(UserEntity.Current).Contains(user)
+    public static bool IsSupervised(this Lite<UserEntity> user) => 
+        As.Expression(() => !SupervisedUsersCache.Value.ContainsKey(UserEntity.Current) ? false :
+            SupervisedUsersCache.Value.GetOrThrow(UserEntity.Current).Contains(user)
     );
 
     public static (BillableBehaviour behaviour, Lite<OrderPositionEntity>? position) GetApplicableRule(WorkLogEntity wl, TaskEntity task, bool throwOnNotWorkable = true)
@@ -558,13 +551,13 @@ public static class WorkLogLogic
             return Database.Query<WorkLogEntity>()
                 .Where(a => a.User.Is(user) && a.Date == date)
                 .Select(a => new WarningProxy(
-                     a.ToLite(),
+                    a.ToLite(),
                     a.StartTime,
                     a.EndTime,
                     a.Task.Entity.AvoidConsecutiveWorkLimit,
-                    a.IsFicticious,
+                    a.IsExtension,
                     a.Warning,
-                    a.Billable != null && a.Billable!.OrderPosition.Entity.Type.Type == OrderPositionType.Billable ? a.Billable!.Order : null
+                    a.Billable != null && a.Billable!.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.Billable ? a.Billable!.Order : null
                 )
                 {
                     CustomerGroups = a.Billable!.Order.Entity.Customer.Entity.Groups.ToList()
@@ -601,38 +594,6 @@ public static class WorkLogLogic
     {
         public static void Register()
         {
-            new ConstructFrom<WorkLogEntity>(WorkLogOperation.CloneAsFicticious)
-            {
-                CanConstruct = e => TypeAuthLogic.GetAllowed(typeof(OrderPositionEntity)).MaxUI() >= TypeAllowedBasic.Read ? null :
-                  WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString(),
-                Construct = (e, args) =>
-                {
-                    var orderPos = e.Billable?.OrderPosition ?? args.GetArg<Lite<OrderPositionEntity>>();
-
-                    var order = orderPos.InDB(op => op.Order);
-
-                    return new WorkLogEntity
-                    {
-                        CreationDate = Clock.Now,
-                        User = e.User,
-                        Task = e.Task,
-                        Date = e.Date,
-                        StartTime = e.StartTime,
-                        EndTime = e.EndTime,
-                        Comment = e.Comment,
-
-                        IsFicticious = true,
-                        FicticiousFrom = e.ToLite(),
-                        Billable = new BillableEmbedded
-                        {
-                            Order = order,
-                            OrderPosition = orderPos,
-                            TimeCategory = order.DefaultOrderTimeCategory().ToLite(),
-                        },
-                    };
-                }
-            }.Register();
-
             new Execute(WorkLogOperation.Save)
             {
                 CanBeNew = true,
@@ -751,14 +712,6 @@ Comment After: {wl.Comment}" : null,
                                 OrderPosition = position!,
                                 TimeCategory = p.Order.DefaultOrderTimeCategory().ToLite(),
                             };
-
-                            if (wl.IsFicticious && wl.FicticiousFrom != null)
-                            {
-                                using (AuthLogic.Disable())
-                                {
-                                    wl.FicticiousFrom.InDB().UnsafeUpdate(ffwl => ffwl.Billable, ffwl => null);
-                                }
-                            }
 
                             wl.Save();
                         }
@@ -952,28 +905,6 @@ Comment After: {wl.Comment}" : null,
                 },
             }.Register();
 
-            new Execute(WorkLogOperation.AddToDelimitationDocument)
-            {
-                CanExecute = e => e.Billable == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable)) :
-                    e.Billable.DelimitationDocument != null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable!.DelimitationDocument)) : null,
-                Execute = (e, args) =>
-                {
-                    e.Billable!.DelimitationDocument = args.GetArg<Lite<DelimitationDocumentEntity>>();
-                    e.Save();
-                },
-            }.Register();
-
-            new Execute(WorkLogOperation.RemoveFromDelimitationDocument)
-            {
-                CanExecute = e => e.Billable == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable)) :
-                    e.Billable.DelimitationDocument == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => e.Billable!.DelimitationDocument)) : null,
-                Execute = (e, args) =>
-                {
-                    e.Billable!.DelimitationDocument = null;
-                    e.Save();
-                },
-            }.Register();
-
             new Delete(WorkLogOperation.Delete)
             {
                 CanDelete = wl => CheckWorklogCanModified(wl),
@@ -1025,9 +956,6 @@ Comment After: {wl.Comment}" : null,
                 {
                     if (wl.Billable?.Document?.InDB(d => d.State >= BillingDocumentState.Generated) == true)
                         return WorkLogMessage.ChangingWorkLogWithGeneratedBillingDocumentIsNotAllowed.NiceToString();
-
-                    if (wl.Billable?.DelimitationDocument?.InDB(a => a.State >= DelimitationDocumentState.Generated) == true)
-                        return WorkLogMessage.ChangingWorkLogWithGeneratedDelimitationDocumentIsNotAllowed.NiceToString();
                 }
             }
 
@@ -1039,12 +967,12 @@ Comment After: {wl.Comment}" : null,
 
 public class WarningProxy
 {
-    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isFicticious, DayLogWarning? originalWarning, Lite<OrderProjectEntity>? order)
+    public WarningProxy(Lite<WorkLogEntity> lite, TimeOnly startTime, TimeOnly endTime, bool avoidConsecutiveTimeLimit, bool isExtension, DayLogWarning? originalWarning, Lite<OrderProjectEntity>? order)
     {
         Lite = lite;
         StartTime = startTime;
         EndTime = endTime;
-        IsFicticious = isFicticious;
+        IsExtension = isExtension;
         AvoidConsecutiveTimeLimit = avoidConsecutiveTimeLimit;
         OriginalWarning = originalWarning;
         Order = order;
@@ -1055,7 +983,7 @@ public class WarningProxy
         Lite = entity.ToLiteFat();
         StartTime = entity.StartTime;
         EndTime = entity.EndTime;
-        IsFicticious = entity.IsFicticious;
+        IsExtension = entity.IsExtension;
         AvoidConsecutiveTimeLimit = avoidConsecutiveTimeLimit;
         OriginalWarning = entity.Warning;
         Order = entity.Billable?.OrderPosition.InDB(op => op.Type.Type) == OrderPositionType.Billable ? entity.Billable.Order : null;
@@ -1064,7 +992,7 @@ public class WarningProxy
     public List<CustomerGroupEntity>? CustomerGroups { get; set; }
 
     public Lite<WorkLogEntity> Lite { get; }
-    public bool IsFicticious;
+    public bool IsExtension;
 
     public TimeOnly StartTime { get; }
     public TimeOnly EndTime { get; }
@@ -1087,7 +1015,7 @@ public static class ConsecutiveLogProxyExtensions
 {
     public static void FixWarnings(this List<WarningProxy> proxies)
     {
-        CalculateWarnings(proxies.Where(a => a.IsFicticious == false).ToList());
+        CalculateWarnings(proxies.Where(a => a.IsExtension == false).ToList());
 
         var allGroups = proxies.Where(a => a.CustomerGroups != null).SelectMany(a => a.CustomerGroups!).Distinct().ToList();
 
@@ -1131,7 +1059,7 @@ public static class ConsecutiveLogProxyExtensions
             {
                 if (prev.Interval().Overlaps(item.Interval()))
                 {
-                    if (!onlyIfFicticious || item.IsFicticious)
+                    if (!onlyIfFicticious || item.IsExtension)
                         item.NewWarning = DayLogWarning.Overlapping;
                 }
 
@@ -1155,7 +1083,7 @@ public static class ConsecutiveLogProxyExtensions
             foreach (var a in pgr)
             {
                 if (a.NewWarning == null)
-                    if (!onlyIfFicticious || a.IsFicticious)
+                    if (!onlyIfFicticious || a.IsExtension)
                         a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
             }
         }
@@ -1170,7 +1098,7 @@ public static class ConsecutiveLogProxyExtensions
                     foreach (var a in proxies)
                     {
                         if (a.NewWarning == null)
-                            if (!onlyIfFicticious || a.IsFicticious)
+                            if (!onlyIfFicticious || a.IsExtension)
                                 a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
                     }
             }
@@ -1180,7 +1108,7 @@ public static class ConsecutiveLogProxyExtensions
                     foreach (var a in proxies)
                     {
                         if (a.NewWarning == null)
-                            if (!onlyIfFicticious || a.IsFicticious)
+                            if (!onlyIfFicticious || a.IsExtension)
                                 a.NewWarning = DayLogWarning.ExceedsConsecutiveTimeLimit;
                     }
             }

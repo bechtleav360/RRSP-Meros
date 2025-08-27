@@ -484,12 +484,12 @@ public static class InvestmentLogic
                     {
                         Name = e.ProjectName ?? e.Title,
                         Description = e.Description,
-                        ProjectManager = e.ProjectManager,
-                        IsInternalProject = true,
+                        Manager = e.ProjectManager,
+                        IsInternal = true,
                         PlannedStartDate = e.PlannedStartDate,
                         PlannedEndDate = e.PlannedEndDate,
                     };
-                    project.Mixin<ProjectTaskMixin>().ProjectPrefix = "TFS";
+                    project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
                     project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
 
                     project.Execute(ProjectOperation.Save);

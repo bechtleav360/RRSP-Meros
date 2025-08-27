@@ -7,7 +7,8 @@ public static class RiskLibraryLogic
 
     [AutoExpressionField]
     public static IQueryable<Lite<ProjectEntity>> Projects(this RiskLibraryEntity e) =>
-        As.Expression(() => Database.Query<ProjectRiskEntity>().Where(a => a.RiskLibrary.Is(e)).Select(a => a.Project));
+        As.Expression(() => Database.Query<RiskEntity>().Where(a => a.RiskLibrary.Is(e)).Where(r => r.Owner is Lite<ProjectEntity>).Select(a => (Lite<ProjectEntity>)a.Owner));
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -33,7 +34,7 @@ public static class RiskLibraryLogic
     {
         public static void Register()
         {
-            new ConstructFrom<ProjectRiskEntity>(RiskLibraryOperation.CreateRiskLibraryFromProjectRisk)
+            new ConstructFrom<RiskEntity>(RiskLibraryOperation.CreateRiskLibraryFromProjectRisk)
             {
                 Construct = (risk, args) =>
                 {

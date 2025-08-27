@@ -20,7 +20,7 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
     filterOptions: [{ token: StatementOfWorkServiceTemplateEntity.token(s => s.entity), operation: 'IsIn', value: ctx.value.services.map(s => s.element.serviceTemplate) }]
   }).then(list => list.toObject(s => s.id!.toString())), [ctx.value.services.map(s => s.element.serviceTemplate?.id).notNull().joinComma('')]);
 
-  function renderNumber(value: number | null, htmlAttributes?: React.HTMLAttributes<HTMLInputElement>): false | React.ReactChild | null | undefined {
+  function renderNumber(value: number | null, htmlAttributes?: React.HTMLAttributes<HTMLInputElement>): false | React.ReactElement | null | undefined {
     return <div className="form-group form-group-sm">
       <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-sm"
         format={moneyFormat}

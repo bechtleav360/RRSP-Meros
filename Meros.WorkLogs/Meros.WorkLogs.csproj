@@ -10,14 +10,12 @@
 
 	<ItemGroup>
 	  <None Remove="Documents\AccountingEmail.html" />
-	  <None Remove="Documents\DelimitationDocumentEmail.html" />
 	  <None Remove="Documents\SignatureEmail.html" />
 	  <None Remove="WorkLogReminderEmailByWeek.html" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <EmbeddedResource Include="Documents\AccountingEmail.html" />
-	  <EmbeddedResource Include="Documents\DelimitationDocumentEmail.html" />
 	  <EmbeddedResource Include="Documents\SignatureEmail.html" />
 	  <EmbeddedResource Include="WorkLogReminderEmailByWeek.html" />
 	</ItemGroup>
@@ -26,7 +24,7 @@
 		<PackageReference Include="Aspose.PDF" Version="23.11.1" />
 		<PackageReference Include="Microsoft.SqlServer.Types" Version="160.1000.6" />
 		<PackageReference Include="Microsoft.TeamFoundationServer.Client" Version="16.205.1" />
-		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.8.3">
+		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.9.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>

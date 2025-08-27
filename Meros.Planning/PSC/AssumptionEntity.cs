@@ -48,7 +48,7 @@ public class ProjectAssumptionEntity : Entity, IProjectScope
 [AutoInit]
 public static class ProjectAssumptionOperation
 {
-    public static readonly ConstructSymbol<ProjectRiskEntity>.From<ProjectAssumptionEntity> CreateRiskFromAssumption;
+    public static readonly ConstructSymbol<RiskEntity>.From<ProjectAssumptionEntity> CreateRiskFromAssumption;
     public static readonly ExecuteSymbol<ProjectAssumptionEntity> Save;
     public static readonly ExecuteSymbol<ProjectAssumptionEntity> CreateSibling;
     public static readonly ExecuteSymbol<ProjectAssumptionEntity> Move;

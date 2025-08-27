@@ -8,9 +8,9 @@ import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
-import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 import { FilterOption } from '@framework/Search';
@@ -44,7 +44,7 @@ export interface MeetingProtocolEntity extends Entities.Entity {
   Type: "MeetingProtocol";
   previous: Entities.Lite<MeetingProtocolEntity> | null;
   creationDate: string /*DateTime*/;
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Entities.Entity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   title: string | null;
   type: ProtocolTypeEntity;
@@ -67,7 +67,7 @@ export namespace MeetingProtocolFileType {
 }
 
 export namespace MeetingProtocolOperation {
-  export const CreateMeetingProtocolFromProject : Operations.ConstructSymbol_From<MeetingProtocolEntity, Project.ProjectEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateMeetingProtocolFromProject");
+  export const CreateMeetingProtocolFromProject : Operations.ConstructSymbol_From<MeetingProtocolEntity, Entities.Entity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateMeetingProtocolFromProject");
   export const CreateNextFromMeetingProtocol : Operations.ConstructSymbol_From<MeetingProtocolEntity, MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateNextFromMeetingProtocol");
   export const MigrateToAnotherProject : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.MigrateToAnotherProject");
   export const Save : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Save");
@@ -84,13 +84,8 @@ export interface MilestoneEntity extends Entities.Entity {
   Type: "Milestone";
   project: Entities.Lite<Project.ProjectEntity>;
   name: string;
-  startDate: string /*DateOnly*/;
   targetDate: string /*DateOnly*/;
-  uncertainity: number | null;
   description: string | null;
-  responsible: Entities.Lite<Project.IProjectMember>;
-  prerequisiteMilestone: Entities.Lite<MilestoneEntity> | null;
-  color: string | null;
   order: number;
 }
 
@@ -136,19 +131,6 @@ export interface ProjectProtocolMixin extends Entities.MixinEntity {
   Type: "ProjectProtocolMixin";
   pushConfluence: PushConfluenceEmbedded | null;
   emailTemplate: ProjectEmailTemplateEmbedded | null;
-}
-
-export const ProjectProtocolTemplateEntity: Type<ProjectProtocolTemplateEntity> = new Type<ProjectProtocolTemplateEntity>("ProjectProtocolTemplate");
-export interface ProjectProtocolTemplateEntity extends Entities.Entity {
-  Type: "ProjectProtocolTemplate";
-  project: Entities.Lite<Project.ProjectEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
-  template: Entities.Lite<Word.WordTemplateEntity>;
-}
-
-export namespace ProjectProtocolTemplateOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectProtocolTemplateEntity> = registerSymbol("Operation", "ProjectProtocolTemplateOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectProtocolTemplateEntity> = registerSymbol("Operation", "ProjectProtocolTemplateOperation.Delete");
 }
 
 export const ProjectSecretKeyModel: Type<ProjectSecretKeyModel> = new Type<ProjectSecretKeyModel>("ProjectSecretKeyModel");
@@ -281,7 +263,7 @@ export namespace ProtocolPointDecisionOperation {
 export const ProtocolPointEntity: Type<ProtocolPointEntity> = new Type<ProtocolPointEntity>("ProtocolPoint");
 export interface ProtocolPointEntity extends Entities.Entity {
   Type: "ProtocolPoint";
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Entities.Entity>;
   meetingProtocol: Entities.Lite<MeetingProtocolEntity> | null;
   pointType: Entities.Lite<ProtocolTypeEntity>;
   decision: Entities.Lite<ProtocolPointDecisionEntity> | null;
@@ -323,7 +305,7 @@ export interface ProtocolPointMoveModel extends Entities.ModelEntity {
 
 export namespace ProtocolPointOperation {
   export const CreateProtocolPointFromMeetingProtocol : Operations.ConstructSymbol_From<ProtocolPointEntity, MeetingProtocolEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol");
-  export const CreateProtocolPointFromProject : Operations.ConstructSymbol_From<ProtocolPointEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromProject");
+  export const CreateProtocolPointFromProject : Operations.ConstructSymbol_From<ProtocolPointEntity, Entities.Entity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromProject");
   export const CreateNextFromProtocolPoint : Operations.ConstructSymbol_From<ProtocolPointEntity, ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateNextFromProtocolPoint");
   export const Save : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Save");
   export const Move : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Move");
@@ -352,6 +334,19 @@ export interface ProtocolPointTypeEntity extends Entities.Entity {
 export namespace ProtocolPointTypeOperation {
   export const Save : Operations.ExecuteSymbol<ProtocolPointTypeEntity> = registerSymbol("Operation", "ProtocolPointTypeOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProtocolPointTypeEntity> = registerSymbol("Operation", "ProtocolPointTypeOperation.Delete");
+}
+
+export const ProtocolTemplateEntity: Type<ProtocolTemplateEntity> = new Type<ProtocolTemplateEntity>("ProtocolTemplate");
+export interface ProtocolTemplateEntity extends Entities.Entity {
+  Type: "ProtocolTemplate";
+  owner: Entities.Lite<Project.ProjectEntity>;
+  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export namespace ProtocolTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<ProtocolTemplateEntity> = registerSymbol("Operation", "ProtocolTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProtocolTemplateEntity> = registerSymbol("Operation", "ProtocolTemplateOperation.Delete");
 }
 
 export const ProtocolTypeEntity: Type<ProtocolTypeEntity> = new Type<ProtocolTypeEntity>("ProtocolType");

@@ -1,0 +1,300 @@
+import * as React from 'react'
+import { RouteObject } from 'react-router'
+import { Navigator, EntitySettings } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import { Constructor } from '@framework/Constructor'
+import { Operations, EntityOperationContext, EntityOperationSettings } from '@framework/Operations'
+import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
+import SelectorModal from '@framework/SelectorModal';
+import { AutoLine, TypeContext } from '@framework/Lines';
+import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin } from './Meros.StatusReport'
+import { ProjectEntity, ProjectLiteModel, ProgressType, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
+import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
+import { ProjectClient } from '../Meros.Project/ProjectClient'
+import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
+import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol'
+import { OperationButton } from '@framework/Operations/EntityOperations'
+import { isPermissionAuthorized }from '@framework/AppContext'
+import { toNumberFormat } from '@framework/Reflection'
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
+import ProgressBar from '../../Framework/Signum/React/Components/ProgressBar'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Lite, toLite } from '../../Framework/Signum/React/Signum.Entities'
+import { ajaxGet } from '@framework/Services'
+import { QueryString } from '@framework/QueryString'
+
+export namespace StatusReportClient {  
+  
+  export function start(options: { routes: RouteObject[] }): void {
+  
+    ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
+
+    Navigator.addSettings(new EntitySettings(StatusReportEntity, a => {
+      const model = a.owner.model as ProjectLiteModel; 
+      if (model.type == "Program")
+        return import('./Templates/CombinedStatusReport');
+      else
+        return import('./Templates/StatusReport');
+
+    }, { modalSize: "xl", stickyHeader: true }));
+    Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
+  
+  
+    Navigator.getSettings(UserQueryEntity)!.overrideView((rep) => {
+      rep.insertAfterLine(u => u.includeDefaultFilters, ctx => [
+        <AutoLine ctx={ctx.subCtx(UserQueryMixin).subCtx(uqm => uqm.specialUserQuery)}
+          readOnly={ctx.readOnly || !isPermissionAuthorized(SpecialUserQueryPermission.ChangeSpecialUserQuery)} />,
+      ]);
+    });
+  
+    Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
+      
+      var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AddStatusReport);
+      if (ProjectEntity.isLite(rep.ctx.value.project) && eocAddProjectStatusReport && !rep.ctx.readOnly)
+        rep.insertAfterLine(mp => mp.attachments, ctx => [
+          <OperationButton eoc={eocAddProjectStatusReport} size={"sm"} ></OperationButton>,
+        ]);
+    });
+  
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.SendEmail, {
+      icon: "envelope",
+      onClick: async eoc => {
+        Navigator.view(StakeholderEmailRecipientsModel.New({ project: eoc.entity.owner }))
+          .then(m => {
+            if (m && m.accessToken && m.stakeholders.length > 0) {
+              Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, m)
+                .then(() => Operations.notifySuccess());
+            }
+          })
+      },
+      contextual: {
+        isVisible: () => false,
+      },
+      contextualFromMany: {
+        isVisible: () => false,
+      }
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.AddStatusReport, {
+      icon: "plus",
+      isVisible: () => false,
+      onClick: async eoc => {
+        Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key)
+          .then(pack => pack && eoc.frame.onReload(pack));
+      },
+    }));
+  
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.Generate, {
+      hideOnCanExecute: false,
+      color: "warning",
+      icon: "gear"
+    }));
+  
+    Constructor.registerConstructor(StatusReportEntity, async props => {
+      var proj = props?.owner ?? await ProjectClient.getProject()
+  
+      if (proj == null)
+        return undefined;
+  
+      var customers = await ProjectClient.getProjectCustomers(proj);
+  
+      var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
+  
+      if (cus == null && customers.length > 0)
+        return;
+  
+      return await Operations.API.constructFromLite(proj, StatusReportOperation.NewStatusReport, cus);
+    });
+  
+    Finder.formatRules.push({
+      name: "ProjectProgressStatusEmbedded",
+      isApplicable: qt => qt.type.name == ProjectProgressStatusEmbedded.typeName,
+      formatter: qt => {
+        return new Finder.CellFormatter((cell) => cell ? <KeyIndicatorCell cell={cell as ProjectProgressStatusEmbedded} /> : undefined, false, "centered-cell");
+      }
+    });
+  
+    Finder.formatRules.push({
+      name: "ProjectOverallProgressEmbedded",
+      isApplicable: qt => qt.type.name == ProjectOverallProgressEmbedded.typeName,
+      formatter: qt => {
+        return new Finder.CellFormatter((cell) => cell ? <OverallProgressCell cell={cell as ProjectOverallProgressEmbedded} /> : undefined, false, "centered-cell");
+      }
+    });
+  
+    Finder.formatRules.push({
+      name: "ConsumedTimeStatisticsEmbedded",
+      isApplicable: qt => qt.type.name == ConsumedTimeStatisticsEmbedded.typeName,
+      formatter: qt => {
+        return new Finder.CellFormatter((cell) => cell ? <ConsumedTimeCell cell={cell as ConsumedTimeStatisticsEmbedded} /> : undefined, false, "centered-cell");
+      }
+    });
+  
+    Finder.formatRules.push({
+      name: "ConsumedCostStatisticsEmbedded",
+      isApplicable: qt => qt.type.name == ConsumedCostStatisticsEmbedded.typeName,
+      formatter: qt => {
+        return new Finder.CellFormatter((cell) => cell ? <ConsumedCostCell cell={cell as ConsumedCostStatisticsEmbedded} /> : undefined, false, "centered-cell");
+      }
+    });
+  
+  }
+
+  export namespace API {
+    export function childProjectStatus(programId: string, maxDate: string): Promise<ChildProjectStatusReport[] | undefined> {
+      return ajaxGet({ url: `/api/childProjectStatus?` + QueryString.stringify({ programId, maxDate }) });
+    }
+  }
+
+  interface ChildProjectStatusReport {
+    project: Lite<ProjectEntity>;
+    projectStatusReport?: StatusReportEntity;
+    maxReportDate?: string;
+    maxReport?: Lite<StatusReportEntity>;
+  }
+
+  export namespace Options {
+    export let KeyResults: undefined | ((ctx: TypeContext<StatusReportEntity>) => React.ReactElement);
+    export let RiskLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+    export let MilestoneLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+    export let NextActivitiesLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+    export let PendingDecsisionLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+  }
+}
+
+export function getStatusColor(status: ProgressType | undefined): string {
+  return status == "Ok" ? "#6BB700" :
+    status == "Warning" ? "#FFAA44" :
+      status == "Danger" ? "#E4032E" : "white"
+}
+
+export interface ColorCircleProps extends React.HTMLAttributes<HTMLDivElement> {
+  status: ProgressType | undefined;
+}
+
+export function ColorCircle({ status, ...props }: ColorCircleProps): React.JSX.Element {
+
+  return (<div className="rounded-circle"
+    {...props}
+    style={{
+      width: "20px",
+      height: "20px",
+      marginLeft: "auto",
+      marginRight: "auto",
+      backgroundColor: getStatusColor(status),
+      ...props.style
+    }}
+  />);
+
+}
+
+export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }): React.JSX.Element {
+  return (
+    <OverlayTrigger
+      placement={"bottom-end"}
+      overlay={
+        <Tooltip >
+          < div >
+            {p.cell.comment || ProjectStatusReportMessage.NoComment.niceToString()}
+          </div>
+        </Tooltip>
+      }>
+      <div style={{ display: "inline-block", color: getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
+    </OverlayTrigger>
+  );
+}
+
+export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded }): React.JSX.Element {
+  return (
+    <OverlayTrigger
+      placement={"bottom"}
+      overlay={
+        <Tooltip >
+          < div >
+            {p.cell.comment || ProjectStatusReportMessage.NoComment.niceToString()}
+          </div>
+        </Tooltip>
+      }>
+      <div style={{ display: "inline-flex", alignItems: "center" }}>
+        <div style={{ color: getStatusColor(p.cell.status), marginRight: "4px" }}><FontAwesomeIcon icon="circle" /></div>
+        <ProgressBar value={p.cell.progress} showPercentageInMessage="P0"
+          containerHtmlAttributes={{ style: { width: "100px", height: "13px" } }}
+          progressHtmlAttributes={{ style: { fontSize: "10px", backgroundColor: getStatusColor(p.cell.status) } }}
+        />
+      </div>
+    </OverlayTrigger>
+  );
+}
+
+export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }): React.JSX.Element {
+  var numFormat = toNumberFormat("#,");
+
+  return (
+    <OverlayTrigger
+      placement={"bottom"}
+      overlay={
+        <Tooltip >
+          <div style={{ color: 'black' }}>
+            {<table className="table table-sm bg-light m-0">
+              <tbody>
+                <tr>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedTime.maxTime)}</td>
+                  <td className="numeric-cell">{p.cell.maxTime == null ? " - " : numFormat.format(p.cell.maxTime) + " hrs"}</td>
+                </tr>
+                <tr>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedTime.consumedTime)}</td>
+                  <td className="numeric-cell">{numFormat.format(p.cell.consumedTime) + " hrs"}</td>
+                </tr>
+                <tr>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedTime.billedTime)}</td>
+                  <td className="numeric-cell">{numFormat.format(p.cell.billedTime) + " hrs"}</td>
+                </tr>
+              </tbody>
+            </table>}
+          </div>
+        </Tooltip>
+      }>
+      <div>
+        <StackedProgressBar maxValue={p.cell.maxTime} values={[{ forgroundValue: p.cell.billedTime, backgroundValue: p.cell.consumedTime, color: "primary" }]} />
+      </div>
+    </OverlayTrigger>
+  );
+}
+
+export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): React.JSX.Element {
+
+  var numFormat = toNumberFormat("c");
+
+  return (
+    <OverlayTrigger
+      placement={"bottom"}
+      overlay={
+        <Tooltip >
+          <div style={{ color: 'black' }}>
+            <table className="table table-sm bg-light m-0">
+              <tbody>
+                <tr>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedCost!.maxCost)}</td>
+                  <td className="numeric-cell">{p.cell.maxCost == null ? " - " : numFormat.format(p.cell.maxCost) + " €"}</td>
+                </tr>
+                <tr>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedCost!.consumedCost)}</td>
+                  <td className="numeric-cell">{numFormat.format(p.cell.consumedCost) + " €"}</td>
+                </tr>
+                <tr>
+                  <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedCost!.billedCost)}</td>
+                  <td className="numeric-cell">{numFormat.format(p.cell.billedCost) + " €"}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Tooltip>
+      }>
+      <div>
+        <StackedProgressBar maxValue={p.cell.maxCost} values={[{ forgroundValue: p.cell.billedCost, backgroundValue: p.cell.consumedCost, color: "success" }]} />
+      </div>
+    </OverlayTrigger>
+  );
+}
+

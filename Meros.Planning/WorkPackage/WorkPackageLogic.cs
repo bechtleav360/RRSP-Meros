@@ -1,8 +1,12 @@
 using DocumentFormat.OpenXml;
 using Meros.Planning.PSC;
 using Meros.Project;
+using Meros.Protocol;
+using Meros.WorkLogs;
+using Meros.WorkLogs.Documents;
 using Microsoft.SqlServer.Types;
 using Signum.Files;
+using Signum.Utilities;
 using Signum.Utilities.DataStructures;
 using Signum.Word;
 using System.Collections.ObjectModel;
@@ -41,6 +45,8 @@ public static class WorkPackageLogic
         IFileTypeAlgorithm workPackageAttachmentFileFolder,
         Func<Lite<WordTemplateEntity>?> getWorkPackageReportTemplateConfig)
     {
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectPlanMixin));
+
         getWorkPackageReportTemplate = getWorkPackageReportTemplateConfig;
 
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -157,8 +163,21 @@ public static class WorkPackageLogic
                     WorkPackageLogicHelpers.SyncWorkPackages(e, args);
                 },
             }.Register();
-        }
 
+            Schema.Current.EntityEvents<MilestoneEntity>().Saved += (e, args) => {
+                var list = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Milestone.Is(e)).ToList();
+                foreach (var wp in list)
+                {
+                    wp.StartDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
+                    wp.EndDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
+                    wp.Title = e.Name;
+                    wp.Description = e.Description;
+                    wp.Execute(ProjectWorkPackageOperation.Save);
+                }
+            };
+
+            PlanLevelColorConfigLogic.Start(sb);
+        }
     }
 
     public static void SetPlannedEffort(ProjectWorkPackageEntity e)
@@ -312,6 +331,35 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
     public static void Register()
     {
+        new ConstructFromMany<MilestoneEntity>(ProjectWorkPackageOperation.CreateMilestones)
+        {
+            Construct = (lites, args) =>
+            {
+                var projectPlan = args.GetArg<Lite<ProjectPlanEntity>>();
+                var milestones = lites.RetrieveList();
+
+                var result = new List<ProjectWorkPackageEntity>();
+                foreach (var item in milestones)
+                {
+                    var wp = new ProjectWorkPackageEntity
+                    {
+                        ProjectPlan = projectPlan,
+                        Milestone = item.ToLite(),
+                        StartDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
+                        EndDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
+                        Title = item.Name,
+                        Description = item.Description,
+                        EffectiveDuration = 0,
+                        MinimumEffort = 0,
+                        RiskDrivenEffort = 0,
+                        PlannedEffort = 0,
+                    }.Execute(ProjectWorkPackageOperation.Save);
+                    result.Add(wp);                    
+                }
+                return result.Only();
+            },
+        }.Register();
+
         new Execute(ProjectWorkPackageOperation.Save)
         {
             CanBeNew = true,
@@ -354,8 +402,11 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     }
                 }
 
-                if (e.StartDate.HasValue && e.EndDate.HasValue && e.StartDate == e.EndDate)
+                if (e.Milestone != null || e.StartDate.HasValue && e.EndDate.HasValue && e.StartDate == e.EndDate)
+                {
                     e.WaitingDuration = 0;
+                    e.EffectiveDuration = 0;
+                }
 
                 e.Save();
 

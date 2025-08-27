@@ -5,11 +5,7 @@ using Signum.Files;
 using Signum.Word;
 using Markdig;
 using Meros.Project.Orders;
-using Meros.Planning.PSC;
-using Meros.Protocol;
-using Meros.Risk;
-using Meros.Stakeholder;
-using Meros.Roadmap;
+
 
 namespace Meros.Planning.BusinessCase;
 
@@ -24,12 +20,12 @@ public static class BusinessCaseLogic
     [AutoExpressionField]
     public static ProjectBusinessCaseTemplateEntity? ReportTemplate(this BusinessCaseEntity e) =>
     As.Expression(() => Database.Query<ProjectBusinessCaseTemplateEntity>()
-        .Where(pt => pt.Project.Is(e.Project))
+        .Where(pt => pt.Project.Is(e.Owner))
         .FirstOrDefault());
 
     [AutoExpressionField]
     public static decimal ExpectedTotalCost(this BusinessCaseEntity entity) => As.Expression(() => 
-        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(entity.Project) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
+        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(entity.Owner) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
     );
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm businessCaseBaseLineFileFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
@@ -43,7 +39,7 @@ public static class BusinessCaseLogic
                 {
                     Entity = e,
                     e.Id,
-                    e.Project,
+                    e.Owner,
                     e.ClientSummary
                 });
 

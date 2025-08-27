@@ -250,8 +250,8 @@ public static class TaskLogic
               .WithUniqueIndexMList(a => a.Labels, mle => new { mle.Element, mle.Parent })
               .WithExpressionFrom((ProjectEntity p) => p.Tasks())
               .WithExpressionFrom((ColumnEntity c) => c.Tasks())
-              .WithExpressionWithParameter(TaskMessage.Label, LabelLogic.LabelTypesCache, (t, lt) => t.LabelByType(lt))
-              .WithExpressionWithParameter(TaskMessage.InheritedLabel, LabelLogic.LabelTypesCache, (t, lt) => t.InheritedLabelByType(lt))
+              .WithExpressionWithParameter(TaskMessage.Label, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
+              .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
               .WithQuery(() => c => new
               {
                   Entity = c,
@@ -267,11 +267,13 @@ public static class TaskLogic
             PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.AllowedUsers), PropertyAllowed.None);
 
             ProjectLogic.OnSave += proj => {
-                if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().ProjectPrefix) != proj.Mixin<ProjectTaskMixin>().ProjectPrefix)
+                if (proj.IsNew)
+                    return;
+                if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().Prefix) != proj.Mixin<ProjectTaskMixin>().Prefix)
                 {
                     proj.Tasks()
                     .UnsafeUpdate()
-                    .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectTaskMixin>().ProjectPrefix)
+                    .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectTaskMixin>().Prefix)
                     .Execute();
                 }
             };
@@ -568,7 +570,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
             {
                 if (t.IsNew)
                 {
-                    t.ProjectPrefix = t.Project.InDB(a => a.Mixin<ProjectTaskMixin>().ProjectPrefix);
+                    t.ProjectPrefix = t.Project.InDB(a => a.Mixin<ProjectTaskMixin>().Prefix);
                     t.CreatedBy = UserEntity.Current;
                     if (t.Column != null)
                         t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
@@ -973,14 +975,6 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
         }.Register();
 
         new Graph<TaskEntity>.Execute(TaskOperation.MigrateToExistingProject)
-        {
-            Execute = (t, args) =>
-            {
-                throw new NotImplementedException();
-            }
-        }.Register();
-
-        new Graph<TaskEntity>.Execute(TaskOperation.MigrateToNewProject)
         {
             Execute = (t, args) =>
             {

@@ -35,14 +35,6 @@ public static class ProjectLogic
     public static event Action<ProjectEntity, Lite<ProjectEntity>> OnDeleteWithAlternative = null!;
 
     [AutoExpressionField]
-    public static IQueryable<ProjectEntity> Children(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<ProjectEntity>().Where(a => (bool)a.Route.IsDescendantOf(e.Route)));
-
-    [AutoExpressionField]
-    public static IQueryable<ProjectEntity> Parents(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<ProjectEntity>().Where(a =>  (bool)e.Route.IsDescendantOf(a.Route)));
-
-    [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this UserEntity u) =>
         As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(u.ToLite()) && !pm.Deleted).Select(a => a.Project.Entity));
 
@@ -55,13 +47,22 @@ public static class ProjectLogic
         As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite()) && !pm.Deleted).Select(a => a.User));
 
     [AutoExpressionField]
+    public static Lite<ProjectEntity>? Parent(this ProjectEntity pro) => // should be overrided by Initiation request
+        As.Expression(() => (Lite<ProjectEntity>?)null);
+
+    [AutoExpressionField]
     public static ProjectMemberEntity? MyProjectMember(this ProjectEntity pro) =>
         As.Expression(() => pro.ProjectMembers().SingleOrDefaultEx(a => a.User.Is(UserEntity.Current) && !a.Deleted));
+
 
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<ProjectMemberEntity>()
         .Where(pm => pm.Project.Is(proj.ToLite()) && pm.ProjectAccess == ProjectAccessType.Admin && !pm.Deleted).Select(a => a.User));
+
+    [AutoExpressionField]
+    public static bool IsAdmin(this ProjectEntity proj) =>
+        As.Expression(() => proj.AdminUsers().Any(u => u.Is(UserEntity.Current)));
 
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> BillingUsers(this ProjectEntity proj) =>
@@ -93,25 +94,26 @@ public static class ProjectLogic
               .WithExpressionFrom((UserEntity u) => u.Projects())
               .WithExpressionTo(p => p.Users())
               .WithExpressionTo(p => p.MyProjectMember())
+              .WithLiteModel(p => new ProjectLiteModel { Name =  p.Name, Type = p.Type})
               .WithQuery(() => p => new
               {
                   Entity = p,
                   p.Id,
                   p.Name,
-                  p.ProjectManager,
+                  p.Manager,
                   p.State,
               });
 
             PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.EnableEncryption), PropertyAllowed.Read);
             PermissionLogic.RegisterTypes(typeof(ProjectPermission));
 
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers) ;
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.BillingUsers(), ProjectMessage.BillingUsers);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccess(), ProjectMessage.UsersWithProtocolAccess);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccessWrite(), ProjectMessage.UsersWithProtocolAccessWrite);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.Parents(), ProjectMessage.Parents);
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.Children(), ProjectMessage.Children);
+            QueryLogic.Expressions.Register((ProjectEntity p) => p.Parent(), ProjectMessage.Parent).ForceImplementations = Implementations.By(typeof(ProjectEntity));
 
             FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
 
@@ -209,16 +211,6 @@ public static class ProjectLogic
             QueryLogic.Expressions.Register((IProjectMember pm) => pm.Company);
             QueryLogic.Expressions.Register((IProjectMember pm) => pm.Abbreviation);
 
-            sb.Include<OrganizationalUnitEntity>()
-                  .WithSave(OrganizationalUnitOperation.Save)
-                  .WithDelete(OrganizationalUnitOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name
-                  });
-
             ProjectCache = sb.GlobalLazy(() => Database.Query<ProjectEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProjectEntity)));
             ProjectMemberCache = sb.GlobalLazy(() => new ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity>>(),
                 new InvalidateWith(typeof(ProjectMemberEntity)) { UseBaseImplementation = true });
@@ -239,7 +231,8 @@ public static class ProjectLogic
             ExternalProjectMemberGraph.Register();
             ProjectGraph.Register();
             AccessTokenLogic.Start(sb);
-            PracticeLogic.Start(sb);
+            OrganizationalUnitLogic.Start(sb);
+            ProjectClassificationLogic.Start(sb);
         }
     }
 
@@ -388,21 +381,7 @@ public static class ProjectLogic
                 CanBeModified = true,
                 Execute = (proj, _) => 
                 { 
-                    if(proj.IsNew)
-                    {
-                        proj.SetRoute();
-                    }
-                    else
-                    {
-                        var oldParent = proj.InDB(n => n.Parent);
-
-                        if (!oldParent.Is(proj.Parent))
-                        {
-                            proj.SetRoute();
-                            proj.Save();
-                        }
-                        OnSave?.Invoke(proj);
-                    }
+                    OnSave?.Invoke(proj);                    
                 },
             }.Register();
 
@@ -413,6 +392,7 @@ public static class ProjectLogic
                 Execute = (proj, _) =>
                 {
                     proj.State = ProjectState.Archived;
+                    proj.Phase = null;
                 },
             }.Register();
 
@@ -454,23 +434,4 @@ public static class ProjectLogic
             }.Register();
         }
     }
-    
-    static SqlHierarchyId LastChild(SqlHierarchyId parentRoute) 
-    {
-        using (ExecutionMode.Global())
-            return Database.Query<ProjectEntity>()
-                .Where(t => (bool)(t.Route.GetAncestor(1) == parentRoute))
-                .Select(c => (SqlHierarchyId?)c.Route)
-                .OrderByDescending(n => n).FirstOrDefault() ?? SqlHierarchyId.Null;
-    }
-
-    public static ProjectEntity SetRoute(this ProjectEntity node) 
-    {
-        var parentRoute = node.Parent != null ? node.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-        var lastChild = LastChild(parentRoute);
-        node.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
-
-        return node;
-    }
-
 }

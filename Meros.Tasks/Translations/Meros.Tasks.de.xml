@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
   <Type Name="AccessTokenTask">
-    <Member Name="GitLab" Description="Git-Labor" />
+    <Member Name="GitLab" Description="GitLab" />
     <Member Name="JIRA" Description="JIRA" />
     <Member Name="TFS" Description="TFS" />
   </Type>
@@ -211,7 +211,7 @@
     <Member Name="DueDateWarning" Description="Warnung vor Fälligkeit" />
     <Member Name="HidePriority" Description="Priorität ausblenden" />
     <Member Name="LabelTypes" Description="Labeltype" />
-    <Member Name="ProjectPrefix" Description="Projektpräfix" />
+    <Member Name="Prefix" Description="Präfix" />
     <Member Name="ShareWorkLogsBetweenMembers" Description="Freigeben von Arbeitsprotokollen zwischen Mitgliedern" />
     <Member Name="SyncIntegration" Description="Sync-Integration" />
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
@@ -362,8 +362,10 @@
     <Member Name="DescendantTasks" Description="Descendant Aufgaben" />
     <Member Name="DropHere" Description="Datei hier ablegen" />
     <Member Name="Include0" Description="{0} einschließen" />
+    <Member Name="InheritedLabel" Description="Vererbtes Etikett" />
     <Member Name="InheritedLabelsWithoutType" Description="Vererbte Labels ohne Typ" />
     <Member Name="InheritedLabelsWithType" Description="Vererbte Label mit Typ" />
+    <Member Name="Label" Description="Etikett" />
     <Member Name="Migrate" Description="Migrieren..." />
     <Member Name="MoveTo" Description="Verschieben nach" />
     <Member Name="OnlyActive" Description="Nur aktive" />

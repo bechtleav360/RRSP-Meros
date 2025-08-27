@@ -11,17 +11,17 @@ public class ProMTController : ControllerBase
     [HttpGet("api/risk/getRiskTemplate/{projectRiskId}/{onlyPercent}")]
     public Lite<WordTemplateEntity>? GetRiskTemplate(int projectRiskId, bool onlyPercent)
     {
-        var risk = Lite.Create<ProjectRiskEntity>(projectRiskId).Retrieve();
+        var risk = Lite.Create<RiskEntity>(projectRiskId).Retrieve();
         var template = risk.ReportTemplate();
         if (template == null)
-            return onlyPercent ? ProjectRiskLogic.RiskManagementPercentReportTemplate : ProjectRiskLogic.RiskManagementReportTemplate;
+            return onlyPercent ? RiskLogic.RiskManagementPercentReportTemplate : RiskLogic.RiskManagementReportTemplate;
         return onlyPercent ? template!.OnlyPercentTemplate : template.Template;
     }
 
-    [HttpGet("api/risk/getRiskCategory/{projectId}/{probability}/{impact}")]
-    public RiskCategoryEntity? GetRiskCategory(int projectId, decimal probability, decimal impact)
+    [HttpGet("api/risk/getRiskCategory/{liteKey}/{probability}/{impact}")]
+    public RiskCategoryEntity? GetRiskCategory(string liteKey, decimal probability, decimal impact)
     {
-        var rm = Lite.Create<ProjectEntity>(projectId).RetrieveFromCache().Mixin<ProjectRiskMixin>().RiskManagement;
+        var rm = Lite.Parse(liteKey).Retrieve().Mixin<ProjectRiskMixin>().RiskManagement;
         if (rm != null && rm.RiskCategoryTable != null)
         {
             var rct = rm.RiskCategoryTable!.RetrieveFromCache();
@@ -41,13 +41,13 @@ public class ProMTController : ControllerBase
 
         if (request.risks.HasItems())
         {
-            var reporters = Database.Query<ProjectRiskEntity>()
+            var reporters = Database.Query<RiskEntity>()
                 .Where(pr => request.risks.Contains(pr.ToLite()))
                 .Where(pr => pr.RiskReporter != null && !Already.Evaluate(pr.RiskReporter.Entity))
                 .Select(pp => pp.RiskReporter!)
                 .ToList();
 
-            var owners = Database.Query<ProjectRiskEntity>()
+            var owners = Database.Query<RiskEntity>()
                 .Where(pr => request.risks.Contains(pr.ToLite()))
                 .Where(pr => pr.RiskOwner != null && !Already.Evaluate(pr.RiskOwner.Entity))
                 .Select(pp => pp.RiskOwner!)
@@ -69,7 +69,7 @@ public class ProMTController : ControllerBase
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 public class RiskMissingMemberRequest
 {
-    public Lite<ProjectRiskEntity>[]? risks;
+    public Lite<RiskEntity>[]? risks;
     public Lite<ProjectEntity>? project;
 }
 

@@ -9,7 +9,6 @@
   "resolutions": {
   },
   "dependencies": {
-    "@types/react-beautiful-dnd": "13.1.2",
-    "react-beautiful-dnd": "13.1.0"
+    "@hello-pangea/dnd": "18.0.1"
   }
 }

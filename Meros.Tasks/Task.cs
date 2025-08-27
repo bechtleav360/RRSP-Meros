@@ -186,7 +186,6 @@ public static class TaskOperation
     public static readonly ExecuteSymbol<TaskEntity> ChangeAssignedTo;
     public static readonly ExecuteSymbol<TaskEntity> ChangePriority;
     public static readonly ExecuteSymbol<TaskEntity> MigrateToExistingProject;
-    public static readonly ExecuteSymbol<TaskEntity> MigrateToNewProject;
 }
 
 public class TaskBudgetEmbedded : EmbeddedEntity

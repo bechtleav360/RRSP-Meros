@@ -2,7 +2,7 @@ import * as React from 'react';
 import { RouteObject } from 'react-router';
 import { DateTime } from 'luxon';
 import { Tab } from 'react-bootstrap';
-import { ajaxPost, ValidationError, ServiceError, ajaxGetRaw, saveFile, ajaxPostRaw } from '@framework/Services';
+import { ajaxPost, ValidationError, ServiceError, ajaxGetRaw, saveFile, ajaxPostRaw, ajaxGet } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';
 import { Constructor } from '@framework/Constructor';
@@ -46,6 +46,8 @@ import { FormGroup } from '../../Framework/Signum/React/Lines';
 export namespace WorkLogsClient {
 
   export const defaultGray = "rgb(248, 249, 250)";
+
+  export let isExtension = (wl: WorkLogEntity) => false;
 
   export function start(options: { routes: RouteObject[]; }): void {
 
@@ -119,7 +121,7 @@ export namespace WorkLogsClient {
 
     Navigator.getSettings(OrderPositionEntity)!.overrideView((rep) => {
       var ctx = rep.ctx;
-      rep.replaceElement(a => a.props.id == "WorkLogReplacer", d => {
+      rep.replaceElement(a => (a as React.ReactElement<HTMLDivElement>).props.id == "WorkLogReplacer", d => {
         return [<div className="mt-4">
           <h3>{WorkLogEntity.nicePluralName()}</h3>
           <SearchControl
@@ -178,7 +180,14 @@ export namespace WorkLogsClient {
           ]);
         }
         rep.insertAfterLine(u => u.dueDate, ctx => [<SearchValueLine ctx={ctx} create
-          findOptions={{ queryName: WorkLogEntity, includeDefaultFilters: false, filterOptions: [{ token: WorkLogEntity.token(a => a.task), value: ctx.value }] }}
+          findOptions={{
+            queryName: WorkLogEntity,
+            includeDefaultFilters: false,
+            filterOptions: [
+              { token: WorkLogEntity.token(a => a.task), value: ctx.value, frozen: true },
+              { token: WorkLogEntity.token(a => a.entity).expression("IsExtension"), value: false, frozen: true}
+            ]
+          }}
           valueToken={WorkLogEntity.token(a => a.duration).sum()}
           label={() => WorkLogEntity.nicePluralName()} />
         ]);
@@ -443,48 +452,6 @@ export namespace WorkLogsClient {
         includeDefaultFilters: false,
       });
     }
-
-    Operations.addSettings(new EntityOperationSettings(WorkLogOperation.CloneAsFicticious, {
-      icon: "copy",
-      hideOnCanExecute: true,
-      isVisible: () => false,
-      contextual: { isVisible: () => true },
-      contextualFromMany: { isVisible: () => true },
-      commonOnClick: async (oc) => {
-        oc.onConstructFromSuccess = (pack => {
-          Operations.notifySuccess();
-          return Navigator.createNavigateOrTab(pack, oc.event!);
-        });
-
-        var wl = await oc.getEntity();
-        var orderPosition = wl.billable?.orderPosition;
-        if (orderPosition == null) {
-          var op = await Finder.find<OrderPositionEntity>({
-            queryName: OrderPositionEntity,
-            filterOptions: [
-              {
-                token: OrderPositionEntity.token(o => o.state), value: OrderPositionState.value("Active"),
-              },
-            ]
-          });
-          if (!op)
-            return;
-          orderPosition = op;
-        }
-        return oc.defaultClick(orderPosition).then(() => {
-          if (oc instanceof ContextualOperationContext)
-            oc.context.markRows({});
-        });
-      }
-    }));
-
-    Operations.addSettings(new EntityOperationSettings(WorkLogOperation.AddToDelimitationDocument, {
-      isVisible: () => false,
-    }));
-
-    Operations.addSettings(new EntityOperationSettings(WorkLogOperation.RemoveFromDelimitationDocument, {
-      isVisible: () => false,
-    }));
 
     Operations.addSettings(new EntityOperationSettings(WorkLogOperation.Delete, {
       hideOnCanExecute: true,
@@ -861,7 +828,6 @@ export namespace WorkLogsClient {
         { token: "Entity.Warning" },
         { token: "Entity.RejectComment" },
         { token: "Entity.Locked" },
-        WorkLogEntity.tryMemberInfo(a => a.isFicticious) ? { token: "Entity.IsFicticious" } : null
       ].notNull(),
       formatters: {
         "Locked": new Finder.CellFormatter((cell) => <RenderWorkLogLocked locked={cell} />, false, "centered-cell"),
@@ -874,7 +840,6 @@ export namespace WorkLogsClient {
       },
       rowAttributes: (row, sc) => {
         var warning = sc.tryGetRowValue(row, WorkLogEntity.token(a => a.entity.warning));
-        var isFicticious = sc.tryGetRowValue(row, WorkLogEntity.token(a => a.entity.isFicticious));
 
         function warningClasses() {
           return warning?.value == null ? undefined :
@@ -885,7 +850,7 @@ export namespace WorkLogsClient {
         }
 
         return {
-          className: classes(warningClasses(), isFicticious?.value ? "opacity-50" : ""),
+          className: classes(warningClasses()),
           title: warning?.value == undefined ? undefined : DayLogWarning.niceToString(warning.value),
         };
       }
@@ -969,6 +934,10 @@ export namespace WorkLogsClient {
 
     export function orderPositionInfo(request: OrderPositionInfoRequest): Promise<OrderPositionInfoResponse> {
       return ajaxPost({ url: "/api/orderPositionInfo" }, request);
+    }
+
+    export function showNoWorkLogWarning(): Promise<boolean> {
+      return ajaxGet({ url: "/api/showNoWorkLogWarning" });
     }
   }
 

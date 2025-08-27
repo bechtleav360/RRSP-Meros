@@ -8,10 +8,11 @@ namespace Meros.Stakeholder;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StakeholderEntity : Entity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<Entity> Owner { get; set; }
 
     [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<IProjectMember>? ProjectMember { get; set; }
+    public Lite<IProjectMember>? Member { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
@@ -59,7 +60,7 @@ public class StakeholderEntity : Entity
     public StakeholderContactGroup ContactGroup { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{ProjectMember}");
+    public override string ToString() => As.Expression(() => $"{Member}");
 
     protected override void PreSaving(PreSavingContext ctx)
     {
@@ -84,7 +85,7 @@ public static class StakeholderOperation
 
 public class StakeholderModel : ModelEntity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Owner { get; set; }
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -194,20 +195,20 @@ public class ProjectStakeholderMixin : MixinEntity
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class ProjectStakeholderTemplateEntity : Entity
+public class StakeholderTemplateEntity : Entity
 {
     [UniqueIndex]
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<ProjectEntity> Owner { get; set; }
 
     public Lite<WordTemplateEntity> Template { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project}");
+    public override string ToString() => As.Expression(() => $"{Owner}");
 }
 
 [AutoInit]
-public static class ProjectStakeholderTemplateOperation
+public static class StakeholderTemplateOperation
 {
-    public static readonly ExecuteSymbol<ProjectStakeholderTemplateEntity> Save;
-    public static readonly DeleteSymbol<ProjectStakeholderTemplateEntity> Delete;
+    public static readonly ExecuteSymbol<StakeholderTemplateEntity> Save;
+    public static readonly DeleteSymbol<StakeholderTemplateEntity> Delete;
 }

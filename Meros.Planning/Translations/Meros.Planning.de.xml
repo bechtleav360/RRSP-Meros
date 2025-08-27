@@ -98,7 +98,7 @@
     <Member Name="MainRisks" Description="Hauptrisiken" />
     <Member Name="Milestons" Description="Meilensteine" />
     <Member Name="Options" Description="Optionen" />
-    <Member Name="Project" Description="Projekt" />
+    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="ReasonGoals" Description="Grund Ziele" />
     <Member Name="Reasons" Description="Gründe" />
     <Member Name="Risks" Description="Risiken" />
@@ -157,7 +157,48 @@
     <Member Name="Draft" Description="Entwurf " />
     <Member Name="HandedOverToCustomer" Description="Übergabe an den Kunden" />
   </Type>
-  <Type Name="DayPlanEntity" Description="Tagesplan" PluralDescription="Tag plen" Gender="m">
+  <Type Name="CharterEntity" Description="Auftrag" PluralDescription="Aufträge" Gender="m">
+    <Member Name="Assumption" Description="Annahme" />
+    <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="Baselines" Description="Baselines" />
+    <Member Name="BusinessImplementation" Description="Betriebliche Umsetzung" />
+    <Member Name="ChangeManagement" Description="Veränderungsmanagement" />
+    <Member Name="ConfigurationManagement" Description="Konfigurationsmanagement" />
+    <Member Name="Constraint" Description="Einschränkung" />
+    <Member Name="Constraints" Description="Einschränkungen" />
+    <Member Name="Deliverables" Description="Lieferumfang" />
+    <Member Name="InScopeRequirements" Description="Anforderungen im Geltungsbereich" />
+    <Member Name="Method" Description="Methode" />
+    <Member Name="Milestons" Description="Meilensteine" />
+    <Member Name="OutOfScopeRequirements" Description="Anforderungen außerhalb des Geltungsbereichs" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
+    <Member Name="Requirement" Description="Anforderung" />
+    <Member Name="Requirements" Description="Anforderungen" />
+    <Member Name="Resources" Description="Ressourcen" />
+    <Member Name="ReviewDates" Description="Termine überprüfen" />
+    <Member Name="Risk" Description="Risiko" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="RoleDescription" Description="Beschreibung der Rolle" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="ScopeSummary" Description="Zusammenfassung des Umfangs" />
+    <Member Name="StakeholderGoals" Description="Ziele der Stakeholder" />
+    <Member Name="Stakeholders" Description="Interessengruppen" />
+    <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
+    <Member Name="SuccessCriteriaGoals" Description="Erfolgskriterien Ziele" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+  </Type>
+  <Type Name="CharterOperation">
+    <Member Name="CreateBaseline" Description="Erstellen einer Baseline" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="CharterTextBlockEntity" Description="Textblock der Charta" PluralDescription="Textblöcke der Charta" Gender="m">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Property" Description="Eigenschaft" />
+    <Member Name="Text" Description="Text" />
+  </Type>
+  <Type Name="DayPlanEntity" Description="Tagesplan" PluralDescription="Tagespläne" Gender="m">
     <Member Name="AvailableTime" Description="Verfügbare Zeit" />
     <Member Name="CalculateReminingTime" Description="Berechnung der Remanenzzeit" />
     <Member Name="Date" Description="Datum" />
@@ -190,6 +231,17 @@
     <Member Name="Min" Description="Min" />
     <Member Name="Name" Description="Name" />
   </Type>
+  <Type Name="EventEntity" Description="Veranstaltung">
+    <Member Name="Color" Description="Farbe" />
+    <Member Name="Date" Description="Datum" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="EventOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="HalfDayType" Description="Halbtags-Typ">
     <Member Name="Afternoon" Description="Nachmittag" />
     <Member Name="Morning" Description="Morgen" />
@@ -219,6 +271,23 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="PlanLevel" Description="Plan-Ebene">
+    <Member Name="Epic" Description="Epic" />
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="SubTask" Description="Teilaufgabe" />
+    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
+    <Member Name="Task" Description="Aufgabe" />
+    <Member Name="UseCase" Description="Anwendungsfall" />
+  </Type>
+  <Type Name="PlanLevelColorConfigEntity" Description="Farbkonfiguration auf Planebene" PluralDescription="Farbkonfigurationen auf Planebene">
+    <Member Name="ColorHex" Description="Farbe hex" />
+    <Member Name="Level" Description="Ebene" />
+  </Type>
+  <Type Name="PlanLevelColorConfigOperation">
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="PlannerView" Description="Planer-Ansicht">
     <Member Name="Baseline" Description="Grundlinie" />
     <Member Name="Effort" Description="Aufwand" />
@@ -226,6 +295,7 @@
   </Type>
   <Type Name="PlanningRoleEntity" Description="Planung Rolle">
     <Member Name="Allocated" Description="Zugewiesen" />
+    <Member Name="Capacity" Description="Kapazität" />
     <Member Name="CapacityPerWeek" Description="Kapazität pro Woche" />
     <Member Name="Name" Description="Name" />
     <Member Name="Project" Description="Projekt" />
@@ -318,68 +388,35 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectCharterEntity" Description="Projektauftrag" PluralDescription="Projektaufträge" Gender="f">
-    <Member Name="Assumption" Description="Annahme" />
-    <Member Name="Assumptions" Description="Annahmen" />
-    <Member Name="Baselines" Description="Grundlinien" />
-    <Member Name="BusinessImplementation" Description="Betriebliche Umsetzung" />
-    <Member Name="ChangeManagement" Description="Change management" />
-    <Member Name="ConfigurationManagement" Description="Konfigurationsmanagement" />
-    <Member Name="Constraint" Description="Einschränkung" />
-    <Member Name="Constraints" Description="Einschränkungen" />
-    <Member Name="Deliverables" Description="Lieferumfang" />
-    <Member Name="InScopeRequirements" Description="Anforderung an Projektumfang" />
-    <Member Name="Method" Description="Methode" />
-    <Member Name="Milestons" Description="Meilensteine" />
-    <Member Name="OutOfScopeRequirements" Description="Anforderung außerhalb des Projektumfang" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
-    <Member Name="Requirement" Description="Anforderung" />
-    <Member Name="Requirements" Description="Anforderungen" />
-    <Member Name="Resources" Description="Ressourcen" />
-    <Member Name="ReviewDates" Description="Überprüfungstermine" />
-    <Member Name="Risk" Description="Risiko" />
-    <Member Name="Risks" Description="Risiken" />
-    <Member Name="RoleDescription" Description="Beschreibung der Rolle" />
-    <Member Name="Roles" Description="Rollen" />
-    <Member Name="ScopeSummary" Description="Zusammenfassung des Umfangs" />
-    <Member Name="StakeholderGoals" Description="Ziele der Stakeholder" />
-    <Member Name="Stakeholders" Description="Stakeholder" />
-    <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
-    <Member Name="SuccessCriteriaGoals" Description="Erfolgskriterien Ziele" />
-    <Member Name="Summary" Description="Zusammenfassung" />
-  </Type>
   <Type Name="ProjectCharterMessage">
     <Member Name="BaselineTitle" Description="Baseline-Titel" />
     <Member Name="ChangeHistory" Description="Änderungshistorie" />
+    <Member Name="CharterTemplateNotFound" Description="Charta-Vorlage nicht gefunden" />
     <Member Name="CloneAndEdit" Description="Klonen und bearbeiten" />
     <Member Name="Costs" Description="Kosten" />
     <Member Name="CostsTimeAndResources" Description="Kosten, Zeit und Ressourcen" />
     <Member Name="ExpectedTotalCosts" Description="Erwartete Gesamtkosten" />
+    <Member Name="Name" Description="Name" />
     <Member Name="NoBaselineCreated" Description="Keine Baseline erstellt" />
+    <Member Name="Overview" Description="Überblick" />
     <Member Name="PleaseTypeInTheTitleOfBaseline" Description="Bitte geben Sie den Titel der Baseline ein" />
-    <Member Name="ProjectCharterTemplateNotFound" Description="Projektcharta-Vorlage nicht gefunden" />
-    <Member Name="ProjectName" Description="Projektname" />
-    <Member Name="ProjectOverview" Description="Projektübersicht" />
-    <Member Name="ProjectProcedure" Description="Ablauf des Projekts" />
-    <Member Name="ProjectScope" Description="Projektumfang" />
-    <Member Name="ProjectTimeFrame" Description="Zeitrahmen des Projekts" />
+    <Member Name="Procedure" Description="Verfahren" />
     <Member Name="Resources" Description="Ressourcen" />
     <Member Name="RiskAssessment" Description="Risikobewertung" />
     <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
+    <Member Name="Scope" Description="Umfang" />
     <Member Name="Select0" Description="Wählen Sie {0}" />
     <Member Name="Summary" Description="Zusammenfassung" />
-    <Member Name="ThisTextIsUsedInProjectChartersIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in Projektchartas verwendet, wenn Sie ihn ändern, wird er überall geändert" />
+    <Member Name="ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in Chartas verwendet, wenn Sie ihn ändern, wird er überall geändert." />
+    <Member Name="TimeFrame" Description="Zeitlicher Rahmen" />
   </Type>
-  <Type Name="ProjectCharterOperation">
-    <Member Name="CreateBaseline" Description="Erstellen einer Baseline" />
+  <Type Name="ProjectCharterTemplateEntity" Description="Vorlage für die Projektcharta" PluralDescription="Vorlagen für Projektchartas" Gender="f">
+    <Member Name="Source" Description="Quelle" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectCharterTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectCharterTextBlockEntity" Description="Textblock im Projektauftrag" PluralDescription="Textblöcke im Projektauftrag" Gender="m">
-    <Member Name="Name" Description="Name" />
-    <Member Name="Owner" Description="Eigentümer" />
-    <Member Name="Property" Description="Eigenschaft" />
-    <Member Name="Text" Description="Text" />
   </Type>
   <Type Name="ProjectCharterTextBlockOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -447,7 +484,9 @@
     <Member Name="Time" Description="Zeit" />
   </Type>
   <Type Name="ProjectPlanEntity" Description="Projektplan" PluralDescription="Projektpläne" Gender="m">
+    <Member Name="BaselineColor" Description="Grundlinienfarbe" />
     <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="Events" Description="Veranstaltungen" />
     <Member Name="Name" Description="Name" />
     <Member Name="PlanTolerance" Description="Toleranz planen" />
     <Member Name="Project" Description="Projekt" />
@@ -456,6 +495,9 @@
     <Member Name="WeeksPerSprint" Description="Wochen pro Sprint" />
     <Member Name="WorkingDaysPerWeek" Description="Arbeitstage pro Woche" />
   </Type>
+  <Type Name="ProjectPlanMixin">
+    <Member Name="DefaultPlan" Description="Standardplan" />
+  </Type>
   <Type Name="ProjectPlannerModel" Description="Projektplaner">
     <Member Name="CompareWith" Description="Vergleichen mit" />
     <Member Name="EarliestPossibleEnd" Description="Frühestmögliches Ende" />
@@ -463,37 +505,6 @@
   </Type>
   <Type Name="ProjectPlanOperation">
     <Member Name="Create" Description="Erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectProjectCharterTemplateEntity" Description="Projekt Projektcharta-Vorlage" PluralDescription="Projekt Projektcharta Vorlagen" Gender="n">
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Template" Description="Vorlage" />
-  </Type>
-  <Type Name="ProjectProjectCharterTemplateOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectRASCIMatrixEntity" Description="Projekt RASCI-Matrix" PluralDescription="Projekt RASCI-Matrizen" Gender="f">
-    <Member Name="Name" Description="Name" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Roles" Description="Rollen" />
-    <Member Name="Tasks" Description="Aufgaben" />
-  </Type>
-  <Type Name="ProjectRASCIMatrixOperation">
-    <Member Name="CreateFromTemplate" Description="Aus Vorlage erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectRASCIMatrixTaskEntity" Description="Projekt-RASCI-Matrix-Aufgabe" PluralDescription="Aufgaben der RASCI-Matrix">
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="IsHeader" Description="Ist Kopfzeile" />
-    <Member Name="Order" Description="Bestellung" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Roles" Description="Rollen" />
-    <Member Name="Task" Description="Aufgabe" />
-  </Type>
-  <Type Name="ProjectRASCIMatrixTaskOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -580,6 +591,7 @@
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="IssueKey" Description="Ausgabeschlüssel" />
+    <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
@@ -602,6 +614,7 @@
     <Member Name="WeekNumber" Description="Wochennummer" />
   </Type>
   <Type Name="ProjectWorkPackageOperation">
+    <Member Name="CreateMilestones" Description="Erstellen von Meilensteinen" />
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Generate" Description="Generieren" />
@@ -704,6 +717,29 @@
     <Member Name="Role" Description="Rolle" />
     <Member Name="Task" Description="Aufgabe" />
   </Type>
+  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" PluralDescription="RASCI-Matrizen" Gender="f">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Tasks" Description="Aufgaben" />
+  </Type>
+  <Type Name="RASCIMatrixOperation">
+    <Member Name="CreateFromTemplate" Description="Aus Vorlage erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RASCIMatrixTaskEntity" Description="RASCI-Matrix-Aufgabe">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="IsHeader" Description="Ist Kopfzeile" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Task" Description="Aufgabe" />
+  </Type>
+  <Type Name="RASCIMatrixTaskOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="RASCIMatrixTaskRoleEmbedded" Description="RASCI-Matrix-Aufgabenrolle">
     <Member Name="RASCI" Description="RASCI" />
     <Member Name="Role" Description="Rolle" />
@@ -740,7 +776,7 @@
   <Type Name="RASCIRoleEntity" Description="RASCI-Rolle">
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Project" Description="Projekt" />
+    <Member Name="Owner" Description="Eigentümer" />
   </Type>
   <Type Name="RASCIRoleOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -1023,8 +1059,10 @@
     <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
     <Member Name="NumberOfWorkPackages" Description="Anzahl der Arbeitspakete" />
     <Member Name="OpenDetailView" Description="Detailansicht öffnen" />
+    <Member Name="Options" Description="Optionen" />
     <Member Name="Percent" Description="Prozent" />
     <Member Name="Planner" Description="Planer" />
+    <Member Name="PlanOverview" Description="Übersicht über den Plan" />
     <Member Name="PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren" Description="Bitte bestätigen Sie, dass Sie das Arbeitspaket {0} mit allen Kindern löschen möchten!" />
     <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
@@ -1106,7 +1144,7 @@
     <Member Name="Sibling" Description="Geschwister" />
   </Type>
   <Type Name="WPSyncConfigurationEntity" Description="WP-Sync-Konfiguration">
-    <Member Name="GitLab" Description="Git-Labor" />
+    <Member Name="GitLab" Description="GitLab" />
     <Member Name="JIRA" Description="JIRA" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="ProjectPlan" Description="Projektplan" />

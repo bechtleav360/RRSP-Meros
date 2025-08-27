@@ -1,6 +1,7 @@
 using Meros.Planning.Base;
 using Meros.Planning.PSC;
 using Meros.Project;
+using Meros.Protocol;
 using Meros.Risk;
 using Meros.Tasks;
 using Microsoft.SqlServer.Types;
@@ -30,6 +31,12 @@ public class ProjectPlanEntity : Entity
 
     [NumberBetweenValidator(0, 1), Format("p0")]
     public decimal RiskDrivenEffortWeight { get; set; } = 0.5M;
+
+    [StringLengthValidator(Max = 7)]
+    public string? BaselineColor { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<EventEntity>> Events { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -115,7 +122,7 @@ public class ProjectWorkPackageEntity : Entity
     public MList<Lite<ProjectWorkPackageEntity>> Prerequisites { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectRiskEntity>> Risks { get; set; } = [];
+    public MList<Lite<RiskEntity>> Risks { get; set; } = [];
 
     public DateTime? StartDate { get; set; }
     
@@ -142,6 +149,8 @@ public class ProjectWorkPackageEntity : Entity
 
     [StringLengthValidator(Max = 10)]
     public string? Color { get; set; }
+
+    public Lite<MilestoneEntity>? Milestone { get; set; }
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"WP.{RouteId}");
@@ -171,6 +180,7 @@ public class ProjectWorkPackageEntity : Entity
 [AutoInit]
 public static class ProjectWorkPackageOperation
 {
+    public static readonly ConstructSymbol<ProjectWorkPackageEntity>.FromMany<MilestoneEntity> CreateMilestones;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Save;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> CreateSibling;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Move;
@@ -316,7 +326,9 @@ public enum WorkPackageMessage
     Row0PrerequisiteNodeWithId1NotFound,
     UpdateCalculation,
     [Description("These nodes will be affected: \n{0} \nDo you want to update their dates automatically?")]    
-    TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically
+    TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically,
+    PlanOverview,
+    Options
 }
 
 public class SavePlanModel : ModelEntity
@@ -529,4 +541,15 @@ public class WorkPackageImportResultModel : ModelEntity
     public int ErrorCount { get; set; }
 
     public List<string> Errors { get; set; } = [];
+}
+
+
+public class ProjectPlanMixin : MixinEntity
+{
+    ProjectPlanMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<ProjectPlanEntity>? DefaultPlan { get; set; }
 }

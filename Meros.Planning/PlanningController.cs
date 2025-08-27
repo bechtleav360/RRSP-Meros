@@ -12,6 +12,8 @@ using Signum.Processes;
 using Meros.WorkLogs;
 using Microsoft.VisualStudio.Services.Common;
 using System.Runtime.Intrinsics.Arm;
+using Meros.Risk;
+using Meros.Portfolio;
 
 namespace Meros.Planning;
 
@@ -113,7 +115,7 @@ public class PlanningController : ControllerBase
 
         if (model.OrganizationalUnit != null)
         {
-            var list = Database.Query<DayPlanEntity>().Where(dp => dp.User.Entity.Mixin<UserProjectMixin>().OrganizationlUnit.Is(model.OrganizationalUnit) && dp.Date >= model.StartDate && dp.Date <= model.EndDate &&
+            var list = Database.Query<DayPlanEntity>().Where(dp => dp.User.Entity.Mixin<UserProjectMixin>().OrganizationalUnit.Is(model.OrganizationalUnit) && dp.Date >= model.StartDate && dp.Date <= model.EndDate &&
                 (dp.IsHolidayFromCalendar || dp.OutlookAbsenceTime > 0 || dp.OtherAbsenceTime > 0)).Select(dp => new UserAbsence
                 {
                     User = dp.User,
@@ -122,7 +124,7 @@ public class PlanningController : ControllerBase
                 }).ToList();
 
             var workLogs = Database.Query<WorkLogEntity>()
-                .Where(wl => wl.Task.Is(AbsenceTimeLogic.AbsenceTimeTask) && wl.User.Entity.Mixin<UserProjectMixin>().OrganizationlUnit.Is(model.OrganizationalUnit) && wl.Date >= model.StartDate && wl.Date <= model.EndDate)
+                .Where(wl => wl.Task.Is(AbsenceTimeLogic.AbsenceTimeTask) && wl.User.Entity.Mixin<UserProjectMixin>().OrganizationalUnit.Is(model.OrganizationalUnit) && wl.Date >= model.StartDate && wl.Date <= model.EndDate)
                 .Select(wl => new UserAbsence
                 {
                     User = wl.User,
@@ -133,7 +135,7 @@ public class PlanningController : ControllerBase
             list.AddRange(workLogs);
 
             var uaDic = list.GroupToDictionary(l => l.User);
-            var users = Database.Query<UserEntity>().Where(u => u.Mixin<UserProjectMixin>().OrganizationlUnit.Is(model.OrganizationalUnit) && u.State == UserState.Active).Select(u => u.ToLite()).ToList();
+            var users = Database.Query<UserEntity>().Where(u => u.Mixin<UserProjectMixin>().OrganizationalUnit.Is(model.OrganizationalUnit) && u.State == UserState.Active).Select(u => u.ToLite()).ToList();
             foreach (var user in users)
             {
                 dic.Add(user.Key(), uaDic.TryGetC(user));
@@ -265,7 +267,7 @@ public class PlanningController : ControllerBase
     }
 
     [HttpPost("api/planning/exportRASCIToExcel")]
-    public FileStreamResult ExportRASCIToExcel([FromBody, Required] Lite<ProjectRASCIMatrixEntity> rasci)
+    public FileStreamResult ExportRASCIToExcel([FromBody, Required] Lite<RASCIMatrixEntity> rasci)
     {
         var entity = rasci.Retrieve();
         byte[] binaryFile = RasciMatrixLogic.CreateExcel(entity);
@@ -280,12 +282,12 @@ public class PlanningController : ControllerBase
     {
         var list = new List<PropertyRouteEntity>
         {
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.Method).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.Summary).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.ChangeManagement).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.ConfigurationManagement).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.BusinessImplementation).ToPropertyRouteEntity(),
-            PropertyRoute.Construct((ProjectCharterEntity pc) => pc.RoleDescription).ToPropertyRouteEntity()
+            PropertyRoute.Construct((CharterEntity pc) => pc.Method).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.Summary).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.ChangeManagement).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.ConfigurationManagement).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.BusinessImplementation).ToPropertyRouteEntity(),
+            PropertyRoute.Construct((CharterEntity pc) => pc.RoleDescription).ToPropertyRouteEntity()
         };
         
         return list;
@@ -313,6 +315,7 @@ public class PlanningController : ControllerBase
             entity.Execute(ProjectMemberOperation.Save);
         }
     }
+
 }
 
 public class UserAbsence
@@ -321,5 +324,4 @@ public class UserAbsence
     public DateOnly Date;
     public bool IsFullDay;
 }
-
 

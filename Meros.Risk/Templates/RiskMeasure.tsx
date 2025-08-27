@@ -1,0 +1,46 @@
+import * as React from 'react'
+import { TypeContext, AutoLine } from '@framework/Lines';
+import { SearchValueLine } from '@framework/Search';
+import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage } from '../Meros.Risk';
+import { useForceUpdate } from '@framework/Hooks';
+import { toNumberFormat } from '@framework/Reflection';
+
+export default function RiskMeasure(p: { ctx: TypeContext<RiskMeasureEmbedded>, riskCtx: TypeContext<RiskEntity>, overallValue: number, isPreventive: boolean }): React.JSX.Element {
+  const forceUpdate = useForceUpdate();
+  var ctx = p.ctx;
+
+  return (
+    <div>
+      <AutoLine ctx={ctx.subCtx(c => c.measureDescription)} />
+      <AutoLine ctx={ctx.subCtx(c => c.reducedRiskValue)} onChange={forceUpdate} />
+      <ReadOnlyNumber
+        label={ProjectRiskMessage.ReducedRiskPercent.niceToString()}
+        value={p.overallValue && ctx.value.reducedRiskValue ? ctx.value.reducedRiskValue / p.overallValue : 0}
+        format="percent"
+      />
+      <AutoLine ctx={ctx.subCtx(c => c.costsInPD)} onChange={() => p.riskCtx.frame?.frameComponent.forceUpdate()} />
+    </div>
+  );
+}
+
+export function ReadOnlyNumber(p: { label: string, value: number, format: string, unit?: string }): React.JSX.Element {
+  return (
+    <div className="form-group form-group-sm row">
+      <div className="col-sm-4">
+        <label className="col-form-label col-form-label-sm">{p.label}</label>
+      </div>
+      <div className="col-sm-8">
+        <div className="input-group input-group-sm">
+        <input 
+          readOnly={true}
+          type="text"
+          autoComplete="off" 
+          className="numeric form-control form-control-sm"
+          value={toNumberFormat(p.format).format(p.value)}
+        />
+          {p.unit && <span className="input-group-text">{p.unit}</span>}
+        </div>
+      </div>
+    </div>
+  );
+}

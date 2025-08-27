@@ -2,7 +2,7 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ImportComponent } from '@framework/ImportComponent'
-import {ProjectStakeholderTemplateEntity, StakeholderEntity, StakeholderLogEntity} from './Meros.Stakeholder'
+import {StakeholderTemplateEntity, StakeholderEntity, StakeholderLogEntity} from './Meros.Stakeholder'
 import { Lite } from '@framework/Signum.Entities'
 import { ProjectEntity, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { ajaxGet } from '@framework/Services'
@@ -19,7 +19,7 @@ export namespace StakeholderClient {
   
     Navigator.addSettings(new EntitySettings(StakeholderEntity, a => import('./Templates/Stakeholder')));
     Navigator.addSettings(new EntitySettings(StakeholderLogEntity, a => import('./Templates/StakeholderLog')));
-    Navigator.addSettings(new EntitySettings(ProjectStakeholderTemplateEntity, a => import('./Templates/ProjectStakeholderTemplate')));
+    Navigator.addSettings(new EntitySettings(StakeholderTemplateEntity, a => import('./Templates/StakeholderTemplate')));
   }
   
   export namespace API { 

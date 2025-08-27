@@ -240,7 +240,7 @@ function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEn
               overlaps={overlapsWH(wp.workLog)}
               onClick={(e) => handleWorkClick(e, wp.workLog)}
               leftColor={getOrderPositionTypeToColor(wp.orderPositionType)}
-              isFicticious={wp.workLog.isFicticious}
+              isExtension={WorkLogsClient.isExtension(wp.workLog)}
             />)
         }
 
@@ -260,7 +260,7 @@ function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEn
               overlaps={overlapsBH(dto)}
               comment={dto.workLog.comment}
               leftColor={getOrderPositionTypeToColor(dto.orderPositionType)}
-              isFicticious={dto.workLog.isFicticious}
+              isExtension={WorkLogsClient.isExtension(dto.workLog)}
             />))
         }
       </svg>

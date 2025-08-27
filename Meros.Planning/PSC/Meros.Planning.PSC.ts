@@ -9,7 +9,7 @@ import * as Project from '../../Meros.Project/Meros.Project'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as Roadmap from '../../Meros.Roadmap/Meros.Roadmap'
+import * as WorkPackage from '../WorkPackage/Meros.Planning.WorkPackage'
 import * as Base from '../Base/Meros.Planning.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 
@@ -121,7 +121,7 @@ export interface ProjectAssumptionEntity extends Entities.Entity, IProjectScope 
 }
 
 export namespace ProjectAssumptionOperation {
-  export const CreateRiskFromAssumption : Operations.ConstructSymbol_From<Risk.ProjectRiskEntity, ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateRiskFromAssumption");
+  export const CreateRiskFromAssumption : Operations.ConstructSymbol_From<Risk.RiskEntity, ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateRiskFromAssumption");
   export const Save : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Save");
   export const CreateSibling : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectAssumptionEntity> = registerSymbol("Operation", "ProjectAssumptionOperation.Move");
@@ -197,7 +197,7 @@ export interface ProjectConstraintEntity extends Entities.Entity, IProjectScope 
   otherInformation: string | null;
   isEvent: boolean;
   eventDate: string /*DateOnly*/ | null;
-  event: Entities.Lite<Roadmap.EventEntity> | null;
+  event: Entities.Lite<WorkPackage.EventEntity> | null;
 }
 
 export namespace ProjectConstraintOperation {

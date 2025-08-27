@@ -249,9 +249,16 @@ export default function ResourcePlanningPage(): React.JSX.Element {
         newValue = day.minus({ month: 1 }).endOf('month').toISODate()!;
         break;
       default:
-        newValue = !currentSprints!.some(s => s.sprintStart <= model.endDate && s.sprintEnd >= model.endDate) ? // model.end is after last sprint in range
-          currentSprints!.last(s => s.sprintEnd < model.endDate && s.sprintEnd > model.startDate).sprintEnd :
-          currentSprints!.filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate).at(-2)!.sprintEnd;
+
+        const overlappingSprints = currentSprints!
+          .filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate);
+
+        if (!currentSprints!.some(s => s.sprintStart <= model.endDate && model.endDate <= s.sprintEnd)) {
+          newValue = overlappingSprints.last(s => s.sprintEnd < model.endDate)!.sprintEnd;
+        } else {
+          const count = overlappingSprints.length;
+          newValue = count >= 2 ? overlappingSprints[count - 2].sprintEnd : overlappingSprints[0].sprintEnd;
+        }
         break;
     }
 

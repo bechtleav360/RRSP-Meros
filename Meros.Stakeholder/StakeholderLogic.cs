@@ -15,15 +15,15 @@ public static class StakeholderLogic
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> CustomerContacts(this ProjectEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
 
     [AutoExpressionField]
     public static bool HasStakeholderAccess(this ProjectEntity proj) => As.Expression(() =>
@@ -31,7 +31,7 @@ public static class StakeholderLogic
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> Stakeholders(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(a => a.Project.Is(e)));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(a => a.Owner.Is(e)));
 
     public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>?> getContactTemplateConfig)
     {
@@ -42,7 +42,7 @@ public static class StakeholderLogic
             getContactTemplate = getContactTemplateConfig;
 
             sb.Include<StakeholderEntity>()
-                .WithUniqueIndex(e => new {e.Project, e.Name })
+                .WithUniqueIndex(e => new {e.Owner, e.Name })
                 .WithExpressionFrom((ProjectEntity p) => p.BechtleContacts(), StakeholderMessage.BechtleContacts.NiceToString)
                 .WithExpressionFrom((ProjectEntity p) => p.CustomerContacts(), StakeholderMessage.CustomerContacts.NiceToString)
                 .WithExpressionFrom((ProjectEntity p) => p.SupplierContacts(), StakeholderMessage.SupplierContacts.NiceToString)
@@ -53,8 +53,8 @@ public static class StakeholderLogic
                 {
                     Entity = e,
                     e.Id,
-                    e.Project,
-                    e.ProjectMember,
+                    e.Owner,
+                    e.Member,
                     e.Name,
                     e.Role,
                     e.PreferredCommunicationType,
@@ -71,7 +71,7 @@ public static class StakeholderLogic
                     e.Responsible,
                 });
 
-            ProjectLogic.getEmailRecepients += project => Database.Query<StakeholderEntity>().Where(s => s.Project.Is(project) && s.Email.HasText())
+            ProjectLogic.getEmailRecepients += project => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(project) && s.Email.HasText())
                     .Select(s => new ProjectEmailRecipientEmbedded
                     {
                         Name = s.Name,
@@ -107,22 +107,22 @@ public static class StakeholderLogic
             
             sb.Schema.EntityEvents<StakeholderEntity>().Saving += e =>
             {
-                if (e.ProjectMember != null)
+                if (e.Member != null)
                 {
-                    e.Name = e.ProjectMember.ToString()!;
-                    e.Email = e.ProjectMember is Lite<ProjectMemberEntity> ? ((Lite<ProjectMemberEntity>)e.ProjectMember).InDB(pm => pm.User.Entity.Email) :
-                        ((Lite<ExternalProjectMemberEntity>)e.ProjectMember).InDB(pm => pm.Email);
+                    e.Name = e.Member.ToString()!;
+                    e.Email = e.Member is Lite<ProjectMemberEntity> ? ((Lite<ProjectMemberEntity>)e.Member).InDB(pm => pm.User.Entity.Email) :
+                        ((Lite<ExternalProjectMemberEntity>)e.Member).InDB(pm => pm.Email);
                 }
             };
             
-            sb.Include<ProjectStakeholderTemplateEntity>()
-                .WithSave(ProjectStakeholderTemplateOperation.Save)
-                .WithDelete(ProjectStakeholderTemplateOperation.Delete)
+            sb.Include<StakeholderTemplateEntity>()
+                .WithSave(StakeholderTemplateOperation.Save)
+                .WithDelete(StakeholderTemplateOperation.Delete)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Project,
+                    e.Owner,
                     e.Template
                 });
         }

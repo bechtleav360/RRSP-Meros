@@ -3,33 +3,31 @@ import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, OperationMessage } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, Entity } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
-import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectEntity, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPhase, ProjectPositionEntity, ProjectState, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
+import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity, ProjectEntity, ProjectLiteModel, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity, ProjectState, ProjectTab, ProjectType, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
 import { CustomersClient } from './Customers/CustomersClient';
 import { OrdersClient } from './Orders/OrdersClient';
-import ProjectMember from './Templates/ProjectMember';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { PropertyRoute, TypeContext } from '@framework/Lines';
-import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { SearchControl } from '@framework/Search';
 import { classes } from '@framework/Globals';
 import { useAPI } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
-import { isPermissionAuthorized }from '@framework/AppContext'
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
 import { QueryString } from '../../Framework/Signum/React/QueryString';
 import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics';
-
+import CopyLiteButton from '../../Framework/Signum/React/Components/CopyLiteButton';
+import CopyLinkButton from '../../Framework/Signum/React/Components/CopyLinkButton';
 
 export namespace ProjectClient {
   
@@ -46,15 +44,27 @@ export namespace ProjectClient {
   
     Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
   
-    Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'),
-      { isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never', modalMaxWidth: true }));
+    Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
+      isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      modalMaxWidth: true,
+      renderSubTitle: e => <span>{e.type == 'ProjectInsideProgram' ? ProjectMessage.Project0InsideProgram.niceToString(e.id ?? '') :
+        ProjectType.niceToString(e.type) + ' ' + (e.id?.toString() ?? '')}
+        <CopyLiteButton className={"sf-hide-id"} entity={e} />
+        <CopyLinkButton className={"sf-hide-id"} entity={e} />
+      </span>
+    }));
+
     Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
     Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
     Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(CompanyEntity, undefined, { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(PlanningGroupEntity, a => import('./Templates/PlanningGroup')));
     Navigator.addSettings(new EntitySettings(StakeholderEmailRecipientsModel, t => import('./Templates/StakeholderEmailRecipientsModel'), { modalSize: "md" }));
-  
+    Navigator.addSettings(new EntitySettings(ProjectClassificationItemEntity, a => import('./Templates/ProjectClassificationItem')));
+    Navigator.addSettings(new EntitySettings(ProjectClassificationEntity, a => import('./Templates/ProjectClassification'), { isCreable: 'Never' }));
+    Navigator.addSettings(new EntitySettings(ProjectArtifactGroupEntity, a => import('./Templates/ProjectArtifactGroup')));
+    Navigator.addSettings(new EntitySettings(ProjectArtifactEntity, a => import('./Templates/ProjectArtifact')));
+
     AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
     AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
     AlertToast.icons[ProjectAlert.NewProjectMember.key!] = <FontAwesomeIcon icon="users" color={green} />
@@ -178,7 +188,7 @@ export namespace ProjectClient {
         },
         {
           pinned: { active: "Checkbox_Unchecked", column: 2 },
-          token: ProjectEntity.token(a => a.entity.isInternalProject),
+          token: ProjectEntity.token(a => a.entity.isInternal),
           value: true
         }
       ]
@@ -186,14 +196,14 @@ export namespace ProjectClient {
 
     if (ProjectEntity.tryTypeInfo()) {
       addProjectItem('Configuration', {
-        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap",
-        component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.projectOrganizationChart)} /></div>
+        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
+        component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.organizationChart)} /></div>
       });
       addProjectItem('Execution', {
-        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart), icon: "sitemap",
-        component: ctx => <FileImage file={ctx.value.projectOrganizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.projectOrganizationChart)} />
+        order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
+        component: ctx => <FileImage file={ctx.value.organizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.organizationChart)} />
       });
-      addProjectItem('Execution', { order: 2, title: ProjectMemberEntity.nicePluralName(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
+      addProjectItem('Execution', { order: 2, title: ProjectMessage.Members.niceToString(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
     }
     
     OrdersClient.start();
@@ -207,15 +217,15 @@ export namespace ProjectClient {
   
     return firstName + lastName;
   }
-  
-  export function getOtherProject(sourceProject?: Lite<ProjectEntity> | undefined): Promise<Lite<ProjectEntity> | undefined> {
+
+  export function getOtherProject(sourceProject?: Lite<Entity> | undefined): Promise<Lite<ProjectEntity> | undefined> {
     if (!sourceProject)
       return Promise.resolve(undefined);
   
     return Finder.find<ProjectEntity>({
       queryName: ProjectEntity,
       filterOptions: [
-        { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true }
+        ProjectEntity.isLite(sourceProject) ? { token: ProjectEntity.token(a => a.entity), operation: 'DistinctTo', value: sourceProject, frozen: true } : undefined
       ]
     });
   }
@@ -256,7 +266,7 @@ export namespace ProjectClient {
     }
   }
   
-  export module API {
+  export namespace API {
     export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
       return ajaxPost({ url: `/api/notificationConfig` }, target);
     }
@@ -312,8 +322,8 @@ export namespace ProjectClient {
     component: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
   }
   
-  
-  export function addProjectItem(phase: ProjectPhase, item: ProjectItem): void {
+
+  export function addProjectItem(phase: ProjectTab, item: ProjectItem): void {
     if (ProjectItems[phase] && ProjectItems[phase]!.some(pi => pi.title == item.title))
       return;
     var a = ProjectItems[phase];
@@ -345,19 +355,19 @@ export function SyncTypeIcon(p: { syncType: string }): React.JSX.Element {
   }
 }
 
-const ProjectItems: { [P in ProjectPhase]?: ProjectClient.ProjectItem[] } = {};
+const ProjectItems: { [P in ProjectTab]?: ProjectClient.ProjectItem[] } = {};
 
-export function ProjectItemsComponent(p: { phase: ProjectPhase, ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
+export function ProjectItemsComponent(p: { tab: ProjectTab, ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
-  const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.phase]?.orderBy(i => i.order).firstOrNull()?.title);
+  const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.tab]?.orderBy(i => i.order).firstOrNull()?.title);
 
-  var selectedItem = ProjectItems[p.phase]?.single(item => item.title == selected);
+  var selectedItem = ProjectItems[p.tab]?.single(item => item.title == selected);
 
   return (<div>
     <div className='row'>
       <div className='col-2 px-1' style={{ overflow: 'hidden' }}>
         <nav className="nav nav-pills flex-column">
-          {ProjectItems[p.phase]?.orderBy(item => item.order).map(item => <a key={item.title} className={classes('nav-link p-1', selected == item.title ? "active" : "")} href="#" onClick={e => { e.preventDefault(); setSelected(item.title) }}>{item.icon ? <FontAwesomeIcon className='mx-1' icon={item.icon} /> : undefined} {item.title}</a>)}
+          {ProjectItems[p.tab]?.orderBy(item => item.order).map(item => <a key={item.title} className={classes('nav-link p-1', selected == item.title ? "active" : "")} href="#" onClick={e => { e.preventDefault(); setSelected(item.title) }}>{item.icon ? <FontAwesomeIcon className='mx-1' icon={item.icon} /> : undefined} {item.title}</a>)}
         </nav>
       </div>
       <div className='col-10 px-2' style={{ border: 0, borderLeft: 1, borderColor: "#e5e5e5", borderStyle: 'solid', minHeight: 450, maxHeight: 450, overflow: 'auto' }}  key={selected as string}>

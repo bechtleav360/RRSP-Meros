@@ -119,7 +119,7 @@ export function RiskCategoryTableViewer(p: {
               {entity.impactRanges.map((impact, j) => {
                 var reverseIndex = entity.probabilityRanges.length - 1 - i;
                 var cell = entity.cells.firstOrNull(c => c.element.probability == reverseIndex && c.element.impact == j)?.element;
-                var category = cell ? entity.categories.at(cell.category)?.element : undefined;
+                var category = cell ? entity.categories[cell.category]?.element : undefined;
                 return (
                   <td key={impact.rowId} className="text-center" scope="col" style={{ backgroundColor: category?.color, borderWidth: "1px" }}>
                     {p.cellContent({
@@ -175,7 +175,7 @@ function RiskRangeEditor(p: { mlistCtx: TypeContext<MList<RiskRangeEmbedded>>, o
     onRemove={() => {
       var len = mlist.length;
       if (len > 1) {
-        mlist.at(len - 2)!.element.maxValue = 1;
+        mlist[len - 2]!.element.maxValue = 1;
         p.onChange();
       }
       return Promise.resolve(true);
@@ -195,7 +195,7 @@ function RiskRangeEditor(p: { mlistCtx: TypeContext<MList<RiskRangeEmbedded>>, o
         template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.maxValue)}
           readOnly={mlist.length <= 1 || row.props.index == (mlist.length - 1)}
           onChange={val => {
-            var next = mlist.at(row.props.index + 1);
+            var next = mlist[row.props.index + 1];
 
             if (next) {
               next.element.minValue = roundTwoDecimals(val.newValue + 0.010);

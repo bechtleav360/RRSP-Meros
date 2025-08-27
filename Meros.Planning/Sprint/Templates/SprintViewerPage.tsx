@@ -30,13 +30,16 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import SelectorModal from '@framework/SelectorModal'
-import { DragDropContext, Draggable, Droppable, DroppableProvided, DropResult, DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided } from 'react-beautiful-dnd';
+import {
+  DragDropContext, Draggable, Droppable, DroppableProvided, DropResult,
+  DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided
+} from '@hello-pangea/dnd';
 import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
-import { EventEntity, MilestoneRoadmapMixin, RoadmapEntity, RoadmapTopicEntity } from '../../../Meros.Roadmap/Meros.Roadmap'
 import TaskFilter from './TaskFilter'
 import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension'
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension'
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension'
+import { EventEntity } from '../../WorkPackage/Meros.Planning.WorkPackage'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -119,7 +122,7 @@ export default function SprintViewerPage(): React.JSX.Element {
 
   var roles = useAPI(signal => Finder.getResultTableTyped({
     queryName: RASCIRoleEntity,
-    filterOptions: [{ token: RASCIRoleEntity.token(s => s.project!.id), value: projectId }]
+    filterOptions: [{ token: RASCIRoleEntity.token(s => s.owner!.id), value: projectId }]
   }, {
     role: RASCIRoleEntity.token(t => t.entity),
     assignedTo: RASCIRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
@@ -336,7 +339,7 @@ export default function SprintViewerPage(): React.JSX.Element {
           <EntityCombo ctx={ctx.subCtx(s => s.team)} onChange={forceUpdate} findOptions={{ queryName: ProjectTeamEntity, filterOptions: [{ token: ProjectTeamEntity.token(s => s.project), value: sprint?.project }] }} />
         </div>
         <div className="col-sm-2">
-          <EntityCombo ctx={ctx.subCtx(s => s.role)} onChange={forceUpdate} findOptions={{ queryName: RASCIRoleEntity, filterOptions: [{ token: RASCIRoleEntity.token(s => s.project), value: sprint?.project }] }} />
+          <EntityCombo ctx={ctx.subCtx(s => s.role)} onChange={forceUpdate} findOptions={{ queryName: RASCIRoleEntity, filterOptions: [{ token: RASCIRoleEntity.token(s => s.owner), value: sprint?.project }] }} />
         </div>
       </div>
 
@@ -369,10 +372,7 @@ export default function SprintViewerPage(): React.JSX.Element {
                                 columnOptionsMode: "ReplaceAll",
                                 columnOptions: [
                                   { token: MilestoneEntity.token(e => e.entity.name) },
-                                  { token: MilestoneEntity.token(e => e.entity.responsible) },
                                   { token: MilestoneEntity.token(e => e.entity.description) },
-                                  { token: MilestoneEntity.token(e => e.entity).mixin(MilestoneRoadmapMixin).append(a => a.roadmapTopic) },
-                                  { token: MilestoneEntity.token(e => e.entity.prerequisiteMilestone) },
                                 ],
                               }} />
                           </span>
@@ -733,7 +733,7 @@ function ActionTracker(p: { projectId: string }) {
   var protocolPoints = useAPI(signal => Finder.fetchEntities({
     queryName: ProtocolPointEntity,
     filterOptions: [
-      { token: ProtocolPointEntity.token(pp => pp.project.id), value: p.projectId },
+      { token: ProtocolPointEntity.token(pp => pp.project), value: newLite(ProjectEntity, p.projectId) },
       { token: ProtocolPointEntity.token(pp => pp.entity).expression("Following").count(), value: 0 },
       { token: ProtocolPointEntity.token(pp => pp.type.id), value: 1 },
       { token: ProtocolPointEntity.token(pp => pp.state), value: ProtocolPointState.value('Open') },

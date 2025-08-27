@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { unstable_useBlocker } from "react-router-dom"
+import { useBlocker } from "react-router-dom"
 import { TypeContext, AutoLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { EntityControlMessage, JavascriptMessage, Lite, is, toLite, toLiteFat } from '@framework/Signum.Entities'
@@ -560,7 +560,7 @@ function useBeforeUnload(shouldWarn: boolean) {
 
 export function useLooseChanges(hasChanges: boolean): void {
 
-  let blocker = unstable_useBlocker(() => hasChanges);
+  let blocker = useBlocker(() => hasChanges);
 
   React.useEffect(() => {
     if (blocker.state === "blocked") {

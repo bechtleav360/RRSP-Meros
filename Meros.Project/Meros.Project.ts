@@ -46,7 +46,7 @@ export namespace CompanyOperation {
 export const ExternalProjectMemberEntity: Type<ExternalProjectMemberEntity> = new Type<ExternalProjectMemberEntity>("ExternalProjectMember");
 export interface ExternalProjectMemberEntity extends Entities.Entity, IProjectMember {
   Type: "ExternalProjectMember";
-  project: Entities.Lite<ProjectEntity>;
+  project: Entities.Lite<Entities.Entity>;
   firstName: string;
   lastName: string;
   abbreviation: string;
@@ -61,6 +61,10 @@ export namespace ExternalProjectMemberOperation {
   export const CopyToAnotherProject : Operations.ConstructSymbol_From<ExternalProjectMemberEntity, ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.CopyToAnotherProject");
   export const Save : Operations.ExecuteSymbol<ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.Save");
   export const Delete : Operations.DeleteSymbol<ExternalProjectMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.Delete");
+}
+
+export interface IProject extends Entities.Entity {
+  averageDailyRate: number;
 }
 
 export interface IProjectMember extends Entities.Entity {
@@ -136,6 +140,12 @@ export namespace PracticeOperation {
   export const Delete : Operations.DeleteSymbol<PracticeEntity> = registerSymbol("Operation", "PracticeOperation.Delete");
 }
 
+export const ProgressType: EnumType<ProgressType> = new EnumType<ProgressType>("ProgressType");
+export type ProgressType =
+  "Ok" |
+  "Warning" |
+  "Danger";
+
 export const ProjectAccessType: EnumType<ProjectAccessType> = new EnumType<ProjectAccessType>("ProjectAccessType");
 export type ProjectAccessType =
   "Read" |
@@ -156,6 +166,98 @@ export namespace ProjectAlertMessage {
   export const _0HaveBeenRemovedAsMemberOfTarget: MessageKey = new MessageKey("ProjectAlertMessage", "_0HaveBeenRemovedAsMemberOfTarget");
 }
 
+export const ProjectArtifactEntity: Type<ProjectArtifactEntity> = new Type<ProjectArtifactEntity>("ProjectArtifact");
+export interface ProjectArtifactEntity extends Entities.Entity {
+  Type: "ProjectArtifact";
+  artifactGroup: Entities.Lite<ProjectArtifactGroupEntity>;
+  artifact: string;
+  classificationTypes: Entities.MList<ProjectClassificationType>;
+}
+
+export const ProjectArtifactGroupEntity: Type<ProjectArtifactGroupEntity> = new Type<ProjectArtifactGroupEntity>("ProjectArtifactGroup");
+export interface ProjectArtifactGroupEntity extends Entities.Entity {
+  Type: "ProjectArtifactGroup";
+  name: string;
+}
+
+export namespace ProjectArtifactGroupOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectArtifactGroupEntity> = registerSymbol("Operation", "ProjectArtifactGroupOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectArtifactGroupEntity> = registerSymbol("Operation", "ProjectArtifactGroupOperation.Delete");
+}
+
+export namespace ProjectArtifactOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectArtifactEntity> = registerSymbol("Operation", "ProjectArtifactOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectArtifactEntity> = registerSymbol("Operation", "ProjectArtifactOperation.Delete");
+}
+
+export const ProjectClassificationAnswerEmbedded: Type<ProjectClassificationAnswerEmbedded> = new Type<ProjectClassificationAnswerEmbedded>("ProjectClassificationAnswerEmbedded");
+export interface ProjectClassificationAnswerEmbedded extends Entities.EmbeddedEntity {
+  Type: "ProjectClassificationAnswerEmbedded";
+  question: Entities.Lite<ProjectClassificationItemEntity>;
+  answer: Entities.Lite<ProjectClassificationAnswerEntity>;
+  score: number;
+}
+
+export const ProjectClassificationAnswerEntity: Type<ProjectClassificationAnswerEntity> = new Type<ProjectClassificationAnswerEntity>("ProjectClassificationAnswer");
+export interface ProjectClassificationAnswerEntity extends Entities.Entity {
+  Type: "ProjectClassificationAnswer";
+  classificationItem: Entities.Lite<ProjectClassificationItemEntity>;
+  score: number;
+  order: number;
+  title: string;
+  description: string;
+}
+
+export const ProjectClassificationEntity: Type<ProjectClassificationEntity> = new Type<ProjectClassificationEntity>("ProjectClassification");
+export interface ProjectClassificationEntity extends Entities.Entity {
+  Type: "ProjectClassification";
+  project: Entities.Lite<ProjectEntity>;
+  answers: Entities.MList<ProjectClassificationAnswerEmbedded>;
+  classification: ProjectClassificationType;
+}
+
+export const ProjectClassificationItemEntity: Type<ProjectClassificationItemEntity> = new Type<ProjectClassificationItemEntity>("ProjectClassificationItem");
+export interface ProjectClassificationItemEntity extends Entities.Entity {
+  Type: "ProjectClassificationItem";
+  number: number;
+  title: string;
+  description: string;
+  answers: Entities.MList<ProjectClassificationAnswerEntity>;
+}
+
+export namespace ProjectClassificationItemOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectClassificationItemEntity> = registerSymbol("Operation", "ProjectClassificationItemOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectClassificationItemEntity> = registerSymbol("Operation", "ProjectClassificationItemOperation.Delete");
+}
+
+export namespace ProjectClassificationMessage {
+  export const ProjectClassificationAndTailoringWizard: MessageKey = new MessageKey("ProjectClassificationMessage", "ProjectClassificationAndTailoringWizard");
+  export const WelcomeToTheProjectClassificationAndTailoringWizard: MessageKey = new MessageKey("ProjectClassificationMessage", "WelcomeToTheProjectClassificationAndTailoringWizard");
+  export const PleaseSelectOneOfTheOptions: MessageKey = new MessageKey("ProjectClassificationMessage", "PleaseSelectOneOfTheOptions");
+  export const Start: MessageKey = new MessageKey("ProjectClassificationMessage", "Start");
+  export const ApplicationGuideLines: MessageKey = new MessageKey("ProjectClassificationMessage", "ApplicationGuideLines");
+  export const EvaluateEachFactorIndependentlyAndObjectively: MessageKey = new MessageKey("ProjectClassificationMessage", "EvaluateEachFactorIndependentlyAndObjectively");
+  export const WhenUncertainChooseTheHigherScorePrecautionaryPrinciple: MessageKey = new MessageKey("ProjectClassificationMessage", "WhenUncertainChooseTheHigherScorePrecautionaryPrinciple");
+  export const TheTotalSumIsAGuidelineAlsoConsiderQualitativeFactors: MessageKey = new MessageKey("ProjectClassificationMessage", "TheTotalSumIsAGuidelineAlsoConsiderQualitativeFactors");
+  export const SeekASecondOpinionForComplexEvaluations: MessageKey = new MessageKey("ProjectClassificationMessage", "SeekASecondOpinionForComplexEvaluations");
+  export const DocumentYourEvaluationBasisForLaterTraceability: MessageKey = new MessageKey("ProjectClassificationMessage", "DocumentYourEvaluationBasisForLaterTraceability");
+  export const Previous: MessageKey = new MessageKey("ProjectClassificationMessage", "Previous");
+  export const Next: MessageKey = new MessageKey("ProjectClassificationMessage", "Next");
+  export const SaveResults: MessageKey = new MessageKey("ProjectClassificationMessage", "SaveResults");
+  export const ProjectArtifactsFor0ProjectClassAre: MessageKey = new MessageKey("ProjectClassificationMessage", "ProjectArtifactsFor0ProjectClassAre");
+}
+
+export namespace ProjectClassificationOperation {
+  export const Save : Operations.ExecuteSymbol<ProjectClassificationEntity> = registerSymbol("Operation", "ProjectClassificationOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProjectClassificationEntity> = registerSymbol("Operation", "ProjectClassificationOperation.Delete");
+}
+
+export const ProjectClassificationType: EnumType<ProjectClassificationType> = new EnumType<ProjectClassificationType>("ProjectClassificationType");
+export type ProjectClassificationType =
+  "Small" |
+  "Medium" |
+  "Large";
+
 export const ProjectEmailRecipientEmbedded: Type<ProjectEmailRecipientEmbedded> = new Type<ProjectEmailRecipientEmbedded>("ProjectEmailRecipientEmbedded");
 export interface ProjectEmailRecipientEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectEmailRecipientEmbedded";
@@ -166,24 +268,33 @@ export interface ProjectEmailRecipientEmbedded extends Entities.EmbeddedEntity {
 }
 
 export const ProjectEntity: Type<ProjectEntity> = new Type<ProjectEntity>("Project");
-export interface ProjectEntity extends Entities.Entity {
+export interface ProjectEntity extends Entities.Entity, IProject {
   Type: "Project";
   name: string;
-  parent: Entities.Lite<ProjectEntity> | null;
-  projectManager: Entities.Lite<Authorization.UserEntity> | null;
+  type: ProjectType;
+  classificationType: ProjectClassificationType | null;
+  manager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
   state: ProjectState;
+  phase: ProjectPhase | null;
   plannedStartDate: string /*DateOnly*/ | null;
   plannedEndDate: string /*DateOnly*/ | null;
   averageDailyRate: number;
   enableEncryption: boolean;
   encryptedSecret: string | null;
-  isInternalProject: boolean;
-  projectOrganizationChart: Files.FilePathEmbedded | null;
+  isInternal: boolean;
+  organizationChart: Files.FilePathEmbedded | null;
 }
 
 export namespace ProjectFileType {
   export const ChartFile : Files.FileTypeSymbol = registerSymbol("FileType", "ProjectFileType.ChartFile");
+}
+
+export const ProjectLiteModel: Type<ProjectLiteModel> = new Type<ProjectLiteModel>("ProjectLiteModel");
+export interface ProjectLiteModel extends Entities.ModelEntity {
+  Type: "ProjectLiteModel";
+  name: string;
+  type: ProjectType;
 }
 
 export const ProjectMemberEntity: Type<ProjectMemberEntity> = new Type<ProjectMemberEntity>("ProjectMember");
@@ -283,6 +394,12 @@ export namespace ProjectMessage {
   export const ChildProjects: MessageKey = new MessageKey("ProjectMessage", "ChildProjects");
   export const PD: MessageKey = new MessageKey("ProjectMessage", "PD");
   export const DownloadChart: MessageKey = new MessageKey("ProjectMessage", "DownloadChart");
+  export const NeedsAProject: MessageKey = new MessageKey("ProjectMessage", "NeedsAProject");
+  export const Members: MessageKey = new MessageKey("ProjectMessage", "Members");
+  export const Plans: MessageKey = new MessageKey("ProjectMessage", "Plans");
+  export const Project0InsideProgram: MessageKey = new MessageKey("ProjectMessage", "Project0InsideProgram");
+  export const Parent: MessageKey = new MessageKey("ProjectMessage", "Parent");
+  export const IsAdmin: MessageKey = new MessageKey("ProjectMessage", "IsAdmin");
 }
 
 export namespace ProjectOperation {
@@ -300,11 +417,10 @@ export namespace ProjectPermission {
 
 export const ProjectPhase: EnumType<ProjectPhase> = new EnumType<ProjectPhase>("ProjectPhase");
 export type ProjectPhase =
-  "Initiation" |
-  "Planning" |
-  "Execution" |
-  "Billing" |
-  "Configuration";
+  "Initiating" |
+  "Planing" |
+  "Executing" |
+  "Closing";
 
 export const ProjectPositionEntity: Type<ProjectPositionEntity> = new Type<ProjectPositionEntity>("ProjectPosition");
 export interface ProjectPositionEntity extends Entities.Entity {
@@ -317,16 +433,24 @@ export namespace ProjectPositionOperation {
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
 }
 
-export const ProjectProgressType: EnumType<ProjectProgressType> = new EnumType<ProjectProgressType>("ProjectProgressType");
-export type ProjectProgressType =
-  "Ok" |
-  "Warning" |
-  "Danger";
-
 export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("ProjectState");
 export type ProjectState =
   "Active" |
   "Archived";
+
+export const ProjectTab: EnumType<ProjectTab> = new EnumType<ProjectTab>("ProjectTab");
+export type ProjectTab =
+  "Initiation" |
+  "Planning" |
+  "Execution" |
+  "Billing" |
+  "Configuration";
+
+export const ProjectType: EnumType<ProjectType> = new EnumType<ProjectType>("ProjectType");
+export type ProjectType =
+  "StandaloneProject" |
+  "Program" |
+  "ProjectInsideProgram";
 
 export const ProtocolAccess: EnumType<ProtocolAccess> = new EnumType<ProtocolAccess>("ProtocolAccess");
 export type ProtocolAccess =
@@ -356,7 +480,7 @@ export interface UserProjectMixin extends Entities.MixinEntity {
   phoneNumber: string | null;
   personnelNumber: string | null;
   principalForNotification: Entities.Lite<Authorization.UserEntity> | null;
-  organizationlUnit: OrganizationalUnitEntity | null;
+  organizationalUnit: OrganizationalUnitEntity | null;
   practice: PracticeEntity | null;
 }
 

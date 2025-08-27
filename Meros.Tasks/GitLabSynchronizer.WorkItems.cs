@@ -136,7 +136,7 @@ public partial class GitLabSynchronizer
                           ArchivedOn = info.ArchivedOn?.ToUniversalTime(),
                           Title = info.Title!.Trim(),
                           Project = this.project.ToLite(),
-                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().ProjectPrefix,
+                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().Prefix,
                           TaskNumber = info.TaskNumber,
                           CreationDate = info.CreationDate?.ToUniversalTime() ?? Clock.Now,
                           CreatedBy = info.CreatedBy ?? UserEntity.Current,

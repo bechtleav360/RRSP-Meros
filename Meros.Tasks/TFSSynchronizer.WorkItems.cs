@@ -354,7 +354,7 @@ public partial class TFSSynchronizer
                           ArchivedOn = pn.ArchivedOn,
                           Title = pn.Title,
                           Project = this.project.ToLite(),
-                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().ProjectPrefix,
+                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().Prefix,
                           TaskNumber = pn.TaskNumber,
                           CreationDate = pn.CreationDate,
                           CreatedBy = pn.CreatedBy,

@@ -1,0 +1,12 @@
+﻿.partial-score {
+    font-weight: bold;
+    float: right;
+    padding: 5px;
+    margin-top: -5px;
+}
+
+.total-score {
+    font-weight: bold;
+    padding: 5px;
+    font-size: larger;
+}

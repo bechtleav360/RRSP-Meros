@@ -31,7 +31,7 @@ export function DeliverablesTree(p: {
   connections: PSCClient.PSCConnection[];
   onFocus: (n: ProjectDeliverableEntity) => void;
   onSaveAndRemoveLock: (n: ProjectDeliverableEntity, s?: ProjectDeliverableEntity) => void;
-  svgRef: React.RefObject<SVGSVGElement>;
+  svgRef: React.RefObject<SVGSVGElement | null>;
 }) : React.JSX.Element {
 
   const [hovering, setHovering] = React.useState(false);

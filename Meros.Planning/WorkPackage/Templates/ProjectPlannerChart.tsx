@@ -1,14 +1,16 @@
-import { is, toLite } from '@framework/Signum.Entities';
+import { is, JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import * as React from 'react';
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils';
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
-import { useUpdatedRef } from '@framework/Hooks';
+import { useAPI, useUpdatedRef } from '@framework/Hooks';
 import { FontAwesomeIcon } from '@framework/Lines';
-import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity, ProjectPlannerModel } from '../Meros.Planning.WorkPackage';
+import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity, ProjectPlannerModel, EventEntity } from '../Meros.Planning.WorkPackage';
 import { minusWorkingDays, NodeInfo, plusWorkingDays, PreviousVersionInfo, WPInfo } from './ProjectPlannerPage';
 import { isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient';
-
+import { Finder } from '../../../../Framework/Signum/React/Finder';
+import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/TextEllipsis';
+import { Color } from '@framework/Basics/Color'
 
 export const PLAN_LINE_COLOR = '#e2e6e9';
 export const PLAN_HEADER_COLOR = '#f2f4f6';
@@ -42,19 +44,19 @@ interface DependencyLine {
 }
 export function ProjectPlannerChart(p: {
   div: HTMLDivElement;
-  svgRef: React.RefObject<SVGSVGElement>;
+  svgRef: React.RefObject<SVGSVGElement | null>;
   connections: PSCClient.PSCConnection[];
   nodes: NodeInfo[];
   startDate: DateTime;
   endDate: DateTime;
-  projectPlan: ProjectPlanEntity | null;
+  projectPlan: ProjectPlanEntity;
   expandedNodes: number[];
   setStartDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
   setEndDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
   model: ProjectPlannerModel;
   wpInfoMap: Map<string | number, WPInfo> | null;
   previousVersionMap: Map<string | number, PreviousVersionInfo> | null;
-}): React.JSX.Element {
+}): React.JSX.Element | string {
   const [mouseIsDown, setMouseIsDown] = React.useState(false);
   const [mouseIsMoved, setMouseIsMoved] = React.useState(false);
 
@@ -88,15 +90,25 @@ export function ProjectPlannerChart(p: {
     prev: 8
   });
 
+  const events = useAPI(() => p.projectPlan?.events.length == 0 ? Promise.resolve(null) : Finder.fetchEntities({
+    queryName: EventEntity,
+    filterOptions: [{ token: EventEntity.token(a => a.entity), operation: 'IsIn', value: p.projectPlan?.events.map(e => e.element) }]
+  }), [p.projectPlan?.events]);
+
   React.useEffect(() => {
     p.div.addEventListener("wheel", handleWheel, { passive: false, capture: true });
     return () => {
       p.div.removeEventListener("wheel", handleWheel);
     };
   }, []);
-  const ignoreRisk = p.model.earliestPossibleEnd;
+
   var datePair = useUpdatedRef({ startDate: p.startDate, endDate: p.endDate });
+
+  if (events === undefined)
+    return JavascriptMessage.loading.niceToString();
+
   var nodesMap = p.nodes.filter(n => !n.node.isNew).toMap(n => n.node.id, n => n.node);
+  const ignoreRisk = p.model.earliestPossibleEnd;
   const dependencies: Array<DependencyLine> = [];
   p.nodes.filter(wpi => wpi.node.prerequisites.length > 0 &&
     (((p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && wpi.node.startDate && wpi.node.endDate) ||
@@ -368,6 +380,7 @@ export function ProjectPlannerChart(p: {
           plusWorkingDays(prevStartDate, prevWP.duration * wp.progress) : undefined;
         let prevProgressWidth = prevStartX && prevProgressDate ? posX(DateTime.min(prevProgressDate, p.endDate)) - prevStartX : undefined;
         let prevIsMilestone = prevWP?.startDate && prevWP?.endDate && prevWP.startDate == prevWP.endDate;
+        let baselineColor = p.projectPlan?.baselineColor ?? PLAN_PREVIOUS;
         return (
           <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
             {rowBG && <rect className="animated-rect" transform={translate(0, 0)} width={divWidth} height={rowHeight} strokeWidth="0" fill={rowBG} />}
@@ -411,7 +424,7 @@ export function ProjectPlannerChart(p: {
             </g>}
             {prevStartX && prevEndX && <g transform={translate(prevStartX, yRule.size('prevMargin'))}>
               {prevIsMilestone && prevStartDate && prevStartDate > p.startDate && prevStartDate < p.endDate && <g transform={translate(- milestoneSize / 2, -5)}>
-                <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={PLAN_PREVIOUS} opacity={prevWP!.progress < 1 ? 0.3 : 1} />
+                <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={baselineColor} opacity={prevWP!.progress < 1 ? 0.3 : 1} />
               </g>}
               {prevWP!.progress < 1 && <rect
                 className="animated-rect"
@@ -419,17 +432,17 @@ export function ProjectPlannerChart(p: {
                 width={prevWidth}
                 height={yRule.size('prev')}
                 strokeWidth="1"
-                fill={PLAN_PREVIOUS}
+                fill={baselineColor}
                 opacity={0.3}
                 rx={3} />}
-              {prevProgressWidth && prevProgressWidth > 4 && <StartRoundedRect width={prevProgressWidth} height={yRule.size('prev')} color={PLAN_PREVIOUS} />}
+              {prevProgressWidth && prevProgressWidth > 4 && <StartRoundedRect width={prevProgressWidth} height={yRule.size('prev')} color={baselineColor} />}
               {prevWP!.progress == 1 && <rect
                 className="animated-rect"
                 transform={translate(0, 0)}
                 width={prevWidth}
                 height={yRule.size('prev')}
                 strokeWidth="1"
-                fill={PLAN_PREVIOUS}
+                fill={baselineColor}
                 rx={3} />}
             </g>}
 
@@ -503,6 +516,40 @@ export function ProjectPlannerChart(p: {
         }
         )}
     </g>
+    {/* events*/}
+    {events && <g>
+      {events.map(event => {
+        var eventHight = 10;
+        var eventWidth = 30;
+        var eventPosX = posX(DateTime.fromISO(event.date).plus({ days: 1 }));
+        let eventStartX = eventPosX;
+        let eventColor = event.color ? event.color : "orange";
+        return (
+          <g key={"event" + event.id} className="animated-rect" >
+            <rect
+              className="animated-rect"
+              transform={translate(eventStartX, 12)}
+              width={eventWidth}
+              height={eventHight}
+              fill={eventColor}
+            />
+            <TextEllipsis className="animated-rect"
+              transform={translate(eventStartX + 2, 12 + eventHight / 2)}
+              maxWidth={eventWidth - 2}
+              textAnchor="start"
+              dominantBaseline="middle"
+              cursor="default"
+              style={{ fontSize: "10px", fill: Color.parse(eventColor).opositePole().toString() }}
+            >{event.name}</TextEllipsis>
+            <line className="animated-rect" x1={eventStartX} y1={12} x2={eventStartX} y2={yRule.end('days')} stroke={eventColor} />
+            <title>
+              {event.description ?? event.name}
+            </title>
+          </g>
+        );
+      })}
+    </g>}
+
     {currentDate && <g transform={translate(posX(currentDate), 0)}>
       <line x1={0} y1={0} x2={0} y2={p.div.clientHeight} strokeDasharray="5" stroke='red' />
       <path d='M 0 0 H 12 L 8 4 L 12 9 H 0 Z' fill='red' />

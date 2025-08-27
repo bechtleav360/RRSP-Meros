@@ -1,0 +1,372 @@
+using Meros.Project;
+using Meros.Project.Customers;
+using Meros.Protocol;
+using Signum.Files;
+using Signum.Mailing.Templates;
+using Signum.Word;
+
+namespace Meros.StatusReport;
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class StatusReportEntity : Entity
+{
+    public DateOnly ReportDate { get; set; } = Clock.Today;
+
+    [InTypeScript(false)]
+    public bool IsLast { get; private set; }
+
+    public Lite<ProjectEntity> Owner { get; set; }
+
+    public Lite<CustomerEntity>? Customer { get; set; }
+    
+    public ProjectOverallProgressEmbedded LastOverallProgress { get; set; }
+    
+    public ProjectOverallProgressEmbedded OverallProgress { get; set; }
+
+    [AutoExpandSubTokens(false)]
+    public ProjectProgressStatusEmbedded Budget { get; set; }
+
+    [AutoExpandSubTokens(false)]
+    public ProjectProgressStatusEmbedded Scope { get; set; }
+
+    [AutoExpandSubTokens(false)]
+    public ProjectProgressStatusEmbedded TimeLine { get; set; }
+
+    [AutoExpandSubTokens(false)]
+    public ProjectProgressStatusEmbedded Resources { get; set; }
+
+    [AutoExpandSubTokens(false)]
+    public ProjectProgressStatusEmbedded RisksAndIssues { get; set; }
+
+    [AutoExpandSubTokens(false)]
+    public ProjectProgressStatusEmbedded Dependencies { get; set; }
+
+    [NotNullValidator(DisabledInModelBinder = true)]
+    public ConsumedTimeStatisticsEmbedded ConsumedTime { get; set; }
+    public ConsumedCostStatisticsEmbedded? ConsumedCost { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<RiskOrIssueEmbedded> TopRisksAndIssues { get; set; } = new MList<RiskOrIssueEmbedded>();
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<MilestoneEmbedded> RecentMilestones { get; set; } = new MList<MilestoneEmbedded>();
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<CompletedActivityEmbedded> LastImportantActivities { get; set; } = new MList<CompletedActivityEmbedded>();
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<NextActivityEmbedded> NextImportantActivities { get; set; } = new MList<NextActivityEmbedded>();
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<PendingDecisionEmbedded> PendingDecisions { get; set; } = new MList<PendingDecisionEmbedded>();
+
+    [DefaultFileType(nameof(ProjectStatusReportFileType.ProjectStatusReport), nameof(ProjectStatusReportFileType))]
+    public FilePathEmbedded? GeneratedFile { get; set; }
+
+    public bool AddOrderPositionsToReport { get; set; }
+    
+    public bool IncludeNonBillableOrderPositions { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Owner} / {ReportDate.ToShortDateString()}");
+}
+
+[AutoInit]
+public static class StatusReportOperation
+{
+    public static readonly ConstructSymbol<StatusReportEntity>.From<ProjectEntity> NewStatusReport;
+    public static readonly ConstructSymbol<StatusReportEntity>.From<StatusReportEntity> Clone;
+    public static readonly ExecuteSymbol<StatusReportEntity> Save;
+    public static readonly ExecuteSymbol<StatusReportEntity> RecalculateTimeAndCost;
+    public static readonly ExecuteSymbol<StatusReportEntity> Generate;
+    public static readonly ExecuteSymbol<StatusReportEntity> SendEmail;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> AddStatusReport;
+
+    public static readonly DeleteSymbol<StatusReportEntity> Delete;
+}
+
+public class ProjectOverallProgressEmbedded : EmbeddedEntity
+{
+    public ProgressType Status { get; set; }
+
+    [NumberBetweenValidator(0, 1), Format("p")]
+    public decimal Progress { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string Comment { get; set; }
+
+    public ProjectOverallProgressEmbedded Clone() =>
+      new ProjectOverallProgressEmbedded
+      {
+          Status = Status,
+          Progress = Progress,
+          Comment = Comment
+      };
+}
+
+
+public class ProjectProgressStatusEmbedded : EmbeddedEntity
+{
+    public ProgressType Status { get; set; }
+
+    public ProgressType LastStatus { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? Comment { get; set; }
+
+    public ProgressType? TempReportingLastStatus { get; set; }
+    public ProgressType? TempReportingStatus { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? TempReportingComment { get; set; }
+
+    [StringLengthValidator(Max = 200)]
+    public string? TempReportingReason { get; set; }
+
+    [AutoExpressionField]
+    public ProgressType TempOrRealStatus => As.Expression(() => TempReportingStatus ?? Status);
+
+    [AutoExpressionField]
+    public string? TempOrRealComment => As.Expression(() => TempReportingComment ?? Comment);
+
+    public ProjectProgressStatusEmbedded Clone() =>
+        new ProjectProgressStatusEmbedded
+        {
+            Status = Status,
+            LastStatus = Status,
+            Comment = Comment,
+
+            TempReportingStatus = TempReportingStatus,
+            TempReportingLastStatus = TempReportingLastStatus,
+            TempReportingComment = TempReportingComment,
+            TempReportingReason = TempReportingReason,
+        };
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(TempReportingReason) && TempReportingReason.IsNullOrEmpty() && TempReportingStatus.HasValue)
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
+        return base.PropertyValidation(pi);
+    }
+}
+
+public enum RiskOrIssueType 
+{
+    Risk,
+    Issue,
+}
+
+
+public class RiskOrIssueEmbedded : EmbeddedEntity
+{
+    public RiskOrIssueType Type { get; set; }
+
+    [StringLengthValidator(Min=3, Max = 150)]
+    public string RiskOrIssue { get; set; }
+
+    [StringLengthValidator(Min=3, Max = 150)]
+    public string MitigationMeasure { get; set; }
+
+    public RiskOrIssueEmbedded Clone() =>
+       new RiskOrIssueEmbedded
+       {
+           Type = Type,
+           RiskOrIssue = RiskOrIssue,
+           MitigationMeasure = MitigationMeasure
+       };
+}
+
+public class MilestoneEmbedded : EmbeddedEntity
+{
+    [StringLengthValidator(Min = 3, Max = 150)]
+    public string Milestone { get; set; }
+
+    public DateOnly TargetDate { get; set; }
+
+    public DateOnly? ActualDate { get; set; }
+
+    public MilestoneEmbedded Clone() =>
+      new MilestoneEmbedded
+      {
+          Milestone = Milestone,
+          TargetDate = TargetDate,
+          ActualDate = ActualDate
+      };
+}
+
+public class CompletedActivityEmbedded : EmbeddedEntity
+{
+    [StringLengthValidator(Min = 3, Max = 150)]
+    public string Activity { get; set; }
+
+    public DateOnly? CompletedOn { get; set; }
+}
+
+public class NextActivityEmbedded : EmbeddedEntity
+{
+    [StringLengthValidator(Min = 3, Max = 150)]
+    public string Activity { get; set; }
+
+    public DateOnly? TargetDate { get; set; }
+}
+
+
+public class PendingDecisionEmbedded : EmbeddedEntity
+{
+    [StringLengthValidator(Min = 3, Max = 150)]
+    public string Description { get; set; }
+
+    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    public Lite<IProjectMember> Responsible { get; set; }
+
+    public DateOnly? Date { get; set; }
+
+    [StringLengthValidator(Max = 150)]
+    public string? Comment { get; set; }
+
+    public PendingDecisionEmbedded Clone() =>
+      new PendingDecisionEmbedded
+      {
+          Description = Description,
+          Responsible = Responsible,
+          Comment = Comment,
+          Date = Date
+      };
+}
+
+public class ConsumedTimeStatisticsEmbedded : EmbeddedEntity
+{
+    [Unit("hrs")]
+    public decimal? MaxTime { get; set; }
+    [Unit("hrs")]
+    public decimal ConsumedTime { get; set; }
+    [Unit("hrs")]
+    public decimal BilledTime { get; set; }
+
+    internal ConsumedTimeStatisticsEmbedded Clone() => new ConsumedTimeStatisticsEmbedded
+    {
+        MaxTime = MaxTime,
+        ConsumedTime = ConsumedTime,
+        BilledTime = BilledTime
+    };
+}
+
+public class ConsumedCostStatisticsEmbedded : EmbeddedEntity
+{
+    [Unit("€")]
+    public decimal? MaxCost { get; set; }
+    [Unit("€")]
+    public decimal ConsumedCost { get; set; }
+    [Unit("€")]
+    public decimal BilledCost { get; set; }
+
+    internal ConsumedCostStatisticsEmbedded Clone() => new ConsumedCostStatisticsEmbedded
+    {
+        MaxCost = MaxCost,
+        ConsumedCost = ConsumedCost,
+        BilledCost = BilledCost
+    };
+}
+
+[AutoInit]
+public static class ProjectStatusReportFileType
+{
+    public static readonly FileTypeSymbol ProjectStatusReport;
+}
+
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class StatusReportTemplateEntity : Entity
+{    
+    public Lite<ProjectEntity> Owner { get; set; }
+
+    public Lite<CustomerEntity>? Customer { get; set; }
+ 
+    public Lite<WordTemplateEntity> Template { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Customer} {Owner}");
+}
+
+[AutoInit]
+public static class StatusReportTemplateOperation
+{
+    public static readonly ExecuteSymbol<StatusReportTemplateEntity> Save;
+    public static readonly DeleteSymbol<StatusReportTemplateEntity> Delete;
+}
+
+
+public enum ProjectStatusReportMessage
+{
+    ProjectStatusOverview,
+    KeyProjectIndicators,
+    TopRisksAndIssues,
+    RecentMilestones,
+    KeyIndicator,
+    ImportantActivitiesInTheLastTwoWeeks,
+    ImportantActivitiesInTheNextTwoWeeks,
+    [Description("Pending Decisions / Open Items / Information")]
+    PendingDecisionsOpenItemsInformation, 
+    InvalidPresentationFormat,
+    [Description("Alternative text for {0} is not set!")]
+    AlternativeTextFor0IsNotSet,
+    ProgressFromLast,
+    ReportTemplate,
+    LastProjectStatusReport,
+    FirstAssignATemplateToThisProject,
+    NoComment,
+    Next,
+    Previous,
+    ReportDate,
+    ImportFromProjectRisks,
+    ImportFromMilestones,
+    ImportFromProtocolPoints,
+    ThereIsNotAnyProjectStatusReportForThisProject,
+    PleaseFirstGenerateTheReportFile,
+    StatusReportEmailTemplateIsNotConfigured,
+    TheStatusReportFileIsNotGenerated,
+    StatusReportTemplateNotFound,
+
+    NoReportFound,
+    SourceNotUpdated,
+    UpdateInTheFutureAvailable,
+
+    [Description("(Last report date {0})")]
+    LastReportDate0,
+    AggregateChildrens,
+    Reason,
+}
+
+public enum SpecialUserQueryType
+{
+    StatusReport,
+}
+
+[AutoInit]
+public static class SpecialUserQueryPermission
+{
+    public static PermissionSymbol ChangeSpecialUserQuery;
+}
+
+public class UserQueryMixin : MixinEntity
+{
+    UserQueryMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    [UniqueIndex(AllowMultipleNulls = true)]
+    public SpecialUserQueryType? SpecialUserQuery { get; set; }
+}
+
+
+public class ProjectStatusReportMixin : MixinEntity
+{
+    ProjectStatusReportMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<EmailTemplateEntity>? StatusReportEmailTemplate { get; set; }
+}

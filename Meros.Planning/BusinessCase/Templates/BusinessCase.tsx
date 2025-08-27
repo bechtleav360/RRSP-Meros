@@ -5,7 +5,7 @@ import * as Services from '@framework/Services'
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { ProjectGoalEntity } from '../../PSC/Meros.Planning.PSC';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { ProjectRiskEntity } from '../../../Meros.Risk/Meros.Risk';
+import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
 import MarkdownLine from '../../Base/Templates/MarkdownLine';
 import { Tabs, Tab } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
@@ -44,7 +44,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
 
             <div className="row">
               <div className="col-sm-3">
-                <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly view={false} label={BusinessCaseMessage.ProjectName.niceToString()} />
+                <EntityLine ctx={ctx.subCtx(b => b.owner)} readOnly view={false} label={BusinessCaseMessage.ProjectName.niceToString()} />
               </div>
               <div className="col-sm-9">
                 <MarkdownLine ctx={ctx.subCtx(b => b.clientSummary)} />
@@ -98,12 +98,12 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
           </div>
 
           <div className='mt-2'>
-            <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={ProjectRiskEntity} parentEntity={ctx.value} columns={[
-              { token: ProjectRiskEntity.token(r => r.riskNumber) },
-              { token: ProjectRiskEntity.token(r => r.type) },
-              { token: ProjectRiskEntity.token(r => r.title) },
-              { token: ProjectRiskEntity.token(r => r.probability) },
-              { token: ProjectRiskEntity.token(r => r.impact) },
+            <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} columns={[
+              { token: RiskEntity.token(r => r.riskNumber) },
+              { token: RiskEntity.token(r => r.type) },
+              { token: RiskEntity.token(r => r.title) },
+              { token: RiskEntity.token(r => r.probability) },
+              { token: RiskEntity.token(r => r.impact) },
             ]} />
           </div>
         </Tab>

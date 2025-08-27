@@ -17,18 +17,6 @@ export interface ProjectStakeholderMixin extends Entities.MixinEntity {
   stakeholderStrategies: StakeholderStrategyEmbedded | null;
 }
 
-export const ProjectStakeholderTemplateEntity: Type<ProjectStakeholderTemplateEntity> = new Type<ProjectStakeholderTemplateEntity>("ProjectStakeholderTemplate");
-export interface ProjectStakeholderTemplateEntity extends Entities.Entity {
-  Type: "ProjectStakeholderTemplate";
-  project: Entities.Lite<Project.ProjectEntity>;
-  template: Entities.Lite<Word.WordTemplateEntity>;
-}
-
-export namespace ProjectStakeholderTemplateOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectStakeholderTemplateEntity> = registerSymbol("Operation", "ProjectStakeholderTemplateOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectStakeholderTemplateEntity> = registerSymbol("Operation", "ProjectStakeholderTemplateOperation.Delete");
-}
-
 export const StakeholderAffectednessType: EnumType<StakeholderAffectednessType> = new EnumType<StakeholderAffectednessType>("StakeholderAffectednessType");
 export type StakeholderAffectednessType =
   "Positive" |
@@ -65,8 +53,8 @@ export type StakeholderDegreeOfAffectedness =
 export const StakeholderEntity: Type<StakeholderEntity> = new Type<StakeholderEntity>("Stakeholder");
 export interface StakeholderEntity extends Entities.Entity {
   Type: "Stakeholder";
-  project: Entities.Lite<Project.ProjectEntity>;
-  projectMember: Entities.Lite<Project.IProjectMember> | null;
+  owner: Entities.Lite<Entities.Entity>;
+  member: Entities.Lite<Project.IProjectMember> | null;
   name: string;
   role: string;
   email: string | null;
@@ -119,7 +107,7 @@ export namespace StakeholderMessage {
 export const StakeholderModel: Type<StakeholderModel> = new Type<StakeholderModel>("StakeholderModel");
 export interface StakeholderModel extends Entities.ModelEntity {
   Type: "StakeholderModel";
-  project: Entities.Lite<Project.ProjectEntity>;
+  owner: Entities.Lite<Project.ProjectEntity>;
 }
 
 export namespace StakeholderOperation {
@@ -138,5 +126,17 @@ export interface StakeholderStrategyEmbedded extends Entities.EmbeddedEntity {
   satisfied: string | null;
   informed: string | null;
   closelyManaged: string | null;
+}
+
+export const StakeholderTemplateEntity: Type<StakeholderTemplateEntity> = new Type<StakeholderTemplateEntity>("StakeholderTemplate");
+export interface StakeholderTemplateEntity extends Entities.Entity {
+  Type: "StakeholderTemplate";
+  owner: Entities.Lite<Project.ProjectEntity>;
+  template: Entities.Lite<Word.WordTemplateEntity>;
+}
+
+export namespace StakeholderTemplateOperation {
+  export const Save : Operations.ExecuteSymbol<StakeholderTemplateEntity> = registerSymbol("Operation", "StakeholderTemplateOperation.Save");
+  export const Delete : Operations.DeleteSymbol<StakeholderTemplateEntity> = registerSymbol("Operation", "StakeholderTemplateOperation.Delete");
 }
 
