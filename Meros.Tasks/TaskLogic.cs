@@ -250,8 +250,8 @@ public static class TaskLogic
               .WithUniqueIndexMList(a => a.Labels, mle => new { mle.Element, mle.Parent })
               .WithExpressionFrom((ProjectEntity p) => p.Tasks())
               .WithExpressionFrom((ColumnEntity c) => c.Tasks())
-              .WithExpressionWithParameter(TaskMessage.Label, LabelLogic.LabelTypesCache, (t, lt) => t.LabelByType(lt))
-              .WithExpressionWithParameter(TaskMessage.InheritedLabel, LabelLogic.LabelTypesCache, (t, lt) => t.InheritedLabelByType(lt))
+              .WithExpressionWithParameter(TaskMessage.Label, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
+              .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
               .WithQuery(() => c => new
               {
                   Entity = c,
