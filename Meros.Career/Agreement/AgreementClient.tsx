@@ -92,16 +92,18 @@ export namespace AgreementClient {
       allowEmptyValue: false,
       customComponent: alp => <TextAreaLine {...alp} valueHtmlAttributes={{ rows: 5, placeholder: AgreementMessage.LetYourPricipleKnowWhatYouWishToRevise.niceToString() + " ..." }} />,
     }).then(promise => {
-      API.sendRejectEmail(ctx.entity.id, promise)
-        .then(() => {
-          MessageModal.show({
-            title: "Info",
-            message: AgreementMessage.TheRejectionMessageWasSendToYourPrincipal.niceToString(),
-            buttons: "ok",
-            icon: "info",
+      if (promise != undefined) {
+        API.sendRejectEmail(ctx.entity.id, promise)
+          .then(() => {
+            MessageModal.show({
+              title: "Info",
+              message: AgreementMessage.TheRejectionMessageWasSendToYourPrincipal.niceToString(),
+              buttons: "ok",
+              icon: "info",
+            });
           });
-        });
-      return ctx.defaultClick();
+        return ctx.defaultClick();
+      }
     });
     }
     Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
