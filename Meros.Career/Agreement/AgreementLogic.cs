@@ -61,7 +61,7 @@ public static class AgreementLogic
         {
             sb.AppendLine($"## {heading}");
             sb.AppendLine();
-            sb.AppendLine($"{(completed ? "[x]" : "[ ]")} Abgeschlossen");
+            sb.AppendLine($"{(completed ? "- [x]" : "- [ ]")} Abgeschlossen");
             sb.AppendLine();
 
             foreach (var item in args)
