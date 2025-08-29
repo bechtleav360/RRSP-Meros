@@ -1,7 +1,7 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import { Navigator, EntitySettings } from '@framework/Navigator';
-import { AgreementEntity, AgreementMessage, AgreementOperation, AgreementState, AgreementTargetEntity, AgreementDownloadModel } from "./Meros.Career.Agreement";
+import { AgreementEntity, AgreementMessage, AgreementOperation, AgreementState, AgreementTargetEntity, AgreementDownloadModel, AgreementPermission } from "./Meros.Career.Agreement";
 import { Constructor } from "@framework/Constructor";
 import { Finder } from "@framework/Finder";
 import { UserEntity, UserState } from "@extensions/Signum.Authorization/Signum.Authorization";
@@ -16,6 +16,8 @@ import Agreement from "./Templates/Agreement";
 import { Lite } from "@framework/Signum.Entities";
 import { ajaxPost, ajaxPostRaw, saveFile } from "../../../Framework/Signum/React/Services";
 import { newLite } from "@framework/Reflection";
+import { AuthClient } from "../../../Framework/Extensions/Signum.Authorization/AuthClient";
+import { isPermissionAuthorized } from '@framework/AppContext'
 
 export namespace AgreementClient {
   
@@ -106,26 +108,28 @@ export namespace AgreementClient {
       }
     });
     }
-    //Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
-    //  if (ctx.findOptions.queryKey != AgreementEntity.typeName)
-    //    return undefined;
+    Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
+      if (ctx.findOptions.queryKey != AgreementEntity.typeName)
+        return undefined;
+      if (isPermissionAuthorized(AgreementPermission.ShowAgreementDownload))
+        return undefined;
 
-    //  return (
-    //    {
-    //      order: -1,
-    //      button: <button className="btn btn-success ms-2"
-    //        onClick={e => {
-    //          e.preventDefault();
-    //          Navigator.view(AgreementDownloadModel.New(), {
-    //            title: "Download Selection",
-    //            modalSize: "md"
-    //          }).then(adm => API.downloadAgreementAsZip(adm));
-    //        }}>
-    //        <FontAwesomeIcon icon="file-text" /> Download
-    //      </button>
-    //    }
-    //  );
-    //});
+      return (
+        {
+          order: -1,
+          button: <button className="btn btn-success ms-2"
+            onClick={e => {
+              e.preventDefault();
+              Navigator.view(AgreementDownloadModel.New(), {
+                title: "Download Selection",
+                modalSize: "md"
+              }).then(adm => API.downloadAgreementAsZip(adm));
+            }}>
+            <FontAwesomeIcon icon="file-text" /> Download
+          </button>
+        }
+      );
+    });
 
 
   export function HelpIcon(): React.JSX.Element {

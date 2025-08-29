@@ -43,6 +43,12 @@ public static class AgreementFileType
     public static FileTypeSymbol MarkdownFileType;
 }
 
+[AutoInit]
+public static class AgreementPermission
+{
+    public static PermissionSymbol ShowAgreementDownload;
+}
+
 [EntityKind(EntityKind.Part, EntityData.Transactional)]
 public class AgreementTargetEntity : Entity, ICanBeOrdered
 {

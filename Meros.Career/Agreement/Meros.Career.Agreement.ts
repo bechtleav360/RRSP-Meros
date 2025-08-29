@@ -5,6 +5,7 @@
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
+import * as Basics from '../../../Framework/Signum/React/Signum.Basics'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Career from '../Meros.Career'
@@ -69,6 +70,10 @@ export namespace AgreementOperation {
   export const Reopen : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Reopen");
   export const Save : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Save");
   export const Delete : Operations.DeleteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Delete");
+}
+
+export namespace AgreementPermission {
+  export const ShowAgreementDownload : Basics.PermissionSymbol = registerSymbol("Permission", "AgreementPermission.ShowAgreementDownload");
 }
 
 export const AgreementState: EnumType<AgreementState> = new EnumType<AgreementState>("AgreementState");

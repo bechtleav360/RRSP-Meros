@@ -41,6 +41,8 @@ public static class AgreementLogic
 
             FileTypeLogic.Register(AgreementFileType.MarkdownFileType, agreementMarkdownFolder);
 
+            PermissionLogic.RegisterTypes(typeof(AgreementPermission));
+
             AgreementGraph.Register();
 
             sb.Include<AgreementTargetEntity>()
