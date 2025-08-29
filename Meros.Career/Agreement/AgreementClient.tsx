@@ -106,26 +106,26 @@ export namespace AgreementClient {
       }
     });
     }
-    Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
-      if (ctx.findOptions.queryKey != AgreementEntity.typeName)
-        return undefined;
+    //Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
+    //  if (ctx.findOptions.queryKey != AgreementEntity.typeName)
+    //    return undefined;
 
-      return (
-        {
-          order: -1,
-          button: <button className="btn btn-success ms-2"
-            onClick={e => {
-              e.preventDefault();
-              Navigator.view(AgreementDownloadModel.New(), {
-                title: "Download Selection",
-                modalSize: "md"
-              }).then(adm => API.downloadAgreementAsZip(adm));
-            }}>
-            <FontAwesomeIcon icon="file-text" /> Download
-          </button>
-        }
-      );
-    });
+    //  return (
+    //    {
+    //      order: -1,
+    //      button: <button className="btn btn-success ms-2"
+    //        onClick={e => {
+    //          e.preventDefault();
+    //          Navigator.view(AgreementDownloadModel.New(), {
+    //            title: "Download Selection",
+    //            modalSize: "md"
+    //          }).then(adm => API.downloadAgreementAsZip(adm));
+    //        }}>
+    //        <FontAwesomeIcon icon="file-text" /> Download
+    //      </button>
+    //    }
+    //  );
+    //});
 
 
   export function HelpIcon(): React.JSX.Element {
