@@ -72,6 +72,7 @@ public static class PortfolioExtLogic
 
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
+            QueryLogic.Expressions.Register((PortfolioEntity p) => p.Projects());
 
             sb.Include<KeyResultEntity>()
                   .WithQuery(() => e => new
