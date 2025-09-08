@@ -34,26 +34,19 @@ public static class AgreementOperation
     public static readonly ExecuteSymbol<AgreementEntity> Close;
     public static readonly ExecuteSymbol<AgreementEntity> Reopen;
     public static readonly ExecuteSymbol<AgreementEntity> Save;
-    public static readonly ExecuteSymbol<AgreementEntity> CreateDocument;
     public static readonly DeleteSymbol<AgreementEntity> Delete;
-}
-
-[AutoInit]
-public static class AgreementTask
-{
-    public static SimpleTaskSymbol AgreementCreateMarkdownFile;
-}
-
-[AutoInit]
-public static class AgreementProcessAlgorithm
-{
-    public static readonly ProcessAlgorithmSymbol AgreementCreateMarkdownFile;
 }
 
 [AutoInit]
 public static class AgreementFileType
 {
     public static FileTypeSymbol MarkdownFileType;
+}
+
+[AutoInit]
+public static class AgreementPermission
+{
+    public static PermissionSymbol ShowAgreementDownload;
 }
 
 [EntityKind(EntityKind.Part, EntityData.Transactional)]
@@ -132,20 +125,22 @@ public enum AgreementMessage
     GeneralSkills,
     CreateCertificate,
     CreateTraining,
+    [Description("Add a comment*")]
     AddAComment,
     LetYourPricipleKnowWhatYouWishToRevise,
-    [Description("Letting your principle know what changes you wish to make, helps them revie and adjust the agreement more quickly.")]
+    [Description("Letting your principle know what changes you wish to make, helps them review and adjust the agreement more quickly.")]
     HelpTextRejectionComment,
     TheRejectionMessageWasSendToYourPrincipal,
     AgreementRejection,
     [Description("User {0} rejected the agreement made previous with the following comment {1}")]
     User0RejectedTheAgreementMadePreviousWithTheFollowingComment1,
+    DownloadSelection,
 }
 
 public class AgreementDownloadModel : ModelEntity {
 
     public bool DownloadAll { get; set; }
 
-    public Lite<PracticeEntity> Practice { get; set; }
+    public Lite<PracticeEntity>? Practice { get; set; }
 
 };

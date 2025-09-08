@@ -20,18 +20,18 @@ import { CheckInEntity, CheckInType } from '../CheckIns/Meros.Career.CheckIn';
 
 export namespace Cryptography {
   export async function getWebCryptoKey(pass: string): Promise<CryptoKey> {
-    const encoded = await crypto.subtle.digest({ name: "SHA-256" }, encode(pass));
+    const encoded = await crypto.subtle.digest({ name: "SHA-256" }, new Uint8Array(encode(pass)));
     const key = await window.crypto.subtle.importKey("raw", encoded, { name: "AES-CBC" }, false, ["encrypt", "decrypt"]);
     return key;
   }
 
   export async function encryptData(key: CryptoKey, data: string): Promise<string> {
     const vector = crypto.getRandomValues(new Uint8Array(16));
-    const result = await crypto.subtle.encrypt({ name: "AES-CBC", iv: vector }, key, encode(data));
+    const result = await crypto.subtle.encrypt({ name: "AES-CBC", iv: vector }, key, new Uint8Array(encode(data)));
 
     const packedResult = JSON.stringify({
-      cipher: pack(result),
-      iv: pack(vector)
+      cipher: pack(result as ArrayBuffer),
+      iv: pack(vector.buffer)
     } satisfies EncryptedPair);
 
     return packedResult;

@@ -5,18 +5,17 @@
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
+import * as Basics from '../../../Framework/Signum/React/Signum.Basics'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Career from '../Meros.Career'
-import * as Scheduler from '../../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
-import * as Processes from '../../../Framework/Extensions/Signum.Processes/Signum.Processes'
 
 
 export const AgreementDownloadModel: Type<AgreementDownloadModel> = new Type<AgreementDownloadModel>("AgreementDownloadModel");
 export interface AgreementDownloadModel extends Entities.ModelEntity {
   Type: "AgreementDownloadModel";
   downloadAll: boolean;
-  practice: Entities.Lite<Career.PracticeEntity>;
+  practice: Entities.Lite<Career.PracticeEntity> | null;
 }
 
 export const AgreementEntity: Type<AgreementEntity> = new Type<AgreementEntity>("Agreement");
@@ -50,6 +49,7 @@ export namespace AgreementMessage {
   export const TheRejectionMessageWasSendToYourPrincipal: MessageKey = new MessageKey("AgreementMessage", "TheRejectionMessageWasSendToYourPrincipal");
   export const AgreementRejection: MessageKey = new MessageKey("AgreementMessage", "AgreementRejection");
   export const User0RejectedTheAgreementMadePreviousWithTheFollowingComment1: MessageKey = new MessageKey("AgreementMessage", "User0RejectedTheAgreementMadePreviousWithTheFollowingComment1");
+  export const DownloadSelection: MessageKey = new MessageKey("AgreementMessage", "DownloadSelection");
 }
 
 export const AgreementModel: Type<AgreementModel> = new Type<AgreementModel>("AgreementModel");
@@ -69,12 +69,11 @@ export namespace AgreementOperation {
   export const Close : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Close");
   export const Reopen : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Reopen");
   export const Save : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Save");
-  export const CreateDocument : Operations.ExecuteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.CreateDocument");
   export const Delete : Operations.DeleteSymbol<AgreementEntity> = registerSymbol("Operation", "AgreementOperation.Delete");
 }
 
-export namespace AgreementProcessAlgorithm {
-  export const AgreementCreateMarkdownFile : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "AgreementProcessAlgorithm.AgreementCreateMarkdownFile");
+export namespace AgreementPermission {
+  export const ShowAgreementDownload : Basics.PermissionSymbol = registerSymbol("Permission", "AgreementPermission.ShowAgreementDownload");
 }
 
 export const AgreementState: EnumType<AgreementState> = new EnumType<AgreementState>("AgreementState");
@@ -105,8 +104,4 @@ export type AgreementTargetType =
   "Learning" |
   "Experience" |
   "Text";
-
-export namespace AgreementTask {
-  export const AgreementCreateMarkdownFile : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "AgreementTask.AgreementCreateMarkdownFile");
-}
 

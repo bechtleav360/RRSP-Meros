@@ -40,17 +40,8 @@ public static class AgreementLogic
             QueryLogic.Expressions.Register((AgreementEntity p) => p.Next(), AgreementMessage.Next);
 
             FileTypeLogic.Register(AgreementFileType.MarkdownFileType, agreementMarkdownFolder);
-            SimpleTaskLogic.Register(AgreementTask.AgreementCreateMarkdownFile, (ScheduledTaskContext ctx) =>
-            {
-                var pkg = new PackageEntity();
 
-                var agreements = Database.Query<AgreementEntity>().Where(c => c.Document == null ).ToList();
-                
-                pkg.CreateLines(agreements);
-
-                return ProcessLogic.Create(AgreementProcessAlgorithm.AgreementCreateMarkdownFile, pkg).Execute(ProcessOperation.Execute).ToLite();
-            });
-            ProcessLogic.Register(AgreementProcessAlgorithm.AgreementCreateMarkdownFile, new AgreementMarkdownAlgorithm());
+            PermissionLogic.RegisterTypes(typeof(AgreementPermission));
 
             AgreementGraph.Register();
 
@@ -66,25 +57,72 @@ public static class AgreementLogic
         }
     }
 
-    public class AgreementMarkdownAlgorithm : IProcessAlgorithm
+    public static void GenerateAgreementDocuments(AgreementEntity agreement)
     {
-        public virtual void Execute(ExecutingProcess executingProcess)
+        void CreateMarkdownContent(StringBuilder sb, string heading, bool completed, IEnumerable<string> args)
         {
-            PackageEntity package = (PackageEntity)executingProcess.Data!;
+            sb.AppendLine($"## {heading}");
+            sb.AppendLine();
+            sb.AppendLine($"{(completed ? "- [x]" : "- [ ]")} Abgeschlossen");
+            sb.AppendLine();
 
-            var args = package.GetOperationArgs();
-
-            executingProcess.ForEachLine(package.Lines().Where(a => a.FinishTime == null), line =>
+            foreach (var item in args)
             {
-                var contract = (AgreementEntity)line.Target;
-                contract.Execute(AgreementOperation.CreateDocument);
+                sb.AppendLine(item);
+                sb.AppendLine();
+            }
+        }
 
-                line.FinishTime = Clock.Now;
-                line.Save();
+        using (OperationLogic.AllowSave<AgreementEntity>())
+        using (Transaction tr = new Transaction())
+        {
+            var sb = new StringBuilder();
+
+            sb.AppendLine($"# {agreement.User} ({agreement.AgreedOn})");
+            sb.AppendLine();
+
+            agreement.Targets.ForEach(t =>
+            {
+                var deadline = t.Deadline;
+
+                switch (t.Type)
+                {
+                    case AgreementTargetType.Certificate:
+                        var cert = t.Certificate!.Retrieve();
+                        CreateMarkdownContent(sb, $"{AgreementTargetType.Certificate.NiceToString()}: {cert.Name}",t.Completed, [$"Deadline: {deadline}", cert.Issuer!]);
+                        break;
+
+                    case AgreementTargetType.Training:
+                        var training = t.Training!.Retrieve();
+                        CreateMarkdownContent(sb, $"{AgreementTargetType.Training.NiceToString()}: {training.Name}",t.Completed, [$"Deadline: {deadline}", training.Issuer!]);
+                        break;
+
+                    case AgreementTargetType.Learning:
+                    case AgreementTargetType.Experience:
+                        t.SkillLevels.ForEach(s =>
+                        {
+                            var skill = s.Skill;
+                            var skillLevel = s.Level;
+                            var priorSkillLevel = skillLevel == 0 ? 0 : skillLevel - 1;
+                            var skillLevelDesc = skill.LevelDescriptions
+                                .FirstOrDefault(sl => sl.Level == skillLevel)?.Description ?? "";
+
+                            CreateMarkdownContent(sb,$"{t.Type.NiceToString()}: {skill.Name} ({priorSkillLevel}->{skillLevel})",t.Completed, [$"Deadline: {deadline}", "Skill Description:", skill.Description ?? "", "Skill Level Description:", skillLevelDesc]);
+                        });
+                        break;
+
+                    case AgreementTargetType.Text:
+                        CreateMarkdownContent(sb, "Personal Agreement:",t.Completed, [$"Deadline: {deadline}", t.Text!]);
+                        break;
+                }
             });
+
+            agreement.Document = new FilePathEmbedded(AgreementFileType.MarkdownFileType, $"agreement.{agreement.User}.md", Encoding.UTF8.GetBytes(sb.ToString())).SaveFile();
+            agreement.Save();
+
+            tr.Commit();
         }
     }
-
 }
 
 
@@ -129,69 +167,6 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
             },
         }.Register();
 
-        new Execute(AgreementOperation.CreateDocument)
-        {
-            FromStates = { AgreementState.Draft, AgreementState.Active },
-            ToStates = { AgreementState.Draft, AgreementState.Active },
-            CanBeNew = true,
-            CanBeModified = true,
-            Execute = (e, _) => {
-                var doc = new Document();
-                var builder = new DocumentBuilder(doc);
-
-                builder.Writeln($"# {e.User.ToString()} ({e.AgreedOn})");
-                builder.Writeln();
-                
-                e.Targets.ForEach(t =>
-                {
-                    var deadline = t.Deadline;
-                    switch (t.Type)
-                    {
-                        case AgreementTargetType.Certificate:
-                            var cert = t.Certificate!.Retrieve();
-                            var certName = cert.Name;
-                            var certIssuer = cert.Issuer;
-                            CreateMarkdownContent(builder, $"{AgreementTargetType.Certificate.NiceToString()}: {certName}", [$"Deadline: {deadline}", certIssuer!]);
-                            break;
-                        case AgreementTargetType.Training:
-                            var training = t.Training!.Retrieve();
-                            var trainingName = training.Name;
-                            var trainingIssuer = training.Issuer;
-                            CreateMarkdownContent(builder, $"{AgreementTargetType.Training.NiceToString()}: {trainingName}", [$"Deadline: {deadline}", trainingIssuer!]);
-                            break;
-                        case AgreementTargetType.Learning:
-                        case AgreementTargetType.Experience:
-                            var skillLevels = t.SkillLevels;
-                            var type = t.Type.NiceToString();
-                            skillLevels.ForEach(s =>
-                            {
-                                var skillLevel = s.Level;
-                                var skillName = s.Skill.Name;
-                                var skillDesc = s.Skill.Description;
-                                var skillLevelDesc = s.Skill.LevelDescriptions.Where(sl => sl.Level == skillLevel).Select(sl => sl.Description).ToString();
-                                CreateMarkdownContent(builder, $"{type}: {skillName} ({skillLevel})", [$"Deadline: {deadline}", "Skill Description:", skillDesc!, "Skill Level Description:", skillLevelDesc!]);
-                            });
-                            break;
-                        case AgreementTargetType.Text:
-                            var text = t.Text;
-                            CreateMarkdownContent(builder, "Personal Agreement:", [$"Deadline: {deadline}", text!]);
-                            break;
-                        default:
-                            break;
-                    }
-                });
-
-                using (MemoryStream ms = new())
-                {
-                    doc.Save(ms, SaveFormat.Markdown);
-                    byte[] bytes = ms.ToArray();
-                    e.Document = new FilePathEmbedded(AgreementFileType.MarkdownFileType, $"agreement.{e.User.ToString()}.md", bytes);
-                }
-
-
-            },
-        }.Register();
-
         new Execute(AgreementOperation.Save)
         {
             FromStates = { AgreementState.Draft, AgreementState.Closed },
@@ -203,11 +178,12 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.Activate)
         {
-            FromStates = { AgreementState.Draft },
+            FromStates = { AgreementState.Draft, AgreementState.Rejected },
             ToStates = { AgreementState.Active },
             Execute = (e, _) =>
             {
                 e.State = AgreementState.Active;
+                AgreementLogic.GenerateAgreementDocuments(e);
             },
         }.Register();
 
@@ -260,16 +236,5 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
             FromStates = {  AgreementState.Draft, AgreementState.Closed },
             Delete = (e, _) => { e.Delete(); },
         }.Register();
-    }
-
-    public static void CreateMarkdownContent(DocumentBuilder builder, string Heading, string[] args) 
-    {
-        builder.Writeln("##" + Heading);
-        builder.Writeln();
-        foreach (var item in args)
-        {
-            builder.Writeln(item);
-            builder.Writeln();
-        }
     }
 }
