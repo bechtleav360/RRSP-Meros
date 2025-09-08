@@ -133,11 +133,6 @@ public class InitiationRequestEntity : Entity, IDomainEntity
                 throw new UnexpectedValueException(Type);
         }
 
-        if (pi.Name == nameof(AssignedProgram))
-        {
-            return (pi, AssignedProgram).IsSetOnlyWhen(Type == InitiationRequestType.ProjectInsideProgram);
-        }
-
         return base.PropertyValidation(pi);
     }
 
@@ -155,6 +150,8 @@ public enum ProjectInitRequestMessage
     ParentProgramIsNotCreated,
     [Description("Parent of selected project is different from {0}")]
     ParentOfSelectedProjectIsDifferentFrom0,
+    UserCreateProgram,
+    UseCreateProject,
 }
 
 

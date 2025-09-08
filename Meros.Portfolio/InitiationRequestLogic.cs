@@ -307,10 +307,38 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
             },
         }.Register();
 
+        new Execute(InitiationRequestOperation.CreateProgram)
+        {
+            FromStates = { ProjectInitiationRequestState.Approved },
+            ToStates = { ProjectInitiationRequestState.Created },
+            CanExecute = e => e.Type == InitiationRequestType.Program ? null : ProjectInitRequestMessage.UseCreateProject.NiceToString(),
+            Execute = (e, args) =>
+            {
+                var program = new ProgramEntity
+                {
+                    Name = e.Title.Etc(100),
+                    Manager = e.Manager,
+                    Portfolio = e.Portfolio,
+                    AverageDailyRate = 1,
+                }.Execute(ProgramOperation.Save);
+
+                Database.Query<MeetingProtocolEntity>().Where(mp => mp.Domain.Is(e)).UnsafeUpdate(mp => mp.Domain, mp => program.ToLite());
+                Database.Query<ProtocolPointEntity>().Where(pp => pp.Domain.Is(e)).UnsafeUpdate(pp => pp.Domain, pp => program.ToLite());
+                Database.Query<ExternalMemberEntity>().Where(epm => epm.Domain.Is(e)).UnsafeUpdate(epm => epm.Domain, epm => program.ToLite());
+                Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e)).UnsafeUpdate(s => s.Owner, s => program.ToLite());
+
+                e.AssignedProgram = program.ToLite();
+                e.State = ProjectInitiationRequestState.Created;
+                e.Save();
+            },
+        }.Register();
+
+
         new Execute(InitiationRequestOperation.CreateProject)
         {
             FromStates = { ProjectInitiationRequestState.Approved},
             ToStates = { ProjectInitiationRequestState.Created},
+            CanExecute = e => e.Type != InitiationRequestType.Program ? null : ProjectInitRequestMessage.UserCreateProgram.NiceToString(),
             Execute = (e, args) =>
             {
                 Lite<ProgramEntity>? parent = null;
