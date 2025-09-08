@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityStrip } from '@framework/Lines'
 import { SearchControl } from '../../../../Framework/Signum/React/Search';
-import { ProjectMemberEntity } from '../../../Meros.Project/Meros.Project';
+import { MemberEntity } from '../../../Meros.Project/Meros.Project';
 import { ProjectTeamEntity } from '../Meros.Planning.Base';
 
 export default function ProjectTeam(p: { ctx: TypeContext<ProjectTeamEntity> }): React.JSX.Element {
@@ -17,10 +17,10 @@ export default function ProjectTeam(p: { ctx: TypeContext<ProjectTeamEntity> }):
         </div>
         <div className="col-sm-6">
           <EntityStrip ctx={ctx.subCtx(s => s.members)} vertical findOptions={{
-            queryName: ProjectMemberEntity,
+            queryName: MemberEntity,
             filterOptions: [
-              { token: ProjectMemberEntity.token(pm => pm.project), value: ctx.value.project, frozen: true },
-              { token: ProjectMemberEntity.token(pm => pm.deleted), value: false, frozen: true },
+              { token: MemberEntity.token(pm => pm.domain), value: ctx.value.project, frozen: true },
+              { token: MemberEntity.token(pm => pm.deleted), value: false, frozen: true },
             ]
           }} />
         </div>

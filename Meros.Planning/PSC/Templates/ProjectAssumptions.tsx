@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { ProjectAssumptionEntity, ProjectAssumptionOperation } from '../Meros.Planning.PSC'
-import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
+import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
@@ -90,7 +90,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
             <AutoLine ctx={ctx.subCtx(g => g.deadline)} />
           </div>
           <div className="col-sm-4">
-            <ProjectMemberLine ctx={ctx.subCtx(g => g.validatedBy)} project={ctx.value.project} />
+            <MemberLine ctx={ctx.subCtx(g => g.validatedBy)} project={ctx.value.project} />
             <AutoLine ctx={ctx.subCtx(g => g.validationStatus)} />
           </div>
           <div className="col-sm-4">

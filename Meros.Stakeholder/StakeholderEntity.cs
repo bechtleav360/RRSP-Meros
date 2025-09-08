@@ -9,10 +9,10 @@ namespace Meros.Stakeholder;
 public class StakeholderEntity : Entity
 {
     [ImplementedBy(typeof(ProjectEntity))]
-    public Lite<Entity> Owner { get; set; }
+    public Lite<IDomainEntity> Owner { get; set; }
 
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<IProjectMember>? Member { get; set; }
+    [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
+    public Lite<IDomainMember>? Member { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
@@ -211,4 +211,24 @@ public static class StakeholderTemplateOperation
 {
     public static readonly ExecuteSymbol<StakeholderTemplateEntity> Save;
     public static readonly DeleteSymbol<StakeholderTemplateEntity> Delete;
+}
+
+public class DomainRoleStakeholderMixin : MixinEntity
+{
+    DomainRoleStakeholderMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public AccessLevel Stakeholder { get; set; }
+    
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        var dr = (DomainRoleEntity)MainEntity;
+
+        if (pi.Name == nameof(Stakeholder) && Stakeholder != AccessLevel.None)
+            return dr.CompatibleWith(pi, (StakeholderEntity r) => r.Owner);
+
+        return base.PropertyValidation(pi);
+    }
 }

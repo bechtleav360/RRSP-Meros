@@ -91,10 +91,11 @@ public static class ObjectiveLogic
         }
     }
 
-    static IQueryable<KeyResultUpdateEmbedded> GetKeyResult(Lite<ProjectEntity> proj)
+    static IQueryable<KeyResultUpdateEmbedded> GetKeyResult(Lite<IDomainEntity> owner)
     {
         return from o in Database.Query<ObjectiveEntity>()
-               where ((InitiationRequestEntity)o.Scope!.Entity).Project.Is(proj)
+               where owner is Lite<ProjectEntity> ? ((InitiationRequestEntity)o.Scope!.Entity).AssignedProject.Is(owner) : 
+                ((InitiationRequestEntity)o.Scope!.Entity).AssignedProgram.Is(owner)
                from kr in o.KeyResults
                select new KeyResultUpdateEmbedded
                {
@@ -194,7 +195,7 @@ public static class ObjectiveLogic
                 var updateKrs = (from kr in Database.Query<KeyResultEntity>()
                                  where kr.Objective.Entity.Scope is Lite<PortfolioEntity> ||
                                     kr.Objective.Entity.Scope is Lite<InitiationRequestEntity> && 
-                                    ((Lite<InitiationRequestEntity>)kr.Objective.Entity.Scope).Entity.Type == ProjectType.Program                                    
+                                    ((Lite<InitiationRequestEntity>)kr.Objective.Entity.Scope).Entity.Type == InitiationRequestType.Program                                    
                                  let totalWeight = kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value)
                                  let weightedSum = kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value * (co.Objective.Entity.Progress ?? 0))
                                  let shouldProgress = kr.ChildObjectives.All(co => co.Weight == null) || totalWeight == 0 ? 0 : Math.Round(weightedSum / totalWeight, 2)                                        

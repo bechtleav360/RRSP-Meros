@@ -19,12 +19,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
 import { ProjectClient } from '../Meros.Project/ProjectClient';
-import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, SyncWorkPlanModel, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
+import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, SyncWorkPlanModel, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
 import { LabelEntity, LabelKind, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { ProjectEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project';
+import { ProjectEntity, MemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project';
 import CalendarModal from './MultiCalendar';
 import AutoLineModal from '@framework/AutoLineModal';
 import { Color } from '@framework/Basics/Color';
@@ -42,6 +42,7 @@ import { FilterFieldMessage } from '../../Framework/Signum/React/Signum.DynamicQ
 import { StyleContext } from '@framework/TypeContext';
 import { useAPI } from '../../Framework/Signum/React/Hooks';
 import { FormGroup } from '../../Framework/Signum/React/Lines';
+import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 
 export namespace WorkLogsClient {
 
@@ -66,6 +67,8 @@ export namespace WorkLogsClient {
     Navigator.addSettings(new EntitySettings(WorkLogReminderChangeEntity, t => import('./Templates/WorkLogReminderChange')));
 
     Navigator.addSettings(new EntitySettings(TypicalDayEmbedded, a => import('./TypicalDay')));
+
+    DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, WorkLogEntity.propertyRouteAssert(a => a.task.entity?.project));
 
     Navigator.getSettings(OrderProjectEntity)!.overrideView((rep) => {
       if (rep.ctx.value.state != "Draft")
@@ -121,7 +124,7 @@ export namespace WorkLogsClient {
 
     Navigator.getSettings(OrderPositionEntity)!.overrideView((rep) => {
       var ctx = rep.ctx;
-      rep.replaceElement(a => (a as React.ReactElement<HTMLDivElement>).props.id == "WorkLogReplacer", d => {
+      rep.replaceElement(a => (a as React.ReactElement<HTMLDivElement>).props.id == "WorkLogReplacer", () => true, d => {
         return [<div className="mt-4">
           <h3>{WorkLogEntity.nicePluralName()}</h3>
           <SearchControl
@@ -1129,7 +1132,7 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
               filterOptions: [{
                 token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(),
                 value: p.task.project,
-                pinned: { active: "Checkbox_Checked", label: () => ProjectMemberEntity.nicePluralName() }
+                pinned: { active: "Checkbox_Checked", label: () => MemberEntity.nicePluralName() }
               }]
             }).then(u => u && setUser(u));
           }}

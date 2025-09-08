@@ -12,7 +12,6 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
 
   const info = Finder.useInDBMany(p.ctx.value, {
     isAdmin: ProjectEntity.token(prj => prj.entity).expression("IsAdmin"),
-    parent: ProjectEntity.token(prj => prj.entity).expression("Parent"),
   });
 
   if (info === undefined)
@@ -25,7 +24,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
     <div>
       <div className="row">
         <div className="col-sm-6">
-          {ctx.value.type != 'Program' && <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
+          <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
             <button className='btn btn-sm btn-outline-secondary ms-5' disabled={info?.isAdmin ? undefined : true}
               onClick={e => {
                 e.preventDefault();
@@ -33,11 +32,9 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
               }}>
               {ProjectClassificationEntity.niceName()}
             </button>
-          </span>}
+          </span>
         </div>
-        <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.type)} readOnly />
-        </div>
+
         <div className="col-sm-3">
           <AutoLine ctx={ctxBasic.subCtx(p => p.phase)} mandatory={ctx.value.state == 'Active' ? true : undefined} />
         </div>
@@ -49,9 +46,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
               <div className="col-sm-6">
                 <CheckboxLine formGroupHtmlAttributes={{ className: "ms-2" }} ctx={ctxBasic.subCtx(p => p.isInternal)} inlineCheckbox />
               </div>
-              {info?.parent && <div className="col-sm-6"> {ProjectMessage.Parent.niceToString()}: <EntityLink lite={info.parent} /></div>}
             </div>} />
-
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />

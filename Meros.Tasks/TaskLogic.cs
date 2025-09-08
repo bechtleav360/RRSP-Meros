@@ -239,6 +239,7 @@ public static class TaskLogic
         if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectTaskMixin));
+            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleTaskMixin));
 
             getConfig = getTaskConfig;
 

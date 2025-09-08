@@ -94,3 +94,13 @@ public class PlannedCapacityLiteModel : ModelEntity
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Role} - {Source}");
 }
+
+public class PlanningRolePlannedCapacityMixin : MixinEntity
+{
+    PlanningRolePlannedCapacityMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<PlannedCapacityEntity>? Capacity { get; set; }
+}

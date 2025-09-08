@@ -11,7 +11,8 @@ import {
   TaskRelationshipType, LabelTypeEntity, TaskMessage, BoardOperation, ColumnOperation, SyncIntegrationEmbedded,
   LabelOperation, TaskState, CommentEntity, SynchronizationEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
   CommentAlert, LabelState, BoardState, TaskPriority, DueDateState, DynamicTaskScriptEntity, DynamicTaskScriptEval,
-  LabelLiteModel, ProjectTaskMixin, ProjectWorkingOperation, 
+  LabelLiteModel, ProjectTaskMixin, ProjectWorkingOperation,
+  DomainRoleTaskMixin, 
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin } from '@framework/Signum.Entities';
@@ -37,6 +38,7 @@ import { AccessTokenEntity, ProjectEntity } from '../Meros.Project/Meros.Project
 import { ProgressModal } from './Templates/ProgressModal';
 import { classes } from '@framework/Globals';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
+import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 
 export namespace TasksClient {
   
@@ -93,7 +95,9 @@ export namespace TasksClient {
       ...props,
       eval: DynamicTaskScriptEval.New(),
     }));
-  
+
+    DomainRoleOptions.registerMixin(DomainRoleTaskMixin, b => b.tasks, TaskEntity.propertyRouteAssert(a => a.project));
+
     QuickLinkClient.registerQuickLink(BoardEntity, new QuickLinkLink("Viewboard", () => "View Board", ctx => getBoardUrl(ctx.lite), { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
     QuickLinkClient.registerQuickLink(TaskEntity, new QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem", ctx =>
       Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration))

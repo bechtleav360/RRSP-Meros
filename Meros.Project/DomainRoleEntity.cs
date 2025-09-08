@@ -1,0 +1,272 @@
+using Meros.Project.Orders;
+using Signum.Authorization;
+using System.Linq.Expressions;
+
+namespace Meros.Project;
+
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class DomainRoleEntity : Entity
+{
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    public DomainLevel Level { get; set; }
+
+    public Lite<IDomainEntity>? OnlyFor { get; set; }
+
+    public AccessLevel Project { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+
+    public string? CompatibleWith<T>(PropertyInfo pi, Expression<Func<T, Lite<IEntity /*IDomainEntity*/>?>> domainReference) 
+        where T : Entity
+    {
+        var pr = PropertyRoute.Construct(domainReference).GetImplementations();
+
+        var type = Level switch
+        {
+            DomainLevel.Portfolio => typeof(PortfolioEntity),
+            DomainLevel.Program => typeof(ProgramEntity),
+            DomainLevel.Project => typeof(ProjectEntity),
+            _ => throw new NotSupportedException()
+        };
+
+        if(!pr.Types.Contains(type))
+        {
+            return DomainRoleMessage._0CanNotBeSetFor1.NiceToString(pi.NiceName(), Level.NiceToString());
+        }
+
+        return null;
+    }
+}
+
+
+[AutoInit]
+public static class DomainRoleOperation
+{
+    public static readonly ExecuteSymbol<DomainRoleEntity> Save;
+    public static readonly DeleteSymbol<DomainRoleEntity> Delete;
+}
+
+public interface IDomainMember : IEntity
+{
+    Lite<CompanyEntity>? Company { get; }
+    string? Abbreviation { get; }
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class MemberEntity : Entity, IDomainMember
+{
+    public Lite<UserEntity> User { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
+    public Lite<DomainRoleEntity>? Role { get; set; }
+    public bool Deleted { get; set; }
+
+    public ProtocolAccess ProtocolAccess { get; set; }
+
+    public bool HasBillingAccess { get; set; }
+
+    public bool OnlySamePractice { get; set; }
+
+    public ProjectAccessType ProjectAccess { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string? Abbreviation { get; set; }
+
+    public Lite<CompanyEntity>? Company { get; set; }
+
+    public Lite<ProjectPositionEntity>? Position { get; set; }
+
+    public bool OnlyForAccess { get; set; }
+
+    public bool HideInMyProject { get; set; }
+
+    [Description("Don't delete on Sync")]
+    public bool DontDeleteOnSync { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Role) && Role == null)
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
+        return base.PropertyValidation(pi);
+    }
+
+    protected override bool IsPropertyReadonly(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Domain) || pi.Name == nameof(User))
+            return !this.IsNew;
+
+        return base.IsPropertyReadonly(pi);
+    }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{User} - {Domain} - {Role}");
+}
+
+[AutoInit]
+public static class MemberOperation
+{
+    public static readonly ConstructSymbol<MemberEntity>.From<MemberEntity> CopyToAnotherProject;
+    public static readonly ExecuteSymbol<MemberEntity> Save;
+    public static readonly DeleteSymbol<MemberEntity> Delete;
+}
+
+public enum ProtocolAccess
+{
+    Read,
+    Write,
+    None,
+}
+
+public enum ProjectAccessType
+{
+    Read,
+    Write,
+    Admin,
+}
+
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class ExternalMemberEntity : Entity, IDomainMember
+{
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string FirstName { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string LastName { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string Abbreviation { get; set; }
+
+    [StringLengthValidator(Max = 100), EMailValidatorAttribute]
+    public string? Email { get; set; }
+
+    public Lite<CompanyEntity> Company { get; set; }
+
+    public Lite<ProjectPositionEntity> Position { get; set; }
+
+    public bool ImplicitlyAddedAsParticipant { get; set; }
+
+    public bool Deleted { get; set; }
+
+    protected override bool IsPropertyReadonly(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Domain))
+            return !this.IsNew;
+
+        return base.IsPropertyReadonly(pi);
+    }
+
+    [AutoExpressionField]
+    public bool SimilarTo(ExternalMemberEntity entity) => As.Expression(() => entity.FirstName == FirstName && entity.LastName == LastName);
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{FirstName} {LastName}");
+}
+
+[AutoInit]
+public static class ExternalProjectMemberOperation
+{
+    public static readonly ConstructSymbol<ExternalMemberEntity>.From<ExternalMemberEntity> CopyToAnotherProject;
+    public static readonly ExecuteSymbol<ExternalMemberEntity> Save;
+    public static readonly DeleteSymbol<ExternalMemberEntity> Delete;
+}
+
+
+public enum DomainLevel
+{
+    Project,
+    Program,
+    Portfolio,
+}
+
+public enum AccessLevel
+{
+    None,
+    Read,
+    Write,
+    Admin
+}
+
+public enum DomainRoleMessage
+{
+    ModulesAccessLevel,
+    Domains,
+    DomainMembers,
+    Users,
+    MyDomainMember,
+    [Description("{0} can not be set for {1}")]
+    _0CanNotBeSetFor1
+}
+
+public class MissingMembersModel : ModelEntity
+{
+    public MList<Lite<MemberEntity>> Members { get; set; } = new MList<Lite<MemberEntity>>();
+
+    public MList<Lite<ExternalMemberEntity>> ExternalMembers { get; set; } = new MList<Lite<ExternalMemberEntity>>();
+}
+
+public class ProjectEmailRecipientEmbedded : EmbeddedEntity
+{
+    public string Name { get; set; }
+
+    public string Email { get; set; }
+
+    public bool Selected { get; set; }
+
+    [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
+    public Lite<Entity> Source { get; set; }
+}
+
+public class StakeholderEmailRecipientsModel : ModelEntity
+{
+    public Lite<IDomainEntity> Owner { get; set; }
+
+    public Lite<OrderProjectEntity>? OrderProject { get; set; }
+
+    public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
+
+    public string AccessToken { get; set; }
+}
+
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class ProjectPositionEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class ProjectPositionOperation
+{
+    public static readonly ExecuteSymbol<ProjectPositionEntity> Save;
+    public static readonly DeleteSymbol<ProjectPositionEntity> Delete;
+}
+
+[EntityKind(EntityKind.Shared, EntityData.Master)]
+public class CompanyEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class CompanyOperation
+{
+    public static readonly ExecuteSymbol<CompanyEntity> Save;
+    public static readonly DeleteSymbol<CompanyEntity> Delete;
+}

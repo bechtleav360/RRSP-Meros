@@ -8,8 +8,7 @@ namespace Meros.Risk;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class RiskEntity : Entity
 {
-    [ImplementedBy(typeof(ProjectEntity))]
-    public Lite<IProject> Owner { get; set; }
+    public Lite<IDomainEntity> Owner { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -27,8 +26,8 @@ public class RiskEntity : Entity
 
     public RiskOrigin Origin { get; set; }
 
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<IProjectMember>? RiskReporter { get; set; }
+    [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
+    public Lite<IDomainMember>? RiskReporter { get; set; }
 
     public PESTELCategoryType PESTELCategory { get; set; }
 
@@ -41,8 +40,8 @@ public class RiskEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string? ImpactDescription { get; set; }
 
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<IProjectMember>? RiskOwner { get; set; }
+    [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
+    public Lite<IDomainMember>? RiskOwner { get; set; }
 
     [Description("Impact on Time")]
     public bool ImpactOnTime { get; set; }
@@ -106,8 +105,8 @@ public class RiskEntity : Entity
 
 public class RiskEscalationEmbedded : EmbeddedEntity
 {
-    public Lite<IProject> From { get; set; }
-    public Lite<IProject> To { get; set; }
+    public Lite<IDomainEntity> From { get; set; }
+    public Lite<IDomainEntity> To { get; set; }
     public DateTime DoneAt { get; set; }
     public Lite<UserEntity> DoneBy { get; set; }
     public EscalationType Type { get; set; }
@@ -117,7 +116,7 @@ public class RiskEscalationEmbedded : EmbeddedEntity
 [AutoInit]
 public static class RiskOperation
 {
-    public static readonly ConstructSymbol<RiskEntity>.From<IProject> CreateRisk;
+    public static readonly ConstructSymbol<RiskEntity>.From<IDomainEntity> CreateRisk;
     public static readonly ConstructSymbol<RiskEntity>.From<ProtocolPointEntity> CreateRiskFromProtocolPoint;
     public static readonly ConstructSymbol<RiskEntity>.From<MilestoneEntity> CreateRiskFromMilestone;
     public static readonly ConstructSymbol<RiskEntity>.From<RiskEntity> CopyToAnotherProject;
@@ -310,4 +309,24 @@ public enum RiskOrigin
 {
     Internal,
     External
+}
+
+public class DomainRoleRiskMixin : MixinEntity
+{
+    DomainRoleRiskMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public AccessLevel Risk { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        var dr = (DomainRoleEntity)MainEntity;
+
+        if (pi.Name == nameof(Risk) && Risk != AccessLevel.None)
+            return dr.CompatibleWith(pi, (RiskEntity r) => r.Owner);
+
+        return base.PropertyValidation(pi);
+    }
 }

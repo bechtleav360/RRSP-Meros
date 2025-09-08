@@ -6,7 +6,7 @@ import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { PSCMessage, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
+import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import PSCModal from './PSCModal'
 import ProjectDeliverablesChart from './ProjectDeliverablesChart'
@@ -97,7 +97,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
               }} />
           </div>
           <div className="col-sm-6">
-            <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.project} />
+            <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.project} />
           </div>
         </div>
         <HtmlEditorLine ctx={ctx.subCtx(g => g.description)}

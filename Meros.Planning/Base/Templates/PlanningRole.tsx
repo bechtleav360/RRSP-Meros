@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityStrip, EntityTable, EntityLine } from '@framework/Lines'
 import { SearchControl } from '../../../../Framework/Signum/React/Search';
-import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project';
-import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
+import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
+import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import { PlanningRoleEntity, PlanningRoleMessage, UserWeeklyPlanModel } from '../Meros.Planning.Base';
 import { useAPI, useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
@@ -12,7 +12,6 @@ import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorizatio
 import { JavascriptMessage, Lite, getToString, is, liteKey } from '@framework/Signum.Entities';
 import { softCast } from '../../../../Framework/Signum/React/Globals';
 import { toNumberFormat } from '@framework/Reflection';
-import { PlannedCapacityEntity, PlannedCapacityLiteModel } from '../../../Meros.Portfolio/Meros.Portfolio';
 
 export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }): React.JSX.Element | string {
 
@@ -20,12 +19,10 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
   const forceUpdate = useForceUpdate();
   const [refreshCount, setRefreshCount] = React.useState(1);
 
-  var initialRequest = Finder.useInDB(ctx.value.project, ProjectEntity.token(p => p.entity).expression("ProjectInitiationRequest"), [ctx.value.project]);
-
   var weeklyPlans = useAPI(() => getDefaultPlans(ctx.value.project, ctx.value.users.map(m => m.element.user))
     .then(list => list.toMap(l => l.user.id!)), [refreshCount, ctx.frame?.refreshCount], { avoidReset: true });
 
-  if (weeklyPlans === undefined || initialRequest === undefined)
+  if (weeklyPlans === undefined)
     return JavascriptMessage.loading.niceToString();
 
   function updateAllocated() {
@@ -42,17 +39,6 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
-          {initialRequest && <EntityLine ctx={ctx.subCtx(s => s.capacity)}
-            findOptions={{
-              queryName: PlannedCapacityEntity,
-              filterOptions: [{ token: PlannedCapacityEntity.token(c => c.source), value: initialRequest, frozen: true }]
-            }} onChange={e => {
-              if (ctx.value.capacity) {
-                ctx.value.name = getToString((ctx.value.capacity.model as PlannedCapacityLiteModel).role);
-                forceUpdate();
-              }
-            }}
-          />}
           <AutoLine ctx={ctx.subCtx(s => s.name)} />
         </div>
         <div className="col-sm-6">

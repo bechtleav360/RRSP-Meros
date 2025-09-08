@@ -2,7 +2,8 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ImportComponent } from '@framework/ImportComponent'
-import {StakeholderTemplateEntity, StakeholderEntity, StakeholderLogEntity} from './Meros.Stakeholder'
+import { StakeholderTemplateEntity, StakeholderEntity, StakeholderLogEntity, DomainRoleStakeholderMixin } from './Meros.Stakeholder'
+import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 import { Lite } from '@framework/Signum.Entities'
 import { ProjectEntity, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { ajaxGet } from '@framework/Services'
@@ -20,6 +21,7 @@ export namespace StakeholderClient {
     Navigator.addSettings(new EntitySettings(StakeholderEntity, a => import('./Templates/Stakeholder')));
     Navigator.addSettings(new EntitySettings(StakeholderLogEntity, a => import('./Templates/StakeholderLog')));
     Navigator.addSettings(new EntitySettings(StakeholderTemplateEntity, a => import('./Templates/StakeholderTemplate')));
+    DomainRoleOptions.registerMixin(DomainRoleStakeholderMixin, b => b.stakeholder, StakeholderEntity.propertyRouteAssert(a => a.owner));
   }
   
   export namespace API { 

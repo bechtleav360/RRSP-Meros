@@ -1,9 +1,9 @@
 import React from "react";
 import { AutoLine, EntityLine, EntityRepeater, EntityStrip, EntityTable, FontAwesomeIcon, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { ChildObjectiveEmbedded, KeyResultEntity, ObjectiveEntity, PortfolioEntity, PortfolioType, InitiationRequestEntity } from "../Meros.Portfolio";
+import { ChildObjectiveEmbedded, KeyResultEntity, ObjectiveEntity, InitiationRequestEntity } from "../Meros.Portfolio";
 import { useAPI, useForceUpdate } from "@framework/Hooks";
 import { Finder } from "@framework/Finder";
-import { ProjectEntity, ProjectType } from "../../Meros.Project/Meros.Project";
+import { PortfolioEntity, ProjectEntity } from "../../Meros.Project/Meros.Project";
 import Collapse from 'react-bootstrap/Collapse'
 import { FilterOperation, FilterOption, FindOptions } from "@framework/Search";
 import { Entity, EntityControlMessage, Lite } from "@framework/Signum.Entities";
@@ -16,7 +16,7 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
   const projectInitInfo = useAPI(async () => InitiationRequestEntity.isLite(p.ctx.value.scope) ?
     await Finder.inDBMany(p.ctx.value.scope, {
       type: InitiationRequestEntity.token(a => a.entity.type),
-      program: InitiationRequestEntity.token(a => a.entity.program),
+      program: InitiationRequestEntity.token(a => a.entity.assignedProgram),
       portfolio: InitiationRequestEntity.token(a => a.entity.portfolio),
     }) : null,
     [p.ctx.value.scope]);
@@ -53,7 +53,7 @@ export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): Rea
       InitiationRequestEntity.isLite(p.ctx.value.scope) ?
 
         (projectInitInfo == undefined ? undefined :
-          projectInitInfo.type == "Program" ? { token: ObjectiveEntity.token(a => a.scope).cast(InitiationRequestEntity).append(a => a.program), value: p.ctx.value.scope } :
+          projectInitInfo.type == "Program" ? { token: ObjectiveEntity.token(a => a.scope).cast(InitiationRequestEntity).append(a => a.assignedProgram), value: p.ctx.value.scope } :
             undefined) :
 
         undefined;

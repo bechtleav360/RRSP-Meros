@@ -6,11 +6,11 @@ import { Finder } from '@framework/Finder';
 import { EntityLink } from '@framework/Search';
 import { useAPI } from '@framework/Hooks';
 import { getToString } from '@framework/Signum.Entities';
-import { StatusReportEntity, ProjectStatusReportMessage } from '../Meros.StatusReport';
-import { ProjectType } from '../../Meros.Project/Meros.Project';
-import { StatusReportClient } from '../StatusReportClient';
-import ProjectStatusReport from './StatusReport';
 import { toLuxonFormat } from '@framework/Reflection';
+import { ProjectStatusReportMessage, StatusReportEntity } from '../../Meros.StatusReport/Meros.StatusReport';
+import ProjectStatusReport from '../../Meros.StatusReport/Templates/StatusReport';
+import { StatusReportClient } from '../StatusReportClient';
+import { ProgramEntity } from '../../Meros.Project/Meros.Project';
 
 export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity> }): React.JSX.Element {
 
@@ -53,7 +53,7 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Statu
       </div>
       }
       <Tabs id="appTabs">
-        <Tab eventKey="program" title={ProjectType.niceToString("Program")}>
+        <Tab eventKey="program" title={ProgramEntity.niceName()}>
           <ProjectStatusReport ctx={p.ctx} children={children?.map(a => a.projectStatusReport).notNull()} />
         </Tab>
         {children?.filter(a => a.projectStatusReport != null).map(a => <Tab eventKey={a.project.id!.toString()!} title={<span>{getToString(a.project).etc(50)}</span>}>

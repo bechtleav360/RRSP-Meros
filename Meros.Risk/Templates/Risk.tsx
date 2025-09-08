@@ -14,9 +14,9 @@ import { addAdditionalTabs } from '@framework/Frames/WidgetEmbedded';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import RiskMeasure, { ReadOnlyNumber } from './RiskMeasure';
 import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
-import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
+import { ExternalMemberEntity, ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
-import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
+import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import { RiskClient } from '../RiskClient';
 
 export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Element {
@@ -56,7 +56,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
     var library = await Finder.fetchEntities({
       queryName: RiskLibraryEntity,
       filterOptions: [
-        { token: ProjectMemberEntity.token(a => a.entity), value: libraryLite },
+        { token: MemberEntity.token(a => a.entity), value: libraryLite },
       ],
     });
 
@@ -159,7 +159,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
         <Tab eventKey="identification" title={ProjectRiskMessage.RiskIdentification.niceToString()}>
           <div className="row">
             <div className="col-sm-6">
-              <ProjectMemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.owner} />
+              <MemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.owner} />
               <AutoLine ctx={ctx.subCtx(b => b.pESTELCategory)} />
               <AutoLine ctx={ctx.subCtx(b => b.impactOnTime)} />
               <AutoLine ctx={ctx.subCtx(b => b.impactOnBudget)} />
@@ -167,7 +167,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
               <AutoLine ctx={ctx.subCtx(b => b.status)} />
             </div>
             <div className="col-sm-6">
-              <ProjectMemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.owner} />
+              <MemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.owner} />
               <AutoLine ctx={ctx.subCtx(b => b.riskDescription)} mandatory={"warning"} />
               <AutoLine ctx={ctx.subCtx(b => b.causeDescription)} mandatory={"warning"} />
               <AutoLine ctx={ctx.subCtx(b => b.impactDescription)} mandatory={"warning"} />

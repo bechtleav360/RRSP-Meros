@@ -24,9 +24,7 @@ import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../..
 import { HubConnection, HubConnectionState } from '@microsoft/signalr'
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { ValidationError } from '../../../Framework/Signum/React/Services';
-import { ExternalProjectMemberEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
-
-
+import { ExternalMemberEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 export function ProtocolPointTable(p: {
   ctx: TypeContext<MeetingProtocolEntity>,
@@ -46,15 +44,15 @@ export function ProtocolPointTable(p: {
   var types = useAPI(() => Navigator.API.fetchAll(ProtocolPointTypeEntity), []);
   var responsibles = p.meetingProtocol.participants.map(a => a.element.member).notNull().map(m => toLite(m, false, m.abbreviation || undefined)).distinctBy(a => liteKey(a));
 
-  var allParticipants = React.useMemo(() => newLite(ExternalProjectMemberEntity, -999, ProtocolMessage.AllParticipants.niceToString()), []);
+  var allParticipants = React.useMemo(() => newLite(ExternalMemberEntity, -999, ProtocolMessage.AllParticipants.niceToString()), []);
   var eocSaveMP = EntityOperationContext.fromTypeContext(p.ctx, MeetingProtocolOperation.Save);
 
   var implicitExternalProjectMembers = useAPI(() => {
     return Finder.fetchEntities({
-      queryName: ExternalProjectMemberEntity,
+      queryName: ExternalMemberEntity,
       filterOptions: [
-        { token: ExternalProjectMemberEntity.token(e => e.project), value: p.meetingProtocol.project },
-        { token: ExternalProjectMemberEntity.token(e => e.entity.implicitlyAddedAsParticipant), value: true },
+        { token: ExternalMemberEntity.token(e => e.domain), value: p.meetingProtocol.domain },
+        { token: ExternalMemberEntity.token(e => e.entity.implicitlyAddedAsParticipant), value: true },
       ],
     }).then(epm => epm.notNull().map(m => toLite(m, false, m.abbreviation || undefined)));
   }, []);
@@ -185,7 +183,7 @@ export function ProtocolPointTable(p: {
       queryName: ProtocolPointEntity,
       includeDefaultFilters: false,
       filterOptions: [
-        { token: ProtocolPointEntity.token(a => a.project), value: p.meetingProtocol.project },
+        { token: ProtocolPointEntity.token(a => a.domain), value: p.meetingProtocol.domain },
         { token: ProtocolPointEntity.token(a => a.date), operation: "LessThanOrEqual", value: p.meetingProtocol.date },
         { token: ProtocolPointEntity.token(a => a.meetingProtocol), operation: "DistinctTo", value: p.meetingProtocol },
         ...ProtocolClient.getProtocolPointDefaultFilters(false),
@@ -213,7 +211,7 @@ export function ProtocolPointTable(p: {
 
       var newPP = ProtocolPointEntity.New({
         meetingProtocol: toLite(p.meetingProtocol),
-        project: pp.project,
+        domain: pp.domain,
         pointType: pp.pointType,
         decision: pp.decision,
         responsible: pp.responsible,
@@ -293,7 +291,7 @@ export function ProtocolPointTable(p: {
           var agendaIndex = p.model.protocolPoints?.lastOrNull()?.element.agendaIndex ?? p.meetingProtocol.agenda.firstOrNull()?.element.index;
           return Promise.resolve(ProtocolPointEntity.New({
             meetingProtocol: toLite(p.meetingProtocol),
-            project: p.meetingProtocol.project,
+            domain: p.meetingProtocol.domain,
             pointType: toLite(p.meetingProtocol.type),
             date: p.meetingProtocol.date,
             agendaIndex: agendaIndex,
@@ -426,14 +424,14 @@ export function ProtocolPointTable(p: {
           },
           {
             property: p => p.description,
-            template: (ectx, row) => !p.meetingProtocol.project ? null : ProjectEntity.isLite(p.meetingProtocol.project) ? <DecryptCtx
+            template: (ectx, row) => !p.meetingProtocol.domain ? null : ProjectEntity.isLite(p.meetingProtocol.domain) ? <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
-              project={p.meetingProtocol.project}
+              project={p.meetingProtocol.domain}
               children={opt => {
                 if (opt.isLoading)
                   return <>{JavascriptMessage.loading.niceToString()}</>;
                 return (<div className="d-flex align-items-baseline">
-                  {opt.isEncryped && <LockedContent project={p.meetingProtocol.project as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
+                  {opt.isEncryped && <LockedContent project={p.meetingProtocol.domain as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
                   {opt.ctx !== undefined && <div className='d-flex w-100 flex-column'><HtmlEditorLine
                     ctx={opt.ctx}
                     htmlAttributes={{ style: { minHeight: 60, width: "100%" } }}

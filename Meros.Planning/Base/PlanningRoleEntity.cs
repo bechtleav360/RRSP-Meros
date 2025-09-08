@@ -1,4 +1,3 @@
-using Meros.Portfolio;
 using Meros.Project;
 using Signum.Authorization;
 
@@ -8,8 +7,6 @@ namespace Meros.Planning.Base;
 public class PlanningRoleEntity : Entity
 {
     public Lite<ProjectEntity> Project { get; set; }
-
-    public Lite<PlannedCapacityEntity>? Capacity { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }

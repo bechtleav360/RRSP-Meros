@@ -1,10 +1,9 @@
-import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { EventEntity, PlanBaselineEntity, PlanLevel, PlanLevelColorConfigEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
+import { EventEntity, PlanBaselineEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
-import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
+import { Lite, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
@@ -12,19 +11,12 @@ import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { TypeContext } from '../../../Framework/Signum/React/Lines';
 import WorkPackageSync from './Templates/WorkPackageSyncModel';
 import * as AppContext from "@framework/AppContext"
-import { PSCImportModel, PSCImportResultModel } from '../PSC/Meros.Planning.PSC';
-import { PortfolioEntity } from '../../Meros.Portfolio/Meros.Portfolio';
-import { EscalationLevel } from '../../Meros.Risk/Meros.Risk';
-import { EncryptedProjectStringFormatter, LockedIcon, decryptData, useCryptoKey } from '../../Meros.Project/Cryptography'
-import { useAPI } from '../../../Framework/Signum/React/Hooks';
-import { DateTime } from 'luxon'
 
 export namespace WorkPackageClient {
   
   export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/projectPlanner/:projectPlanId?", element: <ImportComponent onImport={() => import("./Templates/ProjectPlannerPage")} /> });
-    options.routes.push({ path: "/planOverview/:liteKey", element: <ImportComponent onImport={() => import("./Templates/PlanOverviewPage")} /> });
 
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageEntity, m => import('./Templates/ProjectWorkPackage')));
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageTemplateEntity, m => import('./Templates/ProjectWorkPackageTemplate')));
@@ -32,7 +24,6 @@ export namespace WorkPackageClient {
     Navigator.addSettings(new EntitySettings(ProjectPlanEntity, m => import('./Templates/ProjectPlan')));
     Navigator.addSettings(new EntitySettings(PlanBaselineEntity, m => import('./Templates/PlanBaseline'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(WorkPackageImportModel, m => import('./Templates/WorkPackageImportModel'), { modalSize: 'md' }));
-    Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
 
     Navigator.addSettings(new EntitySettings(EventEntity, m => import('./Templates/Event')));
 
@@ -99,10 +90,6 @@ export namespace WorkPackageClient {
     export function importFromExcel(model: WorkPackageImportModel): Promise<WorkPackageImportResultModel> {
       return ajaxPost({ url: `/api/wp/importFromExcel` }, model);
     }
-
-    export function getPlanOverviewInfo(litekey: string): Promise<PlanOverviewInfo[]> {
-      return ajaxGet({ url: `/api/wp/getPlanOverviewInfo/${litekey}` });
-    }
   }
 
   export interface JiraField{
@@ -112,13 +99,3 @@ export namespace WorkPackageClient {
   }
 }
 
-export interface PlanOverviewInfo {
-  lite: Lite<ProjectEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity>;
-  parent: Lite<ProjectEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity> | null;
-  startDate: string;
-  endDate: string;
-  progress: number;
-  level: PlanLevel;
-  projectPlan: Lite<ProjectPlanEntity> | null;
-  depth: number;
-}

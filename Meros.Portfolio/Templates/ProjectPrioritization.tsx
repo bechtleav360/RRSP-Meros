@@ -1,7 +1,6 @@
 import React from "react";
 import { AutoLine, EntityStrip, TypeContext } from "../../../Framework/Signum/React/Lines";
 import { PortfolioEvaluationDimensionEntity, InitiationRequestEntity, ProjectInitRequestMessage, ProjectPrioritizationEntity } from "../Meros.Portfolio";
-import { PortfolioComponents } from "./Portfolio";
 import { Finder } from "@framework/Finder";
 import { ColumnOption } from "@framework/FindOptions";
 import { getToString, is, Lite } from "@framework/Signum.Entities";

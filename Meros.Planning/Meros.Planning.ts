@@ -137,6 +137,12 @@ export namespace DefaultWeeklyProjectPlanOperation {
   export const Delete : Operations.DeleteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Delete");
 }
 
+export const DomainRolePlanningMixin: Type<DomainRolePlanningMixin> = new Type<DomainRolePlanningMixin>("DomainRolePlanningMixin");
+export interface DomainRolePlanningMixin extends Entities.MixinEntity {
+  Type: "DomainRolePlanningMixin";
+  planning: Project.AccessLevel;
+}
+
 export const HalfDayType: EnumType<HalfDayType> = new EnumType<HalfDayType>("HalfDayType");
 export type HalfDayType =
   "Morning" |

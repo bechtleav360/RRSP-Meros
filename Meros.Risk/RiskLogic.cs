@@ -18,7 +18,7 @@ public static class RiskLogic
     }
 
     [AutoExpressionField]
-    public static Lite<IProject>? FirstOwner(this RiskEntity e) =>
+    public static Lite<IDomainEntity>? FirstOwner(this RiskEntity e) =>
         As.Expression(() => e.EscalationHistory.Count > 0 ? e.EscalationHistory.OrderBy(a => a.DoneAt).First().From : null);
 
     [AutoExpressionField]
@@ -151,6 +151,7 @@ public static class RiskLogic
 
             MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
             MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
+            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleRiskMixin));
 
             sb.Include<RiskEntity>()
                 .WithUniqueIndex(pr => new { pr.Owner, pr.Customer, pr.Title })
@@ -281,7 +282,7 @@ public static class RiskLogic
     {
         public static void Register()
         {
-            new ConstructFrom<IProject>(RiskOperation.CreateRisk)
+            new ConstructFrom<IDomainEntity>(RiskOperation.CreateRisk)
             {
                 Construct = (proj, args) =>
                 {
@@ -302,15 +303,15 @@ public static class RiskLogic
                     var customer = protocol.MeetingProtocol?.InDB(mp => mp.Customer);
                     return new RiskEntity
                     {
-                        Owner = (Lite<IProject>)protocol.Project,
+                        Owner = (Lite<IDomainEntity>)protocol.Domain,
                         Customer = customer,
                         Date = Clock.Now.ToDateOnly(),
                         Title = desc,
-                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => ((Lite<Entity>)pr.Owner).Is(protocol.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Owner.Is(protocol.Domain) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                         ProtocolPoint = protocol.ToLite(),
                         Status = RiskStatusType.Draft,
 
-                        CurrentEscalationLevel = GetEscalationLevel((Lite<IProject>)protocol.Project),
+                        CurrentEscalationLevel = GetEscalationLevel((Lite<IDomainEntity>)protocol.Domain),
                     }.Save();
                 }
             }.Register();
@@ -438,25 +439,25 @@ public static class RiskLogic
             }.Register();
         }
 
-        public static Func<Lite<IProject>, EscalationLevel> GetEscalationLevel = (e) => EscalationLevel.Project;
+        public static Func<Lite<IDomainEntity>, EscalationLevel> GetEscalationLevel = (e) => EscalationLevel.Project;
 
-        private static Lite<IProjectMember>? GetMemberFromDestinationProject(Lite<ProjectEntity> project, Lite<IProjectMember>? memberLite)
+        private static Lite<IDomainMember>? GetMemberFromDestinationProject(Lite<ProjectEntity> project, Lite<IDomainMember>? memberLite)
         {
             if (memberLite == null)
                 return null;
 
-            if (memberLite is Lite<ProjectMemberEntity>)
+            if (memberLite is Lite<MemberEntity>)
             {
-                var member = (memberLite as Lite<ProjectMemberEntity>)!.Retrieve();
-                var memberInDestProject = Database.Query<ProjectMemberEntity>().FirstOrDefault(pm => pm.Project.Is(project) && pm.User.Is(member.User));
+                var member = (memberLite as Lite<MemberEntity>)!.Retrieve();
+                var memberInDestProject = Database.Query<MemberEntity>().FirstOrDefault(pm => pm.Domain.Is(project) && pm.User.Is(member.User));
                 if (memberInDestProject == null)
                     throw new ApplicationException(ProjectMessage._0DoesNotExistAsProjectMemberInThe1Project.NiceToString(member.ToString(), project.ToString()));
                 return memberInDestProject.ToLite();
             }
-            else if (memberLite is Lite<ExternalProjectMemberEntity>)
+            else if (memberLite is Lite<ExternalMemberEntity>)
             {
-                var member = (memberLite as Lite<ExternalProjectMemberEntity>)!.Retrieve();
-                var memberInDestProject = Database.Query<ExternalProjectMemberEntity>().FirstOrDefault(pm => pm.Project.Is(project) && pm.SimilarTo(member));
+                var member = (memberLite as Lite<ExternalMemberEntity>)!.Retrieve();
+                var memberInDestProject = Database.Query<ExternalMemberEntity>().FirstOrDefault(pm => pm.Domain.Is(project) && pm.SimilarTo(member));
                 if (memberInDestProject == null)
                     throw new ApplicationException(ProjectMessage._0DoesNotExistAsExternalProjectMemberInThe1Project.NiceToString(member.ToString(), project.ToString()));
                 return memberInDestProject.ToLite();

@@ -15,7 +15,19 @@ namespace Meros.Project;
 
 public static class ProjectLogic
 {
-    public static Func<ProjectMemberEntity, bool> memberIsUsed = m => false;
+    static Func<Lite<DomainRoleEntity>?> getPMRole = null!;
+    public static Lite<DomainRoleEntity>? DefaultPMRole
+    {
+        get { return getPMRole(); }
+    }
+
+    static Func<Lite<DomainRoleEntity>?> getMemberRole = null!;
+    public static Lite<DomainRoleEntity>? DefaultMemberRole
+    {
+        get { return getMemberRole(); }
+    }
+
+    public static Func<MemberEntity, bool> memberIsUsed = m => false;
     
     public static Func<Lite<ProjectEntity>, List<ProjectEmailRecipientEmbedded>> getEmailRecepients = null!;
 
@@ -34,67 +46,36 @@ public static class ProjectLogic
 
     public static event Action<ProjectEntity, Lite<ProjectEntity>> OnDeleteWithAlternative = null!;
 
-    [AutoExpressionField]
-    public static IQueryable<ProjectEntity> Projects(this UserEntity u) =>
-        As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(u.ToLite()) && !pm.Deleted).Select(a => a.Project.Entity));
 
     [AutoExpressionField]
-    public static IQueryable<ProjectMemberEntity> ProjectMembers(this UserEntity u) =>
-        As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(u.ToLite()) && !pm.Deleted));
-
-    [AutoExpressionField]
-    public static IQueryable<Lite<UserEntity>> Users(this ProjectEntity proj) =>
-        As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite()) && !pm.Deleted).Select(a => a.User));
-
-    [AutoExpressionField]
-    public static Lite<ProjectEntity>? Parent(this ProjectEntity pro) => // should be overrided by Initiation request
-        As.Expression(() => (Lite<ProjectEntity>?)null);
-
-    [AutoExpressionField]
-    public static ProjectMemberEntity? MyProjectMember(this ProjectEntity pro) =>
-        As.Expression(() => pro.ProjectMembers().SingleOrDefaultEx(a => a.User.Is(UserEntity.Current) && !a.Deleted));
-
+    public static IQueryable<ProjectEntity> Projects(this UserEntity e) =>
+        As.Expression(() => e.Domains().Where(d => d is Lite<ProjectEntity>).Select(d => (ProjectEntity)d));
 
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>
-        As.Expression(() => Database.Query<ProjectMemberEntity>()
-        .Where(pm => pm.Project.Is(proj.ToLite()) && pm.ProjectAccess == ProjectAccessType.Admin && !pm.Deleted).Select(a => a.User));
+        As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
+            dm.Role!.Entity.Project == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
 
     [AutoExpressionField]
     public static bool IsAdmin(this ProjectEntity proj) =>
         As.Expression(() => proj.AdminUsers().Any(u => u.Is(UserEntity.Current)));
 
     [AutoExpressionField]
-    public static IQueryable<Lite<UserEntity>> BillingUsers(this ProjectEntity proj) =>
-        As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite()) && pm.HasBillingAccess && !pm.Deleted).Select(a => a.User));
-
-    [AutoExpressionField]
-    public static IQueryable<Lite<UserEntity>> UsersWithProtocolAccess(this ProjectEntity proj) =>
-      As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite()) && !pm.Deleted && pm.ProtocolAccess != ProtocolAccess.None).Select(a => a.User));
-
-    [AutoExpressionField]
-    public static IQueryable<Lite<UserEntity>> UsersWithProtocolAccessWrite(this ProjectEntity proj) =>
-    As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite()) && !pm.Deleted && pm.ProtocolAccess == ProtocolAccess.Write).Select(a => a.User));
-
-    [AutoExpressionField]
-    public static IQueryable<ProjectMemberEntity> ProjectMembers(this ProjectEntity proj) =>
-        As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite())));
-
-    [AutoExpressionField]
     public static IQueryable<UserEntity> InvolvedUsers(this ProjectEntity proj) =>
-       As.Expression(() => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(proj.ToLite()) && !pm.Deleted && pm.OnlyForAccess == false).Select(a => a.User.Entity));
+       As.Expression(() => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(proj.ToLite()) && !pm.Deleted && pm.OnlyForAccess == false).Select(a => a.User.Entity));
 
-    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder, Func<Lite<DomainRoleEntity>?> getPMRoleConfig, Func<Lite<DomainRoleEntity>?> getMemberRoleConfig)
     {
         if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserProjectMixin));
 
+            getPMRole = getPMRoleConfig;
+            getMemberRole = getMemberRoleConfig;
+
             sb.Include<ProjectEntity>()
-              .WithExpressionFrom((UserEntity u) => u.Projects())
               .WithExpressionTo(p => p.Users())
-              .WithExpressionTo(p => p.MyProjectMember())
-              .WithLiteModel(p => new ProjectLiteModel { Name =  p.Name, Type = p.Type})
+              .WithExpressionFrom((UserEntity u) => u.Projects())
               .WithQuery(() => p => new
               {
                   Entity = p,
@@ -109,40 +90,11 @@ public static class ProjectLogic
 
             QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.BillingUsers(), ProjectMessage.BillingUsers);
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccess(), ProjectMessage.UsersWithProtocolAccess);
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.UsersWithProtocolAccessWrite(), ProjectMessage.UsersWithProtocolAccessWrite);
             QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.Parent(), ProjectMessage.Parent).ForceImplementations = Implementations.By(typeof(ProjectEntity));
 
             FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
 
-            sb.Include<ProjectMemberEntity>()
-                .WithUniqueIndex(p => new { p.Project, p.User })
-                .WithExpressionFrom((ProjectEntity pe) => pe.ProjectMembers())
-                .WithExpressionFrom((UserEntity u) => u.ProjectMembers())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.Abbreviation,
-                    e.Position,
-                    e.Company,
-                    e.HasBillingAccess,
-                    e.ProjectAccess,
-                    e.Deleted,
-                    e.Project,
-                });
-
-            UserWithClaims.FillClaims += (userWithClaims, user) =>
-            {
-                using(AuthLogic.Disable())
-                    if(Database.Query<ProjectMemberEntity>().Any(pm => pm.User.Is(user) && !pm.Deleted && pm.OnlySamePractice))
-                        userWithClaims.Claims["IsTimeApprover"] = true;
-            };
-
-            getEmailRecepients += project => Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(project) && !pm.Deleted && pm.User.Entity.Email.HasText())
+            getEmailRecepients += project => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(project) && !pm.Deleted && pm.User.Entity.Email.HasText())
                     .Select(pm => new ProjectEmailRecipientEmbedded
                     {
                         Name = pm.ToString()!,
@@ -152,12 +104,12 @@ public static class ProjectLogic
 
             OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
             {
-                var membersQuery = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(toDelete) &&
-                    Database.Query<ProjectMemberEntity>().Any(pma => pma.Project.Is(alternative) && pma.User.Is(pm.User)));
+                var membersQuery = Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(toDelete) &&
+                    Database.Query<MemberEntity>().Any(pma => pma.Domain.Is(alternative) && pma.User.Is(pm.User)));
                 var existingMembers = membersQuery.ToList();
                 var users = existingMembers.Select(pm => pm.User);
 
-                var alternativeMembers = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(alternative) && users.Contains(pm.User)).ToDictionary(pm => pm.User, pm => pm.ToLite());
+                var alternativeMembers = Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(alternative) && users.Contains(pm.User)).ToDictionary(pm => pm.User, pm => pm.ToLite());
 
                 foreach (var member in existingMembers)
                     Administrator.MoveAllForeignKeys(member.ToLite(), alternativeMembers.GetOrThrow(member.User));
@@ -165,22 +117,7 @@ public static class ProjectLogic
                 membersQuery.UnsafeDelete();
             };
 
-            sb.Include<ExternalProjectMemberEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.FirstName,
-                    e.LastName,
-                    e.Abbreviation,
-                    e.Email,
-                    e.Position,
-                    e.Company,
-                    e.Deleted,
-                    e.Project,
-                });
-
-            getEmailRecepients += project => Database.Query<ExternalProjectMemberEntity>().Where(epm => epm.Project.Is(project) && !epm.Deleted && epm.Email.HasText())
+            getEmailRecepients += project => Database.Query<ExternalMemberEntity>().Where(epm => epm.Domain.Is(project) && !epm.Deleted && epm.Email.HasText())
                     .Select(epm => new ProjectEmailRecipientEmbedded
                     {
                         Name = epm.ToString()!,
@@ -188,36 +125,12 @@ public static class ProjectLogic
                         Source = epm.ToLite(),
                     }).ToList();
 
-            sb.Include<ProjectPositionEntity>()
-                  .WithSave(ProjectPositionOperation.Save)
-                  .WithDelete(ProjectPositionOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name
-                  });
-
-            sb.Include<CompanyEntity>()
-                  .WithSave(CompanyOperation.Save)
-                  .WithDelete(CompanyOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name
-                  });
-
-            QueryLogic.Expressions.Register((IProjectMember pm) => pm.Company);
-            QueryLogic.Expressions.Register((IProjectMember pm) => pm.Abbreviation);
 
             ProjectCache = sb.GlobalLazy(() => Database.Query<ProjectEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProjectEntity)));
-            ProjectMemberCache = sb.GlobalLazy(() => new ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity>>(),
-                new InvalidateWith(typeof(ProjectMemberEntity)) { UseBaseImplementation = true });
 
             sb.Schema.EntityEvents<UserEntity>().PreUnsafeDelete += query =>
             {
-                query.SelectMany(u => Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(u))).UnsafeDelete();
+                query.SelectMany(u => Database.Query<MemberEntity>().Where(pm => pm.User.Is(u))).UnsafeDelete();
                 query.SelectMany(u => Database.Query<AlertEntity>().Where(pm => pm.Recipient.Is(u))).UnsafeDelete();
                 return null;
             };
@@ -227,12 +140,11 @@ public static class ProjectLogic
             AlertLogic.RegisterAlertType(ProjectAlert.NewProjectMember, ProjectAlertMessage._0HaveBeenAddedAsMemberOfTarget);
             AlertLogic.RegisterAlertType(ProjectAlert.ProjectMemberRemoved, ProjectAlertMessage._0HaveBeenRemovedAsMemberOfTarget);
 
-            ProjectMemberGraph.Register();
-            ExternalProjectMemberGraph.Register();
             ProjectGraph.Register();
             AccessTokenLogic.Start(sb);
             OrganizationalUnitLogic.Start(sb);
             ProjectClassificationLogic.Start(sb);
+            DomainRoleLogic.Start(sb);
         }
     }
 
@@ -240,131 +152,6 @@ public static class ProjectLogic
     public static ProjectEntity RetrieveFromCache(this Lite<ProjectEntity> project)
     {
         return ProjectCache.Value.GetOrThrow(project);
-    }
-
-    static ResetLazy<ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity>>> ProjectMemberCache = null!;
-    public static ProjectMemberEntity? GetProjectMember(this ProjectEntity project) => project.ToLite().GetProjectMember();
-    public static ProjectMemberEntity? GetProjectMember(this Lite<ProjectEntity> project)
-    {
-        FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity> dic = GetProjectMembers(UserEntity.Current);
-
-        return dic.TryGetC(project);
-    }
-
-    public static FrozenDictionary<Lite<ProjectEntity>, ProjectMemberEntity> GetProjectMembers(this Lite<UserEntity> user)
-    {
-        return ProjectMemberCache.Value.GetOrAdd(user, user =>
-        {
-            using (ExecutionMode.Global())
-            {
-                return Database.Query<ProjectMemberEntity>().Where(pm => pm.User.Is(user) && !pm.Deleted).ToFrozenDictionaryEx(pm => pm.Project);
-            }
-        });
-    }
-
-    public class ProjectMemberGraph : Graph<ProjectMemberEntity>
-    {
-        public static void Register()
-        {
-            new Execute(ProjectMemberOperation.Save)
-            {
-                CanBeNew = true,
-                CanBeModified = true,
-                Execute = (pm, _) =>
-                {
-                    if (pm.IsNew)
-                    {
-                        if (!pm.User.Is(UserEntity.Current))
-                            pm.Project.CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: pm.User);
-
-                        foreach (var u in pm.Project.UsersToNotify().Except(new[] { pm.User }))
-                        {
-                            pm.Project.CreateAlert(ProjectAlert.NewProjectMember, textArguments: new[] { pm.User.ToString() }, recipient: u);
-                        }
-                    }
-                },
-            }.Register();
-
-            new ConstructFrom<ProjectMemberEntity>(ProjectMemberOperation.CopyToAnotherProject)
-            {
-                Construct = (pm, args) =>
-                {
-                    var project = args.GetArg<Lite<ProjectEntity>>();
-
-
-                    return new ProjectMemberEntity
-                    {
-                        Project = project,
-                        User = pm.User,
-                        Abbreviation = pm.Abbreviation,
-                        ProjectAccess = pm.ProjectAccess,
-                        ProtocolAccess = pm.ProtocolAccess,
-                        Company = pm.Company,
-                        Position = pm.Position,
-                    }.Save();
-                },
-            }.Register();
-
-            new Delete(ProjectMemberOperation.Delete)
-            {
-                Delete = (pm, _) => 
-                {
-                    if (!pm.User.Is(UserEntity.Current))
-                        pm.Project.CreateAlert(ProjectAlert.RemovedAsMemberOfProject, recipient: pm.User);
-
-                    foreach (var u in pm.Project.UsersToNotify().Except(new[] { pm.User }))
-                    {
-                        pm.Project.CreateAlert(ProjectAlert.ProjectMemberRemoved, textArguments: new[] { pm.User.ToString() }, recipient: u);
-                    }
-
-                    pm.Delete();
-                },
-            }.Register();
-        }
-    }
-
-    public class ExternalProjectMemberGraph : Graph<ExternalProjectMemberEntity>
-    {
-        public static void Register()
-        {
-            new Execute(ExternalProjectMemberOperation.Save)
-            {
-                CanBeNew = true,
-                CanBeModified = true,
-                Execute = (pm, _) =>
-                {
-                },
-            }.Register();
-
-            new ConstructFrom<ExternalProjectMemberEntity>(ExternalProjectMemberOperation.CopyToAnotherProject)
-            {
-                Construct = (pm, args) =>
-                {
-                    var project = args.GetArg<Lite<ProjectEntity>>();
-
-                    return new ExternalProjectMemberEntity
-                    {
-                        Project = project,
-                        FirstName = pm.FirstName,
-                        LastName = pm.LastName,
-                        Abbreviation = pm.Abbreviation,
-                        Company = pm.Company,
-                        Position = pm.Position,
-                        Email = pm.Email,
-                        ImplicitlyAddedAsParticipant = pm.ImplicitlyAddedAsParticipant,
-                        Deleted = pm.Deleted
-                    }.Save();
-                },
-            }.Register();
-
-            new Delete(ExternalProjectMemberOperation.Delete)
-            {
-                Delete = (pm, _) =>
-                {
-                    pm.Delete();
-                },
-            }.Register();
-        }
     }
 
     public class ProjectGraph : Graph<ProjectEntity, ProjectState>

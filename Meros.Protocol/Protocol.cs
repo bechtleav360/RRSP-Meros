@@ -1,5 +1,6 @@
 using Meros.Project;
 using Meros.Project.Customers;
+using Meros.Project.Orders;
 using Signum.Files;
 
 namespace Meros.Protocol;
@@ -12,7 +13,7 @@ public class MeetingProtocolEntity : Entity
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
     [ImplementedBy(typeof(ProjectEntity))]
-    public Lite<Entity> Project { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -68,7 +69,7 @@ public class MeetingProtocolEntity : Entity
 [AutoInit]
 public static class MeetingProtocolOperation
 {
-    public static readonly ConstructSymbol<MeetingProtocolEntity>.From<Entity> CreateMeetingProtocolFromProject;
+    public static readonly ConstructSymbol<MeetingProtocolEntity>.From<IDomainEntity> CreateMeetingProtocolFromProject;
     public static readonly ConstructSymbol<MeetingProtocolEntity>.From<MeetingProtocolEntity> CreateNextFromMeetingProtocol;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> MigrateToAnotherProject;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> Save;
@@ -119,9 +120,9 @@ public class ParticipantEmbedded : EmbeddedEntity
     //        .IsApplicableValidator<NotNullValidatorAttribute>(p => Corruption.Strict);
     //}
 
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
+    [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
     [ForceNullable]
-    public IProjectMember Member { get; set; }
+    public IDomainMember Member { get; set; }
 
     [ForceNullable]
     public Lite<ProjectPositionEntity> Position { get; set; }
@@ -238,6 +239,8 @@ public enum ProtocolMessage
     [Description("Do you want to create a follow up meeting protocol?")]
     DoYouWantToCreateAFollowUpMeetingProtocol,
     ThereIsAMeetingProtocolWithThisTypeAndCustomer,
+    UsersWithProtocolAccess,
+    UsersWithProtocolAccessWrite,
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
@@ -301,4 +304,25 @@ public class ProtocolModel : ModelEntity
 {
     [PreserveOrder, NoRepeatValidator]
     public MList<ProtocolPointEntity> ProtocolPoints { get; set; } = [];
+}
+
+
+public class DomainRoleProtocolMixin : MixinEntity
+{
+    DomainRoleProtocolMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+    
+    public AccessLevel Protocol { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        var dr = (DomainRoleEntity)MainEntity;
+
+        if (pi.Name == nameof(Protocol) && Protocol != AccessLevel.None)
+            return dr.CompatibleWith(pi, (MeetingProtocolEntity mp) => mp.Domain);
+
+        return base.PropertyValidation(pi);
+    }
 }

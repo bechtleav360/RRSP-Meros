@@ -3,21 +3,32 @@ import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, Entity } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
-import { AccessTokenEntity, CompanyEntity, ExternalProjectMemberEntity, ExternalProjectMemberOperation, PlanningGroupEntity, ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity, ProjectEntity, ProjectLiteModel, ProjectMemberEntity, ProjectMemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity, ProjectState, ProjectTab, ProjectType, ProtocolAccess, StakeholderEmailRecipientsModel } from './Meros.Project';
+import {
+    AccessLevel,
+  AccessTokenEntity, CompanyEntity, DomainRoleEntity, ExternalMemberEntity, ExternalProjectMemberOperation, IDomainEntity, PlanningGroupEntity,
+  
+  PortfolioEntity,
+  ProgramEntity,
+  ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
+  ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
+  ProjectState, ProjectTab, StakeholderEmailRecipientsModel,
+  DomainLevel,
+  DomainRolePortfolioMixin
+} from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
 import { CustomerEntity } from './Customers/Meros.Project.Customers';
 import { CustomersClient } from './Customers/CustomersClient';
 import { OrdersClient } from './Orders/OrdersClient';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
-import { PropertyRoute, TypeContext } from '@framework/Lines';
+import { AutoLine, PropertyRoute, TypeContext } from '@framework/Lines';
 import { SearchControl } from '@framework/Search';
 import { classes } from '@framework/Globals';
 import { useAPI } from '@framework/Hooks';
@@ -28,6 +39,10 @@ import { QueryString } from '../../Framework/Signum/React/QueryString';
 import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics';
 import CopyLiteButton from '../../Framework/Signum/React/Components/CopyLiteButton';
 import CopyLinkButton from '../../Framework/Signum/React/Components/CopyLinkButton';
+import { isPermissionAuthorized } from '@framework/AppContext';
+import { JSX } from 'react/jsx-runtime';
+import { Constructor } from '../../Framework/Signum/React/Constructor';
+import { getTypeInfos, Type } from '@framework/Reflection';
 
 export namespace ProjectClient {
   
@@ -45,17 +60,12 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
   
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
-      isCreable: AppContext.isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
-      modalMaxWidth: true,
-      renderSubTitle: e => <span>{e.type == 'ProjectInsideProgram' ? ProjectMessage.Project0InsideProgram.niceToString(e.id ?? '') :
-        ProjectType.niceToString(e.type) + ' ' + (e.id?.toString() ?? '')}
-        <CopyLiteButton className={"sf-hide-id"} entity={e} />
-        <CopyLinkButton className={"sf-hide-id"} entity={e} />
-      </span>
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      modalMaxWidth: true
     }));
 
-    Navigator.addSettings(new EntitySettings(ProjectMemberEntity, a => import('./Templates/ProjectMember')));
-    Navigator.addSettings(new EntitySettings(ExternalProjectMemberEntity, a => import('./Templates/ExternalProjectMemeber')));
+    Navigator.addSettings(new EntitySettings(MemberEntity, a => import('./Templates/Member')));
+    Navigator.addSettings(new EntitySettings(ExternalMemberEntity, a => import('./Templates/ExternalMemeber')));
     Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(CompanyEntity, undefined, { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(PlanningGroupEntity, a => import('./Templates/PlanningGroup')));
@@ -64,6 +74,24 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectClassificationEntity, a => import('./Templates/ProjectClassification'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(ProjectArtifactGroupEntity, a => import('./Templates/ProjectArtifactGroup')));
     Navigator.addSettings(new EntitySettings(ProjectArtifactEntity, a => import('./Templates/ProjectArtifact')));
+    Navigator.addSettings(new EntitySettings(DomainRoleEntity, a => import('./Templates/DomainRole')));
+
+    Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
+      modalSize: 'xl',
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      supportsAdditionalTabs: true
+    }));
+    Constructor.registerConstructor(PortfolioEntity, props => PortfolioEntity.New({ type: 'Portfolio', ...props }));
+
+    Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      modalMaxWidth: true
+    }));
+
+
+    DomainRoleOptions.register(d => d.project, ["Project"]);
+    DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.portfolio, ["Portfolio"]);
+    DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.program, ["Program"]);
 
     AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
     AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
@@ -107,11 +135,11 @@ export namespace ProjectClient {
     }));
 
   
-    Operations.addSettings(new EntityOperationSettings(ProjectMemberOperation.CopyToAnotherProject, {
+    Operations.addSettings(new EntityOperationSettings(MemberOperation.CopyToAnotherProject, {
       isVisible: () => false,
       contextual: {
         isVisible: () => true,
-        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ProjectMemberEntity.token(pm => pm.project))).then(project => {
+        onClick: coc => getOtherProject(coc.getValueFromSearchControl(MemberEntity.token(pm => pm.domain))).then(project => {
           if (project == null)
             return;
   
@@ -123,7 +151,7 @@ export namespace ProjectClient {
       },
       contextualFromMany: {
         isVisible: () => true,
-        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ProjectMemberEntity.token(pm => pm.project))).then(project => {
+        onClick: coc => getOtherProject(coc.getValueFromSearchControl(MemberEntity.token(pm => pm.domain))).then(project => {
           if (project == null)
             return;
   
@@ -140,7 +168,7 @@ export namespace ProjectClient {
       isVisible: () => false,
       contextual: {
         isVisible: () => true,
-        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ExternalProjectMemberEntity.token(pm => pm.project))).then(project => {
+        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ExternalMemberEntity.token(pm => pm.domain))).then(project => {
           if (project == null)
             return;
   
@@ -152,7 +180,7 @@ export namespace ProjectClient {
       },
       contextualFromMany: {
         isVisible: () => true,
-        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ExternalProjectMemberEntity.token(pm => pm.project))).then(project => {
+        onClick: coc => getOtherProject(coc.getValueFromSearchControl(ExternalMemberEntity.token(pm => pm.domain))).then(project => {
           if (project == null)
             return;
   
@@ -203,7 +231,10 @@ export namespace ProjectClient {
         order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
         component: ctx => <FileImage file={ctx.value.organizationChart} placeholderSrc={ProjectEntity.nicePropertyName(prj => prj.organizationChart)} />
       });
-      addProjectItem('Execution', { order: 2, title: ProjectMessage.Members.niceToString(), icon: "users", component: ctx => <ProjectExecutionProjectMember ctx={ctx} /> });
+      addProjectItem('Execution', {
+        order: 2, title: ProjectMessage.Members.niceToString(), icon: "users",
+        component: ctx => <ProjectExecutionProjectMember ctx={ctx} />
+      });
     }
     
     OrdersClient.start();
@@ -335,7 +366,7 @@ export namespace ProjectClient {
   
   export namespace Options {
     export let HasSyncIntegration = (p: ProjectEntity) => false;
-    export let GetProtocolAccess: (p: ProjectEntity) => Promise<ProtocolAccess>;
+    export let GetProtocolAccess: (p: IDomainEntity) => Promise<AccessLevel>;
     export let ProjectMemberCheckbox: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
   }
    
@@ -343,6 +374,59 @@ export namespace ProjectClient {
     let tmp = document.createElement("DIV");
     tmp.innerHTML = html;
     return tmp.textContent || tmp.innerText || "";
+  }
+
+  export function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }): JSX.Element | null {
+    var ctx = p.ctx;
+    var protocolAccess = AccessLevel.value("None");
+
+    if (ctx.value.isNew)
+      return null;
+
+    return <div style={{ overflowX: 'hidden' }}>
+      <SearchControl findOptions={{
+        queryName: MemberEntity,
+        filterOptions: [
+          { token: MemberEntity.token(a => a.domain), value: ctx.value },
+          {
+            token: MemberEntity.token(a => a.entity.user).getToString(),
+            operation: "Contains",
+            value: null,
+            pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue" },
+          }
+        ],
+      }}
+        onCreate={() =>
+          Finder.find<UserEntity>({
+            queryName: UserEntity,
+            filterOptions: [{
+              token: UserEntity.token(a => a.entity).expression("Projects").notAny(),
+              value: ctx.value,
+            }]
+          }).then(u => Navigator.view(MemberEntity.New({
+            domain: toLite(ctx.value),
+            user: u,
+            dontDeleteOnSync: ProjectClient.Options.HasSyncIntegration(ctx.value)
+          })))
+        } />
+      {ProjectClient.Options.ProjectMemberCheckbox?.(ctx)}
+      <hr />
+      <h4>{ProjectMessage.ExternalProjectMembersForMeetingProtocols.niceToString()} </h4>
+      <SearchControl findOptions={{
+        queryName: ExternalMemberEntity,
+        filterOptions: [
+          { token: ExternalMemberEntity.token(a => a.domain), value: ctx.value, frozen: true },
+          {
+            token: ExternalMemberEntity.token(a => a.entity).getToString(),
+            operation: "Contains",
+            value: null,
+            pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue" },
+          }
+        ],
+      }}
+        create={protocolAccess == "Write"}
+      />
+    </div>;
   }
 }
 
@@ -377,71 +461,6 @@ export function ProjectItemsComponent(p: { tab: ProjectTab, ctx: TypeContext<Pro
   </div>)
 }
 
-function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }) {
-  var ctx = p.ctx;
-  var protocolAccess = useAPI(() => ProjectClient.Options.GetProtocolAccess != null ? ProjectClient.Options.GetProtocolAccess(ctx.value) :
-    ctx.value.isNew ? Promise.resolve(ProtocolAccess.value("None")) :
-      Finder.getResultTable({
-        queryName: ProjectMemberEntity,
-        filterOptions: [
-          { token: ProjectMemberEntity.token(a => a.project), value: ctx.value },
-          { token: ProjectMemberEntity.token(a => a.user), value: AppContext.currentUser }
-        ],
-        columnOptions: [{ token: ProjectMemberEntity.token(a => a.entity.protocolAccess) }],
-        columnOptionsMode: "ReplaceAll"
-      }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None")),
-    [ctx.value]);
-
-  if (ctx.value.isNew)
-    return null;
-
-  return <div style={{ overflowX: 'hidden' }}>
-    <SearchControl findOptions={{
-      queryName: ProjectMemberEntity,
-      filterOptions: [
-        { token: ProjectMemberEntity.token(a => a.project), value: ctx.value },
-        {
-          token: ProjectMemberEntity.token(a => a.entity.user).getToString(),
-          operation: "Contains",
-          value: null,
-          pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue" },
-        }
-      ],
-    }}
-      onCreate={() =>
-        Finder.find<UserEntity>({
-          queryName: UserEntity,
-          filterOptions: [{
-            token: UserEntity.token(a => a.entity).expression("Projects").notAny(),
-            value: ctx.value,
-          }]
-        }).then(u => Navigator.view(ProjectMemberEntity.New({
-          project: toLite(ctx.value),
-          protocolAccess: "Read",
-          projectAccess: "Write",
-          user: u,
-          dontDeleteOnSync: ProjectClient.Options.HasSyncIntegration(ctx.value)
-        })))
-      } />
-    {ProjectClient.Options.ProjectMemberCheckbox?.(ctx)}
-    <hr />
-    <h4>{ProjectMessage.ExternalProjectMembersForMeetingProtocols.niceToString()} </h4>
-    <SearchControl findOptions={{
-      queryName: ExternalProjectMemberEntity,
-      filterOptions: [
-        { token: ExternalProjectMemberEntity.token(a => a.project), value: ctx.value, frozen: true },
-        {
-          token: ExternalProjectMemberEntity.token(a => a.entity).getToString(),
-          operation: "Contains",
-          value: null,
-          pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue" },
-        }
-      ],
-    }}
-      create={protocolAccess == "Write"}
-    />
-  </div>;
-}
 
 export function downloadSVG(svg: SVGSVGElement, fileName: string): void {
 
@@ -460,4 +479,58 @@ export function downloadSVG(svg: SVGSVGElement, fileName: string): void {
   a.click();
   a.remove();
 }
+
+export namespace DomainRoleOptions {
+  export const accessRules: Record<string, AccessRule> = {};
+
+  export function register(field: (m: DomainRoleEntity) => AccessLevel, levelsOrPr: PropertyRoute | DomainLevel[]) : void {
+
+    const levels: DomainLevel[] = levelsOrPr instanceof PropertyRoute ? domainLevels(levelsOrPr) : levelsOrPr;
+    const accessPr = PropertyRoute.root(DomainRoleEntity).addLambda(field);
+    accessRules[accessPr.toString()] = {
+      render: (ctx) => <AutoLine ctx={ctx.subCtx(field)} />,
+      clean: d => {
+        var field = accessPr.member!.name.firstLower() as keyof DomainRoleEntity
+        (d[field] as AccessLevel) = "None";
+        d.modified = true;
+      }          ,
+      isCompatible: d => levels.contains(d.level),
+    };
+  }
+
+  export function registerMixin<M extends MixinEntity>(mixin: Type<M>, field: (m: M) => AccessLevel, levelsOrPr: PropertyRoute | DomainLevel[]) : void {
+
+    const levels: DomainLevel[] = levelsOrPr instanceof PropertyRoute ? domainLevels(levelsOrPr) : levelsOrPr;
+    const accessPr = PropertyRoute.root(DomainRoleEntity).addMixin(mixin, field);
+    accessRules[accessPr.toString()] = {
+      render: (ctx) => <AutoLine ctx={ctx.subCtx(mixin).subCtx(field)} />,
+      clean: d => {
+        var m = getMixin(d, mixin) as M;
+        var field = accessPr.member!.name.afterLast(".").firstLower() as keyof M;
+        (m[field] as AccessLevel) = "None";
+        m.modified = true;
+      }          ,
+      isCompatible: d => levels.contains(d.level),
+    };
+  }
+}
+
+
+export interface AccessRule {
+  render: (dr: TypeContext<DomainRoleEntity>) => React.ReactElement;
+  isCompatible: (dr: DomainRoleEntity) => boolean;
+  clean: (dr: DomainRoleEntity) => void;
+}
+
+function domainLevels(pr: PropertyRoute): DomainLevel[] {
+  var imp = getTypeInfos(pr.typeReference());
+
+  return imp.map<DomainLevel | null>(t =>
+    t.name == PortfolioEntity.typeName ? "Portfolio" :
+      t.name == ProgramEntity.typeName ? "Program" :
+        t.name == ProjectEntity.typeName ? "Project" :
+          null).notNull();
+} 
+
+
 

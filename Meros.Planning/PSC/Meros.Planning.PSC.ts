@@ -113,7 +113,7 @@ export interface ProjectAssumptionEntity extends Entities.Entity, IProjectScope 
   routeId: string | null;
   title: string;
   description: string | null;
-  validatedBy: Entities.Lite<Project.IProjectMember> | null;
+  validatedBy: Entities.Lite<Project.IDomainMember> | null;
   deadline: string /*DateOnly*/ | null;
   validationStatus: AssumptionStatus | null;
   otherInformation: string | null;
@@ -193,7 +193,7 @@ export interface ProjectConstraintEntity extends Entities.Entity, IProjectScope 
   routeId: string | null;
   title: string;
   description: string | null;
-  owner: Entities.Lite<Project.IProjectMember> | null;
+  owner: Entities.Lite<Project.IDomainMember> | null;
   otherInformation: string | null;
   isEvent: boolean;
   eventDate: string /*DateOnly*/ | null;
@@ -215,7 +215,7 @@ export interface ProjectDeliverableEntity extends Entities.Entity, IProjectScope
   routeId: string | null;
   title: string;
   description: string | null;
-  owner: Entities.Lite<Project.IProjectMember> | null;
+  owner: Entities.Lite<Project.IDomainMember> | null;
   otherInformation: string | null;
 }
 
@@ -236,7 +236,7 @@ export interface ProjectGoalEntity extends Entities.Entity, IProjectScope {
   description: string | null;
   keyResults: string | null;
   deadline: string /*DateOnly*/ | null;
-  acceptedBy: Entities.Lite<Project.IProjectMember> | null;
+  acceptedBy: Entities.Lite<Project.IDomainMember> | null;
   otherInformation: string | null;
 }
 

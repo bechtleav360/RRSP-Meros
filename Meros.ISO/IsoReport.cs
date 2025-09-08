@@ -257,3 +257,33 @@ public static class OrderProjectIsoTask
 {
     public static SimpleTaskSymbol SetISOSetting;
 }
+
+public enum IsoMessage
+{
+    IsoModuleIsOnlyEditableInProjectDomain,
+    DocumentQMIsOnlyEditableInProjectDomain
+}
+
+public class DomainRoleIsoMixin : MixinEntity
+{
+    DomainRoleIsoMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public AccessLevel Iso { get; set; }
+    public AccessLevel DocumentQM { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        var dr = (DomainRoleEntity)MainEntity;
+
+        if (pi.Name == nameof(Iso) && Iso != AccessLevel.None)
+            return dr.CompatibleWith(pi, (OrderProjectEntity ir) => ir.Projects.FirstEx());
+
+        if (pi.Name == nameof(DocumentQM) && Iso != AccessLevel.None)
+            return dr.CompatibleWith(pi, (DocumentQMEntity ir) => ir.Source);
+
+        return base.PropertyValidation(pi);
+    }
+}

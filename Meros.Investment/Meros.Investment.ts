@@ -14,6 +14,12 @@ import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 
+export const DomainRoleInvestmentMixin: Type<DomainRoleInvestmentMixin> = new Type<DomainRoleInvestmentMixin>("DomainRoleInvestmentMixin");
+export interface DomainRoleInvestmentMixin extends Entities.MixinEntity {
+  Type: "DomainRoleInvestmentMixin";
+  investment: Project.AccessLevel;
+}
+
 export const InternalProjectModel: Type<InternalProjectModel> = new Type<InternalProjectModel>("InternalProjectModel");
 export interface InternalProjectModel extends Entities.ModelEntity {
   Type: "InternalProjectModel";
@@ -96,6 +102,7 @@ export namespace InvestmentMessage {
   export const TotalDays: MessageKey = new MessageKey("InvestmentMessage", "TotalDays");
   export const HRSupervisorIsNotConfigured: MessageKey = new MessageKey("InvestmentMessage", "HRSupervisorIsNotConfigured");
   export const InvestmentTemplateIsNotCreated: MessageKey = new MessageKey("InvestmentMessage", "InvestmentTemplateIsNotCreated");
+  export const InvestmentModuleIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("InvestmentMessage", "InvestmentModuleIsOnlyEditableInProjectDomain");
 }
 
 export namespace InvestmentOperation {

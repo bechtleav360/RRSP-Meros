@@ -2,11 +2,11 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
-import { ExternalProjectMemberEntity } from '../Meros.Project';
+import { ExternalMemberEntity } from '../Meros.Project';
 import { ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
 
-export default function ExternalProjectMember(p: { ctx: TypeContext<ExternalProjectMemberEntity> }): React.JSX.Element {
+export default function ExternalMember(p: { ctx: TypeContext<ExternalMemberEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   const forceUpdate = useForceUpdate();
@@ -33,7 +33,7 @@ export default function ExternalProjectMember(p: { ctx: TypeContext<ExternalProj
           <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.project)} />
+          <EntityLine ctx={ctx.subCtx(w => w.domain)} />
           <EntityLine ctx={ctx.subCtx(w => w.company)} />
           <EntityLine ctx={ctx.subCtx(w => w.position)} />
           <AutoLine ctx={ctx.subCtx(w => w.implicitlyAddedAsParticipant)}  />

@@ -73,12 +73,20 @@ public static class ProtocolLogic
         As.Expression(() => Database.Query<WatchedProtocolPointEntity>().Where(wpp => wpp.ProtocolPoint.Is(pp)).Select(w => w.User));
 
     [AutoExpressionField]
+    public static IQueryable<Lite<UserEntity>> UsersWithProtocolAccess(this IDomainEntity domain) =>
+        As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(domain.ToLite()) && !dm.Deleted && dm.Role!.Entity.Mixin<DomainRoleProtocolMixin>().Protocol != AccessLevel.None).Select(a => a.User));
+
+    [AutoExpressionField]
+    public static IQueryable<Lite<UserEntity>> UsersWithProtocolAccessWrite(this IDomainEntity domain) =>
+        As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(domain.ToLite()) && !dm.Deleted && dm.Role!.Entity.Mixin<DomainRoleProtocolMixin>().Protocol == AccessLevel.Write).Select(a => a.User));
+
+    [AutoExpressionField]
     public static IQueryable<MeetingProtocolEntity> MeetingProtocols(this ProjectEntity pr) =>
-        As.Expression(() => Database.Query<MeetingProtocolEntity>().Where(a => a.Project.Is(pr)));
+        As.Expression(() => Database.Query<MeetingProtocolEntity>().Where(a => a.Domain.Is(pr)));
 
     [AutoExpressionField]
     public static IQueryable<ProtocolPointEntity> ProtocolPoints(this ProjectEntity pr) =>
-        As.Expression(() => Database.Query<ProtocolPointEntity>().Where(a => a.Project.Is(pr)));
+        As.Expression(() => Database.Query<ProtocolPointEntity>().Where(a => a.Domain.Is(pr)));
 
     [AutoExpressionField]
     public static IQueryable<ProtocolPointEntity> ProtocolPoints(this MeetingProtocolEntity pr) =>
@@ -102,7 +110,7 @@ public static class ProtocolLogic
     [AutoExpressionField]
     public static ProtocolTemplateEntity? ReportTemplate(this MeetingProtocolEntity e) =>
     As.Expression(() => Database.Query<ProtocolTemplateEntity>()
-        .Where(pt => pt.Owner.Is(e.Project) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+        .Where(pt => pt.Owner.Is(e.Domain) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
         .OrderByDescending(pt => pt.Customer)
         .FirstOrDefault());
 
@@ -121,13 +129,14 @@ public static class ProtocolLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectProtocolMixin));
+            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleProtocolMixin));
 
             getExcelTemplate = getExcelTemplateConfig;
             getActiveDirectory = getActiveDirectoryConfig;
             getMeetingProtocolReportTemplate = getMeetingProtocolReportTemplateConfig;
 
             sb.Include<MeetingProtocolEntity>()
-                .WithUniqueIndex(a => new { a.Project, a.Type, a.Index })
+                .WithUniqueIndex(a => new { a.Domain, a.Type, a.Index })
                 .WithUniqueIndexMList(a => a.Agenda, mle => new { mle.Parent, mle.Element.Index }, a => a.Element.Updating == false) //Makes problems when updating
                 .WithUniqueIndexMList(a => a.Participants, mle => new { mle.Parent, mle.Element.Member })
                 .WithExpressionFrom((ProjectEntity pr) => pr.MeetingProtocols())
@@ -138,7 +147,7 @@ public static class ProtocolLogic
                     e.Id,
                     e.Title,
                     e.Type,
-                    e.Project,
+                    e.Domain,
                     e.Customer,
                     e.Date,
                     e.StartTime,
@@ -152,6 +161,8 @@ public static class ProtocolLogic
             QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.IsWatched(), ProtocolMessage.IsWatched);
             QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ResponsibleName(), ProtocolMessage.ResponsibleName);
 
+            QueryLogic.Expressions.Register((IDomainEntity p) => p.UsersWithProtocolAccess(), ProtocolMessage.UsersWithProtocolAccess);
+            QueryLogic.Expressions.Register((IDomainEntity p) => p.UsersWithProtocolAccessWrite(), ProtocolMessage.UsersWithProtocolAccessWrite);
 
             AccessTokenLogic.RegisterAccessTokenType(AccessTokenProtocol.Confluence);
 
@@ -188,7 +199,7 @@ public static class ProtocolLogic
 
             sb.Include<ProtocolPointEntity>()
                   .WithUniqueIndex(a => new { a.MeetingProtocol, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol != null && a.Updating == false)
-                  .WithUniqueIndex(a => new { a.Project, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol == null)
+                  .WithUniqueIndex(a => new { a.Domain, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol == null)
                   .WithExpressionTo(p => p.WatchingUsers())
                   .WithExpressionFrom((ProjectEntity p) => p.ProtocolPoints())
                   .WithQuery(() => DynamicQueryCore.Auto(Database.Query<ProtocolPointEntity>().Select(e => new
@@ -202,7 +213,7 @@ public static class ProtocolLogic
                       e.Description,
                       e.Responsible,
                       e.Type,
-                      e.Project,
+                      e.Domain,
                       e.MeetingProtocol,
                       e.Deadline,
                       e.DoneOn,
@@ -270,12 +281,12 @@ public static class ProtocolLogic
         public static void Register()
         {
 
-            int GetNextSubIndex(Lite<Signum.Entities.Entity> pr)
+            int GetNextSubIndex(Lite<IDomainEntity> pr)
             {
-                return (Database.Query<ProtocolPointEntity>().Where(pp => pp.Project.Is(pr) && pp.AgendaIndex == 0).Max(a => (int?)a.SubIndex) ?? 0) + 1;
+                return (Database.Query<ProtocolPointEntity>().Where(pp => pp.Domain.Is(pr) && pp.AgendaIndex == 0).Max(a => (int?)a.SubIndex) ?? 0) + 1;
             }
 
-            new ConstructFrom<Signum.Entities.Entity>(ProtocolPointOperation.CreateProtocolPointFromProject)
+            new ConstructFrom<IDomainEntity>(ProtocolPointOperation.CreateProtocolPointFromProject)
             {
                 Construct = (pr, args) =>
                 {
@@ -283,7 +294,7 @@ public static class ProtocolLogic
 
                     return new ProtocolPointEntity
                     {
-                        Project = pr.ToLite(),
+                        Domain = pr.ToLite(),
                         AgendaIndex = 0,
                         SubIndex = GetNextSubIndex(pr.ToLite()),
                         Type = Database.Query<ProtocolPointTypeEntity>().FirstOrDefault(a => a.IsDefault)!,
@@ -297,8 +308,8 @@ public static class ProtocolLogic
                 CanConstruct = pp => pp.State.InState(ProtocolPointState.Open, ProtocolPointState.InProgress, ProtocolPointState.OnHold),
                 Construct = (pp, _) => new ProtocolPointEntity
                 {
-                    Project = pp.Project,
-                    SubIndex = GetNextSubIndex(pp.Project),
+                    Domain = pp.Domain,
+                    SubIndex = GetNextSubIndex(pp.Domain),
                     Previous = pp.ToLite(),
                     AgendaIndex = 0,
                     MeetingProtocol = null,
@@ -344,15 +355,15 @@ public static class ProtocolLogic
 
                                 wu.ForEach(user =>
                                 {
-                                    e.CreateAlert(ProtocolPointAlert.FollowupProtocolPointHasBeenCreated, recipient: user, groupTarget: e.Project);
+                                    e.CreateAlert(ProtocolPointAlert.FollowupProtocolPointHasBeenCreated, recipient: user, groupTarget: (Lite<Signum.Entities.Entity>)e.Domain);
                                 });
                             }
                         }
 
-                        if (e.Responsible != null && e.Responsible is Lite<ProjectMemberEntity> member)
+                        if (e.Responsible != null && e.Responsible is Lite<MemberEntity> member)
                         {
                             e.Save();
-                            e.CreateAlert(ProtocolPointAlert.NewProtocolPointAssignedToYou, recipient: member.InDB(m => m.User), groupTarget: e.Project);
+                            e.CreateAlert(ProtocolPointAlert.NewProtocolPointAssignedToYou, recipient: member.InDB(m => m.User), groupTarget: (Lite<Signum.Entities.Entity>)e.Domain);
                         }
                     }
                     else
@@ -378,7 +389,7 @@ public static class ProtocolLogic
                         if (e.WatchingUsers().Any())
                         {
                             e.WatchingUsers().ToList().ForEach(user => e.CreateAlert(ProtocolPointAlert.ProtocolPointHasBeenModified,
-                                recipient: user, groupTarget: e.Project));
+                                recipient: user, groupTarget: (Lite<Signum.Entities.Entity>)e.Domain));
                         }
                     }
 
@@ -414,7 +425,7 @@ public static class ProtocolLogic
 
             new Execute(ProtocolPointOperation.MigrateToAnotherProject)
             {
-                CanExecute = e => e.MeetingProtocol != null ? ProtocolMessage.MigrateRelatedProtocol.NiceToString() : e.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ?
+                CanExecute = e => e.MeetingProtocol != null ? ProtocolMessage.MigrateRelatedProtocol.NiceToString() : e.Domain is Lite<ProjectEntity> pe && pe.IsEncrypted() ?
                     ProtocolMessage.YouCanNotMigrateFromEncryptedProtocol.NiceToString() : null,
                 Execute = (pp, args) =>
                 {
@@ -426,19 +437,19 @@ public static class ProtocolLogic
                     var model = args.GetArg<MissingMembersModel>();
                     ProtocolLogic.CreateMissingMembers(model, project);
 
-                    pp.Project = project;
+                    pp.Domain = project;
 
                     if (pp.Responsible != null)
                     {
-                        if (pp.Responsible is Lite<ProjectMemberEntity> pm)
+                        if (pp.Responsible is Lite<MemberEntity> pm)
                         {
                             var user = pm.InDB(p => p.User);
-                            pp.Responsible = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(project) && pm.User.Is(user)).Select(pm => pm.ToLite()).SingleEx();
+                            pp.Responsible = Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(project) && pm.User.Is(user)).Select(pm => pm.ToLite()).SingleEx();
                         }
-                        else if (pp.Responsible is Lite<ExternalProjectMemberEntity> epm)
+                        else if (pp.Responsible is Lite<ExternalMemberEntity> epm)
                         {
                             var name = epm.InDB(p => new { p.FirstName, p.LastName });
-                            pp.Responsible = Database.Query<ExternalProjectMemberEntity>().Where(pm => pm.Project.Is(project) && pm.FirstName == name.FirstName && pm.LastName == name.LastName).Select(a => a.ToLite()).SingleEx();
+                            pp.Responsible = Database.Query<ExternalMemberEntity>().Where(pm => pm.Domain.Is(project) && pm.FirstName == name.FirstName && pm.LastName == name.LastName).Select(a => a.ToLite()).SingleEx();
                         }
                     }
 
@@ -502,7 +513,7 @@ public static class ProtocolLogic
         return new ProtocolPointEntity
         {
             MeetingProtocol = mp.ToLite(),
-            Project = mp.Project,
+            Domain = mp.Domain,
             PointType = mp.Type.ToLite(),
             Date = mp.Date,
         };
@@ -510,24 +521,22 @@ public static class ProtocolLogic
 
     public static void CreateMissingMembers(MissingMembersModel model, Lite<ProjectEntity> project)
     {
-        var currentMembers = Database.Query<ProjectMemberEntity>().Where(pm => pm.Project.Is(project)).Select(m => m.User).ToList();
-        using (OperationLogic.AllowSave<ProjectMemberEntity>())
+        var currentMembers = Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(project)).Select(m => m.User).ToList();
+        using (OperationLogic.AllowSave<MemberEntity>())
         {
 
-            var list = Database.Query<ProjectMemberEntity>()
+            var list = Database.Query<MemberEntity>()
                 .Where(pm => model.Members.Any(m => m.Is(pm))).ToList();
             
             list.Where(pm => !currentMembers.Any(m => m.Is(pm.User)))
-                .Select(pm => new ProjectMemberEntity
+                .Select(pm => new MemberEntity
                 {
-                    Project = project,
+                    Domain = project,
                     User = pm.User,
                     Abbreviation = pm.Abbreviation,
                     Company = pm.Company,
                     Position = pm.Position,
-                    ProtocolAccess = pm.ProtocolAccess,
-                    HasBillingAccess = pm.HasBillingAccess,
-                    ProjectAccess = pm.ProjectAccess,
+                    Role = pm.Role,
                     OnlyForAccess = pm.OnlyForAccess,
                     Deleted = pm.Deleted,
                 })
@@ -535,16 +544,16 @@ public static class ProtocolLogic
                 .SaveList();
 
         }
-        var currentExternalMembers = Database.Query<ExternalProjectMemberEntity>().Where(pm => pm.Project.Is(project)).ToList();
+        var currentExternalMembers = Database.Query<ExternalMemberEntity>().Where(pm => pm.Domain.Is(project)).ToList();
 
-        using (OperationLogic.AllowSave<ExternalProjectMemberEntity>())
+        using (OperationLogic.AllowSave<ExternalMemberEntity>())
         {
-            var list = Database.Query<ExternalProjectMemberEntity>()
+            var list = Database.Query<ExternalMemberEntity>()
                 .Where(epm => model.ExternalMembers.Any(m => m.Is(epm))).ToList();
             list.Where(epm => currentExternalMembers.None(m => m.SimilarTo(epm)))
-                .Select(pm => new ExternalProjectMemberEntity
+                .Select(pm => new ExternalMemberEntity
                 {
-                    Project = project,
+                    Domain = project,
                     FirstName = pm.FirstName,
                     LastName = pm.LastName,
                     Abbreviation = pm.Abbreviation,
@@ -562,7 +571,7 @@ public static class ProtocolLogic
     {
         public static void Register()
         {
-            new ConstructFrom<Signum.Entities.Entity>(MeetingProtocolOperation.CreateMeetingProtocolFromProject)
+            new ConstructFrom<IDomainEntity>(MeetingProtocolOperation.CreateMeetingProtocolFromProject)
             {
                 Construct = (pr, args) =>
                 {
@@ -574,13 +583,13 @@ public static class ProtocolLogic
 
                     if (createFollowUp)
                     {
-                        var last = Database.Query<MeetingProtocolEntity>().Where(a => a.Project.Is(pr) && a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
+                        var last = Database.Query<MeetingProtocolEntity>().Where(a => a.Domain.Is(pr) && a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
                         return last.ConstructFrom(MeetingProtocolOperation.CreateNextFromMeetingProtocol);
                     }
 
                     return new MeetingProtocolEntity
                     {
-                        Project = pr.ToLite(),
+                        Domain = pr.ToLite(),
                         Date = Clock.Today,
                         Type = type.Retrieve(),
                         Customer = customer,
@@ -600,7 +609,7 @@ public static class ProtocolLogic
                         Title = prot.Title,
                         StartTime = prot.StartTime,
                         EndTime = prot.EndTime,
-                        Project = prot.Project,
+                        Domain = prot.Domain,
                         Date = Clock.Today,
                         Type = prot.Type,
                         Version = "1.0",
@@ -615,7 +624,7 @@ public static class ProtocolLogic
                         .Select(pp => new ProtocolPointEntity
                         {
                             MeetingProtocol = mp.ToLite(),
-                            Project = mp.Project,
+                            Domain = mp.Domain,
                             PointType = mp.Type.ToLite(),
                             Date = mp.Date,
                             Decision = pp.Decision,
@@ -644,14 +653,14 @@ public static class ProtocolLogic
                 {
                     if (e.IsNew)
                     {
-                        e.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Project.Is(e.Project) && p.Type.Is(e.Type)).Max(a => a.Index) ?? 0) + 1;
+                        e.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(e.Domain) && p.Type.Is(e.Type)).Max(a => a.Index) ?? 0) + 1;
                     }
                 },
             }.Register();
 
             new Execute(MeetingProtocolOperation.MigrateToAnotherProject)
             {
-                CanExecute = e => e.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotMigrateFromEncryptedProtocol.NiceToString() : null,
+                CanExecute = e => e.Domain is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotMigrateFromEncryptedProtocol.NiceToString() : null,
                 Execute = (mp, args) =>
                 {
                     var project = args.GetArg<Lite<ProjectEntity>>();
@@ -663,16 +672,16 @@ public static class ProtocolLogic
                     var model = args.GetArg<MissingMembersModel>();
                     ProtocolLogic.CreateMissingMembers(model, project);
 
-                    mp.Project = project;
+                    mp.Domain = project;
 
-                    var targetProjectMembers = Database.Query<ProjectMemberEntity>().Where(m => m.Project.Is(project)).ToDictionaryEx(a => a.User);
-                    var targetExternalProjectMembers = Database.Query<ExternalProjectMemberEntity>().Where(m => m.Project.Is(project)).ToList().DistinctBy(a => new { a.FirstName, a.LastName }).ToDictionaryEx(a => new { a.FirstName, a.LastName });
+                    var targetProjectMembers = Database.Query<MemberEntity>().Where(m => m.Domain.Is(project)).ToDictionaryEx(a => a.User);
+                    var targetExternalProjectMembers = Database.Query<ExternalMemberEntity>().Where(m => m.Domain.Is(project)).ToList().DistinctBy(a => new { a.FirstName, a.LastName }).ToDictionaryEx(a => new { a.FirstName, a.LastName });
 
                     mp.Participants.ForEach(p =>
                     {
                         p.Member =
-                            p.Member is ProjectMemberEntity pm ? targetProjectMembers.GetOrThrow(pm.User) :
-                            p.Member is ExternalProjectMemberEntity epm ? targetExternalProjectMembers.GetOrThrow(new { epm.FirstName, epm.LastName }) :
+                            p.Member is MemberEntity pm ? targetProjectMembers.GetOrThrow(pm.User) :
+                            p.Member is ExternalMemberEntity epm ? targetExternalProjectMembers.GetOrThrow(new { epm.FirstName, epm.LastName }) :
                             throw new UnexpectedValueException(p.Member);
                     });
 
@@ -682,20 +691,20 @@ public static class ProtocolLogic
                     {
                         mp.ProtocolPoints().ToList().ForEach(pp =>
                         {
-                            pp.Project = project;
+                            pp.Domain = project;
 
                             if (pp.Responsible != null)
                             {
                                 pp.Responsible =
-                                pp.Responsible is Lite<ProjectMemberEntity> pm ? targetProjectMembers.GetOrThrow(pm.InDB(p => p.User)).ToLite() :
-                                pp.Responsible is Lite<ExternalProjectMemberEntity> epm ? targetExternalProjectMembers.GetOrThrow(epm.InDB(p => new { p.FirstName, p.LastName })).ToLite() :
+                                pp.Responsible is Lite<MemberEntity> pm ? targetProjectMembers.GetOrThrow(pm.InDB(p => p.User)).ToLite() :
+                                pp.Responsible is Lite<ExternalMemberEntity> epm ? targetExternalProjectMembers.GetOrThrow(epm.InDB(p => new { p.FirstName, p.LastName })).ToLite() :
                                 throw new UnexpectedValueException(pp.Responsible);
                             }
                             pp.Save();
                         });
                     }
 
-                    mp.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Project.Is(mp.Project) && p.Type.Is(mp.Type)).Max(a => a.Index) ?? 0) + 1;
+                    mp.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(mp.Domain) && p.Type.Is(mp.Type)).Max(a => a.Index) ?? 0) + 1;
 
                     mp.Save();
                 },
@@ -703,7 +712,7 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.Generate)
             {
-                CanExecute = e => e.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null,
+                CanExecute = e => e.Domain is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null,
 
                 Execute = (pr, _) =>
                 {
@@ -717,18 +726,18 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.SendToConfluence)
             {
-                CanExecute = (pr) => pr.Project is Lite<ProjectEntity> ? (
-                    pr.Project.Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
-                        pr.Project is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null) : 
+                CanExecute = (pr) => pr.Domain is Lite<ProjectEntity> ? (
+                    ((Lite<ProjectEntity>)pr.Domain).Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
+                        pr.Domain is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null) : 
                     ProjectMessage.NeedsAProject.NiceToString(),
 
                 Execute = (pr, _) =>
                 {
-                    var syncConfig = pr.Project.Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence!;
+                    var syncConfig = ((Lite<Signum.Entities.Entity>)pr.Domain).Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence!;
                     AccessTokenEntity? pat = GetAccessToken(pr);
 
                     if (pat == null)
-                        throw new ApplicationException($"No {typeof(AccessTokenEntity).NiceName()} found for user {UserEntity.Current} compatible with project {pr.Project}");
+                        throw new ApplicationException($"No {typeof(AccessTokenEntity).NiceName()} found for user {UserEntity.Current} compatible with project {pr.Domain}");
 
                     string tokenDecoded = $"{pat.Email}:{pat.PersonalAccessToken}";
                     byte[] data = ASCIIEncoding.ASCII.GetBytes(tokenDecoded);
@@ -738,7 +747,7 @@ public static class ProtocolLogic
 
                     var confPage = new ConfluencPage
                     {
-                        title = $"{pr.Title} {pr.Date.ToShortDateString()} - {pr.Project} ({pr.Version})",
+                        title = $"{pr.Title} {pr.Date.ToShortDateString()} - {pr.Domain} ({pr.Version})",
                         type = "page",
                         space = new Space
                         {
@@ -775,9 +784,10 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.SendEmail)
             {
-                CanExecute = (pr) => pr.Project is Lite<ProjectEntity> ? (
+                CanExecute = (pr) => pr.Domain is Lite<ProjectEntity> ? (
                     pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                         pr.Project.InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ?
+                         ((Lite<ProjectEntity>)pr.Domain).InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || 
+                            pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ?
                             ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null) : 
                   ProjectMessage.NeedsAProject.NiceToString(),
 
@@ -795,8 +805,8 @@ public static class ProtocolLogic
                         var emailModel = new MeetingProtocolEmailModel(pr, recipients);
 
                         var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ?
-                            pr.Project.InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate) :
-                            pr.Project.InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate);
+                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate) :
+                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate);
                         var emails = EmailTemplateLogic.CreateEmailMessage(template, pr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                         emails.ForEach(email =>
                         {
@@ -876,18 +886,18 @@ public static class ProtocolLogic
             static AccessTokenEntity? GetAccessToken(MeetingProtocolEntity pr)
             {
                 using (AuthLogic.Disable())
-                    return Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(pr.Project) || a.Project == null) && a.AccessTokenType.Is(AccessTokenProtocol.Confluence)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
+                    return Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(pr.Domain) || a.Project == null) && a.AccessTokenType.Is(AccessTokenProtocol.Confluence)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
             }
         }
     }
 
-    public static void CreateResponsibleAlerts(this ProtocolPointEntity e, Lite<IProjectMember>? prevResponsible)
+    public static void CreateResponsibleAlerts(this ProtocolPointEntity e, Lite<IDomainMember>? prevResponsible)
     {
-        if (prevResponsible != null && (prevResponsible is Lite<ProjectMemberEntity> prevMember) && !prevResponsible.Is(e.Responsible))
-            e.CreateAlert(ProtocolPointAlert.NoLongerAssignedToProtocolPoint, recipient: prevMember.InDB(m => m.User), groupTarget: e.Project);
+        if (prevResponsible != null && (prevResponsible is Lite<MemberEntity> prevMember) && !prevResponsible.Is(e.Responsible))
+            e.CreateAlert(ProtocolPointAlert.NoLongerAssignedToProtocolPoint, recipient: prevMember.InDB(m => m.User), groupTarget: (Lite<Signum.Entities.Entity>)e.Domain);
 
-        if (e.Responsible != null && e.Responsible is Lite<ProjectMemberEntity> member && !e.Responsible.Is(prevResponsible))
-            e.CreateAlert(ProtocolPointAlert.NewProtocolPointAssignedToYou, recipient: member.InDB(m => m.User), groupTarget: e.Project);
+        if (e.Responsible != null && e.Responsible is Lite<MemberEntity> member && !e.Responsible.Is(prevResponsible))
+            e.CreateAlert(ProtocolPointAlert.NewProtocolPointAssignedToYou, recipient: member.InDB(m => m.User), groupTarget: (Lite<Signum.Entities.Entity>)e.Domain);
     }
 
     private static string GetMeetingProtocolHtml(MeetingProtocolEntity pr)
@@ -993,7 +1003,7 @@ public static class ProtocolLogic
 
     public static string? GetProtocolEmailBody(ProtocolEmailRecipientsModel model)
     {
-        var project = ((Lite<ProjectEntity>)model.Protocol.InDB(p => p.Project)).RetrieveFromCache();
+        var project = ((Lite<ProjectEntity>)model.Protocol.InDB(p => p.Domain)).RetrieveFromCache();
         var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ?
             project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate :
             project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate;
@@ -1037,9 +1047,9 @@ public static class ProtocolLogic
 
             var participants = data.Descendants<SpreadSheet.Row>().ToList();
 
-            var internalMembersByAbb = Database.Query<ProjectMemberEntity>().Where(m => m.Project.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
+            var internalMembersByAbb = Database.Query<MemberEntity>().Where(m => m.Domain.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
 
-            var externalMembersByAbb = Database.Query<ExternalProjectMemberEntity>().Where(m => m.Project.Is(model.Project) &&
+            var externalMembersByAbb = Database.Query<ExternalMemberEntity>().Where(m => m.Domain.Is(model.Project) &&
                 m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
 
             for (int i = 2; i <= participants.Count; i++)
@@ -1102,7 +1112,7 @@ public static class ProtocolLogic
 
             var pointTypesDic = Database.Query<ProtocolPointTypeEntity>().ToDictionary(t => t.Name);
 
-            var membersByAbb = Database.Query<ProjectMemberEntity>().Where(m => m.Project.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
+            var membersByAbb = Database.Query<MemberEntity>().Where(m => m.Domain.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
 
             for (int i = 2; i <= protocolPoints.Count; i++)
             {

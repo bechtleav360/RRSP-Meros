@@ -2,19 +2,19 @@ import * as React from 'react'
 import { useParams } from "react-router-dom"
 import { useAPI, useForceUpdate, useVersion } from '@framework/Hooks'
 import { Entity, getToString, JavascriptMessage, liteKey, toLite } from '@framework/Signum.Entities'
-import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
+import { classes, softCast } from '../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
-import { PlanLevel, ProjectWorkPackageEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage'
 import { DateTime } from 'luxon'
 import { useEffect } from 'react'
-import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR } from './ProjectPlannerChart'
-import { PlanOverviewInfo, WorkPackageClient } from '../WorkPackageClient';
 import { toNumberFormat } from '@framework/Reflection'
-import { FontAwesomeIcon } from '../../../../Framework/Signum/React/Lines'
-import { PlanOverviewChart } from './PlanOverviewChart'
+import { FontAwesomeIcon } from '../../../Framework/Signum/React/Lines'
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PlanOverviewChart } from './PlanOverviewChart'
 import * as AppContext from "@framework/AppContext"
 import { Navigator } from "@framework/Navigator"
-import { Finder } from '../../../../Framework/Signum/React/Finder'
+import { Finder } from '../../../Framework/Signum/React/Finder'
+import { PlanOverviewInfo, PortfolioClient } from '../PortfolioClient'
+import { ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage'
+import { PlanLevel } from '../Meros.Portfolio'
 
 
 export default function PlanOverviewPage(): string | React.JSX.Element {
@@ -27,7 +27,7 @@ export default function PlanOverviewPage(): string | React.JSX.Element {
   const [cachedProjects, setCachedProjects] = React.useState<string[]>([]);
   const divRef = React.useRef<HTMLDivElement>(null);
 
-  const nodes = useAPI(() => !params.liteKey ? Promise.resolve(null) : WorkPackageClient.API.getPlanOverviewInfo(params.liteKey).then(list => {
+  const nodes = useAPI(() => !params.liteKey ? Promise.resolve(null) : PortfolioClient.API.getPlanOverviewInfo(params.liteKey).then(list => {
     var map = list.toMap(l => liteKey(l.lite));
     list.orderBy(a => a.parent?.id ?? '0').forEach(n => {
       n.depth = n.parent != null ? map.get(liteKey(n.parent))!.depth + 1 : 0;

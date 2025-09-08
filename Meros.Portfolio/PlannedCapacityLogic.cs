@@ -1,4 +1,6 @@
+using Meros.Planning.Base;
 using Meros.Project;
+using Meros.Risk;
 
 namespace Meros.Portfolio;
 
@@ -12,6 +14,8 @@ public static class PlannedCapacityLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(PlanningRoleEntity), typeof(PlanningRolePlannedCapacityMixin));
+
             sb.Include<PlannedCapacityEntity>()
                 .WithUniqueIndex(c => new { c.Source, c.Role })
                 .WithLiteModel(c => new PlannedCapacityLiteModel { Source = c.Source, Role = c.Role })

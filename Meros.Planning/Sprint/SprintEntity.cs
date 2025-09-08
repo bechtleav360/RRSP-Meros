@@ -139,7 +139,7 @@ public class TaskFilterModel : ModelEntity
 public class SprintFilterModel : ModelEntity
 {
     public Lite<SprintEntity>? Sprint { get; set; }
-    public Lite<ProjectMemberEntity>? Member { get; set; }
+    public Lite<MemberEntity>? Member { get; set; }
     public Lite<ProjectTeamEntity>? Team { get; set; }
     public Lite<RASCIRoleEntity>? Role { get; set; }
 

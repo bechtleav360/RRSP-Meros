@@ -129,7 +129,7 @@ public class RASCIRoleEntity : Entity
     public string Name { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    [ImplementedBy(typeof(UserEntity), typeof(ExternalProjectMemberEntity))]
+    [ImplementedBy(typeof(UserEntity), typeof(ExternalMemberEntity))]
     public MList<Entity> AssignedTo { get; set; } = [];
 
     [AutoExpressionField]

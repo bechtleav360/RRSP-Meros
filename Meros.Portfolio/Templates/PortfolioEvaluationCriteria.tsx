@@ -1,11 +1,6 @@
 import React from "react";
-import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PortfolioEntity, PortfolioEvaluationCriteriaEntity } from "../Meros.Portfolio";
-import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
-import PortfolioRiskManagement from "./PortfolioRiskManagement";
-import { Tabs, Tab } from 'react-bootstrap';
-import { FrameMessage } from "@framework/Signum.Entities";
-import { addAdditionalTabs } from "../../../Framework/Signum/React/Frames/WidgetEmbedded";
+import { AutoLine, TypeContext } from "../../../Framework/Signum/React/Lines";
+import { PortfolioEvaluationCriteriaEntity } from "../Meros.Portfolio";
 
 export default function PortfolioEvaluationCriteria(p: { ctx: TypeContext<PortfolioEvaluationCriteriaEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });

@@ -34,6 +34,12 @@ export interface AgendaPointEmbedded extends Entities.EmbeddedEntity {
   description: string;
 }
 
+export const DomainRoleProtocolMixin: Type<DomainRoleProtocolMixin> = new Type<DomainRoleProtocolMixin>("DomainRoleProtocolMixin");
+export interface DomainRoleProtocolMixin extends Entities.MixinEntity {
+  Type: "DomainRoleProtocolMixin";
+  protocol: Project.AccessLevel;
+}
+
 export const MeetingProtocolEmailTemplateType: EnumType<MeetingProtocolEmailTemplateType> = new EnumType<MeetingProtocolEmailTemplateType>("MeetingProtocolEmailTemplateType");
 export type MeetingProtocolEmailTemplateType =
   "Internal" |
@@ -44,7 +50,7 @@ export interface MeetingProtocolEntity extends Entities.Entity {
   Type: "MeetingProtocol";
   previous: Entities.Lite<MeetingProtocolEntity> | null;
   creationDate: string /*DateTime*/;
-  project: Entities.Lite<Entities.Entity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   title: string | null;
   type: ProtocolTypeEntity;
@@ -67,7 +73,7 @@ export namespace MeetingProtocolFileType {
 }
 
 export namespace MeetingProtocolOperation {
-  export const CreateMeetingProtocolFromProject : Operations.ConstructSymbol_From<MeetingProtocolEntity, Entities.Entity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateMeetingProtocolFromProject");
+  export const CreateMeetingProtocolFromProject : Operations.ConstructSymbol_From<MeetingProtocolEntity, Project.IDomainEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateMeetingProtocolFromProject");
   export const CreateNextFromMeetingProtocol : Operations.ConstructSymbol_From<MeetingProtocolEntity, MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.CreateNextFromMeetingProtocol");
   export const MigrateToAnotherProject : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.MigrateToAnotherProject");
   export const Save : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Save");
@@ -97,7 +103,7 @@ export namespace MilestoneOperation {
 export const ParticipantEmbedded: Type<ParticipantEmbedded> = new Type<ParticipantEmbedded>("ParticipantEmbedded");
 export interface ParticipantEmbedded extends Entities.EmbeddedEntity {
   Type: "ParticipantEmbedded";
-  member: Project.IProjectMember;
+  member: Project.IDomainMember;
   position: Entities.Lite<Project.ProjectPositionEntity>;
   state: ParticupantState | null;
 }
@@ -219,6 +225,8 @@ export namespace ProtocolMessage {
   export const TheMeetingProtocol0IsFollowingThisMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "TheMeetingProtocol0IsFollowingThisMeetingProtocol");
   export const DoYouWantToCreateAFollowUpMeetingProtocol: MessageKey = new MessageKey("ProtocolMessage", "DoYouWantToCreateAFollowUpMeetingProtocol");
   export const ThereIsAMeetingProtocolWithThisTypeAndCustomer: MessageKey = new MessageKey("ProtocolMessage", "ThereIsAMeetingProtocolWithThisTypeAndCustomer");
+  export const UsersWithProtocolAccess: MessageKey = new MessageKey("ProtocolMessage", "UsersWithProtocolAccess");
+  export const UsersWithProtocolAccessWrite: MessageKey = new MessageKey("ProtocolMessage", "UsersWithProtocolAccessWrite");
 }
 
 export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");
@@ -263,12 +271,12 @@ export namespace ProtocolPointDecisionOperation {
 export const ProtocolPointEntity: Type<ProtocolPointEntity> = new Type<ProtocolPointEntity>("ProtocolPoint");
 export interface ProtocolPointEntity extends Entities.Entity {
   Type: "ProtocolPoint";
-  project: Entities.Lite<Entities.Entity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   meetingProtocol: Entities.Lite<MeetingProtocolEntity> | null;
   pointType: Entities.Lite<ProtocolTypeEntity>;
   decision: Entities.Lite<ProtocolPointDecisionEntity> | null;
   date: string /*DateOnly*/;
-  responsible: Entities.Lite<Project.IProjectMember> | null;
+  responsible: Entities.Lite<Project.IDomainMember> | null;
   isAll: boolean;
   agendaIndex: number;
   subIndex: number;
@@ -305,7 +313,7 @@ export interface ProtocolPointMoveModel extends Entities.ModelEntity {
 
 export namespace ProtocolPointOperation {
   export const CreateProtocolPointFromMeetingProtocol : Operations.ConstructSymbol_From<ProtocolPointEntity, MeetingProtocolEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol");
-  export const CreateProtocolPointFromProject : Operations.ConstructSymbol_From<ProtocolPointEntity, Entities.Entity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromProject");
+  export const CreateProtocolPointFromProject : Operations.ConstructSymbol_From<ProtocolPointEntity, Project.IDomainEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateProtocolPointFromProject");
   export const CreateNextFromProtocolPoint : Operations.ConstructSymbol_From<ProtocolPointEntity, ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.CreateNextFromProtocolPoint");
   export const Save : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Save");
   export const Move : Operations.ExecuteSymbol<ProtocolPointEntity> = registerSymbol("Operation", "ProtocolPointOperation.Move");

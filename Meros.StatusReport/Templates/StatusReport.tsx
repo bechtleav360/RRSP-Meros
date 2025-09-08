@@ -9,7 +9,7 @@ import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { EntityControlMessage, getToString, Lite, toLite } from '@framework/Signum.Entities';
 import { StatusReportEntity, ProjectStatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded } from '../Meros.StatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import { ExternalProjectMemberEntity, IProjectMember, ProjectEntity, ProjectMemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
+import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
 import { ColorCircle, getStatusColor, StatusReportClient} from '../StatusReportClient';
@@ -21,7 +21,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 
-  var responsibles = useAPI(() => getResponsibles(ctx.value.owner), []);
+  var responsibles = useAPI(() => ProjectEntity.isLite(ctx.value.owner) ? getResponsibles(ctx.value.owner) : Promise.resolve(null), []);
 
   return (
     <div>
@@ -459,21 +459,21 @@ export function PreviousProjectStatusReport(p: { psr: StatusReportEntity }): Rea
   return <a href={toAbsoluteUrl(Navigator.navigateRoute(lite))} target="_blank"><strong>{ProjectStatusReportMessage.Previous.niceToString()}</strong> </a>
 }
 
-async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IProjectMember>[]> {
-  var projectMembers: IProjectMember[] = await Finder.fetchEntities({
-    queryName: ProjectMemberEntity,
+async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IDomainMember>[]> {
+  var projectMembers: IDomainMember[] = await Finder.fetchEntities({
+    queryName: MemberEntity,
     filterOptions: [
-      { token: ProjectMemberEntity.token(e => e.project), value: project },
+      { token: MemberEntity.token(e => e.domain), value: project },
     ],
   });
-  var externalProjectMembers: IProjectMember[] = await Finder.fetchEntities({
-    queryName: ExternalProjectMemberEntity,
+  var externalProjectMembers: IDomainMember[] = await Finder.fetchEntities({
+    queryName: ExternalMemberEntity,
     filterOptions: [
-      { token: ExternalProjectMemberEntity.token(e => e.project), value: project },
+      { token: ExternalMemberEntity.token(e => e.domain), value: project },
     ],
   });
 
-  var result: Lite<IProjectMember>[] = [];
+  var result: Lite<IDomainMember>[] = [];
   if (projectMembers && projectMembers.length > 0)
     result.push(...projectMembers.map(m => toLite(m, false, m.abbreviation || undefined)));
 

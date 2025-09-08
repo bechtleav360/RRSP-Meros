@@ -6,7 +6,6 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
-import * as Portfolio from '../../Meros.Portfolio/Meros.Portfolio'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
@@ -14,7 +13,6 @@ export const PlanningRoleEntity: Type<PlanningRoleEntity> = new Type<PlanningRol
 export interface PlanningRoleEntity extends Entities.Entity {
   Type: "PlanningRole";
   project: Entities.Lite<Project.ProjectEntity>;
-  capacity: Entities.Lite<Portfolio.PlannedCapacityEntity> | null;
   name: string;
   users: Entities.MList<RoleUserEmbedded>;
   capacityPerWeek: number;
@@ -39,7 +37,7 @@ export interface ProjectTeamEntity extends Entities.Entity {
   project: Entities.Lite<Project.ProjectEntity>;
   name: string;
   color: string | null;
-  members: Entities.MList<Entities.Lite<Project.ProjectMemberEntity>>;
+  members: Entities.MList<Entities.Lite<Project.MemberEntity>>;
 }
 
 export namespace ProjectTeamOperation {

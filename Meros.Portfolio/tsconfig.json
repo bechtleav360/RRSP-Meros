@@ -29,6 +29,7 @@
     { "path": "../Meros.Project" },
     { "path": "../Meros.StatusReport" },
     { "path": "../Meros.Risk" },
+    { "path": "../Meros.Planning" },
     { "path": "../Meros.Stakeholder" }
   ]
 }

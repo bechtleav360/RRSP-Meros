@@ -12,8 +12,8 @@ import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { toAbsoluteUrl } from '@framework/AppContext';
-import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
-import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import MemberLine from '../../Meros.Project/Templates/MemberLine';
 
 export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.meetingProtocol ? true : undefined, formGroupStyle: "Basic" });
@@ -26,7 +26,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
 
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.project)} readOnly={!ctx.value.isNew} />
+          <EntityLine ctx={ctx.subCtx(w => w.domain)} readOnly={!ctx.value.isNew} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx4.subCtx(w => w.date)} readOnly />
@@ -68,7 +68,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
 
       <span >
         <label className="label-sm">{ProtocolPointEntity.nicePropertyName(pp => pp.description)}</label> <HTMLEditorHelp hideNewItem={true} />
-        {ctx.value.project && !ProjectEntity.isLite(ctx.value.project) && <div style={{ flexGrow: 1 }}><HtmlEditorLine
+        {ctx.value.domain && !ProjectEntity.isLite(ctx.value.domain) && <div style={{ flexGrow: 1 }}><HtmlEditorLine
           ctx={ctx.subCtx(pp => pp.description, { formGroupStyle: 'None' })}
           small
           htmlAttributes={{ style: { width: "100%", backgroundColor: ctx.readOnly ? "#e9ecef" : "" } }}
@@ -76,14 +76,14 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
           toolbarButtons={() => <div />}
           mandatory
         /></div> }
-        {ctx.value.project && ProjectEntity.isLite(ctx.value.project) && <DecryptCtx
+        {ctx.value.domain && ProjectEntity.isLite(ctx.value.domain) && <DecryptCtx
           ctx={ctx.subCtx(t => t.description)}
-          project={ctx.value.project}
+          project={ctx.value.domain}
           children={opt => {
             if (opt.isLoading)
               return <>{JavascriptMessage.loading.niceToString()}</>;
             return (<div className="d-flex align-items-baseline">
-              {opt.isEncryped && <LockedContent project={ctx.value.project as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
+              {opt.isEncryped && <LockedContent project={ctx.value.domain as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
               {opt.ctx !== undefined && <div style={{ flexGrow: 1 }}><HtmlEditorLine
                 ctx={opt.ctx.subCtx({ formGroupStyle: 'None' })}
                 small
@@ -103,7 +103,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
             mandatory={ctx4.value.print ? true : "warning"} />
         </div>
         <div className="col-sm-6">
-          <ProjectMemberLine ctx={ctx4.subCtx(w => w.responsible)} mandatory={ctx4.value.print ? true : "warning"} project={ctx.value.project} />
+          <MemberLine ctx={ctx4.subCtx(w => w.responsible)} mandatory={ctx4.value.print ? true : "warning"} project={ctx.value.domain} />
         </div>
       </div>
 
@@ -111,7 +111,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         valueToken={ProtocolPointEntity.token("AgendaDescription")}
         onRender={v =>  <ShowFormattedDescription
           data={v}
-          project={ctx.value.project}
+          project={ctx.value.domain}
           htmlAttributes={{ style: { width: "100%", padding: "0 10px", border: "1px solid #ddd", backgroundColor: ctx.readOnly ? "#e9ecef" : "" } }}
         />}
       />}

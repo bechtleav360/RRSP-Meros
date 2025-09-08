@@ -6,8 +6,8 @@ import { useForceUpdate } from '@framework/Hooks';
 import { Finder } from '@framework/Finder';
 import { getToString } from '@framework/Signum.Entities';
 import { SearchControl, SearchValueLine } from '@framework/Search';
-import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
-import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
+import { ExternalMemberEntity, ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
+import MemberLine from '../../Meros.Project/Templates/MemberLine';
 
 export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -22,17 +22,17 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }):
           <div className="row">
             <div className="col-sm-6">
               <EntityLine ctx={ctx.subCtx(s => s.owner)} readOnly />
-              <ProjectMemberLine ctx={ctx.subCtx(b => b.member)} project={ctx.value.owner}
+              <MemberLine ctx={ctx.subCtx(b => b.member)} project={ctx.value.owner}
                 onChange={async v => {
                   if (v.newValue == null) {
                     ctx.value.name = getToString(v.newValue);
                     ctx.value.email = null;
                   }
                   else {
-                    if (ProjectMemberEntity.isLite(ctx.value.member)) {
+                    if (MemberEntity.isLite(ctx.value.member)) {
                       var m = await Finder.inDBMany(ctx.value.member!, {
-                        email: ProjectMemberEntity.token(pm => pm.entity.user.entity?.email),
-                        role: ProjectMemberEntity.token(pm => pm.entity.position?.entity?.name),
+                        email: MemberEntity.token(pm => pm.entity.user.entity?.email),
+                        role: MemberEntity.token(pm => pm.entity.position?.entity?.name),
                       });
                       if (m.email)
                         ctx.value.email = m.email;
@@ -40,8 +40,8 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }):
                         ctx.value.role = m.role;
                     } else {
                       var ex = await Finder.inDBMany(ctx.value.member!, {
-                        email: ExternalProjectMemberEntity.token(pm => pm.entity.email),
-                        role: ExternalProjectMemberEntity.token(pm => pm.entity.position?.entity?.name),
+                        email: ExternalMemberEntity.token(pm => pm.entity.email),
+                        role: ExternalMemberEntity.token(pm => pm.entity.position?.entity?.name),
                       });
                       if (ex.email)
                         ctx.value.email = ex.email;
@@ -55,7 +55,7 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }):
                 }}
                 />
               <AutoLine ctx={ctx.subCtx(s => s.name)} readOnly={ctx.value.member != null ? true : undefined} />
-              <AutoLine ctx={ctx.subCtx(s => s.role)} readOnly={ExternalProjectMemberEntity.isLite(ctx.value.member) ? true : undefined} />
+              <AutoLine ctx={ctx.subCtx(s => s.role)} readOnly={ExternalMemberEntity.isLite(ctx.value.member) ? true : undefined} />
               <AutoLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.member != null ? true : undefined} mandatory={'warning'} />
               <AutoLine ctx={ctx.subCtx(s => s.email2)} />
               <AutoLine ctx={ctx.subCtx(s => s.phone)} mandatory={'warning'} />

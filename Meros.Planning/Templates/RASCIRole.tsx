@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, AutoLine, EntityStrip, EntityTable, EntityLine } from '@framework/Lines'
 import { RASCIRoleEntity } from '../Meros.Planning';
 import { AutoFocus } from '@framework/Components/AutoFocus';
-import { ExternalProjectMemberEntity } from '../../Meros.Project/Meros.Project';
+import { ExternalMemberEntity } from '../../Meros.Project/Meros.Project';
 
 export default function RASCIRole(p: { ctx: TypeContext<RASCIRoleEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -13,8 +13,8 @@ export default function RASCIRole(p: { ctx: TypeContext<RASCIRoleEntity> }): Rea
       <AutoLine ctx={ctx.subCtx(s => s.name)} />
       {ctx.value.owner && <EntityStrip ctx={ctx.subCtx(s => s.assignedTo)}         
         findOptionsDictionary={{
-          [ExternalProjectMemberEntity.typeName]:
-            { queryName: ExternalProjectMemberEntity, filterOptions: [{ token: ExternalProjectMemberEntity.token(a => a.project), value: ctx.value.owner }] }
+          [ExternalMemberEntity.typeName]:
+            { queryName: ExternalMemberEntity, filterOptions: [{ token: ExternalMemberEntity.token(a => a.domain), value: ctx.value.owner }] }
         }}
       />}      
     </div>

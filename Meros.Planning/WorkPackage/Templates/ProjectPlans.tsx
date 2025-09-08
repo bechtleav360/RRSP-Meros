@@ -18,7 +18,7 @@ export function ProjectPlans(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.
 
   return (
     <div>
-      {ctx.value.type != 'Program' && <div>
+      <div>
 
         <div className="col-sm-4">
           <EntityCombo ctx={ctx.subCtx(ProjectPlanMixin).subCtx(m => m.defaultPlan)} deps={[version]} findOptions={{
@@ -47,13 +47,7 @@ export function ProjectPlans(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.
           }}
           onSearch={(fo, dataChange) => dataChange && updateVersion()}
         />
-      </div>}
-      {ctx.value.type == 'Program' && <button className='btn btn-sm btn-outline-secondary mt-2' onClick={e => {
-        e.preventDefault();
-        AppContext.pushOrOpenInTab(`/planOverview/${liteKey(toLite(ctx.value))}`, e);
-      }}><FontAwesomeIcon icon='chart-gantt' className='me-1'></FontAwesomeIcon>
-        {WorkPackageMessage.PlanOverview.niceToString()}
-      </button>}
+      </div>
 
       <div className="row">
         <div className="col-sm-6">

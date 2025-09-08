@@ -26,7 +26,7 @@ import { DeliverablesTree } from './ProjectDeliverableTree'
 import { AutoLine, CheckboxLine, EntityLine, TextAreaLine, TextBoxLine } from "@framework/Lines"
 import { TypeHelpEntity } from '@extensions/Signum.Help/Signum.Help'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
-import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine'
+import MemberLine from '../../../Meros.Project/Templates/MemberLine'
 import { ListExtension } from '../../../../Framework/Extensions/Signum.HtmlEditor/Extensions/ListExtension'
 
 export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -228,7 +228,7 @@ function NodeDetail(p: {
             { token: ProjectDeliverableEntity.token(n => n.routeId), operation: 'NotStartsWith', value: p.entity.routeId, frozen: true },
           ]
         }} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.parent))} />
-      <ProjectMemberLine ctx={ctx.subCtx(n => n.owner)} project={p.entity.project} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.owner))} />
+      <MemberLine ctx={ctx.subCtx(n => n.owner)} project={p.entity.project} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.owner))} />
       <HtmlEditorLine ctx={ctx.subCtx(n => n.description)}
         readOnly={ctx.readOnly ? true : undefined}
         small

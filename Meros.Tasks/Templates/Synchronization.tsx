@@ -5,7 +5,7 @@ import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchValueLine, ColumnOption, FilterOption } from '@framework/Search'
 import { QueryTokenString, QueryKey, PseudoType } from '@framework/Reflection';
 import { Entity } from '@framework/Signum.Entities';
-import { ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project'
 
 export default function Synchronization(p: { ctx: TypeContext<SynchronizationEntity> }): React.JSX.Element {
 
@@ -66,7 +66,7 @@ export default function Synchronization(p: { ctx: TypeContext<SynchronizationEnt
       <AutoLine ctx={ctx.subCtx(t => t.transactionStart)} />
       <EntityLine ctx={ctx.subCtx(t => t.project)} />
       {getChanges(ctx, ProjectEntity, [{ token: ProjectEntity.token(a => a.entity), value: proj }])}
-      {getChanges(ctx, ProjectMemberEntity, [{ token: ProjectMemberEntity.token(a => a.project), value: proj }])}
+      {getChanges(ctx, MemberEntity, [{ token: MemberEntity.token(a => a.domain), value: proj }])}
       {getChanges(ctx, LabelEntity, [{ token: LabelEntity.token(l => l.entity.project), value: proj}])}
       {getChanges(ctx, TaskEntity, [{ token: TaskEntity.token(l => l.entity.project), value: proj}])}
       {getChanges(ctx, TaskRelationshipEntity, [{ token: TaskRelationshipEntity.token(a => a.entity.fromTask!.entity!.project), value: proj}])}

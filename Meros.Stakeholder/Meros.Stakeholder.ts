@@ -11,6 +11,12 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
+export const DomainRoleStakeholderMixin: Type<DomainRoleStakeholderMixin> = new Type<DomainRoleStakeholderMixin>("DomainRoleStakeholderMixin");
+export interface DomainRoleStakeholderMixin extends Entities.MixinEntity {
+  Type: "DomainRoleStakeholderMixin";
+  stakeholder: Project.AccessLevel;
+}
+
 export const ProjectStakeholderMixin: Type<ProjectStakeholderMixin> = new Type<ProjectStakeholderMixin>("ProjectStakeholderMixin");
 export interface ProjectStakeholderMixin extends Entities.MixinEntity {
   Type: "ProjectStakeholderMixin";
@@ -53,8 +59,8 @@ export type StakeholderDegreeOfAffectedness =
 export const StakeholderEntity: Type<StakeholderEntity> = new Type<StakeholderEntity>("Stakeholder");
 export interface StakeholderEntity extends Entities.Entity {
   Type: "Stakeholder";
-  owner: Entities.Lite<Entities.Entity>;
-  member: Entities.Lite<Project.IProjectMember> | null;
+  owner: Entities.Lite<Project.IDomainEntity>;
+  member: Entities.Lite<Project.IDomainMember> | null;
   name: string;
   role: string;
   email: string | null;

@@ -7,7 +7,7 @@ import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { Constructor } from '@framework/Constructor'
 import { useParams } from 'react-router'
-import { ProjectEntity, ProjectMemberEntity } from '../../../Meros.Project/Meros.Project'
+import { ProjectEntity, MemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
 import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
@@ -98,11 +98,11 @@ export default function SprintViewerPage(): React.JSX.Element {
     , [projectId])?.groupBy(e => e.date).toObject(gr => gr.key, gr => gr.elements.length);
 
   var members = useAPI(signal => Finder.fetchEntities({
-    queryName: ProjectMemberEntity,
+    queryName: MemberEntity,
     filterOptions: [
-      { token: ProjectMemberEntity.token(s => s.project.id), value: projectId },
-      { token: ProjectMemberEntity.token(s => s.deleted), operation: 'DistinctTo', value: true },
-      { token: ProjectMemberEntity.token(s => s.entity.onlyForAccess), operation: 'DistinctTo', value: true }
+      { token: MemberEntity.token(s => s.domain.id), value: projectId },
+      { token: MemberEntity.token(s => s.deleted), operation: 'DistinctTo', value: true },
+      { token: MemberEntity.token(s => s.entity.onlyForAccess), operation: 'DistinctTo', value: true }
     ]
   }), [projectId]);
 
@@ -333,7 +333,7 @@ export default function SprintViewerPage(): React.JSX.Element {
           <AutoLine ctx={ctx.subCtx(s => s.task)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
-          <EntityLine ctx={ctx.subCtx(s => s.member)} onChange={forceUpdate} findOptions={{ queryName: ProjectMemberEntity, filterOptions: [{ token: ProjectMemberEntity.token(s => s.project), value: sprint?.project }] }} />
+          <EntityLine ctx={ctx.subCtx(s => s.member)} onChange={forceUpdate} findOptions={{ queryName: MemberEntity, filterOptions: [{ token: MemberEntity.token(s => s.domain), value: sprint?.project }] }} />
         </div>
         <div className="col-sm-2">
           <EntityCombo ctx={ctx.subCtx(s => s.team)} onChange={forceUpdate} findOptions={{ queryName: ProjectTeamEntity, filterOptions: [{ token: ProjectTeamEntity.token(s => s.project), value: sprint?.project }] }} />
@@ -690,7 +690,7 @@ function getSprintModelFromSearch(search: string, projectId: string): SprintFilt
 
   var model = SprintFilterModel.New({
     sprint: p.sprint ? parseLite(p.sprint) as Lite<SprintEntity> : undefined,
-    member: p.member ? parseLite(p.member) as Lite<ProjectMemberEntity> : undefined,
+    member: p.member ? parseLite(p.member) as Lite<MemberEntity> : undefined,
     team: p.team ? parseLite(p.team) as Lite<ProjectTeamEntity> : undefined,
     role: p.role ? parseLite(p.role) as Lite<RASCIRoleEntity> : undefined,
     task: p.task,
@@ -733,7 +733,7 @@ function ActionTracker(p: { projectId: string }) {
   var protocolPoints = useAPI(signal => Finder.fetchEntities({
     queryName: ProtocolPointEntity,
     filterOptions: [
-      { token: ProtocolPointEntity.token(pp => pp.project), value: newLite(ProjectEntity, p.projectId) },
+      { token: ProtocolPointEntity.token(pp => pp.domain), value: newLite(ProjectEntity, p.projectId) },
       { token: ProtocolPointEntity.token(pp => pp.entity).expression("Following").count(), value: 0 },
       { token: ProtocolPointEntity.token(pp => pp.type.id), value: 1 },
       { token: ProtocolPointEntity.token(pp => pp.state), value: ProtocolPointState.value('Open') },
@@ -755,7 +755,7 @@ function ActionTracker(p: { projectId: string }) {
     <div className='d-flex flex-column'>
       <div ><a href="#" style={{ float: 'right' }} onClick={e => {
         e.preventDefault();
-        Navigator.view(ProtocolPointEntity.New({ project: newLite(ProjectEntity, p.projectId), type: taskType, state: 'Open' })).then(p => p && setRefreshCount(i => i + 1));
+        Navigator.view(ProtocolPointEntity.New({ domain: newLite(ProjectEntity, p.projectId), type: taskType, state: 'Open' })).then(p => p && setRefreshCount(i => i + 1));
       }}><FontAwesomeIcon icon="plus-circle" /></a></div>
 
       {groups.map(g => <div className='mb-2' key={g.key} style={{ color: gradient.getColor(g.key / maxPrio).toString() }}><strong >{ProtocolPointEntity.nicePropertyName(pp => pp.priority)}: {g.key}</strong>

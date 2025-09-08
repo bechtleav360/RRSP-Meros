@@ -11,10 +11,10 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ajaxPostRaw, saveFile } from '@framework/Services'
 import {
   CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation,
-  DocumentTypeCriteriaEntity, ISO9001SettingsEmbedded, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, OrderProjectIsoMixin,  
+  DocumentTypeCriteriaEntity, DomainRoleIsoMixin, ISO9001SettingsEmbedded, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, OrderProjectIsoMixin,  
 } from './Meros.ISO'
 import { ProjectEntity, ProjectMessage, ProjectState, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
-import { ProjectClient } from '../Meros.Project/ProjectClient'
+import { DomainRoleOptions, ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { OrderProjectEntity, OrderState } from '../Meros.Project/Orders/Meros.Project.Orders'
@@ -38,7 +38,10 @@ export namespace ISOClient {
     Navigator.addSettings(new EntitySettings(DocumentTypeCriteriaEntity, t => import('./Templates/DocumentTypeCriteria'), { modalSize: "md" }));
     Navigator.addSettings(new EntitySettings(DocumentQMCommentEntity, t => import('./Templates/DocumentQMComment')));
     Navigator.addSettings(new EntitySettings(ISODocumentSettingEntity, t => import('./Templates/ISODocumentSetting')));
-  
+
+    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.iso, ISOReportEntity.propertyRouteAssert(a => a.orderProject?.entity?.projects[0]));
+    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.documentQM, DocumentQMEntity.propertyRouteAssert(a => a.source));
+
     Operations.addSettings(new EntityOperationSettings(DocumentQMOperation.CreateISODocuments, {
       isVisible: eoc => false,
     }));

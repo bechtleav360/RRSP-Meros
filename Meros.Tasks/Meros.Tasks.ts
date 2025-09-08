@@ -165,6 +165,12 @@ export namespace DevelopmentTask {
   export const ArchiveTasks : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.ArchiveTasks");
 }
 
+export const DomainRoleTaskMixin: Type<DomainRoleTaskMixin> = new Type<DomainRoleTaskMixin>("DomainRoleTaskMixin");
+export interface DomainRoleTaskMixin extends Entities.MixinEntity {
+  Type: "DomainRoleTaskMixin";
+  tasks: Project.AccessLevel;
+}
+
 export const DueDateState: EnumType<DueDateState> = new EnumType<DueDateState>("DueDateState");
 export type DueDateState =
   "OnTime" |
@@ -482,6 +488,7 @@ export namespace TaskMessage {
   export const MoveTo: MessageKey = new MessageKey("TaskMessage", "MoveTo");
   export const Label: MessageKey = new MessageKey("TaskMessage", "Label");
   export const InheritedLabel: MessageKey = new MessageKey("TaskMessage", "InheritedLabel");
+  export const TasksModuleIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("TaskMessage", "TasksModuleIsOnlyEditableInProjectDomain");
 }
 
 export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");

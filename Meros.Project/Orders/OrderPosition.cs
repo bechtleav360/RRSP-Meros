@@ -27,9 +27,6 @@ public class OrderPositionEntity : Entity
 {
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectEntity>> Projects { get; private set; } = new MList<Lite<ProjectEntity>>();
-
     [StringLengthValidator(Max = 100)]
     public string Role { get; set; }
 

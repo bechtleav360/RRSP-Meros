@@ -18,7 +18,7 @@ import Risk from './Risk';
 import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskModel, RiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType, EscalationLevel } from '../Meros.Risk';
-import { IProject, ProjectEntity, ProjectLiteModel, ProjectMessage, ProjectType } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { Constructor } from '../../../Framework/Signum/React/Constructor';
@@ -44,7 +44,7 @@ export default function RiskManagementPage(): React.JSX.Element {
         groupOperation: 'Or',
         filters: [
           { token: RiskEntity.token(e => e.entity.owner), value: model.owner },
-          { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.owner },
+          { token: RiskEntity.token(e => e.entity).expression<Lite<IDomainEntity>>("EscallatedOwners").any(), value: model.owner },
         ]
       },
       { token: RiskEntity.token(e => e.entity.status), value: "Active"}
@@ -81,7 +81,7 @@ export default function RiskManagementPage(): React.JSX.Element {
       <div className="row">
         <div className="col-sm-3">
           <AutoFocus><EntityLine ctx={ctx.subCtx(m => m.owner)} onChange={forceUpdate} create={false}
-            label={ctx.value.owner == null ? (`${EscalationLevel.niceToString('Program')} / ${EscalationLevel.niceToString('Project') }`) : (ctx.value.owner.model as ProjectLiteModel).type == 'Program' ? EscalationLevel.niceToString('Program') : EscalationLevel.niceToString('Project')}
+            label={`${EscalationLevel.niceToString('Program')} / ${EscalationLevel.niceToString('Project') }`}
           /> </AutoFocus>
         </div>
         <div className="col-sm-3">
@@ -101,7 +101,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                   groupOperation: 'Or',
                   filters: [
                     { token: RiskEntity.token(e => e.entity.owner), value: model.owner },
-                    { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.owner },
+                    { token: RiskEntity.token(e => e.entity).expression<Lite<IDomainEntity>>("EscallatedOwners").any(), value: model.owner },
                   ]
                 },
                 {
@@ -215,7 +215,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                     queryName: ProtocolPointEntity,
                     includeDefaultFilters: false,
                     filterOptions: [
-                      { token: ProtocolPointEntity.token(pp => pp.project), value: ctx.value.owner, frozen: true },
+                      { token: ProtocolPointEntity.token(pp => pp.domain), value: ctx.value.owner, frozen: true },
                       { token: ProtocolPointEntity.token(pp => pp.entity).expression("ProtocolPointRisk"), value: null, frozen: true }
                     ]
                   });
@@ -249,7 +249,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                           groupOperation: 'Or',
                           filters: [
                             { token: RiskEntity.token(e => e.entity.owner), value: model.owner },
-                            { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.owner },
+                            { token: RiskEntity.token(e => e.entity).expression<Lite<IDomainEntity>>("EscallatedOwners").any(), value: model.owner },
                           ]
                         },
                         { token: RiskEntity.token(a => a.type), value: "Risk"},
@@ -291,7 +291,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                           groupOperation: 'Or',
                           filters: [
                             { token: RiskEntity.token(e => e.entity.owner), value: model.owner },
-                            { token: RiskEntity.token(e => e.entity).expression<Lite<IProject>>("EscallatedOwners").any(), value: model.owner },
+                            { token: RiskEntity.token(e => e.entity).expression<Lite<IDomainEntity>>("EscallatedOwners").any(), value: model.owner },
                           ]
                         },
                         { token: RiskEntity.token(a => a.type), value: "Chance"},

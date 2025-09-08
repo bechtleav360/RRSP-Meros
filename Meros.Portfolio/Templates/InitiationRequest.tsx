@@ -3,8 +3,8 @@ import { AutoLine, CheckboxLine, EntityDetail, EntityLine, EnumLine, FontAwesome
 import {
   EvaluationValue, ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity,
   PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, InitiationRequestEntity,
-  PortfolioRelationshipEntity, PortfolioMessage,
-  ProjectInitRequestMessage
+  PortfolioRelationshipEntity, ProjectInitRequestMessage,
+  InitiationRequestType
 } from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
@@ -19,9 +19,9 @@ import { FrameMessage, is, JavascriptMessage, MList, translated } from "@framewo
 import { StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 import './ProjectInitiationRequest.css';
-import { ProjectType } from "../../Meros.Project/Meros.Project";
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
+import { PortfolioMessage } from "../../Meros.Project/Meros.Project";
 
 export default function InitiationRequest(p: { ctx: TypeContext<InitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -72,7 +72,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                   <AutoLine ctx={ctx.subCtx(a => a.type)}
                     onChange={e => {
                       if (ctx.value.type != 'ProjectInsideProgram') {
-                        ctx.value.program = null;
+                        ctx.value.assignedProgram = null;
                         ctx.value.modified = true;
                       }
                       forceUpdate();
@@ -80,11 +80,11 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                   />
                 </div>
                 <div className="col-sm-4">
-                  {ctx.value.type == 'ProjectInsideProgram' ? <EntityLine ctx={ctx.subCtx(a => a.program)}
+                  {ctx.value.type == 'ProjectInsideProgram' ? <EntityLine ctx={ctx.subCtx(a => a.assignedProgram)}
                     findOptions={{
                       queryName: InitiationRequestEntity,
                       filterOptions: [
-                        { token: InitiationRequestEntity.token(a => a.type), value: ProjectType.value('Program'), frozen: true }
+                        { token: InitiationRequestEntity.token(a => a.type), value: InitiationRequestType.value('Program'), frozen: true }
                       ]
                     }}
                   /> : <EntityLine ctx={ctx.subCtx(a => a.portfolio)} readOnly />}
@@ -108,14 +108,14 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 <div className="col-sm-3">
                   <SearchValueLine ctx={ctxLbl} create findOptions={{
                     queryName: MeetingProtocolEntity,
-                    filterOptions: [{ token: MeetingProtocolEntity.token(m => m.project), value: ctx.value }]
+                    filterOptions: [{ token: MeetingProtocolEntity.token(m => m.domain), value: ctx.value }]
                   }} />
                 </div>
                 <div className="col-sm-3">
                   <SearchValueLine ctx={ctxLbl} create findOptions={{
                     queryName: ProtocolPointEntity,
                     filterOptions: [
-                      { token: ProtocolPointEntity.token(m => m.project), value: ctx.value },
+                      { token: ProtocolPointEntity.token(m => m.domain), value: ctx.value },
                       { token: ProtocolPointEntity.token(m => m.meetingProtocol).hasValue(), operation: 'DistinctTo', value: true },
                     ]
                   }} />
@@ -205,15 +205,15 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         </Tab>
         {!ctx.value.isNew && ctx.value.type == 'Program' && <Tab eventKey="components" title={<span>{PortfolioMessage.Components.niceToString()} <SearchValue findOptions={{
           queryName: InitiationRequestEntity,
-          filterOptions: [{ token: InitiationRequestEntity.token(a => a.program), value: ctx.value, frozen: true }]
+          filterOptions: [{ token: InitiationRequestEntity.token(a => a.parentProgramInitiationRequest), value: ctx.value, frozen: true }]
         }} /></span>}>
           <SearchControl findOptions={{
             queryName: InitiationRequestEntity,
-            filterOptions: [{ token: InitiationRequestEntity.token(a => a.program), value: ctx.value, frozen: true }],
+            filterOptions: [{ token: InitiationRequestEntity.token(a => a.parentProgramInitiationRequest), value: ctx.value, frozen: true }],
             columnOptionsMode: "Remove",
             columnOptions: [
               { token: InitiationRequestEntity.token(a => a.portfolio) },
-              { token: InitiationRequestEntity.token(a => a.program) },
+              { token: InitiationRequestEntity.token(a => a.assignedProject) },
             ]
           }} />
         </Tab>}

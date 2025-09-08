@@ -1,27 +1,17 @@
 using Meros.Project;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.VisualStudio.TestPlatform.TestHost;
-using Signum.API;
-using Signum.Authorization;
-using Signum.Authorization.Rules;
-using Signum.Engine.Sync;
-using Signum.Entities.Reflection;
-using Signum.Files;
-using Signum.Word;
-using System.ComponentModel.DataAnnotations;
-using System.IO;
 
 namespace Meros.StatusReport;
 
-public class ProMTController : ControllerBase
+public class StatusReportController : ControllerBase
 {
     [HttpGet("api/childProjectStatus")]
-    public List<ChildProjectStatusReport> GetPermissionRules([FromQuery]string programId, [FromQuery]string maxDate)
+    public List<ChildProjectStatusReport> GetPermissionRules([FromQuery] string programId, [FromQuery] string maxDate)
     {
         var date = DateOnly.ParseExact(maxDate, "yyyy-MM-dd");
-        var id = PrimaryKey.Parse(programId, typeof(ProjectEntity));
-        var result =  Database.Query<ProjectEntity>()
-            .Where(a => a.Parent()!.Id.Equals(id))
+        var id = PrimaryKey.Parse(programId, typeof(ProgramEntity));
+        var result = Database.Query<ProjectEntity>()
+            .Where(a => a.Mixin<ProjectProgramMixin>().Program!.Id.Equals(id))
             .Select(a => new ChildProjectStatusReport
             {
                 Project = a.ToLite(),

@@ -14,13 +14,13 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig'
 import {
     AbsenceOverviewModel,
-  AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, RASCIMatrixEntity,
+  AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, DayPlanEntity, DomainRolePlanningMixin, RASCIMatrixEntity,
   RASCIMatrixOperation, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, RASCIRoleEntity, ResourcePlanRequest,
   TaskAbsenceMixin
 } from './Meros.Planning'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { PlanningGroupEntity, ProjectEntity, ProjectMemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
+import { PlanningGroupEntity, ProjectEntity, MemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
 import { getQueryKey } from '@framework/Reflection'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
@@ -30,15 +30,14 @@ import { BaseClient } from './Base/BaseClient'
 import { WorkPackageClient } from './WorkPackage/WorkPackageClient'
 import { BusinessCaseClient } from './BusinessCase/BusinessCaseClient'
 import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics'
-import { PortfolioEntity } from '../Meros.Portfolio/Meros.Portfolio'
-import { EscalationLevel } from '../Meros.Risk/Meros.Risk'
+import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 
 export namespace PlanningClient {
   
   export function start(options: { routes: RouteObject[] }): void {
   
     ChangeLogClient.registerChangeLogModule("Meros.Planning", () => import("./Changelog"));
-  
+
     options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./Templates/ResourcePlanningPage")} /> });
     options.routes.push({ path: "/AbsenceOverview", element: <ImportComponent onImport={() => import("./Templates/AbsenceOverviewPage")} /> });
 
@@ -49,7 +48,9 @@ export namespace PlanningClient {
     Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(RASCIMatrixEntity, m => import('./Templates/RasciMatrix'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(RASCIRoleEntity, m => import('./Templates/RASCIRole')));
-  
+
+    DomainRoleOptions.registerMixin(DomainRolePlanningMixin, b => b.planning, DayPlanEntity.propertyRouteAssert(a => a.projectPlans[0].element.project));
+
     Constructor.registerConstructor(RASCIMatrixEntity, async props => {
       var template = await Finder.find<RASCIMatrixTemplateEntity>({queryName: RASCIMatrixTemplateEntity});
       if (template == null)
@@ -147,7 +148,7 @@ export namespace PlanningClient {
         if (qt == null)
           return false;
   
-        if (scl == null || scl.props.queryDescription.queryKey != getQueryKey(ProjectMemberEntity))
+        if (scl == null || scl.props.queryDescription.queryKey != getQueryKey(MemberEntity))
           return false;
   
         return qt.key == "Present";
@@ -212,11 +213,11 @@ export namespace PlanningClient {
       return ajaxGet({ url: "/api/planning/getProjectCharterPropertyRoutes" });
     }
 
-    export function hideProjectForPlanning(projectMember: Lite<ProjectMemberEntity>): Promise<void> {
+    export function hideProjectForPlanning(projectMember: Lite<MemberEntity>): Promise<void> {
       return ajaxPost({ url: `/api/planning/hideProjectForPlanning` }, projectMember);
     }
 
-    export function showProjectForPlanning(projectMember: Lite<ProjectMemberEntity>): Promise<void> {
+    export function showProjectForPlanning(projectMember: Lite<MemberEntity>): Promise<void> {
       return ajaxPost({ url: `/api/planning/showProjectForPlanning` }, projectMember);
     }
   }
