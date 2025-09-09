@@ -1,10 +1,7 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, PropertyRoute } from '@framework/Lines';
-import { AccessLevel, DomainRoleEntity, DomainRoleMessage } from '../Meros.Project';
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines';
+import { DomainRoleEntity, DomainRoleMessage } from '../Meros.Project';
 import { useForceUpdate } from '../../../Framework/Signum/React/Hooks';
-import { Entity } from '../../../Framework/Signum/React/Signum.Entities';
-import { Dic } from '../../../Framework/Signum/React/Globals';
-import { getTypeInfos } from '@framework/Reflection';
 import { DomainRoleOptions } from '../ProjectClient';
 
 export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): React.JSX.Element {
@@ -20,7 +17,8 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
           <AutoLine ctx={ctx.subCtx(b => b.level)} onChange={() => {
             Object.values(DomainRoleOptions.accessRules)
               .filter(a => !a.isCompatible(ctx.value))
-              .forEach(a => a.clean(ctx.value))
+              .forEach(a => a.clean(ctx.value));
+            forceUpdate();
           }} />
           <EntityLine ctx={ctx.subCtx(b => b.onlyFor)} create={false} />
         </div>

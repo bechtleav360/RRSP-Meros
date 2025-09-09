@@ -338,7 +338,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
         {
             FromStates = { ProjectInitiationRequestState.Approved},
             ToStates = { ProjectInitiationRequestState.Created},
-            CanExecute = e => e.Type != InitiationRequestType.Program ? null : ProjectInitRequestMessage.UserCreateProgram.NiceToString(),
+            CanExecute = e => e.Type != InitiationRequestType.Program ? null : ProjectInitRequestMessage.UseCreateProgram.NiceToString(),
             Execute = (e, args) =>
             {
                 Lite<ProgramEntity>? parent = null;

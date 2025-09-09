@@ -493,7 +493,7 @@ export namespace DomainRoleOptions {
         var field = accessPr.member!.name.firstLower() as keyof DomainRoleEntity
         (d[field] as AccessLevel) = "None";
         d.modified = true;
-      }          ,
+      },
       isCompatible: d => levels.contains(d.level),
     };
   }
@@ -509,7 +509,7 @@ export namespace DomainRoleOptions {
         var field = accessPr.member!.name.afterLast(".").firstLower() as keyof M;
         (m[field] as AccessLevel) = "None";
         m.modified = true;
-      }          ,
+      },
       isCompatible: d => levels.contains(d.level),
     };
   }

@@ -1,5 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="AccessLevel" Description="Zugriffsebene">
+    <Member Name="Admin" Description="Admin" />
+    <Member Name="None" Description="Keine" />
+    <Member Name="Read" Description="Lesen" />
+    <Member Name="Write" Description="Schreiben" />
+  </Type>
   <Type Name="AccessTokenEntity" Description="Zugriffstoken" Gender="n">
     <Member Name="AccessTokenType" Description="Zugriffstoken-Typ" />
     <Member Name="Email" Description="E-Mail" />
@@ -50,6 +56,40 @@
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Project" Description="Projekt" />
   </Type>
+  <Type Name="DescriptiveItemEmbedded" Description="Beschreibendes Element">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Title" Description="Titel" />
+  </Type>
+  <Type Name="DomainLevel" Description="Domain-Ebene">
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="DomainRoleBillingMixin">
+    <Member Name="Billing" Description="Abrechnung" />
+  </Type>
+  <Type Name="DomainRoleEntity" Description="Domänenrolle">
+    <Member Name="Level" Description="Niveau" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="OnlyFor" Description="Nur für" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="DomainRoleMessage">
+    <Member Name="_0CanNotBeSetFor1" Description="{0} kann nicht auf {1} eingestellt werden" />
+    <Member Name="DomainMembers" Description="Domain-Mitglieder" />
+    <Member Name="Domains" Description="Domains" />
+    <Member Name="ModulesAccessLevel" Description="Zugriffsebene für Module" />
+    <Member Name="MyDomainMember" Description="Mein Domain-Mitglied" />
+    <Member Name="Users" Description="Benutzer" />
+  </Type>
+  <Type Name="DomainRoleOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DomainRolePortfolioMixin">
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Program" Description="Programm" />
+  </Type>
   <Type Name="ExternalBillableConceptEntity" Description="externes abrechenbare Konzept" PluralDescription="Externe abrechenbare Konzepte" Gender="n">
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="BilledOn" Description="Abgerechnet am" />
@@ -67,28 +107,53 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ExternalProjectMemberEntity" Description="externes Projektmitglied" PluralDescription="Externe Projektmitglieder" Gender="n">
+  <Type Name="ExternalMemberEntity" Description="externe Mitglied" PluralDescription="Externe Mitglieder" Gender="n">
     <Member Name="Abbreviation" Description="Abkürzung" />
-    <Member Name="Company" Description="Firma" />
+    <Member Name="Company" Description="Unternehmen" />
     <Member Name="Deleted" Description="Gelöscht" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="Email" Description="E-Mail" />
     <Member Name="FirstName" Description="Vorname" />
     <Member Name="ImplicitlyAddedAsParticipant" Description="Implizit als Teilnehmer hinzugefügt" />
     <Member Name="LastName" Description="Nachname" />
     <Member Name="Position" Description="Position" />
-    <Member Name="Project" Description="Projekt" />
   </Type>
   <Type Name="ExternalProjectMemberOperation">
     <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="IProject">
+  <Type Name="IDomainEntity">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
   </Type>
-  <Type Name="IProjectMember">
+  <Type Name="IDomainMember">
     <Member Name="Abbreviation" Description="Abkürzung" />
-    <Member Name="Company" Description="Firma" />
+    <Member Name="Company" Description="Unternehmen" />
+  </Type>
+  <Type Name="ManagementOfficeEmbedded" Description="Geschäftsstelle">
+    <Member Name="Lead" Description="Blei" />
+    <Member Name="Team" Description="Team" />
+  </Type>
+  <Type Name="MemberEntity" Description="Mitglied" PluralDescription="Mitglieder" Gender="n">
+    <Member Name="Abbreviation" Description="Abkürzung" />
+    <Member Name="Company" Description="Unternehmen" />
+    <Member Name="Deleted" Description="Gelöscht" />
+    <Member Name="Domain" Description="Domain" />
+    <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
+    <Member Name="HasBillingAccess" Description="Verfügt über Abrechnungszugriff" />
+    <Member Name="HideInMyProject" Description="In meinem Projekt verstecken" />
+    <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
+    <Member Name="OnlySamePractice" Description="Nur gleiche Praxis" />
+    <Member Name="Position" Description="Position" />
+    <Member Name="ProjectAccess" Description="Zugang zum Projekt" />
+    <Member Name="ProtocolAccess" Description="Protokollzugriff" />
+    <Member Name="Role" Description="Rolle" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="MemberOperation">
+    <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="MissingMembersModel" Description="Fehlende Mitglieder">
     <Member Name="ExternalMembers" Description="Externe Mitglieder" />
@@ -170,7 +235,6 @@
     <Member Name="Order" Description="Auftrag" />
     <Member Name="OrderReference" Description="Bestellreferenz" />
     <Member Name="PricePerHour" Description="Preis pro Stunde" />
-    <Member Name="Projects" Description="Projekte" />
     <Member Name="Remarks" Description="Bemerkungen" />
     <Member Name="Responsible" Description="Verantwortlich" />
     <Member Name="Role" Description="Rolle" />
@@ -252,12 +316,84 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="PortfolioEntity" Description="Portfolio" PluralDescription="Portfolios" Gender="n">
+    <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="CommunicationChannels" Description="Kommunikationswege" />
+    <Member Name="CriticalDependencies" Description="Kritische Abhängigkeiten" />
+    <Member Name="EndYear" Description="Ende Jahr" />
+    <Member Name="ExcludedFromScope" Description="Vom Anwendungsbereich ausgenommen" />
+    <Member Name="IncludedInScope" Description="Im Lieferumfang enthalten" />
+    <Member Name="ManagementOffice" Description="Geschäftsstelle" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="ParentPortfolio" Description="Übergeordnetes Portfolio" />
+    <Member Name="Purpose" Description="Zweck" />
+    <Member Name="Reporting" Description="Berichtend" />
+    <Member Name="Responsible" Description="Verantwortlich" />
+    <Member Name="StartYear" Description="Startjahr" />
+    <Member Name="SteeringCommittee" Description="Lenkungsausschuss" />
+    <Member Name="StrategicAlignment" Description="Strategische Ausrichtung" />
+    <Member Name="Type" Description="Typ" />
+  </Type>
+  <Type Name="PortfolioLiteModel" Description="Portfolio lite">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Type" Description="Typ" />
+  </Type>
+  <Type Name="PortfolioMemberEntity" Description="Portfolio-Mitglied" PluralDescription="Mitglieder des Portfolios" Gender="n">
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Role" Description="Rolle" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="PortfolioMemberOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PortfolioMessage">
+    <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
+    <Member Name="Components" Description="Komponenten" />
+    <Member Name="GovernanceStructure" Description="Governance-Struktur" />
+    <Member Name="ObjectivesAndSuccessCriteria" Description="Ziele und Erfolgskriterien" />
+    <Member Name="Overview" Description="Überblick" />
+    <Member Name="PlanOverview" Description="Übersicht über den Plan" />
+    <Member Name="PortfolioModuleIsOnlyUsableInPortfolioDomain" Description="Das Portfolio-Modul kann nur im Portfolio-Bereich verwendet werden" />
+    <Member Name="ProgramModuleIsNotUsableInProjectDomain" Description="Programmmodul kann in der Projektdomäne nicht verwendet werden" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ResourcesAndBudget" Description="Ressourcen und Budget" />
+    <Member Name="RisksAndDependencies" Description="Risiken und Abhängigkeiten" />
+    <Member Name="Scope" Description="Umfang" />
+    <Member Name="SubPortfolios" Description="Teilportfolios" />
+  </Type>
+  <Type Name="PortfolioOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PortfolioQuery">
+    <Member Name="PortfolioProjectStatusReports" Description="Portfolio-Projektstatusberichte" />
+  </Type>
+  <Type Name="PortfolioSteeringCommitteeMemberEmbedded" Description="Mitglied des Portfolio-Lenkungsausschusses">
+    <Member Name="IsChair" Description="Ist Vorsitz" />
+    <Member Name="IsManager" Description="Ist Manager" />
+    <Member Name="Member" Description="Mitglied" />
+  </Type>
+  <Type Name="PortfolioType" Description="Portfolio-Typ">
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
+  </Type>
   <Type Name="PracticeEntity" Description="Practice" PluralDescription="Practices" Gender="n">
     <Member Name="LongName" Description="Langer Name" />
     <Member Name="Name" Description="Name" />
     <Member Name="OrganizationalUnit" Description="Organizational unit" />
   </Type>
   <Type Name="PracticeOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProgramEntity" Description="Programm" PluralDescription="Programme" Gender="n">
+    <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="Manager" Description="Manager" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Portfolio" Description="Portfolio" />
+  </Type>
+  <Type Name="ProgramOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -371,34 +507,9 @@
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
     <Member Name="State" Description="Zustand" />
-    <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="ProjectFileType">
     <Member Name="ChartFile" Description="Diagramm-Datei" />
-  </Type>
-  <Type Name="ProjectLiteModel" Description="Projekt lite">
-    <Member Name="Name" Description="Name" />
-    <Member Name="Type" Description="Typ" />
-  </Type>
-  <Type Name="ProjectMemberEntity" Description="Projektmitglied" Gender="n">
-    <Member Name="Abbreviation" Description="Abkürzung" />
-    <Member Name="Company" Description="Firma" />
-    <Member Name="Deleted" Description="Gelöscht" />
-    <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
-    <Member Name="HasBillingAccess" Description="Hat Fakturierung Zugriff " />
-    <Member Name="HideInMyProject" Description="In meinem Projekt ausblenden" />
-    <Member Name="OnlyForAccess" Description="Nur für Zugriff" />
-    <Member Name="OnlySamePractice" Description="Nur gleiche Practice" />
-    <Member Name="Position" Description="Position" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="ProjectAccess" Description="Projektzugang" />
-    <Member Name="ProtocolAccess" Description="Protokollzugriff" />
-    <Member Name="User" Description="Benutzer" />
-  </Type>
-  <Type Name="ProjectMemberOperation">
-    <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectMessage">
     <Member Name="_0DoesNotExistAsExternalProjectMemberInThe1Project" Description="{0} existiert nicht als externes Projektmitglied im {1} Projekt." />
@@ -497,12 +608,18 @@
     <Member Name="Initiating" Description="Initiieren" />
     <Member Name="Planing" Description="Planung" />
   </Type>
+  <Type Name="ProjectPortfolioMixin">
+    <Member Name="Portfolio" Description="Portfolio" />
+  </Type>
   <Type Name="ProjectPositionEntity" Description="Projektposition">
     <Member Name="Name" Description="Name" />
   </Type>
   <Type Name="ProjectPositionOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectProgramMixin">
+    <Member Name="Program" Description="Programm" />
   </Type>
   <Type Name="ProjectState" Description="Projektstatus">
     <Member Name="Active" Description="Aktiv" />
@@ -514,11 +631,6 @@
     <Member Name="Execution" Description="Ausführung" />
     <Member Name="Initiation" Description="Initialisierung" />
     <Member Name="Planning" Description="Planung" />
-  </Type>
-  <Type Name="ProjectType" Description="Projekttyp">
-    <Member Name="Program" Description="Programm" />
-    <Member Name="ProjectInsideProgram" Description="Projekt im Programm" />
-    <Member Name="StandaloneProject" Description="Eigenständiges Projekt" />
   </Type>
   <Type Name="ProtocolAccess" Description="Protokollzugriff">
     <Member Name="None" Description="Keine" />
@@ -532,7 +644,7 @@
   <Type Name="StakeholderEmailRecipientsModel" Description="E-Mail-Empfänger von Stakeholdern">
     <Member Name="AccessToken" Description="Zugriffstoken" />
     <Member Name="OrderProject" Description="Auftragsprojekt" />
-    <Member Name="Project" Description="Projekt" />
+    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Stakeholders" Description="Stakeholders" />
   </Type>
   <Type Name="UserProjectMixin">
