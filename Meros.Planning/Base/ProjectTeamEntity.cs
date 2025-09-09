@@ -15,7 +15,7 @@ public class ProjectTeamEntity : Entity
     public string? Color { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectMemberEntity>> Members { get; set; } = [];
+    public MList<Lite<MemberEntity>> Members { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

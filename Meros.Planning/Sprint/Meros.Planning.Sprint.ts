@@ -84,7 +84,7 @@ export const SprintFilterModel: Type<SprintFilterModel> = new Type<SprintFilterM
 export interface SprintFilterModel extends Entities.ModelEntity {
   Type: "SprintFilterModel";
   sprint: Entities.Lite<SprintEntity> | null;
-  member: Entities.Lite<Project.ProjectMemberEntity> | null;
+  member: Entities.Lite<Project.MemberEntity> | null;
   team: Entities.Lite<Base.ProjectTeamEntity> | null;
   role: Entities.Lite<Planning.RASCIRoleEntity> | null;
   task: string | null;

@@ -16,15 +16,15 @@ public partial class JIRASynchronizer
 
         var shouldUsers = projectMembers.Select(author => GetOrImportUser(author!).ToLite()).ToList();
 
-        var currentMembers = this.project.ProjectMembers().ToList();
+        var currentMembers = this.project.Members().ToList();
 
-        using (OperationLogic.AllowSave<ProjectMemberEntity>())
+        using (OperationLogic.AllowSave<MemberEntity>())
         {
-            var added = shouldUsers.Except(currentMembers.Select(pm=>pm.User)).Select(u => new ProjectMemberEntity
+            var added = shouldUsers.Except(currentMembers.Select(pm=>pm.User)).Select(u => new MemberEntity
             {
-                Project = this.project.ToLite(),
+                Domain = this.project.ToLite(),
                 User = u,
-                ProjectAccess = ProjectAccessType.Write,
+                Role = ProjectLogic.DefaultMemberRole
             }).SaveList().Count;
 
             var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User) && !pm.DontDeleteOnSync).ToList();

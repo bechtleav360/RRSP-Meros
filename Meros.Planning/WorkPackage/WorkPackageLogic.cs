@@ -175,8 +175,6 @@ public static class WorkPackageLogic
                     wp.Execute(ProjectWorkPackageOperation.Save);
                 }
             };
-
-            PlanLevelColorConfigLogic.Start(sb);
         }
     }
 

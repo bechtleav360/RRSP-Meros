@@ -13,9 +13,9 @@ import { classes } from '@framework/Globals';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import { ExternalProjectMemberEntity, ProjectEntity, ProjectMemberEntity } from '../../Meros.Project/Meros.Project';
+import { ExternalMemberEntity, ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import ProjectMemberLine from '../../Meros.Project/Templates/ProjectMemberLine';
+import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import OutlookEventSelectorModal from './OutlookEventSelectorModal';
 import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
 import { useSignalRConnection } from '../../../Framework/Signum/React/useSignalR';
@@ -26,10 +26,10 @@ import { IHasChanges } from '../../../Framework/Signum/React/TypeContext';
 export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEntity>, initiallyFocused?: Lite<ProtocolPointEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
-  var projectSetting = useAPI(() => ProjectEntity.isLite(p.ctx.value.project) == false ? Promise.resolve(null) : Finder.inDBMany(ctx.value.project, {
+  var projectSetting = useAPI(() => ProjectEntity.isLite(p.ctx.value.domain) == false ? Promise.resolve(null) : Finder.inDBMany(ctx.value.domain, {
     pushConfluence: ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.pushConfluence),
     isEncrypted: ProjectEntity.token(p => p.entity.enableEncryption)
-  }), [ctx.value.project], { avoidReset: true });     
+  }), [ctx.value.domain], { avoidReset: true });     
 
   const forceUpdate = useForceUpdate();
   const conn = useSignalRConnection("/api/protocolhub");
@@ -51,7 +51,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
       </div>
       <div className="row">
         <div className="col-sm-4">
-          <EntityLine ctx={ctx3.subCtx(w => w.project)} readOnly />
+          <EntityLine ctx={ctx3.subCtx(w => w.domain)} readOnly />
           <div className="row">
             <div className="col-sm-8">
               <EntityCombo ctx={ctx3.subCtx(w => w.type)} readOnly />
@@ -74,30 +74,30 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               ctx.value.startTime = DateTime.fromISO(event.start).toFormat("HH:mm:ss");
               ctx.value.endTime = DateTime.fromISO(event.end).toFormat("HH:mm:ss");
               var internalAttendies = await Finder.fetchEntities({
-                queryName: ProjectMemberEntity,
+                queryName: MemberEntity,
                 filterOptions: [
-                  { token: ProjectMemberEntity.token(e => e.entity.project), value: ctx.value.project },
+                  { token: MemberEntity.token(e => e.entity.domain), value: ctx.value.domain },
                   {
-                    token: ProjectMemberEntity.token(e => e.entity),
+                    token: MemberEntity.token(e => e.entity),
                     operation: "IsNotIn",
-                    value: ctx.value.participants.filter(p => ProjectMemberEntity.isInstance(p.element.member)).map(p => toLite(p.element.member))
+                    value: ctx.value.participants.filter(p => MemberEntity.isInstance(p.element.member)).map(p => toLite(p.element.member))
                   },
-                  { token: ProjectMemberEntity.token(e => e.entity.user.entity?.email), operation: "IsIn", value: event.attendees.map(a => a.emailAddress) },
+                  { token: MemberEntity.token(e => e.entity.user.entity?.email), operation: "IsIn", value: event.attendees.map(a => a.emailAddress) },
                 ],
               });
               if (internalAttendies) {
                 internalAttendies.forEach(a => ctx.value.participants.push(newMListElement<ParticipantEmbedded>(ParticipantEmbedded.New({ member: a, state: 'Present' }))));
               }
               var externalAttendies = await Finder.fetchEntities({
-                queryName: ExternalProjectMemberEntity,
+                queryName: ExternalMemberEntity,
                 filterOptions: [
-                  { token: ProjectMemberEntity.token(e => e.entity.project), value: ctx.value.project },
+                  { token: MemberEntity.token(e => e.entity.domain), value: ctx.value.domain },
                   {
-                    token: ProjectMemberEntity.token(e => e.entity),
+                    token: MemberEntity.token(e => e.entity),
                     operation: "IsNotIn",
-                    value: ctx.value.participants.filter(p => ExternalProjectMemberEntity.isInstance(p.element.member)).map(p => toLite(p.element.member))
+                    value: ctx.value.participants.filter(p => ExternalMemberEntity.isInstance(p.element.member)).map(p => toLite(p.element.member))
                   },
-                  { token: ExternalProjectMemberEntity.token(e => e.entity.email), operation: "IsIn", value: event.attendees.map(a => a.emailAddress) },
+                  { token: ExternalMemberEntity.token(e => e.entity.email), operation: "IsIn", value: event.attendees.map(a => a.emailAddress) },
                 ],
               });
               if (externalAttendies) {
@@ -132,9 +132,9 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             </div>
           </div>
 
-          {ProjectEntity.isLite(ctx.value.project) && <EntityCombo ctx={ctx3.subCtx(w => w.customer)} findOptions={{
+          {ProjectEntity.isLite(ctx.value.domain) && <EntityCombo ctx={ctx3.subCtx(w => w.customer)} findOptions={{
             queryName: CustomerEntity,
-            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }]
+            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
           }} />}
 
         </div>
@@ -147,7 +147,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
       <EntityTable ctx={ctx.subCtx(p => p.participants)} columns={[
         {
           property: p => p.member,
-          template: (ectx, row) => <ProjectMemberLine ctx={ectx.subCtx(p => p.member)} project={ctx.value.project}
+          template: (ectx, row) => <MemberLine ctx={ectx.subCtx(p => p.member)} project={ctx.value.domain}
             onChange={() => {
               Finder.getResultTable({
                 queryName: MeetingProtocolEntity,
@@ -167,9 +167,9 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           headerHtmlAttributes: { style: { width: "30%" } },
         },
         {
-          header: ProjectMemberEntity.nicePropertyName(a => a.abbreviation),
-          template: (ectx) => ProjectMemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(ProjectMemberEntity).subCtx(a => a.abbreviation)} readOnly /> :
-            ExternalProjectMemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(ExternalProjectMemberEntity).subCtx(a => a.abbreviation)} readOnly /> : null,
+          header: MemberEntity.nicePropertyName(a => a.abbreviation),
+          template: (ectx) => MemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(MemberEntity).subCtx(a => a.abbreviation)} readOnly /> :
+            ExternalMemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(ExternalMemberEntity).subCtx(a => a.abbreviation)} readOnly /> : null,
           headerHtmlAttributes: { style: { width: "8%" } },
         },
         {
@@ -178,10 +178,10 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           headerHtmlAttributes: { style: { width: "20%" } },
         },
         {
-          header: ProjectMemberEntity.nicePropertyName(a => a.company),
+          header: MemberEntity.nicePropertyName(a => a.company),
           template: (ectx) =>
-            ProjectMemberEntity.isInstance(ectx.value.member) ? <EntityLine ctx={ectx.subCtx(p => p.member).cast(ProjectMemberEntity).subCtx(a => a.company)} readOnly /> :
-              ExternalProjectMemberEntity.isInstance(ectx.value.member) ? <EntityLine ctx={ectx.subCtx(p => p.member).cast(ExternalProjectMemberEntity).subCtx(a => a.company)} readOnly /> : null,
+            MemberEntity.isInstance(ectx.value.member) ? <EntityLine ctx={ectx.subCtx(p => p.member).cast(MemberEntity).subCtx(a => a.company)} readOnly /> :
+              ExternalMemberEntity.isInstance(ectx.value.member) ? <EntityLine ctx={ectx.subCtx(p => p.member).cast(ExternalMemberEntity).subCtx(a => a.company)} readOnly /> : null,
           headerHtmlAttributes: { style: { width: "16%" } },
         },
         {
@@ -219,15 +219,15 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
           {
             property: p => p.description,
-            template: (ectx, row) => ctx.value.project && !ProjectEntity.isLite(ctx.value.project) ? <HtmlEditorLine
+            template: (ectx, row) => ctx.value.domain && !ProjectEntity.isLite(ctx.value.domain) ? <HtmlEditorLine
               ctx={ectx.subCtx(pp => pp.description)}
               small
               readOnly={ectx.readOnly}
               mandatory={true}
             /> :
-              projectSetting === undefined || ctx.value.project == null ? undefined : <DecryptCtx
+              projectSetting === undefined || ctx.value.domain == null ? undefined : <DecryptCtx
               ctx={ectx.subCtx(t => t.description)}
-              project={ctx.value.project}
+              project={ctx.value.domain}
             >
               {opt => {
                 if (opt.isLoading)
@@ -235,7 +235,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
                 return (
                   <div className="d-flex align-items-baseline">
-                    {opt.isEncryped && <LockedContent project={ctx.value.project as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
+                    {opt.isEncryped && <LockedContent project={ctx.value.domain as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
                     {opt.ctx && <div style={{ flexGrow: 1 }}><HtmlEditorLine
                       ctx={opt.ctx}
                       small
@@ -251,8 +251,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
         ]}
       />
-      {ctx.value.isNew || (ProjectEntity.isLite(ctx.value.project) && projectSetting?.isEncrypted == null) || conn?.state != 'Connected' || <ProtocolPointTable ctx={ctx} model={model} hubConnection={conn}
-        meetingProtocol={ctx.value} isEncrypted={ProjectEntity.isLite(ctx.value.project) ? projectSetting!.isEncrypted : false} isReadOnly={ctx.readOnly} confluence={ProjectEntity.isLite(ctx.value.project) ? projectSetting!.pushConfluence : null} />}
+      {ctx.value.isNew || (ProjectEntity.isLite(ctx.value.domain) && projectSetting?.isEncrypted == null) || conn?.state != 'Connected' || <ProtocolPointTable ctx={ctx} model={model} hubConnection={conn}
+        meetingProtocol={ctx.value} isEncrypted={ProjectEntity.isLite(ctx.value.domain) ? projectSetting!.isEncrypted : false} isReadOnly={ctx.readOnly} confluence={ProjectEntity.isLite(ctx.value.domain) ? projectSetting!.pushConfluence : null} />}
     </div>
   );
 }

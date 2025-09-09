@@ -24,11 +24,12 @@ import { decryptData, EncryptedProjectStringFormatter, LockedContent, LockedIcon
 import { useAPI } from '@framework/Hooks'
 import {
   MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
-  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded
+  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded,
+  DomainRoleProtocolMixin
 } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
-import { ExternalProjectMemberEntity, IProjectMember, MissingMembersModel, ProjectEntity, ProjectMemberEntity, ProtocolAccess } from '../Meros.Project/Meros.Project'
-import { ProjectClient } from '../Meros.Project/ProjectClient'
+import { AccessLevel, MemberEntity, ExternalMemberEntity, IDomainMember, MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
+import { DomainRoleOptions, ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { DateTime } from 'luxon'
 
@@ -58,7 +59,7 @@ export namespace ProtocolClient {
       isCreable: "Always",
       onAssignServerChanges: (local: ProtocolPointEntity, server: ProtocolPointEntity) => {
         getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
-        local.project = server.project;
+        local.domain = server.domain;
         local.pointType = server.pointType;
         local.date = server.date;
       },
@@ -68,7 +69,9 @@ export namespace ProtocolClient {
     Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone')));
     Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
     Navigator.addSettings(new EntitySettings(ProtocolTemplateEntity, m => import('./Templates/ProtocolTemplate')));
-  
+
+    DomainRoleOptions.registerMixin(DomainRoleProtocolMixin, b => b.protocol, MeetingProtocolEntity.propertyRouteAssert(a => a.domain));
+
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
       isVisible: eoc => false,
     }));
@@ -103,7 +106,7 @@ export namespace ProtocolClient {
       contextual: {
         isVisible: () => true,
         onClick: async coc => {
-          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(MeetingProtocolEntity.token(mp => mp.project)), true);
+          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(MeetingProtocolEntity.token(mp => mp.domain)), true);
           if (project == null)
             return;
   
@@ -119,7 +122,7 @@ export namespace ProtocolClient {
       contextualFromMany: {
         isVisible: () => true,
         onClick: async coc => {
-          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(MeetingProtocolEntity.token(mp => mp.project)), true);
+          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(MeetingProtocolEntity.token(mp => mp.domain)), true);
           if (project == null)
             return;
   
@@ -139,7 +142,7 @@ export namespace ProtocolClient {
       contextual: {
         isVisible: () => true,
         onClick: async coc => {
-          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(ProtocolPointEntity.token(pr => pr.project)), true);
+          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(ProtocolPointEntity.token(pr => pr.domain)), true);
           if (project == null)
             return;
   
@@ -155,7 +158,7 @@ export namespace ProtocolClient {
       contextualFromMany: {
         isVisible: () => true,
         onClick: async coc => {
-          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(ProtocolPointEntity.token(pr => pr.project)), true);
+          var project = await getOtherProjectFromProtocol(coc.getValueFromSearchControl(ProtocolPointEntity.token(pr => pr.domain)), true);
           if (project == null)
             return;
   
@@ -211,7 +214,7 @@ export namespace ProtocolClient {
     });
   
     Constructor.registerConstructor(MeetingProtocolEntity, async props => {
-      var proj = props?.project ?? await ProjectClient.getProject()
+      var proj = props?.domain ?? await ProjectClient.getProject()
   
       if (proj == null)
         return undefined;
@@ -235,8 +238,8 @@ export namespace ProtocolClient {
 
       var last = await Finder.fetchLites({
         queryName: MeetingProtocolEntity,
-        filterOptions:[
-          {token: MeetingProtocolEntity.token(mp => mp.project), value: proj},
+        filterOptions: [
+          { token: MeetingProtocolEntity.token(mp => mp.domain), value: proj },
           {token: MeetingProtocolEntity.token(mp => mp.type), value: type},
           {token: MeetingProtocolEntity.token(mp => mp.customer), value: cus},
         ]
@@ -259,7 +262,7 @@ export namespace ProtocolClient {
     }));
   
     Constructor.registerConstructor(ProtocolPointEntity, async props => {
-      var proj = props?.project ?? await ProjectClient.getProject();
+      var proj = props?.domain ?? await ProjectClient.getProject();
   
       if (proj == null)
         return undefined;
@@ -270,7 +273,7 @@ export namespace ProtocolClient {
     Finder.addSettings({
       queryName: MeetingProtocolEntity,
       hiddenColumns: [
-        { token: MeetingProtocolEntity.token(a => a.project) }
+        { token: MeetingProtocolEntity.token(a => a.domain) }
       ],
       defaultFilters: [{
         groupOperation: "Or",
@@ -289,7 +292,7 @@ export namespace ProtocolClient {
         ]
       },
         {
-          token: ProtocolPointEntity.token(a => a.project),
+          token: ProtocolPointEntity.token(a => a.domain),
           pinned: { active: "WhenHasValue", column: 2 },
         }],
     });
@@ -310,7 +313,7 @@ export namespace ProtocolClient {
     Finder.addSettings({
       queryName: ProtocolPointEntity,
       hiddenColumns: [
-        { token: ProtocolPointEntity.token(a => a.project) },
+        { token: ProtocolPointEntity.token(a => a.domain) },
         { token: ProtocolPointEntity.token(a => a.entity.isAll) }
       ],
       formatters: {
@@ -329,27 +332,27 @@ export namespace ProtocolClient {
     ProjectClient.Options.GetProtocolAccess = p => {
   
       if (p.isNew)
-        return Promise.resolve(ProtocolAccess.value("None"));
+        return Promise.resolve(AccessLevel.value("None"));
   
       var ti = MeetingProtocolEntity.tryTypeInfo();
       if (!ti)
-        return Promise.resolve(ProtocolAccess.value("None"));
+        return Promise.resolve(AccessLevel.value("None"));
   
       if (ti.maxTypeAllowed == "Write")
-        return Promise.resolve(ProtocolAccess.value("Write"));
+        return Promise.resolve(AccessLevel.value("Write"));
   
       if (ti.maxTypeAllowed == "Read")
-        return Promise.resolve(ProtocolAccess.value("Read"));
+        return Promise.resolve(AccessLevel.value("Read"));
   
       return Finder.getResultTable({
-              queryName: ProjectMemberEntity,
-              filterOptions: [
-                { token: ProjectMemberEntity.token(a => a.project), value: p },
-                { token: ProjectMemberEntity.token(a => a.user), value: AppContext.currentUser }
-              ],
-              columnOptions: [{ token: ProjectMemberEntity.token(a => a.entity.protocolAccess) }],
-              columnOptionsMode: "ReplaceAll"
-            }).then(a => a.rows[0]?.columns[0] as ProtocolAccess ?? ProtocolAccess.value("None"));
+        queryName: MemberEntity,
+        filterOptions: [
+          { token: MemberEntity.token(a => a.domain), value: p },
+          { token: MemberEntity.token(a => a.user), value: AppContext.currentUser }
+        ],
+        columnOptions: [{ token: MemberEntity.token(a => a.entity.role?.entity).mixin(DomainRoleProtocolMixin).append(r => r.protocol) }],
+        columnOptionsMode: "ReplaceAll"
+      }).then(a => a.rows[0]?.columns[0] as AccessLevel ?? AccessLevel.value("None"));
     };
     
     Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.description),
@@ -365,7 +368,7 @@ export namespace ProtocolClient {
         buttonDisplay: lite => <span>{getToString(lite)} <SearchValue findOptions={{
           queryName: MeetingProtocolEntity,
           filterOptions: [
-            { token: MeetingProtocolEntity.token(a => a.project), value: proj },
+            { token: MeetingProtocolEntity.token(a => a.domain), value: proj },
             { token: MeetingProtocolEntity.token(a => a.type), value: lite },
           ]
         }} /></span>
@@ -391,7 +394,7 @@ export namespace ProtocolClient {
         pinned: { active: "WhenHasValue", row: 0, column: 2 },
       },
       showProject && {
-        token: ProtocolPointEntity.token(a => a.project),
+        token: ProtocolPointEntity.token(a => a.domain),
         pinned: { active: "WhenHasValue", row: 0, column: 3 },
       },
       {
@@ -463,8 +466,8 @@ export namespace ProtocolClient {
       title: ProtocolMessage.MissedProjectMembers.niceToString(),
       message: <div>
         <p>{ProtocolMessage.ThereAreSomeMissedProjectMembersDoYouWantToAddThemToDestinationProject.niceToString()}</p>
-        {model.members.length > 0 && <div><strong>{ProjectMemberEntity.nicePluralName()}</strong><ul>{model.members.map(pm => <li key={pm.element.id}>{getToString(pm.element)} {pm.element.id} </li>)} </ul> </div>}
-        {model.externalMembers.length > 0 && <div><strong>{ExternalProjectMemberEntity.nicePluralName()}</strong><ul>{model.externalMembers.map(epm => <li key={epm.element.id}> {getToString(epm.element)} {epm.element.id}</li>)} </ul> </div>}
+        {model.members.length > 0 && <div><strong>{MemberEntity.nicePluralName()}</strong><ul>{model.members.map(pm => <li key={pm.element.id}>{getToString(pm.element)} {pm.element.id} </li>)} </ul> </div>}
+        {model.externalMembers.length > 0 && <div><strong>{ExternalMemberEntity.nicePluralName()}</strong><ul>{model.externalMembers.map(epm => <li key={epm.element.id}> {getToString(epm.element)} {epm.element.id}</li>)} </ul> </div>}
       </div>,
       buttonContent: b => b == "yes" ? <span><FontAwesomeIcon icon={"plus"} />&nbsp;{ProtocolMessage.AddMembers.niceToString()}</span> : undefined,
       buttons: "yes_cancel",
@@ -474,7 +477,7 @@ export namespace ProtocolClient {
   }
   
   export function ShowResponsible(p: {
-    data: Lite<IProjectMember>,
+    data: Lite<IDomainMember>,
     ctx?: Finder.CellFormatterContext,
   }): React.JSX.Element {
     var token = ProtocolPointEntity.token(a => a.entity.isAll).token;

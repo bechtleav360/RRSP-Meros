@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { ProjectConstraintEntity, ProjectConstraintOperation } from '../Meros.Planning.PSC'
-import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
+import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
@@ -86,7 +86,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
               }} />
           </div>
           <div className="col-sm-4">
-            <ProjectMemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.project} />
+            <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.project} />
           </div>
           <div className="col-sm-4">
             <AutoLine ctx={ctx.subCtx(g => g.eventDate)} />

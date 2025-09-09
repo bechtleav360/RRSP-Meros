@@ -16,7 +16,7 @@ public class ProtocolPointEntity : Entity
 
     [NotNullValidator(DisabledInModelBinder = true)]
     [ImplementedBy(typeof(ProjectEntity))]
-    public Lite<Entity> Project { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<MeetingProtocolEntity>? MeetingProtocol { get; set; }
 
@@ -27,8 +27,8 @@ public class ProtocolPointEntity : Entity
 
     public DateOnly Date { get; set; } = Clock.Today;
 
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<IProjectMember>? Responsible { get; set; }
+    [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
+    public Lite<IDomainMember>? Responsible { get; set; }
 
     public bool IsAll { get; set; }
 
@@ -121,7 +121,7 @@ public enum ProtocolPointState
 public static class ProtocolPointOperation
 {
     public static readonly ConstructSymbol<ProtocolPointEntity>.From<MeetingProtocolEntity> CreateProtocolPointFromMeetingProtocol;
-    public static readonly ConstructSymbol<ProtocolPointEntity>.From<Entity> CreateProtocolPointFromProject;
+    public static readonly ConstructSymbol<ProtocolPointEntity>.From<IDomainEntity> CreateProtocolPointFromProject;
     public static readonly ConstructSymbol<ProtocolPointEntity>.From<ProtocolPointEntity> CreateNextFromProtocolPoint;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Save;
     public static readonly ExecuteSymbol<ProtocolPointEntity> Move;

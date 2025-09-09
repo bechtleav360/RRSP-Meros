@@ -85,6 +85,7 @@ public static class InvestmentLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(OrderPositionEntity), typeof(OrderPositionInvestmentMixin));
+            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleInvestmentMixin));
 
             getInvestmentApprover = getInvestmentApproverConfig;
             getHRSupervisor = getHRSupervisorConfig;
@@ -494,21 +495,21 @@ public static class InvestmentLogic
 
                     project.Execute(ProjectOperation.Save);
 
-                    new ProjectMemberEntity
+                    new MemberEntity
                     {
-                        Project = project.ToLite(),
+                        Domain = project.ToLite(),
                         User = e.ProjectManager,
-                        ProjectAccess = ProjectAccessType.Admin,
-                    }.Execute(ProjectMemberOperation.Save);
+                        Role = ProjectLogic.DefaultPMRole
+                    }.Execute(MemberOperation.Save);
 
                     if (!e.ProjectManager.Is(UserEntity.Current))
                         project.CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: e.ProjectManager, groupTarget: project.ToLite());
 
-                    e.Members.Where(m => !m.Is(e.ProjectManager)).Select(m => new ProjectMemberEntity
+                    e.Members.Where(m => !m.Is(e.ProjectManager)).Select(m => new MemberEntity
                     {
-                        Project = project.ToLite(),
+                        Domain = project.ToLite(),
                         User = m,
-                        ProjectAccess = ProjectAccessType.Read,
+                        Role = ProjectLogic.DefaultPMRole
                     }).BulkInsert();
 
                     e.Members.ForEach(m => 

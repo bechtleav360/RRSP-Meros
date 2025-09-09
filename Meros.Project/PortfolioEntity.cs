@@ -1,10 +1,9 @@
-using Meros.Project;
 using Signum.Authorization;
 
-namespace Meros.Portfolio;
+namespace Meros.Project;
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class PortfolioEntity : Entity, IProject
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class PortfolioEntity : Entity, IDomainEntity
 {    
     [StringLengthValidator(Max = 100), UniqueIndex]
     public string Name { get; set; }
@@ -88,6 +87,24 @@ public class DescriptiveItemEmbedded : EmbeddedEntity
     public string? Description { get; set; }
 }
 
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class PortfolioMemberEntity : Entity
+{
+    public Lite<PortfolioEntity> Portfolio { get; set; }
+    public Lite<UserEntity> User { get; set; }
+    public Lite<DomainRoleEntity> Role { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{User} - {Portfolio} - {Role}");
+}
+
+[AutoInit]
+public static class PortfolioMemberOperation
+{
+    public static readonly ExecuteSymbol<PortfolioMemberEntity> Save;
+    public static readonly DeleteSymbol<PortfolioMemberEntity> Delete;
+}
+
 public enum PortfolioType
 {
     Portfolio,
@@ -111,7 +128,9 @@ public enum PortfolioMessage
     CommunicationAndReporting,
     SubPortfolios,
     PlanOverview,
-    Progress
+    Progress,
+    ProgramModuleIsNotUsableInProjectDomain,
+    PortfolioModuleIsOnlyUsableInPortfolioDomain
 }
 
 public class PortfolioLiteModel : ModelEntity
@@ -121,4 +140,40 @@ public class PortfolioLiteModel : ModelEntity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
+}
+
+
+public class ProjectPortfolioMixin : MixinEntity
+{
+    ProjectPortfolioMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public Lite<PortfolioEntity>? Portfolio { get; set; }
+}
+
+
+public class DomainRolePortfolioMixin : MixinEntity
+{
+    DomainRolePortfolioMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public AccessLevel Portfolio { get; set; }
+    public AccessLevel Program { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        var dr = (DomainRoleEntity)MainEntity;
+
+        if (pi.Name == nameof(Portfolio) && Portfolio != AccessLevel.None)
+            return dr.CompatibleWith(pi, (PortfolioEntity p) => p.ToLite());
+
+        if (pi.Name == nameof(Program) && Program != AccessLevel.None)
+            return dr.CompatibleWith(pi, (ProgramEntity p) => p.ToLite());
+
+        return base.PropertyValidation(pi);
+    }
 }

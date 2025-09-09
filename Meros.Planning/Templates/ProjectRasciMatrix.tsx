@@ -3,7 +3,7 @@ import { TypeContext } from '@framework/Lines'
 import { Constructor } from '@framework/Constructor'
 import { Navigator } from '@framework/Navigator'
 import { SearchValueLine } from '@framework/Search'
-import { ProjectEntity, ProtocolAccess } from '../../Meros.Project/Meros.Project';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { RASCIMatrixEntity } from '../Meros.Planning';
 import { toLite } from '@framework/Signum.Entities';
 

@@ -175,3 +175,24 @@ public static class OrderAttachmentFileType
 {
     public static readonly FileTypeSymbol Attachment;
 }
+
+
+public class DomainRoleBillingMixin : MixinEntity
+{
+    DomainRoleBillingMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public AccessLevel Billing { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        var dr = (DomainRoleEntity)MainEntity;
+
+        if (pi.Name == nameof(Billing) && Billing != AccessLevel.None)
+            return dr.CompatibleWith(pi, (OrderProjectEntity op) => op.Projects[0]);
+
+        return base.PropertyValidation(pi);
+    }
+}

@@ -7,9 +7,9 @@ import { Lite } from '@framework/Signum.Entities'
 import { EntityTableColumn, AutoLine, CheckboxLine } from '@framework/Lines';
 import { ajaxGet, ajaxPost } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
-import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from './Meros.Risk'
+import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, DomainRoleRiskMixin } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
-import { ProjectClient } from '../Meros.Project/ProjectClient'
+import { ProjectClient, DomainRoleOptions } from '../Meros.Project/ProjectClient'
 import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -31,8 +31,8 @@ export namespace RiskClient {
     Navigator.addSettings(new EntitySettings(RiskTemplateEntity, b => import('./Templates/RiskTemplate')));
   
     Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
-      if (ProjectEntity.isLite(vr.ctx.value.project))
-        vr.replaceElement(e => e.type == ProtocolPointTable, et => {
+      if (ProjectEntity.isLite(vr.ctx.value.domain))
+        vr.replaceElement(e => e.type == ProtocolPointTable, () => true, et => {
 
           return [React.cloneElement(et, {
             ...(et.props as any),
@@ -53,7 +53,9 @@ export namespace RiskClient {
     Navigator.getSettings(ProtocolPointEntity)?.overrideView(vr => {
       vr.insertAfterLine(pp => pp.print, ctx => [<CheckboxLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
     });
-  
+
+    DomainRoleOptions.registerMixin(DomainRoleRiskMixin, b => b.risk, RiskEntity.propertyRouteAssert(a => a.owner));
+
     Constructor.registerConstructor(RiskEntity, async props => {
       var proj = props?.owner ?? await ProjectClient.getProject()
   

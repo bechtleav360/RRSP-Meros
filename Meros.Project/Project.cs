@@ -1,23 +1,17 @@
 using Meros.Project.Orders;
-using Microsoft.SqlServer.Types;
-using Microsoft.VisualStudio.TestPlatform.TestHost;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
-using Signum.Security;
-using System.Security.Authentication;
 
 namespace Meros.Project;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class ProjectEntity : Entity, IProject
+public class ProjectEntity : Entity, IDomainEntity
 {
     [UniqueIndex]
     [StringLengthValidator(Min = 3, Max = 100)]
     public string Name { get; set; }
-
-    public ProjectType Type { get; set; }
-    
+ 
     public ProjectClassificationType? ClassificationType { get; set; }
 
     public Lite<UserEntity>? Manager { get; set; }
@@ -75,182 +69,6 @@ public static class ProjectOperation
     public static readonly DeleteSymbol<ProjectEntity> Delete;
     public static readonly DeleteSymbol<ProjectEntity> DeleteWithAlternative;
 }
-
-
-public interface IProjectMember : IEntity
-{
-    Lite<CompanyEntity>? Company { get; }
-    string? Abbreviation { get; }
-}
-
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectMemberEntity : Entity, IProjectMember
-{
-    public Lite<ProjectEntity> Project { get; set; }
-
-    public Lite<UserEntity> User { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? Abbreviation { get; set; }
-
-    public Lite<CompanyEntity>? Company { get; set; }
-
-    public Lite<ProjectPositionEntity>? Position { get; set; }
-
-    public ProtocolAccess ProtocolAccess { get; set; }
-
-    public bool HasBillingAccess { get; set; }
-    
-    public bool OnlySamePractice { get; set; }
-
-    public ProjectAccessType ProjectAccess { get; set; }
-
-    public bool OnlyForAccess { get; set; }
-    
-    public bool HideInMyProject { get; set; }
-
-    public bool Deleted { get; set; }
-
-    [Description("Don't delete on Sync")]
-    public bool DontDeleteOnSync { get; set; }
-
-    public static bool IsTimeApprover 
-    {
-        get
-        {
-            return ((bool?)UserHolder.Current?.GetClaim("IsTimeApprover")).GetValueOrDefault();
-        }
-    }
-
-    protected override bool IsPropertyReadonly(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(Project) || pi.Name == nameof(User))
-            return !this.IsNew;
-
-        return base.IsPropertyReadonly(pi);
-    }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User}");
-}
-
-public enum ProtocolAccess
-{
-    Read,
-    Write,
-    None,
-}
-
-public enum ProjectAccessType
-{
-    Read,
-    Write,
-    Admin,
-}
-
-
-[AutoInit]
-public static class ProjectMemberOperation
-{
-    public static readonly ConstructSymbol<ProjectMemberEntity>.From<ProjectMemberEntity> CopyToAnotherProject;
-    public static readonly ExecuteSymbol<ProjectMemberEntity> Save;
-    public static readonly DeleteSymbol<ProjectMemberEntity> Delete;
-}
-
-[EntityKind(EntityKind.Main, EntityData.Master)]
-public class ExternalProjectMemberEntity : Entity, IProjectMember
-{
-    [ImplementedBy(typeof(ProjectEntity))]
-    public Lite<Entity> Project { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string FirstName { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string LastName { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string Abbreviation { get; set; }
-
-    [StringLengthValidator(Max = 100), EMailValidatorAttribute]
-    public string? Email { get; set; }
-
-    public Lite<CompanyEntity> Company { get; set; }
-
-    public Lite<ProjectPositionEntity> Position { get; set; }
-
-    public bool ImplicitlyAddedAsParticipant { get; set; }
-
-    public bool Deleted { get; set; }
-
-    protected override bool IsPropertyReadonly(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(Project))
-            return !this.IsNew;
-
-        return base.IsPropertyReadonly(pi);
-    }
-
-    [AutoExpressionField]
-    public bool SimilarTo(ExternalProjectMemberEntity entity) => As.Expression(() => entity.FirstName == FirstName && entity.LastName == LastName);
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{FirstName} {LastName}");
-}
-
-[AutoInit]
-public static class ExternalProjectMemberOperation
-{
-    public static readonly ConstructSymbol<ExternalProjectMemberEntity>.From<ExternalProjectMemberEntity> CopyToAnotherProject;
-    public static readonly ExecuteSymbol<ExternalProjectMemberEntity> Save;
-    public static readonly DeleteSymbol<ExternalProjectMemberEntity> Delete;
-}
-
-[EntityKind(EntityKind.String, EntityData.Master)]
-public class ProjectPositionEntity : Entity
-{
-    [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
-
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-}
-
-[AutoInit]
-public static class ProjectPositionOperation
-{
-    public static readonly ExecuteSymbol<ProjectPositionEntity> Save;
-    public static readonly DeleteSymbol<ProjectPositionEntity> Delete;
-}
-
-public class MissingMembersModel : ModelEntity
-{
-    public MList<Lite<ProjectMemberEntity>> Members { get; set; } = new MList<Lite<ProjectMemberEntity>>();
-
-    public MList<Lite<ExternalProjectMemberEntity>> ExternalMembers { get; set; } = new MList<Lite<ExternalProjectMemberEntity>>();
-}
-
-[EntityKind(EntityKind.Shared, EntityData.Master)]
-public class CompanyEntity : Entity
-{
-    [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
-    public string Name { get; set; }
-
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-}
-
-[AutoInit]
-public static class CompanyOperation
-{
-    public static readonly ExecuteSymbol<CompanyEntity> Save;
-    public static readonly DeleteSymbol<CompanyEntity> Delete;
-}
-
 
 [AutoInit]
 public static class ProjectAlert
@@ -450,29 +268,6 @@ public class UserProjectMixin : MixinEntity
     public PracticeEntity? Practice { get; set; }
 }
 
-public class ProjectEmailRecipientEmbedded : EmbeddedEntity
-{
-    public string Name { get; set; }
-
-    public string Email { get; set; }
-
-    public bool Selected { get; set; }
-
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<Entity> Source { get; set; }
-}
-
-public class StakeholderEmailRecipientsModel : ModelEntity
-{
-    public Lite<ProjectEntity> Project { get; set; }
-    
-    public Lite<OrderProjectEntity>? OrderProject { get; set; }
-
-    public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
-
-    public string AccessToken { get; set; }
-}
-
 [AutoInit]
 public static class ProjectPermission
 {
@@ -486,28 +281,12 @@ public static class ProjectFileType
     public static readonly FileTypeSymbol ChartFile;
 }
 
-public interface IProject : IEntity
+public interface IDomainEntity : IEntity
 {
     [Unit("€")]
     public decimal AverageDailyRate { get; set; }
 }
 
-public enum ProjectType
-{
-    StandaloneProject,
-    Program,
-    ProjectInsideProgram
-}
-
-public class ProjectLiteModel : ModelEntity
-{
-    public string Name { get; set; }
-
-    public ProjectType Type { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-}
 public enum ProjectClassificationType
 {
     Small,

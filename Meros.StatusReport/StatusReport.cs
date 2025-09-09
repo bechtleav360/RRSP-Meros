@@ -15,7 +15,7 @@ public class StatusReportEntity : Entity
     [InTypeScript(false)]
     public bool IsLast { get; private set; }
 
-    public Lite<ProjectEntity> Owner { get; set; }
+    public Lite<IDomainEntity> Owner { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
     
@@ -217,8 +217,8 @@ public class PendingDecisionEmbedded : EmbeddedEntity
     [StringLengthValidator(Min = 3, Max = 150)]
     public string Description { get; set; }
 
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<IProjectMember> Responsible { get; set; }
+    [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
+    public Lite<IDomainMember> Responsible { get; set; }
 
     public DateOnly? Date { get; set; }
 
@@ -360,7 +360,6 @@ public class UserQueryMixin : MixinEntity
     public SpecialUserQueryType? SpecialUserQuery { get; set; }
 }
 
-
 public class ProjectStatusReportMixin : MixinEntity
 {
     ProjectStatusReportMixin(ModifiableEntity mainEntity, MixinEntity? next)
@@ -369,4 +368,24 @@ public class ProjectStatusReportMixin : MixinEntity
     }
 
     public Lite<EmailTemplateEntity>? StatusReportEmailTemplate { get; set; }
+}
+
+public class DomainRoleStatusReportMixin : MixinEntity
+{
+    DomainRoleStatusReportMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public AccessLevel StatusReport { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        var dr = (DomainRoleEntity)MainEntity;
+
+        if (pi.Name == nameof(StatusReport) && StatusReport != AccessLevel.None)
+            return dr.CompatibleWith(pi, (StatusReportEntity r) => r.Owner);
+
+        return base.PropertyValidation(pi);
+    }
 }

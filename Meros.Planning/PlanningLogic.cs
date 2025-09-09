@@ -43,6 +43,8 @@ public static class PlanningLogic
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
+            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePlanningMixin));
+
             getHolidayTask = getHolidyTaskConfig;
 
             sb.Include<DayPlanEntity>()

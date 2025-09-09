@@ -7,8 +7,8 @@ import { Operations, EntityOperationContext, EntityOperationSettings } from '@fr
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine, TypeContext } from '@framework/Lines';
-import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin } from './Meros.StatusReport'
-import { ProjectEntity, ProjectLiteModel, ProgressType, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
+import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
+import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -23,6 +23,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Lite, toLite } from '../../Framework/Signum/React/Signum.Entities'
 import { ajaxGet } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
+import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 
 export namespace StatusReportClient {  
   
@@ -31,16 +32,15 @@ export namespace StatusReportClient {
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
 
     Navigator.addSettings(new EntitySettings(StatusReportEntity, a => {
-      const model = a.owner.model as ProjectLiteModel; 
-      if (model.type == "Program")
+      if (ProgramEntity.isLite(a.owner))
         return import('./Templates/CombinedStatusReport');
       else
-        return import('./Templates/StatusReport');
-
+        return import('../Meros.StatusReport/Templates/StatusReport');
     }, { modalSize: "xl", stickyHeader: true }));
+
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
-  
-  
+    DomainRoleOptions.registerMixin(DomainRoleStatusReportMixin, b => b.statusReport, StatusReportEntity.propertyRouteAssert(a => a.owner));
+
     Navigator.getSettings(UserQueryEntity)!.overrideView((rep) => {
       rep.insertAfterLine(u => u.includeDefaultFilters, ctx => [
         <AutoLine ctx={ctx.subCtx(UserQueryMixin).subCtx(uqm => uqm.specialUserQuery)}
@@ -51,7 +51,7 @@ export namespace StatusReportClient {
     Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
       
       var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AddStatusReport);
-      if (ProjectEntity.isLite(rep.ctx.value.project) && eocAddProjectStatusReport && !rep.ctx.readOnly)
+      if (ProjectEntity.isLite(rep.ctx.value.domain) && eocAddProjectStatusReport && !rep.ctx.readOnly)
         rep.insertAfterLine(mp => mp.attachments, ctx => [
           <OperationButton eoc={eocAddProjectStatusReport} size={"sm"} ></OperationButton>,
         ]);
@@ -60,7 +60,7 @@ export namespace StatusReportClient {
     Operations.addSettings(new EntityOperationSettings(StatusReportOperation.SendEmail, {
       icon: "envelope",
       onClick: async eoc => {
-        Navigator.view(StakeholderEmailRecipientsModel.New({ project: eoc.entity.owner }))
+        Navigator.view(StakeholderEmailRecipientsModel.New({ owner: eoc.entity.owner }))
           .then(m => {
             if (m && m.accessToken && m.stakeholders.length > 0) {
               Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, m)
@@ -90,23 +90,27 @@ export namespace StatusReportClient {
       color: "warning",
       icon: "gear"
     }));
-  
+
     Constructor.registerConstructor(StatusReportEntity, async props => {
-      var proj = props?.owner ?? await ProjectClient.getProject()
-  
-      if (proj == null)
+      var owner = props?.owner ?? await ProjectClient.getProject()
+
+      if (owner == null)
         return undefined;
-  
-      var customers = await ProjectClient.getProjectCustomers(proj);
-  
-      var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
-  
-      if (cus == null && customers.length > 0)
-        return;
-  
-      return await Operations.API.constructFromLite(proj, StatusReportOperation.NewStatusReport, cus);
+      if (ProjectEntity.isLite(owner)) {
+        var customers = await ProjectClient.getProjectCustomers(owner);
+
+        var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
+
+        if (cus == null && customers.length > 0)
+          return;
+
+        return await Operations.API.constructFromLite(owner, StatusReportOperation.NewStatusReport, cus);
+      }
+      else
+        return await Operations.API.constructFromLite(owner, StatusReportOperation.NewStatusReport);
+
     });
-  
+
     Finder.formatRules.push({
       name: "ProjectProgressStatusEmbedded",
       isApplicable: qt => qt.type.name == ProjectProgressStatusEmbedded.typeName,

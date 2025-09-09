@@ -250,3 +250,25 @@ public static class PublicHolidayTask
 {
     public static SimpleTaskSymbol SyncWorkLogs;
 }
+
+
+public class DomainRolePlanningMixin : MixinEntity
+{
+    DomainRolePlanningMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public AccessLevel Planning { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        var dr = (DomainRoleEntity)MainEntity;
+
+        if (pi.Name == nameof(Planning) && Planning != AccessLevel.None)
+            return dr.CompatibleWith(pi, (DayPlanEntity dp) => dp.ProjectPlans.First().Project);
+
+        return base.PropertyValidation(pi);
+    }
+
+}

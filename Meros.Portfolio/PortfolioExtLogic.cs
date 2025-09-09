@@ -1,3 +1,5 @@
+using Meros.Planning;
+using Meros.Portfolio;
 using Meros.Project;
 using Meros.Risk;
 using Meros.StatusReport;
@@ -8,7 +10,7 @@ using System.Linq;
 
 namespace Meros.Portfolio;
 
-public static class PortfolioLogic
+public static class PortfolioExtLogic
 {
     [AutoExpressionField]
     public static decimal Budget(this PortfolioEntity portafoli) =>
@@ -20,7 +22,7 @@ public static class PortfolioLogic
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this PortfolioEntity e) =>
-        As.Expression(() => e.ProjectInitiationRequests().Where(a => a.Project != null).Select(a => a.Project!.Entity));
+        As.Expression(() => e.ProjectInitiationRequests().Where(a => a.AssignedProject != null).Select(a => a.AssignedProject!.Entity));
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> SubPortfolios(this PortfolioEntity p) =>
@@ -65,39 +67,12 @@ public static class PortfolioLogic
         {
             MixinDeclarations.AssertDeclared(typeof(PortfolioEntity), typeof(ProjectRiskMixin));
 
-            sb.Include<PortfolioEntity>()
-                  .WithSave(PortfolioOperation.Save)
-                  .WithDelete(PortfolioOperation.Delete)
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member})
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair}, sc => sc.Element.IsChair)
-                  .WithExpressionTo(p => p.ProjectInitiationRequests())
-                  .WithExpressionTo(p => p.Projects())
-                  .WithLiteModel(p => new PortfolioLiteModel { Name = p.Name, Type = p.Type })
-                  .WithQuery(() => DynamicQueryCore.Auto(
-                    from e in Database.Query<PortfolioEntity>()
-                    select new
-                    {
-                        Entity = e,
-                        e.Id,
-                        e.Name,
-                        Progress = new ObjectivesProgresDTO
-                        {
-                            Progress = e.Objective()!.Progress,
-                            HasWarning = (bool?)e.Objective()!.HasWarning(),
-                        },
-                        e.Responsible,
-                        e.ParentPortfolio,
-                        e.StartYear,
-                        e.EndYear,
-                        Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
-                    }).ColumnDisplayName(a => a.Progress, () => PortfolioMessage.Progress.NiceToString()));
-
             QueryUtils.RegisterOrderAdapter((ObjectivesProgresDTO e) => e.Progress);
             QueryUtils.RegisterOrderAdapter((BudgetDTO e) => e.Allocated / e.Budget);
 
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
+            QueryLogic.Expressions.Register((PortfolioEntity p) => p.Projects());
 
             sb.Include<KeyResultEntity>()
                   .WithQuery(() => e => new
@@ -163,6 +138,7 @@ public static class PortfolioLogic
             ObjectiveLogic.Start(sb);
             ProjectPrioritizationLogic.Start(sb);
             PlannedCapacityLogic.Start(sb);
+            PlanLevelColorConfigLogic.Start(sb);
         }
     }
 }

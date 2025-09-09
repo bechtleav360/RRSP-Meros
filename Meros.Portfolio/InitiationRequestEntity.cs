@@ -5,20 +5,23 @@ using Signum.Utilities.Reflection;
 namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class InitiationRequestEntity : Entity
+public class InitiationRequestEntity : Entity, IDomainEntity
 {
     public ProjectInitiationRequestState State { get; set; }
 
-    public ProjectType Type { get; set; }
+    public InitiationRequestType Type { get; set; }
     
     public int? Priority { get; set; }
 
     public Lite<PortfolioEntity>? Portfolio  { get; set; }
 
-    public Lite<InitiationRequestEntity>? Program { get; set; }
+    public Lite<InitiationRequestEntity>? ParentProgramInitiationRequest { get; set; }
 
     [UniqueIndex(AllowMultipleNulls = true)]
-    public Lite<ProjectEntity>? Project { get; set; }
+    public Lite<ProjectEntity>? AssignedProject { get; set; }
+
+    [UniqueIndex(AllowMultipleNulls = true)]
+    public Lite<ProgramEntity>? AssignedProgram { get; set; }
 
     public Lite<UserEntity>? Manager { get; set; }
     
@@ -94,6 +97,7 @@ public class InitiationRequestEntity : Entity
 
     [NumberBetweenValidator(0, 100)]
     public int? TotalScore { get; set; }
+    public decimal AverageDailyRate { get; set; }
 
     protected override bool IsPropertyReadonly(PropertyInfo pi)
     {
@@ -113,25 +117,20 @@ public class InitiationRequestEntity : Entity
     {
         if(pi.Name == nameof(Portfolio))
         {
-            if (Type is ProjectType.Program or ProjectType.StandaloneProject)
+            if (Type is InitiationRequestType.Program or InitiationRequestType.StandaloneProject)
             {
                 if (State == ProjectInitiationRequestState.EvaluationFinished && Validator.InModelBinder)
                     return null;
 
                 return (pi, Portfolio).IsSetOnlyWhen(State is ProjectInitiationRequestState.Approved or ProjectInitiationRequestState.Created);
             }
-            else if (Type is ProjectType.ProjectInsideProgram)
+            else if (Type is InitiationRequestType.ProjectInsideProgram)
             {
                 if (Portfolio != null)
                     return ValidationMessage._0IsEmpty.NiceToString(pi.NiceName());
             }
             else 
                 throw new UnexpectedValueException(Type);
-        }
-
-        if (pi.Name == nameof(Program))
-        {
-            return (pi, Program).IsSetOnlyWhen(Type == ProjectType.ProjectInsideProgram);
         }
 
         return base.PropertyValidation(pi);
@@ -148,9 +147,11 @@ public enum ProjectInitRequestMessage
     Relationships,
     Incoming,
     Outgoing,
-    ParentProgramProjectIsNotCreated,
+    ParentProgramIsNotCreated,
     [Description("Parent of selected project is different from {0}")]
     ParentOfSelectedProjectIsDifferentFrom0,
+    UseCreateProgram,
+    UseCreateProject,
 }
 
 
@@ -175,6 +176,7 @@ public static class InitiationRequestOperation
     public static readonly ExecuteSymbol<InitiationRequestEntity> Decline;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Suspend;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Retry;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> CreateProgram;
     public static readonly ExecuteSymbol<InitiationRequestEntity> CreateProject;
     public static readonly ExecuteSymbol<InitiationRequestEntity> SelectProject;
     public static readonly DeleteSymbol<InitiationRequestEntity> Delete;
@@ -275,7 +277,7 @@ public class ProjectInitiationRequestLiteModel : ModelEntity
     public ProjectInitiationRequestState State { get; set; }
     public Lite<PortfolioEntity>? Portfolio { get; set; }
     public Lite<ProjectEntity>? Project { get; set; }
-    public ProjectType Type { get; set; }
+    public InitiationRequestType Type { get; set; }
     [StringLengthValidator(Max = 200)]
     public string Title { get; set; }
     [NumberBetweenValidator(0, 100)]
@@ -285,3 +287,9 @@ public class ProjectInitiationRequestLiteModel : ModelEntity
     public override string ToString() => As.Expression(() => Title);
 }
 
+public enum InitiationRequestType
+{
+    StandaloneProject,
+    Program,
+    ProjectInsideProgram
+}

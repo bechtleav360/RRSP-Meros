@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
-import { ProjectMessage, StakeholderEmailRecipientsModel } from '../../Meros.Project/Meros.Project';
+import { ProjectEntity, ProjectMessage, StakeholderEmailRecipientsModel } from '../../Meros.Project/Meros.Project';
 import { ProjectClient } from '../ProjectClient';
 
 
@@ -18,11 +18,11 @@ export default function StakeholderEmailRecipients(p: { ctx: TypeContext<Stakeho
 
     return AzureADClient.getAccessToken()
       .then(at => {
-        if (!ctx.value.project && !ctx.value.orderProject)
+        if (!ctx.value.owner && !ctx.value.orderProject)
           return Promise.resolve(null);
 
-        if (ctx.value.project)
-          return ProjectClient.API.getStakeholderEmailRecipients(ctx.value.project).then(model => {
+        if (ctx.value.owner && ProjectEntity.isLite(ctx.value.owner))
+          return ProjectClient.API.getStakeholderEmailRecipients(ctx.value.owner).then(model => {
             if (model != null) {
               ctx.value.stakeholders = model.stakeholders;
               ctx.value.accessToken = at;

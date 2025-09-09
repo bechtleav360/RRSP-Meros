@@ -13,9 +13,9 @@ public class ProtocolController : ControllerBase
     [HttpPost("api/protocol/getMissingMembers")]
     public MissingMembersModel GetMissingMembers([FromBody, Required] MissingMemberRequest request)
     {
-        Expression<Func<IProjectMember, bool>> IsMember = ipm =>
-        ipm is ProjectMemberEntity ? Database.Query<ProjectMemberEntity>().Any(pm => pm.Project.Is(request.project) && pm.User.Is(((ProjectMemberEntity)ipm)!.User)) :
-        ipm is ExternalProjectMemberEntity ? Database.Query<ExternalProjectMemberEntity>().Any(epm => epm.Project.Is(request.project) && epm.SimilarTo((ExternalProjectMemberEntity)ipm)) :
+        Expression<Func<IDomainMember, bool>> IsMember = ipm =>
+        ipm is MemberEntity ? Database.Query<MemberEntity>().Any(pm => pm.Domain.Is(request.project) && pm.User.Is(((MemberEntity)ipm)!.User)) :
+        ipm is ExternalMemberEntity ? Database.Query<ExternalMemberEntity>().Any(epm => epm.Domain.Is(request.project) && epm.SimilarTo((ExternalMemberEntity)ipm)) :
         false;
 
         if (request.meetings.HasItems())
@@ -37,8 +37,8 @@ public class ProtocolController : ControllerBase
 
             return new MissingMembersModel
             {
-                Members = combination.OfType<ProjectMemberEntity>().DistinctBy(m => m.User).Select(m => m.ToLite()).ToMList(),
-                ExternalMembers = combination.OfType<ExternalProjectMemberEntity>().DistinctBy(m => new {m.FirstName, m.LastName }).Select(m => m.ToLite()).ToMList()
+                Members = combination.OfType<MemberEntity>().DistinctBy(m => m.User).Select(m => m.ToLite()).ToMList(),
+                ExternalMembers = combination.OfType<ExternalMemberEntity>().DistinctBy(m => new {m.FirstName, m.LastName }).Select(m => m.ToLite()).ToMList()
             };
         }
 
@@ -54,8 +54,8 @@ public class ProtocolController : ControllerBase
 
             return new MissingMembersModel
             {
-                Members = combination.OfType<ProjectMemberEntity>().DistinctBy(m => m.User).Select(m => m.ToLite()).ToMList(),
-                ExternalMembers = combination.OfType<ExternalProjectMemberEntity>().DistinctBy(m => new { m.FirstName, m.LastName }).Select(m => m.ToLite()).ToMList()
+                Members = combination.OfType<MemberEntity>().DistinctBy(m => m.User).Select(m => m.ToLite()).ToMList(),
+                ExternalMembers = combination.OfType<ExternalMemberEntity>().DistinctBy(m => new { m.FirstName, m.LastName }).Select(m => m.ToLite()).ToMList()
             };
         }
 
@@ -73,21 +73,21 @@ public class ProtocolController : ControllerBase
                 .Where(e =>
                     e.Parent.Is(protocol) && 
                     (
-                        (e.Element.Member is ProjectMemberEntity && ((ProjectMemberEntity)e.Element.Member).User.Entity.Email.HasText()) || 
-                        (e.Element.Member is ExternalProjectMemberEntity && ((ExternalProjectMemberEntity)e.Element.Member).Email.HasText())
+                        (e.Element.Member is MemberEntity && ((MemberEntity)e.Element.Member).User.Entity.Email.HasText()) || 
+                        (e.Element.Member is ExternalMemberEntity && ((ExternalMemberEntity)e.Element.Member).Email.HasText())
                     )
                 )
                 .Select(e => new ProjectEmailRecipientEmbedded
                 {
                     Name = e.Element.Member.ToString()!,
-                    Email = e.Element.Member is ProjectMemberEntity ? ((ProjectMemberEntity)e.Element.Member).User.Entity.Email! :
-                        ((ExternalProjectMemberEntity)e.Element.Member).Email!,
+                    Email = e.Element.Member is MemberEntity ? ((MemberEntity)e.Element.Member).User.Entity.Email! :
+                        ((ExternalMemberEntity)e.Element.Member).Email!,
                     Selected = true,
                     Source = protocol.ToLite()
                 }).ToMList();
 
-            model.Stakeholders = ProjectLogic.EmailRecepients((Lite<ProjectEntity>)protocol.Project)
-                .Where(e => !(e is Lite<ProjectMemberEntity> || e is Lite<ExternalProjectMemberEntity>))
+            model.Stakeholders = ProjectLogic.EmailRecepients((Lite<ProjectEntity>)protocol.Domain)
+                .Where(e => !(e is Lite<MemberEntity> || e is Lite<ExternalMemberEntity>))
                 .Select(e => new ProjectEmailRecipientEmbedded
                 {
                     Name = e.Name,

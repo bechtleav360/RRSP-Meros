@@ -37,7 +37,7 @@ public static class AbsenceTimeLogic
     }
 
     [AutoExpressionField]
-    public static string? AbsenceTime(this ProjectMemberEntity e) =>
+    public static string? AbsenceTime(this MemberEntity e) =>
         As.Expression(() => Database.Query<AbsenceTimeEntity>().DisableQueryFilter().Where(a => a.User.Is(e.User) && a.State != AbsenceTimeState.Deleted &&
             a.StartDate <= Clock.Now.ToDateOnly() && a.EndDate >= Clock.Now.ToDateOnly()).Select(a => a == null ? null : a.ToString()).FirstOrDefault());
 
@@ -74,7 +74,7 @@ public static class AbsenceTimeLogic
             AbsenceTimeGraph.Register();
 
             QueryLogic.Expressions.Register((AbsenceTimeEntity e) => e.AbsenceDuration());
-            QueryLogic.Expressions.Register((ProjectMemberEntity e) => e.AbsenceTime());
+            QueryLogic.Expressions.Register((MemberEntity e) => e.AbsenceTime());
 
             AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeCreated, AbsenceTimeAlertMessage._0IsAbsenceFrom1To2);
 

@@ -99,8 +99,8 @@ export interface DocumentQMEntity extends Entities.Entity {
   description: string | null;
   versionNumber: number | null;
   contentStatus: string | null;
-  responsibleForDelivering: Entities.Lite<Project.IProjectMember> | null;
-  responsibleForAcceptance: Entities.Lite<Project.IProjectMember> | null;
+  responsibleForDelivering: Entities.Lite<Project.IDomainMember> | null;
+  responsibleForAcceptance: Entities.Lite<Project.IDomainMember> | null;
   qMStatus: DocumentQMStatus | null;
   link: string | null;
   criterias: Entities.MList<DocumentTypeCriteriaEntity>;
@@ -159,6 +159,13 @@ export namespace DocumentTypeOperation {
   export const Delete : Operations.DeleteSymbol<DocumentTypeEntity> = registerSymbol("Operation", "DocumentTypeOperation.Delete");
 }
 
+export const DomainRoleIsoMixin: Type<DomainRoleIsoMixin> = new Type<DomainRoleIsoMixin>("DomainRoleIsoMixin");
+export interface DomainRoleIsoMixin extends Entities.MixinEntity {
+  Type: "DomainRoleIsoMixin";
+  iso: Project.AccessLevel;
+  documentQM: Project.AccessLevel;
+}
+
 export const ISO9001ProjectType: EnumType<ISO9001ProjectType> = new EnumType<ISO9001ProjectType>("ISO9001ProjectType");
 export type ISO9001ProjectType =
   "ISO9001UseSEF" |
@@ -203,6 +210,11 @@ export interface ISODocumentTypeEmbedded extends Entities.EmbeddedEntity {
   Type: "ISODocumentTypeEmbedded";
   type: Entities.Lite<DocumentTypeEntity>;
   name: string;
+}
+
+export namespace IsoMessage {
+  export const IsoModuleIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("IsoMessage", "IsoModuleIsOnlyEditableInProjectDomain");
+  export const DocumentQMIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("IsoMessage", "DocumentQMIsOnlyEditableInProjectDomain");
 }
 
 export const ISOReportEntity: Type<ISOReportEntity> = new Type<ISOReportEntity>("ISOReport");

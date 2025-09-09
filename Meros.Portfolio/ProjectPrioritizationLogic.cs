@@ -1,3 +1,5 @@
+using Meros.Project;
+
 namespace Meros.Portfolio;
 
 public static class ProjectPrioritizationLogic

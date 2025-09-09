@@ -48,28 +48,6 @@ export namespace PlanBaselineOperation {
   export const Delete : Operations.DeleteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Delete");
 }
 
-export const PlanLevel: EnumType<PlanLevel> = new EnumType<PlanLevel>("PlanLevel");
-export type PlanLevel =
-  "SuperPortfolio" |
-  "Portfolio" |
-  "Program" |
-  "Project" |
-  "Epic" |
-  "UseCase" |
-  "Task" |
-  "SubTask";
-
-export const PlanLevelColorConfigEntity: Type<PlanLevelColorConfigEntity> = new Type<PlanLevelColorConfigEntity>("PlanLevelColorConfig");
-export interface PlanLevelColorConfigEntity extends Entities.Entity {
-  Type: "PlanLevelColorConfig";
-  level: PlanLevel;
-  colorHex: string;
-}
-
-export namespace PlanLevelColorConfigOperation {
-  export const Save : Operations.ExecuteSymbol<PlanLevelColorConfigEntity> = registerSymbol("Operation", "PlanLevelColorConfigOperation.Save");
-}
-
 export const PlannerView: EnumType<PlannerView> = new EnumType<PlannerView>("PlannerView");
 export type PlannerView =
   "Manual" |

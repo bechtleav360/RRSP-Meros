@@ -34,9 +34,9 @@ public class ProMTController : ControllerBase
     [HttpPost("api/risk/getRiskMissingMembers")]
     public MissingMembersModel GetRiskMissingMembers([FromBody, Required] RiskMissingMemberRequest request)
     {
-        Expression<Func<IProjectMember, bool>> Already = ipm =>
-        ipm is ProjectMemberEntity ? Database.Query<ProjectMemberEntity>().Any(pm => pm.Project.Is(request.project) && pm.User.Is(((ProjectMemberEntity)ipm)!.User)) :
-        ipm is ExternalProjectMemberEntity ? Database.Query<ExternalProjectMemberEntity>().Any(epm => epm.Project.Is(request.project) && epm.SimilarTo((ExternalProjectMemberEntity)ipm)) :
+        Expression<Func<IDomainMember, bool>> Already = ipm =>
+        ipm is MemberEntity ? Database.Query<MemberEntity>().Any(pm => pm.Domain.Is(request.project) && pm.User.Is(((MemberEntity)ipm)!.User)) :
+        ipm is ExternalMemberEntity ? Database.Query<ExternalMemberEntity>().Any(epm => epm.Domain.Is(request.project) && epm.SimilarTo((ExternalMemberEntity)ipm)) :
         false;
 
         if (request.risks.HasItems())
@@ -57,8 +57,8 @@ public class ProMTController : ControllerBase
 
             return new MissingMembersModel
             {
-                Members = combination.OfType<Lite<ProjectMemberEntity>>().ToMList(),
-                ExternalMembers = combination.OfType<Lite<ExternalProjectMemberEntity>>().ToMList()
+                Members = combination.OfType<Lite<MemberEntity>>().ToMList(),
+                ExternalMembers = combination.OfType<Lite<ExternalMemberEntity>>().ToMList()
             };
         }
 

@@ -19,6 +19,7 @@ public static class ISOReportLogic
         {
             MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(OrderProjectIsoMixin));
             MixinDeclarations.AssertDeclared(typeof(OrderProjectEntity), typeof(OrderProjectIsoMixin));
+            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleIsoMixin));
 
             sb.Include<ISOReportEntity>()
                 .WithDelete(ISOReportOperation.Delete)

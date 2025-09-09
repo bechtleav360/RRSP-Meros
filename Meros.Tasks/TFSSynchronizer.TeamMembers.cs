@@ -39,19 +39,19 @@ public partial class TFSSynchronizer
             shouldUsers.AddRange(teamUsers.Select(a => a.ToLite()));
         }
   
-        var currentMembers = this.project.ProjectMembers().ToList();
+        var currentMembers = this.project.Members().ToList();
 
-        using (OperationLogic.AllowSave<ProjectMemberEntity>())
+        using (OperationLogic.AllowSave<MemberEntity>())
         {
-            var added = shouldUsers.Except(currentMembers.Select(pm => pm.User)).Select(u => new ProjectMemberEntity
+            var added = shouldUsers.Except(currentMembers.Select(pm => pm.User)).Select(u => new MemberEntity
             {
-                Project = this.project.ToLite(),
+                Domain = this.project.ToLite(),
                 User = u,
-                ProjectAccess = ProjectAccessType.Write,
+                Role = ProjectLogic.DefaultMemberRole
             }).SaveList().Count;
 
-            this.project.ProjectMembers().Where(pm => pm.Deleted && shouldUsers.Contains(pm.User)).UnsafeUpdate(pm => pm.Deleted, pm => false);
-            var recovered = this.project.ProjectMembers().Count(pm => pm.Deleted && shouldUsers.Contains(pm.User));
+            this.project.Members().Where(pm => pm.Deleted && shouldUsers.Contains(pm.User)).UnsafeUpdate(pm => pm.Deleted, pm => false);
+            var recovered = this.project.Members().Count(pm => pm.Deleted && shouldUsers.Contains(pm.User));
 
             var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User) && !pm.DontDeleteOnSync).ToList();
 

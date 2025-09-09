@@ -21,7 +21,7 @@ public static class InitiationRequestLogic
 
     [AutoExpressionField]
     public static Lite<Entity> Parent(this InitiationRequestEntity pir) => 
-        As.Expression(() => (Lite<Entity>?)pir.Program ?? pir.Portfolio!);
+        As.Expression(() => (Lite<Entity>?)pir.AssignedProgram ?? pir.Portfolio!);
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> BechtleContacts(this InitiationRequestEntity e) =>
@@ -36,8 +36,12 @@ public static class InitiationRequestLogic
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
 
     [AutoExpressionField]
-    public static InitiationRequestEntity? ProjectInitiationRequest(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<InitiationRequestEntity>().SingleOrDefault(a => a.Project.Is(e)));
+    public static InitiationRequestEntity? InitiationRequest(this ProjectEntity e) =>
+        As.Expression(() => Database.Query<InitiationRequestEntity>().SingleOrDefault(a => a.AssignedProject.Is(e)));
+
+    [AutoExpressionField]
+    public static InitiationRequestEntity? InitiationRequest(this ProgramEntity e) =>
+        As.Expression(() => Database.Query<InitiationRequestEntity>().SingleOrDefault(a => a.AssignedProgram.Is(e)));
 
     [AutoExpressionField]
     public static decimal Budget(this InitiationRequestEntity e) =>
@@ -45,11 +49,11 @@ public static class InitiationRequestLogic
 
     [AutoExpressionField]
     public static IQueryable<InitiationRequestEntity> Projects(this InitiationRequestEntity e) =>
-        As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.Program.Is(e)));
+        As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.ParentProgramInitiationRequest.Is(e)));
 
     [AutoExpressionField]
     public static decimal AllocatedBudget(this InitiationRequestEntity e) =>
-        As.Expression(() => e.Type == ProjectType.Program ? e.Projects().Sum(b => b.Budget()) : e.Budget());
+        As.Expression(() => e.Type == InitiationRequestType.Program ? e.Projects().Sum(b => b.Budget()) : e.Budget());
 
 
 
@@ -60,7 +64,8 @@ public static class InitiationRequestLogic
             sb.Include<InitiationRequestEntity>()
                 .WithIndexMList(a => a.EvaluationCriteriaValues, mle => new { mle.Parent, mle.Element.Criteria})
                 .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
-                .WithExpressionFrom((ProjectEntity pe)=> pe.ProjectInitiationRequest())
+                .WithExpressionFrom((ProjectEntity pe)=> pe.InitiationRequest())
+                .WithExpressionFrom((ProgramEntity pe) => pe.InitiationRequest())
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
                 .WithQuery(() => DynamicQueryCore.Auto(
@@ -80,7 +85,7 @@ public static class InitiationRequestLogic
                         e.State,
                         e.DateOfRequest,
                         e.Portfolio,
-                        e.Program,
+                        e.AssignedProgram,
                         e.TotalScore,
                         Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
                         Shortcuts = e.Id,
@@ -92,7 +97,7 @@ public static class InitiationRequestLogic
             Lite.RegisterLiteModelConstructor((InitiationRequestEntity e) => new ProjectInitiationRequestLiteModel
             {
                 Title = e.Title,
-                Project = e.Project,
+                Project = e.AssignedProject,
                 Portfolio = e.Portfolio,
                 State = e.State,
                 TotalScore = e.TotalScore,
@@ -261,7 +266,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
             CanBeModified = true,
             Execute = (e, args) =>
             {
-                if(e.Type != ProjectType.ProjectInsideProgram)
+                if(e.Type != InitiationRequestType.ProjectInsideProgram)
                 {
                     var portfolio = args.GetArg<Lite<PortfolioEntity>>();
                     e.Portfolio = portfolio;
@@ -302,43 +307,72 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
             },
         }.Register();
 
+        new Execute(InitiationRequestOperation.CreateProgram)
+        {
+            FromStates = { ProjectInitiationRequestState.Approved },
+            ToStates = { ProjectInitiationRequestState.Created },
+            CanExecute = e => e.Type == InitiationRequestType.Program ? null : ProjectInitRequestMessage.UseCreateProject.NiceToString(),
+            Execute = (e, args) =>
+            {
+                var program = new ProgramEntity
+                {
+                    Name = e.Title.Etc(100),
+                    Manager = e.Manager,
+                    Portfolio = e.Portfolio,
+                    AverageDailyRate = 1,
+                }.Execute(ProgramOperation.Save);
+
+                Database.Query<MeetingProtocolEntity>().Where(mp => mp.Domain.Is(e)).UnsafeUpdate(mp => mp.Domain, mp => program.ToLite());
+                Database.Query<ProtocolPointEntity>().Where(pp => pp.Domain.Is(e)).UnsafeUpdate(pp => pp.Domain, pp => program.ToLite());
+                Database.Query<ExternalMemberEntity>().Where(epm => epm.Domain.Is(e)).UnsafeUpdate(epm => epm.Domain, epm => program.ToLite());
+                Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e)).UnsafeUpdate(s => s.Owner, s => program.ToLite());
+
+                e.AssignedProgram = program.ToLite();
+                e.State = ProjectInitiationRequestState.Created;
+                e.Save();
+            },
+        }.Register();
+
+
         new Execute(InitiationRequestOperation.CreateProject)
         {
             FromStates = { ProjectInitiationRequestState.Approved},
             ToStates = { ProjectInitiationRequestState.Created},
+            CanExecute = e => e.Type != InitiationRequestType.Program ? null : ProjectInitRequestMessage.UseCreateProgram.NiceToString(),
             Execute = (e, args) =>
             {
-                Lite<ProjectEntity>? parent = null;
+                Lite<ProgramEntity>? parent = null;
 
-                if(e.Type == ProjectType.ProjectInsideProgram) 
+                if(e.Type == InitiationRequestType.ProjectInsideProgram) 
                 {
-                    parent = e.Program!.InDB(p => p.Project);
+                    parent = e.ParentProgramInitiationRequest!.InDB(p => p.AssignedProgram);
                     if (parent == null)
-                        throw new InvalidOperationException(ProjectInitRequestMessage.ParentProgramProjectIsNotCreated.NiceToString());
+                        throw new InvalidOperationException(ProjectInitRequestMessage.ParentProgramIsNotCreated.NiceToString());
                 }
 
                 var phase = args.TryGetArgS<ProjectPhase>();
                 var project = new ProjectEntity
                 {
                     Name = e.Title.Etc(100),
-                    Manager = e.Manager,
-                    Type = e.Type,
+                    Manager = e.Manager,                    
                     Phase = phase ?? ProjectPhase.Initiating,
                     State = ProjectState.Active,
                 };
+
+                if (parent != null)
+                    project.Mixin<ProjectProgramMixin>().Program = parent;
 
                 project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
                 project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
 
                 project.Execute(ProjectOperation.Save);
 
-                new ProjectMemberEntity
+                new MemberEntity
                 {
-                    Project = project.ToLite(),
+                    Domain = project.ToLite(),
                     User = UserEntity.Current,
-                    ProjectAccess = ProjectAccessType.Admin,
-                    ProtocolAccess = ProtocolAccess.Write,
-                }.Execute(ProjectMemberOperation.Save);
+                    Role = ProjectLogic.DefaultPMRole
+                }.Execute(MemberOperation.Save);
 
                 var billingScript = new BillingScriptEntity
                 {
@@ -365,12 +399,12 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                     Columns = new List<Lite<ColumnEntity>> { column.ToLite(), column2.ToLite() }.ToMList(),
                 }.Execute(BoardOperation.Save);
 
-                Database.Query<MeetingProtocolEntity>().Where(mp => mp.Project.Is(e)).UnsafeUpdate(mp => mp.Project, mp => project.ToLite());
-                Database.Query<ProtocolPointEntity>().Where(pp => pp.Project.Is(e)).UnsafeUpdate(pp => pp.Project, pp => project.ToLite());
-                Database.Query<ExternalProjectMemberEntity>().Where(epm => epm.Project.Is(e)).UnsafeUpdate(epm => epm.Project, epm => project.ToLite());
+                Database.Query<MeetingProtocolEntity>().Where(mp => mp.Domain.Is(e)).UnsafeUpdate(mp => mp.Domain, mp => project.ToLite());
+                Database.Query<ProtocolPointEntity>().Where(pp => pp.Domain.Is(e)).UnsafeUpdate(pp => pp.Domain, pp => project.ToLite());
+                Database.Query<ExternalMemberEntity>().Where(epm => epm.Domain.Is(e)).UnsafeUpdate(epm => epm.Domain, epm => project.ToLite());
                 Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e)).UnsafeUpdate(s => s.Owner, s => project.ToLite());
 
-                e.Project = project.ToLite();
+                e.AssignedProject = project.ToLite();
                 e.State = ProjectInitiationRequestState.Created;
                 e.Save();
             },
@@ -383,20 +417,19 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
             Execute = (e, args) =>
             {
                 var project = args.GetArg<Lite<ProjectEntity>>();
-                Lite<ProjectEntity>? parent = null;
+                Lite<ProgramEntity>? parent = null;
 
-                if (e.Type == ProjectType.ProjectInsideProgram)
+                if (e.Type == InitiationRequestType.ProjectInsideProgram)
                 {
-                    parent = e.Program!.InDB(p => p.Project);
+                    parent = e.ParentProgramInitiationRequest!.InDB(p => p.AssignedProgram);
                     if (parent == null)
-                        throw new InvalidOperationException(ProjectInitRequestMessage.ParentProgramProjectIsNotCreated.NiceToString());
+                        throw new InvalidOperationException(ProjectInitRequestMessage.ParentProgramIsNotCreated.NiceToString());
                     
-                    if(!parent.Is(project.RetrieveFromCache().Parent()))
+                    if(!parent.Is(project.RetrieveFromCache().Mixin<ProjectProgramMixin>().Program))
                         throw new InvalidOperationException(ProjectInitRequestMessage.ParentOfSelectedProjectIsDifferentFrom0.NiceToString(parent.ToString()));
                 }
 
-                e.Project = project;
-                project.InDB().UnsafeUpdatePart(p => p).Set(p => p.Type, p => e.Type).Execute();
+                e.AssignedProject = project;
                 e.State = ProjectInitiationRequestState.Created;
                 e.Save();
             },

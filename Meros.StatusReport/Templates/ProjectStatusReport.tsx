@@ -1,14 +1,14 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
-import { ProjectEntity, ProtocolAccess } from '../../Meros.Project/Meros.Project';
+import { AccessLevel, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { StatusReportEntity, StatusReportTemplateEntity } from '../Meros.StatusReport';
 import { Constructor } from '../../../Framework/Signum/React/Constructor';
 import { toLite } from '../../../Framework/Signum/React/Signum.Entities';
 import { Navigator } from '../../../Framework/Signum/React/Navigator';
 
 
-export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: ProtocolAccess }): React.JSX.Element {
+export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: AccessLevel }): React.JSX.Element {
   var ctx = p.ctx;
 
   return (<fieldset>

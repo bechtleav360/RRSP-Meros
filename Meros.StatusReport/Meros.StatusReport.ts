@@ -37,6 +37,12 @@ export interface ConsumedTimeStatisticsEmbedded extends Entities.EmbeddedEntity 
   billedTime: number;
 }
 
+export const DomainRoleStatusReportMixin: Type<DomainRoleStatusReportMixin> = new Type<DomainRoleStatusReportMixin>("DomainRoleStatusReportMixin");
+export interface DomainRoleStatusReportMixin extends Entities.MixinEntity {
+  Type: "DomainRoleStatusReportMixin";
+  statusReport: Project.AccessLevel;
+}
+
 export const MilestoneEmbedded: Type<MilestoneEmbedded> = new Type<MilestoneEmbedded>("MilestoneEmbedded");
 export interface MilestoneEmbedded extends Entities.EmbeddedEntity {
   Type: "MilestoneEmbedded";
@@ -56,7 +62,7 @@ export const PendingDecisionEmbedded: Type<PendingDecisionEmbedded> = new Type<P
 export interface PendingDecisionEmbedded extends Entities.EmbeddedEntity {
   Type: "PendingDecisionEmbedded";
   description: string;
-  responsible: Entities.Lite<Project.IProjectMember>;
+  responsible: Entities.Lite<Project.IDomainMember>;
   date: string /*DateOnly*/ | null;
   comment: string | null;
 }
@@ -151,7 +157,7 @@ export const StatusReportEntity: Type<StatusReportEntity> = new Type<StatusRepor
 export interface StatusReportEntity extends Entities.Entity {
   Type: "StatusReport";
   reportDate: string /*DateOnly*/;
-  owner: Entities.Lite<Project.ProjectEntity>;
+  owner: Entities.Lite<Project.IDomainEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   lastOverallProgress: ProjectOverallProgressEmbedded;
   overallProgress: ProjectOverallProgressEmbedded;

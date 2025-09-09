@@ -12,6 +12,12 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
+export const DomainRoleRiskMixin: Type<DomainRoleRiskMixin> = new Type<DomainRoleRiskMixin>("DomainRoleRiskMixin");
+export interface DomainRoleRiskMixin extends Entities.MixinEntity {
+  Type: "DomainRoleRiskMixin";
+  risk: Project.AccessLevel;
+}
+
 export const EscalationLevel: EnumType<EscalationLevel> = new EnumType<EscalationLevel>("EscalationLevel");
 export type EscalationLevel =
   "Project" |
@@ -175,7 +181,7 @@ export interface RiskCellEmbedded extends Entities.EmbeddedEntity {
 export const RiskEntity: Type<RiskEntity> = new Type<RiskEntity>("Risk");
 export interface RiskEntity extends Entities.Entity {
   Type: "Risk";
-  owner: Entities.Lite<Project.IProject>;
+  owner: Entities.Lite<Project.IDomainEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   riskLibrary: Entities.Lite<RiskLibraryEntity> | null;
   date: string /*DateOnly*/;
@@ -183,12 +189,12 @@ export interface RiskEntity extends Entities.Entity {
   title: string;
   type: RiskType;
   origin: RiskOrigin;
-  riskReporter: Entities.Lite<Project.IProjectMember> | null;
+  riskReporter: Entities.Lite<Project.IDomainMember> | null;
   pESTELCategory: PESTELCategoryType;
   riskDescription: string | null;
   causeDescription: string | null;
   impactDescription: string | null;
-  riskOwner: Entities.Lite<Project.IProjectMember> | null;
+  riskOwner: Entities.Lite<Project.IDomainMember> | null;
   impactOnTime: boolean;
   impactOnBudget: boolean;
   impactOnQuality: boolean;
@@ -212,8 +218,8 @@ export interface RiskEntity extends Entities.Entity {
 export const RiskEscalationEmbedded: Type<RiskEscalationEmbedded> = new Type<RiskEscalationEmbedded>("RiskEscalationEmbedded");
 export interface RiskEscalationEmbedded extends Entities.EmbeddedEntity {
   Type: "RiskEscalationEmbedded";
-  from: Entities.Lite<Project.IProject>;
-  to: Entities.Lite<Project.IProject>;
+  from: Entities.Lite<Project.IDomainEntity>;
+  to: Entities.Lite<Project.IDomainEntity>;
   doneAt: string /*DateTime*/;
   doneBy: Entities.Lite<Authorization.UserEntity>;
   type: EscalationType;
@@ -264,7 +270,7 @@ export type RiskMeasureType =
   "Corrective";
 
 export namespace RiskOperation {
-  export const CreateRisk : Operations.ConstructSymbol_From<RiskEntity, Project.IProject> = registerSymbol("Operation", "RiskOperation.CreateRisk");
+  export const CreateRisk : Operations.ConstructSymbol_From<RiskEntity, Project.IDomainEntity> = registerSymbol("Operation", "RiskOperation.CreateRisk");
   export const CreateRiskFromProtocolPoint : Operations.ConstructSymbol_From<RiskEntity, Protocol.ProtocolPointEntity> = registerSymbol("Operation", "RiskOperation.CreateRiskFromProtocolPoint");
   export const CreateRiskFromMilestone : Operations.ConstructSymbol_From<RiskEntity, Protocol.MilestoneEntity> = registerSymbol("Operation", "RiskOperation.CreateRiskFromMilestone");
   export const CopyToAnotherProject : Operations.ConstructSymbol_From<RiskEntity, RiskEntity> = registerSymbol("Operation", "RiskOperation.CopyToAnotherProject");

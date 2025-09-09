@@ -15,19 +15,23 @@ public static class StakeholderLogic
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && 
+            s.ContactGroup == StakeholderContactGroup.Bechtle));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> CustomerContacts(this ProjectEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && 
+            s.ContactGroup == StakeholderContactGroup.Customer));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectEntity e) =>
-    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && 
+            s.ContactGroup == StakeholderContactGroup.Supplier));
 
     [AutoExpressionField]
-    public static bool HasStakeholderAccess(this ProjectEntity proj) => As.Expression(() =>
-        StakeholderPermission.AccessToStakeholder.IsAuthorized() || proj.MyProjectMember() != null && proj.MyProjectMember()!.ProjectAccess == ProjectAccessType.Admin);
+    public static bool HasStakeholderAccess(this IDomainEntity domain) => 
+        As.Expression(() => StakeholderPermission.AccessToStakeholder.IsAuthorized() || domain.MyMember() != null && 
+            domain.MyMember()!.Role!.InDB(r => r.Mixin<DomainRoleStakeholderMixin>().Stakeholder) != AccessLevel.None);
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> Stakeholders(this ProjectEntity e) =>
@@ -38,6 +42,7 @@ public static class StakeholderLogic
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStakeholderMixin));
+            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleStakeholderMixin));
 
             getContactTemplate = getContactTemplateConfig;
 
@@ -110,8 +115,8 @@ public static class StakeholderLogic
                 if (e.Member != null)
                 {
                     e.Name = e.Member.ToString()!;
-                    e.Email = e.Member is Lite<ProjectMemberEntity> ? ((Lite<ProjectMemberEntity>)e.Member).InDB(pm => pm.User.Entity.Email) :
-                        ((Lite<ExternalProjectMemberEntity>)e.Member).InDB(pm => pm.Email);
+                    e.Email = e.Member is Lite<MemberEntity> ? ((Lite<MemberEntity>)e.Member).InDB(pm => pm.User.Entity.Email) :
+                        ((Lite<ExternalMemberEntity>)e.Member).InDB(pm => pm.Email);
                 }
             };
             

@@ -1,4 +1,6 @@
 
+using Meros.Project;
+
 namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

@@ -4,16 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using Signum.Engine.Sync;
 using Meros.Project;
-using Aspose.Pdf.Operators;
-using Microsoft.AspNetCore.Builder;
-using System.Reflection.Metadata;
 using Meros.Planning.BusinessCase;
-using Signum.Processes;
 using Meros.WorkLogs;
-using Microsoft.VisualStudio.Services.Common;
-using System.Runtime.Intrinsics.Arm;
 using Meros.Risk;
-using Meros.Portfolio;
 
 namespace Meros.Planning;
 
@@ -104,7 +97,7 @@ public class PlanningController : ControllerBase
             list.AddRange(workLogs);
 
             var uaDic = list.GroupToDictionary(l => l.User);
-            var users = model.Project.RetrieveFromCache().ProjectMembers().Select(pm => pm.User).ToList();
+            var users = model.Project.RetrieveFromCache().Members().Select(pm => pm.User).ToList();
             foreach (var user in users)
             {
                 dic.Add(user.Key(), uaDic.TryGetC(user));
@@ -294,25 +287,25 @@ public class PlanningController : ControllerBase
     }
 
     [HttpPost("api/planning/hideProjectForPlanning")]
-    public void HideProjectForPlanning([FromBody, Required] Lite<ProjectMemberEntity> member)
+    public void HideProjectForPlanning([FromBody, Required] Lite<MemberEntity> member)
     {
         using (AuthLogic.Disable())
         {
             var entity = member.Retrieve();
             entity.OnlyForAccess = true;
             entity.HideInMyProject = true;
-            entity.Execute(ProjectMemberOperation.Save);
+            entity.Execute(MemberOperation.Save);
         }
     }
 
     [HttpPost("api/planning/showProjectForPlanning")]
-    public void ShowProjectForPlanning([FromBody, Required] Lite<ProjectMemberEntity> member)
+    public void ShowProjectForPlanning([FromBody, Required] Lite<MemberEntity> member)
     {
         using (AuthLogic.Disable())
         {
             var entity = member.Retrieve();
             entity.OnlyForAccess = false;
-            entity.Execute(ProjectMemberOperation.Save);
+            entity.Execute(MemberOperation.Save);
         }
     }
 

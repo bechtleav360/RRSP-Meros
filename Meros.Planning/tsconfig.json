@@ -18,7 +18,6 @@
     { "path": "../Meros.Risk" },
     { "path": "../Meros.Stakeholder" },
     { "path": "../Meros.Protocol" },
-    { "path": "../Meros.Portfolio" },
     { "path": "../Meros.WorkLogs" }
   ]
 }

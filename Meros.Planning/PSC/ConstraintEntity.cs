@@ -29,8 +29,8 @@ public class ProjectConstraintEntity : Entity, IProjectScope
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<IProjectMember>? Owner { get; set; }
+    [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
+    public Lite<IDomainMember>? Owner { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? OtherInformation { get; set; }

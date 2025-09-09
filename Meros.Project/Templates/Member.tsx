@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, CheckboxLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
 import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
-import { ProjectMemberEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
+import { MemberEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
 import { getMixin, getToString } from '@framework/Signum.Entities';
 import { ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
@@ -11,7 +11,7 @@ import { Finder } from '@framework/Finder';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { CollectionMessage } from '@framework/Signum.External';
 
-export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity> }): React.JSX.Element {
+export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   const forceUpdate = useForceUpdate();
@@ -42,20 +42,13 @@ export default function ProjectMember(p: { ctx: TypeContext<ProjectMemberEntity>
           <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={() => refreshAbbreviation()} helpText={getToString(role)} />
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.project)} />
+          <EntityLine ctx={ctx.subCtx(w => w.domain)} />
         </div>
       </div>
 
       <div className="row">
         <div className="col-sm-6">
-          <fieldset>
-            <legend>{ProjectMessage.AccessControl.niceToString()}</legend>
-            <AutoLine ctx={ctx.subCtx(w => w.projectAccess)} />
-            <AutoLine ctx={ctx.subCtx(w => w.hasBillingAccess)} helpText={ProjectMessage.OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling.niceToString()} />
-            <AutoLine ctx={ctx.subCtx(w => w.onlySamePractice)} />
-            <AutoLine ctx={ctx.subCtx(w => w.protocolAccess)} helpText={ProjectMessage.ControlsAccessToProMTModules.niceToString()} />
-          </fieldset>
-
+          <AutoLine ctx={ctx.subCtx(w => w.role)} />
         </div>
         <div className="col-sm-6">
 

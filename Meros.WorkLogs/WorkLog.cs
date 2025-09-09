@@ -1,6 +1,7 @@
-using Meros.WorkLogs.Documents;
+using Meros.Project;
 using Meros.Project.Orders;
 using Meros.Tasks;
+using Meros.WorkLogs.Documents;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Scheduler;
@@ -234,6 +235,7 @@ public enum WorkLogMessage
     [Description("You have not recorded any working hours for 7 days, please catch up.")]
     YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp,
     MissingWorkLogs,
+    WorkLogModuleIsOnlyEditableInProjectDomain,
 }
 
 [AutoInit]
@@ -369,10 +371,28 @@ public static class UserDayStateOperation
     public static readonly DeleteSymbol<UserDayStateEntity> Delete;
 }
 
-
 public class WorkLogAssessmentModel : ModelEntity
 {
     [StringLengthValidator(Min = 3, Max = 200, MultiLine = true)]
     public string RejectComment { get; set; }
 }
 
+public class DomainRoleWorkLogMixin : MixinEntity
+{
+    DomainRoleWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public AccessLevel WorkLogs { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        var dr = (DomainRoleEntity)MainEntity;
+
+        if (pi.Name == nameof(WorkLogs) && WorkLogs != AccessLevel.None)
+            return dr.CompatibleWith(pi, (WorkLogEntity wl) => wl.Task.Entity.Project);
+
+        return base.PropertyValidation(pi);
+    }
+}

@@ -22,7 +22,6 @@ import "./Planning.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { PlanningClient, UserAbsence } from '../PlanningClient'
-import { ProjectEntity, ProjectMemberEntity, PlanningGroupEntity, UserProjectMixin } from '../../Meros.Project/Meros.Project'
 
 export default function AbsenceOverviewPage(): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();

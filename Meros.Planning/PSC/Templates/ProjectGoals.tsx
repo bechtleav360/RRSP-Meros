@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { ProjectGoalEntity, ProjectGoalOperation } from '../Meros.Planning.PSC'
-import ProjectMemberLine from '../../../Meros.Project/Templates/ProjectMemberLine';
+import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
@@ -88,7 +88,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
               }} />
           </div>
           <div className="col-sm-4">
-            <ProjectMemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={ctx.value.project} />
+            <MemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={ctx.value.project} />
           </div>
           <div className="col-sm-4">
             <AutoLine ctx={ctx.subCtx(g => g.deadline)} />

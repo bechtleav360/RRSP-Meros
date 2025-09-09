@@ -26,7 +26,7 @@ public static class StatusReportLogic
     public static decimal? Remained(this ConsumedCostStatisticsEmbedded e) => As.Expression(() => e.MaxCost - e.ConsumedCost);
 
     [AutoExpressionField]
-    public static StatusReportEntity? LastStatusReport(this ProjectEntity e) => As.Expression(() =>
+    public static StatusReportEntity? LastStatusReport(this IDomainEntity e) => As.Expression(() =>
         Database.Query<StatusReportEntity>().Where(psr => psr.Owner.Is(e) && psr.IsLast).FirstOrDefault());
 
     [AutoExpressionField]
@@ -47,7 +47,7 @@ public static class StatusReportLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<StatusReportEntity> StatusReports(this ProjectEntity e) =>
+    public static IQueryable<StatusReportEntity> StatusReports(this IDomainEntity e) =>
         As.Expression(() => Database.Query<StatusReportEntity>().Where(a => a.Owner.Is(e)));
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectStatusReportFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
@@ -57,6 +57,7 @@ public static class StatusReportLogic
             MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStatusReportMixin));
 
             MixinDeclarations.AssertDeclared(typeof(UserQueryEntity), typeof(UserQueryMixin));
+            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleStatusReportMixin));
 
             getDefaultReportTemplate = getDefaultReportTemplateConfig;
 
@@ -86,7 +87,7 @@ public static class StatusReportLogic
 
 
             sb.Schema.EntityEvents<StatusReportEntity>().PreUnsafeDelete += query =>
-            {
+            {                
                 var pairs = query.Select(psr => new { psr.Owner, psr.Customer }).Distinct().ToList();
 
                 return new Disposable(() =>
@@ -128,7 +129,7 @@ public static class StatusReportLogic
                 CanBeModified = true,
                 CanExecute = e =>
                 {
-                    if(e.Project is Lite<ProjectEntity> prj)
+                    if(e.Domain is Lite<ProjectEntity> prj)
                     {
                         var psr = prj.RetrieveFromCache().LastStatusReport();
                         if (psr == null)
@@ -142,7 +143,7 @@ public static class StatusReportLogic
 
                 Execute = (e, _) =>
                 {
-                    var psr = ((Lite<ProjectEntity>)e.Project).RetrieveFromCache().LastStatusReport();
+                    var psr = ((Lite<ProjectEntity>)e.Domain).RetrieveFromCache().LastStatusReport();
                     if (psr == null || psr.GeneratedFile == null)
                         throw new InvalidOperationException(ProjectStatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString());
 
@@ -152,10 +153,10 @@ public static class StatusReportLogic
         }
     }
 
-    internal static void FixIsLast(Lite<ProjectEntity> proj, Lite<CustomerEntity>? customer)
+    internal static void FixIsLast(Lite<IDomainEntity> owner, Lite<CustomerEntity>? customer)
     {
         var query = Database.Query<StatusReportEntity>()
-            .Where(a => a.Owner.Is(proj) && a.Customer.Is(customer));
+            .Where(a => a.Owner.Is(owner) && a.Customer.Is(customer));
 
         query.Where(a => query.Any(b => a.ReportDate < b.ReportDate))
             .UnsafeUpdate(a => a.IsLast, a => false);
@@ -317,7 +318,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
         new Execute(StatusReportOperation.SendEmail)
         {
             CanExecute = (sr) => sr.GeneratedFile == null ? ProjectStatusReportMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                 sr.Owner.InDB(pr => pr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.StatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
+                 ((Lite<Entity>)sr.Owner).InDB(pr => pr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.StatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
 
             Execute = (sr, args) =>
             {
@@ -332,7 +333,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 {
                     var recipients = model.Stakeholders.Where(s => s.Selected).ToList();
                     var emailModel = new ProjectStatusReportEmailModel(sr, recipients);
-                    var template = sr.Owner.InDB(sr => sr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate);
+                    var template = ((Lite<Entity>)sr.Owner).InDB(sr => sr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate);
                     var emails = EmailTemplateLogic.CreateEmailMessage(template!, sr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                     emails.ForEach(email =>
                     {

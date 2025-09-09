@@ -4,9 +4,9 @@ import * as React from 'react';
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils';
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
 import { useAPI, useUpdatedRef } from '@framework/Hooks';
-import { PlanOverviewInfo } from '../WorkPackageClient';
-import { Finder } from '../../../../Framework/Signum/React/Finder';
-import { PlanLevelColorConfigEntity } from '../Meros.Planning.WorkPackage';
+import { Finder } from '../../../Framework/Signum/React/Finder';
+import { PlanOverviewInfo } from '../PortfolioClient';
+import { PlanLevelColorConfigEntity } from '../Meros.Portfolio';
 
 
 export const PLAN_LINE_COLOR = '#e2e6e9';

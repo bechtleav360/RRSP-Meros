@@ -8,6 +8,7 @@ import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
+import * as Project from '../Meros.Project/Meros.Project'
 import * as Documents from './Documents/Meros.WorkLogs.Documents'
 import * as Tasks from '../Meros.Tasks/Meros.Tasks'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
@@ -103,6 +104,12 @@ export type DayLogWarning =
   "Overlapping" |
   "ExceedsConsecutiveTimeLimit" |
   "ExceedsCustomerLimitPerDay";
+
+export const DomainRoleWorkLogMixin: Type<DomainRoleWorkLogMixin> = new Type<DomainRoleWorkLogMixin>("DomainRoleWorkLogMixin");
+export interface DomainRoleWorkLogMixin extends Entities.MixinEntity {
+  Type: "DomainRoleWorkLogMixin";
+  workLogs: Project.AccessLevel;
+}
 
 export const OulookEventInfoEmbedded: Type<OulookEventInfoEmbedded> = new Type<OulookEventInfoEmbedded>("OulookEventInfoEmbedded");
 export interface OulookEventInfoEmbedded extends Entities.EmbeddedEntity {
@@ -315,6 +322,7 @@ export namespace WorkLogMessage {
   export const ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead: MessageKey = new MessageKey("WorkLogMessage", "ItsNotPossibleToRecordWorkingHoursThatAreOlderThan2WeeksPleaseContactYourPrincipalOrPracticeLead");
   export const YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp: MessageKey = new MessageKey("WorkLogMessage", "YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp");
   export const MissingWorkLogs: MessageKey = new MessageKey("WorkLogMessage", "MissingWorkLogs");
+  export const WorkLogModuleIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("WorkLogMessage", "WorkLogModuleIsOnlyEditableInProjectDomain");
 }
 
 export namespace WorkLogOperation {

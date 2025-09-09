@@ -29,8 +29,8 @@ public class ProjectGoalEntity : Entity, IProjectScope
 
     public DateOnly? Deadline { get; set; }
 
-    [ImplementedBy(typeof(ProjectMemberEntity), typeof(ExternalProjectMemberEntity))]
-    public Lite<IProjectMember>? AcceptedBy { get; set; }
+    [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
+    public Lite<IDomainMember>? AcceptedBy { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? OtherInformation { get; set; }

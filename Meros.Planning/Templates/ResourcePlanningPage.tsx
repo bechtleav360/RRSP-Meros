@@ -27,12 +27,12 @@ import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { PlanningClient } from '../PlanningClient'
 import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity, ProjectState, ProjectMemberEntity, ProjectMemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, ProjectState, MemberEntity, MemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation } from '../../Meros.Project/Meros.Project'
 import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { billableLeftColor } from '../../Meros.WorkLogs/WorkLogsClient'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine'
-import ProjectMember from '../../Meros.Project/Templates/ProjectMember'
+import ProjectMember from '../../Meros.Project/Templates/Member'
 
 interface PlanPack {
   lastVersion: string;
@@ -76,10 +76,10 @@ export default function ResourcePlanningPage(): React.JSX.Element {
   const [group, reloadGroup] = Navigator.useFetchInStateWithReload(PlanningGroupEntity.isLite(model.userOrGroup) ? model.userOrGroup : null);
 
   const members = useAPI(() => !ProjectEntity.isLite(model.userOrGroup) ? Promise.resolve(null) : Finder.fetchEntities({
-    queryName: ProjectMemberEntity, filterOptions: [
-      { token: ProjectMemberEntity.token(pm => pm.project), value: model.userOrGroup },
-      { token: ProjectMemberEntity.token(pm => pm.entity.deleted), operation: 'DistinctTo', value: true },
-      { token: ProjectMemberEntity.token(pm => pm.entity.onlyForAccess), operation: 'DistinctTo', value: true },
+    queryName: MemberEntity, filterOptions: [
+      { token: MemberEntity.token(pm => pm.domain), value: model.userOrGroup },
+      { token: MemberEntity.token(pm => pm.entity.deleted), operation: 'DistinctTo', value: true },
+      { token: MemberEntity.token(pm => pm.entity.onlyForAccess), operation: 'DistinctTo', value: true },
     ]
   }), [model.userOrGroup], { avoidReset: true });
 
@@ -882,10 +882,10 @@ function ResourcePlanner(p: {
         return false;
 
       var pms = await Finder.fetchLites({
-        queryName: ProjectMemberEntity,
+        queryName: MemberEntity,
         filterOptions: [
-          { token: ProjectMemberEntity.token(a => a.project), value: project },
-          { token: ProjectMemberEntity.token(a => a.user), value: model.userOrGroup },
+          { token: MemberEntity.token(a => a.domain), value: project },
+          { token: MemberEntity.token(a => a.user), value: model.userOrGroup },
         ],
       });
 
@@ -896,8 +896,8 @@ function ResourcePlanner(p: {
         Operations.notifySuccess();
       }
       else {
-        var newPM = ProjectMemberEntity.New({ project: project, user: model.userOrGroup, protocolAccess: "Read" });
-        var pack = await Operations.API.executeEntity(newPM, ProjectMemberOperation.Save);
+        var newPM = MemberEntity.New({ domain: project, user: model.userOrGroup, /*protocolAccess: "Read"*/ });
+        var pack = await Operations.API.executeEntity(newPM, MemberOperation.Save);
         Operations.notifySuccess();
         await Navigator.view(pack);
       }
@@ -939,10 +939,10 @@ function ResourcePlanner(p: {
 
     if (UserEntity.isLite(model.userOrGroup)) {
       var pms = await Finder.fetchLites({
-        queryName: ProjectMemberEntity,
+        queryName: MemberEntity,
         filterOptions: [
-          { token: ProjectMemberEntity.token(a => a.project), value: project },
-          { token: ProjectMemberEntity.token(a => a.user), value: model.userOrGroup },
+          { token: MemberEntity.token(a => a.domain), value: project },
+          { token: MemberEntity.token(a => a.user), value: model.userOrGroup },
         ],
       });
 
@@ -954,7 +954,7 @@ function ResourcePlanner(p: {
       if (s == null)
         return false;
       else if (s == "DeleteProjectMember") {
-        await Operations.API.deleteLite(pm, ProjectMemberOperation.Delete);
+        await Operations.API.deleteLite(pm, MemberOperation.Delete);
         Operations.notifySuccess();
       }
       else if (s == "HideProjectForPlanningOnly") {
