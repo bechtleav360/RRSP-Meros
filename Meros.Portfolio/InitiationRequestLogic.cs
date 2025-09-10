@@ -44,6 +44,10 @@ public static class InitiationRequestLogic
         As.Expression(() => Database.Query<InitiationRequestEntity>().SingleOrDefault(a => a.AssignedProgram.Is(e)));
 
     [AutoExpressionField]
+    public static IQueryable<InitiationRequestEntity> InitiationRequest(this PortfolioEntity e) =>
+        As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.Portfolio.Is(e)));
+    
+    [AutoExpressionField]
     public static decimal Budget(this InitiationRequestEntity e) =>
         As.Expression(() => Database.Query<PlannedBudgetEntity>().Where(b => b.Source.Is(e)).Sum(b => b.BudgetAmount));
 
@@ -66,6 +70,7 @@ public static class InitiationRequestLogic
                 .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
                 .WithExpressionFrom((ProjectEntity pe)=> pe.InitiationRequest())
                 .WithExpressionFrom((ProgramEntity pe) => pe.InitiationRequest())
+                .WithExpressionFrom((PortfolioEntity pe) => pe.InitiationRequest())
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
                 .WithQuery(() => DynamicQueryCore.Auto(
