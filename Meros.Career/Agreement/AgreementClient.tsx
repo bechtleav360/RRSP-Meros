@@ -111,7 +111,7 @@ export namespace AgreementClient {
     Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
       if (ctx.findOptions.queryKey != AgreementEntity.typeName)
         return undefined;
-      if (isPermissionAuthorized(AgreementPermission.ShowAgreementDownload))
+      if (!isPermissionAuthorized(AgreementPermission.ShowAgreementDownload))
         return undefined;
 
       return (
