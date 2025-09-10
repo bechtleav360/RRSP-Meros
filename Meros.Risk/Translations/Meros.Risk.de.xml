@@ -1,5 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="DomainRoleRiskMixin">
+    <Member Name="Risk" Description="Risiko" />
+  </Type>
   <Type Name="EscalationLevel" Description="Eskalationsstufe">
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="Program" Description="Programm" />

@@ -11,10 +11,6 @@
     <Member Name="Objective" Description="Objective" />
     <Member Name="Weight" Description="Gewicht" />
   </Type>
-  <Type Name="DescriptiveItemEmbedded" Description="Beschreibendes Element">
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Title" Description="Titel" />
-  </Type>
   <Type Name="DocumentSensitivity" Description="Sensibilität von Dokumenten">
     <Member Name="Basic" Description="Grundlegend" />
     <Member Name="High" Description="Hoch" />
@@ -29,7 +25,10 @@
   </Type>
   <Type Name="InitiationRequestEntity" Description="Initiierungsantrag" PluralDescription="Initiierungsanträge" Gender="m">
     <Member Name="ApprovingAuthority" Description="Genehmigungsbehörde" />
+    <Member Name="AssignedProgram" Description="Zugeordnetes Programm" />
+    <Member Name="AssignedProject" Description="Zugeordnetes Projekt" />
     <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="Constraints" Description="Einschränkungen" />
     <Member Name="ContextSituation" Description="Kontext / Situation" />
     <Member Name="DateOfRequest" Description="Datum der Anfrage" />
@@ -45,10 +44,9 @@
     <Member Name="OrganizationUnit" Description="Organisation / Einheit" />
     <Member Name="Outcomes" Description="Ergebnisse" />
     <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="ParentProgramInitiationRequest" Description="Anforderung zur Initiierung des übergeordneten Programms" />
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="Priority" Description="Priorität" />
-    <Member Name="Program" Description="Programm" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Risks" Description="Risiken" />
     <Member Name="Sensitivity" Description="Empfindlichkeit" />
     <Member Name="SolutionProvider" Description="Lösungsanbieter" />
@@ -63,6 +61,7 @@
   </Type>
   <Type Name="InitiationRequestOperation">
     <Member Name="Approve" Description="Genehmigen" />
+    <Member Name="CreateProgram" Description="Programm erstellen" />
     <Member Name="CreateProject" Description="Projekt erstellen" />
     <Member Name="Decline" Description="Ablehnen" />
     <Member Name="Delete" Description="Löschen" />
@@ -73,6 +72,11 @@
     <Member Name="SelectProject" Description="Projekt auswählen" />
     <Member Name="StartEvaluation" Description="Evaluierung starten" />
     <Member Name="Suspend" Description="Aussetzen" />
+  </Type>
+  <Type Name="InitiationRequestType" Description="Typ des Einleitungsantrags">
+    <Member Name="Program" Description="Programm" />
+    <Member Name="ProjectInsideProgram" Description="Projekt im Programm" />
+    <Member Name="StandaloneProject" Description="Eigenständiges Projekt" />
   </Type>
   <Type Name="KeyResultEntity" Description="Key Result" PluralDescription="Key Results" Gender="n">
     <Member Name="BaseValue" Description="Basiswert" />
@@ -93,10 +97,6 @@
     <Member Name="KeyResult" Description="Key Result" />
     <Member Name="Progress" Description="Fortschritt" />
   </Type>
-  <Type Name="ManagementOfficeEmbedded" Description="Geschäftsstelle">
-    <Member Name="Lead" Description="Lead" />
-    <Member Name="Team" Description="Team" />
-  </Type>
   <Type Name="ObjectiveEntity" Description="Objective" PluralDescription="Objectives" Gender="n">
     <Member Name="AcceptedBy" Description="Abnahme durch" />
     <Member Name="Deadline" Description="Deadline" />
@@ -110,6 +110,23 @@
   </Type>
   <Type Name="ObjectiveOperation">
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PlanLevel" Description="Plan-Ebene">
+    <Member Name="Epic" Description="Epic" />
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="SubTask" Description="Teilaufgabe" />
+    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
+    <Member Name="Task" Description="Aufgabe" />
+    <Member Name="UseCase" Description="Anwendungsfall" />
+  </Type>
+  <Type Name="PlanLevelColorConfigEntity" Description="Farbkonfiguration auf Planebene" PluralDescription="Farbkonfigurationen auf Planebene">
+    <Member Name="ColorHex" Description="Farbe hex" />
+    <Member Name="Level" Description="Niveau" />
+  </Type>
+  <Type Name="PlanLevelColorConfigOperation">
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PlannedBudgetEntity" Description="geplante Budget" PluralDescription="Geplante Budgets" Gender="n">
@@ -147,6 +164,9 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="PlanningRolePlannedCapacityMixin">
+    <Member Name="Capacity" Description="Kapazität" />
+  </Type>
   <Type Name="PortfolioApprovalDetailEmbedded" Description="Details zur Portfoliogenehmigung">
     <Member Name="InitiationRequest" Description="Initiierungsantrag" />
     <Member Name="Portfolio" Description="Portfolio" />
@@ -179,24 +199,6 @@
     <Member Name="IsChair" Description="Ist Vorsitz" />
     <Member Name="Member" Description="Mitglied" />
   </Type>
-  <Type Name="PortfolioEntity" Description="Portfolio" PluralDescription="Portfolios" Gender="n">
-    <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
-    <Member Name="CommunicationChannels" Description="Kommunikationskanäle" />
-    <Member Name="CriticalDependencies" Description="Kritische Abhängigkeiten" />
-    <Member Name="EndYear" Description="Endjahr" />
-    <Member Name="ExcludedFromScope" Description="Aus dem Geltungsbereich ausgeschlossen" />
-    <Member Name="IncludedInScope" Description="In den Geltungsbereich einbezogen" />
-    <Member Name="ManagementOffice" Description="Geschäftsstelle" />
-    <Member Name="Name" Description="Name" />
-    <Member Name="ParentPortfolio" Description="Übergeordnetes Portfolio" />
-    <Member Name="Purpose" Description="Zweck" />
-    <Member Name="Reporting" Description="Berichtend" />
-    <Member Name="Responsible" Description="Verantwortlich" />
-    <Member Name="StartYear" Description="Startjahr" />
-    <Member Name="SteeringCommittee" Description="Lenkungsausschuss" />
-    <Member Name="StrategicAlignment" Description="Strategische Ausrichtung" />
-    <Member Name="Type" Description="Typ" />
-  </Type>
   <Type Name="PortfolioEvaluationCriteriaEntity" Description="Portfolio-Bewertungs-Kriterien" Gender="f">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Dimension" Description="Dimension" />
@@ -227,30 +229,6 @@
   <Type Name="PortfolioGlobalConfigurationOperation">
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="PortfolioLiteModel" Description="Portfolio lite">
-    <Member Name="Name" Description="Name" />
-    <Member Name="Type" Description="Typ" />
-  </Type>
-  <Type Name="PortfolioMessage">
-    <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
-    <Member Name="Components" Description="Komponenten" />
-    <Member Name="GovernanceStructure" Description="Governance-Struktur" />
-    <Member Name="ObjectivesAndSuccessCriteria" Description="Zielsetzungen und Erfolgskriterien" />
-    <Member Name="Overview" Description="Überblick" />
-    <Member Name="PlanOverview" Description="Übersicht über den Plan" />
-    <Member Name="Progress" Description="Fortschritt" />
-    <Member Name="ResourcesAndBudget" Description="Ressourcen und Budget" />
-    <Member Name="RisksAndDependencies" Description="Risiken und Abhängigkeiten" />
-    <Member Name="Scope" Description="Umfang" />
-    <Member Name="SubPortfolios" Description="Teilportfolios" />
-  </Type>
-  <Type Name="PortfolioOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="PortfolioQuery">
-    <Member Name="PortfolioProjectStatusReports" Description="Portfolio-Projektstatusberichte" />
-  </Type>
   <Type Name="PortfolioRelationshipEntity" Description="Portfoliobeziehung" PluralDescription="Portfolio-Beziehungen">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Source" Description="Quelle" />
@@ -266,15 +244,6 @@
     <Member Name="Dependency" Description="Abhängigkeit" />
     <Member Name="Risk" Description="Risiko" />
     <Member Name="Synergy" Description="Synergie" />
-  </Type>
-  <Type Name="PortfolioSteeringCommitteeMemberEmbedded" Description="Portfoliolenkungsausschusses-Mitgleid">
-    <Member Name="IsChair" Description="Ist Vorsitz" />
-    <Member Name="IsManager" Description="Ist Portfolioleitung (PfM)" />
-    <Member Name="Member" Description="Mitglied" />
-  </Type>
-  <Type Name="PortfolioType" Description="Portfolio-Typ">
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
   </Type>
   <Type Name="PrioritizationMessage">
     <Member Name="PleaseProvideTheReasonForDecliningThePrioritization" Description="Bitte geben Sie die Gründe für die Ablehnung der Priorisierung an" />
@@ -339,8 +308,10 @@
     <Member Name="Incoming" Description="Eingehend" />
     <Member Name="Outgoing" Description="Ausgehend" />
     <Member Name="ParentOfSelectedProjectIsDifferentFrom0" Description="Elternteil des ausgewählten Projekts ist verschieden von {0}" />
-    <Member Name="ParentProgramProjectIsNotCreated" Description="Das übergeordnete Programmprojekt wird nicht erstellt" />
+    <Member Name="ParentProgramIsNotCreated" Description="Übergeordnetes Programm wird nicht erstellt" />
     <Member Name="Relationships" Description="Beziehungen" />
+    <Member Name="UseCreateProgram" Description="Verwenden Sie das Erstellungsprogramm" />
+    <Member Name="UseCreateProject" Description="Verwenden Sie Projekt erstellen" />
   </Type>
   <Type Name="ProjectPrioritizationEntity" Description="Projektpriorisierung">
     <Member Name="Comment" Description="Kommentar" />

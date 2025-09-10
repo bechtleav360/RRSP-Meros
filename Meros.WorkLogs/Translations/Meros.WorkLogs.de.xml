@@ -1,8 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
-  <Type Name="AccountingEmbedded" Description="Buchhaltung">
-    <Member Name="DelimitationDocumentUserQuery" Description="Abgrenzung Dokument Benutzerabfrage" />
-  </Type>
   <Type Name="BannedWordListEntity" Description="Liste verbotener Wörter" Gender="f">
     <Member Name="BannedWords" Description="Verbotene Wörter" />
     <Member Name="ExeptTheWords" Description="Mit Ausnahme der Worte" />
@@ -39,7 +36,6 @@
     <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="BillableEmbedded" Description="Fakturierbar">
-    <Member Name="DelimitationDocument" Description="Abgrenzungsdokument" />
     <Member Name="Document" Description="Dokument" />
     <Member Name="Order" Description="Bestellung" />
     <Member Name="OrderPosition" Description="Auftragsposition" />
@@ -112,7 +108,6 @@
     <Member Name="UnableToCreateBillableWorkLogBecauseTheCommentWouldContainsBannedWords0" Description="Das abrechenbare Arbeitsprotokoll kann nicht erstellt werden, da der Kommentar gesperrte Wörter enthalten würde: {0}" />
   </Type>
   <Type Name="BillingQuery">
-    <Member Name="BillableWorkLogDelimitation" Description="Abgrenzung des abrechenbaren Arbeitsprotokolls" />
     <Member Name="LogsByUserAndDate" Description="Protokolle nach Benutzer und Datum" />
   </Type>
   <Type Name="BillingRuleEntity" Description="Abrechnungsregel" PluralDescription="Regeln für die Rechnungsstellung" Gender="f">
@@ -182,59 +177,8 @@
     <Member Name="ExceedsCustomerLimitPerDay" Description="Überschreitet das Kundenlimit pro Tag" />
     <Member Name="Overlapping" Description="Überlappend" />
   </Type>
-  <Type Name="DelimitationDocumentEntity" Description="Abgrenzungsdokument">
-    <Member Name="CreatedBy" Description="Erstellt von" />
-    <Member Name="ExcelAttachment" Description="Excel-Anlage" />
-    <Member Name="GeneratedOn" Description="Generiert am" />
-    <Member Name="Month" Description="Monat" />
-    <Member Name="State" Description="Status" />
-  </Type>
-  <Type Name="DelimitationDocumentFileType">
-    <Member Name="DelimitationDocument" Description="Abgrenzungsdokument" />
-  </Type>
-  <Type Name="DelimitationDocumentMessage">
-    <Member Name="AddBillableWorkLogs" Description="Hinzufügen abrechenbarer Arbeitsprotokolle" />
-    <Member Name="BillableWorkLogMonth" Description="Abrechenbarer Arbeitsprotokollmonat" />
-    <Member Name="DelimitationUserQueryIsNotDefinedInApplicationConfiguration" Description="Benutzerabfrage zur Abgrenzung ist in der Anwendungskonfiguration nicht definiert" />
-    <Member Name="RemoveBillableWorkLogs" Description="Entfernen abrechenbarer Arbeitsprotokolle" />
-    <Member Name="SomeBillableWorkLogsAreAlreadyConnectedToADelimitationDocument" Description="Einige abrechenbare Arbeitsprotokolle sind bereits mit einem Abgrenzungsbeleg verbunden" />
-    <Member Name="SomeWorkLogsAreNotBillable" Description="Einige Arbeitsprotokolle sind nicht abrechenbar" />
-    <Member Name="ThereIsNotAnyBillableWorkLogToGenerateDelimitationLines" Description="Es gibt kein abrechenbares Arbeitsprotokoll zum Generieren von Abgrenzungszeilen" />
-  </Type>
-  <Type Name="DelimitationDocumentOperation">
-    <Member Name="CreateDelimitaionDocument" Description="Abgrenzungsdokument erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Generate" Description="Generieren" />
-    <Member Name="Rollback" Description="Zurücknehmen" />
-    <Member Name="Save" Description="Speichern" />
-    <Member Name="Send" Description="Senden" />
-  </Type>
-  <Type Name="DelimitationDocumentState" Description="Abgrenzungsdokumentstatus">
-    <Member Name="Draft" Description="Entwurf " />
-    <Member Name="Generated" Description="Generiert" />
-    <Member Name="Sent" Description="Gesendet" />
-  </Type>
-  <Type Name="DelimitationLineEntity" Description="Abgrenzungslinie">
-    <Member Name="DelimitationDocument" Description="Abgrenzungsdokument" />
-    <Member Name="OrderPosition" Description="Auftragsposition" />
-    <Member Name="State" Description="Status" />
-    <Member Name="SumHours" Description="Summe Stunden" />
-    <Member Name="User" Description="Benutzer" />
-  </Type>
-  <Type Name="DelimitationLineOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Resolve" Description="Lösen Sie  auf." />
-    <Member Name="Rollback" Description="Zurücknehmen" />
-    <Member Name="Save" Description="Speichern" />
-    <Member Name="Send" Description="Senden" />
-  </Type>
-  <Type Name="DelimitationLineState" Description="Abgrenzungslinienstatus">
-    <Member Name="Draft" Description="Entwurf " />
-    <Member Name="Resolved" Description="Aufgelöst" />
-    <Member Name="Sent" Description="Gesendet" />
-  </Type>
-  <Type Name="DelimitationMessage">
-    <Member Name="RealTimeSumHours" Description="Summe Stunden in Echtzeit" />
+  <Type Name="DomainRoleWorkLogMixin">
+    <Member Name="WorkLogs" Description="Arbeitsprotokolle" />
   </Type>
   <Type Name="OrderDocumentMixin">
     <Member Name="WordTemplate" Description="Word-Vorlage" />
@@ -392,8 +336,7 @@
     <Member Name="DurationMinutes" Description="Dauer Minuten" />
     <Member Name="EndTime" Description="Endzeit" />
     <Member Name="EventInfo" Description="Ereignis info" />
-    <Member Name="FicticiousFrom" Description="Fiktiv von" />
-    <Member Name="IsFicticious" Description="Ist fiktiv" />
+    <Member Name="IsExtension" Description="Ist Verlängerung" />
     <Member Name="LegacyId" Description="Legacy-ID" />
     <Member Name="RejectComment" Description="Kommentar ablehnen" />
     <Member Name="StartTime" Description="Startzeit" />
@@ -445,21 +388,19 @@
     <Member Name="WorkedHours" Description="Arbeitszeiten" />
     <Member Name="WorkedHoursRecursive" Description="Arbeitsstunden rekursiv" />
     <Member Name="WorkLogIsAssignedToBillableDocuments" Description="Arbeitsprotokoll wird abrechenbaren Belegen zugeordnet" />
+    <Member Name="WorkLogModuleIsOnlyEditableInProjectDomain" Description="Das Modul Arbeitsprotokoll ist nur im Projektbereich bearbeitbar" />
     <Member Name="WorkLogsRecursive" Description="Arbeitsprotokolle rekursiv" />
     <Member Name="YouCanNotChangeAnApprovedWorkLog" Description="Sie können ein genehmigtes Arbeitsprotokoll nicht ändern" />
     <Member Name="YouHaveNotBillingAccessInThisProject" Description="Sie haben keinen Abrechnungszugriff in diesem Projekt" />
     <Member Name="YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp" Description="Sie haben seit 7 Tagen keine Arbeitsstunden mehr erfasst, bitte holen Sie dies nach." />
   </Type>
   <Type Name="WorkLogOperation">
-    <Member Name="AddToDelimitationDocument" Description="Zum Abgrenzungsdokument hinzufügen" />
     <Member Name="Approve" Description="Genehmigen" />
-    <Member Name="CloneAsFicticious" Description="Klon als fiktiv" />
     <Member Name="CloneForDates" Description="Klonen für Daten" />
     <Member Name="CloneForUsers" Description="Klonen für Benutzer" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="RecalculateBillable" Description="Abrechenbar neu berechnen" />
     <Member Name="Reject" Description="Ablehnen" />
-    <Member Name="RemoveFromDelimitationDocument" Description="Aus Abgrenzungsdokument entfernen" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SetBillableLabelAndRecalculate" Description="Festlegen der abrechenbaren Bezeichnung und Neuberechnen" />
     <Member Name="SetOrderPosition" Description="Auftragsposition festlegen" />

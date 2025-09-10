@@ -1,5 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="DomainRoleInvestmentMixin">
+    <Member Name="Investment" Description="Investition" />
+  </Type>
   <Type Name="InternalProjectModel" Description="Internes Projekt">
     <Member Name="DLNTemplate" Description="DLN-Vorlage" />
     <Member Name="OrderReference" Description="Bestellreferenz" />
@@ -58,6 +61,7 @@
     <Member Name="InvestmentApproverIsNotConfigured" Description="Investitionsgenehmiger ist nicht konfiguriert" />
     <Member Name="InvestmentHasNotAssignedToAnyProject" Description="Die Investition wurde keinem Projekt zugewiesen" />
     <Member Name="InvestmentIsNotApproved" Description="Investition ist nicht genehmigt" />
+    <Member Name="InvestmentModuleIsOnlyEditableInProjectDomain" Description="Investitionsmodul ist nur im Projektbereich bearbeitbar" />
     <Member Name="InvestmentPlannedDurationDoesntMatchWithBookableFrom" Description="Die geplante Investitionsdauer stimmt nicht mit der buchbaren über." />
     <Member Name="InvestmentPlannedDurationDoesntMatchWithBookableTo" Description="Die geplante Dauer der Investition stimmt nicht mit der Buchbarkeit überein." />
     <Member Name="InvestmentTemplateIsNotCreated" Description="Investitionsvorlage wird nicht erstellt" />

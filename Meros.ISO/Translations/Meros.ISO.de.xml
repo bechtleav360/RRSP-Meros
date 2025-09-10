@@ -110,6 +110,10 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="DomainRoleIsoMixin">
+    <Member Name="DocumentQM" Description="Dokument-QM" />
+    <Member Name="Iso" Description="ISO" />
+  </Type>
   <Type Name="ISO9001ProjectType" Description="ISO 9001 Projekttyp">
     <Member Name="InternalProject" Description="Internes Projekt" />
     <Member Name="ISO9001UseBFP" Description="ISO 9001 Anwendung BFP" />
@@ -141,6 +145,10 @@
   <Type Name="ISODocumentTypeEmbedded" Description="ISO-Dokumenttyp">
     <Member Name="Name" Description="Name" />
     <Member Name="Type" Description="Typ" />
+  </Type>
+  <Type Name="IsoMessage">
+    <Member Name="DocumentQMIsOnlyEditableInProjectDomain" Description="Dokument QM ist nur im Projektbereich bearbeitbar" />
+    <Member Name="IsoModuleIsOnlyEditableInProjectDomain" Description="Iso-Modul ist nur im Projektbereich bearbeitbar" />
   </Type>
   <Type Name="ISOReportEntity" Description="ISO-Bericht" PluralDescription="ISO-Berichte" Gender="m">
     <Member Name="BacklogReference" Description="05: Backlogverweis" />

@@ -226,6 +226,9 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="DomainRolePlanningMixin">
+    <Member Name="Planning" Description="Planung" />
+  </Type>
   <Type Name="EstimationSizeEntity" Description="Schätzungsgröße">
     <Member Name="Max" Description="Max" />
     <Member Name="Min" Description="Min" />
@@ -271,23 +274,6 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="PlanLevel" Description="Plan-Ebene">
-    <Member Name="Epic" Description="Epic" />
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Program" Description="Programm" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="SubTask" Description="Teilaufgabe" />
-    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
-    <Member Name="Task" Description="Aufgabe" />
-    <Member Name="UseCase" Description="Anwendungsfall" />
-  </Type>
-  <Type Name="PlanLevelColorConfigEntity" Description="Farbkonfiguration auf Planebene" PluralDescription="Farbkonfigurationen auf Planebene">
-    <Member Name="ColorHex" Description="Farbe hex" />
-    <Member Name="Level" Description="Ebene" />
-  </Type>
-  <Type Name="PlanLevelColorConfigOperation">
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="PlannerView" Description="Planer-Ansicht">
     <Member Name="Baseline" Description="Grundlinie" />
     <Member Name="Effort" Description="Aufwand" />
@@ -295,7 +281,6 @@
   </Type>
   <Type Name="PlanningRoleEntity" Description="Planung Rolle">
     <Member Name="Allocated" Description="Zugewiesen" />
-    <Member Name="Capacity" Description="Kapazität" />
     <Member Name="CapacityPerWeek" Description="Kapazität pro Woche" />
     <Member Name="Name" Description="Name" />
     <Member Name="Project" Description="Projekt" />

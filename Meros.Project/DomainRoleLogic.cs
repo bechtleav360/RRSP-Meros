@@ -116,8 +116,8 @@ public static class DomainRoleLogic
     }
 
     static ResetLazy<ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<IDomainEntity>, MemberEntity>>> MemberCache = null!;
-    public static MemberEntity? GetMember(this IDomainEntity domain) => domain.ToLite().GetMember();
-    public static MemberEntity? GetMember(this Lite<IDomainEntity> domain)
+    public static MemberEntity? GetMyMember(this IDomainEntity domain) => domain.ToLite().GetMyMember();
+    public static MemberEntity? GetMyMember(this Lite<IDomainEntity> domain)
     {
         FrozenDictionary<Lite<IDomainEntity>, MemberEntity> dic = GetMembers(UserEntity.Current);
 
