@@ -346,7 +346,7 @@ export default function SprintViewerPage(): React.JSX.Element {
       <DragDropContext onDragEnd={handleDragEnd}>
         {sprint && <div className={classes("mt-3")} style={{ maxHeight: '80vh', overflow: 'auto' }}>
           <table className="table table-bordered" style={{ tableLayout: 'fixed', wordWrap: 'break-word' }}>
-            <thead className="table-primary" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
+            <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
               <tr >
                 <th style={{ width: '13%' }}>{SprintMessage.Person.niceToString()}</th>
                 {days.map(wd => <th key={wd.day} style={{ width: '13%' }}>
@@ -403,7 +403,7 @@ export default function SprintViewerPage(): React.JSX.Element {
                 )}
               </tr>
             </thead>
-            <tbody className="table-light">
+            <tbody>
               {curentUserIsMember && <tr><td style={{ background: 0, border: 0, padding: 2 }}></td></tr>}
               {curentUserIsMember && <tr className='mb-2'>
                 <td className="ps-2" >
@@ -678,7 +678,7 @@ function arrowStyle(isEnabled: boolean): React.CSSProperties {
     marginLeft: "5px",
     marginRight: "5px",
     marginBottom: "5px",
-    color: "#d5dbe1",
+    color: "var(--bs-tertiary-color)",
     fontSize: "1.5em",
     opacity: isEnabled ? undefined : 0.2,
     pointerEvents: isEnabled ? undefined : "none"

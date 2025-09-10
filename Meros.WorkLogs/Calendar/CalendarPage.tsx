@@ -97,7 +97,7 @@ export default function CalendarPage(): React.JSX.Element {
 
   var hasBillingAccess = BillingDocumentEntity.tryTypeInfo() != undefined;
   return (
-    <div>
+    <div className="my-3 py-3 px-3 bg-body rounded shadow-sm">
       {hasRejectedWorkLogs && is(model.user, AppContext.currentUser) && <MessageModal
         style={'warning'}
         size='lg'
@@ -127,11 +127,11 @@ export default function CalendarPage(): React.JSX.Element {
       <div className="row">
         <div className="col-sm-3">
           <div style={{ display: "flex", marginBottom: "15px" }}>
-            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "#d5dbe1" }}>
+            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
               <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
             </a>
             <DateTimeLine ctx={ctx.subCtx(m => m.currentMonth)} onChange={e => changeDate(model, DateTime.fromISO(e.newValue).startOf('month'))} format="MMMM yyyy" formGroupStyle="SrOnly" showTimeBox={false} />
-            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "#d5dbe1" }} >
+            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
               <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
             </a>
           </div>
@@ -149,7 +149,7 @@ export default function CalendarPage(): React.JSX.Element {
                 forceUpdate();
               });
 
-            }} style={{ marginRight: "5px", color: "#d5dbe1" }}>
+            }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
               <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
             </a>
             }
@@ -165,7 +165,7 @@ export default function CalendarPage(): React.JSX.Element {
                 forceUpdate();
               });
 
-            }} style={{ marginLeft: "5px", color: "#d5dbe1" }} >
+            }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
               <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
             </a>
             }
@@ -416,7 +416,7 @@ function CalendarTable(p: {
                           </a>}
                         </div>
                         <div style={{ minWidth: 60 }}>
-                          {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' && !isPermissionAuthorized(WorklogPermission.UnlockApprovedDay) ? <FontAwesomeIcon icon="lock" color="black" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
+                          {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' && !isPermissionAuthorized(WorklogPermission.UnlockApprovedDay) ? <FontAwesomeIcon icon="lock" color="var(--bs-body-color)" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
                             <a href="#"
                               title={dayState?.exceedsConsecutiveTime ? DayLogWarning.niceToString('ExceedsConsecutiveTimeLimit') :
                                 dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null ? WorkLogMessage.UnlockTheDay.niceToString() :
@@ -427,7 +427,7 @@ function CalendarTable(p: {
                               style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: dayState?.exceedsConsecutiveTime ? 'not-allowed' : undefined }}
                             >
                               <FontAwesomeIcon icon={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
-                                color={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "black" : "orange"} />
+                                color={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "var(--bs-body-color)" : "var(--bs-warning)"} />
                             </a>}</span>}
                           <RenderWorkLogState state={p.dayStates?.[dayFormatted]?.state} />
                         </div>

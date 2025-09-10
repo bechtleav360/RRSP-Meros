@@ -76,7 +76,7 @@ export default function RiskManagementPage(): React.JSX.Element {
   return (
     <div>
       <div>
-        <h3 className="my-2" style={{ color: "#373a3c" }}>{ProjectRiskMessage.RiskManagement.niceToString()}</h3>
+        <h3 className="my-2 display-6"><span>{ProjectRiskMessage.RiskManagement.niceToString()}</span></h3>
       </div>
       <div className="row">
         <div className="col-sm-3">

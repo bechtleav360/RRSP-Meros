@@ -2,7 +2,7 @@
 }
 
 .calendar-table {
-    margn-bottom: 10px;
+    margin-bottom: 10px;
     border-width: 1px;
     border-style: solid;
     border-color: #e4e8ec;
@@ -14,7 +14,7 @@
     border-style: solid;
     border-color: #e4e8ec;
     width: 20px;
-    background-color: #f8f9fa;
+    background-color: var(--bs-tertiary-bg);
     text-align: center;
 }
 
@@ -35,7 +35,7 @@
     width: 60px;
     font-weight: 700;
     padding-left: 5px;
-    background-color: #f8f9fa;
+    background-color: var(--bs-tertiary-bg);
     text-align: center;
 }
 
@@ -58,7 +58,7 @@
 
 
 .calendar-table-cell.gray {
-    background: #f8f9fa;
+    background-color: var(--bs-tertiary-bg);
 }
 
 .calendar-table-cell:hover {
@@ -83,7 +83,7 @@
     text-align: left;
     font-weight: 700;
     padding-left: 5px;
-    background-color: #f8f9fa;
+    background-color: var(--bs-tertiary-bg);
 }
 
     .calendar-table-cell-header.weekend {

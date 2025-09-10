@@ -202,15 +202,15 @@ function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEn
         <rect
           x={xRule.start('workLogs')} width={xRule.size('workLogs') + xRule.size("billingHours")}
           y={yRule.start('hours')} height={yTime(typicalDay.startWorkTime)}
-          style={{ fill: "rgb(241, 241, 241)" }} />
+          style={{ fill: "var(--bs-secondary-bg)" }} />
         <rect
           x={xRule.start('workLogs')} width={xRule.size('workLogs') + xRule.size("billingHours")}
           y={yRule.start('hours') + yTime(typicalDay.startLunchTime)} height={yTime(typicalDay.endLunchTime) - yTime(typicalDay.startLunchTime)}
-          style={{ fill: "rgb(241, 241, 241)" }} />
+          style={{ fill: "var(--bs-secondary-bg)" }} />
         <rect
           x={xRule.start('workLogs')} width={xRule.size('workLogs') + xRule.size("billingHours")}
           y={yRule.start('hours') + yTime(typicalDay.endWorkTime)} height={y(maxHour) - yTime(typicalDay.endWorkTime)}
-          style={{ fill: "rgb(241, 241, 241)" }} />
+          style={{ fill: "var(--bs-secondary-bg)" }} />
 
         <TextEllipsis textAnchor="middle" x={xRule.middle("workLogs")} y={35} maxWidth={xRule.size("workLogs")}>{WorkLogEntity.nicePluralName()}</TextEllipsis>
 
