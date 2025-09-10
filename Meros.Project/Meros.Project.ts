@@ -57,6 +57,11 @@ export interface DescriptiveItemEmbedded extends Entities.EmbeddedEntity {
   description: string | null;
 }
 
+export const DomainDashboardPartEntity: Type<DomainDashboardPartEntity> = new Type<DomainDashboardPartEntity>("DomainDashboardPart");
+export interface DomainDashboardPartEntity extends Entities.Entity {
+  Type: "DomainDashboardPart";
+}
+
 export const DomainLevel: EnumType<DomainLevel> = new EnumType<DomainLevel>("DomainLevel");
 export type DomainLevel =
   "Project" |
@@ -551,6 +556,11 @@ export namespace ProjectOperation {
   export const Save : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.Delete");
   export const DeleteWithAlternative : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.DeleteWithAlternative");
+}
+
+export namespace ProjectPartOperation {
+  export const Save : Operations.ExecuteSymbol<DomainDashboardPartEntity> = registerSymbol("Operation", "ProjectPartOperation.Save");
+  export const Delete : Operations.DeleteSymbol<DomainDashboardPartEntity> = registerSymbol("Operation", "ProjectPartOperation.Delete");
 }
 
 export namespace ProjectPermission {
