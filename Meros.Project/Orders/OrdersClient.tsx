@@ -29,7 +29,7 @@ export namespace OrdersClient {
       color: "warning",
     }));
 
-    DomainRoleOptions.registerMixin(DomainRoleBillingMixin, b => b.billing, OrderProjectEntity.propertyRouteAssert(a => a.projects[0]));
+    DomainRoleOptions.registerMixin(DomainRoleBillingMixin, b => b.billing, OrderProjectEntity.tryPropertyRoute(a => a.projects[0]));
   
     Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.Save, {
       onClick: eoc =>
