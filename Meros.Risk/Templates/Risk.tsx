@@ -25,17 +25,17 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
 
   var riskCategory = useAPI(() => ctx.value.probability == null || ctx.value.impact == null ? Promise.resolve(null) :
-    RiskClient.API.getRiskCategory(liteKey(ctx.value.owner), ctx.value.probability, ctx.value.impact).then(category => {
+    RiskClient.API.getRiskCategory(liteKey(ctx.value.domain), ctx.value.probability, ctx.value.impact).then(category => {
       ctx.value.category = toLite(category);
       return category;
-    }), [ctx.value.owner, ctx.value.impact, ctx.value.probability]);
+    }), [ctx.value.domain, ctx.value.impact, ctx.value.probability]);
 
-  var projectDetail = Finder.useInDBMany(ctx.value.owner, {
+  var projectDetail = Finder.useInDBMany(ctx.value.domain, {
     averageDailyRate: ProjectEntity.token(p => p.entity.averageDailyRate),
     overallValue: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.overallValue),
     riskCategoryTable: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.riskCategoryTable),
     chanceCategoryTable: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.chanceCategoryTable),
-  }, [ctx.value.owner]);
+  }, [ctx.value.domain]);
 
   var riskCT = useAPI(() => projectDetail?.riskCategoryTable && Navigator.API.fetch(projectDetail?.riskCategoryTable), [projectDetail?.riskCategoryTable]);
   var chanceCT = useAPI(() => projectDetail?.chanceCategoryTable && Navigator.API.fetch(projectDetail?.chanceCategoryTable), [projectDetail?.chanceCategoryTable]);
@@ -44,7 +44,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
 
     var libraryLite = await Finder.find<RiskLibraryEntity>({
       queryName: RiskLibraryEntity,
-      filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: ctx.value.owner, frozen: true }]
+      filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: ctx.value.domain, frozen: true }]
     });
 
     if (libraryLite == null)
@@ -103,7 +103,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(b => b.owner)} readOnly />
+          <EntityLine ctx={ctx.subCtx(b => b.domain)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.date)} readOnly />
           <AutoLine ctx={ctx.subCtx(b => b.riskNumber)} />
           <AutoLine ctx={ctx.subCtx(b => b.type)} onChange={forceUpdate} />
@@ -159,7 +159,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
         <Tab eventKey="identification" title={ProjectRiskMessage.RiskIdentification.niceToString()}>
           <div className="row">
             <div className="col-sm-6">
-              <MemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.owner} />
+              <MemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.domain} />
               <AutoLine ctx={ctx.subCtx(b => b.pESTELCategory)} />
               <AutoLine ctx={ctx.subCtx(b => b.impactOnTime)} />
               <AutoLine ctx={ctx.subCtx(b => b.impactOnBudget)} />
@@ -167,7 +167,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
               <AutoLine ctx={ctx.subCtx(b => b.status)} />
             </div>
             <div className="col-sm-6">
-              <MemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.owner} />
+              <MemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.domain} />
               <AutoLine ctx={ctx.subCtx(b => b.riskDescription)} mandatory={"warning"} />
               <AutoLine ctx={ctx.subCtx(b => b.causeDescription)} mandatory={"warning"} />
               <AutoLine ctx={ctx.subCtx(b => b.impactDescription)} mandatory={"warning"} />

@@ -21,7 +21,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 
-  var responsibles = useAPI(() => ProjectEntity.isLite(ctx.value.owner) ? getResponsibles(ctx.value.owner) : Promise.resolve(null), []);
+  var responsibles = useAPI(() => ProjectEntity.isLite(ctx.value.domain) ? getResponsibles(ctx.value.domain) : Promise.resolve(null), []);
 
   return (
     <div>
@@ -35,11 +35,11 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
       </div>
       <div className="row bg-light" >
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(p => p.owner)} readOnly />
+          <EntityLine ctx={ctx.subCtx(p => p.domain)} readOnly />
           <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
           <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
             queryName: CustomerEntity,
-            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.owner }]
+            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
           }} onChange={forceUpdate} />
         </div>
         {(ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
@@ -54,7 +54,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
               queryName: OrderPositionEntity,
               includeDefaultFilters: false,
               filterOptions: [
-                { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value.owner },
+                { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value.domain },
                 { token: OrderPositionEntity.token(a => a.order.entity?.customer), value: ctx.value.customer },
                 { token: OrderPositionEntity.token(a => a.state), value: OrderPositionState.value("Active") },
                 !ctx.value.includeNonBillableOrderPositions ? { token: OrderPositionEntity.token(a => a.entity.type.type), value: OrderPositionType.value('Billable') } : undefined,
@@ -378,7 +378,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
 
           var texts = p.children!.map(c => {
             const pro = (c[member] as ProjectProgressStatusEmbedded)
-            return ({ comment: pro.tempReportingComment ?? pro.comment, project: c.owner });
+            return ({ comment: pro.tempReportingComment ?? pro.comment, project: c.domain });
           });
 
           ctx.value.comment = (await SelectorModal.chooseManyElement(texts, {
@@ -421,7 +421,7 @@ export function NextProjectStatusReport(p: { psr: StatusReportEntity }): React.J
   const nextPSR = Finder.useQuery(p.psr.isNew ? null : {
     queryName: StatusReportEntity,
     filterOptions: [
-      { token: StatusReportEntity.token(a => a.owner), value: p.psr.owner },
+      { token: StatusReportEntity.token(a => a.domain), value: p.psr.domain },
       { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer },
       { token: StatusReportEntity.token(a => a.reportDate), operation: 'GreaterThan', value: p.psr.reportDate }
     ],
@@ -442,7 +442,7 @@ export function PreviousProjectStatusReport(p: { psr: StatusReportEntity }): Rea
   const previousPSR = Finder.useQuery(p.psr.isNew ? null : {
     queryName: StatusReportEntity,
     filterOptions: [
-      { token: StatusReportEntity.token(a => a.owner), value: p.psr.owner },
+      { token: StatusReportEntity.token(a => a.domain), value: p.psr.domain },
       { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer },
       { token: StatusReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.psr.reportDate }
     ],

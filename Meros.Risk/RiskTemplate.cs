@@ -7,7 +7,7 @@ namespace Meros.Risk;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class RiskTemplateEntity : Entity
 {
-    public Lite<ProjectEntity> Owner { get; set; }
+    public Lite<ProjectEntity> Domain { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -16,7 +16,7 @@ public class RiskTemplateEntity : Entity
     public Lite<WordTemplateEntity> OnlyPercentTemplate { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Owner} {Customer}");
+    public override string ToString() => As.Expression(() => $"{Domain} {Customer}");
 }
 
 [AutoInit]

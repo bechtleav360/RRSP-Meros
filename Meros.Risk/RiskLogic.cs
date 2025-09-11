@@ -35,7 +35,7 @@ public static class RiskLogic
 
     [AutoExpressionField]
     public static decimal? OwnerOverallValue(this RiskEntity e) => As.Expression(() =>
-        e.Owner.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue));
+        e.Domain.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue));
 
     [AutoExpressionField]
     public static decimal? ImpactValue(this RiskEntity e) => As.Expression(() => e.OwnerOverallValue() * e.Impact);
@@ -48,11 +48,11 @@ public static class RiskLogic
 
     [AutoExpressionField]
     public static decimal? PreventiveMeasureCost(this RiskEntity e) => As.Expression(() =>
-        e.Preventive != null ? e.Preventive!.CostsInPD * e.Owner.InDB(p => (decimal?)p.AverageDailyRate) : null);
+        e.Preventive != null ? e.Preventive!.CostsInPD * e.Domain.InDB(p => (decimal?)p.AverageDailyRate) : null);
 
     [AutoExpressionField]
     public static decimal? CorrectiveMeasureCost(this RiskEntity e) => As.Expression(() =>
-        e.Corrective != null ? e.Corrective.CostsInPD * e.Owner.InDB(p => (decimal?)p.AverageDailyRate) : null);
+        e.Corrective != null ? e.Corrective.CostsInPD * e.Domain.InDB(p => (decimal?)p.AverageDailyRate) : null);
 
     [AutoExpressionField]
     public static decimal? PreventiveTotalValue(this RiskEntity e) => As.Expression(() =>
@@ -93,7 +93,7 @@ public static class RiskLogic
 
     [AutoExpressionField]
     public static decimal MeasuredImpactValue(this RiskEntity e) => As.Expression(() =>
-        e.Owner.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) * e.MeasuredImpact ?? 0);
+        e.Domain.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) * e.MeasuredImpact ?? 0);
 
     [AutoExpressionField]
     public static decimal? MeasuredRiskValue(this RiskEntity e) => As.Expression(() => e.MeasuredImpactValue() * e.MeasuredProbability);
@@ -119,22 +119,22 @@ public static class RiskLogic
 
     [AutoExpressionField]
     public static IQueryable<RiskEntity> RisksAndChances(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<RiskEntity>().Where(a => a.Owner.Is(e)));
+        As.Expression(() => Database.Query<RiskEntity>().Where(a => a.Domain.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<RiskEntity> ActiveRisks(this ProjectEntity e) =>
         As.Expression(() => Database.Query<RiskEntity>()
-        .Where(a => a.Owner.Is(e) && a.Type == RiskType.Risk && a.Status == RiskStatusType.Active));
+        .Where(a => a.Domain.Is(e) && a.Type == RiskType.Risk && a.Status == RiskStatusType.Active));
 
     [AutoExpressionField]
     public static IQueryable<RiskEntity> ActiveChances(this ProjectEntity e) =>
         As.Expression(() => Database.Query<RiskEntity>()
-        .Where(a => a.Owner.Is(e) && a.Type == RiskType.Chance && a.Status == RiskStatusType.Active));
+        .Where(a => a.Domain.Is(e) && a.Type == RiskType.Chance && a.Status == RiskStatusType.Active));
 
     [AutoExpressionField]
     public static RiskTemplateEntity? ReportTemplate(this RiskEntity e) =>
         As.Expression(() => Database.Query<RiskTemplateEntity>()
-        .Where(pt => pt.Owner.Is(e.Owner) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+        .Where(pt => pt.Domain.Is(e.Domain) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
         .OrderByDescending(pt => pt.Customer)
         .FirstOrDefault());
 
@@ -154,9 +154,9 @@ public static class RiskLogic
             MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleRiskMixin));
 
             sb.Include<RiskEntity>()
-                .WithUniqueIndex(pr => new { pr.Owner, pr.Customer, pr.Title })
-                .WithUniqueIndex(pr => new { pr.Owner, pr.Customer, pr.RiskNumber }, pr => pr.RiskNumber != null)
-                .WithUniqueIndex(pr => new { pr.Owner, pr.RiskLibrary }, pr => pr.RiskLibrary != null)
+                .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.Title })
+                .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.RiskNumber }, pr => pr.RiskNumber != null)
+                .WithUniqueIndex(pr => new { pr.Domain, pr.RiskLibrary }, pr => pr.RiskLibrary != null)
                 .WithQuery(() => DynamicQueryCore.Auto(
                     from e in Database.Query<RiskEntity>()
                     select new
@@ -166,7 +166,7 @@ public static class RiskLogic
                         e.Type,
                         Escalated = e.Escalated(),
                         e.Origin,
-                        e.Owner,
+                        e.Domain,
                         e.Customer,
                         e.RiskNumber,
                         e.Date,
@@ -218,10 +218,10 @@ public static class RiskLogic
                         proj.Save();
                         proj.RisksAndChances()
                         .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Risk)
-                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Owner.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
                         proj.RisksAndChances()
                         .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Chance)
-                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Owner.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
                     }
                 }
             };
@@ -265,12 +265,12 @@ public static class RiskLogic
             sb.Include<RiskTemplateEntity>()
                 .WithSave(RiskTemplateOperation.Save)
                 .WithDelete(RiskTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Owner, t.Customer })
+                .WithUniqueIndex(t => new { t.Domain, t.Customer })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Owner,
+                    e.Domain,
                     e.Customer,
                     e.Template,
                     e.OnlyPercentTemplate
@@ -288,7 +288,7 @@ public static class RiskLogic
                 {
                     return new RiskEntity
                     {
-                        Owner = proj.ToLite(),
+                        Domain = proj.ToLite(),
                         Date = Clock.Now.ToDateOnly(),
                         CurrentEscalationLevel = GetEscalationLevel(proj.ToLite()),
                     };
@@ -303,11 +303,11 @@ public static class RiskLogic
                     var customer = protocol.MeetingProtocol?.InDB(mp => mp.Customer);
                     return new RiskEntity
                     {
-                        Owner = (Lite<IDomainEntity>)protocol.Domain,
+                        Domain = (Lite<IDomainEntity>)protocol.Domain,
                         Customer = customer,
                         Date = Clock.Now.ToDateOnly(),
                         Title = desc,
-                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Owner.Is(protocol.Domain) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Domain.Is(protocol.Domain) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                         ProtocolPoint = protocol.ToLite(),
                         Status = RiskStatusType.Draft,
 
@@ -324,10 +324,10 @@ public static class RiskLogic
 
                     return new RiskEntity
                     {
-                        Owner = milestone.Project,
+                        Domain = milestone.Project,
                         Date = Clock.Now.ToDateOnly(),
                         Title = desc,
-                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Owner.Is(milestone.Project)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Domain.Is(milestone.Project)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                         Milestone = milestone.ToLite(),
                         Status = RiskStatusType.Draft,
 
@@ -346,7 +346,7 @@ public static class RiskLogic
 
                     return new RiskEntity
                     {
-                        Owner = project,
+                        Domain = project,
                         Customer = pr.Customer,
                         Date = Clock.Now.ToDateOnly(),
                         RiskNumber = pr.RiskNumber,
@@ -410,7 +410,7 @@ public static class RiskLogic
 
                     if (e.Probability.HasValue && e.Impact.HasValue)
                     {
-                        if(e.Owner is Lite<ProjectEntity> pr)
+                        if(e.Domain is Lite<ProjectEntity> pr)
                         {
                             var rm = pr.RetrieveFromCache().Mixin<ProjectRiskMixin>().RiskManagement;
                             if (rm != null && rm.RiskCategoryTable != null)

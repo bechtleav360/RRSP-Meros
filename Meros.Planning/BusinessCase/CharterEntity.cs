@@ -14,7 +14,7 @@ namespace Meros.Planning.BusinessCase;
 public class CharterEntity : Entity
 {
     [UniqueIndex]
-    public Lite<ProjectEntity> Owner { get; set; }
+    public Lite<ProjectEntity> Domain { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? ProjectSummary { get; set; }
@@ -91,7 +91,7 @@ public class CharterEntity : Entity
     public MList<BusinessCaseBaselineEmbedded> Baselines { get; set; } = [];
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Owner}");
+    public override string ToString() => As.Expression(() => $"{Domain}");
 }
 
 [AutoInit]
@@ -153,7 +153,7 @@ public class CharterTextBlockEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public Lite<CharterEntity>? Owner { get; set; }
+    public Lite<CharterEntity>? Charter { get; set; }
 
     public PropertyRouteEntity Property { get; set; }
 

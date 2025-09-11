@@ -15,7 +15,7 @@ public class ProMTController : ControllerBase
     [HttpGet("api/promt/getContactListTemplate/{projectId}")]
     public Lite<WordTemplateEntity>? GetContactListTemplate(int projectId)
     {
-        var template = Database.Query<StakeholderTemplateEntity>().Where(t => t.Owner.Id == projectId).FirstOrDefault();
+        var template = Database.Query<StakeholderTemplateEntity>().Where(t => t.Domain.Id == projectId).FirstOrDefault();
 
         return template?.Template ?? StakeholderLogic.ContactTemplate;
     }

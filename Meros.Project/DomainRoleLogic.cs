@@ -10,6 +10,7 @@ namespace Meros.Project;
 public static class DomainRoleLogic
 {
     static ResetLazy<FrozenDictionary<Lite<DomainRoleEntity>, DomainRoleEntity>> DomainRoleCache = null!;
+    static ResetLazy<ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<IDomainEntity>, MemberEntity>>> MemberCache = null!;
 
     [AutoExpressionField]
     public static IQueryable<IDomainEntity> Domains(this UserEntity u) =>
@@ -115,7 +116,7 @@ public static class DomainRoleLogic
         }
     }
 
-    static ResetLazy<ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<IDomainEntity>, MemberEntity>>> MemberCache = null!;
+    
     public static MemberEntity? GetMyMember(this IDomainEntity domain) => domain.ToLite().GetMyMember();
     public static MemberEntity? GetMyMember(this Lite<IDomainEntity> domain)
     {

@@ -615,7 +615,7 @@ export type RemoveProjectFromUser =
 export const StakeholderEmailRecipientsModel: Type<StakeholderEmailRecipientsModel> = new Type<StakeholderEmailRecipientsModel>("StakeholderEmailRecipientsModel");
 export interface StakeholderEmailRecipientsModel extends Entities.ModelEntity {
   Type: "StakeholderEmailRecipientsModel";
-  owner: Entities.Lite<IDomainEntity>;
+  domain: Entities.Lite<IDomainEntity>;
   orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   stakeholders: Entities.MList<ProjectEmailRecipientEmbedded>;
   accessToken: string;

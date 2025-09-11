@@ -21,7 +21,7 @@ export namespace StakeholderClient {
     Navigator.addSettings(new EntitySettings(StakeholderEntity, a => import('./Templates/Stakeholder')));
     Navigator.addSettings(new EntitySettings(StakeholderLogEntity, a => import('./Templates/StakeholderLog')));
     Navigator.addSettings(new EntitySettings(StakeholderTemplateEntity, a => import('./Templates/StakeholderTemplate')));
-    DomainRoleOptions.registerMixin(DomainRoleStakeholderMixin, b => b.stakeholder, StakeholderEntity.propertyRouteAssert(a => a.owner));
+    DomainRoleOptions.registerMixin(DomainRoleStakeholderMixin, b => b.stakeholder, StakeholderEntity.propertyRouteAssert(a => a.domain));
   }
   
   export namespace API { 

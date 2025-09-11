@@ -14,7 +14,7 @@ public static class RasciMatrixLogic
 
     [AutoExpressionField]
     public static RASCIMatrixEntity? RASCIMatrix(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<RASCIMatrixEntity>().Where(a => a.Owner.Is(e)).SingleOrDefault());
+        As.Expression(() => Database.Query<RASCIMatrixEntity>().Where(a => a.Domain.Is(e)).SingleOrDefault());
 
     public static void Start(SchemaBuilder sb)
     {
@@ -49,7 +49,7 @@ public static class RasciMatrixLogic
                   {
                       Entity = e,
                       e.Id,
-                      e.Owner,
+                      e.Domain,
                       e.Name
                   });
 
@@ -61,7 +61,7 @@ public static class RasciMatrixLogic
                     Entity = e,
                     e.Id,
                     e.Name,
-                    e.Owner
+                    e.Domain
                 });
 
             ProjectRASCIMatrixGraph.Register();
@@ -141,13 +141,13 @@ public static class RasciMatrixLogic
                 Construct = (e, args) => 
                 {
                     var project = args.GetArg<Lite<ProjectEntity>>();
-                    var projectRoles = Database.Query<RASCIRoleEntity>().Where(p => p.Owner.Is(project)).ToList();
-                    e.Roles.Where(r => !projectRoles.Any(pr => pr.Name == r.Name)).Select(r => new RASCIRoleEntity { Owner = project, Name = r.Name}).BulkInsertQueryIds(e => new {e.Owner, e.Name });
-                    var rolesDic = Database.Query<RASCIRoleEntity>().Where(p => p.Owner.Is(project)).ToDictionary(r => r.Name);
+                    var projectRoles = Database.Query<RASCIRoleEntity>().Where(p => p.Domain.Is(project)).ToList();
+                    e.Roles.Where(r => !projectRoles.Any(pr => pr.Name == r.Name)).Select(r => new RASCIRoleEntity { Domain = project, Name = r.Name}).BulkInsertQueryIds(e => new {e.Domain, e.Name });
+                    var rolesDic = Database.Query<RASCIRoleEntity>().Where(p => p.Domain.Is(project)).ToDictionary(r => r.Name);
 
                     return new RASCIMatrixEntity
                     {
-                        Owner = project,
+                        Domain = project,
                         Name = e.Name,
                         Roles = e.Roles.Select(r => rolesDic.GetOrThrow(r.Name)).ToMList(),
                         Tasks = e.Tasks.Select(t => new RASCIMatrixTaskEntity { Task = t.Task, Description = t.Description, IsHeader = t.IsHeader, Roles = t.Roles.Select(r => new RASCIMatrixTaskRoleEmbedded { RASCI = r.RASCI, Role = rolesDic.GetOrThrow(r.Role.Name) }).ToMList() }).ToMList(),
@@ -227,7 +227,7 @@ public static class RasciMatrixLogic
 
                 row.Append(
                     ConstructCell("Projekt", CellValues.String, 2),
-                    ConstructCell($"{rasciMatrix.Owner}", CellValues.String, 1)
+                    ConstructCell($"{rasciMatrix.Domain}", CellValues.String, 1)
                 );
 
                 sheetData.AppendChild(row);
