@@ -54,7 +54,7 @@ export namespace RiskClient {
       vr.insertAfterLine(pp => pp.print, ctx => [<CheckboxLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
     });
 
-    DomainRoleOptions.registerMixin(DomainRoleRiskMixin, b => b.risk, RiskEntity.propertyRouteAssert(a => a.owner));
+    DomainRoleOptions.registerMixin(DomainRoleRiskMixin, b => b.risk, RiskEntity.tryPropertyRoute(a => a.owner));
 
     Constructor.registerConstructor(RiskEntity, async props => {
       var proj = props?.owner ?? await ProjectClient.getProject()

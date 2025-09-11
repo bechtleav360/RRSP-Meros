@@ -12,16 +12,15 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 
 export namespace InvestmentClient {
-  
-  
-  
+ 
   export function start(options: { routes: RouteObject[] }): void {
     ChangeLogClient.registerChangeLogModule("Meros.Investment", () => import("./Changelog"));
-  
+
+
     Navigator.addSettings(new EntitySettings(InvestmentEntity, b => import('./Templates/Investment')));
     Navigator.addSettings(new EntitySettings(InternalProjectModel, b => import('./Templates/InternalProjectModel'), { modalSize: 'md' }));
 
-    DomainRoleOptions.registerMixin(DomainRoleInvestmentMixin, b => b.investment, InvestmentEntity.propertyRouteAssert(a => a.project));
+    DomainRoleOptions.registerMixin(DomainRoleInvestmentMixin, b => b.investment, InvestmentEntity.tryPropertyRoute(a => a.project));
 
     Finder.addSettings({
       queryName: InvestmentEntity,

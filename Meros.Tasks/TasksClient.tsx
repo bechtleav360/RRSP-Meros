@@ -96,7 +96,7 @@ export namespace TasksClient {
       eval: DynamicTaskScriptEval.New(),
     }));
 
-    DomainRoleOptions.registerMixin(DomainRoleTaskMixin, b => b.tasks, TaskEntity.propertyRouteAssert(a => a.project));
+    DomainRoleOptions.registerMixin(DomainRoleTaskMixin, b => b.tasks, TaskEntity.tryPropertyRoute(a => a.project));
 
     QuickLinkClient.registerQuickLink(BoardEntity, new QuickLinkLink("Viewboard", () => "View Board", ctx => getBoardUrl(ctx.lite), { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
     QuickLinkClient.registerQuickLink(TaskEntity, new QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem", ctx =>

@@ -68,7 +68,7 @@ export namespace WorkLogsClient {
 
     Navigator.addSettings(new EntitySettings(TypicalDayEmbedded, a => import('./TypicalDay')));
 
-    DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, WorkLogEntity.propertyRouteAssert(a => a.task.entity?.project));
+    DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, TaskEntity.tryPropertyRoute(a => a.project));
 
     Navigator.getSettings(OrderProjectEntity)!.overrideView((rep) => {
       if (rep.ctx.value.state != "Draft")
@@ -188,7 +188,7 @@ export namespace WorkLogsClient {
             includeDefaultFilters: false,
             filterOptions: [
               { token: WorkLogEntity.token(a => a.task), value: ctx.value, frozen: true },
-              { token: WorkLogEntity.token(a => a.entity).expression("IsExtension"), value: false, frozen: true}
+              { token: WorkLogEntity.token(a => a.entity).expression("IsExtension"), value: false, frozen: true }
             ]
           }}
           valueToken={WorkLogEntity.token(a => a.duration).sum()}
@@ -196,7 +196,6 @@ export namespace WorkLogsClient {
         ]);
       }
     });
-
     AlertToast.icons[WorkLogAlert.WorkLogCreatedForYour.key!] = <FontAwesomeIcon icon="hourglass" color={ProjectClient.green} />;
     AlertToast.icons[WorkLogAlert.WorkLogModifiedForYour.key!] = <FontAwesomeIcon icon="hourglass" color={ProjectClient.yellow} />;
     AlertToast.icons[WorkLogAlert.WorkLogDeletedForYour.key!] = <FontAwesomeIcon icon="hourglass" color={ProjectClient.red} />;
@@ -915,7 +914,7 @@ export namespace WorkLogsClient {
       return ajaxPost({ url: "/api/workLocationLogs" }, calendarModel);
     }
 
-    export function getTypeHours(calendarModel: CalendarModelEntiy): Promise<{ [date: string]: {[type: string]: number} }> {
+    export function getTypeHours(calendarModel: CalendarModelEntiy): Promise<{ [date: string]: { [type: string]: number } }> {
       return ajaxPost({ url: "/api/getTypeHours" }, calendarModel);
     }
 

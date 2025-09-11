@@ -39,7 +39,8 @@ export namespace StatusReportClient {
     }, { modalSize: "xl", stickyHeader: true }));
 
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
-    DomainRoleOptions.registerMixin(DomainRoleStatusReportMixin, b => b.statusReport, StatusReportEntity.propertyRouteAssert(a => a.domain));
+
+    DomainRoleOptions.registerMixin(DomainRoleStatusReportMixin, b => b.statusReport, StatusReportEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.getSettings(UserQueryEntity)!.overrideView((rep) => {
       rep.insertAfterLine(u => u.includeDefaultFilters, ctx => [

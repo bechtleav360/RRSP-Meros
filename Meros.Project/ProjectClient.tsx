@@ -235,10 +235,10 @@ export namespace ProjectClient {
                 order: 2, title: ProjectMessage.Members.niceToString(), icon: "users",
                 component: ctx => <ProjectExecutionProjectMember ctx={ctx} />
             });
-        }
+      }
 
-        OrdersClient.start();
-        CustomersClient.start();
+      OrdersClient.start();
+      CustomersClient.start();
     }
 
     export function getUserAbbreviation(firstName: string, lastName: string): string {
@@ -502,9 +502,9 @@ export namespace DomainRoleOptions {
         };
     }
 
-    export function registerMixin<M extends MixinEntity>(mixin: Type<M>, field: (m: M) => AccessLevel, levelsOrPr: PropertyRoute | DomainLevel[]): void {
+  export function registerMixin<M extends MixinEntity>(mixin: Type<M>, field: (m: M) => AccessLevel, levelsOrPr: DomainLevel[] | (PropertyRoute | undefined)): void {
 
-        if (DomainRoleEntity.tryTypeInfo() == null)
+      if (DomainRoleEntity.tryTypeInfo() == null || levelsOrPr == null)
             return;
 
         const levels: DomainLevel[] = levelsOrPr instanceof PropertyRoute ? domainLevels(levelsOrPr) : levelsOrPr;
