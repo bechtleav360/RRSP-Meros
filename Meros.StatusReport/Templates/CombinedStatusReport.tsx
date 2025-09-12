@@ -18,12 +18,12 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Statu
 
   const lastDate: string | undefined = useAPI(() => Finder.getQueryValue(StatusReportEntity, [
     { token: StatusReportEntity.token(a => a.reportDate), operation: "LessThan", value: p.ctx.value.reportDate },
-    { token: StatusReportEntity.token(a => a.owner), value: p.ctx.value.owner },
+    { token: StatusReportEntity.token(a => a.domain), value: p.ctx.value.domain },
   ], StatusReportEntity.token(a => a.reportDate).max().toString(), undefined),
     [p.ctx.value.reportDate]);
 
-  var children = useAPI(() => StatusReportClient.API.childProjectStatus(psr.owner.id!.toString(), psr.reportDate),
-    [psr.owner, psr.reportDate]);
+  var children = useAPI(() => StatusReportClient.API.childProjectStatus(psr.domain.id!.toString(), psr.reportDate),
+    [psr.domain, psr.reportDate]);
 
   const format = toLuxonFormat(undefined, "DateOnly")
 

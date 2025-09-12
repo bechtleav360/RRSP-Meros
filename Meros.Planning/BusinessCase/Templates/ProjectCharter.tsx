@@ -25,7 +25,7 @@ import { EventEntity } from '../../WorkPackage/Meros.Planning.WorkPackage';
 export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  const projectInfo = Finder.useInDBMany(ctx.value.owner, {
+  const projectInfo = Finder.useInDBMany(ctx.value.domain, {
     projectStart: ProjectEntity.token(p => p.entity.plannedStartDate),
     projectEnd: ProjectEntity.token(p => p.entity.plannedEndDate),
     orgChart: ProjectEntity.token(p => p.entity.organizationChart),
@@ -57,7 +57,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
             <legend>{ProjectCharterMessage.Overview.niceToString()}</legend>
             <div className="row">
               <div className="col-sm-3">
-                <EntityLine ctx={ctx.subCtx(b => b.owner)} readOnly view={false} label={ProjectCharterMessage.Name.niceToString()} />
+                <EntityLine ctx={ctx.subCtx(b => b.domain)} readOnly view={false} label={ProjectCharterMessage.Name.niceToString()} />
               </div>
               <div className="col-sm-9">
                 <MarkdownLine ctx={ctx.subCtx(b => b.projectSummary)} />
@@ -186,7 +186,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 label={ProjectCharterMessage.ExpectedTotalCosts.niceToString()}
                 findOptions={{
                   queryName: OrderPositionEntity,
-                  filterOptions: [{ token: OrderPositionEntity.token(op => op.order.entity!.projects).any(), value: ctx.value.owner }],
+                  filterOptions: [{ token: OrderPositionEntity.token(op => op.order.entity!.projects).any(), value: ctx.value.domain }],
                   groupResults: true
                 }}
                 valueToken={OrderPositionEntity.token(op => op.entity.totalPrice).sum()}
@@ -247,24 +247,24 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
         <Tab eventKey="procedure" className="bc-tab-vertical-scroll" title={ProjectCharterMessage.Procedure.niceToString()} >
           {ctx.value.isNew || <div className="row">
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.method)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.method)!}
-                name={getToString(ctx.value.owner)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.method)} charter={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.method)!}
+                name={getToString(ctx.value.domain)} />
             </div>
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.roleDescription)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.roleDescription)!}
-                name={getToString(ctx.value.owner)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.roleDescription)} charter={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.roleDescription)!}
+                name={getToString(ctx.value.domain)} />
             </div>
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.summary)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.summary)!}
-                name={getToString(ctx.value.owner)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.summary)} charter={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.summary)!}
+                name={getToString(ctx.value.domain)} />
             </div>
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.changeManagement)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.changeManagement)!}
-                name={getToString(ctx.value.owner)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.changeManagement)} charter={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.changeManagement)!}
+                name={getToString(ctx.value.domain)} />
             </div>
             <div className="col-sm-2">
-              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.configurationManagement)} owner={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.configurationManagement)!}
-                name={getToString(ctx.value.owner)} />
+              <ProjectCharterTextBlockLine ctx={ctx.subCtx(s => s.configurationManagement)} charter={toLite(ctx.value)} propertyRoute={CharterEntity.tryPropertyRoute(pc => pc.configurationManagement)!}
+                name={getToString(ctx.value.domain)} />
             </div>
           </div>}
           <MarkdownLine ctx={ctx.subCtx(b => b.businessImplementation)} />

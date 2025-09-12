@@ -1,7 +1,7 @@
 
 namespace Meros.Project.Customers;
 
-[EntityKind(EntityKind.System, EntityData.Transactional)]
+[EntityKind(EntityKind.System, EntityData.Master)]
 public class CustomerProjectEntity : Entity
 {
     public Lite<CustomerEntity> Customer { get; set; }

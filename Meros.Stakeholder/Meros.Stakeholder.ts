@@ -59,7 +59,7 @@ export type StakeholderDegreeOfAffectedness =
 export const StakeholderEntity: Type<StakeholderEntity> = new Type<StakeholderEntity>("Stakeholder");
 export interface StakeholderEntity extends Entities.Entity {
   Type: "Stakeholder";
-  owner: Entities.Lite<Project.IDomainEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   member: Entities.Lite<Project.IDomainMember> | null;
   name: string;
   role: string;
@@ -113,7 +113,7 @@ export namespace StakeholderMessage {
 export const StakeholderModel: Type<StakeholderModel> = new Type<StakeholderModel>("StakeholderModel");
 export interface StakeholderModel extends Entities.ModelEntity {
   Type: "StakeholderModel";
-  owner: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.ProjectEntity>;
 }
 
 export namespace StakeholderOperation {
@@ -137,7 +137,7 @@ export interface StakeholderStrategyEmbedded extends Entities.EmbeddedEntity {
 export const StakeholderTemplateEntity: Type<StakeholderTemplateEntity> = new Type<StakeholderTemplateEntity>("StakeholderTemplate");
 export interface StakeholderTemplateEntity extends Entities.Entity {
   Type: "StakeholderTemplate";
-  owner: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.ProjectEntity>;
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 

@@ -32,7 +32,7 @@ export namespace StatusReportClient {
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
 
     Navigator.addSettings(new EntitySettings(StatusReportEntity, a => {
-      if (ProgramEntity.isLite(a.owner))
+      if (ProgramEntity.isLite(a.domain))
         return import('./Templates/CombinedStatusReport');
       else
         return import('../Meros.StatusReport/Templates/StatusReport');
@@ -40,7 +40,7 @@ export namespace StatusReportClient {
 
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
 
-    DomainRoleOptions.registerMixin(DomainRoleStatusReportMixin, b => b.statusReport, StatusReportEntity.tryPropertyRoute(a => a.owner));
+    DomainRoleOptions.registerMixin(DomainRoleStatusReportMixin, b => b.statusReport, StatusReportEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.getSettings(UserQueryEntity)!.overrideView((rep) => {
       rep.insertAfterLine(u => u.includeDefaultFilters, ctx => [
@@ -61,7 +61,7 @@ export namespace StatusReportClient {
     Operations.addSettings(new EntityOperationSettings(StatusReportOperation.SendEmail, {
       icon: "envelope",
       onClick: async eoc => {
-        Navigator.view(StakeholderEmailRecipientsModel.New({ owner: eoc.entity.owner }))
+        Navigator.view(StakeholderEmailRecipientsModel.New({ domain: eoc.entity.domain }))
           .then(m => {
             if (m && m.accessToken && m.stakeholders.length > 0) {
               Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, m)
@@ -93,22 +93,22 @@ export namespace StatusReportClient {
     }));
 
     Constructor.registerConstructor(StatusReportEntity, async props => {
-      var owner = props?.owner ?? await ProjectClient.getProject()
+      var domain = props?.domain ?? await ProjectClient.getProject()
 
-      if (owner == null)
+      if (domain == null)
         return undefined;
-      if (ProjectEntity.isLite(owner)) {
-        var customers = await ProjectClient.getProjectCustomers(owner);
+      if (ProjectEntity.isLite(domain)) {
+        var customers = await ProjectClient.getProjectCustomers(domain);
 
         var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
 
         if (cus == null && customers.length > 0)
           return;
 
-        return await Operations.API.constructFromLite(owner, StatusReportOperation.NewStatusReport, cus);
+        return await Operations.API.constructFromLite(domain, StatusReportOperation.NewStatusReport, cus);
       }
       else
-        return await Operations.API.constructFromLite(owner, StatusReportOperation.NewStatusReport);
+        return await Operations.API.constructFromLite(domain, StatusReportOperation.NewStatusReport);
 
     });
 

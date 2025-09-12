@@ -58,11 +58,11 @@ public static class AssumptionLogic
                         {
                             var risk = new RiskEntity
                             {
-                                Owner = e.Project,
+                                Domain = e.Project,
                                 Customer = customer,
                                 Date = Clock.Now.ToDateOnly(),
                                 Title = AssumptionMessage.RiskFromAssumption0.NiceToString(e.ToString()),
-                                RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Owner.Is(e.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                                RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Domain.Is(e.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                                 Status = RiskStatusType.Draft,                                
                             }.SetMixin((RiskAssumptionMixin r) => r.Assumption, e.ToLite()).Save();
                         }

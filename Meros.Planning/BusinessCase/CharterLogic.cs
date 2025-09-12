@@ -19,17 +19,17 @@ public static class CharterLogic
     [AutoExpressionField]
     public static ProjectCharterTemplateEntity? ReportTemplate(this CharterEntity e) =>
     As.Expression(() => Database.Query<ProjectCharterTemplateEntity>()
-        .Where(pt => pt.Source.Is(e.Owner))
+        .Where(pt => pt.Source.Is(e.Domain))
         .FirstOrDefault());
 
     [AutoExpressionField]
     public static decimal ExpectedTotalCost(this CharterEntity entity) => As.Expression(() => 
-        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(entity.Owner) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
+        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(entity.Domain) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
     );
 
     [AutoExpressionField]
     public static IQueryable<CharterTextBlockEntity> TextBlocks(this CharterEntity e) =>
-        As.Expression(() => Database.Query<CharterTextBlockEntity>().Where(a => a.Owner.Is(e)));
+        As.Expression(() => Database.Query<CharterTextBlockEntity>().Where(a => a.Charter.Is(e)));
 
     public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
     {
@@ -43,7 +43,7 @@ public static class CharterLogic
                 {
                     Entity = e,
                     e.Id,
-                    e.Owner,
+                    e.Domain,
                     e.ProjectSummary
                 });
 
@@ -66,13 +66,13 @@ public static class CharterLogic
             sb.Include<CharterTextBlockEntity>()
                 .WithSave(ProjectCharterTextBlockOperation.Save)
                 .WithDelete(ProjectCharterTextBlockOperation.Delete)
-                .WithUniqueIndex(pt => new { pt.Name, pt.Property }, pt => pt.Owner == null)
+                .WithUniqueIndex(pt => new { pt.Name, pt.Property }, pt => pt.Charter == null)
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.Name,
-                    e.Owner,
+                    e.Charter,
                     e.Property,
                     e.Text
                 });
@@ -92,7 +92,7 @@ public class ProjectCharterGraph : Graph<CharterEntity>
             {
                 CharterTextBlockEntity?[] current = [e.Method, e.Summary, e.ChangeManagement, e.ConfigurationManagement, e.RoleDescription];
                 e.Save();
-                var error = current.NotNull().Where(tb => tb.Owner != null && !tb.Owner.Is(e)).ToList();
+                var error = current.NotNull().Where(tb => tb.Charter != null && !tb.Charter.Is(e)).ToList();
                 
                 if (error.Any())
                     throw new InvalidOperationException($"The Owner of Text Block is not this project charter.\n {error.ToString("\n")}");

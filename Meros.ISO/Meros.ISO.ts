@@ -93,7 +93,7 @@ export namespace DocumentQMCriteriaOperation {
 export const DocumentQMEntity: Type<DocumentQMEntity> = new Type<DocumentQMEntity>("DocumentQM");
 export interface DocumentQMEntity extends Entities.Entity {
   Type: "DocumentQM";
-  source: Entities.Lite<Entities.Entity> | null;
+  source: Entities.Lite<Entities.Entity>;
   type: Entities.Lite<DocumentTypeEntity>;
   name: string | null;
   description: string | null;

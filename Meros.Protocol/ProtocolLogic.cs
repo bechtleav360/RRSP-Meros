@@ -110,7 +110,7 @@ public static class ProtocolLogic
     [AutoExpressionField]
     public static ProtocolTemplateEntity? ReportTemplate(this MeetingProtocolEntity e) =>
     As.Expression(() => Database.Query<ProtocolTemplateEntity>()
-        .Where(pt => pt.Owner.Is(e.Domain) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+        .Where(pt => pt.Domain.Is(e.Domain) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
         .OrderByDescending(pt => pt.Customer)
         .FirstOrDefault());
 
@@ -256,12 +256,12 @@ public static class ProtocolLogic
             sb.Include<ProtocolTemplateEntity>()
                 .WithSave(ProtocolTemplateOperation.Save)
                 .WithDelete(ProtocolTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Owner, t.Customer })
+                .WithUniqueIndex(t => new { t.Domain, t.Customer })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Owner,
+                    e.Domain,
                     e.Customer,
                     e.Template
                 });

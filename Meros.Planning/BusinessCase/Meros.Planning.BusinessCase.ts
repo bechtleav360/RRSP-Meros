@@ -27,7 +27,7 @@ export interface BusinessCaseBaselineEmbedded extends Entities.EmbeddedEntity {
 export const BusinessCaseEntity: Type<BusinessCaseEntity> = new Type<BusinessCaseEntity>("BusinessCase");
 export interface BusinessCaseEntity extends Entities.Entity {
   Type: "BusinessCase";
-  owner: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.ProjectEntity>;
   clientSummary: string | null;
   reasons: string | null;
   reasonGoals: Entities.MList<Entities.Lite<PSC.ProjectGoalEntity>>;
@@ -82,7 +82,7 @@ export namespace BusinessCaseOperation {
 export const CharterEntity: Type<CharterEntity> = new Type<CharterEntity>("Charter");
 export interface CharterEntity extends Entities.Entity {
   Type: "Charter";
-  owner: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.ProjectEntity>;
   projectSummary: string | null;
   scopeSummary: string | null;
   inScopeRequirements: Entities.MList<Entities.Lite<PSC.ProjectRequirementEntity>>;
@@ -122,7 +122,7 @@ export const CharterTextBlockEntity: Type<CharterTextBlockEntity> = new Type<Cha
 export interface CharterTextBlockEntity extends Entities.Entity {
   Type: "CharterTextBlock";
   name: string;
-  owner: Entities.Lite<CharterEntity> | null;
+  charter: Entities.Lite<CharterEntity> | null;
   property: Basics.PropertyRouteEntity;
   text: string;
 }

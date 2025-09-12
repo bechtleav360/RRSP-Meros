@@ -8,7 +8,7 @@ namespace Meros.Risk;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class RiskEntity : Entity
 {
-    public Lite<IDomainEntity> Owner { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 
@@ -89,7 +89,7 @@ public class RiskEntity : Entity
     public EscalationLevel CurrentEscalationLevel { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Title} - {Owner} {Customer}");
+    public override string ToString() => As.Expression(() => $"{Title} - {Domain} {Customer}");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
@@ -155,7 +155,7 @@ public class RiskAssessmentHistoryEmbedded : EmbeddedEntity
 
 public class ProjectRiskModel : ModelEntity
 {
-    public Lite<ProjectEntity> Owner { get; set; }
+    public Lite<ProjectEntity> Domain { get; set; }
 }
 public enum EscalationLevel
 {
@@ -325,7 +325,7 @@ public class DomainRoleRiskMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Risk) && Risk != AccessLevel.None)
-            return dr.CompatibleWith(pi, (RiskEntity r) => r.Owner);
+            return dr.CompatibleWith(pi, (RiskEntity r) => r.Domain);
 
         return base.PropertyValidation(pi);
     }

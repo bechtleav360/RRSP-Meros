@@ -57,6 +57,11 @@ export interface DescriptiveItemEmbedded extends Entities.EmbeddedEntity {
   description: string | null;
 }
 
+export const DomainDashboardPartEntity: Type<DomainDashboardPartEntity> = new Type<DomainDashboardPartEntity>("DomainDashboardPart");
+export interface DomainDashboardPartEntity extends Entities.Entity {
+  Type: "DomainDashboardPart";
+}
+
 export const DomainLevel: EnumType<DomainLevel> = new EnumType<DomainLevel>("DomainLevel");
 export type DomainLevel =
   "Project" |
@@ -553,6 +558,11 @@ export namespace ProjectOperation {
   export const DeleteWithAlternative : Operations.DeleteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectOperation.DeleteWithAlternative");
 }
 
+export namespace ProjectPartOperation {
+  export const Save : Operations.ExecuteSymbol<DomainDashboardPartEntity> = registerSymbol("Operation", "ProjectPartOperation.Save");
+  export const Delete : Operations.DeleteSymbol<DomainDashboardPartEntity> = registerSymbol("Operation", "ProjectPartOperation.Delete");
+}
+
 export namespace ProjectPermission {
   export const CanCreateProject : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.CanCreateProject");
   export const AddNewUserToProjects : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.AddNewUserToProjects");
@@ -615,7 +625,7 @@ export type RemoveProjectFromUser =
 export const StakeholderEmailRecipientsModel: Type<StakeholderEmailRecipientsModel> = new Type<StakeholderEmailRecipientsModel>("StakeholderEmailRecipientsModel");
 export interface StakeholderEmailRecipientsModel extends Entities.ModelEntity {
   Type: "StakeholderEmailRecipientsModel";
-  owner: Entities.Lite<IDomainEntity>;
+  domain: Entities.Lite<IDomainEntity>;
   orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   stakeholders: Entities.MList<ProjectEmailRecipientEmbedded>;
   accessToken: string;

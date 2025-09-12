@@ -58,13 +58,13 @@ public static class ObjectiveLogic
                  .OverrideConstruct(prev => (original, args) =>
                  {
                      var psr = prev(original, args);
-                     psr?.Mixin<ProjectStatusKeyResultsMixin>().KeyResults.AddRange(GetKeyResult(original.Owner));
+                     psr?.Mixin<ProjectStatusKeyResultsMixin>().KeyResults.AddRange(GetKeyResult(original.Domain));
                      return psr;
                  });
 
             new Graph<StatusReportEntity>.Execute(ProcesStatusReportObjectivesOperation.PublishToObjectives)
             {
-                CanExecute = psr => psr.Owner.InDB(p => p.LastStatusReport()!.ToLite()).Is(psr) ? null : "Not last",
+                CanExecute = psr => psr.Domain.InDB(p => p.LastStatusReport()!.ToLite()).Is(psr) ? null : "Not last",
                 Execute = (psr, args) =>
                 {
                     using(new EntityCache())

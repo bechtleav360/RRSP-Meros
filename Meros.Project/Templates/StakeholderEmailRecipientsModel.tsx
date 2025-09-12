@@ -18,11 +18,11 @@ export default function StakeholderEmailRecipients(p: { ctx: TypeContext<Stakeho
 
     return AzureADClient.getAccessToken()
       .then(at => {
-        if (!ctx.value.owner && !ctx.value.orderProject)
+        if (!ctx.value.domain && !ctx.value.orderProject)
           return Promise.resolve(null);
 
-        if (ctx.value.owner && ProjectEntity.isLite(ctx.value.owner))
-          return ProjectClient.API.getStakeholderEmailRecipients(ctx.value.owner).then(model => {
+        if (ctx.value.domain && ProjectEntity.isLite(ctx.value.domain))
+          return ProjectClient.API.getStakeholderEmailRecipients(ctx.value.domain).then(model => {
             if (model != null) {
               ctx.value.stakeholders = model.stakeholders;
               ctx.value.accessToken = at;

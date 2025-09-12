@@ -173,7 +173,7 @@ export namespace WorkLogsClient {
 
     Navigator.getSettings(TaskEntity)!.overrideView((rep) => {
       if (!rep.ctx.value.isNew) {
-        if (BillingRuleEntity.tryTypeInfo()) {
+        if (Finder.isFindable(BillingRuleEntity.typeName, false, rep.ctx.value.project)) {
           rep.insertAfterLine(u => u.dueDate, ctx => [
             <>
               <hr />
