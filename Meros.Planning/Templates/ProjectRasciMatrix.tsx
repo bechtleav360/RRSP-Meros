@@ -14,7 +14,7 @@ export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectEntity>}
   return (<fieldset>
     <legend>{RASCIMatrixEntity.nicePluralName()}</legend>
     <SearchValueLine create='ifNull' ctx={ctx} valueToken={ProjectEntity.token(a => a.entity).expression<RASCIMatrixEntity>("RASCIMatrix")} deps={[ctx.frame?.refreshCount]}
-      onCreate={() => Constructor.construct(RASCIMatrixEntity, { owner: toLite(ctx.value) }).then(entity => entity && Navigator.view(entity))}
+      onCreate={() => Constructor.construct(RASCIMatrixEntity, { domain: toLite(ctx.value) }).then(entity => entity && Navigator.view(entity))}
         onExplored={() => ctx.frame?.frameComponent.forceUpdate()} />    
   </fieldset>);
 }

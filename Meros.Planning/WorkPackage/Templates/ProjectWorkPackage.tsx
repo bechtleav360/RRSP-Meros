@@ -155,7 +155,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
             findOptions={{
               queryName: RiskEntity,
               filterOptions: [
-                { token: RiskEntity.token(wp => wp.owner), value: project, frozen: true },
+                { token: RiskEntity.token(wp => wp.domain), value: project, frozen: true },
               ]
             }}
           />

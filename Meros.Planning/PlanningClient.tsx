@@ -54,9 +54,9 @@ export namespace PlanningClient {
     Constructor.registerConstructor(RASCIMatrixEntity, async props => {
       var template = await Finder.find<RASCIMatrixTemplateEntity>({queryName: RASCIMatrixTemplateEntity});
       if (template == null)
-        return RASCIMatrixEntity.New({ owner: props?.owner });
+        return RASCIMatrixEntity.New({ domain: props?.domain });
 
-      return await Operations.API.constructFromLite(template, RASCIMatrixOperation.CreateFromTemplate, props?.owner);
+      return await Operations.API.constructFromLite(template, RASCIMatrixOperation.CreateFromTemplate, props?.domain);
     });
   
     Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {

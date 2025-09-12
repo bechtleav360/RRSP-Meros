@@ -16,7 +16,7 @@ export default function StakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }
   const [refreshCount, setRefreshCount] = React.useState(0);
 
   var stakeholders = useAPI(() => Finder.fetchEntities({
-    queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.owner), value: ctx.value }]
+    queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.domain), value: ctx.value }]
   }), [ctx.value, refreshCount]);
   return (
     <div style={{ overflowX: 'hidden' }}>
@@ -49,7 +49,7 @@ export default function StakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }
       queryName: StakeholderEntity,
       includeDefaultFilters: false,
       filterOptions: [
-        { token: StakeholderEntity.token(a => a.owner), value: ctx.value },
+        { token: StakeholderEntity.token(a => a.domain), value: ctx.value },
         { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
         { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
         { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },

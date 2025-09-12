@@ -54,10 +54,10 @@ export namespace RiskClient {
       vr.insertAfterLine(pp => pp.print, ctx => [<CheckboxLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
     });
 
-    DomainRoleOptions.registerMixin(DomainRoleRiskMixin, b => b.risk, RiskEntity.tryPropertyRoute(a => a.owner));
+    DomainRoleOptions.registerMixin(DomainRoleRiskMixin, b => b.risk, RiskEntity.tryPropertyRoute(a => a.domain));
 
     Constructor.registerConstructor(RiskEntity, async props => {
-      var proj = props?.owner ?? await ProjectClient.getProject()
+      var proj = props?.domain ?? await ProjectClient.getProject()
   
       if (proj == null)
         return undefined;
@@ -78,7 +78,7 @@ export namespace RiskClient {
       contextual: {
         isVisible: () => true,
         onClick: async coc => {
-          var project = await ProjectClient.getOtherProject(coc.getValueFromSearchControl(RiskEntity.token(pr => pr.owner)));
+          var project = await ProjectClient.getOtherProject(coc.getValueFromSearchControl(RiskEntity.token(pr => pr.domain)));
           if (project == null)
             return;
   
@@ -94,7 +94,7 @@ export namespace RiskClient {
       contextualFromMany: {
         isVisible: () => true,
         onClick: async coc => {
-          var project = await ProjectClient.getOtherProject(coc.getValueFromSearchControl(RiskEntity.token(pr => pr.owner)));
+          var project = await ProjectClient.getOtherProject(coc.getValueFromSearchControl(RiskEntity.token(pr => pr.domain)));
           if (project == null)
             return;
   

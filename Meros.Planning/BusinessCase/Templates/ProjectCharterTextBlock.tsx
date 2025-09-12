@@ -17,9 +17,9 @@ import { ShowCount } from '../../../../Framework/Extensions/Signum.Toolbar/Signu
 export default function CharterTextBlock(p: { ctx: TypeContext<CharterTextBlockEntity> }): React.JSX.Element | string{
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
 
-  var filterOption = !ctx.value.property ? undefined : CharterEntity.isLite(p.ctx.value.owner) ? undefined : { token: "Entity." + ctx.value.property.path, value: ctx.value };
+  var filterOption = !ctx.value.property ? undefined : CharterEntity.isLite(p.ctx.value.charter) ? undefined : { token: "Entity." + ctx.value.property.path, value: ctx.value };
 
-  var propertyRoutes = useAPI(() => ctx.value.owner ? Promise.resolve(null) : PlanningClient.API.getProjectCharterPropertyRoutes(), []);
+  var propertyRoutes = useAPI(() => ctx.value.charter ? Promise.resolve(null) : PlanningClient.API.getProjectCharterPropertyRoutes(), []);
 
   var sowCount = useAPI(signal => ctx.value.isNew || filterOption == undefined ? Promise.resolve(null) : Finder.getResultTable({
     queryName: CharterEntity,
@@ -37,13 +37,13 @@ export default function CharterTextBlock(p: { ctx: TypeContext<CharterTextBlockE
       {sowCount > 0 && <div className="alert alert-warning">{ProjectCharterMessage.ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere.niceToString()}</div>}
       <div className="row">
         <div className="col-sm-3">
-          <AutoLine ctx={ctx.subCtx(t => t.name)} readOnly={ctx.value.owner ? true : undefined} />
+          <AutoLine ctx={ctx.subCtx(t => t.name)} readOnly={ctx.value.charter ? true : undefined} />
         </div>
         <div className="col-sm-3">
           {propertyRoutes ? <EntityCombo ctx={ctx.subCtx(t => t.property)} data={propertyRoutes.map(pr => toLiteFat(pr))} /> : <EntityLine ctx={ctx.subCtx(t => t.property)} readOnly={true} />}
         </div>
         <div className="col-sm-3">
-          {ctx.value.owner && <EntityLine ctx={ctx.subCtx(t => t.owner)} readOnly />}
+          {ctx.value.charter && <EntityLine ctx={ctx.subCtx(t => t.charter)} readOnly />}
         </div>
         <div className="col-sm-3">
           {!ctx.value.isNew && filterOption && <SearchValueLine ctx={ctx.subCtx({ labelColumns: 6 })} findOptions={{ queryName: CharterEntity, filterOptions: [filterOption] }} initialValue={sowCount} />}
@@ -57,7 +57,7 @@ export default function CharterTextBlock(p: { ctx: TypeContext<CharterTextBlockE
 
 export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlockEntity | null>, charter: Lite<CharterEntity> | null, propertyRoute: PropertyRoute, name: string } & LineBaseProps): React.JSX.Element {
   const forceUpdate = useForceUpdate();
-  var btnDisabled = p.ctx?.value == null || is(p.ctx.value.owner, p.charter);
+  var btnDisabled = p.ctx?.value == null || is(p.ctx.value.charter, p.charter);
   return (
     <EntityCombo ctx={p.ctx} view readOnly={p.readOnly}
       remove
@@ -67,8 +67,8 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
           { token: CharterTextBlockEntity.token(t => t.property.path), value: p.propertyRoute.member?.name },
           {
             groupOperation: 'Or', filters: [
-              { token: CharterTextBlockEntity.token(t => t.owner), value: p.charter },
-              { token: CharterTextBlockEntity.token(t => t.owner), value: null},
+              { token: CharterTextBlockEntity.token(t => t.charter), value: p.charter },
+              { token: CharterTextBlockEntity.token(t => t.charter), value: null},
             ]
           }
         ]
@@ -78,8 +78,8 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
           var textBlock = e.newValue as CharterTextBlockEntity;
           if (!textBlock)
             return;
-          if (!is(textBlock.owner, p.charter) && CharterEntity.isLite(textBlock.owner)) {
-            p.ctx.value = CharterTextBlockEntity.New({ owner: p.charter, property: textBlock.property, name: p.name, text: textBlock.text });
+          if (!is(textBlock.charter, p.charter) && CharterEntity.isLite(textBlock.charter)) {
+            p.ctx.value = CharterTextBlockEntity.New({ charter: p.charter, property: textBlock.property, name: p.name, text: textBlock.text });
             p.ctx.value.modified = true;
           }
           forceUpdate();
@@ -90,7 +90,7 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
         return ProjectClient.API.getPropertyRoute(p.propertyRoute!).then(pr => {
           if (!pr)
             return;
-          return Promise.resolve(CharterTextBlockEntity.New({ name: p.name, property: pr, owner: p.charter }));
+          return Promise.resolve(CharterTextBlockEntity.New({ name: p.name, property: pr, charter: p.charter }));
         });
       }}
       extraButtons={ec => CharterEntity.isLite(p.charter) && <button className="sf-line-button input-group-text" disabled={btnDisabled} style={{ opacity: btnDisabled ? 0.3 : undefined }}
@@ -101,7 +101,7 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
           if (!entity)
             return;
 
-          var textBlock = await Navigator.view(CharterTextBlockEntity.New({ owner: p.charter, property: entity.property, name: p.name, text: entity.text }));
+          var textBlock = await Navigator.view(CharterTextBlockEntity.New({ charter: p.charter, property: entity.property, name: p.name, text: entity.text }));
 
           if (!textBlock)
             return;

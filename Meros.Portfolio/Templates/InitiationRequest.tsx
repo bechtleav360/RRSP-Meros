@@ -71,7 +71,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       queryName: StakeholderEntity,
       includeDefaultFilters: false,
       filterOptions: [
-        { token: StakeholderEntity.token(a => a.owner), value: ctx.value },
+        { token: StakeholderEntity.token(a => a.domain), value: ctx.value },
         { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
         { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
         { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },
@@ -353,7 +353,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                   create
                   findOptions={{
                     queryName: StakeholderEntity,
-                    filterOptions: [{ token: StakeholderEntity.token(a => a.owner), value: ctx.value, frozen: true },]
+                    filterOptions: [{ token: StakeholderEntity.token(a => a.domain), value: ctx.value, frozen: true },]
                   }}
                   onSearch={() => updateVersion()}
                 />

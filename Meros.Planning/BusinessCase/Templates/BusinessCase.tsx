@@ -44,7 +44,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
 
             <div className="row">
               <div className="col-sm-3">
-                <EntityLine ctx={ctx.subCtx(b => b.owner)} readOnly view={false} label={BusinessCaseMessage.ProjectName.niceToString()} />
+                <EntityLine ctx={ctx.subCtx(b => b.domain)} readOnly view={false} label={BusinessCaseMessage.ProjectName.niceToString()} />
               </div>
               <div className="col-sm-9">
                 <MarkdownLine ctx={ctx.subCtx(b => b.clientSummary)} />

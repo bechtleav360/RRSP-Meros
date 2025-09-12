@@ -25,15 +25,15 @@ export default function StakeholderManagementPage(): React.JSX.Element {
   var model = React.useMemo(() => {
     var m = StakeholderModel.New();
     if (params.projectId)
-      m.owner = newLite(ProjectEntity, params.projectId);
+      m.domain = newLite(ProjectEntity, params.projectId);
     return m;
   }, [params.projectId]);
 
-  var wordTemplate = useAPI(() => StakeholderClient.API.getContactListTemplate(model.owner.id!.toString()), [model.owner]);
+  var wordTemplate = useAPI(() => StakeholderClient.API.getContactListTemplate(model.domain.id!.toString()), [model.domain]);
 
   var stakeholders = useAPI(() => Finder.fetchEntities({
-    queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.owner), value: model.owner }]
-  }), [model.owner, refreshCount]);
+    queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.domain), value: model.domain }]
+  }), [model.domain, refreshCount]);
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
   return (
     <div>
@@ -42,26 +42,26 @@ export default function StakeholderManagementPage(): React.JSX.Element {
       </div>
       <div className="row">
         <div className="col-sm-3">
-          <AutoFocus> <EntityLine ctx={ctx.subCtx(m => m.owner)} onChange={forceUpdate} /> </AutoFocus>
+          <AutoFocus> <EntityLine ctx={ctx.subCtx(m => m.domain)} onChange={forceUpdate} /> </AutoFocus>
         </div>
         <div className="col-sm-3">
         </div>
       </div>
       <br />
-      {ctx.value.owner &&
+      {ctx.value.domain &&
         <div>
           <SearchControl
             hideFullScreenButton
             findOptions={{
               queryName: StakeholderEntity,
-              filterOptions: [{ token: StakeholderEntity.token(a => a.owner), value: ctx.value.owner, frozen: true },]
+              filterOptions: [{ token: StakeholderEntity.token(a => a.domain), value: ctx.value.domain, frozen: true },]
             }}
             onSearch={() => setRefreshCount(refreshCount + 1)}
             extraButtons={sc => [
               {
                 order: 10, button: <button className="btn btn-outline-success" disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
                   onClick={() => {
-                  WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.owner }).then(response => {
+                  WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.domain }).then(response => {
                     if (!response)
                       return;
 
@@ -91,7 +91,7 @@ export default function StakeholderManagementPage(): React.JSX.Element {
       queryName: StakeholderEntity,
       includeDefaultFilters: false,
       filterOptions: [
-        { token: StakeholderEntity.token(a => a.owner), value: model.owner },
+        { token: StakeholderEntity.token(a => a.domain), value: model.domain },
         { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
         { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
         { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },

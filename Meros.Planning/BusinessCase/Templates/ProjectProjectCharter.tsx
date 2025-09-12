@@ -15,9 +15,9 @@ export default function ProjectProjectCharter(p: { ctx: TypeContext<ProjectEntit
 
   const projectCharter = useAPI(() => Finder.fetchEntities({
     queryName: CharterEntity,
-    filterOptions: [{ token: CharterEntity.token(bc => bc.entity.owner), value: ctx.value }]
+    filterOptions: [{ token: CharterEntity.token(bc => bc.entity.domain), value: ctx.value }]
   }).then(list => {
-    return list.firstOrNull() ?? CharterEntity.New({ owner: toLite(ctx.value) });
+    return list.firstOrNull() ?? CharterEntity.New({ domain: toLite(ctx.value) });
   }), [version]);
 
   if (projectCharter === undefined)

@@ -34,11 +34,11 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
       {
         groupOperation: 'Or',
         filters: [
-          { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+          { token: RiskEntity.token(e => e.entity.domain), value: p.portfolio },
           { token: RiskEntity.token(e => e.entity).expression<Lite<IDomainEntity>>("EscallatedOwners").any(), value: p.portfolio },
         ]
       },
-      { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+      { token: RiskEntity.token(e => e.entity.domain), value: p.portfolio },
       { token: RiskEntity.token(e => e.entity.status), value: "Active"}
     ]
   }), [p.portfolio, refreshCount]);
@@ -69,14 +69,14 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
         <div>
           <SearchControl
             hideFullScreenButton
-            onCreate={sc => Constructor.construct(RiskEntity, { owner: toLite(p.portfolio) }).then(r => r && Navigator.view(r))}
+            onCreate={sc => Constructor.construct(RiskEntity, { domain: toLite(p.portfolio) }).then(r => r && Navigator.view(r))}
             findOptions={{
               queryName: RiskEntity,
               filterOptions: [
                 {
                   groupOperation: 'Or',
                   filters: [
-                    { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+                    { token: RiskEntity.token(e => e.entity.domain), value: p.portfolio },
                     { token: RiskEntity.token(e => e.entity).expression<Lite<IDomainEntity>>("EscallatedOwners").any(), value: p.portfolio },
                   ]
                 },
@@ -144,7 +144,7 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                         {
                           groupOperation: 'Or',
                           filters: [
-                            { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+                            { token: RiskEntity.token(e => e.entity.domain), value: p.portfolio },
                             { token: RiskEntity.token(e => e.entity).expression<Lite<IDomainEntity>>("EscallatedOwners").any(), value: p.portfolio },
                           ]
                         },
@@ -186,7 +186,7 @@ export default function PortfolioRiskManagement(p: { portfolio: PortfolioEntity 
                         {
                           groupOperation: 'Or',
                           filters: [
-                            { token: RiskEntity.token(e => e.entity.owner), value: p.portfolio },
+                            { token: RiskEntity.token(e => e.entity.domain), value: p.portfolio },
                             { token: RiskEntity.token(e => e.entity).expression<Lite<IDomainEntity>>("EscallatedOwners").any(), value: p.portfolio },
                           ]
                         },

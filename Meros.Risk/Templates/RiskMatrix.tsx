@@ -20,7 +20,7 @@ export default function RiskMatrix(p: { ctx: TypeContext<ProjectEntity> }): Reac
 
   var risks = useAPI(() => Finder.fetchEntities({
     queryName: RiskEntity, filterOptions: [
-      { token: RiskEntity.token(e => e.entity.owner), value: ctx.value},
+      { token: RiskEntity.token(e => e.entity.domain), value: ctx.value},
       { token: RiskEntity.token(e => e.entity.status), value: "Active" }
     ]
   }), [ctx.value, refreshCount]);
@@ -68,7 +68,7 @@ export default function RiskMatrix(p: { ctx: TypeContext<ProjectEntity> }): Reac
                   queryName: RiskEntity,
                   includeDefaultFilters: false,
                   filterOptions: [
-                    { token: RiskEntity.token(a => a.owner), value: ctx.value},
+                    { token: RiskEntity.token(a => a.domain), value: ctx.value},
                     { token: RiskEntity.token(a => a.type), value: "Risk" },
                     { token: RiskEntity.token(a => a.status), value: "Active" },
                     { token: RiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },
@@ -104,7 +104,7 @@ export default function RiskMatrix(p: { ctx: TypeContext<ProjectEntity> }): Reac
                   queryName: RiskEntity,
                   includeDefaultFilters: false,
                   filterOptions: [
-                    { token: RiskEntity.token(a => a.owner), value: ctx.value},
+                    { token: RiskEntity.token(a => a.domain), value: ctx.value},
                     { token: RiskEntity.token(a => a.type), value: "Chance" },
                     { token: RiskEntity.token(a => a.status), value: "Active" },
                     { token: RiskEntity.token(a => a.probability), operation: 'GreaterThanOrEqual', value: cc.probability.minValue },

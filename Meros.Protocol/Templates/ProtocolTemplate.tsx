@@ -11,10 +11,10 @@ export default function ProtocolTemplate(p: { ctx: TypeContext<ProtocolTemplateE
 
   return (
     <div>
-      <EntityLine ctx={ctx.subCtx(w => w.owner)} readOnly />
+      <EntityLine ctx={ctx.subCtx(w => w.domain)} readOnly />
       <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
         queryName: CustomerEntity,
-        filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.owner }]
+        filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
       }}/>
       <EntityLine ctx={ctx.subCtx(w => w.template)}
         findOptions={{

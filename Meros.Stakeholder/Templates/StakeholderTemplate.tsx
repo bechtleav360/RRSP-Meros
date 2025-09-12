@@ -9,7 +9,7 @@ export default function StakeholderTemplate(p: { ctx: TypeContext<StakeholderTem
 
   return (
     <div>
-      <EntityLine ctx={ctx.subCtx(w => w.owner)} readOnly />
+      <EntityLine ctx={ctx.subCtx(w => w.domain)} readOnly />
       <EntityLine ctx={ctx.subCtx(w => w.template)}
         findOptions={{
           queryName: WordTemplateEntity,
