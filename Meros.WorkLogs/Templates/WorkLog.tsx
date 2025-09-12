@@ -1083,15 +1083,15 @@ export function TypicalDay({ x, width, baseY, typicalDay, yTime, maxY }:
     <rect
       x={x} width={width}
       y={baseY} height={yTime(typicalDay.startWorkTime)}
-      style={{ fill: "rgb(241, 241, 241)" }} />
+      style={{ fill: "var(--bs-secondary-bg)" }} />
     <rect
       x={x} width={width}
       y={baseY + yTime(typicalDay.startLunchTime)} height={yTime(typicalDay.endLunchTime) - yTime(typicalDay.startLunchTime)}
-      style={{ fill: "rgb(241, 241, 241)" }} />
+      style={{ fill: "var(--bs-secondary-bg)" }} />
     <rect
       x={x} width={width}
       y={baseY + yTime(typicalDay.endWorkTime)} height={maxY - yTime(typicalDay.endWorkTime)}
-      style={{ fill: "rgb(241, 241, 241)" }} />
+      style={{ fill: "var(--bs-secondary-bg)" }} />
   </>;
 }
 

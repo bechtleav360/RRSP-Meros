@@ -102,7 +102,7 @@ export function RiskCategoryTableViewer(p: {
     <div>
       <table className="table ">
         <tbody>
-          <tr className="table-primary text-center">
+          <tr className="text-center">
             <th rowSpan={entity.probabilityRanges.length + 1} style={{ borderWidth: 0 }}>
               <div style={{ width: 0, whiteSpace: 'nowrap' }} >
                 <div style={{ transform: `translate(5px, ${entity.probabilityRanges.length * 30}px) rotate(-90deg)` }}>
@@ -113,7 +113,7 @@ export function RiskCategoryTableViewer(p: {
           </tr>
           {
             entity.probabilityRanges.orderByDescending(prob => prob.element.maxValue).map((prob, i) => <tr key={prob.rowId} >
-              <th className="table-primary text-end" scope="row" style={{ borderWidth: 0, width:"120px" }} >
+              <th className="text-end" scope="row" style={{ borderWidth: 0, width:"120px" }} >
                 {`${prob.element.name ?? ""} ${format.format(prob.element.minValue)} - ${format.format(prob.element.maxValue)}`}
               </th>
               {entity.impactRanges.map((impact, j) => {
@@ -137,7 +137,7 @@ export function RiskCategoryTableViewer(p: {
 
             </tr>)
           }
-          <tr className="table-primary text-center" >
+          <tr className="text-center" >
             <th style={{ borderWidth: 0 }} />
             <th scope="col" style={{ borderWidth: 0 }}></th>
             {
@@ -148,7 +148,7 @@ export function RiskCategoryTableViewer(p: {
               )
             }
           </tr>
-          <tr className="table-primary text-center">
+          <tr className="text-center">
             <th colSpan={2} style={{ borderWidth: 0 }} />
             <th scope="col " style={{ borderWidth: 0 }} colSpan={entity.impactRanges.length + 1} >{RiskCategoryTableMessage.Impact.niceToString()}</th>
           </tr>

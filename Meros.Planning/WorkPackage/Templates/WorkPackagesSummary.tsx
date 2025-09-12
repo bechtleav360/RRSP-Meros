@@ -55,31 +55,31 @@ export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[
         <table className="table table-bordered my-2">
           <tbody>
             <tr>
-              <th className="table-primary" style={{ width: '20%' }}>{ProjectWorkPackageEntity.nicePropertyName(wp => wp.startDate)}</th>
+              <th style={{ width: '20%' }}>{ProjectWorkPackageEntity.nicePropertyName(wp => wp.startDate)}</th>
               <td className="" style={{ width: '20%' }}><strong>{ISO2Local(startDate)}</strong></td>
-              <th className="table-primary" style={{ width: '20%' }}>{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.minimumEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
+              <th style={{ width: '20%' }}>{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.minimumEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className="" style={{ width: '40%' }}><strong>{leaves.sum(wp => wp.minimumEffort ?? 5)}</strong></td>
             </tr>
             <tr>
-              <th className="table-primary">{ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate)}</th>
+              <th>{ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate)}</th>
               <td className=""><strong>{ISO2Local(leaves.max(wp => wp.endDate)!)}</strong></td>
-              <th className="table-primary">{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.riskDrivenEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
+              <th>{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.riskDrivenEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className=""><strong>{leaves.sum(wp => wp.riskDrivenEffort ?? 5)}</strong></td>
             </tr>
             <tr>
-              <th className="table-primary">{WorkPackageMessage.EndDateWithBuffer0.niceToString().formatHtml(<small>{percentFormat.format(p.projectPlan?.planTolerance ?? 0)}</small>)}</th>
+              <th>{WorkPackageMessage.EndDateWithBuffer0.niceToString().formatHtml(<small>{percentFormat.format(p.projectPlan?.planTolerance ?? 0)}</small>)}</th>
               <td className=""><strong>{ISO2Local(endDate)}</strong></td>
-              <th className="table-primary">{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.plannedEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
+              <th>{`${ProjectWorkPackageEntity.nicePropertyName(wp => wp.plannedEffort)} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className=""><strong>{leaves.sum(wp => wp.plannedEffort ?? 5)}</strong></td>
             </tr>
             <tr>
-              <th className="table-primary">{WorkPackageMessage.Duration.niceToString()}</th>
+              <th>{WorkPackageMessage.Duration.niceToString()}</th>
               <td className=""><strong>{decimalFormat.format(duration)}</strong></td>
-              <th className="table-primary">{`${ProjectServiceEntity.nicePluralName()} (${ProjectMessage.PD.niceToString()})`}</th>
+              <th>{`${ProjectServiceEntity.nicePluralName()} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className=""><strong>{sumOfServicesEstimation}</strong></td>
             </tr>
             <tr>
-              <th className="table-primary">{WorkPackageMessage.NumberOfIterations.niceToString()}</th>
+              <th>{WorkPackageMessage.NumberOfIterations.niceToString()}</th>
               <td className=""><strong>{Math.ceil(duration / (p.projectPlan?.weeksPerSprint ?? 3))}</strong></td>
               <td></td>
               <td></td>
@@ -93,7 +93,7 @@ export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[
       <div className="col-sm-12">
         <h5 className='mt-2'>{ProjectWorkPackageEntity.nicePluralName()}</h5>
         <table className="table table-bordered table-striped my-2">
-          <thead className="table-primary text-center align-middle">
+          <thead className="text-center align-middle">
             <tr>
               <th className="" rowSpan={2} style={{ width: '20%' }}>{WorkPackageMessage.RoleName.niceToString()}</th>
               <th className="" colSpan={2} style={{ width: '20%' }}>{WorkPackageMessage.RequiredCapacity.niceToString()}</th>
@@ -134,7 +134,7 @@ export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[
       <div className="col-sm-12">
         <h5 className='mt-2'>{ProjectServiceEntity.nicePluralName()}</h5>
         <table className="table table-bordered table-striped my-2">
-          <thead className="table-primary text-center align-middle">
+          <thead className="text-center align-middle">
             <tr>
               <th className="" rowSpan={2} style={{ width: '20%' }}>{WorkPackageMessage.RoleName.niceToString()}</th>
               <th className="" colSpan={2} style={{ width: '20%' }}>{WorkPackageMessage.RequiredCapacity.niceToString()}</th>

@@ -17,7 +17,7 @@ export function StakeholderMap(p: {
     <div >
       <table className="table">
         <tbody>
-          <tr className="table-primary text-center">
+          <tr className="text-center">
             <th rowSpan={influenceLevels.length + 1} style={{ borderBottomWidth: "0px" }}>
               <div style={{ width: 0, whiteSpace: 'nowrap' }} >
                 <div style={{ transform: `translate(15px, ${influenceLevels.length * 30}px) rotate(-90deg)` }}>
@@ -28,7 +28,7 @@ export function StakeholderMap(p: {
           </tr>
           {
             influenceLevels.reverse().map((influence, i) => <tr key={i} >
-              <th className="table-primary text-end" scope="row" style={{ borderWidth: "0px" }}>
+              <th className="text-end" scope="row" style={{ borderWidth: "0px" }}>
                 <small>{influence}</small>
               </th>
               {affectednessLevels.map((affectedness, j) => {
@@ -47,19 +47,19 @@ export function StakeholderMap(p: {
 
             </tr>)
           }
-          <tr className="table-primary text-center">
+          <tr className="text-center">
             <th style={{ borderWidth: "0px" }}/>
             <th scope="col" style={{ borderWidth: "0px" }}></th>
             {
               affectednessLevels.map((affectedness, i) =>
-                <th className="table-primary text-center" key={i} scope="col" style={{ borderWidth: "0px", paddingTop:0 }}>
+                <th className="text-center" key={i} scope="col" style={{ borderWidth: "0px", paddingTop:0 }}>
                   <small>{affectedness}</small>
                 </th>
               )
             }
           </tr>
-          <tr className="table-primary text-center">
-            <th className="table-primary text-center" scope="col " colSpan={8} >{StakeholderMessage.AffectednessLevel.niceToString()}</th>
+          <tr className="text-center">
+            <th className="text-center" scope="col " colSpan={8} >{StakeholderMessage.AffectednessLevel.niceToString()}</th>
           </tr>
         </tbody>
       </table>
