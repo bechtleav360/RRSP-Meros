@@ -9,7 +9,7 @@ namespace Meros.ISO;
 public class DocumentQMEntity : Entity
 {
     [ImplementedBy(typeof(ProjectEntity), typeof(OrderProjectEntity))]
-    public Lite<Entity>? Source { get; set; }    
+    public Lite<Entity> Source { get; set; }    
 
     public Lite<DocumentTypeEntity> Type{ get; set; }
 
