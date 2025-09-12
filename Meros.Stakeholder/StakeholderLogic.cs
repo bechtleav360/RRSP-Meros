@@ -15,17 +15,17 @@ public static class StakeholderLogic
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && 
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && 
             s.ContactGroup == StakeholderContactGroup.Bechtle));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> CustomerContacts(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && 
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && 
             s.ContactGroup == StakeholderContactGroup.Customer));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && 
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && 
             s.ContactGroup == StakeholderContactGroup.Supplier));
 
     [AutoExpressionField]
@@ -35,7 +35,7 @@ public static class StakeholderLogic
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> Stakeholders(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(a => a.Owner.Is(e)));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(a => a.Domain.Is(e)));
 
     public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>?> getContactTemplateConfig)
     {
@@ -47,7 +47,7 @@ public static class StakeholderLogic
             getContactTemplate = getContactTemplateConfig;
 
             sb.Include<StakeholderEntity>()
-                .WithUniqueIndex(e => new {e.Owner, e.Name })
+                .WithUniqueIndex(e => new {e.Domain, e.Name })
                 .WithExpressionFrom((ProjectEntity p) => p.BechtleContacts(), StakeholderMessage.BechtleContacts.NiceToString)
                 .WithExpressionFrom((ProjectEntity p) => p.CustomerContacts(), StakeholderMessage.CustomerContacts.NiceToString)
                 .WithExpressionFrom((ProjectEntity p) => p.SupplierContacts(), StakeholderMessage.SupplierContacts.NiceToString)
@@ -58,7 +58,7 @@ public static class StakeholderLogic
                 {
                     Entity = e,
                     e.Id,
-                    e.Owner,
+                    e.Domain,
                     e.Member,
                     e.Name,
                     e.Role,
@@ -76,7 +76,7 @@ public static class StakeholderLogic
                     e.Responsible,
                 });
 
-            ProjectLogic.getEmailRecepients += project => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(project) && s.Email.HasText())
+            ProjectLogic.getEmailRecepients += project => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(project) && s.Email.HasText())
                     .Select(s => new ProjectEmailRecipientEmbedded
                     {
                         Name = s.Name,
@@ -127,7 +127,7 @@ public static class StakeholderLogic
                 {
                     Entity = e,
                     e.Id,
-                    e.Owner,
+                    e.Domain,
                     e.Template
                 });
         }

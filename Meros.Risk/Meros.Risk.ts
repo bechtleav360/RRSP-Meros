@@ -101,7 +101,7 @@ export interface ProjectRiskMixin extends Entities.MixinEntity {
 export const ProjectRiskModel: Type<ProjectRiskModel> = new Type<ProjectRiskModel>("ProjectRiskModel");
 export interface ProjectRiskModel extends Entities.ModelEntity {
   Type: "ProjectRiskModel";
-  owner: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.ProjectEntity>;
 }
 
 export const ProtocolRiskMixin: Type<ProtocolRiskMixin> = new Type<ProtocolRiskMixin>("ProtocolRiskMixin");
@@ -181,7 +181,7 @@ export interface RiskCellEmbedded extends Entities.EmbeddedEntity {
 export const RiskEntity: Type<RiskEntity> = new Type<RiskEntity>("Risk");
 export interface RiskEntity extends Entities.Entity {
   Type: "Risk";
-  owner: Entities.Lite<Project.IDomainEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   riskLibrary: Entities.Lite<RiskLibraryEntity> | null;
   date: string /*DateOnly*/;
@@ -307,7 +307,7 @@ export type RiskStatusType =
 export const RiskTemplateEntity: Type<RiskTemplateEntity> = new Type<RiskTemplateEntity>("RiskTemplate");
 export interface RiskTemplateEntity extends Entities.Entity {
   Type: "RiskTemplate";
-  owner: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.ProjectEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   template: Entities.Lite<Word.WordTemplateEntity>;
   onlyPercentTemplate: Entities.Lite<Word.WordTemplateEntity>;

@@ -70,7 +70,7 @@ export namespace ProtocolClient {
     Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
     Navigator.addSettings(new EntitySettings(ProtocolTemplateEntity, m => import('./Templates/ProtocolTemplate')));
 
-    DomainRoleOptions.registerMixin(DomainRoleProtocolMixin, b => b.protocol, MeetingProtocolEntity.propertyRouteAssert(a => a.domain));
+    DomainRoleOptions.registerMixin(DomainRoleProtocolMixin, b => b.protocol, MeetingProtocolEntity.tryPropertyRoute(a => a.domain));
 
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
       isVisible: eoc => false,

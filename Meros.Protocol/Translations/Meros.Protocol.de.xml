@@ -7,6 +7,9 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Index" Description="Index" />
   </Type>
+  <Type Name="DomainRoleProtocolMixin">
+    <Member Name="Protocol" Description="Protokoll" />
+  </Type>
   <Type Name="MeetingProtocolEmailTemplateType" Description="E-Mail-Vorlagentyp für Besprechungsprotokolle">
     <Member Name="External" Description="Extern" />
     <Member Name="Internal" Description="Intern" />
@@ -18,13 +21,13 @@
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Date" Description="Datum" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="EndTime" Description="Endzeit" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="Index" Description="Index" />
     <Member Name="IsConfidential" Description="Ist vertraulich" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="Previous" Description="Vorherige" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="StartTime" Description="Startzeit" />
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
@@ -47,16 +50,11 @@
     <Member Name="SendToConfluence" Description="Senden an Confluence" />
   </Type>
   <Type Name="MilestoneEntity" Description="Meilenstein" PluralDescription="Meilensteine" Gender="m">
-    <Member Name="Color" Description="Farbe" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Bestellung" />
-    <Member Name="PrerequisiteMilestone" Description="Meilenstein der Voraussetzungen" />
     <Member Name="Project" Description="Projekt" />
-    <Member Name="Responsible" Description="Verantwortlich" />
-    <Member Name="StartDate" Description="Startdatum" />
     <Member Name="TargetDate" Description="Zieldatum" />
-    <Member Name="Uncertainity" Description="Unsicherheit" />
   </Type>
   <Type Name="MilestoneOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -161,6 +159,8 @@
     <Member Name="ThisMeetingProtocolWasAutoSavedWithErrorsPleaseSaveTheEntityAndFixTheErrosIfAny" Description="Dieses Besprechungsprotokoll wurde automatisch mit Fehlern gespeichert, bitte speichern Sie die Entität und beheben Sie die Fehler, falls vorhanden" />
     <Member Name="Title" Description="Titel" />
     <Member Name="To" Description="Bis" />
+    <Member Name="UsersWithProtocolAccess" Description="Benutzer mit Protokollzugriff" />
+    <Member Name="UsersWithProtocolAccessWrite" Description="Benutzer mit Protokollzugriff schreiben" />
     <Member Name="YouCanNotGenerateFileForEncryptedProtocol" Description="Sie können keine Datei für verschlüsseltes Protokoll generieren" />
     <Member Name="YouCanNotMigrateFromEncryptedProtocol" Description="Sie können nicht vom verschlüsselten Protokoll migrieren" />
     <Member Name="YouCanNotMigrateToEncryptedProject" Description="Sie können nicht zu einem verschlüsselten Projekt migrieren" />
@@ -203,6 +203,7 @@
     <Member Name="Deadline" Description="Erledigen bis" />
     <Member Name="Decision" Description="Entscheidung" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="DoneOn" Description="Erledigt am" />
     <Member Name="FileLocationLink" Description="Link zum Dateispeicherort" />
     <Member Name="IsAll" Description="Ist alles" />
@@ -213,7 +214,6 @@
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Print" Description="Drucken" />
     <Member Name="Priority" Description="Priorität" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Responsible" Description="Verantwortlich" />
     <Member Name="State" Description="Status" />
     <Member Name="SubIndex" Description="Teilindex" />

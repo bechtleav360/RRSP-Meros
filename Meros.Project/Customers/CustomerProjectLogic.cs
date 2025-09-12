@@ -1,6 +1,7 @@
 using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.Engine.Sync;
+using System.Collections.Frozen;
 
 namespace Meros.Project.Customers;
 
@@ -14,6 +15,8 @@ public static class CustomerProjectLogic
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this CustomerEntity e) =>
         As.Expression(() => Database.Query<CustomerProjectEntity>().Where(a => a.Customer.Is(e)).Select(a => a.Project.Entity));
+
+    static ResetLazy<FrozenDictionary<Lite<CustomerEntity>, List<Lite<ProjectEntity>>>> customerLazy; 
 
     public static void Start(SchemaBuilder sb)
     {
@@ -31,6 +34,8 @@ public static class CustomerProjectLogic
 
             QueryLogic.Expressions.Register((ProjectEntity p) => p.Customers(), () => typeof(CustomerEntity).NicePluralName());
             QueryLogic.Expressions.Register((CustomerEntity p) => p.Projects(), () => typeof(ProjectEntity).NicePluralName());
+
+            customerLazy = sb.GlobalLazy(() => Database.Query<CustomerProjectEntity>().GroupToFrozenDictionary(a => a.Customer, a => a.Project), new InvalidateWith(typeof(CustomerProjectEntity)));
 
             sb.Schema.EntityEvents<OrderProjectEntity>().Saving += e =>
             {
@@ -82,6 +87,11 @@ public static class CustomerProjectLogic
                 });
             };
         }
+    }
+
+    public static List<Lite<ProjectEntity>> GetProjects(this Lite<CustomerEntity> customer)
+    {
+        return customerLazy.Value.GetOrThrow(customer);
     }
 
     public static void SyncCustomerOnCommit(Lite<CustomerEntity> customer)

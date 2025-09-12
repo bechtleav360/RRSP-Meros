@@ -157,7 +157,7 @@ export const StatusReportEntity: Type<StatusReportEntity> = new Type<StatusRepor
 export interface StatusReportEntity extends Entities.Entity {
   Type: "StatusReport";
   reportDate: string /*DateOnly*/;
-  owner: Entities.Lite<Project.IDomainEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   lastOverallProgress: ProjectOverallProgressEmbedded;
   overallProgress: ProjectOverallProgressEmbedded;
@@ -193,7 +193,7 @@ export namespace StatusReportOperation {
 export const StatusReportTemplateEntity: Type<StatusReportTemplateEntity> = new Type<StatusReportTemplateEntity>("StatusReportTemplate");
 export interface StatusReportTemplateEntity extends Entities.Entity {
   Type: "StatusReportTemplate";
-  owner: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.ProjectEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   template: Entities.Lite<Word.WordTemplateEntity>;
 }

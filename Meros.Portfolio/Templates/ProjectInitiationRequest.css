@@ -1,4 +1,5 @@
-﻿.partial-score {
+﻿/* Original styles */
+.partial-score {
     font-weight: bold;
     float: right;
     padding: 5px;
@@ -9,4 +10,406 @@
     font-weight: bold;
     padding: 5px;
     font-size: larger;
+}
+
+/* PMFlex Wizard Styles - Bootstrap Compatible */
+.pmflex-wizard {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--bs-body-color, #212529);
+}
+
+.pmflex-header {
+    background-color: var(--bs-primary, #0d6efd);
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin: -1rem -1rem 2rem -1rem;
+    border-radius: 8px 8px 0 0;
+}
+
+.pmflex-logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.pmflex-user-info {
+    font-size: 0.9rem;
+}
+
+.pmflex-progress-container {
+    margin: 3rem 2rem;
+    padding: 1rem 0;
+}
+
+.pmflex-progress-bar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    position: relative;
+    padding: 0 2rem;
+}
+
+.pmflex-progress-bar::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 35px;
+    right: 35px;
+    height: 4px;
+    background-color: var(--bs-gray-300, #dee2e6);
+    z-index: 1;
+    transform: translateY(-50%);
+}
+
+.pmflex-progress-line {
+    position: absolute;
+    top: 50%;
+    left: 35px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--bs-primary, #0d6efd), var(--bs-primary-dark, #0b5ed7));
+    z-index: 2;
+    transform: translateY(-50%);
+    transition: width 0.5s ease;
+    max-width: calc(100% - 75px);
+}
+
+.pmflex-step {
+    background-color: var(--bs-gray-300, #dee2e6);
+    border-radius: 50% !important;
+    width: 70px;
+    height: 70px;
+    min-width: 70px;
+    min-height: 70px;
+    max-width: 70px;
+    max-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: var(--bs-gray-600, #6c757d);
+    position: relative;
+    z-index: 3;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    border: none !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+}
+
+.pmflex-step.active {
+    background: linear-gradient(135deg, var(--bs-primary, #0d6efd), var(--bs-primary-dark, #0b5ed7));
+    color: white;
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4);
+}
+
+.pmflex-step.completed {
+    background: linear-gradient(135deg, var(--bs-success, #198754), var(--bs-success-dark, #146c43));
+    color: white;
+}
+
+.pmflex-step-label {
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.8rem;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--bs-gray-600, #6c757d);
+    font-weight: 500;
+    width: 120px;
+}
+
+.pmflex-step.active .pmflex-step-label {
+    color: var(--bs-primary, #0d6efd);
+    font-weight: 600;
+}
+
+.pmflex-wizard-content {
+    background: white;
+    border-radius: 15px;
+    padding: 3rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    border: 1px solid var(--bs-gray-300, #dee2e6);
+}
+
+.pmflex-step-content {
+    display: none;
+}
+
+.pmflex-step-content.active {
+    display: block;
+    animation: pmflexFadeIn 0.4s ease;
+}
+
+@keyframes pmflexFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.pmflex-step-title {
+    color: var(--bs-primary, #0d6efd);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.pmflex-step-description {
+    color: var(--bs-gray-600, #6c757d);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.pmflex-section-header {
+    background: linear-gradient(135deg, var(--bs-light, #f8f9fa), var(--bs-gray-100, #f1f3f4));
+    border-left: 4px solid var(--bs-primary, #0d6efd);
+    padding: 1rem;
+    margin: 2rem 0 1rem 0;
+    border-radius: 0 8px 8px 0;
+}
+
+.pmflex-section-title {
+    color: var(--bs-primary, #0d6efd);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+.pmflex-section-description {
+    color: var(--bs-gray-600, #6c757d);
+    font-size: 0.9rem;
+}
+
+.pmflex-form-group {
+    margin-bottom: 1.5rem;
+}
+
+.pmflex-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.pmflex-form-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+}
+
+.pmflex-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--bs-body-color, #212529);
+}
+
+.pmflex-required {
+    color: var(--bs-danger, #dc3545);
+}
+
+.pmflex-textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.pmflex-textarea.large {
+    min-height: 150px;
+}
+
+.pmflex-wizard-navigation {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--bs-gray-300, #dee2e6);
+}
+
+.pmflex-btn {
+    padding: 0.8rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pmflex-btn-primary {
+    background: linear-gradient(135deg, var(--bs-primary, #0d6efd), var(--bs-primary-dark, #0b5ed7));
+    color: white;
+}
+
+.pmflex-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+}
+
+.pmflex-btn-secondary {
+    background: var(--bs-light, #f8f9fa);
+    color: var(--bs-gray-600, #6c757d);
+    border: 2px solid var(--bs-gray-300, #dee2e6);
+}
+
+.pmflex-btn-secondary:hover {
+    background: var(--bs-gray-200, #e9ecef);
+    color: var(--bs-body-color, #212529);
+}
+
+.pmflex-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.pmflex-summary-card {
+    background: linear-gradient(135deg, var(--bs-light, #f8f9fa), var(--bs-gray-100, #f1f3f4));
+    border: 2px solid var(--bs-primary, #0d6efd);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem 0;
+}
+
+.pmflex-summary-header {
+    color: var(--bs-primary, #0d6efd);
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.pmflex-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.pmflex-summary-item {
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--bs-gray-300, #dee2e6);
+}
+
+.pmflex-summary-label {
+    font-weight: 600;
+    color: var(--bs-gray-600, #6c757d);
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+}
+
+.pmflex-summary-value {
+    color: var(--bs-body-color, #212529);
+    font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+    .pmflex-wizard-content {
+        padding: 2rem;
+    }
+
+    .pmflex-progress-container {
+        margin: 2rem 1rem;
+        padding: 0.5rem 0;
+    }
+
+    .pmflex-progress-bar {
+        padding: 0 1rem;
+    }
+
+    .pmflex-progress-bar::before {
+        left: 30px;
+        right: 30px;
+    }
+
+    .pmflex-progress-line {
+        left: 30px;
+        max-width: calc(100% - 65px);
+    }
+
+    .pmflex-form-row, 
+    .pmflex-form-row-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .pmflex-step {
+        width: 60px;
+        height: 60px;
+        min-width: 60px;
+        min-height: 60px;
+        max-width: 60px;
+        max-height: 60px;
+        font-size: 0.8rem;
+    }
+
+    .pmflex-step-label {
+        font-size: 0.7rem;
+        top: 70px;
+    }
+
+    .pmflex-step-title {
+        font-size: 1.5rem;
+    }
+
+    .pmflex-wizard-navigation {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .pmflex-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .pmflex-progress-container {
+        margin: 1rem 0.5rem;
+    }
+
+    .pmflex-progress-bar {
+        padding: 0 0.5rem;
+    }
+
+    .pmflex-progress-bar::before {
+        left: 25px;
+        right: 25px;
+    }
+
+    .pmflex-progress-line {
+        left: 25px;
+        max-width: calc(100% - 55px);
+    }
+
+    .pmflex-step {
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+        min-height: 50px;
+        max-width: 50px;
+        max-height: 50px;
+        font-size: 0.7rem;
+    }
+
+    .pmflex-step-label {
+        font-size: 0.6rem;
+        top: 60px;
+        width: 100px;
+    }
+
+    .pmflex-wizard-content {
+        padding: 1.5rem;
+    }
+
+    .pmflex-step-title {
+        font-size: 1.3rem;
+    }
 }

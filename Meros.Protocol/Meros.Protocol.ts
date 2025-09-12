@@ -347,7 +347,7 @@ export namespace ProtocolPointTypeOperation {
 export const ProtocolTemplateEntity: Type<ProtocolTemplateEntity> = new Type<ProtocolTemplateEntity>("ProtocolTemplate");
 export interface ProtocolTemplateEntity extends Entities.Entity {
   Type: "ProtocolTemplate";
-  owner: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.ProjectEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   template: Entities.Lite<Word.WordTemplateEntity>;
 }

@@ -27,7 +27,7 @@ public static class StatusReportLogic
 
     [AutoExpressionField]
     public static StatusReportEntity? LastStatusReport(this IDomainEntity e) => As.Expression(() =>
-        Database.Query<StatusReportEntity>().Where(psr => psr.Owner.Is(e) && psr.IsLast).FirstOrDefault());
+        Database.Query<StatusReportEntity>().Where(psr => psr.Domain.Is(e) && psr.IsLast).FirstOrDefault());
 
     [AutoExpressionField]
     public static decimal ProgressFromLast(this StatusReportEntity e) =>
@@ -36,19 +36,19 @@ public static class StatusReportLogic
     [AutoExpressionField]
     public static StatusReportTemplateEntity? ReportTemplate(this StatusReportEntity e) =>
         As.Expression(() => Database.Query<StatusReportTemplateEntity>()
-            .Where(pt => pt.Owner.Is(e.Owner) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
+            .Where(pt => pt.Domain.Is(e.Domain) && (pt.Customer == null || pt.Customer.Is(e.Customer)))
             .OrderByDescending(pt => pt.Customer)
             .FirstOrDefault());
 
     [AutoExpressionField]
     public static IQueryable<OrderPositionEntity> OrderPositions(this StatusReportEntity e) =>
         As.Expression(() => Database.Query<OrderPositionEntity>()
-        .Where(a => a.Order.Entity.Projects.Contains(e.Owner) && a.Order.Entity.Customer.Is(e.Customer) && a.State == OrderPositionState.Active));
+        .Where(a => a.Order.Entity.Projects.Contains(e.Domain) && a.Order.Entity.Customer.Is(e.Customer) && a.State == OrderPositionState.Active));
 
 
     [AutoExpressionField]
     public static IQueryable<StatusReportEntity> StatusReports(this IDomainEntity e) =>
-        As.Expression(() => Database.Query<StatusReportEntity>().Where(a => a.Owner.Is(e)));
+        As.Expression(() => Database.Query<StatusReportEntity>().Where(a => a.Domain.Is(e)));
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectStatusReportFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
     {
@@ -62,8 +62,8 @@ public static class StatusReportLogic
             getDefaultReportTemplate = getDefaultReportTemplateConfig;
 
             sb.Include<StatusReportEntity>()
-                .WithUniqueIndex(a => new { a.Owner, a.ReportDate })
-                .WithUniqueIndex(a => new { a.Owner }, a => a.IsLast == true)
+                .WithUniqueIndex(a => new { a.Domain, a.ReportDate })
+                .WithUniqueIndex(a => new { a.Domain }, a => a.IsLast == true)
                 .WithExpressionTo(psr => psr.OrderPositions())
                 .WithExpressionFrom((ProjectEntity prj) => prj.StatusReports())
                 .WithExpressionFrom((ProjectEntity m) => m.LastStatusReport())
@@ -72,7 +72,7 @@ public static class StatusReportLogic
                     Entity = e,
                     e.Id,
                     e.Customer,
-                    e.Owner,
+                    e.Domain,
                     e.ReportDate,
                     e.OverallProgress,
                     e.ConsumedTime,
@@ -88,13 +88,13 @@ public static class StatusReportLogic
 
             sb.Schema.EntityEvents<StatusReportEntity>().PreUnsafeDelete += query =>
             {                
-                var pairs = query.Select(psr => new { psr.Owner, psr.Customer }).Distinct().ToList();
+                var pairs = query.Select(psr => new { psr.Domain, psr.Customer }).Distinct().ToList();
 
                 return new Disposable(() =>
                 {
                     foreach (var item in pairs)
                     {
-                        FixIsLast(item.Owner, item.Customer);
+                        FixIsLast(item.Domain, item.Customer);
                     }
                 });
             };
@@ -102,12 +102,12 @@ public static class StatusReportLogic
             sb.Include<StatusReportTemplateEntity>()
                 .WithSave(StatusReportTemplateOperation.Save)
                 .WithDelete(StatusReportTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Owner, t.Customer })
+                .WithUniqueIndex(t => new { t.Domain, t.Customer })
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
-                    e.Owner,
+                    e.Domain,
                     e.Customer,
                     e.Template
                 });
@@ -153,10 +153,10 @@ public static class StatusReportLogic
         }
     }
 
-    internal static void FixIsLast(Lite<IDomainEntity> owner, Lite<CustomerEntity>? customer)
+    internal static void FixIsLast(Lite<IDomainEntity> domain, Lite<CustomerEntity>? customer)
     {
         var query = Database.Query<StatusReportEntity>()
-            .Where(a => a.Owner.Is(owner) && a.Customer.Is(customer));
+            .Where(a => a.Domain.Is(domain) && a.Customer.Is(customer));
 
         query.Where(a => query.Any(b => a.ReportDate < b.ReportDate))
             .UnsafeUpdate(a => a.IsLast, a => false);
@@ -168,7 +168,7 @@ public static class StatusReportLogic
     internal static void FixIsLastEntity(StatusReportEntity e)
     {
         var query = Database.Query<StatusReportEntity>()
-        .Where(a => a.Owner.Is(e.Owner) && a.Customer.Is(e.Customer));
+        .Where(a => a.Domain.Is(e.Domain) && a.Customer.Is(e.Customer));
 
         if (e.IsNew)
         {
@@ -189,7 +189,7 @@ public static class StatusReportLogic
                 e.Save();
 
                 Database.Query<StatusReportEntity>()
-                .Where(a => !a.Is(e) && a.Owner.Is(e.Owner) && a.Customer.Is(oldCustomer))
+                .Where(a => !a.Is(e) && a.Domain.Is(e.Domain) && a.Customer.Is(oldCustomer))
                 .OrderByDescending(a => a.ReportDate)
                 .Take(1)
                 .UnsafeUpdate(a => a.IsLast, a => true);
@@ -230,7 +230,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 var customer = args.TryGetArgC<Lite<CustomerEntity>>();
 
                 var last = Database.Query<StatusReportEntity>()
-                .Where(a => a.Owner.Is(proj) && a.Customer.Is(customer))
+                .Where(a => a.Domain.Is(proj) && a.Customer.Is(customer))
                 .OrderByDescending(a => a.ReportDate)
                 .FirstOrDefault();
 
@@ -239,7 +239,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
 
                 return new StatusReportEntity
                 {
-                    Owner = proj.ToLite(),
+                    Domain = proj.ToLite(),
                     Customer = customer,
                     ReportDate = Clock.Today,
                     LastOverallProgress = new ProjectOverallProgressEmbedded() { Status = ProgressType.Ok, Progress = 0, Comment = "-" },
@@ -260,7 +260,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
             Construct = (e, _) => new StatusReportEntity
             {
                 ReportDate = Clock.Today,
-                Owner = e.Owner,
+                Domain = e.Domain,
                 Customer = e.Customer,
                 LastOverallProgress = e.OverallProgress.Clone(),
                 OverallProgress = e.OverallProgress.Clone(),
@@ -318,7 +318,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
         new Execute(StatusReportOperation.SendEmail)
         {
             CanExecute = (sr) => sr.GeneratedFile == null ? ProjectStatusReportMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                 ((Lite<Entity>)sr.Owner).InDB(pr => pr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.StatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
+                 ((Lite<Entity>)sr.Domain).InDB(pr => pr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.StatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
 
             Execute = (sr, args) =>
             {
@@ -333,7 +333,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 {
                     var recipients = model.Stakeholders.Where(s => s.Selected).ToList();
                     var emailModel = new ProjectStatusReportEmailModel(sr, recipients);
-                    var template = ((Lite<Entity>)sr.Owner).InDB(sr => sr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate);
+                    var template = ((Lite<Entity>)sr.Domain).InDB(sr => sr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate);
                     var emails = EmailTemplateLogic.CreateEmailMessage(template!, sr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                     emails.ForEach(email =>
                     {
@@ -363,7 +363,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
 
 
         var result = Database.Query<OrderPositionEntity>()
-        .Where(ope => ope.Order.Entity.Projects.Contains(e.Owner) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
+        .Where(ope => ope.Order.Entity.Projects.Contains(e.Domain) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
             (e.IncludeNonBillableOrderPositions || ope.Type.Type == OrderPositionType.Billable))
         .Select(ope => new
         {

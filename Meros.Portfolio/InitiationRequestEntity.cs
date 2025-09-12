@@ -150,7 +150,7 @@ public enum ProjectInitRequestMessage
     ParentProgramIsNotCreated,
     [Description("Parent of selected project is different from {0}")]
     ParentOfSelectedProjectIsDifferentFrom0,
-    UserCreateProgram,
+    UseCreateProgram,
     UseCreateProject,
 }
 

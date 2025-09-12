@@ -224,7 +224,7 @@ public class ProjectEmailRecipientEmbedded : EmbeddedEntity
 
 public class StakeholderEmailRecipientsModel : ModelEntity
 {
-    public Lite<IDomainEntity> Owner { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<OrderProjectEntity>? OrderProject { get; set; }
 

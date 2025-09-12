@@ -15,7 +15,7 @@ public class StatusReportEntity : Entity
     [InTypeScript(false)]
     public bool IsLast { get; private set; }
 
-    public Lite<IDomainEntity> Owner { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
     
@@ -68,7 +68,7 @@ public class StatusReportEntity : Entity
     public bool IncludeNonBillableOrderPositions { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Owner} / {ReportDate.ToShortDateString()}");
+    public override string ToString() => As.Expression(() => $"{Domain} / {ReportDate.ToShortDateString()}");
 }
 
 [AutoInit]
@@ -279,14 +279,14 @@ public static class ProjectStatusReportFileType
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StatusReportTemplateEntity : Entity
 {    
-    public Lite<ProjectEntity> Owner { get; set; }
+    public Lite<ProjectEntity> Domain { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
  
     public Lite<WordTemplateEntity> Template { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Customer} {Owner}");
+    public override string ToString() => As.Expression(() => $"{Customer} {Domain}");
 }
 
 [AutoInit]
@@ -384,7 +384,7 @@ public class DomainRoleStatusReportMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(StatusReport) && StatusReport != AccessLevel.None)
-            return dr.CompatibleWith(pi, (StatusReportEntity r) => r.Owner);
+            return dr.CompatibleWith(pi, (StatusReportEntity r) => r.Domain);
 
         return base.PropertyValidation(pi);
     }

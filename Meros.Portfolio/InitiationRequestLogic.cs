@@ -25,15 +25,15 @@ public static class InitiationRequestLogic
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> BechtleContacts(this InitiationRequestEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && s.ContactGroup == StakeholderContactGroup.Bechtle));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> CustomerContacts(this InitiationRequestEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && s.ContactGroup == StakeholderContactGroup.Customer));
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> SupplierContacts(this InitiationRequestEntity e) =>
-        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
+        As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && s.ContactGroup == StakeholderContactGroup.Supplier));
 
     [AutoExpressionField]
     public static InitiationRequestEntity? InitiationRequest(this ProjectEntity e) =>
@@ -43,6 +43,10 @@ public static class InitiationRequestLogic
     public static InitiationRequestEntity? InitiationRequest(this ProgramEntity e) =>
         As.Expression(() => Database.Query<InitiationRequestEntity>().SingleOrDefault(a => a.AssignedProgram.Is(e)));
 
+    [AutoExpressionField]
+    public static IQueryable<InitiationRequestEntity> InitiationRequest(this PortfolioEntity e) =>
+        As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.Portfolio.Is(e)));
+    
     [AutoExpressionField]
     public static decimal Budget(this InitiationRequestEntity e) =>
         As.Expression(() => Database.Query<PlannedBudgetEntity>().Where(b => b.Source.Is(e)).Sum(b => b.BudgetAmount));
@@ -66,6 +70,7 @@ public static class InitiationRequestLogic
                 .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
                 .WithExpressionFrom((ProjectEntity pe)=> pe.InitiationRequest())
                 .WithExpressionFrom((ProgramEntity pe) => pe.InitiationRequest())
+                .WithExpressionFrom((PortfolioEntity pe) => pe.InitiationRequest())
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
                 .WithExpressionWithParameter(ProjectInitRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
                 .WithQuery(() => DynamicQueryCore.Auto(
@@ -325,7 +330,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                 Database.Query<MeetingProtocolEntity>().Where(mp => mp.Domain.Is(e)).UnsafeUpdate(mp => mp.Domain, mp => program.ToLite());
                 Database.Query<ProtocolPointEntity>().Where(pp => pp.Domain.Is(e)).UnsafeUpdate(pp => pp.Domain, pp => program.ToLite());
                 Database.Query<ExternalMemberEntity>().Where(epm => epm.Domain.Is(e)).UnsafeUpdate(epm => epm.Domain, epm => program.ToLite());
-                Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e)).UnsafeUpdate(s => s.Owner, s => program.ToLite());
+                Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e)).UnsafeUpdate(s => s.Domain, s => program.ToLite());
 
                 e.AssignedProgram = program.ToLite();
                 e.State = ProjectInitiationRequestState.Created;
@@ -338,7 +343,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
         {
             FromStates = { ProjectInitiationRequestState.Approved},
             ToStates = { ProjectInitiationRequestState.Created},
-            CanExecute = e => e.Type != InitiationRequestType.Program ? null : ProjectInitRequestMessage.UserCreateProgram.NiceToString(),
+            CanExecute = e => e.Type != InitiationRequestType.Program ? null : ProjectInitRequestMessage.UseCreateProgram.NiceToString(),
             Execute = (e, args) =>
             {
                 Lite<ProgramEntity>? parent = null;
@@ -402,7 +407,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                 Database.Query<MeetingProtocolEntity>().Where(mp => mp.Domain.Is(e)).UnsafeUpdate(mp => mp.Domain, mp => project.ToLite());
                 Database.Query<ProtocolPointEntity>().Where(pp => pp.Domain.Is(e)).UnsafeUpdate(pp => pp.Domain, pp => project.ToLite());
                 Database.Query<ExternalMemberEntity>().Where(epm => epm.Domain.Is(e)).UnsafeUpdate(epm => epm.Domain, epm => project.ToLite());
-                Database.Query<StakeholderEntity>().Where(s => s.Owner.Is(e)).UnsafeUpdate(s => s.Owner, s => project.ToLite());
+                Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e)).UnsafeUpdate(s => s.Domain, s => project.ToLite());
 
                 e.AssignedProject = project.ToLite();
                 e.State = ProjectInitiationRequestState.Created;

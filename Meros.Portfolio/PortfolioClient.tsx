@@ -200,11 +200,12 @@ export namespace PortfolioClient {
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           console.log(ctx);
-          return cell ? <div className="progress" style={{ height: 13 }} title={(cell * 100).toString()}>
+          const percentage = Math.round(cell * 100);
+          return cell ? <div className="progress" style={{ height: 13 }} title={percentage.toString()}>
             <div className="progress-bar" role="progressbar" style={{
-              width: `${cell * 100}%`,
-              backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : 'green'
-            }} >{cell * 100}%</div>
+              width: `${percentage}%`,
+              backgroundColor: cell < 0 ? 'red' : cell > 1 ? 'purple' : 'green'
+            }} >{percentage}%</div>
           </div> : undefined
         }, false, "centered-cell");
       }

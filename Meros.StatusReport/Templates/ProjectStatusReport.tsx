@@ -14,9 +14,9 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectEntity>
   return (<fieldset>
     <legend>{StatusReportEntity.nicePluralName()}</legend>
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create={p.protocolAccess == "Write"}
-      findOptions={{ queryName: StatusReportEntity, filterOptions: [{ token: StatusReportEntity.token(a => a.owner), value: ctx.value }] }}
+      findOptions={{ queryName: StatusReportEntity, filterOptions: [{ token: StatusReportEntity.token(a => a.domain), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
-      onCreate={() => Constructor.construct(StatusReportEntity, { owner: toLite(ctx.value) }).then(sr => sr && Navigator.view(sr))}
+      onCreate={() => Constructor.construct(StatusReportEntity, { domain: toLite(ctx.value) }).then(sr => sr && Navigator.view(sr))}
     />
   </fieldset>
   );

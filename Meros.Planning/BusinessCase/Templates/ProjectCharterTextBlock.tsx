@@ -55,9 +55,9 @@ export default function CharterTextBlock(p: { ctx: TypeContext<CharterTextBlockE
   );
 }
 
-export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlockEntity | null>, owner: Lite<CharterEntity> | null, propertyRoute: PropertyRoute, name: string } & LineBaseProps): React.JSX.Element {
+export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlockEntity | null>, charter: Lite<CharterEntity> | null, propertyRoute: PropertyRoute, name: string } & LineBaseProps): React.JSX.Element {
   const forceUpdate = useForceUpdate();
-  var btnDisabled = p.ctx?.value == null || is(p.ctx.value.owner, p.owner);
+  var btnDisabled = p.ctx?.value == null || is(p.ctx.value.owner, p.charter);
   return (
     <EntityCombo ctx={p.ctx} view readOnly={p.readOnly}
       remove
@@ -67,7 +67,7 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
           { token: CharterTextBlockEntity.token(t => t.property.path), value: p.propertyRoute.member?.name },
           {
             groupOperation: 'Or', filters: [
-              { token: CharterTextBlockEntity.token(t => t.owner), value: p.owner },
+              { token: CharterTextBlockEntity.token(t => t.owner), value: p.charter },
               { token: CharterTextBlockEntity.token(t => t.owner), value: null},
             ]
           }
@@ -78,8 +78,8 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
           var textBlock = e.newValue as CharterTextBlockEntity;
           if (!textBlock)
             return;
-          if (!is(textBlock.owner, p.owner) && CharterEntity.isLite(textBlock.owner)) {
-            p.ctx.value = CharterTextBlockEntity.New({ owner: p.owner, property: textBlock.property, name: p.name, text: textBlock.text });
+          if (!is(textBlock.owner, p.charter) && CharterEntity.isLite(textBlock.owner)) {
+            p.ctx.value = CharterTextBlockEntity.New({ owner: p.charter, property: textBlock.property, name: p.name, text: textBlock.text });
             p.ctx.value.modified = true;
           }
           forceUpdate();
@@ -90,10 +90,10 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
         return ProjectClient.API.getPropertyRoute(p.propertyRoute!).then(pr => {
           if (!pr)
             return;
-          return Promise.resolve(CharterTextBlockEntity.New({ name: p.name, property: pr, owner: p.owner }));
+          return Promise.resolve(CharterTextBlockEntity.New({ name: p.name, property: pr, owner: p.charter }));
         });
       }}
-      extraButtons={ec => CharterEntity.isLite(p.owner) && <button className="sf-line-button input-group-text" disabled={btnDisabled} style={{ opacity: btnDisabled ? 0.3 : undefined }}
+      extraButtons={ec => CharterEntity.isLite(p.charter) && <button className="sf-line-button input-group-text" disabled={btnDisabled} style={{ opacity: btnDisabled ? 0.3 : undefined }}
         onClick={async e => {
           e.preventDefault();
 
@@ -101,7 +101,7 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
           if (!entity)
             return;
 
-          var textBlock = await Navigator.view(CharterTextBlockEntity.New({ owner: p.owner, property: entity.property, name: p.name, text: entity.text }));
+          var textBlock = await Navigator.view(CharterTextBlockEntity.New({ owner: p.charter, property: entity.property, name: p.name, text: entity.text }));
 
           if (!textBlock)
             return;

@@ -39,8 +39,8 @@ export namespace ISOClient {
     Navigator.addSettings(new EntitySettings(DocumentQMCommentEntity, t => import('./Templates/DocumentQMComment')));
     Navigator.addSettings(new EntitySettings(ISODocumentSettingEntity, t => import('./Templates/ISODocumentSetting')));
 
-    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.iso, ISOReportEntity.propertyRouteAssert(a => a.orderProject?.entity?.projects[0]));
-    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.documentQM, DocumentQMEntity.propertyRouteAssert(a => a.source));
+    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.iso, OrderProjectEntity.tryPropertyRoute(a => a.projects[0]));
+    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.documentQM, DocumentQMEntity.tryPropertyRoute(a => a.source));
 
     Operations.addSettings(new EntityOperationSettings(DocumentQMOperation.CreateISODocuments, {
       isVisible: eoc => false,

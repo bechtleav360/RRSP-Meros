@@ -14,6 +14,9 @@
     <Member Name="ConsumedTime" Description="Verbrauchte Zeit" />
     <Member Name="MaxTime" Description="Maximale Zeit" />
   </Type>
+  <Type Name="DomainRoleStatusReportMixin">
+    <Member Name="StatusReport" Description="Statusbericht" />
+  </Type>
   <Type Name="MilestoneEmbedded" Description="Meilenstein">
     <Member Name="ActualDate" Description="Tatsächliches Datum" />
     <Member Name="Milestone" Description="Meilenstein" />

@@ -9,7 +9,7 @@ namespace Meros.Stakeholder;
 public class StakeholderEntity : Entity
 {
     [ImplementedBy(typeof(ProjectEntity))]
-    public Lite<IDomainEntity> Owner { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 
     [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
     public Lite<IDomainMember>? Member { get; set; }
@@ -85,7 +85,7 @@ public static class StakeholderOperation
 
 public class StakeholderModel : ModelEntity
 {
-    public Lite<ProjectEntity> Owner { get; set; }
+    public Lite<ProjectEntity> Domain { get; set; }
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -198,12 +198,12 @@ public class ProjectStakeholderMixin : MixinEntity
 public class StakeholderTemplateEntity : Entity
 {
     [UniqueIndex]
-    public Lite<ProjectEntity> Owner { get; set; }
+    public Lite<ProjectEntity> Domain { get; set; }
 
     public Lite<WordTemplateEntity> Template { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Owner}");
+    public override string ToString() => As.Expression(() => $"{Domain}");
 }
 
 [AutoInit]
@@ -227,7 +227,7 @@ public class DomainRoleStakeholderMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Stakeholder) && Stakeholder != AccessLevel.None)
-            return dr.CompatibleWith(pi, (StakeholderEntity r) => r.Owner);
+            return dr.CompatibleWith(pi, (StakeholderEntity r) => r.Domain);
 
         return base.PropertyValidation(pi);
     }

@@ -69,7 +69,7 @@ public class RASCIMatrixTaskRoleEmbedded : EmbeddedEntity
 public class RASCIMatrixEntity : Entity
 {
     [UniqueIndex]
-    public Lite<ProjectEntity> Owner { get; set; }
+    public Lite<ProjectEntity> Domain { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
@@ -123,7 +123,7 @@ public static class RASCIMatrixTaskOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class RASCIRoleEntity : Entity
 {
-    public Lite<ProjectEntity>? Owner { get; set; }
+    public Lite<ProjectEntity>? Domain { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
