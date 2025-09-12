@@ -38,7 +38,7 @@ export default function StakeholderManagementPage(): React.JSX.Element {
   return (
     <div>
       <div>
-        <h2 className="my-2 " style={{ color: 'darkblue' }}><FontAwesomeIcon icon="users" color="lightblue" /> &nbsp;{StakeholderMessage.StakeholderManagement.niceToString()}</h2>
+        <h2 className="my-2"><FontAwesomeIcon icon="users" color="lightblue" /> &nbsp;{StakeholderMessage.StakeholderManagement.niceToString()}</h2>
       </div>
       <div className="row">
         <div className="col-sm-3">
