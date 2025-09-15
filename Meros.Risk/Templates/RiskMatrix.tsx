@@ -49,8 +49,7 @@ export default function RiskMatrix(p: { ctx: TypeContext<ProjectEntity> }): Reac
           onClick={e => {
             e.preventDefault();
             AppContext.navigate(`/riskManagement/${ctx.value.id}`)
-          }}
-        >
+          }}>
           <FontAwesomeIcon icon="triangle-exclamation" color="orange" className='me-1' />
           {RiskEntity.nicePluralName()}
         </button>
