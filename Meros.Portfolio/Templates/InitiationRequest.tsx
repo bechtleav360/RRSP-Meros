@@ -460,7 +460,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
             onClick={nextStep}
             disabled={currentStep === totalSteps}
           >
-            {currentStep === totalSteps ? 'Abschließen' : 'Weiter →'}
+            Weiter →
           </button>
         </div>
       </div>

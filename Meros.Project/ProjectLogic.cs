@@ -49,7 +49,7 @@ public static class ProjectLogic
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this UserEntity e) =>
-        As.Expression(() => e.Domains().Where(d => d is Lite<ProjectEntity>).Select(d => (ProjectEntity)d));
+        As.Expression(() => e.Domains().Where(d => d is ProjectEntity).Select(d => (ProjectEntity)d));
 
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>

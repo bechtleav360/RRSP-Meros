@@ -11,7 +11,7 @@ export default function PortfolioRelationship(p: { ctx: TypeContext<PortfolioRel
           <AutoLine ctx={ctx.subCtx(a => a.source)} readOnly />
         </div>
         <div className="col-sm-4">
-          <EntityLine ctx={ctx.subCtx(a => a.target)} />          
+          <EntityLine ctx={ctx.subCtx(a => a.target)} create={false} />          
         </div>
         <div className="col-sm-4">
           <AutoLine ctx={ctx.subCtx(a => a.type)} />
