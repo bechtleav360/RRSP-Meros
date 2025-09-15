@@ -380,7 +380,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
           {/* Project Summary */}
           <div className="pmflex-summary-card">
-            <div className="pmflex-summary-header">📋 Projekt-Übersicht</div>
+            <div className="pmflex-summary-header"><FontAwesomeIcon icon="file-pen" /> Projekt-Übersicht</div>
             <div className="pmflex-summary-grid">
               <div className="pmflex-summary-item">
                 <div className="pmflex-summary-label">Titel</div>
