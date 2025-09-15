@@ -49,7 +49,7 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
         <div className="col-sm-9">
           <table className="table table-bordered" >
             <thead>
-              <tr className="table-primary" >
+              <tr>
                 <th scope="col" className="col-5">{ISOReportMessage.ISOMandatoryFolders.niceToString()}</th>
                 <th scope="col" className="col-2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.lastStatus)}</th>
                 <th scope="col" className="col-2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.status)}</th>
@@ -81,7 +81,7 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
           </table>
           <table className="table table-bordered">
             <thead>
-              <tr className="table-primary">
+              <tr>
                 <th scope="col" className="col-5">{ISOReportMessage.ISODocuments.niceToString()}</th>
                 <th scope="col" className="col-2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.lastStatus)}</th>
                 <th scope="col" className="col-2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.status)}</th>

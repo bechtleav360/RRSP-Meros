@@ -1,5 +1,5 @@
 ﻿.table.table-hover-soft tr:hover td{
-    background: #f4f4f4 !important;
+    background: var(--bs-tertiary-bg) !important;
 }
 
 .fix-header-first-column tr>td:first-child

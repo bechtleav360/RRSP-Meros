@@ -219,7 +219,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
         <table className="table table-bordered" style={{ width: "initial" }}>
           <thead className="align-middle text-center" style={{ position: 'sticky', top: -1 }}>
             {model.careerPath ? <>
-              <tr className="table-primary" >
+              <tr>
 
               <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
                 {UserEntity.nicePluralName()}
@@ -234,7 +234,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
                 </th>)
               }
               </tr>
-              <tr className="table-primary">
+              <tr>
                 {
                   finalSkills?.groupBy(sk => skillGroupsMap?.get(sk.id!), sg => sg?.id?.toString() ?? "none").flatMap(sg => sg.elements).map(ssg => <th
                     key={ssg.id} style={{ maxWidth: '150px!important' }} scope="col">
@@ -243,7 +243,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
                 }
               </tr>
             </> :
-            <tr className="table-primary">
+            <tr>
               {!model.careerPath && <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
                 {UserEntity.nicePluralName()}
               </th>}

@@ -295,7 +295,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
       marginLeft: "5px",
       marginRight: "5px",
       marginBottom: "5px",
-      color: "#d5dbe1",
+      color: "var(--bs-tertiary-color)",
       fontSize: "1.5em",
       opacity: isEnabled ? undefined : 0.2,
       pointerEvents: isEnabled ? undefined : "none"
@@ -304,7 +304,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
 
   return (
     <div>
-      {showFilter && <h3 className="my-2" style={{ color: "#373a3c" }}>{ResourcePlanMessage.ResourcePlanning.niceToString()}</h3>}
+      {showFilter && <h3 className="my-2 display-6"><span>{ResourcePlanMessage.ResourcePlanning.niceToString()}</span></h3>}
       {showFilter && <div className="row ">
         <div className="col-sm-2">
           <AutoFocus>
@@ -472,8 +472,8 @@ function ResourcePlanner(p: {
   var listHasManyUsers = p.users.length > 1;
 
   const gradient = new Gradient([
-    { value: 0, color: Color.White },
-    { value: 1, color: Color.parse("#009ff1") }
+    { value: 0, color: Color.parse(getComputedStyle(document.body).getPropertyValue('--bs-body-bg')) },
+  { value: 1, color: Color.parse(getComputedStyle(document.body).getPropertyValue('--bs-primary')) }
   ]);
 
   const forceUpdate = useForceUpdate();
@@ -1046,8 +1046,8 @@ function ResourcePlanner(p: {
                 color: billableLeftColor,
                 padding: "0px 5px",
                 whiteSpace: "nowrap",
-                border: "1px solid lightgray",
-                backgroundColor: 'white'
+                border: "1px solid var(--bs-border-color)",
+                backgroundColor: 'var(--bs-body-bg)'
               }}>
               <small>{val == null ? "…" : format.format(val)} €</small>
             </span>}
@@ -1092,7 +1092,7 @@ function ResourcePlanner(p: {
               style={{
                 backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
                 padding: "0px 5px",
-                border: "1px solid lightgray"
+                border: "1px solid var(--bs-border-color)"
               }}>
               <small>{val == null ? "…" : format.format(toValueType(val, f.user ? 1 : p.users.length, range.workingDays))}</small>
             </span>}
@@ -1106,7 +1106,7 @@ function ResourcePlanner(p: {
   function renderChevron(name: string) {
     return (
       listHasManyUsers && <a href="#" onClick={() => setShowDetail({ ...showDetail, [name]: !showDetail[name] })}
-        style={{ marginLeft: "5px", color: "#d5dbe1" }}>
+        style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }}>
         <FontAwesomeIcon icon={showDetail[name] ? "chevron-down" : "chevron-right"} />&nbsp;
       </a>
     );
@@ -1183,7 +1183,7 @@ function ResourcePlanner(p: {
 
         {
           showDetail['AvialableTime'] && listHasManyUsers && p.users.map(u =>
-            <tr key={u.id} className="table-light">
+            <tr key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1275,7 +1275,7 @@ function ResourcePlanner(p: {
 
         {
           showDetail['Holiday'] && listHasManyUsers && p.users.map(u =>
-            <tr key={u.id} className="table-light">
+            <tr key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1361,7 +1361,7 @@ function ResourcePlanner(p: {
 
         {
           showDetail['UpcomingProjects'] && listHasManyUsers && p.users.map(u =>
-            <tr key={u.id} className="table-light">
+            <tr key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1463,7 +1463,7 @@ function ResourcePlanner(p: {
                           }
                         });
                       }}
-                        style={{ marginLeft: "5px", color: "#d5dbe1" }}>
+                        style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }}>
                         <FontAwesomeIcon icon="circle-minus" />
                       </a>}
                     </span>
@@ -1524,7 +1524,7 @@ function ResourcePlanner(p: {
               </tr>
               {showDetail[projectLabelCaption] && listHasManyUsers && p.users.map(u => {
                 var userDefualtPlan = projectDefaultPlans?.filter(dp => is(dp.user, u)).singleOrNull();
-                return (<tr key={u.id} className="table-light">
+                return (<tr key={u.id}>
                   <td className="ps-5" >
                     <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
                   </td>
@@ -1668,7 +1668,7 @@ function ResourcePlanner(p: {
           </tr>
         }
         {
-          showDetail['OtherProjects'] && listHasManyUsers && p.users.map(u => <tr key={u.id} className="table-light">
+          showDetail['OtherProjects'] && listHasManyUsers && p.users.map(u => <tr key={u.id}>
             <td className="ps-5">
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
@@ -1714,7 +1714,7 @@ function ResourcePlanner(p: {
             <div className="px-1"
               style={{
                 backgroundColor: gradient.getColor(defaultAvailable && defaultRemained ? defaultRemained / defaultAvailable : 0).toString(),
-                border: "1px solid black"
+                border: "1px solid var(--bs-border-color)"
               }}>
               <strong>{format.format(toValueType(defaultRemained, p.users.length, 5))}</strong>
             </div>
@@ -1734,7 +1734,7 @@ function ResourcePlanner(p: {
                 style={{
                   color: error ? 'red' : undefined,
                   backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
-                  border: "1px solid black"
+                  border: "1px solid var(--bs-border-color)"
                 }}>
                 <strong>{format.format(toValueType(val, p.users.length, range.workingDays))}</strong>
               </div>
@@ -1746,7 +1746,7 @@ function ResourcePlanner(p: {
           var userDefaultAvailable = getDefaultContract(u) * 5;
           var userDefaultRemained = defaultAvailable - (defaultPlans?.filter(dp => is(dp.user, u)).sum(d => d.time) ?? 0);
 
-          return (<tr key={u.id} className="table-light" >
+          return (<tr key={u.id}>
             <td className="ps-5" >
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
@@ -1754,7 +1754,7 @@ function ResourcePlanner(p: {
               <div className="px-1"
                 style={{
                   backgroundColor: gradient.getColor(userDefaultAvailable && userDefaultRemained ? userDefaultRemained / userDefaultAvailable : 0).toString(),
-                  border: "1px solid black"
+                  border: "1px solid var(--bs-border-color)"
                 }}>
                 <strong>{format.format(userDefaultRemained)}</strong>
               </div>
@@ -1771,7 +1771,7 @@ function ResourcePlanner(p: {
                     style={{
                       color: error ? 'red' : undefined,
                       backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
-                      border: "1px solid black"
+                      border: "1px solid var(--bs-border-color)"
                     }}>
                     <small>{format.format(toValueType(val, 1, range.workingDays))}</small>
                   </div>
@@ -1788,13 +1788,13 @@ function ResourcePlanner(p: {
       {ranges && ranges.length > 0 &&
         <table className="table table-hover-soft fix-header-first-column" style={{ width: "initial" }}>
           <thead className="align-middle text-center" >
-            <tr className="table-primary"  >
+            <tr>
               <th style={{ minWidth: '250px' }} scope="col">{ProjectEntity.nicePluralName()}&nbsp;
                 {!ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" onClick={e => {
                   e.preventDefault();
                   addProjects().then(r => r && updateVersion())
                 }}
-                  style={{ marginLeft: "5px", color: "navy" }}>
+                  style={{ marginLeft: "5px", color: "var(--bs-primary)" }}>
                   <FontAwesomeIcon icon="circle-plus" />
                 </a>}
               </th>

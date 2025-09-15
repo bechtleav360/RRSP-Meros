@@ -223,7 +223,7 @@ export default function WorkLoadPage(): React.JSX.Element {
       marginLeft: "5px",
       marginRight: "5px",
       marginBottom: "5px",
-      color: "#d5dbe1",
+      color: "var(--bs-tertiary-color)",
       fontSize: "1.5em",
       opacity: isEnabled ? undefined : 0.2,
       pointerEvents: isEnabled ? undefined : "none"
@@ -235,7 +235,7 @@ export default function WorkLoadPage(): React.JSX.Element {
 
   return (
     <div>
-      <h3 className="my-2 " style={{ color: "#373a3c" }}>{ResourcePlanMessage.WorkLoads.niceToString()}</h3>
+      <h3 className="my-2 display-6"><span>{ResourcePlanMessage.WorkLoads.niceToString()}</span></h3>
       <div className="row ">
         <div className="col-sm-2">
           <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} readOnly={!PlanningGroupEntity.tryTypeInfo()} onChange={reloadGroup} />
@@ -374,7 +374,7 @@ function WorkLoad(p: {
   function renderPlannedPercent() {
     return (
       <>
-        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <tr key={ui.user.id} className="table-light" >
+        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <tr key={ui.user.id} >
           <td className="ps-5">
             <a className="d-flex align-items-center" href="#" onClick={e => {
               e.preventDefault();
@@ -396,8 +396,8 @@ function WorkLoad(p: {
               <td key={range.start} className="align-middle text-end" style={{ padding: "2px" }}>
                 <div className="px-1"
                   style={{
-                    backgroundColor: percent <= 0.9 ? "#2dc937" : percent < 1.2 ? "#e7b416" : "#cc3232",
-                    border: "1px solid gray"
+                    backgroundColor: percent <= 0.9 ? "var(--bs-success)" : percent < 1.2 ? "var(--bs-warning)" : "var(--bs-danger)",
+                    border: "1px solid var(--bs-border-color)"
                   }}>
                   <small>{format.format(percent)}</small>
                 </div>
@@ -413,7 +413,7 @@ function WorkLoad(p: {
       {ranges && ranges.length > 0 &&
         <table className="table table-hover-soft" style={{ width: "initial" }}>
           <thead className="align-middle text-center" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
-            <tr className="table-primary">
+            <tr>
               <th style={{ minWidth: '250px' }} scope="col">{UserEntity.nicePluralName()}&nbsp;
               </th>
               {ranges.map(range => {

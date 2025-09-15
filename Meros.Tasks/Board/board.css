@@ -14,7 +14,7 @@
 
 .column {
     padding: 5px 5px;
-    background: #f0f2f4;
+    background-color: var(--bs-secondary-bg);
     border-radius: 3px;
     box-sizing: border-box;
     margin: 0 5px;
@@ -38,7 +38,7 @@
     }
 
 .owner-combo:not(:hover) select.form-control.form-control-xs {
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--bs-border-color);
 }
 
 .column-tasks {
@@ -50,7 +50,7 @@
 }
 
     .column-tasks.column-over {
-        background: #e7ebee;
+        background-color: var(--bs-tertiary-bg);
         /*padding-bottom: 40px;*/
     }
 
@@ -68,8 +68,8 @@
 
     .column-add-task:hover {
         cursor: pointer;
-        background-color: #e7ebee;
-        color: #172b4d;
+        background-color: var(--bs-tertiary-bg);
+        color: var(--bs-body-color);
     }
 
 .column-create-task-cancel {
@@ -78,8 +78,8 @@
 
     .column-create-task-cancel:hover {
         cursor: pointer;
-        background-color: #e7ebee;
-        color: #172b4d;
+        background-color: var(--bs-tertiary-bg);
+        color: var(--bs-body-color);
     }
 
 
@@ -89,13 +89,13 @@
     border-radius: 5px !important;
     resize: none;
     padding-left: 5px;
-    border-bottom: 1px solid #c3cdd5;
+    border-bottom: 1px solid var(--bs-border-color);
 }
 
 
 .task {
-    background-color: #fff;
-    border-bottom: 1px solid #c3cdd5;
+    background-color: var(--bs-tertiary-bg);
+    border-bottom: 1px solid var(--bs-border-color);
     border-radius: 5px !important;
     cursor: pointer;
     max-width: 260px;
@@ -110,14 +110,14 @@
 
 .task-id {
     font-weight: bold;
-    color: gray;
+    color: var(--bs-secondary-color);
     white-space: nowrap;
 }
 
 .task-icons {
     list-style: none;
     padding: 0px;
-    color: #bbb;
+    color: var(--bs-secondary-color);
     font-size: 12px;
     display: flex;
     flex-direction: row;
@@ -177,7 +177,7 @@
 
 .task-member {
     padding: 0px 3px;
-    color: white;
+    color: var(--bs-body-bg);
     border-radius: 4px;
     margin-left: auto;
 }
@@ -188,22 +188,22 @@
 }
 
 .user-circle-none {
-    color: lightgray;
+    color: var(--bs-secondary-color);
 }
 
 .user-button {
     text-decoration: none;
-    color: lightgray;
+    color: var(--bs-secondary-color);
     display: inline-flex;
 }
 
 .user-button:hover {
-    color: dimgray;
+    color: var(--bs-tertiary-color);
     text-decoration: none;
 }
 
 .prio-icon-none {
-    color: lightgray;
+    color: var(--bs-secondary-color);
 }
 
 .prio-icon {
@@ -218,10 +218,10 @@
     margin-left: 2px;
     float: right;
     text-decoration: none;
-    color: #eaeaea;
+    color: var(--bs-secondary-color);
 }
     .prio-button:hover {
-        color: dimgray;
+        color: var(--bs-tertiary-color);
         text-decoration: none;
     }
 

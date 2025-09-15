@@ -44,7 +44,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
       marginLeft: "5px",
       marginRight: "5px",
       marginBottom: "5px",
-      color: "#d5dbe1",
+      color: "var(--bs-tertiary-color)",
       fontSize: "1.5em",
       opacity: isEnabled ? undefined : 0.2,
       pointerEvents: isEnabled ? undefined : "none"
@@ -53,7 +53,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
 
   return (
     <div>
-      {showFilter && <h3 className="my-2" style={{ color: "#373a3c" }}>{ResourcePlanMessage.AbsenceOverview.niceToString()}</h3>}
+      {showFilter && <h3 className="my-2"><span className="display-6">{ResourcePlanMessage.AbsenceOverview.niceToString()}</span></h3>}
       {showFilter && <div className="row ">
         <div className="col-sm-2">
           <AutoFocus>
@@ -208,19 +208,19 @@ function AbsenceOverview(p: {
       {usersAbsences && users && days && days.length > 0 &&
         <table className="table fix-header-first-column" style={{ width: "initial" }}>
           <thead className="align-middle text-center" >
-            <tr className="table-primary"  >
+            <tr>
               <th style={{ minWidth: '250px' }} scope="col">{UserEntity.nicePluralName()}</th>
               {days.map(day => {
                 var date = DateTime.fromISO(day);
                 return (
-                  <th key={day} className={classes(date.weekday >= 6 && "bg-light")} style={{ maxWidth: '150px!important' }} scope="col">{date.toFormat("EEE dd.MM")}</th>
+                  <th key={day} className={classes(date.weekday >= 6 && "bg-body-tertiary")} style={{ maxWidth: '150px!important' }} scope="col">{date.toFormat("EEE dd.MM")}</th>
                 );
               })}
             </tr>
           </thead>
           <tbody>
             {users.map(u => {
-              return (<tr key={u.id} className="table-light">
+              return (<tr key={u.id}>
                 <td className="ps-5" >
                   <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
                 </td>
