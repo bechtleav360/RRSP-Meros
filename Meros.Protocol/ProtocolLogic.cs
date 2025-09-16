@@ -270,7 +270,7 @@ public static class ProtocolLogic
 
             if (sb.WebServerBuilder != null)
             {
-                ProtocolServer.Start(sb.WebServerBuilder.WebApplication);
+                ProtocolServer.Start(sb.WebServerBuilder);
             }
         }
     }

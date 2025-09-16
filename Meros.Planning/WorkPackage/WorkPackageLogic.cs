@@ -53,7 +53,7 @@ public static class WorkPackageLogic
         {
             if (sb.WebServerBuilder != null)
             {
-                WorkPackageServer.Start(sb.WebServerBuilder.WebApplication);
+                WorkPackageServer.Start(sb.WebServerBuilder);
             }
 
             sb.Include<ProjectPlanEntity>()

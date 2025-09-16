@@ -26,7 +26,7 @@ public static class PSCLogic
             if (sb.WebServerBuilder != null)
             {
                 ReflectionServer.RegisterLike(typeof(PSCMessage), () => true);
-                PSCServer.Start(sb.WebServerBuilder.WebApplication);
+                PSCServer.Start(sb.WebServerBuilder);
             }
 
             GoalLogic.Start(sb);

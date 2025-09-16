@@ -4,6 +4,7 @@ using Meros.Project;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Signum.API;
 
 namespace Meros.Planning.PSC;
 
@@ -11,11 +12,14 @@ public static class PSCServer
 {
     public static IHubContext<PSCHub, IPSCClient> PSCHub { get; private set; } = null!;
 
-    public static void Start(WebApplication app)
+    public static void Start(WebServerBuilder wsb)
     {
-        app.MapHub<PSCHub>("/api/pschub");
+        if (wsb.AlreadyDefined(MethodBase.GetCurrentMethod()))
+            return;
 
-        PSCHub = app.Services.GetService<IHubContext<PSCHub, IPSCClient>>()!;
+        wsb.WebApplication.MapHub<PSCHub>("/api/pschub");
+
+        PSCHub = wsb.WebApplication.Services.GetService<IHubContext<PSCHub, IPSCClient>>()!;
 
         Schema.Current.EntityEvents<ProjectGoalEntity>().Saved += (e, args) => { NotifyOnCommit(); };
         Schema.Current.EntityEvents<ProjectGoalEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
