@@ -21,7 +21,7 @@ export namespace RiskClient {
     
     ChangeLogClient.registerChangeLogModule("Meros.Risk", () => import("./Changelog"));
   
-    options.routes.push({ path: "/RiskManagement/:projectId?", element: <ImportComponent onImport={() => import("./Templates/RiskManagementPage")} /> });
+    options.routes.push({ path: "/riskManagement/:projectId?", element: <ImportComponent onImport={() => import("./Templates/RiskManagementPage")} /> });
     Navigator.addSettings(new EntitySettings(RiskLibraryEntity, b => import('./Templates/RiskLibrary')));
     Navigator.addSettings(new EntitySettings(RiskEntity, b => import('./Templates/Risk'), { supportsAdditionalTabs: true, modalSize:'xl' }));
     Navigator.addSettings(new EntitySettings(RiskMeasureEmbedded, b => import('./Templates/RiskMeasure')));

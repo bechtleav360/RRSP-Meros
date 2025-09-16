@@ -23,6 +23,7 @@ import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { PortfolioMessage } from "../../Meros.Project/Meros.Project";
 import { Operations } from "../../../Framework/Signum/React/Operations";
+import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";
 
 export default function InitiationRequest(p: { ctx: TypeContext<InitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -99,7 +100,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     <div className="pmflex-wizard">
       {/* Progress Indicator */}
       <div className="pmflex-progress-container">
-        <div className="pmflex-progress-bar">
+        {/* <div className="pmflex-progress-bar">
           <div className="pmflex-progress-line" style={{ width: `${getProgressPercentage()}%` }}></div>
           {steps.map((step) => (
             <div
@@ -111,7 +112,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               <div className="pmflex-step-label">{step.label}</div>
             </div>
           ))}
-        </div>
+        </div> */}
+        <WizardHeader currentIndex={currentStep - 1} values={steps.map(a => a.label)} onStepClick={(index) =>goToStep(index+1) } />
       </div>
 
       {/* Wizard Content */}
