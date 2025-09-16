@@ -123,35 +123,6 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           <h2 className="pmflex-step-title">{steps[0].title}</h2>
           <p className="pmflex-step-description">{steps[0].description}</p>
 
-          {(ctx.value.isNew || ctx.value.state == 'Draft') && (
-            <button className={'btn btn-sm btn-outline-secondary mb-3'} onClick={e => {
-              e.preventDefault();
-              var p = ctx.value;
-              p.title = 'Einführung eines E-Rechnungsstellungssystems';
-              p.initiator = 'Anna Müller';
-              p.organizationUnit = 'Finanzdirektion, Abteilung Interne Betriebsabläufe';
-              p.owner = 'John Schmidt, Direktor der Finanzabteilung';
-              p.dateOfRequest = DateTime.now().toISODate();
-              p.solutionProvider = 'IT-Abteilung – Einheit für Anwendungsentwicklung';
-              p.approvingAuthority = 'Exekutivrat – Ausschuss für operative Tätigkeiten';
-              p.estimatedEffort = 850;
-              p.estimatedEffortComment = 'Anwendungsentwicklung';
-              p.targetDeliveryDate = DateTime.now().plus({ 'month': 15 }).toISODate();
-              p.typeOfDelivery = 'InHouse';
-              p.contextSituation = 'Die derzeitige Rechnungsbearbeitung erfolgt manuell, papierbasiert und ist zeitaufwändig. Die Notwendigkeit zur Einhaltung der EU-Richtlinie 2014/55/EU über die elektronische Rechnungsstellung bietet eine Chance zur Modernisierung und Optimierung des Rechnungsprozesses der Finanzdirektion, zur Fehlerreduktion und zur Verbesserung der Bearbeitungszeiten.';
-              p.legalBasis = 'Die EU-Richtlinie 2014/55/EU verpflichtet öffentliche Verwaltungen zum Empfang und zur Verarbeitung elektronischer Rechnungen. Im Einklang mit der Digitalstrategie 2025 der Organisation.';
-              p.outcomes = 'Eine voll funktionsfähige E-Rechnungsplattform, integriert mit ERP-Systemen';
-              p.impact = 'Intern: Verbesserte Effizienz und reduzierte Arbeitsbelastung in der Buchhaltungsabteilung; höhere Mitarbeiterzufriedenheit.' +
-                'Extern: Verbesserte Erfahrung für Lieferanten und Anbieter; Einhaltung der EU-Vorschriften stärkt die Glaubwürdigkeit.';
-              p.successCriteria = 'Live-Betrieb bis März 2026\nIntegration mit dem ERP ohne größere Störungen abgeschlossen';
-              p.assumptions = "- APIs sind zugänglich\n- Schlüsselpersonal ist verfügbar\n- EU-Vorschriften bleiben stabil";
-              p.constraints = "- Budget von 180.000 €\n- Muss mit dem Haushaltsjahr abgestimmt sein\n- Keine Änderungen am ERP-Kernsystem";
-              p.risks = "- Verzögerungen beim ERP-Anbieter\n- Widerstand der Endbenutzer\n- Änderungen der Vorschriften";
-              p.modified = true;
-              forceUpdate();
-            }}>Sample data</button>
-          )}
-
           <div className="pmflex-section-header">
             <div className="pmflex-section-title">Projekt-Grundlagen</div>
             <div className="pmflex-section-description">Definieren Sie die Basis-Eigenschaften des Projekts</div>
