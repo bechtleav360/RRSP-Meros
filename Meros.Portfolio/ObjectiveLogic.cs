@@ -5,44 +5,28 @@ namespace Meros.Portfolio;
 
 public static class ObjectiveLogic
 {
-
     [AutoExpressionField]
-    public static ObjectiveEntity? Objective(this PortfolioEntity e) =>
-        As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)).FirstOrDefault());
-
-    [AutoExpressionField]
-    public static ObjectiveEntity? Objective(this InitiationRequestEntity e) =>
-        As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)).FirstOrDefault());
-
-    [AutoExpressionField]
-    public static IQueryable<ObjectiveEntity> Objectives(this InitiationRequestEntity e) =>
-    As.Expression(() => Database.Query<ObjectiveEntity>().Where(a => a.Scope.Is(e)));
-
-    [AutoExpressionField]
-    public static bool HasWarning(this ObjectiveEntity e) => As.Expression(() => e.KeyResults.Any(kr => kr.NewChildObjectiveAdded));
+    public static IQueryable<GoalEntity> Goals(this IDomainEntity e) =>
+    As.Expression(() => Database.Query<GoalEntity>().Where(a => a.Domain.Is(e)));
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            sb.Include<ObjectiveEntity>()
-                .WithVirtualMList(o => o.KeyResults, k => k.Objective)
-                .WithExpressionFrom((PortfolioEntity p) => p.Objective())
-                .WithExpressionFrom((InitiationRequestEntity p) => p.Objective())
+            sb.Include<GoalEntity>()
                 .WithQuery(() => e => new
                 {
                     Entity = e,
                     e.Id,
                     e.Title,
                     e.Progress,
-                    e.Scope
+                    e.Domain
                 });
             ObjectiveGraph.Register();
 
-            QueryLogic.Expressions.Register((ObjectiveEntity o) => o.HasWarning());
 
-            sb.Schema.EntityEvents<ObjectiveEntity>()
-                .RegisterBinding(o => o.ParentKeyResults, () => true, () => (obj, rowId) => ToMListWithIds(Database.Query<KeyResultEntity>().Where(kr => kr.ChildObjectives.Any(a => a.Objective.Is(obj))).Select(a => a.ToLite())));
+            sb.Schema.EntityEvents<GoalEntity>()
+                .RegisterBinding(o => o.ParentGoals, () => true, () => (obj, rowId) => ToMListWithIds(Database.Query<GoalEntity>().Where(kr => kr.ChildGoals.Any(a => a.Goal.Is(obj))).Select(a => a.ToLite())));
             
             MixinDeclarations.AssertDeclared(typeof(StatusReportEntity), typeof(ProjectStatusKeyResultsMixin));
 
@@ -50,7 +34,7 @@ public static class ObjectiveLogic
                 .OverrideConstruct(prev => (proj, args) =>
                 {
                     var psr = prev(proj, args);
-                    psr?.Mixin<ProjectStatusKeyResultsMixin>().KeyResults.AddRange(GetKeyResult(proj.ToLite()));
+                    psr?.Mixin<ProjectStatusKeyResultsMixin>().Goals.AddRange(GetKeyResult(proj.ToLite()));
                     return psr;
                 });
 
@@ -58,32 +42,21 @@ public static class ObjectiveLogic
                  .OverrideConstruct(prev => (original, args) =>
                  {
                      var psr = prev(original, args);
-                     psr?.Mixin<ProjectStatusKeyResultsMixin>().KeyResults.AddRange(GetKeyResult(original.Domain));
+                     psr?.Mixin<ProjectStatusKeyResultsMixin>().Goals.AddRange(GetKeyResult(original.Domain));
                      return psr;
                  });
 
-            new Graph<StatusReportEntity>.Execute(ProcesStatusReportObjectivesOperation.PublishToObjectives)
+            new Graph<StatusReportEntity>.Execute(ProcesStatusReportObjectivesOperation.PublishToGoals)
             {
                 CanExecute = psr => psr.Domain.InDB(p => p.LastStatusReport()!.ToLite()).Is(psr) ? null : "Not last",
                 Execute = (psr, args) =>
                 {
                     using(new EntityCache())
                     {
-                        var keyResults = psr.Mixin<ProjectStatusKeyResultsMixin>().KeyResults;
-                        EntityCache.Add(keyResults.Select(a => a.KeyResult));
-
-                        foreach (var gr in keyResults.GroupBy(a => a.KeyResult.Objective))
+                        foreach (var item in psr.Mixin<ProjectStatusKeyResultsMixin>().Goals)
                         {
-                            var obj = gr.Key.Retrieve();
-                            foreach (var item in gr)
-                            {
-                                var objKr = obj.KeyResults.SingleEx(a => a.Is(item.KeyResult));
-                                objKr.CurrentValue = item.CurrentValue;
-                                objKr.Progress = item.Progress;
-                                item.KeyResult = objKr;
-                            }
-
-                            obj.Execute(ObjectiveOperation.Save);
+                            item.Goal.Progress = item.Progress;
+                            item.Goal.Execute(ObjectiveOperation.Save);
                         }
                     }
                 }
@@ -91,17 +64,16 @@ public static class ObjectiveLogic
         }
     }
 
-    static IQueryable<KeyResultUpdateEmbedded> GetKeyResult(Lite<IDomainEntity> owner)
+    static IQueryable<GoalUpdateEmbedded> GetKeyResult(Lite<IDomainEntity> domain)
     {
-        return from o in Database.Query<ObjectiveEntity>()
-               where owner is Lite<ProjectEntity> ? ((InitiationRequestEntity)o.Scope!.Entity).AssignedProject.Is(owner) : 
-                ((InitiationRequestEntity)o.Scope!.Entity).AssignedProgram.Is(owner)
-               from kr in o.KeyResults
-               select new KeyResultUpdateEmbedded
+
+
+        return from g in Database.Query<GoalEntity>()
+               where g.Domain.Is(domain)
+               select new GoalUpdateEmbedded
                {
-                   KeyResult = kr,
-                   CurrentValue = kr.CurrentValue,
-                   Progress = kr.Progress,
+                   Goal = g,
+                   Progress = g.Progress,
                };
     }
 
@@ -111,7 +83,7 @@ public static class ObjectiveLogic
         return new MList<Lite<T>>(elements.Select(line => new MList<Lite<T>>.RowIdElement(line, line.Id, null)));
     }
 
-    public class ObjectiveGraph : Graph<ObjectiveEntity>
+    public class ObjectiveGraph : Graph<GoalEntity>
     {
         public static void Register()
         {
@@ -123,25 +95,23 @@ public static class ObjectiveLogic
                 {
                     e.Save();
 
-                    Database.Query<KeyResultEntity>()
-                    .Where(kr => e.ParentKeyResults.Contains(kr.ToLite()) && !kr.ChildObjectives.Any(co => co.Objective.Is(e)))
-                    .UnsafeInsertMList((KeyResultEntity kr) => kr.ChildObjectives, kr => new MListElement<KeyResultEntity, ChildObjectiveEmbedded>
+                    Database.Query<GoalEntity>()
+                    .Where(g => e.ParentGoals.Contains(g.ToLite()) && !g.ChildGoals.Any(co => co.Goal.Is(e)))
+                    .UnsafeInsertMList((GoalEntity g) => g.ChildGoals, kr => new MListElement<GoalEntity, ChildGoalEmbedded>
                     {
                         Parent = kr,
-                        Element = new ChildObjectiveEmbedded
+                        Element = new ChildGoalEmbedded
                         {
-                            Objective = e.ToLite(),
-                            
+                            Goal = e.ToLite(),
                         },
-                        RowOrder = kr.ChildObjectives.Count
+                        RowOrder = kr.ChildGoals.Count
                     });
 
 
-                    Database.MListQuery((KeyResultEntity kr) => kr.ChildObjectives)
-                    .Where(mle => mle.Element.Objective.Is(e.ToLite()) && !e.ParentKeyResults.Contains(mle.Parent.ToLite()))
+                    Database.MListQuery((GoalEntity g) => g.ChildGoals)
+                    .Where(mle => mle.Element.Goal.Is(e.ToLite()) && !e.ParentGoals.Contains(mle.Parent.ToLite()))
                     .UnsafeDeleteMList();
 
-                    UpdateWarnings();
                     UpdateProgress();                    
                 },
             }.Register();
@@ -151,61 +121,27 @@ public static class ObjectiveLogic
                 Delete = (e, _) =>
                 {
                     e.Delete();
-                    UpdateWarnings();
                     UpdateProgress();
                 },
             }.Register();
         }
 
-        public static void UpdateWarnings()
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                var rows = (from kr in Database.Query<KeyResultEntity>()
-                            let shouldWarning = kr.ChildObjectives.Any(co => co.Weight == null || co.Objective.Entity.KeyResults.Any(kr2 => kr2.NewChildObjectiveAdded))
-                            where shouldWarning != kr.NewChildObjectiveAdded
-                            select new { kr, shouldWarning })
-                   .UnsafeUpdatePart(p => p.kr)
-                   .Set(kr => kr.NewChildObjectiveAdded, p => p.shouldWarning)
-                   .Execute();
-
-                if (rows == 0)
-                    break;
-
-                if (i == 9)
-                    throw new InvalidOperationException("Infinite loop?");
-            }
-
-        }
-
+      
         public static void UpdateProgress()
         {
             for (int i = 0; i < 10; i++)
             {
-                var updatedObj = (from obj in Database.Query<ObjectiveEntity>()
-                                  let totalWeight = obj.KeyResults.Sum(kr => kr.Weight)
-                                  let weightedSum = obj.KeyResults.Sum(kr => kr.Weight * (kr.Progress ?? 0))
+                var updatedObj = (from obj in Database.Query<GoalEntity>()
+                                  let totalWeight = obj.ChildGoals.Sum(cg => cg.Weight ?? 1)
+                                  let weightedSum = obj.ChildGoals.Sum(cg => (cg.Weight ?? 1) * (cg.Goal.Entity.Progress ?? 0))
                                   let shouldProgress = totalWeight == 0 ? 0 : Math.Round(weightedSum / totalWeight, 2)
                                   where !obj.Progress.HasValue || shouldProgress != obj.Progress
                                   select new { obj, shouldProgress })
-                   .UnsafeUpdatePart(p => p.obj)
-                   .Set(obj => obj.Progress, p => p.shouldProgress)
-                   .Execute();
+                                   .UnsafeUpdatePart(p => p.obj)
+                                   .Set(obj => obj.Progress, p => p.shouldProgress)
+                                   .Execute();
 
-                var updateKrs = (from kr in Database.Query<KeyResultEntity>()
-                                 where kr.Objective.Entity.Scope is Lite<PortfolioEntity> ||
-                                    kr.Objective.Entity.Scope is Lite<InitiationRequestEntity> && 
-                                    ((Lite<InitiationRequestEntity>)kr.Objective.Entity.Scope).Entity.Type == InitiationRequestType.Program                                    
-                                 let totalWeight = kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value)
-                                 let weightedSum = kr.ChildObjectives.Where(co => co.Weight != null).Sum(co => co.Weight!.Value * (co.Objective.Entity.Progress ?? 0))
-                                 let shouldProgress = kr.ChildObjectives.All(co => co.Weight == null) || totalWeight == 0 ? 0 : Math.Round(weightedSum / totalWeight, 2)                                        
-                                 where !kr.Progress.HasValue || shouldProgress != kr.Progress
-                                 select new { kr, shouldProgress })
-                   .UnsafeUpdatePart(p => p.kr)
-                   .Set(kr => kr.Progress, p => p.shouldProgress)
-                   .Execute();
-
-                if (updateKrs == 0 && updatedObj == 0)
+                if (updatedObj == 0)
                     break;
 
                 if (i == 9)

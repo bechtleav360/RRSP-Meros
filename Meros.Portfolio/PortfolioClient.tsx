@@ -139,15 +139,19 @@ export namespace PortfolioClient {
           if (!dtoCell)
             return undefined;
           var progress = dtoCell.progress * 1000 / 10;
-          var hasWarning = dtoCell.hasWarning;
           var width = Math.abs(progress);
           if (width > 100)
             width = 100;
           function handleClick(e: React.MouseEvent<any>) {
             e.preventDefault();
             e.stopPropagation();
+
+            Finder.explore({
+              queryName: 
+            })
+
             if (PortfolioEntity.isLite(ctx.row.entity)) {
-              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, PortfolioEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
+              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, PortfolioEntity.token(p => p.entity)).then(obj => obj && Navigator.view(obj));
             }
             else if (InitiationRequestEntity.isLite(ctx.row.entity)) {
               Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, InitiationRequestEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
@@ -164,7 +168,6 @@ export namespace PortfolioClient {
                 backgroundColor: progress < 0 ? 'red' : progress > 100 ? 'purple' : 'green'
               }} >{progress}%</div>
             </div>
-            {hasWarning && <FontAwesomeIcon className='ms-1' icon='warning' color='orange' fontSize='12' onClick={handleClick} />}
           </div>;
 
         }

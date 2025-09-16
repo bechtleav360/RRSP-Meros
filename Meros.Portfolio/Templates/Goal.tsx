@@ -10,7 +10,8 @@ import { Entity, EntityControlMessage, Lite } from "@framework/Signum.Entities";
 import { ColorPaletteMessage } from "@extensions/Signum.Chart/ColorPalette/Signum.Chart.ColorPalette";
 import { classes, roundTwoDecimals } from "@framework/Globals";
 
-export default function Objective(p: { ctx: TypeContext<ObjectiveEntity> }): React.JSX.Element {
+export default function Goal(p: { ctx: TypeContext<GoalEntity> }): React.JSX.Element {
+
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   const hasWarning = Finder.useInDB<boolean>(ctx.value, ObjectiveEntity.token(o => o.entity).expression("HasWarning"), [ctx.value]);
   const projectInitInfo = useAPI(async () => InitiationRequestEntity.isLite(p.ctx.value.scope) ?

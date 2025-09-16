@@ -1,3 +1,4 @@
+using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.StatusReport;
 using Microsoft.SqlServer.Types;
@@ -6,10 +7,10 @@ using Signum.Authorization;
 namespace Meros.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ObjectiveEntity : Entity
+public class GoalEntity : Entity
 {
-    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
-    public Lite<Entity>? Scope { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity), typeof(InitiationRequestEntity))]
+    public Lite<IDomainEntity>? Domain { get; set; }
 
     [StringLengthValidator()]
     public string Title { get; set; }
@@ -27,12 +28,11 @@ public class ObjectiveEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string? OtherInformation { get; set; }
 
-    [Ignore, QueryableProperty]
     [PreserveOrder, NoRepeatValidator]
-    public MList<KeyResultEntity> KeyResults { get; set; } = [];
+    public MList<ChildGoalEmbedded> ChildGoals { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
-    public MList<Lite<KeyResultEntity>> ParentKeyResults { get; set; } = [];
+    public MList<Lite<GoalEntity>> ParentGoals { get; set; } = [];
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Title}");
@@ -41,58 +41,24 @@ public class ObjectiveEntity : Entity
 [AutoInit]
 public static class ObjectiveOperation
 {
-    public static readonly ExecuteSymbol<ObjectiveEntity> Save;
-    public static readonly DeleteSymbol<ObjectiveEntity> Delete;
-}
-
-[EntityKind(EntityKind.Part, EntityData.Transactional)]
-public class KeyResultEntity : Entity, ICanBeOrdered
-{
-    [NotNullValidator(Disabled = true)]
-    public Lite<ObjectiveEntity> Objective { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string Title { get; set; }
-
-    [NumberIsValidator(ComparisonType.GreaterThan, 0)]
-    public decimal Weight { get; set; }
-
-    public int Order { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? Description { get; set; }
-
-    public DateOnly? TargetDate { get; set; }
-
-    public decimal? BaseValue { get; set; }
-    public decimal? TargetValue { get; set; }
-    public decimal? CurrentValue { get; set; }
-
-    [Format("p"), DecimalsValidator(4)]
-    public decimal? Progress { get; set; }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<ChildObjectiveEmbedded> ChildObjectives { get; set; } = [];
-
-    public bool NewChildObjectiveAdded { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Title);
+    public static readonly ExecuteSymbol<GoalEntity> Save;
+    public static readonly DeleteSymbol<GoalEntity> Delete;
 }
 
 
-public class ChildObjectiveEmbedded : EmbeddedEntity
+public class ChildGoalEmbedded : EmbeddedEntity
 {
-    public Lite<ObjectiveEntity> Objective { get; set; }
+    public Lite<GoalEntity> Goal { get; set; }
 
     [NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public decimal? Weight { get; set; }
+
 }
 
 [AutoInit]
 public static class ProcesStatusReportObjectivesOperation
 {
-    public static readonly ExecuteSymbol<StatusReportEntity> PublishToObjectives;
+    public static readonly ExecuteSymbol<StatusReportEntity> PublishToGoals;
 }
 
 public class ProjectStatusKeyResultsMixin : MixinEntity
@@ -103,16 +69,13 @@ public class ProjectStatusKeyResultsMixin : MixinEntity
     }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<KeyResultUpdateEmbedded> KeyResults { get; set; } = new MList<KeyResultUpdateEmbedded>();
+    public MList<GoalUpdateEmbedded> Goals { get; set; } = new MList<GoalUpdateEmbedded>();
 }
 
-public class KeyResultUpdateEmbedded : EmbeddedEntity
+public class GoalUpdateEmbedded : EmbeddedEntity
 {
-    public KeyResultEntity KeyResult { get; set; }
+    public GoalEntity Goal { get; set; }
 
     [Format("p"), DecimalsValidator(4)]
     public decimal? Progress { get; set; }
-
-    public decimal? CurrentValue { get; set; }
-
 }
