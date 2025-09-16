@@ -74,7 +74,7 @@
     <Member Name="RiskManagement" Description="Risikomanagement" />
   </Type>
   <Type Name="ProjectRiskModel" Description="Projektrisiko">
-    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Domain" Description="Domain" />
   </Type>
   <Type Name="ProtocolRiskMixin">
     <Member Name="Risk" Description="Risiko" />
@@ -137,6 +137,7 @@
     <Member Name="CurrentEscalationLevel" Description="Aktuelle Eskalationsstufe" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Date" Description="Datum" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="EscalationHistory" Description="Verlauf der Eskalation" />
     <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="ImpactDescription" Description="Beschreibung der Auswirkungen" />
@@ -147,7 +148,6 @@
     <Member Name="MeasuredProbability" Description="Gemessene Wahrscheinlichkeit" />
     <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="Origin" Description="Herkunft" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="PESTELCategory" Description="PESTEL Kategorie" />
     <Member Name="Preventive" Description="Präventiv" />
     <Member Name="Priority" Description="Priorität" />
@@ -233,8 +233,8 @@
   </Type>
   <Type Name="RiskTemplateEntity" Description="Risikovorlage" PluralDescription="Risiko-Vorlagen">
     <Member Name="Customer" Description="Kunde" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="OnlyPercentTemplate" Description="Nur Prozent-Vorlage" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Template" Description="Vorlage" />
   </Type>
   <Type Name="RiskTemplateOperation">
