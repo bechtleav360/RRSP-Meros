@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Signum.API;
 
 namespace Meros.Protocol;
 
@@ -8,11 +9,14 @@ public static class ProtocolServer
 {
     public static IHubContext<ProtocolHub, IProtocolClient> ProtocolHub { get; private set; } = null!;
 
-    public static void Start(WebApplication app)
+    public static void Start(WebServerBuilder wsb)
     {
-        app.MapHub<ProtocolHub>("/api/protocolhub");
+        if (wsb.AlreadyDefined(MethodBase.GetCurrentMethod()))
+            return;
 
-        ProtocolHub = app.Services.GetService<IHubContext<ProtocolHub, IProtocolClient>>()!;
+        wsb.WebApplication.MapHub<ProtocolHub>("/api/protocolhub");
+
+        ProtocolHub = wsb.WebApplication.Services.GetService<IHubContext<ProtocolHub, IProtocolClient>>()!;
 
         Schema.Current.EntityEvents<ProtocolPointEntity>().Saved += (e, args) => { 
             if(e.MeetingProtocol != null) 

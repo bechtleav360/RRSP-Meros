@@ -2,6 +2,7 @@ using Meros.Project;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Signum.API;
 using Signum.Cache;
 
 namespace Meros.Tasks;
@@ -10,10 +11,13 @@ public static class ProjectServer
 {
     public static IHubContext<ProjectHub, IProjectClient> ProjectHub { get; private set; } = null!;
 
-    public static void Start(WebApplication app)
+    public static void Start(WebServerBuilder wsb)
     {
-        app.MapHub<ProjectHub>("/api/projecthub");
-        ProjectHub = app.Services.GetService<IHubContext<ProjectHub, IProjectClient>>()!;
+        if (wsb.AlreadyDefined(MethodBase.GetCurrentMethod()))
+            return;
+
+        wsb.WebApplication.MapHub<ProjectHub>("/api/projecthub");
+        ProjectHub = wsb.WebApplication.Services.GetService<IHubContext<ProjectHub, IProjectClient>>()!;
 
         Schema.Current.EntityEvents<TaskEntity>().Saved += (e, args) => NotifyOnCommit(e.Project);
         Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Project).ToArray()); return null; };

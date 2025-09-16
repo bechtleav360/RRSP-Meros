@@ -407,7 +407,7 @@ public static class TaskLogic
             TaskGraph.Register();
 
             if (sb.WebServerBuilder != null)
-                ProjectServer.Start(sb.WebServerBuilder.WebApplication);
+                ProjectServer.Start(sb.WebServerBuilder);
         }
     }
 
