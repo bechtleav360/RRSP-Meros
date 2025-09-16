@@ -85,7 +85,7 @@ export namespace PortfolioClient {
       else if (InitiationRequestEntity.isLite(source)) {
         var model = source.model as ProjectInitiationRequestLiteModel;
         if (model.type == 'ProjectInsideProgram')
-          parent = await Finder.inDB(source, InitiationRequestEntity.token(p => p.entity.assignedProgram));
+          parent = await Finder.inDB(source, InitiationRequestEntity.token(p => p.entity.parentProgramInitiationRequest));        
         else
           parent = await Finder.inDB(source, InitiationRequestEntity.token(p => p.entity.portfolio));
       }
@@ -95,7 +95,7 @@ export namespace PortfolioClient {
       var parentCapacity = await Finder.find<PlannedCapacityEntity>({
         queryName: PlannedCapacityEntity,
         filterOptions: [{ token: PlannedCapacityEntity.token(pc => pc.source), value: parent }]
-      });
+      }, { searchControlProps: { create: false } });
 
       if (!parentCapacity)
         return undefined;

@@ -30,9 +30,5 @@
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <Folder Include="Dashboard\" />
-	</ItemGroup>
-
     
 </Project>
