@@ -4,16 +4,9 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
   PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PlannedCapacityMessage, PortfolioApprovalEntity, PortfolioEvaluationCriteriaEntity,
-  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity, ProjectInitiationRequestLiteModel, InitiationRequestOperation,
-  ProjectPrioritizationEntity,
-  ProjectPrioritizationOperation,
-  ProjectStatusKeyResultsMixin,
-  PortfolioApprovalOperation,
-  PlanningRolePlannedCapacityMixin,
-  PlannedCapacityLiteModel,
-  PlanLevelColorConfigEntity,
-  PlanLevel,
-  GoalEntity,
+  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity,
+  ProjectInitiationRequestLiteModel, InitiationRequestOperation, ProjectPrioritizationEntity, ProjectPrioritizationOperation,
+  ProjectStatusGoalsMixin, PortfolioApprovalOperation, PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel, PlanLevelColorConfigEntity, PlanLevel, GoalEntity,
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor, StatusReportClient } from '../Meros.StatusReport/StatusReportClient'
@@ -26,7 +19,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
 import { Entity, getMixin, getToString, Lite } from '@framework/Signum.Entities';
-import ProjectStatusKeyResults from './Templates/ProjectStatusKeyResults';
+import ProjectStatusGoals from './Templates/ProjectStatusGoals';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
 import SelectorModal from '../../Framework/Signum/React/SelectorModal';
 import { FrameModalManager } from '../../Framework/Signum/React/Frames/FrameModal';
@@ -64,7 +57,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
     Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
 
-    StatusReportClient.Options.KeyResults = ctx => <ProjectStatusKeyResults ctx={ctx.subCtx(ProjectStatusKeyResultsMixin)} />;
+    StatusReportClient.Options.Goals = ctx => <ProjectStatusGoals ctx={ctx.subCtx(ProjectStatusGoalsMixin)} />;
 
     Constructor.registerConstructor(InitiationRequestEntity, props => InitiationRequestEntity.New({ type: 'StandaloneProject', ...props }));
 
@@ -130,8 +123,8 @@ export namespace PortfolioClient {
     });
 
     Finder.formatRules.push({
-      name: "ObjectivesProgresDTO",
-      isApplicable: qt => qt.type.name == "ObjectivesProgresDTO",
+      name: "GoalProgresDTO",
+      isApplicable: qt => qt.type.name == "GoalProgresDTO",
       formatter: qt => {
         return new Finder.CellFormatter((dtoCell, ctx) => {
           if (!dtoCell)
@@ -186,7 +179,7 @@ export namespace PortfolioClient {
 
     Finder.formatRules.push({
       name: "OKRProgress",
-      isApplicable: qt => qt.propertyRoute == "(Objective).Progress" || qt.propertyRoute == "(KeyResult).Progress",
+      isApplicable: qt => qt.propertyRoute == "(Goal).Progress",
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           console.log(ctx);

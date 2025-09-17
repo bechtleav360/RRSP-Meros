@@ -64,6 +64,11 @@ export interface GoalEntity extends Entities.Entity {
   parentGoals: Entities.MList<Entities.Lite<GoalEntity>>;
 }
 
+export namespace GoalOperation {
+  export const Save : Operations.ExecuteSymbol<GoalEntity> = registerSymbol("Operation", "GoalOperation.Save");
+  export const Delete : Operations.DeleteSymbol<GoalEntity> = registerSymbol("Operation", "GoalOperation.Delete");
+}
+
 export const GoalUpdateEmbedded: Type<GoalUpdateEmbedded> = new Type<GoalUpdateEmbedded>("GoalUpdateEmbedded");
 export interface GoalUpdateEmbedded extends Entities.EmbeddedEntity {
   Type: "GoalUpdateEmbedded";
@@ -130,11 +135,6 @@ export type InitiationRequestType =
   "StandaloneProject" |
   "Program" |
   "ProjectInsideProgram";
-
-export namespace ObjectiveOperation {
-  export const Save : Operations.ExecuteSymbol<GoalEntity> = registerSymbol("Operation", "ObjectiveOperation.Save");
-  export const Delete : Operations.DeleteSymbol<GoalEntity> = registerSymbol("Operation", "ObjectiveOperation.Delete");
-}
 
 export const PlanLevel: EnumType<PlanLevel> = new EnumType<PlanLevel>("PlanLevel");
 export type PlanLevel =
@@ -420,9 +420,9 @@ export namespace ProjectPrioritizationOperation {
   export const Delete : Operations.DeleteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Delete");
 }
 
-export const ProjectStatusKeyResultsMixin: Type<ProjectStatusKeyResultsMixin> = new Type<ProjectStatusKeyResultsMixin>("ProjectStatusKeyResultsMixin");
-export interface ProjectStatusKeyResultsMixin extends Entities.MixinEntity {
-  Type: "ProjectStatusKeyResultsMixin";
+export const ProjectStatusGoalsMixin: Type<ProjectStatusGoalsMixin> = new Type<ProjectStatusGoalsMixin>("ProjectStatusGoalsMixin");
+export interface ProjectStatusGoalsMixin extends Entities.MixinEntity {
+  Type: "ProjectStatusGoalsMixin";
   goals: Entities.MList<GoalUpdateEmbedded>;
 }
 

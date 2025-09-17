@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, FontAwesomeIcon, NumberLine, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { GoalEntity, PlannedBudgetEntity, PlannedCapacityEntity, ProjectStatusKeyResultsMixin } from "../Meros.Portfolio";
+import { GoalEntity, PlannedBudgetEntity, PlannedCapacityEntity, ProjectStatusGoalsMixin} from "../Meros.Portfolio";
 import { ProjectEntity } from "../../Meros.Project/Meros.Project";
 import { EntityControlMessage, getToString } from "@framework/Signum.Entities";
 import { mlistItemContext } from "@framework/TypeContext";
@@ -9,7 +9,7 @@ import { classes, roundTwoDecimals } from "@framework/Globals";
 import { useForceUpdate } from "@framework/Hooks";
 import { EntityLink } from "@framework/Search";
 
-export default function ProjectStatusKeyResults(p: { ctx: TypeContext<ProjectStatusKeyResultsMixin> }): React.JSX.Element {
+export default function ProjectStatusGoals(p: { ctx: TypeContext<ProjectStatusGoalsMixin> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
 
   return (

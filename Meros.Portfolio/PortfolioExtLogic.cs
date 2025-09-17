@@ -67,7 +67,7 @@ public static class PortfolioExtLogic
         {
             MixinDeclarations.AssertDeclared(typeof(PortfolioEntity), typeof(ProjectRiskMixin));
 
-            QueryUtils.RegisterOrderAdapter((ObjectivesProgresDTO e) => e.Progress);
+            QueryUtils.RegisterOrderAdapter((GoalProgresDTO e) => e.Progress);
             QueryUtils.RegisterOrderAdapter((BudgetDTO e) => e.Allocated / e.Budget);
 
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());

@@ -22,19 +22,19 @@ public static class GoalLogic
                     e.Progress,
                     e.Domain
                 });
-            ObjectiveGraph.Register();
+            GoalGraph.Register();
 
 
             sb.Schema.EntityEvents<GoalEntity>()
                 .RegisterBinding(o => o.ParentGoals, () => true, () => (obj, rowId) => ToMListWithIds(Database.Query<GoalEntity>().Where(kr => kr.ChildGoals.Any(a => a.Goal.Is(obj))).Select(a => a.ToLite())));
             
-            MixinDeclarations.AssertDeclared(typeof(StatusReportEntity), typeof(ProjectStatusKeyResultsMixin));
+            MixinDeclarations.AssertDeclared(typeof(StatusReportEntity), typeof(ProjectStatusGoalsMixin));
 
             OperationLogic.FindConstructFrom(StatusReportOperation.NewStatusReport)
                 .OverrideConstruct(prev => (proj, args) =>
                 {
                     var psr = prev(proj, args);
-                    psr?.Mixin<ProjectStatusKeyResultsMixin>().Goals.AddRange(GetKeyResult(proj.ToLite()));
+                    psr?.Mixin<ProjectStatusGoalsMixin>().Goals.AddRange(GetKeyResult(proj.ToLite()));
                     return psr;
                 });
 
@@ -42,7 +42,7 @@ public static class GoalLogic
                  .OverrideConstruct(prev => (original, args) =>
                  {
                      var psr = prev(original, args);
-                     psr?.Mixin<ProjectStatusKeyResultsMixin>().Goals.AddRange(GetKeyResult(original.Domain));
+                     psr?.Mixin<ProjectStatusGoalsMixin>().Goals.AddRange(GetKeyResult(original.Domain));
                      return psr;
                  });
 
@@ -53,11 +53,11 @@ public static class GoalLogic
                 {
                     using(new EntityCache())
                     {
-                        foreach (var item in psr.Mixin<ProjectStatusKeyResultsMixin>().Goals)
+                        foreach (var item in psr.Mixin<ProjectStatusGoalsMixin>().Goals)
                         {
                             var goal = item.Goal.Retrieve();
                             goal.Progress = item.Progress;
-                            goal.Execute(ObjectiveOperation.Save);
+                            goal.Execute(GoalOperation.Save);
                         }
                     }
                 }
@@ -82,11 +82,11 @@ public static class GoalLogic
         return new MList<Lite<T>>(elements.Select(line => new MList<Lite<T>>.RowIdElement(line, line.Id, null)));
     }
 
-    public class ObjectiveGraph : Graph<GoalEntity>
+    public class GoalGraph : Graph<GoalEntity>
     {
         public static void Register()
         {
-            new Execute(ObjectiveOperation.Save)
+            new Execute(GoalOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -115,7 +115,7 @@ public static class GoalLogic
                 },
             }.Register();
 
-            new Delete(ObjectiveOperation.Delete)
+            new Delete(GoalOperation.Delete)
             {
                 Delete = (e, _) =>
                 {

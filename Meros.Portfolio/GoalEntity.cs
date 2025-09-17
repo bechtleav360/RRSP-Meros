@@ -39,7 +39,7 @@ public class GoalEntity : Entity
 }
 
 [AutoInit]
-public static class ObjectiveOperation
+public static class GoalOperation
 {
     public static readonly ExecuteSymbol<GoalEntity> Save;
     public static readonly DeleteSymbol<GoalEntity> Delete;
@@ -72,9 +72,9 @@ public static class ProcesStatusReportObjectivesOperation
     public static readonly ExecuteSymbol<StatusReportEntity> PublishToGoals;
 }
 
-public class ProjectStatusKeyResultsMixin : MixinEntity
+public class ProjectStatusGoalsMixin : MixinEntity
 {
-    ProjectStatusKeyResultsMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    ProjectStatusGoalsMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }
