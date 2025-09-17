@@ -81,10 +81,9 @@ public static class InitiationRequestLogic
                         e.Id,
                         e.Title,
                         e.Type,
-                        Progress = new ObjectivesProgresDTO
+                        Progress = new GoalProgresDTO
                         {
-                            Progress = e.Objective()!.Progress,
-                            HasWarning = (bool?)e.Objective()!.HasWarning(),
+                            Progress = e.Goals().Average(a => a.Progress),
                         },
                         e.Initiator,
                         e.State,
@@ -457,8 +456,7 @@ public class BudgetDTO
 }
 
 
-public class ObjectivesProgresDTO
+public class GoalProgresDTO
 {
     public decimal? Progress;
-    public bool? HasWarning;
 }

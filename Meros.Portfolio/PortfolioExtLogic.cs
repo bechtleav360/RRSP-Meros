@@ -67,23 +67,12 @@ public static class PortfolioExtLogic
         {
             MixinDeclarations.AssertDeclared(typeof(PortfolioEntity), typeof(ProjectRiskMixin));
 
-            QueryUtils.RegisterOrderAdapter((ObjectivesProgresDTO e) => e.Progress);
+            QueryUtils.RegisterOrderAdapter((GoalProgresDTO e) => e.Progress);
             QueryUtils.RegisterOrderAdapter((BudgetDTO e) => e.Allocated / e.Budget);
 
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
             QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
             QueryLogic.Expressions.Register((PortfolioEntity p) => p.Projects());
-
-            sb.Include<KeyResultEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Title,
-                      e.TargetDate,
-                      e.Progress,
-                      e.Objective,
-                  });
 
             QueryLogic.Queries.Register(PortfolioQuery.PortfolioProjectStatusReports, () =>
                 from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart().AddMonths(1), TimeSeriesUnit.Month.ToString(), 1)
@@ -135,7 +124,7 @@ public static class PortfolioExtLogic
             PortfolioGlobalConfigurationLogic.Start(sb);
             InitiationRequestLogic.Start(sb);
             PortfolioApprovalLogic.Start(sb);
-            ObjectiveLogic.Start(sb);
+            GoalLogic.Start(sb);
             ProjectPrioritizationLogic.Start(sb);
             PlannedCapacityLogic.Start(sb);
             PlanLevelColorConfigLogic.Start(sb);

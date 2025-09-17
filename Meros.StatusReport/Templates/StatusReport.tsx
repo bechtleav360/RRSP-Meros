@@ -107,11 +107,11 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
       </div>
 
       <div className="row">
-        {StatusReportClient.Options.KeyResults && <div className="col-sm-3">
-          {StatusReportClient.Options.KeyResults?.(ctx)}
+        {StatusReportClient.Options.Goals && <div className="col-sm-3">
+          {StatusReportClient.Options.Goals?.(ctx)}
         </div>
         }
-        <div className={StatusReportClient.Options.KeyResults ? "col-sm-9" : "col-sm-12"}>
+        <div className={StatusReportClient.Options.Goals ? "col-sm-9" : "col-sm-12"}>
           <EntityTable  ctx={ctx.subCtx(p => p.topRisksAndIssues)}
             label={<span>
               {StatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
