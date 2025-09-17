@@ -1,17 +1,17 @@
-import React, { ReactEventHandler } from 'react';
+import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
-  PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PlannedCapacityMessage, PortfolioApprovalEntity, PortfolioEvaluationCriteriaEntity,
+  PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEvaluationCriteriaEntity,
   PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity,
   ProjectInitiationRequestLiteModel, InitiationRequestOperation, ProjectPrioritizationEntity, ProjectPrioritizationOperation,
-  ProjectStatusGoalsMixin, PortfolioApprovalOperation, PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel, PlanLevelColorConfigEntity, PlanLevel, GoalEntity,
+  PortfolioApprovalOperation, PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel, PlanLevelColorConfigEntity, PlanLevel, 
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
-import { getStatusColor, StatusReportClient } from '../Meros.StatusReport/StatusReportClient'
+import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { DomainRolePortfolioMixin, PortfolioEntity, ProgramEntity, ProgressType, ProjectEntity, ProjectPermission } from '../Meros.Project/Meros.Project';
+import { PortfolioEntity, ProgramEntity, ProgressType, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
@@ -19,21 +19,14 @@ import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
 import { Entity, getMixin, getToString, Lite } from '@framework/Signum.Entities';
-import ProjectStatusGoals from './Templates/ProjectStatusGoals';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
-import SelectorModal from '../../Framework/Signum/React/SelectorModal';
-import { FrameModalManager } from '../../Framework/Signum/React/Frames/FrameModal';
-import MessageModal from '../../Framework/Signum/React/Modals/MessageModal';
-import { isPermissionAuthorized } from '../../Framework/Signum/React/AppContext';
 import { ImportComponent } from '../../Framework/Signum/React/ImportComponent';
 import { ajaxGet } from '../../Framework/Signum/React/Services';
-import { StatusReportEntity } from '../Meros.StatusReport/Meros.StatusReport';
-import { QueryString } from '../../Framework/Signum/React/QueryString';
-import * as AppContext from "@framework/AppContext"
 import { PlanningRoleEntity } from '../Meros.Planning/Base/Meros.Planning.Base';
 import { ProjectPlanEntity, ProjectWorkPackageEntity } from '../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
 import { TypeContext } from '@framework/TypeContext';
 import { EntityLine } from '../../Framework/Signum/React/Lines';
+import { GoalEntity } from '../Meros.Planning/PSC/Meros.Planning.PSC';
 
 export namespace PortfolioClient {
 
@@ -50,11 +43,8 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(PlannedBudgetEntity, a => import('./Templates/PlannedBudget')));
     Navigator.addSettings(new EntitySettings(PortfolioRelationshipEntity, a => import('./Templates/PortfolioRelationship')));
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
-    Navigator.addSettings(new EntitySettings(GoalEntity, a => import('./Templates/Goal')));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
     Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
-
-    StatusReportClient.Options.Goals = ctx => <ProjectStatusGoals ctx={ctx.subCtx(ProjectStatusGoalsMixin)} />;
 
     Constructor.registerConstructor(InitiationRequestEntity, props => InitiationRequestEntity.New({ type: 'StandaloneProject', ...props }));
 

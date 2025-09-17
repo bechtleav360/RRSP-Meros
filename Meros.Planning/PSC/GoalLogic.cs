@@ -6,11 +6,17 @@ namespace Meros.Planning.PSC;
 
 public static class GoalLogic
 {
+
+    [AutoExpressionField]
+    public static IQueryable<GoalEntity> Goals(this IDomainEntity e) =>
+        As.Expression(() => Database.Query<GoalEntity>().Where(a => a.Domain.Is(e)));
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            sb.Include<ProjectGoalEntity>()
+            sb.Include<GoalEntity>()
+                .WithExpressionFrom((IDomainEntity domain) => domain.Goals())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -24,7 +30,7 @@ public static class GoalLogic
         }
     }
 
-    public class ProjectGoalGraph : Graph<ProjectGoalEntity>
+    public class ProjectGoalGraph : Graph<GoalEntity>
     {
         public static void Register()
         {
@@ -44,7 +50,7 @@ public static class GoalLogic
                 CanBeModified = true,
                 Execute = (e, args) =>
                 {
-                    var sibling = args.GetArg<Lite<ProjectGoalEntity>>().Retrieve();
+                    var sibling = args.GetArg<Lite<GoalEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
                 },
             }.Register();

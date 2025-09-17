@@ -2,11 +2,12 @@ import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { Navigator } from '@framework/Navigator';
 import { IDomainEntity } from '../../../Meros.Project/Meros.Project';
-import ProjectGoals from './ProjectGoals';
+import ProjectGoals from './Goals';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
+import { GoalEntity } from '../Meros.Planning.PSC';
 
 export default function DomainGoalPage(): React.JSX.Element | null | string {
   const params = useParams() as { key: string | undefined };
@@ -27,7 +28,7 @@ export default function DomainGoalPage(): React.JSX.Element | null | string {
           AppContext.navigate(Navigator.navigateRoute(domain!))
         }}>{getToString(domain)}</a>
         <FontAwesomeIcon className='mx-2' icon='chevron-right' />
-        PSC
+        {GoalEntity.nicePluralName()}
       </div>
       <div className='d-flex' style={{ overflowX: 'hidden' }}>
         <div style={{ paddingTop: 4, marginLeft: 5, flexGrow: 1 }}>

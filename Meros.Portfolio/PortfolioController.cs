@@ -59,7 +59,7 @@ public class PortfolioController : ControllerBase
                     StartDate = prtf.StartYear.HasValue ? DateOnly.Parse($"{prtf.StartYear}/01/01") : null,
                     EndDate = prtf.EndYear.HasValue ? DateOnly.Parse($"{prtf.EndYear}/12/31") : null,
                     Progress = prtf.Goals().Average(a => a.Progress) ?? 0,
-                    Level = prtf.Type == PortfolioType.SuperPortfolio ? PlanLevel.SuperPortfolio : PlanLevel.Portfolio
+                    Level = prtf.Type == PortfolioType.OrganizationalPortfolio ? PlanLevel.OrganizationalPortfolio : PlanLevel.Portfolio
                 }).ToList();
 
             var portfolios = portfolioInfos.Select(prtf => prtf.Lite).ToList();

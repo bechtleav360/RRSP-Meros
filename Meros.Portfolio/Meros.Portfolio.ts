@@ -7,7 +7,6 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as StatusReport from '../Meros.StatusReport/Meros.StatusReport'
 
 
 export const CapacityRoleEntity: Type<CapacityRoleEntity> = new Type<CapacityRoleEntity>("CapacityRole");
@@ -19,21 +18,6 @@ export interface CapacityRoleEntity extends Entities.Entity {
 export namespace CapacityRoleOperation {
   export const Save : Operations.ExecuteSymbol<CapacityRoleEntity> = registerSymbol("Operation", "CapacityRoleOperation.Save");
   export const Delete : Operations.DeleteSymbol<CapacityRoleEntity> = registerSymbol("Operation", "CapacityRoleOperation.Delete");
-}
-
-export const ChildGoalEmbedded: Type<ChildGoalEmbedded> = new Type<ChildGoalEmbedded>("ChildGoalEmbedded");
-export interface ChildGoalEmbedded extends Entities.EmbeddedEntity {
-  Type: "ChildGoalEmbedded";
-  goal: Entities.Lite<GoalEntity>;
-  weight: number | null;
-}
-
-export const ChildKeyResultsEmbedded: Type<ChildKeyResultsEmbedded> = new Type<ChildKeyResultsEmbedded>("ChildKeyResultsEmbedded");
-export interface ChildKeyResultsEmbedded extends Entities.EmbeddedEntity {
-  Type: "ChildKeyResultsEmbedded";
-  title: string;
-  weight: number | null;
-  progress: number | null;
 }
 
 export const DocumentSensitivity: EnumType<DocumentSensitivity> = new EnumType<DocumentSensitivity>("DocumentSensitivity");
@@ -49,32 +33,6 @@ export type EvaluationValue =
   "Medium" |
   "MediumHigh" |
   "High";
-
-export const GoalEntity: Type<GoalEntity> = new Type<GoalEntity>("Goal");
-export interface GoalEntity extends Entities.Entity {
-  Type: "Goal";
-  domain: Entities.Lite<Project.IDomainEntity> | null;
-  title: string;
-  description: string | null;
-  deadline: string /*DateOnly*/ | null;
-  progress: number | null;
-  acceptedBy: Entities.Lite<Authorization.UserEntity> | null;
-  otherInformation: string | null;
-  childGoals: Entities.MList<ChildGoalEmbedded>;
-  parentGoals: Entities.MList<Entities.Lite<GoalEntity>>;
-}
-
-export namespace GoalOperation {
-  export const Save : Operations.ExecuteSymbol<GoalEntity> = registerSymbol("Operation", "GoalOperation.Save");
-  export const Delete : Operations.DeleteSymbol<GoalEntity> = registerSymbol("Operation", "GoalOperation.Delete");
-}
-
-export const GoalUpdateEmbedded: Type<GoalUpdateEmbedded> = new Type<GoalUpdateEmbedded>("GoalUpdateEmbedded");
-export interface GoalUpdateEmbedded extends Entities.EmbeddedEntity {
-  Type: "GoalUpdateEmbedded";
-  goal: Entities.Lite<GoalEntity>;
-  progress: number | null;
-}
 
 export const InitiationRequestEntity: Type<InitiationRequestEntity> = new Type<InitiationRequestEntity>("InitiationRequest");
 export interface InitiationRequestEntity extends Entities.Entity, Project.IDomainEntity {
@@ -138,7 +96,7 @@ export type InitiationRequestType =
 
 export const PlanLevel: EnumType<PlanLevel> = new EnumType<PlanLevel>("PlanLevel");
 export type PlanLevel =
-  "SuperPortfolio" |
+  "OrganizationalPortfolio" |
   "Portfolio" |
   "Program" |
   "Project" |
@@ -333,10 +291,6 @@ export type PrioritizationState =
   "Approved" |
   "Declined";
 
-export namespace ProcesStatusReportObjectivesOperation {
-  export const PublishToGoals : Operations.ExecuteSymbol<StatusReport.StatusReportEntity> = registerSymbol("Operation", "ProcesStatusReportObjectivesOperation.PublishToGoals");
-}
-
 export const ProjectDeliveryType: EnumType<ProjectDeliveryType> = new EnumType<ProjectDeliveryType>("ProjectDeliveryType");
 export type ProjectDeliveryType =
   "InHouse" |
@@ -418,11 +372,5 @@ export namespace ProjectPrioritizationOperation {
   export const Approve : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Approve");
   export const Decline : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Decline");
   export const Delete : Operations.DeleteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Delete");
-}
-
-export const ProjectStatusGoalsMixin: Type<ProjectStatusGoalsMixin> = new Type<ProjectStatusGoalsMixin>("ProjectStatusGoalsMixin");
-export interface ProjectStatusGoalsMixin extends Entities.MixinEntity {
-  Type: "ProjectStatusGoalsMixin";
-  goals: Entities.MList<GoalUpdateEmbedded>;
 }
 

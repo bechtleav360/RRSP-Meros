@@ -4,7 +4,7 @@ import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/S
 import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getMixin, getToString, is, toLite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation,  ProjectChangeRequestTemplateEntity,  ProjectConstraintEntity,  ProjectConstraintOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, ProjectGoalEntity, ProjectGoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
+import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation,  ProjectChangeRequestTemplateEntity,  ProjectConstraintEntity,  ProjectConstraintOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, GoalEntity, ProjectGoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EntityLink, FindOptions } from '../../../Framework/Signum/React/Search';
@@ -28,7 +28,7 @@ export namespace PSCClient {
     options.routes.push({ path: "/PSCPage/:projectId", element: <ImportComponent onImport={() => import("./Templates/ProjectPSCPage")} /> });
     options.routes.push({ path: "/goalPage/:key", element: <ImportComponent onImport={() => import("./Templates/DomainGoalPage")} /> });
 
-    Navigator.addSettings(new EntitySettings(ProjectGoalEntity, m => import('./Templates/ProjectGoal')));
+    Navigator.addSettings(new EntitySettings(GoalEntity, m => import('./Templates/Goal')));
     Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./Templates/ProjectRequirement')));
     Navigator.addSettings(new EntitySettings(ProjectConstraintEntity, m => import('./Templates/ProjectConstraint')));
     Navigator.addSettings(new EntitySettings(ProjectAssumptionEntity, m => import('./Templates/ProjectAssumption')));

@@ -21,7 +21,7 @@ public static class PlanLevelColorConfigOperation
 
 public enum PlanLevel
 {
-    SuperPortfolio,
+    OrganizationalPortfolio,
     Portfolio,
     Program,
     Project,

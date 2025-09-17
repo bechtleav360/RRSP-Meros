@@ -33,7 +33,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
             <div className="col-sm-2">
               <AutoLine ctx={ctx.subCtx(a => a.type)} readOnly={typeIsReadonly ? true : undefined}
                 onChange={e => {
-                  if (ctx.value.type == 'SuperPortfolio') {
+                  if (ctx.value.type == 'OrganizationalPortfolio') {
                     ctx.value.parentPortfolio = null;
                     forceUpdate();
                   }
@@ -44,7 +44,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               {ctx.value.type == 'Portfolio' && <EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} readOnly findOptions={{
                 queryName: PortfolioEntity,
                 filterOptions: [
-                  { token: PortfolioEntity.token(p => p.entity.type), value: PortfolioType.value('SuperPortfolio'), frozen: true },
+                  { token: PortfolioEntity.token(p => p.entity.type), value: PortfolioType.value('OrganizationalPortfolio'), frozen: true },
                 ]
               }} />}
             </div>
@@ -66,7 +66,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
         </Tab>
 
 
-        {!ctx.value.isNew && ctx.value.type == 'SuperPortfolio' && <Tab eventKey="portfolio" title={<span>{PortfolioMessage.SubPortfolios.niceToString()} <SearchValue findOptions={{
+        {!ctx.value.isNew && ctx.value.type == 'OrganizationalPortfolio' && <Tab eventKey="portfolio" title={<span>{PortfolioMessage.SubPortfolios.niceToString()} <SearchValue findOptions={{
           queryName: PortfolioEntity,
           filterOptions: [{ token: PortfolioEntity.token(a => a.parentPortfolio), value: ctx.value, frozen: true }]
         }} /></span>}>

@@ -186,10 +186,10 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         <div className="col-sm-9 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
           {p.extraButtons?.map((b, i) => <span key={i}>{b}</span>)}
-          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+          {ProjectEntity.isLite(p.domain) && <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
             e.preventDefault();
             PSCClient.API.exportPSCToExcel(newLite(ProjectEntity, projectId));
-          }}>{PSCMessage.ExportToExcel.niceToString()}</button>
+          }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
         </div>
       </div>
       <div className='d-flex'>

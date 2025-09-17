@@ -108,7 +108,7 @@ public static class PortfolioMemberOperation
 public enum PortfolioType
 {
     Portfolio,
-    SuperPortfolio
+    OrganizationalPortfolio
 }
 
 public enum PortfolioQuery

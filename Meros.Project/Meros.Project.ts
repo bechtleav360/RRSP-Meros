@@ -286,7 +286,7 @@ export interface PortfolioSteeringCommitteeMemberEmbedded extends Entities.Embed
 export const PortfolioType: EnumType<PortfolioType> = new EnumType<PortfolioType>("PortfolioType");
 export type PortfolioType =
   "Portfolio" |
-  "SuperPortfolio";
+  "OrganizationalPortfolio";
 
 export const PracticeEntity: Type<PracticeEntity> = new Type<PracticeEntity>("Practice");
 export interface PracticeEntity extends Entities.Entity {

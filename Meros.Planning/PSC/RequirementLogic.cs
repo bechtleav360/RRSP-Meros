@@ -111,7 +111,7 @@ public static class RequirementLogic
 
         var estimations = Database.Query<EstimationSizeEntity>().ToDictionary(s => s.ToString());
         
-        var goals = Database.Query<ProjectGoalEntity>().Where(g => g.Domain.Is(model.Project)).ToDictionary(g => g.RouteId!);
+        var goals = Database.Query<GoalEntity>().Where(g => g.Domain.Is(model.Project)).ToDictionary(g => g.RouteId!);
 
         using (var ms = new MemoryStream(model.File.BinaryFile))
         using (var document = SpreadsheetDocument.Open(ms, false))

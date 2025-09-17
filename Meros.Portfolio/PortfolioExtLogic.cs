@@ -1,5 +1,4 @@
 using Meros.Planning;
-using Meros.Portfolio;
 using Meros.Project;
 using Meros.Risk;
 using Meros.StatusReport;
@@ -124,7 +123,6 @@ public static class PortfolioExtLogic
             PortfolioGlobalConfigurationLogic.Start(sb);
             InitiationRequestLogic.Start(sb);
             PortfolioApprovalLogic.Start(sb);
-            GoalLogic.Start(sb);
             ProjectPrioritizationLogic.Start(sb);
             PlannedCapacityLogic.Start(sb);
             PlanLevelColorConfigLogic.Start(sb);

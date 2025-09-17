@@ -6,7 +6,7 @@ import { Finder } from '../../../../Framework/Signum/React/Finder';
 import * as Services from '@framework/Services'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity, RequirementScope } from '../../PSC/Meros.Planning.PSC';
+import { ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, GoalEntity, ProjectRequirementEntity, RequirementScope } from '../../PSC/Meros.Planning.PSC';
 import { getToString, JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
@@ -87,7 +87,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 <MarkdownLine ctx={ctx.subCtx(b => b.successCriteria)} />
               </div>
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.successCriteriaGoals)} type={ProjectGoalEntity} parentEntity={ctx.value} />
+                <PSCGrid ctx={ctx.subCtx(bc => bc.successCriteriaGoals)} type={GoalEntity} parentEntity={ctx.value} />
               </div>
             </div>
           </fieldset>
@@ -99,8 +99,8 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 <MarkdownLine ctx={ctx.subCtx(b => b.stakeholders)} />
               </div>
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.stakeholderGoals)} type={ProjectGoalEntity} parentEntity={ctx.value}
-                  extraColumn={{ token: ProjectGoalEntity.token(pg => pg.entity.acceptedBy) }} />
+                <PSCGrid ctx={ctx.subCtx(bc => bc.stakeholderGoals)} type={GoalEntity} parentEntity={ctx.value}
+                  extraColumn={{ token: GoalEntity.token(pg => pg.entity.acceptedBy) }} />
               </div>
             </div>
           </fieldset>
