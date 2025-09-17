@@ -48,7 +48,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectDeliverableEntity[]) => Finder.fetchEntities({
     queryName: ProjectDeliverableEntity,
     filterOptions: [
-      { token: ProjectDeliverableEntity.token(p => p.entity.project), value: p.project },
+      { token: ProjectDeliverableEntity.token(p => p.entity.domain), value: p.project },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -69,7 +69,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
     });
 
     var prevNewDeliverable = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newDeliverable = prevNewDeliverable && prevNewDeliverable.saving != 'saved' ? prevNewDeliverable : ProjectDeliverableEntity.New({ project: p.project });
+    var newDeliverable = prevNewDeliverable && prevNewDeliverable.saving != 'saved' ? prevNewDeliverable : ProjectDeliverableEntity.New({ domain: p.project });
     if (hasWriteAccess)
       list.push(newDeliverable);
     return list;
@@ -224,11 +224,11 @@ function NodeDetail(p: {
           orderOptions: [{ token: ProjectDeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
           filterOptions: [
             { token: ProjectDeliverableEntity.token(n => n.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-            { token: ProjectDeliverableEntity.token(n => n.project), value: p.entity.project, frozen: true },
+            { token: ProjectDeliverableEntity.token(n => n.domain), value: p.entity.domain, frozen: true },
             { token: ProjectDeliverableEntity.token(n => n.routeId), operation: 'NotStartsWith', value: p.entity.routeId, frozen: true },
           ]
         }} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.parent))} />
-      <MemberLine ctx={ctx.subCtx(n => n.owner)} project={p.entity.project} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.owner))} />
+      <MemberLine ctx={ctx.subCtx(n => n.owner)} project={p.entity.domain} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.owner))} />
       <HtmlEditorLine ctx={ctx.subCtx(n => n.description)}
         readOnly={ctx.readOnly ? true : undefined}
         small

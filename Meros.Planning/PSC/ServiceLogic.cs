@@ -17,7 +17,7 @@ public static class ServiceLogic
                     e.UniqID,
                     e.RouteId,
                     e.Title,
-                    e.Project,
+                    e.Domain,
                 });
             ProjectServiceGraph.Register();
 
@@ -41,7 +41,7 @@ public static class ServiceLogic
                     if(template.Count > 0)
                     {
 
-                        var currentServices = Database.Query<ProjectServiceEntity>().Where(s => s.Project.Is(e)).OrderBy(t => t.Route).ToDictionary(t => t.RouteId!);
+                        var currentServices = Database.Query<ProjectServiceEntity>().Where(s => s.Domain.Is(e)).OrderBy(t => t.Route).ToDictionary(t => t.RouteId!);
 
                         using (OperationLogic.AllowSave<ProjectServiceEntity>())
                         {
@@ -52,7 +52,7 @@ public static class ServiceLogic
                                 {
                                     return new ProjectServiceEntity
                                     {
-                                        Project = e.ToLite(),
+                                        Domain = e.ToLite(),
                                         Title = service.Title,
                                         Parent = service.Parent == null ? null : currentServices.GetOrThrow(service.RouteId!.Trim('.').BeforeLast(".") + ".", "Parent node not found").ToLite(),
                                     }.SetRoute().Save();
@@ -91,7 +91,7 @@ public static class ServiceLogic
                         if (e.Parent != null)
                         {
                             e.Save();
-                            var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                            var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
@@ -104,7 +104,7 @@ public static class ServiceLogic
                         if (oldData!.Parent != null && !oldData!.Parent.Is(e.Parent))
                         {
                             e.Save();
-                            var parents = Database.Query<ProjectServiceEntity>().Where(s => s.Project.Is(e.Project) && oldData.Parent!.InDB(p => p.RouteId)!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                            var parents = Database.Query<ProjectServiceEntity>().Where(s => s.Domain.Is(e.Domain) && oldData.Parent!.InDB(p => p.RouteId)!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
@@ -115,7 +115,7 @@ public static class ServiceLogic
                         if (e.Parent != null && (oldData.Estimation != e.Estimation || !e.Parent.Is(oldData.Parent)))
                         {
                             e.Save();
-                            var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                            var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
@@ -154,7 +154,7 @@ public static class ServiceLogic
 
                     if (e.Parent != null)
                     {
-                        var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                        var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                         foreach (var item in parents)
                         {
@@ -192,7 +192,7 @@ public static class ServiceLogic
                         if (e.Parent != null)
                         {
                             e.Save();
-                            var parents = Database.Query<ServiceTemplateEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                            var parents = Database.Query<ServiceTemplateEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
@@ -205,7 +205,7 @@ public static class ServiceLogic
                         if (oldData!.Parent != null && !oldData!.Parent.Is(e.Parent))
                         {
                             e.Save();
-                            var parents = Database.Query<ServiceTemplateEntity>().Where(s => s.Project.Is(e.Project) && oldData.Parent!.InDB(p => p.RouteId)!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                            var parents = Database.Query<ServiceTemplateEntity>().Where(s => s.Domain.Is(e.Domain) && oldData.Parent!.InDB(p => p.RouteId)!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
@@ -216,7 +216,7 @@ public static class ServiceLogic
                         if (e.Parent != null && (oldData.Estimation != e.Estimation || !e.Parent.Is(oldData.Parent)))
                         {
                             e.Save();
-                            var parents = Database.Query<ServiceTemplateEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                            var parents = Database.Query<ServiceTemplateEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
@@ -255,7 +255,7 @@ public static class ServiceLogic
 
                     if (e.Parent != null)
                     {
-                        var parents = Database.Query<ServiceTemplateEntity>().Where(s => !s.Is(e) && s.Project.Is(e.Project) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                        var parents = Database.Query<ServiceTemplateEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                         foreach (var item in parents)
                         {

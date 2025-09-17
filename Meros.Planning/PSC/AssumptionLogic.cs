@@ -25,7 +25,7 @@ public static class AssumptionLogic
                     e.UniqID,
                     e.RouteId,
                     e.Title,
-                    e.Project,
+                    e.Domain,
                 });
 
             Schema.Current.EntityEvents<RiskEntity>().PreUnsafeDelete += query => {
@@ -53,16 +53,16 @@ public static class AssumptionLogic
                     if (e.IsRisk && e.AssumptionRisk() == null)
                     {
                         e.Save();
-                        var customer = e.Project.RetrieveFromCache().Customers().Select(c => c.ToLite()).FirstOrDefault();
+                        var customer = ((Lite<ProjectEntity>)e.Domain).RetrieveFromCache().Customers().Select(c => c.ToLite()).FirstOrDefault();
                         using (OperationLogic.AllowSave<RiskEntity>())
                         {
                             var risk = new RiskEntity
                             {
-                                Domain = e.Project,
+                                Domain = e.Domain,
                                 Customer = customer,
                                 Date = Clock.Now.ToDateOnly(),
                                 Title = AssumptionMessage.RiskFromAssumption0.NiceToString(e.ToString()),
-                                RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Domain.Is(e.Project) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                                RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Domain.Is(e.Domain) && pr.Customer.Is(customer)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                                 Status = RiskStatusType.Draft,                                
                             }.SetMixin((RiskAssumptionMixin r) => r.Assumption, e.ToLite()).Save();
                         }

@@ -39,11 +39,11 @@ public static class PSCLogic
         }
     }
 
-    public static SqlHierarchyId LastChild<T>(SqlHierarchyId node, Lite<ProjectEntity>? project) where T : Entity, IProjectScope
+    public static SqlHierarchyId LastChild<T>(SqlHierarchyId node, Lite<IDomainEntity>? project) where T : Entity, IProjectScope
     {
         using (ExecutionMode.Global())
             return Database.Query<T>()
-                .Where(t => t.Project.Is(project) && (bool)(t.Route.GetAncestor(1) == node))
+                .Where(t => t.Domain.Is(project) && (bool)(t.Route.GetAncestor(1) == node))
                 .Select(c => (SqlHierarchyId?)c.Route)
                 .OrderByDescending(n => n).FirstOrDefault() ?? SqlHierarchyId.Null;
     }
@@ -51,7 +51,7 @@ public static class PSCLogic
     public static T SetRoute<T>(this T node) where T : Entity, IProjectScope
     {
         var parentRoute = node.Parent != null ? node.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-        var lastChild = LastChild<T>(parentRoute, node.Project);
+        var lastChild = LastChild<T>(parentRoute, node.Domain);
         node.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
         node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
         return node;
@@ -59,7 +59,7 @@ public static class PSCLogic
 
     public static void HandleSave<T>(this T node) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}";
+        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}";
         List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
         if (node.IsNew)
         {
@@ -78,7 +78,7 @@ public static class PSCLogic
                 using (var ec = new EntityCache())
                 {
                     EntityCache.Add(node);
-                    RouteFixer.FixRoutes<T>(node.Project);
+                    RouteFixer.FixRoutes<T>(node.Domain);
                 }
                 parentIds.Add(oldParent?.Id.ToString() ?? "Null");
             }
@@ -90,11 +90,11 @@ public static class PSCLogic
 
     public static void HandleCreateSibling<T>(this T node, T sibling) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}";
+        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}";
         List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
         
         var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-        var nextRoute = Database.Query<T>().Where(w => w.Project.Is(node.Project) && w.Parent.Is(node.Parent) &&
+        var nextRoute = Database.Query<T>().Where(w => w.Domain.Is(node.Domain) && w.Parent.Is(node.Parent) &&
             (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
 
         node.Route = parentRoute.GetDescendant(sibling.Route, nextRoute);
@@ -106,7 +106,7 @@ public static class PSCLogic
             using (var ec = new EntityCache())
             {
                 EntityCache.Add(node);
-                RouteFixer.FixRoutes<T>(node.Project);
+                RouteFixer.FixRoutes<T>(node.Domain);
             }
         }
 
@@ -119,7 +119,7 @@ public static class PSCLogic
 
     public static void HandleMove<T>(this T node, PSCMoveModel model) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}";
+        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}";
         List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
         
         if(model.Sibling.IsNew)
@@ -131,9 +131,9 @@ public static class PSCLogic
         {
             var sibling = model.Sibling.Retrieve();
             var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-            var previousRoute = Database.Query<T>().Where(w => w.Project.Is(sibling.Project) && w.Parent.Is(sibling.Parent) &&
+            var previousRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
                 (bool)(w.Route < sibling.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
-            var nextRoute = Database.Query<T>().Where(w => w.Project.Is(sibling.Project) && w.Parent.Is(sibling.Parent) &&
+            var nextRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
                 (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
 
             node.Route = model.MoveTo == PSCMoveTo.After ? parentRoute.GetDescendant(sibling.Route, nextRoute) : parentRoute.GetDescendant(previousRoute, sibling.Route);
@@ -145,7 +145,7 @@ public static class PSCLogic
         using (var ec = new EntityCache())
         {
             EntityCache.Add(node);
-            RouteFixer.FixRoutes<T>(node.Project);
+            RouteFixer.FixRoutes<T>(node.Domain);
         }
 
         if (node.Parent != null)
@@ -158,13 +158,13 @@ public static class PSCLogic
     public static void HandleDelete<T>(this T node) where T : Entity, IProjectScope
     {
         Database.Query<T>()
-            .Where(w => w.Project.Is(node.Project) && w.RouteId!.StartsWith(node.RouteId!)).OrderByDescending(w => w.Route)
+            .Where(w => w.Domain.Is(node.Domain) && w.RouteId!.StartsWith(node.RouteId!)).OrderByDescending(w => w.Route)
             .ToList()
             .ForEach(w => w.Delete());
         using (var ec = new EntityCache())
         {
             EntityCache.Add(node);
-            RouteFixer.FixRoutes<T>(node.Project);
+            RouteFixer.FixRoutes<T>(node.Domain);
         }
 
         var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
@@ -172,7 +172,7 @@ public static class PSCLogic
         if (node.Parent != null)
             parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
 
-        pd.Add($"{TypeLogic.GetCleanName(node.GetType())}{node.Project?.Id}", parentIds);
+        pd.Add($"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}", parentIds);
     }
 
 
@@ -264,7 +264,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var goals = Database.Query<ProjectGoalEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var goals = Database.Query<ProjectGoalEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
         foreach (var goal in goals)
         {
             var row = new Row();
@@ -324,7 +324,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectRequirementEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route)
+        var nodes = Database.Query<ProjectRequirementEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route)
             .Select(pr => new { pr, Goals = pr.TargetGoals.Select(g => g.Entity.UniqID).ToString(", "), Dependencies = pr.Dependencies.Select(d => d.Entity.UniqID).ToString(", ") } ).ToList();
         foreach (var node in nodes)
         {
@@ -384,7 +384,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectAssumptionEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.RouteId).ToList();
+        var nodes = Database.Query<ProjectAssumptionEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.RouteId).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -434,7 +434,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectConstraintEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.RouteId).ToList();
+        var nodes = Database.Query<ProjectConstraintEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.RouteId).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -483,7 +483,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectServiceEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var nodes = Database.Query<ProjectServiceEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -532,7 +532,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectDeliverableEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var nodes = Database.Query<ProjectDeliverableEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -601,7 +601,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectChangeRequestEntity>().Where(pg => pg.Project.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var nodes = Database.Query<ProjectChangeRequestEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -749,9 +749,9 @@ public static class PSCLogic
 
 public static class RouteFixer
 {
-    public static void FixRoutes<T>(Lite<ProjectEntity>? project) where T : Entity, IProjectScope
+    public static void FixRoutes<T>(Lite<IDomainEntity>? project) where T : Entity, IProjectScope
     {   
-        var nodes = Database.Query<T>().Where(w => w.Project.Is(project)).OrderBy(w => w.Route).ToList();
+        var nodes = Database.Query<T>().Where(w => w.Domain.Is(project)).OrderBy(w => w.Route).ToList();
 
         var list = nodes.Select(node => new ProjectScopeNodeInfo<T> { Lite = node.ToLite(), Parent = (Lite<T>?)node.Parent, OldRoute = node.Route }).ToList();
 

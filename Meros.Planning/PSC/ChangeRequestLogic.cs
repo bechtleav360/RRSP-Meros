@@ -20,7 +20,7 @@ public static class ChangeRequestLogic
     [AutoExpressionField]
     public static ProjectChangeRequestTemplateEntity? ReportTemplate(this ProjectChangeRequestEntity e) =>
     As.Expression(() => Database.Query<ProjectChangeRequestTemplateEntity>()
-        .Where(pt => pt.Project.Is(e.Project))
+        .Where(pt => pt.Project.Is(e.Domain))
         .FirstOrDefault());
 
     public static void Start(SchemaBuilder sb, 
@@ -42,7 +42,7 @@ public static class ChangeRequestLogic
                     e.Status,
                     e.Title,
                     e.ExactCost,
-                    e.Project,
+                    e.Domain,
                 });
             ProjectChangeRequestGraph.Register();
 
@@ -133,7 +133,7 @@ public static class ChangeRequestLogic
                     e.Save();
 
                     var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    var hubKey = $"{TypeLogic.GetCleanName(e.GetType())}{e.Project?.Id}";
+                    var hubKey = $"{TypeLogic.GetCleanName(e.GetType())}{e.Domain?.Id}";
                     List<string> parentIds = [e.Parent?.Id.ToString() ?? "Null"];
                     pd.Add(hubKey, parentIds);
                 },

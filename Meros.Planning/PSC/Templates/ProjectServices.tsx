@@ -23,7 +23,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectServiceEntity>[]) => Finder.fetchEntities({
     queryName: ProjectServiceEntity,
     filterOptions: [
-      { token: ProjectServiceEntity.token(p => p.entity.project), value: p.project },
+      { token: ProjectServiceEntity.token(p => p.entity.domain), value: p.project },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -45,7 +45,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
       }
     });
 
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectServiceEntity.New({ project: p.project }));
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectServiceEntity.New({ domain: p.project }));
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
@@ -68,7 +68,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
       type={ProjectServiceEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      project={p.project}
+      domain={p.project}
       saveOperationKey={ProjectServiceOperation.Save.key}
       deleteOperationKey={ProjectServiceOperation.Delete.key}
       moveOperationKey={ProjectServiceOperation.Move.key}
@@ -95,14 +95,14 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
                     orderOptions: [{ token: ProjectServiceEntity.token(g => g.routeId), orderType: 'Ascending' }],
                     filterOptions: [
                       { token: ProjectServiceEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                      { token: ProjectServiceEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                      { token: ProjectServiceEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
                       { token: ProjectServiceEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                     ]
                   }} />
                 <EntityLine ctx={ctx.subCtx(g => g.assignedTo)}
                   findOptions={{
                     queryName: PlanningRoleEntity,
-                    filterOptions: [{ token: PlanningRoleEntity.token(u => u.project), value: ctx.value.project, frozen: true }]
+                    filterOptions: [{ token: PlanningRoleEntity.token(u => u.project), value: ctx.value.domain, frozen: true }]
                   }}
                 />
               </div>
@@ -111,7 +111,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
                   readOnly={nodes.some(n => is(n.node.parent, ctx.value)) ? true : undefined}
                   extraButtons={() => hasWriteAccess && !nodes.some(n => is(n.node.parent, ctx.value)) && <button onClick={async e => {
                     e.preventDefault();
-                    var model = ServiceEstimationModel.New({ project: ctx.value.project });
+                    var model = ServiceEstimationModel.New({ project: ctx.value.domain as Lite<ProjectEntity> });
                     Navigator.view(model).then(m => {
                       if (!m)
                         return;

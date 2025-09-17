@@ -8,7 +8,8 @@ namespace Meros.Planning.PSC;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectServiceEntity : Entity, IProjectScope
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<ProjectServiceEntity>? Parent { get; set; }
 
@@ -54,7 +55,8 @@ public static class ProjectServiceOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ServiceTemplateEntity : Entity, IProjectScope
 {
-    public Lite<ProjectEntity>? Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<IDomainEntity>? Domain { get; set; }
 
     public Lite<ServiceTemplateEntity>? Parent { get; set; }
     Lite<IProjectScope>? IProjectScope.Parent => Parent;

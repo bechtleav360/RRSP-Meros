@@ -18,7 +18,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectConstraintEntity>[]) => Finder.fetchEntities({
     queryName: ProjectConstraintEntity,
-    filterOptions: [{ token: ProjectConstraintEntity.token(p => p.entity.project), value: p.project }]
+    filterOptions: [{ token: ProjectConstraintEntity.token(p => p.entity.domain), value: p.project }]
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
     var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectConstraintEntity>>({ node: n }));
@@ -40,7 +40,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
       }
     });
 
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectConstraintEntity.New({ project: p.project }));
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectConstraintEntity.New({ domain: p.project }));
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
@@ -55,7 +55,7 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
       type={ProjectConstraintEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      project={p.project}
+      domain={p.project}
       saveOperationKey={ProjectConstraintOperation.Save.key}
       deleteOperationKey={ProjectConstraintOperation.Delete.key}
       moveOperationKey={ProjectConstraintOperation.Move.key}
@@ -80,13 +80,13 @@ export default function ProjectConstrains(p: { project: Lite<ProjectEntity>, inn
                 orderOptions: [{ token: ProjectConstraintEntity.token(g => g.routeId), orderType: 'Ascending' }],
                 filterOptions: [
                   { token: ProjectConstraintEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ProjectConstraintEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                  { token: ProjectConstraintEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
                   { token: ProjectConstraintEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
           </div>
           <div className="col-sm-4">
-            <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.project} />
+            <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.domain} />
           </div>
           <div className="col-sm-4">
             <AutoLine ctx={ctx.subCtx(g => g.eventDate)} />

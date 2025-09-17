@@ -3,7 +3,7 @@ import { AutoLine, EntityLine } from '@framework/Lines'
 import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { ProjectGoalEntity, ProjectGoalOperation } from '../Meros.Planning.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
@@ -11,7 +11,7 @@ import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 
-export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function ProjectGoals(p: { domain: Lite<IDomainEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ProjectGoalEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
@@ -19,7 +19,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectGoalEntity>[]) => Finder.fetchEntities({
     queryName: ProjectGoalEntity,
     filterOptions: [
-      { token: ProjectGoalEntity.token(p => p.entity.project), value: p.project },
+      { token: ProjectGoalEntity.token(p => p.entity.domain), value: p.domain },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -42,8 +42,8 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
         newItem.modified = true;
       }
     });
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectGoalEntity.New({ project: p.project }));
-  }), [p.project], { avoidReset: true });
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectGoalEntity.New({ domain: p.domain }));
+  }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
     entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
@@ -57,7 +57,7 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
       type={ProjectGoalEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      project={p.project}
+      domain={p.domain}
       saveOperationKey={ProjectGoalOperation.Save.key}
       deleteOperationKey={ProjectGoalOperation.Delete.key}
       moveOperationKey={ProjectGoalOperation.Move.key}
@@ -82,13 +82,13 @@ export default function ProjectGoals(p: { project: Lite<ProjectEntity>, innerRef
                 orderOptions: [{ token: ProjectGoalEntity.token(g => g.routeId), orderType: 'Ascending' }],
                 filterOptions: [
                   { token: ProjectGoalEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ProjectGoalEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                  { token: ProjectGoalEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
                   { token: ProjectGoalEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
           </div>
           <div className="col-sm-4">
-            <MemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={ctx.value.project} />
+            <MemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={ctx.value.domain} />
           </div>
           <div className="col-sm-4">
             <AutoLine ctx={ctx.subCtx(g => g.deadline)} />

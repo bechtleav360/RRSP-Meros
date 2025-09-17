@@ -5,6 +5,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { ServiceEstimationModel } from '../Meros.Planning.PSC';
 import { DateTime } from 'luxon';
 import { JavascriptMessage } from '@framework/Signum.Entities';
+import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 
 
 export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimationModel>; }): React.JSX.Element {

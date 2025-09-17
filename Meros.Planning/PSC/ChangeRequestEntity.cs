@@ -8,8 +8,9 @@ namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectChangeRequestEntity : Entity, IProjectScope
-{
-    public Lite<ProjectEntity> Project { get; set; }
+{    
+    [ImplementedBy(typeof(ProjectEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<ProjectChangeRequestEntity>? Parent { get; set; }
 

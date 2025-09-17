@@ -4,7 +4,7 @@ import { TypeContext, AutoLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { EntityControlMessage, JavascriptMessage, Lite, is, toLite, toLiteFat } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
@@ -46,7 +46,7 @@ interface PSCEditorProps<T extends IProjectScope> {
   type: Type<T>;
   nodes: NodeInfo<T>[];
   reloadNodes: () => void;
-  project: Lite<ProjectEntity> | null;
+  domain: Lite<IDomainEntity> | null;
   saveOperationKey: string;
   deleteOperationKey: string;
   moveOperationKey: string;
@@ -78,7 +78,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   }, [newNode.temporalId]);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
-  const projectId = p.project?.id!.toString() ?? "Null";
+  const projectId = p.domain?.id!.toString() ?? "Null";
   const hubKey = `${p.type.typeName}${projectId}`;
 
   const signalRConnection = useSignalRConnection("/api/pschub");
@@ -468,7 +468,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                           p.onSaveAndRemoveLock(nodeInfo);
                         }
                         else if (!node.isNew || nodeInfo.source != null) {
-                          var newSibling = p.parentProps.type.New({ project: node.project, parent: node.parent } as T);
+                          var newSibling = p.parentProps.type.New({ domain: node.domain, parent: node.parent } as T);
                           nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
                           p.onFocus(newSibling);
                         }
@@ -495,7 +495,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                   e.preventDefault();
                   if (!expanded)
                     setExpanded(true);
-                  var child = p.parentProps.type.New({ project: node.project, parent: toLite(node) } as any);
+                  var child = p.parentProps.type.New({ project: node.domain, parent: toLite(node) } as any);
                   var lastChild = nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
                   var newChildIndex = (lastChild ? nodes.indexOf(lastChild) : index) + 1;
                   nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
@@ -506,7 +506,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
               <div className='ms-1 text-center'>
                 <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
                   e.preventDefault();                 
-                  var newSibling = p.parentProps.type.New({ project: node.project, parent: node.parent } as T);
+                  var newSibling = p.parentProps.type.New({ domain: node.domain, parent: node.parent } as T);
                   nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
                   p.onFocus(newSibling);
                 }}><FontAwesomeIcon icon={"diagram-next"} />

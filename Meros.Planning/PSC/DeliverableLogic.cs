@@ -17,7 +17,7 @@ public static class DeliverableLogic
                     e.UniqID,
                     e.RouteId,
                     e.Title,
-                    e.Project,
+                    e.Domain,
                 });
             ProjectDeliverableGraph.Register();
         }

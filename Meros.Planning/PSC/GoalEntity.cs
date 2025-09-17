@@ -6,7 +6,8 @@ namespace Meros.Planning.PSC;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectGoalEntity : Entity, IProjectScope
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<ProjectGoalEntity>? Parent { get; set; }
 

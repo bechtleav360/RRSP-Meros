@@ -20,7 +20,7 @@ export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }): React
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ServiceTemplateEntity>[]) => Finder.fetchEntities({
     queryName: ServiceTemplateEntity,
     filterOptions: [
-      { token: ServiceTemplateEntity.token(p => p.entity.project), value: null },
+      { token: ServiceTemplateEntity.token(p => p.entity.domain), value: null },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -57,7 +57,7 @@ export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }): React
       type={ServiceTemplateEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      project={null}
+      domain={null}
       saveOperationKey={ServiceTemplateOperation.Save.key}
       deleteOperationKey={ServiceTemplateOperation.Delete.key}
       moveOperationKey={ServiceTemplateOperation.Move.key}
@@ -82,7 +82,7 @@ export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }): React
                 orderOptions: [{ token: ServiceTemplateEntity.token(g => g.routeId), orderType: 'Ascending' }],
                 filterOptions: [
                   { token: ServiceTemplateEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ServiceTemplateEntity.token(g => g.entity.project), value: null, frozen: true },
+                  { token: ServiceTemplateEntity.token(g => g.entity.domain), value: null, frozen: true },
                   { token: ServiceTemplateEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />

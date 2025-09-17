@@ -93,7 +93,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
           var selectedItems = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
-              { token: ProjectGoalEntity.token(pg => pg.project), value: p.parentEntity.domain, frozen: true },
+              { token: ProjectGoalEntity.token(pg => pg.domain), value: p.parentEntity.domain, frozen: true },
               p.ctx.value.length > 0 ? { token: ProjectGoalEntity.token(pg => pg.entity), operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true } : undefined,
               p.extraFilter,
             ]
@@ -115,7 +115,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
           e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
             p.type.typeName == ProjectRequirementEntity.typeName ? <ProjectRequirements project={p.parentEntity.domain} innerRef={ref} /> :
-              p.type.typeName == ProjectGoalEntity.typeName ? <ProjectGoals project={p.parentEntity.domain} innerRef={ref} /> :
+              p.type.typeName == ProjectGoalEntity.typeName ? <ProjectGoals domain={p.parentEntity.domain} innerRef={ref} /> :
                 p.type.typeName == ProjectDeliverableEntity.typeName ? <ProjectDeliverables project={p.parentEntity.domain} innerRef={ref} /> :
                   <div>{p.type.typeName} is not Implemented in PSCGrid!</div>);
         }}
