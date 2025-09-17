@@ -3,7 +3,7 @@ using Meros.StatusReport;
 
 namespace Meros.Portfolio;
 
-public static class ObjectiveLogic
+public static class GoalLogic
 {
     [AutoExpressionField]
     public static IQueryable<GoalEntity> Goals(this IDomainEntity e) =>
@@ -55,8 +55,9 @@ public static class ObjectiveLogic
                     {
                         foreach (var item in psr.Mixin<ProjectStatusKeyResultsMixin>().Goals)
                         {
-                            item.Goal.Progress = item.Progress;
-                            item.Goal.Execute(ObjectiveOperation.Save);
+                            var goal = item.Goal.Retrieve();
+                            goal.Progress = item.Progress;
+                            goal.Execute(ObjectiveOperation.Save);
                         }
                     }
                 }
@@ -66,13 +67,11 @@ public static class ObjectiveLogic
 
     static IQueryable<GoalUpdateEmbedded> GetKeyResult(Lite<IDomainEntity> domain)
     {
-
-
         return from g in Database.Query<GoalEntity>()
                where g.Domain.Is(domain)
                select new GoalUpdateEmbedded
                {
-                   Goal = g,
+                   Goal = g.ToLite(),
                    Progress = g.Progress,
                };
     }

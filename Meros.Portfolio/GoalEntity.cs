@@ -45,6 +45,18 @@ public static class ObjectiveOperation
     public static readonly DeleteSymbol<GoalEntity> Delete;
 }
 
+public class ChildKeyResultsEmbedded : EmbeddedEntity
+{
+    [StringLengthValidator(Max = 100)]
+    public string Title { get; set; }
+
+    [NumberIsValidator(ComparisonType.GreaterThan, 0)]
+    public decimal? Weight { get; set; }
+
+    [Format("p"), DecimalsValidator(4)]
+    public decimal? Progress { get; set; }
+}
+
 
 public class ChildGoalEmbedded : EmbeddedEntity
 {
@@ -52,7 +64,6 @@ public class ChildGoalEmbedded : EmbeddedEntity
 
     [NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public decimal? Weight { get; set; }
-
 }
 
 [AutoInit]
@@ -74,7 +85,7 @@ public class ProjectStatusKeyResultsMixin : MixinEntity
 
 public class GoalUpdateEmbedded : EmbeddedEntity
 {
-    public GoalEntity Goal { get; set; }
+    public Lite<GoalEntity> Goal { get; set; }
 
     [Format("p"), DecimalsValidator(4)]
     public decimal? Progress { get; set; }

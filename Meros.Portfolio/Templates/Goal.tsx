@@ -1,73 +1,93 @@
 import React from "react";
-import { AutoLine, EntityLine, EntityRepeater, EntityStrip, EntityTable, FontAwesomeIcon, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { ChildObjectiveEmbedded, KeyResultEntity, ObjectiveEntity, InitiationRequestEntity } from "../Meros.Portfolio";
+import { AutoLine, EntityLine, EntityRepeater, EntityStrip, EntityTable, FontAwesomeIcon, NumberLine, TypeContext } from "../../../Framework/Signum/React/Lines";
+import { InitiationRequestEntity, GoalEntity } from "../Meros.Portfolio";
 import { useAPI, useForceUpdate } from "@framework/Hooks";
 import { Finder } from "@framework/Finder";
-import { PortfolioEntity, ProjectEntity } from "../../Meros.Project/Meros.Project";
+import { DomainRoleEntity, IDomainEntity, PortfolioEntity, ProgramEntity, ProjectEntity, ProjectPortfolioMixin, ProjectProgramMixin } from "../../Meros.Project/Meros.Project";
 import Collapse from 'react-bootstrap/Collapse'
 import { FilterOperation, FilterOption, FindOptions } from "@framework/Search";
 import { Entity, EntityControlMessage, Lite } from "@framework/Signum.Entities";
 import { ColorPaletteMessage } from "@extensions/Signum.Chart/ColorPalette/Signum.Chart.ColorPalette";
 import { classes, roundTwoDecimals } from "@framework/Globals";
+import { QueryTokenString } from "@framework/Reflection";
 
 export default function Goal(p: { ctx: TypeContext<GoalEntity> }): React.JSX.Element {
 
+  const domain = p.ctx.value.domain;
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  const hasWarning = Finder.useInDB<boolean>(ctx.value, ObjectiveEntity.token(o => o.entity).expression("HasWarning"), [ctx.value]);
-  const projectInitInfo = useAPI(async () => InitiationRequestEntity.isLite(p.ctx.value.scope) ?
-    await Finder.inDBMany(p.ctx.value.scope, {
+  const initRequestInfo = useAPI(async () => InitiationRequestEntity.isLite(domain) ?
+    await Finder.inDBMany(domain, {
       type: InitiationRequestEntity.token(a => a.entity.type),
       program: InitiationRequestEntity.token(a => a.entity.assignedProgram),
       portfolio: InitiationRequestEntity.token(a => a.entity.portfolio),
     }) : null,
-    [p.ctx.value.scope]);
+    [domain]);
 
-  const portfolioInfo = useAPI(async () => PortfolioEntity.isLite(p.ctx.value.scope) ?
-    await Finder.inDBMany(p.ctx.value.scope, {
+  const portfolioInfo = useAPI(async () => PortfolioEntity.isLite(domain) ?
+    await Finder.inDBMany(domain, {
       type: PortfolioEntity.token(a => a.entity.type),
       parentPortfolio: PortfolioEntity.token(a => a.entity.parentPortfolio),
     }) : null,
-    [p.ctx.value.scope]);
+    [domain]);
 
-  const parent = p.ctx.value.scope == null ? "root" :
-    PortfolioEntity.isLite(p.ctx.value.scope) ? portfolioInfo?.parentPortfolio :
-      InitiationRequestEntity.isLite(p.ctx.value.scope) ?
-        (projectInitInfo == undefined ? undefined :
-          projectInitInfo.type == "ProjectInsideProgram" ? projectInitInfo?.program : projectInitInfo?.portfolio) :
-        "error";
+  const projectInfo = useAPI(async () => ProjectEntity.isLite(domain) ?
+    await Finder.inDBMany(domain, {
+      portfolio: ProjectEntity.token(a => a.entity).mixin(ProjectPortfolioMixin).append(a => a.portfolio),
+      program: ProjectEntity.token(a => a.entity).mixin(ProjectProgramMixin).append(a => a.program),
+    }) : null,
+    [domain]);
+
+  const programInfo = useAPI(async () => ProgramEntity.isLite(domain) ?
+    await Finder.inDBMany(domain, {
+      portfolio: ProgramEntity.token(a => a.entity.portfolio),
+    }) : null,
+    [domain]);
 
 
-  const isLeafProject = InitiationRequestEntity.isLite(p.ctx.value.scope) &&
-    (projectInitInfo == undefined ? undefined :
-      projectInitInfo.type != "Program");
+  const parent = domain == null ? "root" :
+    PortfolioEntity.isLite(domain) ? portfolioInfo?.parentPortfolio :
+      ProgramEntity.isLite(domain) ? programInfo?.portfolio :
+        ProjectEntity.isLite(domain) ? projectInfo?.portfolio ?? projectInfo?.program :
+          InitiationRequestEntity.isLite(domain) ?
+            (initRequestInfo == undefined ? undefined :
+              initRequestInfo.type == "ProjectInsideProgram" ? initRequestInfo?.program : initRequestInfo?.portfolio) :
+            "error";
+
+  const isLeafProject = (
+    ProjectEntity.isLite(domain) ? true :
+      InitiationRequestEntity.isLite(domain) ? (initRequestInfo == undefined ? undefined : initRequestInfo.type != "Program") :
+        false);
 
 
+  var filterObjective: QueryTokenString<Lite<IDomainEntity> | null>[] =
+    PortfolioEntity.isLite(domain) ?
+      [
+        GoalEntity.token(a => a.domain!.entity).cast(PortfolioEntity).append(a => a.parentPortfolio),
+        GoalEntity.token(a => a.domain!.entity).cast(ProgramEntity).append(a => a.portfolio),
+        GoalEntity.token(a => a.domain!.entity).cast(ProjectEntity).mixin(ProjectPortfolioMixin).append(a => a.portfolio),
+        GoalEntity.token(a => a.domain!.entity).cast(InitiationRequestEntity).append(a => a.portfolio)
+      ] :
 
-  var filterObjective: FilterOption | undefined =
-    PortfolioEntity.isLite(p.ctx.value.scope) ?
+      ProgramEntity.isLite(domain) ?
+        [
+          GoalEntity.token(a => a.domain!.entity).cast(ProjectEntity).mixin(ProjectProgramMixin).append(a => a.program),
+        ] :
 
-      (portfolioInfo == undefined ? undefined :
-        portfolioInfo.type == "SuperPortfolio" ? { token: ObjectiveEntity.token(a => a.scope).cast(PortfolioEntity).append(a => a.parentPortfolio), value: p.ctx.value.scope } :
-          portfolioInfo.type == "Portfolio" ? { token: ObjectiveEntity.token(a => a.scope).cast(InitiationRequestEntity).append(a => a.portfolio), value: p.ctx.value.scope } :
-            undefined) :
+        InitiationRequestEntity.isLite(domain) && initRequestInfo && initRequestInfo.type == "Program" ?
+          [
+            GoalEntity.token(a => a.domain!.entity).cast(InitiationRequestEntity).append(a => a.parentProgramInitiationRequest)
+          ] :
 
-      InitiationRequestEntity.isLite(p.ctx.value.scope) ?
-
-        (projectInitInfo == undefined ? undefined :
-          projectInitInfo.type == "Program" ? { token: ObjectiveEntity.token(a => a.scope).cast(InitiationRequestEntity).append(a => a.assignedProgram), value: p.ctx.value.scope } :
-            undefined) :
-
-        undefined;
+          [];
 
 
   const [editConfig, setEditConfig] = React.useState<boolean>(p.ctx.value.isNew ?? false);
-
 
   return (
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(a => a.scope)} readOnly />
+          <AutoLine ctx={ctx.subCtx(a => a.domain)} readOnly />
         </div>
         <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(a => a.acceptedBy)} />
@@ -82,145 +102,47 @@ export default function Goal(p: { ctx: TypeContext<GoalEntity> }): React.JSX.Ele
           <AutoLine ctx={ctx.subCtx(a => a.title)} />
         </div>
         <div className="col-sm-3">
-          <AutoLine ctx={ctx.subCtx(a => a.progress)} readOnly
-            label={<span>{ObjectiveEntity.nicePropertyName(o => o.progress)}{hasWarning && <FontAwesomeIcon className='ms-1' icon='warning' color='orange' />}</span>}
-          />
+          <AutoLine ctx={ctx.subCtx(a => a.progress)} readOnly={p.ctx.value.childGoals.length > 0} />
 
         </div>
       </div>
 
       <AutoLine ctx={ctx.subCtx(a => a.description)} />
+
       <AutoLine ctx={ctx.subCtx(a => a.otherInformation)} />
-      {parent != "root" && <EntityStrip ctx={ctx.subCtx(a => a.parentKeyResults)} findOptions={{
-        queryName: KeyResultEntity,
-        filterOptions: [{ token: KeyResultEntity.token(a => a.objective.entity?.scope), value: parent }],
+
+      {parent != "root" && <EntityStrip ctx={ctx.subCtx(a => a.parentGoals)} findOptions={{
+        queryName: GoalEntity,
+        filterOptions: [{ token: GoalEntity.token(a => a.entity.domain), value: parent }],
         columnOptions: [
-          { token: KeyResultEntity.token(a => a.title) },
-          { token: KeyResultEntity.token(a => a.objective) },
+          { token: GoalEntity.token(a => a.title) },
         ],
       }} create={false} />}
 
-      {isLeafProject != null && <EntityRepeater ctx={ctx.subCtx(a => a.keyResults)} find={false} labelIcon={<a href="#" className={classes("ms-1", "sf-line-button", "sf-find")}
-        title={EntityControlMessage.Edit.niceToString()}
-        onClick={e => {
-          e.preventDefault();
-          setEditConfig(!editConfig);
-        }}>
-        <FontAwesomeIcon icon="edit" size="sm" />
-      </a>} avoidFieldSet="h4"
-        getComponent={krCtx => <KeyResult ctx={krCtx} scope={p.ctx.value.scope} isLeafProject={isLeafProject} filterObjective={filterObjective} editConfig={editConfig} />} />}
+      {isLeafProject != null && <EntityTable ctx={ctx.subCtx(a => a.childGoals)} readOnly={!editConfig}
+        labelIcon={<a href="#" className={classes("ms-1", "sf-line-button", "sf-find")}
+          title={EntityControlMessage.Edit.niceToString()}
+          onClick={e => {
+            e.preventDefault();
+            setEditConfig(!editConfig);
+          }}>
+          <FontAwesomeIcon icon="edit" size="sm" />
+        </a>}
+
+        columns={[
+          {
+            property: a => a.goal, template: ectx => <EntityLine ctx={ectx.subCtx(a => a.goal)} findOptions={{
+              queryName: GoalEntity,
+              filterOptions: [{
+                groupOperation: "Or",
+                filters: (filterObjective ?? []).map(t => ({ token: t, operation: "EqualTo", value: p.ctx.value }))
+              }]
+            }} />
+          },
+          { property: a => a.weight, template: ectx => <NumberLine ctx={ectx.subCtx(a => a.weight)} valueHtmlAttributes={{ placeholder: "1" }} /> },
+        ]}
+      />
+      }
     </div>
   );
-}
-
-function KeyResult(p: { ctx: TypeContext<KeyResultEntity>, scope: Lite<Entity> | null, isLeafProject: boolean, filterObjective: FilterOption | undefined, editConfig: boolean }) {
-
-  const [isOpen, setIsOpen] = React.useState<boolean>(() => p.ctx.value.isNew == true || p.isLeafProject || p.ctx.value.newChildObjectiveAdded);
-
-  const ctx = p.ctx;
-  const kr = ctx.value;
-
-  const forceUpdate = useForceUpdate();
-
-  return (
-    <div>
-      <div className="row">
-        <div className="col-sm-6">
-          <div className="d-flex">
-            <a href="#" onClick={e => {
-              e.preventDefault();
-              setIsOpen(!isOpen);
-            }}>
-              <FontAwesomeIcon icon={"chevron-right"} className="me-3 fs-4" style={{
-                transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-                transition: 'transform 0.3s ease',
-                marginTop: "26px"
-              }} />
-            </a>
-            <div className="flex-fill">
-              <AutoLine ctx={ctx.subCtx(kr => kr.title)} readOnly={!p.editConfig} />
-            </div>
-          </div>
-        </div>
-
-        <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(kr => kr.weight)} readOnly={!p.editConfig} />
-        </div>
-
-        <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(kr => kr.progress)} readOnly={!p.isLeafProject} />
-        </div>
-        <div className="col-sm-2">
-          <AutoLine ctx={ctx.subCtx(kr => kr.targetDate)} readOnly={!p.editConfig} />
-
-
-        </div>
-      </div>
-      <div>
-        <Collapse in={isOpen}>
-          <div>
-            <div className="row">
-              <div className="col-sm-6">
-                <AutoLine ctx={ctx.subCtx(kr => kr.description)} readOnly={!p.editConfig} />
-              </div>
-              <div className="col-sm-2">
-                <AutoLine ctx={ctx.subCtx(kr => kr.baseValue)} mandatory={'warning'} onChange={forceUpdate} readOnly={!p.editConfig} />
-              </div>
-
-              <div className="col-sm-2">
-                <AutoLine ctx={ctx.subCtx(kr => kr.currentValue)}
-                  onChange={forceUpdate}
-                  extraButtons={() =>
-                    kr.baseValue != null &&
-                    kr.targetValue != null &&
-                    kr.currentValue != null &&
-                    <a href="#" className={classes("sf-line-button", "sf-view", "input-group-text")}
-                        title={ObjectiveEntity.nicePropertyName(a => a.keyResults[0].element.progress)}
-                      onClick={e => {
-                        e.preventDefault()
-                        kr.progress = roundTwoDecimals(100 * (kr.currentValue! - kr.baseValue!) / (kr.targetValue! - kr.baseValue!)) / 100;
-                        kr.modified = true;
-                        forceUpdate();
-                      }}>
-                      <FontAwesomeIcon icon="calculator" />
-                    </a>} />
-              </div>
-              <div className="col-sm-2">
-                <AutoLine ctx={ctx.subCtx(kr => kr.targetValue)} mandatory={'warning'} onChange={forceUpdate} readOnly={!p.editConfig} />
-              </div>
-            </div>
-
-            {p.filterObjective && <div className="ms-4"> <EntityTable avoidFieldSet="h5" ctx={ctx.subCtx(kr => kr.childObjectives)} formSize="xs"
-              columns={[
-                {
-                  property: p => p.objective,
-                  template: ectx =>
-                    <div className='d-flex align-items-center'>
-                      <ObjectiveWarning objective={ectx.value.objective} />
-                      <div className="flex-fill">
-                        <EntityLine ctx={ctx.subCtx(a => a.objective)} formGroupHtmlAttributes={{ style: { flexGrow: 1 } }} findOptions={{
-                          queryName: ObjectiveEntity,
-                          filterOptions: [p.filterObjective]
-                        }} />
-                      </div>
-                    </div>
-                },
-                {
-                  property: p => p.weight,
-                  template: ectx => <AutoLine ctx={ectx.subCtx(a => a.weight)} mandatory readOnly={!p.editConfig} />
-                },
-              ]}
-            />
-            </div>
-            }
-          </div>
-        </Collapse>
-      </div>
-    </div>
-  );
-}
-
-function ObjectiveWarning(p: { objective: Lite<ObjectiveEntity> }) {
-  const hasWarning = Finder.useInDB<boolean>(p.objective, ObjectiveEntity.token(o => o.entity).expression("HasWarning"))
-  return hasWarning && <FontAwesomeIcon className='me-3' icon='warning' color='orange' />;
 }

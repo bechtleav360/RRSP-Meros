@@ -28,6 +28,14 @@ export interface ChildGoalEmbedded extends Entities.EmbeddedEntity {
   weight: number | null;
 }
 
+export const ChildKeyResultsEmbedded: Type<ChildKeyResultsEmbedded> = new Type<ChildKeyResultsEmbedded>("ChildKeyResultsEmbedded");
+export interface ChildKeyResultsEmbedded extends Entities.EmbeddedEntity {
+  Type: "ChildKeyResultsEmbedded";
+  title: string;
+  weight: number | null;
+  progress: number | null;
+}
+
 export const DocumentSensitivity: EnumType<DocumentSensitivity> = new EnumType<DocumentSensitivity>("DocumentSensitivity");
 export type DocumentSensitivity =
   "Public" |
@@ -59,7 +67,7 @@ export interface GoalEntity extends Entities.Entity {
 export const GoalUpdateEmbedded: Type<GoalUpdateEmbedded> = new Type<GoalUpdateEmbedded>("GoalUpdateEmbedded");
 export interface GoalUpdateEmbedded extends Entities.EmbeddedEntity {
   Type: "GoalUpdateEmbedded";
-  goal: GoalEntity;
+  goal: Entities.Lite<GoalEntity>;
   progress: number | null;
 }
 

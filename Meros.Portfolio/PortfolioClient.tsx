@@ -3,9 +3,7 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
-    CapacityRoleEntity,
-  KeyResultEntity,
-  ObjectiveEntity, PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PlannedCapacityMessage, PortfolioApprovalEntity, PortfolioEvaluationCriteriaEntity,
+  PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PlannedCapacityMessage, PortfolioApprovalEntity, PortfolioEvaluationCriteriaEntity,
   PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity, ProjectInitiationRequestLiteModel, InitiationRequestOperation,
   ProjectPrioritizationEntity,
   ProjectPrioritizationOperation,
@@ -15,6 +13,7 @@ import {
   PlannedCapacityLiteModel,
   PlanLevelColorConfigEntity,
   PlanLevel,
+  GoalEntity,
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor, StatusReportClient } from '../Meros.StatusReport/StatusReportClient'
@@ -61,8 +60,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(PlannedBudgetEntity, a => import('./Templates/PlannedBudget')));
     Navigator.addSettings(new EntitySettings(PortfolioRelationshipEntity, a => import('./Templates/PortfolioRelationship')));
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
-    Navigator.addSettings(new EntitySettings(ObjectiveEntity, a => import('./Templates/Objective')));
-    Navigator.addSettings(new EntitySettings(KeyResultEntity, undefined, { isFindable: true }));
+    Navigator.addSettings(new EntitySettings(GoalEntity, a => import('./Templates/Goal')));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
     Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
 
@@ -142,23 +140,15 @@ export namespace PortfolioClient {
           var width = Math.abs(progress);
           if (width > 100)
             width = 100;
+
           function handleClick(e: React.MouseEvent<any>) {
             e.preventDefault();
             e.stopPropagation();
 
             Finder.explore({
-              queryName: 
-            })
-
-            if (PortfolioEntity.isLite(ctx.row.entity)) {
-              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, PortfolioEntity.token(p => p.entity)).then(obj => obj && Navigator.view(obj));
-            }
-            else if (InitiationRequestEntity.isLite(ctx.row.entity)) {
-              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, InitiationRequestEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
-            }
-
-            else
-              throw "Object Progressbar doesn't support this Entity";
+              queryName: GoalEntity,
+              filterOptions: [{ token: GoalEntity.token(a => a.domain), value: ctx.row.entity }]
+            });
           }
 
           return <div className='d-flex' onClick={handleClick} style={{ cursor: 'pointer' }}>
@@ -176,10 +166,7 @@ export namespace PortfolioClient {
     });
 
     Finder.addSettings({
-      queryName: ObjectiveEntity,
-      hiddenColumns: [
-        { token: ObjectiveEntity.token(o => o.entity).expression("HasWarning") },
-      ],
+      queryName: GoalEntity,
       formatters: {
         'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
