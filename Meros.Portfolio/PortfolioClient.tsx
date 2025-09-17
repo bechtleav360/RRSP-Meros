@@ -135,7 +135,7 @@ export namespace PortfolioClient {
             <div className="progress" style={{ width: 80, height: 13 }} title={(progress).toString()} onClick={handleClick} >
               <div className="progress-bar" role="progressbar" onClick={handleClick} style={{
                 width: `${width}%`,
-                backgroundColor: progress < 0 ? 'red' : progress > 100 ? 'purple' : 'green'
+                backgroundColor: progress < 0 ? 'red' : progress > 100 ? 'var(--bs-info)' : 'var(--bs-success)'
               }} >{progress}%</div>
             </div>
           </div>;
@@ -174,7 +174,7 @@ export namespace PortfolioClient {
           return cell ? <div className="progress" style={{ height: 13 }} title={percentage.toString()}>
             <div className="progress-bar" role="progressbar" style={{
               width: `${percentage}%`,
-              backgroundColor: cell < 0 ? 'red' : cell > 1 ? 'purple' : 'green'
+              backgroundColor: cell < 0 ? 'red' : cell > 1 ? 'var(--bs-info)' : 'var(--bs-success)'
             }} >{percentage}%</div>
           </div> : undefined
         }, false, "centered-cell");
