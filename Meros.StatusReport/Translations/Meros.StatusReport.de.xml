@@ -110,6 +110,7 @@
     <Member Name="ConsumedTime" Description="Verbrauchte Zeit" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Dependencies" Description="Abhängigkeiten" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="IncludeNonBillableOrderPositions" Description="Nicht fakturierbare Auftragspositionen einbeziehen" />
     <Member Name="IsLast" Description="Ist zuletzt" />
@@ -117,7 +118,6 @@
     <Member Name="LastOverallProgress" Description="Letzter Gesamtfortschritt" />
     <Member Name="NextImportantActivities" Description="Nächste wichtige Aktivitäten" />
     <Member Name="OverallProgress" Description="Gesamtfortschritt" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="PendingDecisions" Description="Ausstehende Entscheidungen" />
     <Member Name="RecentMilestones" Description="Jüngste Meilensteine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
@@ -139,7 +139,7 @@
   </Type>
   <Type Name="StatusReportTemplateEntity" Description="Vorlage für den Statusbericht" PluralDescription="Vorlagen für Statusberichte" Gender="f">
     <Member Name="Customer" Description="Kunde" />
-    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="Template" Description="Vorlage" />
   </Type>
   <Type Name="StatusReportTemplateOperation">

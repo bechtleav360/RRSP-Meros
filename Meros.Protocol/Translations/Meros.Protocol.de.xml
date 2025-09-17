@@ -257,7 +257,7 @@
   </Type>
   <Type Name="ProtocolTemplateEntity" Description="Protokollvorlage">
     <Member Name="Customer" Description="Kunde" />
-    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="Template" Description="Vorlage" />
   </Type>
   <Type Name="ProtocolTemplateOperation">

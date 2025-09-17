@@ -643,8 +643,8 @@
   </Type>
   <Type Name="StakeholderEmailRecipientsModel" Description="E-Mail-Empfänger von Stakeholdern">
     <Member Name="AccessToken" Description="Zugriffstoken" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="OrderProject" Description="Auftragsprojekt" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Stakeholders" Description="Stakeholders" />
   </Type>
   <Type Name="UserProjectMixin">
