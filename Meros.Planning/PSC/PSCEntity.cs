@@ -8,7 +8,7 @@ namespace Meros.Planning.PSC;
 
 public interface IProjectScope : IEntity
 {
-    public Lite<ProjectEntity>? Project { get; }
+    public Lite<IDomainEntity>? Domain { get; }
 
     public Lite<IProjectScope>? Parent { get; }
 

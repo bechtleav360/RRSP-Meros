@@ -1,4 +1,5 @@
 using Meros.Planning.WorkPackage;
+using Meros.Project;
 
 namespace Meros.Planning.PSC;
 
@@ -16,7 +17,7 @@ public static class ConstraintLogic
                     e.UniqID,
                     e.RouteId,
                     e.Title,
-                    e.Project,
+                    e.Domain,
                 });
             ProjectConstrainGraph.Register();
         }
@@ -40,7 +41,7 @@ public static class ConstraintLogic
                         {
                             var prjEvent = new EventEntity
                             {
-                                Project = e.Project,
+                                Project = ((Lite<ProjectEntity>)e.Domain),
                                 Date = e.EventDate!.Value,
                                 Name = e.Title.Trim(),
                                 Description = e.Description,

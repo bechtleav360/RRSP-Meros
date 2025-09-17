@@ -35,7 +35,7 @@ export default function ProjectPSCPage(): React.JSX.Element | null | string {
 
   const items = React.useMemo(() => {
     return softCast<PSCItem[]>([
-      { type: PSCType.value('Goals'), view: ref => <ProjectGoals project={project} innerRef={ref} /> },
+      { type: PSCType.value('Goals'), view: ref => <ProjectGoals domain={project} innerRef={ref} /> },
       { type: PSCType.value('Requirements'), view: ref => <ProjectRequirements project={project} innerRef={ref} /> },
       { type: PSCType.value('Assumptions'), view: ref => <ProjectAssumptions project={project} innerRef={ref} /> },
       { type: PSCType.value('Constraints'), view: ref => <ProjectConstrains project={project} innerRef={ref} /> },

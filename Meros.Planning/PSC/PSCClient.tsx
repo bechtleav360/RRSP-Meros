@@ -26,6 +26,7 @@ export namespace PSCClient {
 
   export function start(options: { routes: RouteObject[] }): void {
     options.routes.push({ path: "/PSCPage/:projectId", element: <ImportComponent onImport={() => import("./Templates/ProjectPSCPage")} /> });
+    options.routes.push({ path: "/goalPage/:key", element: <ImportComponent onImport={() => import("./Templates/DomainGoalPage")} /> });
 
     Navigator.addSettings(new EntitySettings(ProjectGoalEntity, m => import('./Templates/ProjectGoal')));
     Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./Templates/ProjectRequirement')));

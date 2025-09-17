@@ -8,7 +8,7 @@ export default function ProjectAssumption(p: { ctx: TypeContext<ProjectAssumptio
 
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
+      <AutoLine ctx={ctx.subCtx(s => s.domain)} readOnly />
       <AutoLine ctx={ctx.subCtx(s => s.title)} />
       <AutoLine ctx={ctx.subCtx(s => s.validatedBy)} />
       <AutoLine ctx={ctx.subCtx(s => s.deadline)} />

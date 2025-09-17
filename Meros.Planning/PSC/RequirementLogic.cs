@@ -23,7 +23,7 @@ public static class RequirementLogic
                     e.UniqID,
                     e.RouteId,
                     e.Title,
-                    e.Project,
+                    e.Domain,
                 });
             ProjectRequirementGraph.Register();
 
@@ -111,7 +111,7 @@ public static class RequirementLogic
 
         var estimations = Database.Query<EstimationSizeEntity>().ToDictionary(s => s.ToString());
         
-        var goals = Database.Query<ProjectGoalEntity>().Where(g => g.Project.Is(model.Project)).ToDictionary(g => g.RouteId!);
+        var goals = Database.Query<ProjectGoalEntity>().Where(g => g.Domain.Is(model.Project)).ToDictionary(g => g.RouteId!);
 
         using (var ms = new MemoryStream(model.File.BinaryFile))
         using (var document = SpreadsheetDocument.Open(ms, false))
@@ -129,7 +129,7 @@ public static class RequirementLogic
                 result.ErrorCount = 0;
                 return result;
             }
-            var requirements = Database.Query<ProjectRequirementEntity>().Where(r => r.Project.Is(model.Project)).ToDictionary(r => r.RouteId!);
+            var requirements = Database.Query<ProjectRequirementEntity>().Where(r => r.Domain.Is(model.Project)).ToDictionary(r => r.RouteId!);
 
             List<RequirementImportDto> importedList = [];
 
@@ -286,7 +286,7 @@ public static class RequirementLogic
 
                         node = new ProjectRequirementEntity
                         {
-                            Project = model.Project,
+                            Domain = model.Project,
                             Parent = parent,
                             CreationDate = dto.CreationDate ?? Clock.Now,
                             Type = dto.Type,

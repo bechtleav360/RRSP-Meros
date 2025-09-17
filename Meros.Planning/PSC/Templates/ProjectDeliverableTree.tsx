@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Lite, getToString, is, toLite } from '@framework/Signum.Entities';
 import { Operations } from '@framework/Operations';
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { NewNodePosition, PSCMessage, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
@@ -239,7 +239,7 @@ function TreeItem(p: TreeItemProps) {
       </text>
 
       )}
-      <AddNewChild node={p.node} project={p.node.project} x={0} y={nodeHeight} width={20} height={20} parentIsHovering={isHovering} onRefresh={p.onRefresh} />
+      <AddNewChild node={p.node} project={p.node.domain} x={0} y={nodeHeight} width={20} height={20} parentIsHovering={isHovering} onRefresh={p.onRefresh} />
       <AddNewSibling node={p.node} x={NODE_WIDTH + 1} y={nodeHeight - 20} width={20} height={20} parentIsHovering={isHovering} onRefresh={p.onRefresh} />
 
       {children && !isCollapsed && children.map((child, index) => {
@@ -348,14 +348,14 @@ function calculateNodeHeight(lines: string[], minHeight: number, margin: number)
   return Math.max(lines.length * TEXT_LINE_HEIGHT + margin, minHeight);
 }
 
-function AddNewChild(p:{ node: ProjectDeliverableEntity | null, project: Lite<ProjectEntity>,  x: number, y: number, width: number, height: number, parentIsHovering: boolean, onRefresh: () => void}) {
+function AddNewChild(p: { node: ProjectDeliverableEntity | null, project: Lite<IDomainEntity>, x: number, y: number, width: number, height: number, parentIsHovering: boolean, onRefresh: () => void }) {
   const [hovering, setHovering] = React.useState(false);
   
   return <svg x={p.x} y={p.y} width={p.width} height={p.height} cursor={CURSOR}
     onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}
     onClick={e => {
       e.preventDefault();
-      var child = ProjectDeliverableEntity.New({ project: p.project, parent: p.node ? toLite(p.node) : null, title: p.node ? PSCMessage.ChildOf0.niceToString(p.node.routeId) : PSCMessage.RootNode.niceToString() });
+      var child = ProjectDeliverableEntity.New({ domain: p.project, parent: p.node ? toLite(p.node) : null, title: p.node ? PSCMessage.ChildOf0.niceToString(p.node.routeId) : PSCMessage.RootNode.niceToString() });
       Operations.API.executeEntity(child, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
     }}>
     <title>{PSCMessage.AddChild.niceToString()}</title>
@@ -373,7 +373,7 @@ function AddNewSibling(p: { node: ProjectDeliverableEntity, x: number, y: number
     onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}
     onClick={e => {
       e.preventDefault();
-      var sibling = ProjectDeliverableEntity.New({ project: p.node.project, parent: p.node.parent, title: PSCMessage.SiblingOf0.niceToString(p.node.routeId) });
+      var sibling = ProjectDeliverableEntity.New({ domain: p.node.domain, parent: p.node.parent, title: PSCMessage.SiblingOf0.niceToString(p.node.routeId) });
       Operations.API.executeEntity(sibling, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
     }}>
     <title>{PSCMessage.InsertSibling.niceToString()}</title>

@@ -22,7 +22,7 @@ export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[
   var services = useAPI(() => Finder.fetchEntities({
     queryName: ProjectServiceEntity,
     filterOptions: [
-      { token: ProjectServiceEntity.token(s => s.project), value: p.projectPlan?.project },
+      { token: ProjectServiceEntity.token(s => s.domain), value: p.projectPlan?.project },
       { token: ProjectServiceEntity.token(s => s.entity.parent), value: null},
     ],
   }), [p.projectPlan], { avoidReset: true });

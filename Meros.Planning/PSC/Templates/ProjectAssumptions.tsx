@@ -19,7 +19,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectAssumptionEntity>[]) => Finder.fetchEntities({
     queryName: ProjectAssumptionEntity,
     filterOptions: [
-      { token: ProjectAssumptionEntity.token(p => p.entity.project), value: p.project }
+      { token: ProjectAssumptionEntity.token(p => p.entity.domain), value: p.project }
     ]
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -43,7 +43,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
       }
     });
 
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectAssumptionEntity.New({ project: p.project }));
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectAssumptionEntity.New({ domain: p.project }));
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
@@ -58,7 +58,7 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
       type={ProjectAssumptionEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      project={p.project}
+      domain={p.project}
       saveOperationKey={ProjectAssumptionOperation.Save.key}
       deleteOperationKey={ProjectAssumptionOperation.Delete.key}
       moveOperationKey={ProjectAssumptionOperation.Move.key}
@@ -83,14 +83,14 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
                 orderOptions: [{ token: ProjectAssumptionEntity.token(g => g.routeId), orderType: 'Ascending' }],
                 filterOptions: [
                   { token: ProjectAssumptionEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ProjectAssumptionEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                  { token: ProjectAssumptionEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
                   { token: ProjectAssumptionEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
             <AutoLine ctx={ctx.subCtx(g => g.deadline)} />
           </div>
           <div className="col-sm-4">
-            <MemberLine ctx={ctx.subCtx(g => g.validatedBy)} project={ctx.value.project} />
+            <MemberLine ctx={ctx.subCtx(g => g.validatedBy)} project={ctx.value.domain} />
             <AutoLine ctx={ctx.subCtx(g => g.validationStatus)} />
           </div>
           <div className="col-sm-4">

@@ -1,0 +1,40 @@
+import * as React from 'react'
+import { useParams } from 'react-router-dom'
+import { Navigator } from '@framework/Navigator';
+import { IDomainEntity } from '../../../Meros.Project/Meros.Project';
+import ProjectGoals from './ProjectGoals';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { IHasChanges } from '@framework/TypeContext';
+import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
+import * as AppContext from "@framework/AppContext"
+
+export default function DomainGoalPage(): React.JSX.Element | null | string {
+  const params = useParams() as { key: string | undefined };
+
+  var ref = React.useRef<IHasChanges>(null);
+  var domain = params.key ? parseLite(params.key) : null;  
+
+  //Navigator.useFillToString(domain);
+
+  if (domain == null)
+    return "Domain key is not defined";
+
+  return (
+    <div>
+      <div>
+        <a href='#' onClick={e => {
+          e.preventDefault();
+          AppContext.navigate(Navigator.navigateRoute(domain!))
+        }}>{getToString(domain)}</a>
+        <FontAwesomeIcon className='mx-2' icon='chevron-right' />
+        PSC
+      </div>
+      <div className='d-flex' style={{ overflowX: 'hidden' }}>
+        <div style={{ paddingTop: 4, marginLeft: 5, flexGrow: 1 }}>
+          <ProjectGoals domain={domain as Lite<IDomainEntity>} innerRef={ref} />
+        </div>
+      </div>
+    </div>
+  );
+}
+

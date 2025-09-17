@@ -130,7 +130,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
               queryName: ProjectRequirementEntity,
               orderOptions: [{ token: ProjectRequirementEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
               filterOptions: [
-                { token: ProjectRequirementEntity.token(wp => wp.project), value: project, frozen: true },
+                { token: ProjectRequirementEntity.token(wp => wp.domain), value: project, frozen: true },
                 { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               ]
             }}
@@ -143,7 +143,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
               queryName: ProjectDeliverableEntity,
               orderOptions: [{ token: ProjectDeliverableEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
               filterOptions: [
-                { token: ProjectDeliverableEntity.token(wp => wp.project), value: project, frozen: true },
+                { token: ProjectDeliverableEntity.token(wp => wp.domain), value: project, frozen: true },
                 { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               ]
             }}

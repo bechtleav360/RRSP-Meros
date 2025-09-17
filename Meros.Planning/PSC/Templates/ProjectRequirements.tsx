@@ -26,7 +26,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectRequirementEntity>[]) => Finder.fetchEntities({
     queryName: ProjectRequirementEntity,
     filterOptions: [
-      { token: ProjectRequirementEntity.token(p => p.entity.project), value: p.project },
+      { token: ProjectRequirementEntity.token(p => p.entity.domain), value: p.project },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -57,7 +57,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
       }
     });
 
-    var newNode = ProjectRequirementEntity.New({ project: p.project, creationDate: DateTime.now().toISO(), inOut: 'IN', source: 'Internal', type: 'Funcitonal' });
+    var newNode = ProjectRequirementEntity.New({ domain: p.project, creationDate: DateTime.now().toISO(), inOut: 'IN', source: 'Internal', type: 'Funcitonal' });
 
     return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, newNode);
   }), [p.project], { avoidReset: true });
@@ -74,7 +74,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
       type={ProjectRequirementEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      project={p.project}
+      domain={p.project}
       saveOperationKey={ProjectRequirementOperation.Save.key}
       deleteOperationKey={ProjectRequirementOperation.Delete.key}
       moveOperationKey={ProjectRequirementOperation.Move.key}
@@ -136,7 +136,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
                   orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
                   filterOptions: [
                     { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                    { token: ProjectRequirementEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                    { token: ProjectRequirementEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
                     { token: ProjectRequirementEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                   ]
                 }} />
@@ -157,11 +157,11 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
           </div>
           <EntityStrip ctx={ctx.subCtx(r => r.targetGoals)} findOptions={{
             queryName: ProjectGoalEntity,
-            filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.project), value: p.project, frozen: true }]
+            filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.domain), value: p.project, frozen: true }]
           }} />
           <EntityStrip ctx={ctx.subCtx(r => r.dependencies)} findOptions={{
             queryName: ProjectRequirementEntity,
-            filterOptions: [{ token: ProjectRequirementEntity.token(pg => pg.project), value: p.project, frozen: true }]
+            filterOptions: [{ token: ProjectRequirementEntity.token(pg => pg.domain), value: p.project, frozen: true }]
           }} />
           <HtmlEditorLine ctx={ctx.subCtx(r => r.description)}
             readOnly={ctx.readOnly}
@@ -189,7 +189,7 @@ function RequirementSummary(p: { project: Lite<ProjectEntity> }) {
   var result = useAPI(() => Finder.getResultTableTyped({
     queryName: ProjectRequirementEntity,
     filterOptions: [
-      { token: ProjectRequirementEntity.token(pr => pr.entity.project), value: p.project },
+      { token: ProjectRequirementEntity.token(pr => pr.entity.domain), value: p.project },
       model.scope ? { token: ProjectRequirementEntity.token(pr => pr.entity.inOut), value: model.scope } : undefined
     ],
     groupResults: true,

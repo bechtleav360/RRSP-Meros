@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Signum.API;
 
 namespace Meros.Planning.WorkPackage;
 
@@ -8,11 +9,14 @@ public static class WorkPackageServer
 {
     public static IHubContext<WorkPackageHub, IWPClient> WPHub { get; private set; } = null!;
 
-    public static void Start(WebApplication app)
+    public static void Start(WebServerBuilder wsb)
     {
-        app.MapHub<WorkPackageHub>("/api/wphub");
+        if (wsb.AlreadyDefined(MethodBase.GetCurrentMethod()))
+            return;
 
-        WPHub = app.Services.GetService<IHubContext<WorkPackageHub, IWPClient>>()!;
+        wsb.WebApplication.MapHub<WorkPackageHub>("/api/wphub");
+
+        WPHub = wsb.WebApplication.Services.GetService<IHubContext<WorkPackageHub, IWPClient>>()!;
 
         Schema.Current.EntityEvents<ProjectWorkPackageEntity>().Saved += (e, args) => { NotifyOnCommit(); };
         Schema.Current.EntityEvents<ProjectWorkPackageEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };

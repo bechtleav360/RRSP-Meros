@@ -8,7 +8,7 @@ export default function ProjectService(p: { ctx: TypeContext<ProjectServiceEntit
 
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
+      <AutoLine ctx={ctx.subCtx(s => s.domain)} readOnly />
       <AutoLine ctx={ctx.subCtx(s => s.parent)} />
       <AutoLine ctx={ctx.subCtx(s => s.title)} />
       <AutoLine ctx={ctx.subCtx(s => s.assignedTo)} />

@@ -11,7 +11,7 @@ export default function ProjectChangeRequest(p: { ctx: TypeContext<ProjectChange
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(cr => cr.project)} readOnly />
+          <AutoLine ctx={ctx.subCtx(cr => cr.domain)} readOnly />
           <AutoLine ctx={ctx.subCtx(cr => cr.requestDate)} />
           <AutoLine ctx={ctx.subCtx(cr => cr.priority)} />
           <AutoLine ctx={ctx.subCtx(cr => cr.status)} />

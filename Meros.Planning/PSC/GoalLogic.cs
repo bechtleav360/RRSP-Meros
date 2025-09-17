@@ -18,7 +18,7 @@ public static class GoalLogic
                     e.UniqID,
                     e.RouteId,
                     e.Title,
-                    e.Project,
+                    e.Domain,
                 });
             ProjectGoalGraph.Register();
         }

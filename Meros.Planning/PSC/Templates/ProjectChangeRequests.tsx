@@ -23,7 +23,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectChangeRequestEntity>[]) => Finder.fetchEntities({
     queryName: ProjectChangeRequestEntity,
     filterOptions: [
-      { token: ProjectChangeRequestEntity.token(p => p.entity.project), value: p.project },
+      { token: ProjectChangeRequestEntity.token(p => p.entity.domain), value: p.project },
     ],
   }).then(async list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -52,7 +52,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
         newItem.modified = true;
       }
     });
-    var node = await Constructor.construct(ProjectChangeRequestEntity, { project: p.project });
+    var node = await Constructor.construct(ProjectChangeRequestEntity, { domain: p.project });
     return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, node!);
   }), [p.project], { avoidReset: true });
 
@@ -68,7 +68,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
       type={ProjectChangeRequestEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      project={p.project}
+      domain={p.project}
       saveOperationKey={ProjectChangeRequestOperation.Save.key}
       deleteOperationKey={ProjectChangeRequestOperation.Delete.key}
       moveOperationKey={ProjectChangeRequestOperation.Move.key}

@@ -93,7 +93,7 @@ export interface EstimationSizeEntity extends Entities.Entity {
 }
 
 export interface IProjectScope extends Entities.Entity {
-  project: Entities.Lite<Project.ProjectEntity> | null;
+  domain: Entities.Lite<Project.IDomainEntity> | null;
   parent: Entities.Lite<IProjectScope> | null;
   routeId: string | null;
   title: string;
@@ -108,7 +108,7 @@ export type NewNodePosition =
 export const ProjectAssumptionEntity: Type<ProjectAssumptionEntity> = new Type<ProjectAssumptionEntity>("ProjectAssumption");
 export interface ProjectAssumptionEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectAssumption";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   parent: Entities.Lite<ProjectAssumptionEntity> | null;
   routeId: string | null;
   title: string;
@@ -145,7 +145,7 @@ export namespace ProjectChangeRequestCommentOperation {
 export const ProjectChangeRequestEntity: Type<ProjectChangeRequestEntity> = new Type<ProjectChangeRequestEntity>("ProjectChangeRequest");
 export interface ProjectChangeRequestEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectChangeRequest";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   parent: Entities.Lite<ProjectChangeRequestEntity> | null;
   routeId: string | null;
   requestDate: string /*DateOnly*/;
@@ -188,7 +188,7 @@ export namespace ProjectChangeRequestTemplateOperation {
 export const ProjectConstraintEntity: Type<ProjectConstraintEntity> = new Type<ProjectConstraintEntity>("ProjectConstraint");
 export interface ProjectConstraintEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectConstraint";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   parent: Entities.Lite<ProjectConstraintEntity> | null;
   routeId: string | null;
   title: string;
@@ -210,7 +210,7 @@ export namespace ProjectConstraintOperation {
 export const ProjectDeliverableEntity: Type<ProjectDeliverableEntity> = new Type<ProjectDeliverableEntity>("ProjectDeliverable");
 export interface ProjectDeliverableEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectDeliverable";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   parent: Entities.Lite<ProjectDeliverableEntity> | null;
   routeId: string | null;
   title: string;
@@ -229,7 +229,7 @@ export namespace ProjectDeliverableOperation {
 export const ProjectGoalEntity: Type<ProjectGoalEntity> = new Type<ProjectGoalEntity>("ProjectGoal");
 export interface ProjectGoalEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectGoal";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   parent: Entities.Lite<ProjectGoalEntity> | null;
   routeId: string | null;
   title: string;
@@ -250,7 +250,7 @@ export namespace ProjectGoalOperation {
 export const ProjectRequirementEntity: Type<ProjectRequirementEntity> = new Type<ProjectRequirementEntity>("ProjectRequirement");
 export interface ProjectRequirementEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectRequirement";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   parent: Entities.Lite<ProjectRequirementEntity> | null;
   routeId: string | null;
   creationDate: string /*DateTime*/;
@@ -278,7 +278,7 @@ export namespace ProjectRequirementOperation {
 export const ProjectServiceEntity: Type<ProjectServiceEntity> = new Type<ProjectServiceEntity>("ProjectService");
 export interface ProjectServiceEntity extends Entities.Entity, IProjectScope {
   Type: "ProjectService";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   parent: Entities.Lite<ProjectServiceEntity> | null;
   routeId: string | null;
   title: string;
@@ -437,7 +437,7 @@ export interface ServiceEstimationModel extends Entities.ModelEntity {
 export const ServiceTemplateEntity: Type<ServiceTemplateEntity> = new Type<ServiceTemplateEntity>("ServiceTemplate");
 export interface ServiceTemplateEntity extends Entities.Entity, IProjectScope {
   Type: "ServiceTemplate";
-  project: Entities.Lite<Project.ProjectEntity> | null;
+  domain: Entities.Lite<Project.IDomainEntity> | null;
   parent: Entities.Lite<ServiceTemplateEntity> | null;
   routeId: string | null;
   title: string;

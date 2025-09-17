@@ -8,7 +8,7 @@ export default function ProjectRequirement(p: { ctx: TypeContext<ProjectRequirem
 
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
+      <AutoLine ctx={ctx.subCtx(s => s.domain)} readOnly />
       <AutoLine ctx={ctx.subCtx(s => s.creationDate)} />
       <AutoLine ctx={ctx.subCtx(s => s.inOut)} />
       <AutoLine ctx={ctx.subCtx(s => s.source)} />

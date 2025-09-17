@@ -8,7 +8,7 @@ export default function ProjectConstrain(p: { ctx: TypeContext<ProjectConstraint
 
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
+      <AutoLine ctx={ctx.subCtx(s => s.domain)} readOnly />
       <AutoLine ctx={ctx.subCtx(s => s.title)} />
       <AutoLine ctx={ctx.subCtx(s => s.owner)} />
       <AutoLine ctx={ctx.subCtx(s => s.eventDate)} />

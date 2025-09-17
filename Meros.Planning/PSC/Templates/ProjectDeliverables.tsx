@@ -22,7 +22,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectDeliverableEntity>[]) => Finder.fetchEntities({
     queryName: ProjectDeliverableEntity,
     filterOptions: [
-      { token: ProjectDeliverableEntity.token(p => p.entity.project), value: p.project },
+      { token: ProjectDeliverableEntity.token(p => p.entity.domain), value: p.project },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -44,7 +44,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
       }
     });
 
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectDeliverableEntity.New({ project: p.project }));
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectDeliverableEntity.New({ domain: p.project }));
   }), [p.project], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
@@ -59,7 +59,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
       type={ProjectDeliverableEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      project={p.project}
+      domain={p.project}
       saveOperationKey={ProjectDeliverableOperation.Save.key}
       deleteOperationKey={ProjectDeliverableOperation.Delete.key}
       moveOperationKey={ProjectDeliverableOperation.Move.key}
@@ -91,13 +91,13 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
                 orderOptions: [{ token: ProjectDeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
                 filterOptions: [
                   { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ProjectDeliverableEntity.token(g => g.project), value: ctx.value.project, frozen: true },
+                  { token: ProjectDeliverableEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
                   { token: ProjectDeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
           </div>
           <div className="col-sm-6">
-            <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.project} />
+            <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.domain} />
           </div>
         </div>
         <HtmlEditorLine ctx={ctx.subCtx(g => g.description)}
