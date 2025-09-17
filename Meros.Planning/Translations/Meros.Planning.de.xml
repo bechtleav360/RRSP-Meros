@@ -91,6 +91,7 @@
   <Type Name="BusinessCaseEntity" Description="Business Case">
     <Member Name="Baselines" Description="Baselines" />
     <Member Name="ClientSummary" Description="Zusammenfassung des Auftraggebers" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="ExpectedBenefits" Description="Erwarteter Nutzen" />
     <Member Name="ExpectedBenefitsGoals" Description="Erwarteter Nutzen Ziele" />
     <Member Name="ExpectedNegativeSideEffect" Description="Erwarteter negativer Nebeneffekt" />
@@ -98,7 +99,6 @@
     <Member Name="MainRisks" Description="Hauptrisiken" />
     <Member Name="Milestons" Description="Meilensteine" />
     <Member Name="Options" Description="Optionen" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="ReasonGoals" Description="Grund Ziele" />
     <Member Name="Reasons" Description="Gründe" />
     <Member Name="Risks" Description="Risiken" />
@@ -167,11 +167,11 @@
     <Member Name="Constraint" Description="Einschränkung" />
     <Member Name="Constraints" Description="Einschränkungen" />
     <Member Name="Deliverables" Description="Lieferumfang" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="InScopeRequirements" Description="Anforderungen im Geltungsbereich" />
     <Member Name="Method" Description="Methode" />
     <Member Name="Milestons" Description="Meilensteine" />
     <Member Name="OutOfScopeRequirements" Description="Anforderungen außerhalb des Geltungsbereichs" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="Requirement" Description="Anforderung" />
     <Member Name="Requirements" Description="Anforderungen" />
@@ -193,8 +193,8 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="CharterTextBlockEntity" Description="Textblock der Charta" PluralDescription="Textblöcke der Charta" Gender="m">
+    <Member Name="Charter" Description="Auftrag" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Property" Description="Eigenschaft" />
     <Member Name="Text" Description="Text" />
   </Type>
@@ -703,8 +703,8 @@
     <Member Name="Task" Description="Aufgabe" />
   </Type>
   <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" PluralDescription="RASCI-Matrizen" Gender="f">
+    <Member Name="Domain" Description="Domain" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Roles" Description="Rollen" />
     <Member Name="Tasks" Description="Aufgaben" />
   </Type>
@@ -760,8 +760,8 @@
   </Type>
   <Type Name="RASCIRoleEntity" Description="RASCI-Rolle">
     <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Owner" Description="Eigentümer" />
   </Type>
   <Type Name="RASCIRoleOperation">
     <Member Name="Delete" Description="Löschen" />

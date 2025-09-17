@@ -4,7 +4,8 @@ import {
   EvaluationValue, ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity,
   PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, InitiationRequestEntity,
   PortfolioRelationshipEntity, ProjectInitRequestMessage,
-  InitiationRequestType
+  InitiationRequestType,
+  InitiationRequestOperation
 } from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
@@ -21,6 +22,7 @@ import './ProjectInitiationRequest.css';
 import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import PortfolioRiskManagement from "./PortfolioRiskManagement";
 import { PortfolioMessage } from "../../Meros.Project/Meros.Project";
+import { Operations } from "../../../Framework/Signum/React/Operations";
 import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";
 
 export default function InitiationRequest(p: { ctx: TypeContext<InitiationRequestEntity> }): React.JSX.Element {
@@ -42,7 +44,10 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
-      setCurrentStep(currentStep + 1);
+      Operations.API.executeEntity(ctx.value, InitiationRequestOperation.Save).then(pack => {
+        ctx.frame?.onReload(pack);
+        setCurrentStep(currentStep + 1);
+      })
     }
   };
 

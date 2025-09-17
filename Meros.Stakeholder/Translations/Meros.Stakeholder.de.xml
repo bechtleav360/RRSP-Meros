@@ -39,13 +39,13 @@
     <Member Name="ContactGroup" Description="Kontaktgruppe" />
     <Member Name="DegreeOfAffectedness" Description="Grad der Betroffenheit" />
     <Member Name="DegreeOfInfluenceOrPower" Description="Grad des Einflusses / der Macht" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="Email" Description="E-Mail" />
     <Member Name="Email2" Description="E-Mail2" />
     <Member Name="Expectations" Description="Erwartungshaltung" />
     <Member Name="ListeningReactiveMeasure" Description="Anhörend reaktive Maßnahme" />
     <Member Name="Member" Description="Mitglied" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Owner" Description="Eigentümer" />
     <Member Name="PartnershipInclusionMeasure" Description="Partnerschaftliche Einbindungsmaßnahme" />
     <Member Name="Phone" Description="Telefon" />
     <Member Name="PotentialForConflict" Description="Konfliktpotenzial" />
@@ -81,7 +81,7 @@
     <Member Name="SupplierContacts" Description="Lieferantenkontakte" />
   </Type>
   <Type Name="StakeholderModel" Description="Stakeholder">
-    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Domain" Description="Domain" />
   </Type>
   <Type Name="StakeholderOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -97,7 +97,7 @@
     <Member Name="Satisfied" Description="Zufrieden stellen" />
   </Type>
   <Type Name="StakeholderTemplateEntity" Description="Stakeholder-Vorlage">
-    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Domain" Description="Domain" />
     <Member Name="Template" Description="Vorlage" />
   </Type>
   <Type Name="StakeholderTemplateOperation">
