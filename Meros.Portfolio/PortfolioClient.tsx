@@ -3,18 +3,10 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
-    CapacityRoleEntity,
-  KeyResultEntity,
-  ObjectiveEntity, PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PlannedCapacityMessage, PortfolioApprovalEntity, PortfolioEvaluationCriteriaEntity,
-  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity, ProjectInitiationRequestLiteModel, InitiationRequestOperation,
-  ProjectPrioritizationEntity,
-  ProjectPrioritizationOperation,
-  ProjectStatusKeyResultsMixin,
-  PortfolioApprovalOperation,
-  PlanningRolePlannedCapacityMixin,
-  PlannedCapacityLiteModel,
-  PlanLevelColorConfigEntity,
-  PlanLevel,
+  PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PlannedCapacityMessage, PortfolioApprovalEntity, PortfolioEvaluationCriteriaEntity,
+  PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity,
+  ProjectInitiationRequestLiteModel, InitiationRequestOperation, ProjectPrioritizationEntity, ProjectPrioritizationOperation,
+  ProjectStatusGoalsMixin, PortfolioApprovalOperation, PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel, PlanLevelColorConfigEntity, PlanLevel, GoalEntity,
 } from './Meros.Portfolio'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor, StatusReportClient } from '../Meros.StatusReport/StatusReportClient'
@@ -27,7 +19,7 @@ import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
 import { Entity, getMixin, getToString, Lite } from '@framework/Signum.Entities';
-import ProjectStatusKeyResults from './Templates/ProjectStatusKeyResults';
+import ProjectStatusGoals from './Templates/ProjectStatusGoals';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
 import SelectorModal from '../../Framework/Signum/React/SelectorModal';
 import { FrameModalManager } from '../../Framework/Signum/React/Frames/FrameModal';
@@ -52,21 +44,17 @@ export namespace PortfolioClient {
     options.routes.push({ path: "/planOverview/:liteKey", element: <ImportComponent onImport={() => import("./Templates/PlanOverviewPage")} /> });
 
     Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { isCreable: 'Never', modalSize: 'xl' }));
-    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), {
-      modalSize: 'xl',
-      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never'
-    }));
+    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl', isCreable: 'Never'}));
     Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
     Navigator.addSettings(new EntitySettings(PlannedCapacityEntity, a => import('./Templates/PlannedCapacity')));
     Navigator.addSettings(new EntitySettings(PlannedBudgetEntity, a => import('./Templates/PlannedBudget')));
     Navigator.addSettings(new EntitySettings(PortfolioRelationshipEntity, a => import('./Templates/PortfolioRelationship')));
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
-    Navigator.addSettings(new EntitySettings(ObjectiveEntity, a => import('./Templates/Objective')));
-    Navigator.addSettings(new EntitySettings(KeyResultEntity, undefined, { isFindable: true }));
+    Navigator.addSettings(new EntitySettings(GoalEntity, a => import('./Templates/Goal')));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
     Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
 
-    StatusReportClient.Options.KeyResults = ctx => <ProjectStatusKeyResults ctx={ctx.subCtx(ProjectStatusKeyResultsMixin)} />;
+    StatusReportClient.Options.Goals = ctx => <ProjectStatusGoals ctx={ctx.subCtx(ProjectStatusGoalsMixin)} />;
 
     Constructor.registerConstructor(InitiationRequestEntity, props => InitiationRequestEntity.New({ type: 'StandaloneProject', ...props }));
 
@@ -132,29 +120,25 @@ export namespace PortfolioClient {
     });
 
     Finder.formatRules.push({
-      name: "ObjectivesProgresDTO",
-      isApplicable: qt => qt.type.name == "ObjectivesProgresDTO",
+      name: "GoalProgresDTO",
+      isApplicable: qt => qt.type.name == "GoalProgresDTO",
       formatter: qt => {
         return new Finder.CellFormatter((dtoCell, ctx) => {
           if (!dtoCell)
             return undefined;
           var progress = dtoCell.progress * 1000 / 10;
-          var hasWarning = dtoCell.hasWarning;
           var width = Math.abs(progress);
           if (width > 100)
             width = 100;
+
           function handleClick(e: React.MouseEvent<any>) {
             e.preventDefault();
             e.stopPropagation();
-            if (PortfolioEntity.isLite(ctx.row.entity)) {
-              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, PortfolioEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
-            }
-            else if (InitiationRequestEntity.isLite(ctx.row.entity)) {
-              Finder.inDB<Lite<ObjectiveEntity>>(ctx.row.entity, InitiationRequestEntity.token(p => p.entity).expression("Objective")).then(obj => obj && Navigator.view(obj));
-            }
 
-            else
-              throw "Object Progressbar doesn't support this Entity";
+            Finder.explore({
+              queryName: GoalEntity,
+              filterOptions: [{ token: GoalEntity.token(a => a.domain), value: ctx.row.entity }]
+            });
           }
 
           return <div className='d-flex' onClick={handleClick} style={{ cursor: 'pointer' }}>
@@ -164,7 +148,6 @@ export namespace PortfolioClient {
                 backgroundColor: progress < 0 ? 'red' : progress > 100 ? 'purple' : 'green'
               }} >{progress}%</div>
             </div>
-            {hasWarning && <FontAwesomeIcon className='ms-1' icon='warning' color='orange' fontSize='12' onClick={handleClick} />}
           </div>;
 
         }
@@ -173,10 +156,7 @@ export namespace PortfolioClient {
     });
 
     Finder.addSettings({
-      queryName: ObjectiveEntity,
-      hiddenColumns: [
-        { token: ObjectiveEntity.token(o => o.entity).expression("HasWarning") },
-      ],
+      queryName: GoalEntity,
       formatters: {
         'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
@@ -196,7 +176,7 @@ export namespace PortfolioClient {
 
     Finder.formatRules.push({
       name: "OKRProgress",
-      isApplicable: qt => qt.propertyRoute == "(Objective).Progress" || qt.propertyRoute == "(KeyResult).Progress",
+      isApplicable: qt => qt.propertyRoute == "(Goal).Progress",
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           console.log(ctx);

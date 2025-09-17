@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { AutoLine, CheckboxLine, EntityDetail, EntityLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
 import {
-  EvaluationValue, ObjectiveEntity, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity,
+  EvaluationValue, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity,
   PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, InitiationRequestEntity,
   PortfolioRelationshipEntity, ProjectInitRequestMessage,
   InitiationRequestType,
+  GoalEntity,
   InitiationRequestOperation
 } from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
@@ -225,8 +226,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           </div>
 
           {!ctx.value.isNew && <SearchControl showTitle="h4" findOptions={{
-            queryName: ObjectiveEntity,
-            filterOptions: [{ token: ObjectiveEntity.token(a => a.scope), value: ctx.value, frozen: true }]
+            queryName: GoalEntity,
+            filterOptions: [{ token: GoalEntity.token(a => a.domain), value: ctx.value, frozen: true }]
           }} />}
         </div>
 
