@@ -100,11 +100,16 @@ export interface GoalEntity extends Entities.Entity, IProjectScope {
   routeId: string | null;
   title: string;
   progress: number | null;
+  appliesTo: Entities.Lite<GoalEntity> | null;
   description: string | null;
   keyResults: string | null;
   deadline: string /*DateOnly*/ | null;
   acceptedBy: Entities.Lite<Project.IDomainMember> | null;
   otherInformation: string | null;
+}
+
+export namespace GoalMessage {
+  export const UpdatingByGoals: MessageKey = new MessageKey("GoalMessage", "UpdatingByGoals");
 }
 
 export interface IProjectScope extends Entities.Entity {

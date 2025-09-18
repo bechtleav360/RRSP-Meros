@@ -105,6 +105,30 @@ public static class PortfolioMemberOperation
     public static readonly DeleteSymbol<PortfolioMemberEntity> Delete;
 }
 
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class ProgramEntity : Entity, IDomainEntity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Min = 3, Max = 100)]
+    public string Name { get; set; }
+
+    public Lite<UserEntity>? Manager { get; set; }
+
+    public Lite<PortfolioEntity>? Portfolio { get; set; }
+
+    public decimal AverageDailyRate { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class ProgramOperation
+{
+    public static readonly ExecuteSymbol<ProgramEntity> Save;
+    public static readonly DeleteSymbol<ProgramEntity> Delete;
+}
+
 public enum PortfolioType
 {
     Portfolio,
@@ -151,6 +175,7 @@ public class ProjectPortfolioMixin : MixinEntity
     }
 
     public Lite<PortfolioEntity>? Portfolio { get; set; }
+    public Lite<ProgramEntity>? Program { get; set; }
 }
 
 

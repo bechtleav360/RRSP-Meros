@@ -24,7 +24,7 @@ public class PortfolioController : ControllerBase
 
         if (lite is Lite<ProgramEntity> program)
         {
-            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectProgramMixin>().Program.Is(program))
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().Program.Is(program))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -66,11 +66,11 @@ public class PortfolioController : ControllerBase
 
             var projectInfos = Database.Query<ProjectEntity>()
                 .Where(prj => portfolios.Contains(prj.Mixin<ProjectPortfolioMixin>().Portfolio!) ||
-                              portfolios.Contains(prj.Mixin<ProjectProgramMixin>().Program!.Entity.Portfolio!))
+                              portfolios.Contains(prj.Mixin<ProjectPortfolioMixin>().Program!.Entity.Portfolio!))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
-                    Parent = (Lite<IDomainEntity>?)prj.Mixin<ProjectProgramMixin>().Program ?? prj.Mixin<ProjectPortfolioMixin>().Portfolio,
+                    Parent = (Lite<IDomainEntity>?)prj.Mixin<ProjectPortfolioMixin>().Program ?? prj.Mixin<ProjectPortfolioMixin>().Portfolio,
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.Goals().Average(a => a.Progress) ?? 0,

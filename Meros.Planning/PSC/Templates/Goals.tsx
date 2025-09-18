@@ -1,20 +1,23 @@
 import * as React from 'react'
 import { AutoLine, EntityLine } from '@framework/Lines'
-import { useAPIWithReload } from '@framework/Hooks'
+import { useAPI, useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { GoalEntity, ProjectGoalOperation } from '../Meros.Planning.PSC'
+import { GoalEntity, GoalMessage, ProjectGoalOperation } from '../Meros.Planning.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
+import { SearchValueLine } from '../../../../Framework/Signum/React/Search'
+import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 
 export default function Goals(p: { domain: Lite<IDomainEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => GoalEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
+  const parentDomain = useAPI(() => ProjectClient.API.getParent(p.domain), [p.domain]); 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<GoalEntity>[]) => Finder.fetchEntities({
     queryName: GoalEntity,
@@ -34,6 +37,8 @@ export default function Goals(p: { domain: Lite<IDomainEntity>, innerRef: React.
         newItem.description = oldItem.node.description;
         newItem.keyResults = oldItem.node.keyResults;
         newItem.deadline = oldItem.node.deadline;
+        newItem.progress = oldItem.node.progress;
+        newItem.appliesTo = oldItem.node.appliesTo;
         newItem.acceptedBy = oldItem.node.acceptedBy;
         newItem.otherInformation = oldItem.node.otherInformation;
         newItem.mixins = structuredClone(oldItem.node.mixins);
@@ -49,7 +54,7 @@ export default function Goals(p: { domain: Lite<IDomainEntity>, innerRef: React.
     entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
 
-  if (nodes === undefined)
+  if (nodes === undefined || parentDomain === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
   return (
@@ -73,6 +78,26 @@ export default function Goals(p: { domain: Lite<IDomainEntity>, innerRef: React.
             <AutoLine ctx={ctx.subCtx(r => r.title)} />
           </div>
         </div>
+
+        <div className="row">
+          <div className="col-sm-4">
+            {!ctx.value.isNew && <SearchValueLine ctx={ctx} label={() => GoalMessage.UpdatingByGoals.niceToString()}
+              findOptions={{
+                queryName: GoalEntity,
+                filterOptions: [{ token: GoalEntity.token(g => g.entity.appliesTo), value: ctx.value, frozen: true }]
+              }} />}
+          </div>
+          <div className="col-sm-4">
+            <EntityLine ctx={ctx.subCtx(r => r.appliesTo)} findOptions={{
+              queryName: GoalEntity,
+              filterOptions: [{ token: GoalEntity.token(g => g.entity.domain), value: parentDomain, frozen: true }]
+            }} />
+          </div>
+          <div className="col-sm-4">
+            <AutoLine ctx={ctx.subCtx(r => r.progress)} />
+          </div>
+        </div>
+
         <div className="row">
           <div className="col-sm-4">
             <EntityLine ctx={ctx.subCtx(g => g.parent)} 

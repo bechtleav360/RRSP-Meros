@@ -34,9 +34,30 @@ public static class PortfolioLogic
                         e.StartYear,
                         e.EndYear,
                     }));
-            PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));
+            PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));           
 
-            ProgramLogic.Start(sb);
+            sb.Include<ProgramEntity>()
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Name,
+                    e.Portfolio
+                });
+            ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
+            ProgramGraph.Register();
+
+            ProjectLogic.RegisterRetrieveFromCache((Lite<ProgramEntity> p) => p.RetrieveFromCache());
+            ProjectLogic.RegisterRetrieveFromCache((Lite<PortfolioEntity> p) => p.RetrieveFromCache());
+
+            RegisterGetParent((Lite<ProjectEntity> p) =>
+            {
+                var project = p.RetrieveFromCache();
+                return project.Mixin<ProjectPortfolioMixin>().Program ?? (Lite<IDomainEntity>?)project.Mixin<ProjectPortfolioMixin>().Portfolio;
+            });
+
+            RegisterGetParent((Lite<ProgramEntity> p) => p.RetrieveFromCache().Portfolio);
+            RegisterGetParent((Lite<PortfolioEntity> p) => p.RetrieveFromCache().ParentPortfolio);
         }
     }
 
@@ -44,5 +65,46 @@ public static class PortfolioLogic
     public static PortfolioEntity RetrieveFromCache(this Lite<PortfolioEntity> portfolio)
     {
         return PortfolioCache.Value.GetOrThrow(portfolio);
+    }
+
+    static ResetLazy<FrozenDictionary<Lite<ProgramEntity>, ProgramEntity>> ProgramCache = null!;
+    public static ProgramEntity RetrieveFromCache(this Lite<ProgramEntity> program)
+    {
+        return ProgramCache.Value.GetOrThrow(program);
+    }
+
+    static Dictionary<Type, Func<Lite<IDomainEntity>, Lite<IDomainEntity>?>> GetParentDictionary = [];
+    public static void RegisterGetParent<T>(Func<Lite<T>, Lite<IDomainEntity>?> getParent)
+        where T : Entity, IDomainEntity
+    {
+        GetParentDictionary.Add(typeof(T), (Lite<IDomainEntity> e) => getParent((Lite<T>)e));
+    }
+    public static Lite<IDomainEntity>? GetParent(this Lite<IDomainEntity> domain)
+    {
+        return GetParentDictionary.GetOrThrow(domain.EntityType)(domain);
+    }
+
+}
+
+public class ProgramGraph : Graph<ProgramEntity>
+{
+    public static void Register()
+    {
+        new Execute(ProgramOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) =>
+            {
+            },
+        }.Register();
+
+        new Delete(ProgramOperation.Delete)
+        {
+            Delete = (e, _) =>
+            {
+                e.Delete();
+            },
+        }.Register();
     }
 }

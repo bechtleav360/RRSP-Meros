@@ -25,6 +25,8 @@ public class GoalEntity : Entity, IProjectScope
     [Format("p"), DecimalsValidator(4)]
     public decimal? Progress { get; set; }
 
+    public Lite<GoalEntity>? AppliesTo { get; set; }
+
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
@@ -54,4 +56,9 @@ public static class ProjectGoalOperation
     public static readonly ExecuteSymbol<GoalEntity> CreateSibling;
     public static readonly ExecuteSymbol<GoalEntity> Move;
     public static readonly DeleteSymbol<GoalEntity> Delete;
+}
+
+public enum GoalMessage
+{
+    UpdatingByGoals
 }
