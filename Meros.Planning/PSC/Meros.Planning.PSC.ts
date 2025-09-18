@@ -106,6 +106,7 @@ export interface GoalEntity extends Entities.Entity, IProjectScope {
   deadline: string /*DateOnly*/ | null;
   acceptedBy: Entities.Lite<Project.IDomainMember> | null;
   otherInformation: string | null;
+  childDomainGoals: Entities.MList<Entities.Lite<GoalEntity>>;
 }
 
 export namespace GoalMessage {
