@@ -1,3 +1,4 @@
+
 namespace Meros.Risk;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
@@ -18,6 +19,31 @@ public class RiskCategoryTableEntity : Entity
 
     [PreserveOrder, NoRepeatValidator]
     public MList<RiskCellEmbedded> Cells { get; set; } = new MList<RiskCellEmbedded>();
+
+    public RiskCategoryTableEntity FillCells()
+    {
+        var maxPro = ProbabilityRanges.Count - 1;
+        var maxImp = ImpactRanges.Count - 1;
+        var maxCat = Categories.Count - 1;
+
+        Cells.AddRange(
+           ProbabilityRanges
+           .OrderByDescending(prob => prob.MaxValue)
+           .SelectMany((prob, pi) => ImpactRanges.Select((ir, ii) =>
+            {
+                var reverseIndex = ProbabilityRanges.Count - 1 - pi;
+
+                return new RiskCellEmbedded
+                {
+                    Probability = reverseIndex,
+                    Impact = ii,
+                    Category = (int)Math.Floor(((double)(reverseIndex + ii) / (maxPro + maxImp)) * maxCat)
+                };
+            })
+        ));
+
+        return this;
+    }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

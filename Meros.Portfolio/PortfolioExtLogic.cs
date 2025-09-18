@@ -55,17 +55,17 @@ public static class PortfolioExtLogic
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> PortfolioAsRisk(this RiskCategoryTableEntity e) =>
-    As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)));
+    As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> PortfolioAsChance(this RiskCategoryTableEntity e) =>
-        As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable.Is(e)));
+        As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.Mixin<DomainRiskMixin>().RiskManagement!.ChanceCategoryTable.Is(e)));
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            MixinDeclarations.AssertDeclared(typeof(PortfolioEntity), typeof(ProjectRiskMixin));
+            MixinDeclarations.AssertDeclared(typeof(PortfolioEntity), typeof(DomainRiskMixin));
 
             QueryUtils.RegisterOrderAdapter((GoalProgresDTO e) => e.Progress);
             QueryUtils.RegisterOrderAdapter((BudgetDTO e) => e.Allocated / e.Budget);

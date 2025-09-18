@@ -70,7 +70,7 @@
     <Member Name="TotalMeasuredRiskValue" Description="Gemessener Gesamtrisikowert" />
     <Member Name="TotalRiskValue" Description="Gesamter Risikowert" />
   </Type>
-  <Type Name="ProjectRiskMixin">
+  <Type Name="DomainRiskMixin">
     <Member Name="RiskManagement" Description="Risikomanagement" />
   </Type>
   <Type Name="ProjectRiskModel" Description="Projektrisiko">

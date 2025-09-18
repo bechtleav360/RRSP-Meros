@@ -7,7 +7,7 @@ import { Lite } from '@framework/Signum.Entities'
 import { EntityTableColumn, AutoLine, CheckboxLine } from '@framework/Lines';
 import { ajaxGet, ajaxPost } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
-import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, DomainRoleRiskMixin } from './Meros.Risk'
+import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, DomainRoleRiskMixin, RiskType } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { ProjectClient, DomainRoleOptions } from '../Meros.Project/ProjectClient'
 import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
@@ -21,7 +21,7 @@ export namespace RiskClient {
     
     ChangeLogClient.registerChangeLogModule("Meros.Risk", () => import("./Changelog"));
   
-    options.routes.push({ path: "/riskManagement/:projectId?", element: <ImportComponent onImport={() => import("./Templates/RiskManagementPage")} /> });
+    options.routes.push({ path: "/riskManagement/:domainKey", element: <ImportComponent onImport={() => import("./Templates/RiskManagementPage")} /> });
     Navigator.addSettings(new EntitySettings(RiskLibraryEntity, b => import('./Templates/RiskLibrary')));
     Navigator.addSettings(new EntitySettings(RiskEntity, b => import('./Templates/Risk'), { supportsAdditionalTabs: true, modalSize:'xl' }));
     Navigator.addSettings(new EntitySettings(RiskMeasureEmbedded, b => import('./Templates/RiskMeasure')));
@@ -115,9 +115,13 @@ export namespace RiskClient {
     export function getRiskTemplate(riskId: string, onlyPercent: boolean): Promise<Lite<WordTemplateEntity> | null> {
       return ajaxGet({ url: `/api/risk/getRiskTemplate/${riskId}/${onlyPercent}`});
     }
-  
-    export function getRiskCategory(liteKey: string, probability: number, impact: number): Promise<RiskCategoryEntity | null> {
-      return ajaxGet({ url: `/api/risk/getRiskCategory/${liteKey}/${probability}/${impact}` });
+
+    export function getRiskCategory(liteKey: string, riskType: RiskType, probability: number, impact: number): Promise<RiskCategoryEntity | null> {
+      return ajaxGet({ url: `/api/risk/getRiskCategory/${riskType}/${liteKey}/${probability}/${impact}` });
+    }
+
+    export function getRiskCategoryTable(liteKey: string, riskType: RiskType): Promise<RiskCategoryTableEntity | null> {
+      return ajaxGet({ url: `/api/risk/getRiskCategoryTable/${riskType}/${liteKey}` });
     }
   
     export function getRiskMissingMembers(request: RiskMissingMemberRequest): Promise<MissingMembersModel> {
