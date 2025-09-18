@@ -226,7 +226,7 @@ public static class PSCLogic
         worksheetPart.Worksheet = new Worksheet();
         SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { {1, 10}, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 10 }, { 7, 20 }, { 8, 40 } });
 
-        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectGoalEntity).NicePluralName() };
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(GoalEntity).NicePluralName() };
         sheets.Append(newSheet);
 
         SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
@@ -250,21 +250,21 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.KeyResults).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.AcceptedBy).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectGoalEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.KeyResults).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.AcceptedBy).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
         sheetData.AppendChild(hRow);
 
         // data rows
-        var goals = Database.Query<ProjectGoalEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var goals = Database.Query<GoalEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
         foreach (var goal in goals)
         {
             var row = new Row();

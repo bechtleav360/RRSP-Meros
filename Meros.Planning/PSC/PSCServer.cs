@@ -21,8 +21,8 @@ public static class PSCServer
 
         PSCHub = wsb.WebApplication.Services.GetService<IHubContext<PSCHub, IPSCClient>>()!;
 
-        Schema.Current.EntityEvents<ProjectGoalEntity>().Saved += (e, args) => { NotifyOnCommit(); };
-        Schema.Current.EntityEvents<ProjectGoalEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+        Schema.Current.EntityEvents<GoalEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<GoalEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
         Schema.Current.EntityEvents<ProjectRequirementEntity>().Saved += (e, args) => { NotifyOnCommit(); };
         Schema.Current.EntityEvents<ProjectRequirementEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };

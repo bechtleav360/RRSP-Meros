@@ -4,11 +4,11 @@ import { ColumnOption, FilterOption, SearchControl } from '../../../../Framework
 import { BusinessCaseEntity, CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity } from '../../PSC/Meros.Planning.PSC';
+import { ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, GoalEntity, ProjectRequirementEntity } from '../../PSC/Meros.Planning.PSC';
 import { Entity, is, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import PSCModal from '../../PSC/Templates/PSCModal';
-import ProjectGoals from '../../PSC/Templates/ProjectGoals';
+import Goals from '../../PSC/Templates/Goals';
 import './BusinessCase.css'
 import { HtmlViewer } from '../../../../Framework/Extensions/Signum.Dashboard/Admin/TextPart';
 import ProjectRequirements from '../../PSC/Templates/ProjectRequirements';
@@ -93,8 +93,8 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
           var selectedItems = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
-              { token: ProjectGoalEntity.token(pg => pg.domain), value: p.parentEntity.domain, frozen: true },
-              p.ctx.value.length > 0 ? { token: ProjectGoalEntity.token(pg => pg.entity), operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true } : undefined,
+              { token: GoalEntity.token(pg => pg.domain), value: p.parentEntity.domain, frozen: true },
+              p.ctx.value.length > 0 ? { token: GoalEntity.token(pg => pg.entity), operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true } : undefined,
               p.extraFilter,
             ]
           }, { searchControlProps: { create: false } });
@@ -115,7 +115,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
           e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
             p.type.typeName == ProjectRequirementEntity.typeName ? <ProjectRequirements project={p.parentEntity.domain} innerRef={ref} /> :
-              p.type.typeName == ProjectGoalEntity.typeName ? <ProjectGoals domain={p.parentEntity.domain} innerRef={ref} /> :
+              p.type.typeName == GoalEntity.typeName ? <Goals domain={p.parentEntity.domain} innerRef={ref} /> :
                 p.type.typeName == ProjectDeliverableEntity.typeName ? <ProjectDeliverables project={p.parentEntity.domain} innerRef={ref} /> :
                   <div>{p.type.typeName} is not Implemented in PSCGrid!</div>);
         }}
@@ -128,16 +128,16 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         allowSelection={false}
         findOptions={{
           queryName: getQueryKey(p.type),
-          filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity), operation: 'IsIn', value: ctx.value.map(pg => pg.element), frozen: true }],
+          filterOptions: [{ token: GoalEntity.token(pg => pg.entity), operation: 'IsIn', value: ctx.value.map(pg => pg.element), frozen: true }],
           columnOptionsMode: 'ReplaceAll',
           columnOptions: [
-            { token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID"), displayName: 'Id' },
-            { token: ProjectGoalEntity.token(pg => pg.title) },
-            { token: ProjectGoalEntity.token(pg => pg.entity.description) },
+            { token: GoalEntity.token(pg => pg.entity).expression("UniqID"), displayName: 'Id' },
+            { token: GoalEntity.token(pg => pg.title) },
+            { token: GoalEntity.token(pg => pg.entity.description) },
             p.extraColumn ? p.extraColumn : undefined,
             { token: 'Entity.Id', displayName: '' },
           ].notNull(),
-          orderOptions: [{ token: ProjectGoalEntity.token(pg => pg.entity).expression("UniqID"), orderType: 'Ascending' }]
+          orderOptions: [{ token: GoalEntity.token(pg => pg.entity).expression("UniqID"), orderType: 'Ascending' }]
         }}
         formatters={{
           'Entity.Description': new Finder.CellFormatter((cell, cfc) => <HtmlViewer text={cell} />, true),

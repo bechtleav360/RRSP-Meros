@@ -4,12 +4,12 @@ using Microsoft.SqlServer.Types;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectGoalEntity : Entity, IProjectScope
+public class GoalEntity : Entity, IProjectScope
 {
     [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<ProjectGoalEntity>? Parent { get; set; }
+    public Lite<GoalEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
@@ -21,6 +21,11 @@ public class ProjectGoalEntity : Entity, IProjectScope
 
     [StringLengthValidator()]
     public string Title { get; set; }
+
+    [Format("p"), DecimalsValidator(4)]
+    public decimal? Progress { get; set; }
+
+    public Lite<GoalEntity>? AppliesTo { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
@@ -47,8 +52,13 @@ public class ProjectGoalEntity : Entity, IProjectScope
 [AutoInit]
 public static class ProjectGoalOperation
 {
-    public static readonly ExecuteSymbol<ProjectGoalEntity> Save;
-    public static readonly ExecuteSymbol<ProjectGoalEntity> CreateSibling;
-    public static readonly ExecuteSymbol<ProjectGoalEntity> Move;
-    public static readonly DeleteSymbol<ProjectGoalEntity> Delete;
+    public static readonly ExecuteSymbol<GoalEntity> Save;
+    public static readonly ExecuteSymbol<GoalEntity> CreateSibling;
+    public static readonly ExecuteSymbol<GoalEntity> Move;
+    public static readonly DeleteSymbol<GoalEntity> Delete;
+}
+
+public enum GoalMessage
+{
+    UpdatingByGoals
 }

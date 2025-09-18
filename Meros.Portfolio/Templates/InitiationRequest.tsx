@@ -4,8 +4,7 @@ import {
   EvaluationValue, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity,
   PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, InitiationRequestEntity,
   PortfolioRelationshipEntity, ProjectInitRequestMessage,
-  InitiationRequestType,
-  GoalEntity,
+  InitiationRequestType,  
   InitiationRequestOperation
 } from "../Meros.Portfolio";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
@@ -24,6 +23,7 @@ import { DomainRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import { PortfolioMessage } from "../../Meros.Project/Meros.Project";
 import { Operations } from "../../../Framework/Signum/React/Operations";
 import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";
+import { GoalEntity } from "../../Meros.Planning/PSC/Meros.Planning.PSC";
 
 export default function InitiationRequest(p: { ctx: TypeContext<InitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();

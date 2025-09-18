@@ -1,16 +1,24 @@
+using Meros.Planning.WorkPackage;
 using Meros.Project;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.SqlServer.Types;
 using Signum.API;
+using Signum.Utilities;
 
 namespace Meros.Planning.PSC;
 
 public static class GoalLogic
 {
+    [AutoExpressionField]
+    public static IQueryable<GoalEntity> Goals(this IDomainEntity e) =>
+        As.Expression(() => Database.Query<GoalEntity>().Where(a => a.Domain.Is(e)));
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
-            sb.Include<ProjectGoalEntity>()
+            sb.Include<GoalEntity>()
+                .WithExpressionFrom((IDomainEntity domain) => domain.Goals())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -24,7 +32,7 @@ public static class GoalLogic
         }
     }
 
-    public class ProjectGoalGraph : Graph<ProjectGoalEntity>
+    public class ProjectGoalGraph : Graph<GoalEntity>
     {
         public static void Register()
         {
@@ -34,7 +42,26 @@ public static class GoalLogic
                 CanBeModified = true,
                 Execute = (e, _) =>
                 {
+                    var oldData = e.IsNew ? null : e.InDB(g => new { g.Parent, g.Progress, g.AppliesTo });
+                    var isNew = e.IsNew;
                     e.HandleSave();
+
+                    List<GoalParentInfo> parents = [];
+                    if((isNew && e.Progress.HasValue) || 
+                    (oldData != null && (e.Progress != oldData.Progress || !oldData.Parent.Is(e.Parent) || !oldData.AppliesTo.Is(e.AppliesTo))))
+                    {
+                        if(e.Parent != null)
+                            parents.Add(new GoalParentInfo { parent = e.Parent, isParentDomainGoal = false });
+                        if (oldData != null && !oldData.Parent.Is(e.Parent) && oldData.Parent != null)
+                            parents.Add(new GoalParentInfo { parent = oldData.Parent, isParentDomainGoal = false });
+                        if(e.AppliesTo != null)
+                            parents.Add(new GoalParentInfo { parent = e.AppliesTo, isParentDomainGoal = true});
+                        if (oldData != null && !oldData.AppliesTo.Is(e.AppliesTo) && oldData.AppliesTo != null)
+                            parents.Add(new GoalParentInfo { parent = oldData.AppliesTo, isParentDomainGoal = true });
+
+                        if (parents.Count > 0)
+                            UpdateParentsData(parents);
+                    }
                 },
             }.Register();
 
@@ -44,8 +71,15 @@ public static class GoalLogic
                 CanBeModified = true,
                 Execute = (e, args) =>
                 {
-                    var sibling = args.GetArg<Lite<ProjectGoalEntity>>().Retrieve();
+                    var sibling = args.GetArg<Lite<GoalEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
+                    List<GoalParentInfo> parents = [];
+                    if (e.Parent != null)
+                        parents.Add(new GoalParentInfo { parent = e.Parent, isParentDomainGoal = false });
+                    if (e.AppliesTo != null)
+                        parents.Add(new GoalParentInfo { parent = e.AppliesTo, isParentDomainGoal = true });
+                    if (parents.Count > 0)
+                        UpdateParentsData(parents);
                 },
             }.Register();
 
@@ -54,7 +88,17 @@ public static class GoalLogic
                 Execute = (e, args) =>
                 {
                     var model = args.GetArg<PSCMoveModel>();
+                    List<GoalParentInfo> parents = [];
+                    if (e.Parent != null) // old parent
+                        parents.Add(new GoalParentInfo { parent = e.Parent, isParentDomainGoal = false });
+
                     e.HandleMove(model);
+
+                    if (e.Parent != null) // new parent
+                        parents.Add(new GoalParentInfo { parent = e.Parent, isParentDomainGoal = false });
+
+                    if (parents.Count > 0)
+                        UpdateParentsData(parents);
                 },
             }.Register();
 
@@ -62,9 +106,54 @@ public static class GoalLogic
             {
                 Delete = (e, _) =>
                 {
+                    List<GoalParentInfo> parents = [];
+                    if (e.Parent != null)
+                        parents.Add(new GoalParentInfo { parent = e.Parent, isParentDomainGoal = false });
+                    if (e.AppliesTo != null)
+                        parents.Add(new GoalParentInfo { parent = e.AppliesTo, isParentDomainGoal = true });
+
                     e.HandleDelete();
+
+                    if (parents.Count > 0)
+                        UpdateParentsData(parents);
                 },
             }.Register();
+        }
+
+        class GoalParentInfo
+        {
+            public Lite<GoalEntity> parent;
+            public bool isParentDomainGoal;
+        }
+
+        private static void UpdateParentsData(List<GoalParentInfo> parentInfos)
+        {
+            var parents = parentInfos.Select(i => i.parent).ToList();
+            var goals = Database.Query<GoalEntity>().Where(g => 
+                parents.Contains(g.ToLite()) ||
+                (g.Parent != null && parents.Contains(g.Parent)) ||
+                (g.AppliesTo != null && parents.Contains(g.AppliesTo))).ToList();
+            var dic = goals.ToDictionary(g => g.ToLite());
+
+            List<GoalParentInfo> list = [];
+            foreach (var info in parentInfos.OrderBy(i => i.isParentDomainGoal)) 
+            {
+                var children = goals.Where(g => g.Parent.Is(info.parent) || g.AppliesTo.Is(info.parent));
+                var goal = dic.GetOrThrow(info.parent);
+                var progress = children.Average(g => g.Progress);
+                if(progress != goal.Progress)
+                {
+                    goal.Progress = progress;
+                    goal.Save();
+
+                    if (goal.Parent != null)
+                        list.Add(new GoalParentInfo { parent = goal.Parent, isParentDomainGoal = false });
+                    if(goal.AppliesTo != null)
+                        list.Add(new GoalParentInfo { parent = goal.AppliesTo, isParentDomainGoal = true});
+                }
+            }
+            if(list.Count > 0)
+                UpdateParentsData(list);
         }
     }
 }

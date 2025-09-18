@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { PlanningGroupEntity, ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
-import { EstimationSizeEntity, PSCImportModel, PSCMessage, ProjectGoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
+import { EstimationSizeEntity, PSCImportModel, PSCMessage, GoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { PSCClient } from '../PSCClient'
@@ -156,8 +156,8 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
             </div>
           </div>
           <EntityStrip ctx={ctx.subCtx(r => r.targetGoals)} findOptions={{
-            queryName: ProjectGoalEntity,
-            filterOptions: [{ token: ProjectGoalEntity.token(pg => pg.domain), value: p.project, frozen: true }]
+            queryName: GoalEntity,
+            filterOptions: [{ token: GoalEntity.token(pg => pg.domain), value: p.project, frozen: true }]
           }} />
           <EntityStrip ctx={ctx.subCtx(r => r.dependencies)} findOptions={{
             queryName: ProjectRequirementEntity,

@@ -1,3 +1,4 @@
+using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Protocol;
@@ -94,6 +95,14 @@ public static class InitiationRequestLogic
                         Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
                         Shortcuts = e.Id,
                     }).ColumnDisplayName(a => a.Progress, () => PortfolioMessage.Progress.NiceToString()));
+            
+            InitiationRequestCache = sb.GlobalLazy(() => Database.Query<InitiationRequestEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(InitiationRequestEntity)));
+            ProjectLogic.RegisterRetrieveFromCache((Lite<InitiationRequestEntity> ir) => ir.RetrieveFromCache());
+            PortfolioLogic.RegisterGetParent((Lite<InitiationRequestEntity> ir) =>
+            {
+                var initiationRequest = ir.RetrieveFromCache();
+                return initiationRequest.ParentProgramInitiationRequest ?? (Lite<IDomainEntity>?)initiationRequest.Portfolio;
+            });
 
             QueryLogic.Expressions.Register((InitiationRequestEntity pir) => pir.Parent())
                 .ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(ProjectEntity), typeof(PortfolioEntity)));
@@ -126,6 +135,12 @@ public static class InitiationRequestLogic
 
             WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
         }
+    }
+
+    static ResetLazy<FrozenDictionary<Lite<InitiationRequestEntity>, InitiationRequestEntity>> InitiationRequestCache = null!;
+    public static InitiationRequestEntity RetrieveFromCache(this Lite<InitiationRequestEntity> initiationRequest)
+    {
+        return InitiationRequestCache.Value.GetOrThrow(initiationRequest);
     }
 
     public static void SyncEvaluations(this InitiationRequestEntity req)
@@ -364,7 +379,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                 };
 
                 if (parent != null)
-                    project.Mixin<ProjectProgramMixin>().Program = parent;
+                    project.Mixin<ProjectPortfolioMixin>().Program = parent;
 
                 project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
                 project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
@@ -429,7 +444,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                     if (parent == null)
                         throw new InvalidOperationException(ProjectInitRequestMessage.ParentProgramIsNotCreated.NiceToString());
                     
-                    if(!parent.Is(project.RetrieveFromCache().Mixin<ProjectProgramMixin>().Program))
+                    if(!parent.Is(project.RetrieveFromCache().Mixin<ProjectPortfolioMixin>().Program))
                         throw new InvalidOperationException(ProjectInitRequestMessage.ParentOfSelectedProjectIsDifferentFrom0.NiceToString(parent.ToString()));
                 }
 

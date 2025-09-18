@@ -20,7 +20,7 @@ public class BusinessCaseEntity : Entity
     public string? Reasons { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectGoalEntity>> ReasonGoals { get; set; } = [];
+    public MList<Lite<GoalEntity>> ReasonGoals { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
     public string? Options { get; set; }
@@ -29,7 +29,7 @@ public class BusinessCaseEntity : Entity
     public string? ExpectedBenefits { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectGoalEntity>> ExpectedBenefitsGoals { get; set; } = [];
+    public MList<Lite<GoalEntity>> ExpectedBenefitsGoals { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
     public string? TimeFrame { get; set; }

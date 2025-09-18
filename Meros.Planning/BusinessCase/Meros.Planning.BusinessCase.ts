@@ -30,10 +30,10 @@ export interface BusinessCaseEntity extends Entities.Entity {
   domain: Entities.Lite<Project.ProjectEntity>;
   clientSummary: string | null;
   reasons: string | null;
-  reasonGoals: Entities.MList<Entities.Lite<PSC.ProjectGoalEntity>>;
+  reasonGoals: Entities.MList<Entities.Lite<PSC.GoalEntity>>;
   options: string | null;
   expectedBenefits: string | null;
-  expectedBenefitsGoals: Entities.MList<Entities.Lite<PSC.ProjectGoalEntity>>;
+  expectedBenefitsGoals: Entities.MList<Entities.Lite<PSC.GoalEntity>>;
   timeFrame: string | null;
   milestons: Entities.MList<Entities.Lite<Protocol.MilestoneEntity>>;
   expectedNegativeSideEffect: string | null;
@@ -88,9 +88,9 @@ export interface CharterEntity extends Entities.Entity {
   inScopeRequirements: Entities.MList<Entities.Lite<PSC.ProjectRequirementEntity>>;
   outOfScopeRequirements: Entities.MList<Entities.Lite<PSC.ProjectRequirementEntity>>;
   successCriteria: string | null;
-  successCriteriaGoals: Entities.MList<Entities.Lite<PSC.ProjectGoalEntity>>;
+  successCriteriaGoals: Entities.MList<Entities.Lite<PSC.GoalEntity>>;
   stakeholders: string | null;
-  stakeholderGoals: Entities.MList<Entities.Lite<PSC.ProjectGoalEntity>>;
+  stakeholderGoals: Entities.MList<Entities.Lite<PSC.GoalEntity>>;
   deliverables: Entities.MList<Entities.Lite<PSC.ProjectDeliverableEntity>>;
   requirement: string | null;
   requirements: Entities.MList<Entities.Lite<PSC.ProjectRequirementEntity>>;

@@ -7,7 +7,7 @@ import { Finder } from '@framework/Finder';
 import { PSCMessage, PSCType } from '../Meros.Planning.PSC';
 import { softCast } from '../../../../Framework/Signum/React/Globals';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import ProjectGoals from './ProjectGoals';
+import Goals from './Goals';
 import ProjectRequirements from './ProjectRequirements';
 import ProjectAssumptions from './ProjectAssumptions';
 import ProjectConstrains from './ProjectConstraints';
@@ -35,7 +35,7 @@ export default function ProjectPSCPage(): React.JSX.Element | null | string {
 
   const items = React.useMemo(() => {
     return softCast<PSCItem[]>([
-      { type: PSCType.value('Goals'), view: ref => <ProjectGoals domain={project} innerRef={ref} /> },
+      { type: PSCType.value('Goals'), view: ref => <Goals domain={project} innerRef={ref} /> },
       { type: PSCType.value('Requirements'), view: ref => <ProjectRequirements project={project} innerRef={ref} /> },
       { type: PSCType.value('Assumptions'), view: ref => <ProjectAssumptions project={project} innerRef={ref} /> },
       { type: PSCType.value('Constraints'), view: ref => <ProjectConstrains project={project} innerRef={ref} /> },

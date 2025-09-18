@@ -32,13 +32,13 @@ public class CharterEntity : Entity
     public string? SuccessCriteria { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectGoalEntity>> SuccessCriteriaGoals { get; set; } = [];
+    public MList<Lite<GoalEntity>> SuccessCriteriaGoals { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
     public string? Stakeholders { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectGoalEntity>> StakeholderGoals { get; set; } = [];
+    public MList<Lite<GoalEntity>> StakeholderGoals { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<ProjectDeliverableEntity>> Deliverables { get; set; } = [];

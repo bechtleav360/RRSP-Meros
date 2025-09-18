@@ -37,7 +37,7 @@ public class ProjectRequirementEntity : Entity, IProjectScope
     public string Title { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectGoalEntity>> TargetGoals { get; set; } = [];
+    public MList<Lite<GoalEntity>> TargetGoals { get; set; } = [];
 
     public EstimationSizeEntity? Estimation { get; set; }
 

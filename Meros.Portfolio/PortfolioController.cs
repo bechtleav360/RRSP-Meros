@@ -24,7 +24,7 @@ public class PortfolioController : ControllerBase
 
         if (lite is Lite<ProgramEntity> program)
         {
-            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectProgramMixin>().Program.Is(program))
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().Program.Is(program))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -59,18 +59,18 @@ public class PortfolioController : ControllerBase
                     StartDate = prtf.StartYear.HasValue ? DateOnly.Parse($"{prtf.StartYear}/01/01") : null,
                     EndDate = prtf.EndYear.HasValue ? DateOnly.Parse($"{prtf.EndYear}/12/31") : null,
                     Progress = prtf.Goals().Average(a => a.Progress) ?? 0,
-                    Level = prtf.Type == PortfolioType.SuperPortfolio ? PlanLevel.SuperPortfolio : PlanLevel.Portfolio
+                    Level = prtf.Type == PortfolioType.OrganizationalPortfolio ? PlanLevel.OrganizationalPortfolio : PlanLevel.Portfolio
                 }).ToList();
 
             var portfolios = portfolioInfos.Select(prtf => prtf.Lite).ToList();
 
             var projectInfos = Database.Query<ProjectEntity>()
                 .Where(prj => portfolios.Contains(prj.Mixin<ProjectPortfolioMixin>().Portfolio!) ||
-                              portfolios.Contains(prj.Mixin<ProjectProgramMixin>().Program!.Entity.Portfolio!))
+                              portfolios.Contains(prj.Mixin<ProjectPortfolioMixin>().Program!.Entity.Portfolio!))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
-                    Parent = (Lite<IDomainEntity>?)prj.Mixin<ProjectProgramMixin>().Program ?? prj.Mixin<ProjectPortfolioMixin>().Portfolio,
+                    Parent = (Lite<IDomainEntity>?)prj.Mixin<ProjectPortfolioMixin>().Program ?? prj.Mixin<ProjectPortfolioMixin>().Portfolio,
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.Goals().Average(a => a.Progress) ?? 0,

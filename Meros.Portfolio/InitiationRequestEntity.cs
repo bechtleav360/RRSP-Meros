@@ -4,7 +4,7 @@ using Signum.Utilities.Reflection;
 
 namespace Meros.Portfolio;
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class InitiationRequestEntity : Entity, IDomainEntity
 {
     public ProjectInitiationRequestState State { get; set; }

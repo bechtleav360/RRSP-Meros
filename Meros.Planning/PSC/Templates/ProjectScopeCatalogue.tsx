@@ -3,10 +3,10 @@ import { TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import {
-  PSCMessage, ProjectAssumptionEntity, ProjectChangeRequestEntity, ProjectConstraintEntity, ProjectDeliverableEntity, ProjectGoalEntity, ProjectRequirementEntity,
+  PSCMessage, ProjectAssumptionEntity, ProjectChangeRequestEntity, ProjectConstraintEntity, ProjectDeliverableEntity, GoalEntity, ProjectRequirementEntity,
   ProjectServiceEntity, ServiceTemplateEntity
 } from "../Meros.Planning.PSC";
-import ProjectGoals from "./ProjectGoals";
+import Goals from "./Goals";
 import { toLite } from "@framework/Signum.Entities";
 import { Navigator } from "@framework/Navigator";
 import PSCModal from "./PSCModal";
@@ -37,11 +37,11 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): R
             PSCClient.API.exportPSCToExcel(toLite(p.ctx.value));
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>
 
-          {Navigator.isViewable(ProjectGoalEntity) && <SearchValueLine ctx={ctx}
-            label={() => <span>{ProjectGoalEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectGoalEntity.typeName} /></span>}
-            findOptions={{ queryName: ProjectGoalEntity, filterOptions: [{ token: ProjectGoalEntity.token(g => g.domain), value: p.ctx.value, frozen: true }] }}
+          {Navigator.isViewable(GoalEntity) && <SearchValueLine ctx={ctx}
+            label={() => <span>{GoalEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={GoalEntity.typeName} /></span>}
+            findOptions={{ queryName: GoalEntity, filterOptions: [{ token: GoalEntity.token(g => g.domain), value: p.ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(ProjectGoalEntity.nicePluralName(), ref => <ProjectGoals domain={toLite(p.ctx.value)} innerRef={ref} />)
+            onExplore={svc => PSCModal.show(GoalEntity.nicePluralName(), ref => <Goals domain={toLite(p.ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
           {Navigator.isViewable(ProjectRequirementEntity) && <SearchValueLine ctx={ctx}

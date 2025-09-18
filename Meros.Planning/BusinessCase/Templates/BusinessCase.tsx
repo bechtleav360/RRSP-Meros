@@ -3,7 +3,7 @@ import { TypeContext, EntityLine } from '@framework/Lines'
 import { BusinessCaseEntity, BusinessCaseMessage } from '../Meros.Planning.BusinessCase';
 import * as Services from '@framework/Services'
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { ProjectGoalEntity } from '../../PSC/Meros.Planning.PSC';
+import { GoalEntity } from '../../PSC/Meros.Planning.PSC';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
 import MarkdownLine from '../../Base/Templates/MarkdownLine';
@@ -58,7 +58,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
                 <legend>{BusinessCaseMessage.ReasonsForTheProject.niceToString()}</legend>
                 <MarkdownLine ctx={ctx.subCtx(b => b.reasons)} />
                 <div className='mt-2'>
-                  <PSCGrid ctx={ctx.subCtx(bc => bc.reasonGoals)} type={ProjectGoalEntity} parentEntity={ctx.value} />
+                  <PSCGrid ctx={ctx.subCtx(bc => bc.reasonGoals)} type={GoalEntity} parentEntity={ctx.value} />
                 </div>
               </fieldset>
             </div>
@@ -67,7 +67,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
                 <legend>{BusinessCaseMessage.BenefitsAndResults.niceToString()}</legend>
                 <MarkdownLine ctx={ctx.subCtx(b => b.expectedBenefits)} />
                 <div className='mt-2'>
-                  <PSCGrid ctx={ctx.subCtx(bc => bc.expectedBenefitsGoals)} type={ProjectGoalEntity} parentEntity={ctx.value} />
+                  <PSCGrid ctx={ctx.subCtx(bc => bc.expectedBenefitsGoals)} type={GoalEntity} parentEntity={ctx.value} />
                 </div>
               </fieldset>
             </div>

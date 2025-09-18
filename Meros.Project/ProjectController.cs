@@ -7,6 +7,11 @@ namespace Meros.Project;
 
 public class ProjectController : ControllerBase
 {
+    [HttpPost("api/getParent")]
+    public Lite<IDomainEntity>? GetParent([FromBody, Required] Lite<IDomainEntity> domain)
+    {
+        return domain.GetParent();
+    }
 
     [HttpPost("api/notificationConfig")]
     public NotificationResult GetNotificationConfig([FromBody, Required] Lite<Entity> target)

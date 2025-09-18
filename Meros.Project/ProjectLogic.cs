@@ -46,6 +46,18 @@ public static class ProjectLogic
 
     public static event Action<ProjectEntity, Lite<ProjectEntity>> OnDeleteWithAlternative = null!;
 
+    static Dictionary<Type, Func<Lite<IDomainEntity>, IDomainEntity>> RetrieveFromCacheDictionary = new Dictionary<Type, Func<Lite<IDomainEntity>, IDomainEntity>>();
+
+    public static void RegisterRetrieveFromCache<T>(Func<Lite<T>, T> retrieveFromCache)
+        where T : Entity, IDomainEntity
+    {
+        RetrieveFromCacheDictionary.Add(typeof(T), (Lite<IDomainEntity> e) => retrieveFromCache((Lite<T>)e));
+    }
+
+    public static IDomainEntity RetrieveFromCache(this Lite<IDomainEntity> domain)
+    {
+        return RetrieveFromCacheDictionary.GetOrThrow(domain.EntityType)(domain);
+    }
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this UserEntity e) =>
@@ -84,6 +96,8 @@ public static class ProjectLogic
                   p.Manager,
                   p.State,
               });
+            
+            RegisterRetrieveFromCache((Lite<ProjectEntity> p) => p.RetrieveFromCache());
 
             PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.EnableEncryption), PropertyAllowed.Read);
             PermissionLogic.RegisterTypes(typeof(ProjectPermission));
