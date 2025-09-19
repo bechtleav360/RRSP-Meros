@@ -224,7 +224,7 @@ export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded })
       <div style={{ display: "inline-flex", alignItems: "center" }}>
         <div style={{ color: getStatusColor(p.cell.status), marginRight: "4px" }}><FontAwesomeIcon icon="circle" /></div>
         <ProgressBar value={p.cell.progress} showPercentageInMessage="P0"
-          containerHtmlAttributes={{ style: { width: "100px", height: "13px" } }}
+          containerHtmlAttributes={{ style: { width: "100px", height: "16px" } }}
           progressHtmlAttributes={{ style: { fontSize: "10px", backgroundColor: getStatusColor(p.cell.status) } }}
         />
       </div>
