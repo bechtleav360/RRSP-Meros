@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.EMMA;
 using Meros.Planning.WorkPackage;
 using Meros.Project;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -12,6 +13,10 @@ public static class GoalLogic
     [AutoExpressionField]
     public static IQueryable<GoalEntity> Goals(this IDomainEntity e) =>
         As.Expression(() => Database.Query<GoalEntity>().Where(a => a.Domain.Is(e)));
+
+    [AutoExpressionField]
+    public static bool IsLeaf(this GoalEntity e) =>
+        As.Expression(() => Database.Query<GoalEntity>().None(a => a.Parent.Is(e)));
 
     public static void Start(SchemaBuilder sb)
     {
@@ -29,6 +34,7 @@ public static class GoalLogic
                     e.Domain,
                 });
             ProjectGoalGraph.Register();
+            QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
         }
     }
 
@@ -36,7 +42,7 @@ public static class GoalLogic
     {
         public static void Register()
         {
-            new Execute(ProjectGoalOperation.Save)
+            new Execute(GoalOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -47,7 +53,7 @@ public static class GoalLogic
                     e.HandleSave();
 
                     List<GoalParentInfo> parents = [];
-                    if((isNew && e.Progress.HasValue) || 
+                    if(isNew || 
                     (oldData != null && (e.Progress != oldData.Progress || !oldData.Parent.Is(e.Parent) || !oldData.AppliesTo.Is(e.AppliesTo))))
                     {
                         if(e.Parent != null)
@@ -60,12 +66,18 @@ public static class GoalLogic
                             parents.Add(new GoalParentInfo { parent = oldData.AppliesTo, isParentDomainGoal = true });
 
                         if (parents.Count > 0)
-                            UpdateParentsData(parents);
+                        {
+                            using (var ec = new EntityCache())
+                            {
+                                EntityCache.Add(e);
+                                UpdateParentsData(parents);
+                            }
+                        }
                     }
                 },
             }.Register();
 
-            new Execute(ProjectGoalOperation.CreateSibling)
+            new Execute(GoalOperation.CreateSibling)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -83,7 +95,7 @@ public static class GoalLogic
                 },
             }.Register();
 
-            new Execute(ProjectGoalOperation.Move)
+            new Execute(GoalOperation.Move)
             {
                 Execute = (e, args) =>
                 {
@@ -102,7 +114,7 @@ public static class GoalLogic
                 },
             }.Register();
 
-            new Delete(ProjectGoalOperation.Delete)
+            new Delete(GoalOperation.Delete)
             {
                 Delete = (e, _) =>
                 {

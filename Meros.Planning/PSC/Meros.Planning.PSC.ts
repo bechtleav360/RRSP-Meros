@@ -99,18 +99,24 @@ export interface GoalEntity extends Entities.Entity, IProjectScope {
   parent: Entities.Lite<GoalEntity> | null;
   routeId: string | null;
   title: string;
-  progress: number | null;
+  progress: number;
   appliesTo: Entities.Lite<GoalEntity> | null;
   description: string | null;
   keyResults: string | null;
   deadline: string /*DateOnly*/ | null;
   acceptedBy: Entities.Lite<Project.IDomainMember> | null;
   otherInformation: string | null;
-  childDomainGoals: Entities.MList<Entities.Lite<GoalEntity>>;
 }
 
 export namespace GoalMessage {
   export const UpdatingByGoals: MessageKey = new MessageKey("GoalMessage", "UpdatingByGoals");
+}
+
+export namespace GoalOperation {
+  export const Save : Operations.ExecuteSymbol<GoalEntity> = registerSymbol("Operation", "GoalOperation.Save");
+  export const CreateSibling : Operations.ExecuteSymbol<GoalEntity> = registerSymbol("Operation", "GoalOperation.CreateSibling");
+  export const Move : Operations.ExecuteSymbol<GoalEntity> = registerSymbol("Operation", "GoalOperation.Move");
+  export const Delete : Operations.DeleteSymbol<GoalEntity> = registerSymbol("Operation", "GoalOperation.Delete");
 }
 
 export interface IProjectScope extends Entities.Entity {
@@ -245,13 +251,6 @@ export namespace ProjectDeliverableOperation {
   export const CreateSibling : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Move");
   export const Delete : Operations.DeleteSymbol<ProjectDeliverableEntity> = registerSymbol("Operation", "ProjectDeliverableOperation.Delete");
-}
-
-export namespace ProjectGoalOperation {
-  export const Save : Operations.ExecuteSymbol<GoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Save");
-  export const CreateSibling : Operations.ExecuteSymbol<GoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.CreateSibling");
-  export const Move : Operations.ExecuteSymbol<GoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Move");
-  export const Delete : Operations.DeleteSymbol<GoalEntity> = registerSymbol("Operation", "ProjectGoalOperation.Delete");
 }
 
 export const ProjectRequirementEntity: Type<ProjectRequirementEntity> = new Type<ProjectRequirementEntity>("ProjectRequirement");
