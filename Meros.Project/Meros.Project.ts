@@ -273,6 +273,7 @@ export namespace PortfolioOperation {
 
 export namespace PortfolioQuery {
   export const PortfolioProjectStatusReports: QueryKey = new QueryKey("PortfolioQuery", "PortfolioProjectStatusReports");
+  export const Domains: QueryKey = new QueryKey("PortfolioQuery", "Domains");
 }
 
 export const PortfolioSteeringCommitteeMemberEmbedded: Type<PortfolioSteeringCommitteeMemberEmbedded> = new Type<PortfolioSteeringCommitteeMemberEmbedded>("PortfolioSteeringCommitteeMemberEmbedded");

@@ -11,7 +11,7 @@ import {
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { PortfolioEntity, ProgramEntity, ProgressType, ProjectEntity } from '../Meros.Project/Meros.Project';
+import { DomainRolePortfolioMixin, PortfolioEntity, PortfolioQuery, ProgramEntity, ProgressType, ProjectEntity, ProjectPermission } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
@@ -166,10 +166,9 @@ export namespace PortfolioClient {
 
     Finder.formatRules.push({
       name: "OKRProgress",
-      isApplicable: qt => qt.propertyRoute == "(Goal).Progress",
+      isApplicable: qt => qt.propertyRoute == "(Goal).Progress" && qt.type.name == "number",
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
-          console.log(ctx);
           const percentage = Math.round(cell * 100);
           return cell ? <div className="progress" style={{ height: 13 }} title={percentage.toString()}>
             <div className="progress-bar" role="progressbar" style={{
@@ -180,6 +179,42 @@ export namespace PortfolioClient {
         }, false, "centered-cell");
       }
     });
+
+    
+    Finder.formatRules.push({
+      name: "CompletedGoals",
+      isApplicable: qt => qt.type.name == "CompletedGoals",
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          const ct = cell as { completed: number, total: number };
+          const percentage = ct.total > 0 ? Math.round(ct.completed / ct.total * 100) : 0;
+          return cell ? <div className="progress" style={{ height: 13 }} title={percentage.toString()}>
+            <div className="progress-bar" role="progressbar" style={{
+              width: `${percentage}%`,
+              backgroundColor: ct.completed < 0 ? 'red' : percentage > 100 ? 'purple' : 'green'
+            }} >{percentage}%</div>
+          </div> : undefined
+        }, false, "centered-cell");
+      }
+    });
+
+
+    Finder.formatRules.push({
+      name: "DomainInfoProgress",
+      isApplicable: qt => qt.propertyRoute == "(Domain.).Progress",
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          const percentage = Math.round(cell * 100);
+          return cell ? <div className="progress" style={{ height: 13 }} title={percentage.toString()}>
+            <div className="progress-bar" role="progressbar" style={{
+              width: `${percentage}%`,
+              backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : 'green'
+            }} >{percentage}%</div>
+          </div> : undefined
+        }, false, "centered-cell");
+      }
+    });
+
 
     Finder.addSettings({
       queryName: InitiationRequestEntity,
@@ -198,6 +233,14 @@ export namespace PortfolioClient {
             </a>
           </div>, false)
       }
+    });
+
+    Finder.addSettings({
+      queryName: PortfolioQuery.Domains,
+      defaultFilters: [
+        { token: "Name", operation: "Contains", pinned: { active: "WhenHasValue", splitValue: true, column: 0 } },
+      ],
+      allowCreate: false,
     });
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateProject, {

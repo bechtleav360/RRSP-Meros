@@ -138,6 +138,7 @@ public enum PortfolioType
 public enum PortfolioQuery
 {
     PortfolioProjectStatusReports,
+    Domains,
 }
 
 public enum PortfolioMessage
