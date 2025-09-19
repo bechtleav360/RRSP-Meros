@@ -31,7 +31,7 @@ public class PortfolioController : ControllerBase
                     Parent = lite,
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
-                    Progress = prj.Goals().Average(a => a.Progress) ?? 0,
+                    Progress = prj.Goals().Average(a => a.Progress),
                     Level = PlanLevel.Project,
                     ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
                 }).ToList();
@@ -42,7 +42,7 @@ public class PortfolioController : ControllerBase
                 Parent = null,
                 StartDate = projects.Min(p => p.StartDate),
                 EndDate = projects.Max(p => p.EndDate),
-                Progress = Database.Query<GoalEntity>().Where(p => p.Domain.Is(program)).Average(a => a.Progress) ?? 0,
+                Progress = Database.Query<GoalEntity>().Where(p => p.Domain.Is(program)).Average(a => a.Progress),
                 Level = PlanLevel.Program,
                 ProjectPlan = null
             });
@@ -58,7 +58,7 @@ public class PortfolioController : ControllerBase
                     Parent = prtf.Is(portfolio) ? null : prtf.ParentPortfolio,
                     StartDate = prtf.StartYear.HasValue ? DateOnly.Parse($"{prtf.StartYear}/01/01") : null,
                     EndDate = prtf.EndYear.HasValue ? DateOnly.Parse($"{prtf.EndYear}/12/31") : null,
-                    Progress = prtf.Goals().Average(a => a.Progress) ?? 0,
+                    Progress = prtf.Goals().Average(a => a.Progress),
                     Level = prtf.Type == PortfolioType.OrganizationalPortfolio ? PlanLevel.OrganizationalPortfolio : PlanLevel.Portfolio
                 }).ToList();
 
@@ -73,7 +73,7 @@ public class PortfolioController : ControllerBase
                     Parent = (Lite<IDomainEntity>?)prj.Mixin<ProjectPortfolioMixin>().Program ?? prj.Mixin<ProjectPortfolioMixin>().Portfolio,
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
-                    Progress = prj.Goals().Average(a => a.Progress) ?? 0,
+                    Progress = prj.Goals().Average(a => a.Progress),
                     Level = PlanLevel.Project,
                     ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
                 }).ToList();
@@ -84,7 +84,7 @@ public class PortfolioController : ControllerBase
                 {
                     Lite = prog.ToLite(),
                     Parent = prog.Portfolio,
-                    Progress = prog.Goals()!.Average(a => a.Progress) ?? 0,
+                    Progress = prog.Goals()!.Average(a => a.Progress),
                     Level = PlanLevel.Program,
                     ProjectPlan = null
                 }).ToList();

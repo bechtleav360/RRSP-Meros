@@ -495,7 +495,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                   e.preventDefault();
                   if (!expanded)
                     setExpanded(true);
-                  var child = p.parentProps.type.New({ project: node.domain, parent: toLite(node) } as any);
+                  var child = p.parentProps.type.New({ domain: node.domain, parent: toLite(node) as Lite<IProjectScope> } as T);
                   var lastChild = nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
                   var newChildIndex = (lastChild ? nodes.indexOf(lastChild) : index) + 1;
                   nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
