@@ -6,15 +6,7 @@ public static class RiskCategoryTableLogic
 {
     [AutoExpressionField]
     public static bool IsUsed(this RiskCategoryTableEntity e) => As.Expression(() => !e.IsNew &&
-        Database.Query<ProjectEntity>().Any(p => p.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)));
-
-    [AutoExpressionField]
-    public static IQueryable<ProjectEntity> ProjectsAsRisk(this RiskCategoryTableEntity e) =>
-        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)));
-    
-    [AutoExpressionField]
-    public static IQueryable<ProjectEntity> ProjectsAsChance(this RiskCategoryTableEntity e) =>
-        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable.Is(e)));
+        Database.Query<ProjectEntity>().Any(p => p.Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)));
 
     static ResetLazy<FrozenDictionary<Lite<RiskCategoryTableEntity>, RiskCategoryTableEntity>> RiskCategoryTableCache = null!;
     public static RiskCategoryTableEntity RetrieveFromCache(this Lite<RiskCategoryTableEntity> rct)
@@ -28,8 +20,6 @@ public static class RiskCategoryTableLogic
         {
             sb.Include<RiskCategoryTableEntity>()
                 .WithVirtualMList(e => e.Categories, c => c.Table)
-                .WithExpressionTo(e => e.ProjectsAsRisk())
-                .WithExpressionTo(e => e.ProjectsAsChance())
                 .WithQuery(() => e => new
                 {
                     Entity = e,

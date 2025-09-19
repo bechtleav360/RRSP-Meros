@@ -19,8 +19,7 @@ import { FrameMessage, is, JavascriptMessage, MList, translated, getToString } f
 import { StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 import './ProjectInitiationRequest.css';
-import { ProjectRiskMixin } from "../../Meros.Risk/Meros.Risk";
-import PortfolioRiskManagement from "./PortfolioRiskManagement";
+import { DomainRiskMixin } from "../../Meros.Risk/Meros.Risk";
 import { PortfolioMessage } from "../../Meros.Project/Meros.Project";
 import { Operations } from "../../../Framework/Signum/React/Operations";
 import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";

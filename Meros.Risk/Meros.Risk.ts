@@ -12,6 +12,12 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
+export const DomainRiskMixin: Type<DomainRiskMixin> = new Type<DomainRiskMixin>("DomainRiskMixin");
+export interface DomainRiskMixin extends Entities.MixinEntity {
+  Type: "DomainRiskMixin";
+  riskManagement: RiskManagementEmbedded | null;
+}
+
 export const DomainRoleRiskMixin: Type<DomainRoleRiskMixin> = new Type<DomainRoleRiskMixin>("DomainRoleRiskMixin");
 export interface DomainRoleRiskMixin extends Entities.MixinEntity {
   Type: "DomainRoleRiskMixin";
@@ -90,18 +96,6 @@ export namespace ProjectRiskMessage {
   export const TotalChanceValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalChanceValue");
   export const TotalMeasuredChanceValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalMeasuredChanceValue");
   export const Escalated: MessageKey = new MessageKey("ProjectRiskMessage", "Escalated");
-}
-
-export const ProjectRiskMixin: Type<ProjectRiskMixin> = new Type<ProjectRiskMixin>("ProjectRiskMixin");
-export interface ProjectRiskMixin extends Entities.MixinEntity {
-  Type: "ProjectRiskMixin";
-  riskManagement: RiskManagementEmbedded | null;
-}
-
-export const ProjectRiskModel: Type<ProjectRiskModel> = new Type<ProjectRiskModel>("ProjectRiskModel");
-export interface ProjectRiskModel extends Entities.ModelEntity {
-  Type: "ProjectRiskModel";
-  domain: Entities.Lite<Project.ProjectEntity>;
 }
 
 export const ProtocolRiskMixin: Type<ProtocolRiskMixin> = new Type<ProtocolRiskMixin>("ProtocolRiskMixin");

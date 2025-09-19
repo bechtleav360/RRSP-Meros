@@ -153,10 +153,6 @@ public class RiskAssessmentHistoryEmbedded : EmbeddedEntity
     public decimal? Impact { get; set; }
 }
 
-public class ProjectRiskModel : ModelEntity
-{
-    public Lite<ProjectEntity> Domain { get; set; }
-}
 public enum EscalationLevel
 {
     Project,
@@ -273,9 +269,9 @@ public class RiskManagementEmbedded : EmbeddedEntity
 }
 
 
-public class ProjectRiskMixin : MixinEntity
+public class DomainRiskMixin : MixinEntity
 {
-    ProjectRiskMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    DomainRiskMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }

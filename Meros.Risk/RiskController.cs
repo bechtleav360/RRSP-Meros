@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Meros.Risk;
 
-public class ProMTController : ControllerBase
+public class RiskController : ControllerBase
 {
     [HttpGet("api/risk/getRiskTemplate/{projectRiskId}/{onlyPercent}")]
     public Lite<WordTemplateEntity>? GetRiskTemplate(int projectRiskId, bool onlyPercent)
@@ -18,17 +18,29 @@ public class ProMTController : ControllerBase
         return onlyPercent ? template!.OnlyPercentTemplate : template.Template;
     }
 
-    [HttpGet("api/risk/getRiskCategory/{liteKey}/{probability}/{impact}")]
-    public RiskCategoryEntity? GetRiskCategory(string liteKey, decimal probability, decimal impact)
+    [HttpGet("api/risk/getRiskCategory/{riskType}/{liteKey}/{probability}/{impact}")]
+    public RiskCategoryEntity? GetRiskCategory(RiskType riskType, string liteKey, decimal probability, decimal impact)
     {
-        var rm = Lite.Parse(liteKey).Retrieve().Mixin<ProjectRiskMixin>().RiskManagement;
-        if (rm != null && rm.RiskCategoryTable != null)
-        {
-            var rct = rm.RiskCategoryTable!.RetrieveFromCache();
+        var domain = (Lite<IDomainEntity>)Lite.Parse(liteKey);
+        var rt = GetRiskTable(domain, riskType);
+        return rt?.GetRiskCategory(probability, impact)?.Retrieve();
+    }
 
-            return rct.GetRiskCategory(probability, impact)?.Retrieve();
-        }
-        return null;
+    RiskCategoryTableEntity? GetRiskTable(Lite<IDomainEntity> domain, RiskType riskType)
+    {
+        var rm =
+            riskType == RiskType.Risk ? domain.InDB(a => ((Entity)a).Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable) :
+            riskType == RiskType.Chance ? domain.InDB(a => ((Entity)a).Mixin<DomainRiskMixin>().RiskManagement!.ChanceCategoryTable) :
+            throw new UnexpectedValueException(riskType);
+
+        return rm?.RetrieveFromCache();
+    }
+
+    [HttpGet("api/risk/getRiskCategoryTable/{riskType}/{liteKey}")]
+    public RiskCategoryTableEntity? GetRiskCategory(RiskType riskType, string liteKey)
+    {
+        var domain = (Lite<IDomainEntity>)Lite.Parse(liteKey);
+        return GetRiskTable(domain, riskType);
     }
 
     [HttpPost("api/risk/getRiskMissingMembers")]

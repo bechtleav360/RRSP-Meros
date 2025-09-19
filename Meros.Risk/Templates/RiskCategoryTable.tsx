@@ -48,17 +48,19 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
         var maxImp = e.impactRanges.length - 1;
         var maxCat = e.categories.length - 1;
 
-        e.cells.clear();
-        e.probabilityRanges.orderByDescending(prob => prob.element.maxValue).flatMap((pro, pi) =>
-          e.impactRanges.map((ir, ii) => {
-            var reverseIndex = e.probabilityRanges.length - 1 - pi;
+        e.cells = e.probabilityRanges
+          .orderByDescending(prob => prob.element.maxValue)
+          .flatMap((_, pi) =>
+            e.impactRanges.map((_, ii) => {
+              const reverseIndex = e.probabilityRanges.length - 1 - pi;
 
-            e.cells.push(newMListElement(RiskCellEmbedded.New({
-              probability: reverseIndex,
-              impact: ii,
-              category: Math.floor(((reverseIndex + ii) / (maxPro + maxImp)) * maxCat),
-            })));
-          }));
+              return newMListElement(RiskCellEmbedded.New({
+                probability: reverseIndex,
+                impact: ii,
+                category: Math.floor(((reverseIndex + ii) / (maxPro + maxImp)) * maxCat),
+              }));
+            })
+          );
         ctx.value.modified = true;
         forceUpdate();
       }}>{RiskCategoryTableMessage.CalculateCategories.niceToString()} </button>

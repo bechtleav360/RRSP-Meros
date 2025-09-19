@@ -13,7 +13,7 @@ import { is, liteKey, toLite } from '@framework/Signum.Entities'
 import { addAdditionalTabs } from '@framework/Frames/WidgetEmbedded';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import RiskMeasure, { ReadOnlyNumber } from './RiskMeasure';
-import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, ProjectRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
+import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, DomainRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
 import { ExternalMemberEntity, ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
@@ -23,23 +23,20 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
   const forceUpdate = useForceUpdate();
 
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
-
-  var riskCategory = useAPI(() => ctx.value.probability == null || ctx.value.impact == null ? Promise.resolve(null) :
-    RiskClient.API.getRiskCategory(liteKey(ctx.value.domain), ctx.value.probability, ctx.value.impact).then(category => {
+  var riskCategory = useAPI(() => (ctx.value.probability == null || ctx.value.impact == null || ctx.value.type == null || ctx.value.type == "Issue" ? Promise.resolve(null) :
+    RiskClient.API.getRiskCategory(liteKey(ctx.value.domain), ctx.value.type, ctx.value.probability, ctx.value.impact)).then(category => {
       ctx.value.category = toLite(category);
       return category;
-    }), [ctx.value.domain, ctx.value.impact, ctx.value.probability]);
+    }), [ctx.value.domain, ctx.value.type, ctx.value.impact, ctx.value.probability]);
 
   var projectDetail = Finder.useInDBMany(ctx.value.domain, {
     averageDailyRate: ProjectEntity.token(p => p.entity.averageDailyRate),
-    overallValue: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.overallValue),
-    riskCategoryTable: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.riskCategoryTable),
-    chanceCategoryTable: ProjectEntity.token(p => p.entity).mixin(ProjectRiskMixin).append(p => p.riskManagement?.chanceCategoryTable),
+    overallValue: ProjectEntity.token(p => p.entity).mixin(DomainRiskMixin).append(p => p.riskManagement?.overallValue),
   }, [ctx.value.domain]);
 
-  var riskCT = useAPI(() => projectDetail?.riskCategoryTable && Navigator.API.fetch(projectDetail?.riskCategoryTable), [projectDetail?.riskCategoryTable]);
-  var chanceCT = useAPI(() => projectDetail?.chanceCategoryTable && Navigator.API.fetch(projectDetail?.chanceCategoryTable), [projectDetail?.chanceCategoryTable]);
-  var categoryTable = ctx.value.type == 'Risk' ? riskCT : chanceCT;
+  var categoryTable = useAPI(() => ctx.value.domain == null || ctx.value.type == null || ctx.value.type == "Issue" ? null :
+    RiskClient.API.getRiskCategoryTable(liteKey(ctx.value.domain), ctx.value.type), [ctx.value.domain, ctx.value.type]);
+
   async function getFromLibrary(): Promise<boolean> {
 
     var libraryLite = await Finder.find<RiskLibraryEntity>({

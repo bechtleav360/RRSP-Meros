@@ -2,13 +2,13 @@ import * as React from 'react'
 import { TypeContext, EntityDetail, EntityLine, AutoLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search'
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
-import { RiskEntity, ProjectRiskMixin, RiskManagementEmbedded } from '../Meros.Risk';
+import { RiskEntity, DomainRiskMixin, RiskManagementEmbedded } from '../Meros.Risk';
 
 export default function RiskSettings(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
 
   return (
-    <EntityDetail ctx={ctx.subCtx(ProjectRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
+    <EntityDetail ctx={ctx.subCtx(DomainRiskMixin).subCtx(p => p.riskManagement)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
       getComponent={rctx => {
         return (
           <div style={{ overflowX: 'hidden' }}>

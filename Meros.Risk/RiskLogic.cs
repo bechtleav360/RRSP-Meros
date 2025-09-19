@@ -35,7 +35,7 @@ public static class RiskLogic
 
     [AutoExpressionField]
     public static decimal? OwnerOverallValue(this RiskEntity e) => As.Expression(() =>
-        e.Domain.InDB(p => (decimal?)((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue));
+        e.Domain.InDB(p => (decimal?)((Entity)p).Mixin<DomainRiskMixin>().RiskManagement!.OverallValue));
 
     [AutoExpressionField]
     public static decimal? ImpactValue(this RiskEntity e) => As.Expression(() => e.OwnerOverallValue() * e.Impact);
@@ -93,7 +93,7 @@ public static class RiskLogic
 
     [AutoExpressionField]
     public static decimal MeasuredImpactValue(this RiskEntity e) => As.Expression(() =>
-        e.Domain.InDB(p => ((Entity)p).Mixin<ProjectRiskMixin>().RiskManagement!.OverallValue) * e.MeasuredImpact ?? 0);
+        e.Domain.InDB(p => ((Entity)p).Mixin<DomainRiskMixin>().RiskManagement!.OverallValue) * e.MeasuredImpact ?? 0);
 
     [AutoExpressionField]
     public static decimal? MeasuredRiskValue(this RiskEntity e) => As.Expression(() => e.MeasuredImpactValue() * e.MeasuredProbability);
@@ -147,7 +147,7 @@ public static class RiskLogic
             getRiskManagementPercentReportTemplate = getRiskManagementPercentReportTemplateConfig;
             getRiskManagementReportTemplate = getRiskManagementReportTemplateConfig;
 
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectRiskMixin));
+            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainRiskMixin));
 
             MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
             MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
@@ -206,8 +206,8 @@ public static class RiskLogic
                 if (proj.IsNew)
                     return;
 
-                var oldRiskCategory = proj.InDB(a => a.Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable);
-                var newRiskCategory = proj.Mixin<ProjectRiskMixin>().RiskManagement?.RiskCategoryTable;
+                var oldRiskCategory = proj.InDB(a => a.Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable);
+                var newRiskCategory = proj.Mixin<DomainRiskMixin>().RiskManagement?.RiskCategoryTable;
 
                 if (!oldRiskCategory.Is(newRiskCategory))
                 {
@@ -218,10 +218,10 @@ public static class RiskLogic
                         proj.Save();
                         proj.RisksAndChances()
                         .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Risk)
-                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
                         proj.RisksAndChances()
                         .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Chance)
-                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<ProjectRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<DomainRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
                     }
                 }
             };
@@ -412,7 +412,7 @@ public static class RiskLogic
                     {
                         if(e.Domain is Lite<ProjectEntity> pr)
                         {
-                            var rm = pr.RetrieveFromCache().Mixin<ProjectRiskMixin>().RiskManagement;
+                            var rm = pr.RetrieveFromCache().Mixin<DomainRiskMixin>().RiskManagement;
                             if (rm != null && rm.RiskCategoryTable != null)
                             {
                                 var rct = rm.RiskCategoryTable!.RetrieveFromCache();
