@@ -9,6 +9,11 @@ public static class PortfolioLogic
     public static IQueryable<PortfolioEntity> SubPortfolios(this PortfolioEntity p) =>
         As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.ParentPortfolio.Is(p)));
 
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectEntity> Projects(this ProgramEntity e) =>
+        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().Program.Is(e)));
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
@@ -38,6 +43,7 @@ public static class PortfolioLogic
             PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));           
 
             sb.Include<ProgramEntity>()
+                .WithExpressionTo(p => p.Projects())
                 .WithQuery(() => e => new
                 {
                     Entity = e,

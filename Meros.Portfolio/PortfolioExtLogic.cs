@@ -1,4 +1,5 @@
 using Meros.Planning;
+using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Risk;
 using Meros.StatusReport;
@@ -118,7 +119,7 @@ public static class PortfolioExtLogic
                 var projects = Database.Query<ProjectEntity>().Select(p => new  DomainInfo
                 {
                     Entity = (Lite<IDomainEntity>)p.ToLite(),
-                    Parent = p.Mixin<ProjectProgramMixin>().Program ?? (Lite<IDomainEntity>)p.Mixin<ProjectPortfolioMixin>().Portfolio!,
+                    Parent = p.Mixin<ProjectPortfolioMixin>().Program ?? (Lite<IDomainEntity>)p.Mixin<ProjectPortfolioMixin>().Portfolio!,
                     Name = p.Name,
                     Progress = p.LastStatusReport()!.OverallProgress.Progress,
                     Status = p.LastStatusReport()!.OverallProgress.Status,
@@ -136,7 +137,7 @@ public static class PortfolioExtLogic
           .ColumnProperyRoutes(a => a.Parent,
               PropertyRoute.Construct((PortfolioEntity comp) => comp.ParentPortfolio),
               PropertyRoute.Construct((ProgramEntity pro) => pro.Portfolio),
-              PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectProgramMixin>().Program), 
+              PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Program), 
               PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Portfolio))
            .ColumnProperyRoutes(a => a.Name,
               PropertyRoute.Construct((PortfolioEntity comp) => comp.Name),

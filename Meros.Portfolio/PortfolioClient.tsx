@@ -188,7 +188,7 @@ export namespace PortfolioClient {
         return new Finder.CellFormatter((cell, ctx) => {
           const ct = cell as { completed: number, total: number };
           const percentage = ct.total > 0 ? Math.round(ct.completed / ct.total * 100) : 0;
-          return cell ? <div className="progress" style={{ height: 13 }} title={percentage.toString()}>
+          return cell ? <div className="progress" style={{ height: 16 }} title={percentage.toString()}>
             <div className="progress-bar" role="progressbar" style={{
               width: `${percentage}%`,
               backgroundColor: ct.completed < 0 ? 'red' : percentage > 100 ? 'purple' : 'green'
@@ -201,15 +201,15 @@ export namespace PortfolioClient {
 
     Finder.formatRules.push({
       name: "DomainInfoProgress",
-      isApplicable: qt => qt.propertyRoute == "(Domain.).Progress",
+      isApplicable: qt => qt.propertyRoute == "(StatusReport).OverallProgress.Progress",
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           const percentage = Math.round(cell * 100);
-          return cell ? <div className="progress" style={{ height: 13 }} title={percentage.toString()}>
+          return cell ? <div className="progress" style={{ height: 16, width: 120 }} title={percentage.toString()}>
             <div className="progress-bar" role="progressbar" style={{
               width: `${percentage}%`,
-              backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : 'green'
-            }} >{percentage}%</div>
+              backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : '#2266ff'
+            }}>{percentage}%</div>
           </div> : undefined
         }, false, "centered-cell");
       }
