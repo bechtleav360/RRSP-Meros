@@ -143,7 +143,7 @@ export function renderBorderedText(ctx: TypeContext<any | null>, onClick?: (s: s
   return <div className='form-group form-group-sm' onClick={e => onClick?.(ctx.niceName())}>
     <label className="label-sm">{ctx.niceName()}</label>
     <div className='form-control form-control-sm' style={{
-      backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, paddingTop: 4, paddingBottom: 4,
+      backgroundColor: ctx.readOnly ? 'var(--bs-secondary-bg)' : undefined, paddingTop: 4, paddingBottom: 4,
       whiteSpace: 'pre-wrap', ...extraStyle
     }}>
       {text ?? ctx.value}
@@ -156,7 +156,7 @@ export function renderBorderedHtml(ctx: TypeContext<any | null>, onClick: (s: st
   return <div className='form-group form-group-sm'  onClick={e => onClick(ctx.niceName())}>
     <label className="label-sm">{ctx.niceName()}</label>
     <div className='form-control form-control-sm' style={{
-      backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, paddingLeft: 10, paddingRight: 10, paddingTop: 0, paddingBottom: 0,
+      backgroundColor: ctx.readOnly ? 'var(--bs-secondary-bg)' : undefined, paddingLeft: 10, paddingRight: 10, paddingTop: 0, paddingBottom: 0,
       whiteSpace: 'pre-wrap', ...extraStyle
     }} >
       <HtmlViewer text={ctx.value} />
