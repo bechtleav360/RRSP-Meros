@@ -75,6 +75,8 @@ export namespace ProjectClient {
       }
     }));
 
+   
+
     Navigator.addSettings(new EntitySettings(MemberEntity, a => import('./Templates/Member')));
     Navigator.addSettings(new EntitySettings(ExternalMemberEntity, a => import('./Templates/ExternalMemeber')));
     Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
@@ -87,17 +89,49 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectArtifactEntity, a => import('./Templates/ProjectArtifact')));
     Navigator.addSettings(new EntitySettings(DomainRoleEntity, a => import('./Templates/DomainRole')));
 
-    Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
-      modalSize: 'xl',
-      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
-      supportsAdditionalTabs: true
-    }));
-    Constructor.registerConstructor(PortfolioEntity, props => PortfolioEntity.New({ type: 'Portfolio', ...props }));
-
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
-      modalMaxWidth: true
+      modalMaxWidth: true,
+      autocomplete: fo => {
+        return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
+          queryName: ProgramEntity,
+          includeDefaultFilters: true,
+          filterOptions: [str ? null : {
+            token: ProgramEntity.token(a => a.entity).expression<Lite<MemberEntity>>("MyMember"),
+            operation: "DistinctTo",
+            value: null
+          }]
+        }), { minLength: 0 })
+      }
     }));
+    Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      modalMaxWidth: true,
+      autocomplete: fo => {
+        return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
+          queryName: PortfolioEntity,
+          includeDefaultFilters: true,
+          filterOptions: [str ? null : {
+            token: PortfolioEntity.token(a => a.entity).expression<Lite<MemberEntity>>("MyMember"),
+            operation: "DistinctTo",
+            value: null
+          }]
+        }), { minLength: 0 })
+      }
+    }));
+
+
+    //Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
+    //  modalSize: 'xl',
+    //  isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+    //  supportsAdditionalTabs: true
+    //}));
+    //Constructor.registerConstructor(PortfolioEntity, props => PortfolioEntity.New({ type: 'Portfolio', ...props }));
+
+    //Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
+    //  isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+    //  modalMaxWidth: true
+    //}));
 
 
     DomainRoleOptions.register(d => d.project, ["Project"]);

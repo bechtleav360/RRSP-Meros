@@ -2,14 +2,14 @@ import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { Navigator } from '@framework/Navigator';
 import { IDomainEntity } from '../../../Meros.Project/Meros.Project';
-import ProjectGoals from './Goals';
+import Goals from './Goals';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
 import { GoalEntity } from '../Meros.Planning.PSC';
 
-export default function DomainGoalPage(): React.JSX.Element | null | string {
+export default function DomainGoalPage(): React.JSX.Element | string {
   const params = useParams() as { key: string | undefined };
 
   var ref = React.useRef<IHasChanges>(null);
@@ -32,7 +32,7 @@ export default function DomainGoalPage(): React.JSX.Element | null | string {
       </div>
       <div className='d-flex' style={{ overflowX: 'hidden' }}>
         <div style={{ paddingTop: 4, marginLeft: 5, flexGrow: 1 }}>
-          <ProjectGoals domain={domain as Lite<IDomainEntity>} innerRef={ref} />
+          <Goals domain={domain as Lite<IDomainEntity>} innerRef={ref} />
         </div>
       </div>
     </div>

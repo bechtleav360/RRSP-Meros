@@ -1,9 +1,11 @@
 using Meros.Planning;
+using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Risk;
 using Meros.StatusReport;
 using Meros.WorkLogs;
 using Meros.WorkLogs.Documents;
+using Signum.Authorization;
 using Signum.Files;
 using System.Linq;
 
@@ -86,6 +88,79 @@ public static class PortfolioExtLogic
                     Month = ms.Date.ToDateOnly(),
                 });
 
+            QueryLogic.Queries.Register(PortfolioQuery.Domains, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
+            {
+                var portfolios = Database.Query<PortfolioEntity>().Select(p => new DomainInfo
+                {
+                    Entity = (Lite<IDomainEntity>)p.ToLite(),
+                    Parent = p.ParentPortfolio,
+                    Name = p.Name,
+                    Progress = p.LastStatusReport()!.OverallProgress.Progress,
+                    Status = p.LastStatusReport()!.OverallProgress.Status,
+                    CompletedGoals = p.CompletedGoals(),
+                    StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1), 
+                    EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
+                    Responsible = p.Responsible,
+                }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+
+                var programs = Database.Query<ProgramEntity>().Select(p => new DomainInfo
+                {
+                    Entity = (Lite<IDomainEntity>)p.ToLite(),
+                    Parent = p.Portfolio,
+                    Name = p.Name,
+                    Progress = p.LastStatusReport()!.OverallProgress.Progress,
+                    Status = p.LastStatusReport()!.OverallProgress.Status,
+                    CompletedGoals = p.CompletedGoals(),
+                    StartDate = p.Projects().Min(a => a.PlannedStartDate),
+                    EndDate = p.Projects().Max(a => a.PlannedStartDate),
+                    Responsible = p.Manager,
+                }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+
+                var projects = Database.Query<ProjectEntity>().Select(p => new  DomainInfo
+                {
+                    Entity = (Lite<IDomainEntity>)p.ToLite(),
+                    Parent = p.Mixin<ProjectPortfolioMixin>().Program ?? (Lite<IDomainEntity>)p.Mixin<ProjectPortfolioMixin>().Portfolio!,
+                    Name = p.Name,
+                    Progress = p.LastStatusReport()!.OverallProgress.Progress,
+                    Status = p.LastStatusReport()!.OverallProgress.Status,
+                    CompletedGoals = p.CompletedGoals(),
+                    StartDate = p.PlannedStartDate,
+                    EndDate = p.PlannedEndDate,
+                    Responsible = p.Manager,
+                }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+
+                return (await portfolios).Concat(await projects).Concat(await programs)
+                    .OrderBy(request.Orders)
+                    .TryPaginate(request.Pagination);
+
+            })
+          .ColumnProperyRoutes(a => a.Parent,
+              PropertyRoute.Construct((PortfolioEntity comp) => comp.ParentPortfolio),
+              PropertyRoute.Construct((ProgramEntity pro) => pro.Portfolio),
+              PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Program), 
+              PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Portfolio))
+           .ColumnProperyRoutes(a => a.Name,
+              PropertyRoute.Construct((PortfolioEntity comp) => comp.Name),
+              PropertyRoute.Construct((ProjectEntity prj) => prj.Name),
+              PropertyRoute.Construct((ProgramEntity prg) => prg.Name))
+          .ColumnProperyRoutes(a => a.Progress,
+              PropertyRoute.Construct((StatusReportEntity sr) => sr.OverallProgress.Progress))
+          .ColumnProperyRoutes(a => a.Status,
+              PropertyRoute.Construct((StatusReportEntity sr) => sr.OverallProgress.Status))
+          .ColumnProperyRoutes(a => a.CompletedGoals,
+              PropertyRoute.Construct((GoalEntity g) => g.Progress))
+          .ColumnProperyRoutes(a => a.StartDate,
+              PropertyRoute.Construct((PortfolioEntity p) => p.StartYear),
+              PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedStartDate))
+          .ColumnProperyRoutes(a => a.EndDate,
+              PropertyRoute.Construct((PortfolioEntity p) => p.EndYear),
+              PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedEndDate))
+          .ColumnProperyRoutes(a => a.Responsible,
+              PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
+              PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
+              PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
+            , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
+
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Status());
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
             QueryLogic.Expressions.Register((PortfolioEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
@@ -128,4 +203,33 @@ public static class PortfolioExtLogic
             PlanLevelColorConfigLogic.Start(sb);
         }
     }
+
+    [AutoExpressionField]
+    public static CompletedGoals CompletedGoals(this IDomainEntity p) => As.Expression(() => new CompletedGoals 
+    {
+        Completed = p.Goals().Count(a => a.Progress >= 100),
+        Total = p.Goals().Count()
+    });
+}
+
+
+
+public class DomainInfo
+{
+    public Lite<IDomainEntity> Entity;
+    public Lite<IDomainEntity>? Parent;
+    public string Name;
+    public decimal Progress;
+    public CompletedGoals CompletedGoals;
+    public DateOnly? StartDate;
+    public DateOnly? EndDate;
+    public Lite<UserEntity>? Responsible;
+    public ProgressType Status;
+}
+
+
+public class CompletedGoals
+{
+    public int Completed;
+    public int Total;
 }

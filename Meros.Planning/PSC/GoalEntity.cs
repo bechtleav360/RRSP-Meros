@@ -23,7 +23,7 @@ public class GoalEntity : Entity, IProjectScope
     public string Title { get; set; }
 
     [Format("p"), DecimalsValidator(4)]
-    public decimal? Progress { get; set; }
+    public decimal Progress { get; set; }
 
     public Lite<GoalEntity>? AppliesTo { get; set; }
 
@@ -50,7 +50,7 @@ public class GoalEntity : Entity, IProjectScope
 }
 
 [AutoInit]
-public static class ProjectGoalOperation
+public static class GoalOperation
 {
     public static readonly ExecuteSymbol<GoalEntity> Save;
     public static readonly ExecuteSymbol<GoalEntity> CreateSibling;

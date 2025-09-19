@@ -4,7 +4,7 @@ import { useAPI, useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { GoalEntity, GoalMessage, ProjectGoalOperation } from '../Meros.Planning.PSC'
+import { GoalEntity, GoalMessage, GoalOperation } from '../Meros.Planning.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
@@ -63,10 +63,10 @@ export default function Goals(p: { domain: Lite<IDomainEntity>, innerRef: React.
       nodes={nodes}
       reloadNodes={reloadNodes}
       domain={p.domain}
-      saveOperationKey={ProjectGoalOperation.Save.key}
-      deleteOperationKey={ProjectGoalOperation.Delete.key}
-      moveOperationKey={ProjectGoalOperation.Move.key}
-      createSiblingOperationKey={ProjectGoalOperation.CreateSibling.key}
+      saveOperationKey={GoalOperation.Save.key}
+      deleteOperationKey={GoalOperation.Delete.key}
+      moveOperationKey={GoalOperation.Move.key}
+      createSiblingOperationKey={GoalOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>
@@ -88,9 +88,14 @@ export default function Goals(p: { domain: Lite<IDomainEntity>, innerRef: React.
               }} />}
           </div>
           <div className="col-sm-4">
-            <EntityLine ctx={ctx.subCtx(r => r.appliesTo)} findOptions={{
+            <EntityLine ctx={ctx.subCtx(r => r.appliesTo)}
+              readOnly={ctx.value.parent != null ? true : undefined}
+              findOptions={{
               queryName: GoalEntity,
-              filterOptions: [{ token: GoalEntity.token(g => g.entity.domain), value: parentDomain, frozen: true }]
+                filterOptions: [
+                  { token: GoalEntity.token(g => g.entity.domain), value: parentDomain, frozen: true },
+                  { token: GoalEntity.token(g => g.entity).expression("IsLeaf"), value: true, frozen: true },
+                ]
             }} />
           </div>
           <div className="col-sm-4">

@@ -4,7 +4,7 @@ import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/S
 import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getMixin, getToString, is, toLite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation,  ProjectChangeRequestTemplateEntity,  ProjectConstraintEntity,  ProjectConstraintOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, GoalEntity, ProjectGoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
+import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation,  ProjectChangeRequestTemplateEntity,  ProjectConstraintEntity,  ProjectConstraintOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, GoalEntity, GoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EntityLink, FindOptions } from '../../../Framework/Signum/React/Search';
@@ -41,10 +41,10 @@ export namespace PSCClient {
     Navigator.addSettings(new EntitySettings(ProjectChangeRequestTemplateEntity, m => import('./Templates/ProjectChangeRequestTemplate'), { modalSize: 'md' }));
     Navigator.addSettings(new EntitySettings(ProjectChangeRequestCommentEntity, m => import('./Templates/ProjectChangeRequestComment')));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.CreateSibling, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.Move, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.Save, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectGoalOperation.Delete, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(GoalOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(GoalOperation.Move, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(GoalOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(GoalOperation.Delete, { isVisible: e => false }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.CreateSibling, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.Move, { isVisible: e => false }));
@@ -143,7 +143,7 @@ export function renderBorderedText(ctx: TypeContext<any | null>, onClick?: (s: s
   return <div className='form-group form-group-sm' onClick={e => onClick?.(ctx.niceName())}>
     <label className="label-sm">{ctx.niceName()}</label>
     <div className='form-control form-control-sm' style={{
-      backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, paddingTop: 4, paddingBottom: 4,
+      backgroundColor: ctx.readOnly ? 'var(--bs-secondary-bg)' : undefined, paddingTop: 4, paddingBottom: 4,
       whiteSpace: 'pre-wrap', ...extraStyle
     }}>
       {text ?? ctx.value}
@@ -156,7 +156,7 @@ export function renderBorderedHtml(ctx: TypeContext<any | null>, onClick: (s: st
   return <div className='form-group form-group-sm'  onClick={e => onClick(ctx.niceName())}>
     <label className="label-sm">{ctx.niceName()}</label>
     <div className='form-control form-control-sm' style={{
-      backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, paddingLeft: 10, paddingRight: 10, paddingTop: 0, paddingBottom: 0,
+      backgroundColor: ctx.readOnly ? 'var(--bs-secondary-bg)' : undefined, paddingLeft: 10, paddingRight: 10, paddingTop: 0, paddingBottom: 0,
       whiteSpace: 'pre-wrap', ...extraStyle
     }} >
       <HtmlViewer text={ctx.value} />
