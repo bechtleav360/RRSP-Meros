@@ -155,7 +155,7 @@ public static class GoalLogic
                 var progress = children.Average(g => g.Progress);
                 if(progress != goal.Progress)
                 {
-                    goal.Progress = progress;
+                    goal.Progress = progress.RoundTo(4);
                     goal.Save();
 
                     if (goal.Parent != null)

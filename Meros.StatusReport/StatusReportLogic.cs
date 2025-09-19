@@ -65,8 +65,8 @@ public static class StatusReportLogic
                 .WithUniqueIndex(a => new { a.Domain, a.ReportDate })
                 .WithUniqueIndex(a => new { a.Domain }, a => a.IsLast == true)
                 .WithExpressionTo(psr => psr.OrderPositions())
-                .WithExpressionFrom((ProjectEntity prj) => prj.StatusReports())
-                .WithExpressionFrom((ProjectEntity m) => m.LastStatusReport())
+                .WithExpressionFrom((IDomainEntity prj) => prj.StatusReports())
+                .WithExpressionFrom((IDomainEntity m) => m.LastStatusReport())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
