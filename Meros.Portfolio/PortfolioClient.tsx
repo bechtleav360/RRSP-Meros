@@ -116,7 +116,7 @@ export namespace PortfolioClient {
         return new Finder.CellFormatter((dtoCell, ctx) => {
           if (!dtoCell)
             return undefined;
-          var progress = dtoCell.progress * 1000 / 10;
+          var progress = Math.round(dtoCell.progress * 100);
           var width = Math.abs(progress);
           if (width > 100)
             width = 100;
