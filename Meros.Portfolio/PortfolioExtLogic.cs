@@ -207,7 +207,7 @@ public static class PortfolioExtLogic
     [AutoExpressionField]
     public static CompletedGoals CompletedGoals(this IDomainEntity p) => As.Expression(() => new CompletedGoals 
     {
-        Completed = p.Goals().Count(a => a.Progress >= 100),
+        Completed = p.Goals().Count(a => a.Progress >= 1),
         Total = p.Goals().Count()
     });
 }

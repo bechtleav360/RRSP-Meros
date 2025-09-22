@@ -183,16 +183,19 @@ export namespace PortfolioClient {
     
     Finder.formatRules.push({
       name: "CompletedGoals",
-      isApplicable: qt => qt.type.name == "CompletedGoals",
+      isApplicable: qt => qt.type.name == "CompletedGoals" ,
+
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           const ct = cell as { completed: number, total: number };
+        
           const percentage = ct.total > 0 ? Math.round(ct.completed / ct.total * 100) : 0;
-          return cell ? <div className="progress" style={{ height: 16 }} title={percentage.toString()}>
+          return cell ? <div className="progress" style={{ height: 18 }} title={percentage.toString()}>
             <div className="progress-bar" role="progressbar" style={{
               width: `${percentage}%`,
-              backgroundColor: ct.completed < 0 ? 'red' : percentage > 100 ? 'purple' : 'green'
-            }} >{percentage}%</div>
+              fontSize: 12,
+              backgroundColor: ct.completed < 0 ? 'red' : percentage > 100 ? 'purple' : '#2266ff'
+            }} >{percentage > 30 ? `${ct.completed}/${ct.total}` : null}</div>{percentage <= 30 ? <div style={{ marginLeft: 5 }}>{`${ct.completed}/${ct.total}`}</div> : null}
           </div> : undefined
         }, false, "centered-cell");
       }
@@ -205,11 +208,12 @@ export namespace PortfolioClient {
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           const percentage = Math.round(cell * 100);
-          return cell ? <div className="progress" style={{ height: 16, width: 120 }} title={percentage.toString()}>
+          return cell ? <div className="progress" style={{ height: 18, width: 150 }} title={percentage.toString()}>
             <div className="progress-bar" role="progressbar" style={{
+              fontSize: 12,
               width: `${percentage}%`,
               backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : '#2266ff'
-            }}>{percentage}%</div>
+            }}>{percentage > 30 ? `${percentage}%` : null}</div>{percentage <= 30 ? <div style={{marginLeft: 5 }}>{`${percentage}%`}</div> : null}
           </div> : undefined
         }, false, "centered-cell");
       }
