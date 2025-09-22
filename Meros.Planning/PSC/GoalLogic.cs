@@ -51,6 +51,7 @@ public static class GoalLogic
                     var oldData = e.IsNew ? null : e.InDB(g => new { g.Parent, g.Progress, g.AppliesTo });
                     var isNew = e.IsNew;
                     e.HandleSave();
+                    e.Save();
 
                     List<GoalParentInfo> parents = [];
                     if(isNew || 
