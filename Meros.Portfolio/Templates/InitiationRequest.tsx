@@ -414,7 +414,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           {!ctx.value.isNew && ctx.value.type == 'Program' && (
             <SearchControl findOptions={{
               queryName: InitiationRequestEntity,
-              filterOptions: [{ token: InitiationRequestEntity.token(a => a.parentProgramInitiationRequest), value: ctx.value, frozen: true }],
+              filterOptions: [{ token: InitiationRequestEntity.token(a => a.entity.parentProgramInitiationRequest), value: ctx.value, frozen: true }],
               columnOptionsMode: "Remove",
               columnOptions: [
                 { token: InitiationRequestEntity.token(a => a.portfolio) },
