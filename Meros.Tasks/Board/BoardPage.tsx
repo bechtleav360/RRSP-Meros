@@ -26,7 +26,7 @@ import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
 
 export default function BoardPage(): React.JSX.Element {
-  const params = useParams() as { boardId: string, boardName: string | undefined };
+  const params = useParams() as { projectId: string, boardId: string, boardName: string | undefined };
   const url = params;
 
   const [onlyBillable, setOnlyBillable] = React.useState<boolean | undefined>(undefined);
@@ -85,7 +85,7 @@ export default function BoardPage(): React.JSX.Element {
               title={onlyBillable == null ? BoardMessage.AllTasks.niceToString() :
                 onlyBillable == true ? BoardMessage.BillableTasks.niceToString() :
                                   BoardMessage.NotBillableTasks.niceToString()}
-              className={classes("m-1 btn", onlyBillable == undefined ? "btn-light" : onlyBillable == true ? "btn-warning" : "btn-info")} style={{ height: "35px" }}
+              className={classes("m-1 btn", onlyBillable == undefined ? "btn-tertiary" : onlyBillable == true ? "btn-warning" : "btn-info")} style={{ height: "35px" }}
               onClick={() => setOnlyBillable(onlyBillable == null ? true : onlyBillable ? false : undefined)}>
               <FontAwesomeIcon icon={onlyBillable == false ? ["fab", "creative-commons-nc-eu"] : "euro-sign"} />
             </button>
