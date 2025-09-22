@@ -39,7 +39,7 @@ public static class ProjectPrioritizationLogic
                     {
                         Portfolio = portfolio.ToLite(),
                         State = PrioritizationState.Created,
-                        Projects = portfolio.ProjectInitiationRequests().Select(p => p.ToLite()).ToMList()
+                        Projects = portfolio.InitiationRequests().Select(p => p.ToLite()).ToMList()
                     };
                 },
             }.Register();

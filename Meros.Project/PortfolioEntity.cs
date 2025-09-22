@@ -149,9 +149,8 @@ public enum PortfolioMessage
     Components,
     GovernanceStructure,
     ResourcesAndBudget,
-    RisksAndDependencies,
     CommunicationAndReporting,
-    SubPortfolios,
+    Hierarchy,
     PlanOverview,
     Progress,
     ProgramModuleIsNotUsableInProjectDomain,
@@ -177,6 +176,20 @@ public class ProjectPortfolioMixin : MixinEntity
 
     public Lite<PortfolioEntity>? Portfolio { get; set; }
     public Lite<ProgramEntity>? Program { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name is nameof(Portfolio) or nameof(Program))
+        {
+            if (Portfolio == null && Program == null)
+                return ValidationMessage._0Or1ShouldBeSet.NiceToString(NicePropertyName(() => Portfolio), NicePropertyName(() => Program));
+
+            if (Portfolio != null && Program != null)
+                return ValidationMessage._0And1CanNotBeSetAtTheSameTime.NiceToString(NicePropertyName(() => Portfolio), NicePropertyName(() => Program));
+        }
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 

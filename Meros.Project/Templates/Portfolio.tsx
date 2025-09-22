@@ -65,17 +65,6 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           </div>
         </Tab>
 
-
-        {!ctx.value.isNew && ctx.value.type == 'OrganizationalPortfolio' && <Tab eventKey="portfolio" title={<span>{PortfolioMessage.SubPortfolios.niceToString()} <SearchValue findOptions={{
-          queryName: PortfolioEntity,
-          filterOptions: [{ token: PortfolioEntity.token(a => a.parentPortfolio), value: ctx.value, frozen: true }]
-        }} /></span>}>
-          <SearchControl findOptions={{
-            queryName: PortfolioEntity,
-            filterOptions: [{ token: PortfolioEntity.token(a => a.parentPortfolio), value: ctx.value, frozen: true }]
-          }} />
-        </Tab>}
-
         <Tab eventKey="governance" title={PortfolioMessage.GovernanceStructure.niceToString()} >
           <EntityTable ctx={ctx.subCtx(a => a.steeringCommittee)} />
           <EntityDetail ctx={ctx.subCtx(a => a.managementOffice)} />

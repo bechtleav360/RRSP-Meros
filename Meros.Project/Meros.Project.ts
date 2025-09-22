@@ -257,9 +257,8 @@ export namespace PortfolioMessage {
   export const Components: MessageKey = new MessageKey("PortfolioMessage", "Components");
   export const GovernanceStructure: MessageKey = new MessageKey("PortfolioMessage", "GovernanceStructure");
   export const ResourcesAndBudget: MessageKey = new MessageKey("PortfolioMessage", "ResourcesAndBudget");
-  export const RisksAndDependencies: MessageKey = new MessageKey("PortfolioMessage", "RisksAndDependencies");
   export const CommunicationAndReporting: MessageKey = new MessageKey("PortfolioMessage", "CommunicationAndReporting");
-  export const SubPortfolios: MessageKey = new MessageKey("PortfolioMessage", "SubPortfolios");
+  export const Hierarchy: MessageKey = new MessageKey("PortfolioMessage", "Hierarchy");
   export const PlanOverview: MessageKey = new MessageKey("PortfolioMessage", "PlanOverview");
   export const Progress: MessageKey = new MessageKey("PortfolioMessage", "Progress");
   export const ProgramModuleIsNotUsableInProjectDomain: MessageKey = new MessageKey("PortfolioMessage", "ProgramModuleIsNotUsableInProjectDomain");
