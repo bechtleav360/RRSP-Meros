@@ -16,7 +16,16 @@ public static class CustomerProjectLogic
     public static IQueryable<ProjectEntity> Projects(this CustomerEntity e) =>
         As.Expression(() => Database.Query<CustomerProjectEntity>().Where(a => a.Customer.Is(e)).Select(a => a.Project.Entity));
 
-    static ResetLazy<FrozenDictionary<Lite<CustomerEntity>, List<Lite<ProjectEntity>>>> customerLazy; 
+    static ResetLazy<FrozenDictionary<Lite<CustomerEntity>, List<Lite<ProjectEntity>>>> customerLazy;
+
+    static readonly Variable<bool> tempDisabled = Statics.ThreadVariable<bool>("customerProject");
+
+    public static IDisposable? Disable()
+    {
+        if (tempDisabled.Value) return null;
+        tempDisabled.Value = true;
+        return new Disposable(() => tempDisabled.Value = false);
+    }
 
     public static void Start(SchemaBuilder sb)
     {
@@ -39,6 +48,9 @@ public static class CustomerProjectLogic
 
             sb.Schema.EntityEvents<OrderProjectEntity>().Saving += e =>
             {
+                if(tempDisabled.Value) 
+                    return;
+
                 if (!e.IsNew)
                 {
                     var oldCustomer = e.InDB(a => a.Customer);
@@ -51,6 +63,9 @@ public static class CustomerProjectLogic
 
             sb.Schema.EntityEvents<OrderPositionEntity>().Saving += (e) =>
             {
+                if (tempDisabled.Value)
+                    return;
+
                 var newCustomer = e.Order.EntityOrNull?.Customer ?? e.Order.InDB(a => a.Customer);
                 if (!e.IsNew)
                 {
@@ -64,6 +79,9 @@ public static class CustomerProjectLogic
 
             sb.Schema.EntityEvents<OrderProjectEntity>().PreUnsafeDelete += (query) =>
             {
+                if (tempDisabled.Value)
+                    return null;
+
                 var customers = query.Select(a=>a.Customer).ToList();
                 return new Disposable(() =>
                 {
@@ -77,6 +95,9 @@ public static class CustomerProjectLogic
 
             sb.Schema.EntityEvents<OrderPositionEntity>().PreUnsafeDelete += (query) =>
             {
+                if (tempDisabled.Value)
+                    return null;
+
                 var customers = query.Select(a => a.Order.Entity.Customer).ToList();
                 return new Disposable(() =>
                 {
@@ -122,8 +143,10 @@ public static class CustomerProjectLogic
             .Where(op => op.Customer.Is(c) && op.State == OrderState.Active)
             .SelectMany(a => a.Projects)
             .Distinct()
-            .ToList();
+            .ToList()
+            .Distinct();
 
+ 
         Synchronizer.Synchronize(
               newDictionary: should.ToDictionary(a => a),
               oldDictionary: current.ToDictionaryEx(n => n.Project),
