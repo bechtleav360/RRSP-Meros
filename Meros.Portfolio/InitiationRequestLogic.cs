@@ -380,8 +380,10 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
 
                 if (parent != null)
                     project.Mixin<ProjectPortfolioMixin>().Program = parent;
+                else
+                    project.Mixin<ProjectPortfolioMixin>().Portfolio = e.Portfolio;
 
-                project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
+                    project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
                 project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
 
                 project.Execute(ProjectOperation.Save);
