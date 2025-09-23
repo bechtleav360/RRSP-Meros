@@ -71,7 +71,10 @@ export namespace ProjectClient {
             operation: "DistinctTo",
             value: null
           }]
-        }), { minLength: 0 })
+        }), {
+          minLength: 0,
+          notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(ProjectEntity.nicePluralName())
+        })
       }
     }));
 
@@ -101,7 +104,10 @@ export namespace ProjectClient {
             operation: "DistinctTo",
             value: null
           }]
-        }), { minLength: 0 })
+        }), {
+          minLength: 0,
+          notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(ProgramEntity.nicePluralName())
+        })
       }
     }));
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
@@ -116,7 +122,10 @@ export namespace ProjectClient {
             operation: "DistinctTo",
             value: null
           }]
-        }), { minLength: 0 })
+        }), {
+          minLength: 0,
+          notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(PortfolioEntity.nicePluralName())
+        })
       }
     }));
 

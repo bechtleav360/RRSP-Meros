@@ -543,6 +543,7 @@ export namespace ProjectMessage {
   export const Project0InsideProgram: MessageKey = new MessageKey("ProjectMessage", "Project0InsideProgram");
   export const Parent: MessageKey = new MessageKey("ProjectMessage", "Parent");
   export const IsAdmin: MessageKey = new MessageKey("ProjectMessage", "IsAdmin");
+  export const No0AssignedToYou: MessageKey = new MessageKey("ProjectMessage", "No0AssignedToYou");
 }
 
 export namespace ProjectOperation {
