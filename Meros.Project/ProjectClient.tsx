@@ -129,20 +129,6 @@ export namespace ProjectClient {
       }
     }));
 
-
-    //Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
-    //  modalSize: 'xl',
-    //  isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
-    //  supportsAdditionalTabs: true
-    //}));
-    //Constructor.registerConstructor(PortfolioEntity, props => PortfolioEntity.New({ type: 'Portfolio', ...props }));
-
-    //Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
-    //  isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
-    //  modalMaxWidth: true
-    //}));
-
-
     DomainRoleOptions.register(d => d.project, ["Project"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.portfolio, ["Portfolio"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.program, ["Program"]);
