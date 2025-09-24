@@ -6,6 +6,7 @@ import { getOperationInfo } from "@framework/Reflection";
 import { OperationButton } from "../../../Framework/Signum/React/Operations/EntityOperations";
 import { useForceUpdate } from "../../../Framework/Signum/React/Hooks";
 import { toLite } from "@framework/Signum.Entities";
+import { PortfolioExtClient } from "../PortfolioExtClient";
 
 export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprovalEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -43,13 +44,15 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
         },
         {
           property: d => d.portfolio,
-          template: dctx => <EntityLine ctx={dctx.subCtx(d => d.portfolio)} onChange={forceUpdate} />
+          template: dctx => <EntityLine ctx={dctx.subCtx(d => d.portfolio)} onChange={forceUpdate} mandatory={'warning'} />
         },
         {
           property: d => d.initiationRequest,
           header: '',
           template: dctx => {
-            
+            if (ctx.value.isNew) 
+              return <div style={{ width: 300, display: 'flex', alignItems: 'center' }} />;
+
             const approveBtn = getOperationInfo(InitiationRequestOperation.Approve, InitiationRequestEntity);            
             const declineBtn = getOperationInfo(InitiationRequestOperation.Decline, InitiationRequestEntity);
             const suspendBtn = getOperationInfo(InitiationRequestOperation.Suspend, InitiationRequestEntity);
@@ -79,13 +82,15 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
               ><FontAwesomeIcon icon='pause-circle' className='me-1' />{suspendBtn.niceName}</button>
               <button className='btn btn-sm btn-danger'
                 disabled={state != 'EvaluationFinished'}
-                onClick={e => {
+                onClick={async e => {
                   e.preventDefault();
-                  Operations.API.executeLite(dctx.value.initiationRequest, declineBtn.key).then(res => {
-                    dctx.value.initiationRequest = toLite(res.entity);
-                    Operations.notifySuccess();
-                    forceUpdate();
-                  });
+                  const reason = await PortfolioExtClient.askDeclineReason();
+                  if (reason)
+                    Operations.API.executeLite(dctx.value.initiationRequest, declineBtn.key, reason).then(res => {
+                      dctx.value.initiationRequest = toLite(res.entity);
+                      Operations.notifySuccess();
+                      forceUpdate();
+                    });
                 }}
               ><FontAwesomeIcon icon='times' className='me-1' />{declineBtn.niceName}</button>
             </div>

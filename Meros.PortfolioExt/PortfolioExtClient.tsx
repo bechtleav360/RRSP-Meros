@@ -358,14 +358,8 @@ export namespace PortfolioExtClient {
       icon: 'times',
       color: 'danger',
       commonOnClick: async oc => {
-        var reason = await AutoLineModal.show({
-          propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.declineReason),
-          label: null,
-          message: ProjectInitiationMessage.PleaseProvideTheReasonForDecliningTheRequest.niceToString(),
-          allowEmptyValue: false,
-          modalSize: "md",
-        });
-        return reason && oc.defaultClick(reason).then(r => {
+        const reason = await askDeclineReason();
+        return !reason ? undefined : oc.defaultClick(reason).then(r => {
           if (oc instanceof EntityOperationContext)
             oc.frame?.onClose()
         });
@@ -392,6 +386,16 @@ export namespace PortfolioExtClient {
     export function getPlanOverviewInfo(litekey: string): Promise<PlanOverviewInfo[]> {
       return ajaxGet({ url: `/api/wp/getPlanOverviewInfo/${litekey}` });
     }
+  }
+
+  export function askDeclineReason(): Promise<string | undefined> {
+    return AutoLineModal.show({
+      propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.declineReason),
+      label: null,
+      message: ProjectInitiationMessage.PleaseProvideTheReasonForDecliningTheRequest.niceToString(),
+      allowEmptyValue: false,
+      modalSize: "md",
+    });
   }
 }
 
