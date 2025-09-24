@@ -201,6 +201,7 @@ public class DomainRolePortfolioMixin : MixinEntity
     }
 
     public AccessLevel Portfolio { get; set; }
+
     public AccessLevel Program { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
@@ -208,10 +209,10 @@ public class DomainRolePortfolioMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Portfolio) && Portfolio != AccessLevel.None)
-            return dr.CompatibleWith(pi, (PortfolioEntity p) => p.ToLite());
+            return dr.CompatibleWith(pi, typeof(PortfolioEntity));
 
         if (pi.Name == nameof(Program) && Program != AccessLevel.None)
-            return dr.CompatibleWith(pi, (ProgramEntity p) => p.ToLite());
+            return dr.CompatibleWith(pi, typeof(ProgramEntity));
 
         return base.PropertyValidation(pi);
     }
