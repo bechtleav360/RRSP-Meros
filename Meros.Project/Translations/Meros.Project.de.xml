@@ -320,7 +320,7 @@
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="CommunicationChannels" Description="Kommunikationswege" />
     <Member Name="CriticalDependencies" Description="Kritische Abhängigkeiten" />
-    <Member Name="EndYear" Description="Ende Jahr" />
+    <Member Name="EndYear" Description="Endjahr" />
     <Member Name="ExcludedFromScope" Description="Vom Anwendungsbereich ausgenommen" />
     <Member Name="IncludedInScope" Description="Im Lieferumfang enthalten" />
     <Member Name="ManagementOffice" Description="Geschäftsstelle" />
@@ -350,7 +350,9 @@
   <Type Name="PortfolioMessage">
     <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
     <Member Name="Components" Description="Komponenten" />
+    <Member Name="EndDate" Description="Enddatum" />
     <Member Name="GovernanceStructure" Description="Governance-Struktur" />
+    <Member Name="Hierarchy" Description="Hierarchie" />
     <Member Name="ObjectivesAndSuccessCriteria" Description="Ziele und Erfolgskriterien" />
     <Member Name="Overview" Description="Überblick" />
     <Member Name="PlanOverview" Description="Übersicht über den Plan" />
@@ -358,15 +360,15 @@
     <Member Name="ProgramModuleIsNotUsableInProjectDomain" Description="Programmmodul kann in der Projektdomäne nicht verwendet werden" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ResourcesAndBudget" Description="Ressourcen und Budget" />
-    <Member Name="RisksAndDependencies" Description="Risiken und Abhängigkeiten" />
     <Member Name="Scope" Description="Umfang" />
-    <Member Name="SubPortfolios" Description="Teilportfolios" />
+    <Member Name="StartDate" Description="Startdatum" />
   </Type>
   <Type Name="PortfolioOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PortfolioQuery">
+    <Member Name="Domains" Description="Domänen" />
     <Member Name="PortfolioProjectStatusReports" Description="Portfolio-Projektstatusberichte" />
   </Type>
   <Type Name="PortfolioSteeringCommitteeMemberEmbedded" Description="Mitglied des Portfolio-Lenkungsausschusses">
@@ -375,8 +377,8 @@
     <Member Name="Member" Description="Mitglied" />
   </Type>
   <Type Name="PortfolioType" Description="Portfolio-Typ">
+    <Member Name="OrganizationalPortfolio" Description="Organisatorisches Portfolio" />
     <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
   </Type>
   <Type Name="PracticeEntity" Description="Practice" PluralDescription="Practices" Gender="n">
     <Member Name="LongName" Description="Langer Name" />
@@ -547,6 +549,7 @@
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
     <Member Name="MyProjects" Description="Meine Projekte" />
     <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
+    <Member Name="No0AssignedToYou" Description="Ihnen ist keine {0} zugewiesen" />
     <Member Name="OldISOReportOlderThan6Month" Description="Alter ISO-Bericht (kein Bericht oder älter als 6 Monate)" />
     <Member Name="OnlyActive" Description="Nur aktive" />
     <Member Name="OnlyForMe" Description="Nur für mich" />
@@ -610,6 +613,7 @@
   </Type>
   <Type Name="ProjectPortfolioMixin">
     <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Program" Description="Programm" />
   </Type>
   <Type Name="ProjectPositionEntity" Description="Projektposition">
     <Member Name="Name" Description="Name" />
@@ -617,9 +621,6 @@
   <Type Name="ProjectPositionOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectProgramMixin">
-    <Member Name="Program" Description="Programm" />
   </Type>
   <Type Name="ProjectState" Description="Projektstatus">
     <Member Name="Active" Description="Aktiv" />

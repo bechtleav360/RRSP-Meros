@@ -245,13 +245,38 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="GoalEntity" Description="Ziel" PluralDescription="Ziele" Gender="n">
+    <Member Name="AcceptedBy" Description="Akzeptiert von" />
+    <Member Name="AppliesTo" Description="Gilt für" />
+    <Member Name="Deadline" Description="Stichtag" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="KeyResults" Description="Wichtigste Ergebnisse" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="GoalMessage">
+    <Member Name="CompletedGoals" Description="Erreichte Ziele" />
+    <Member Name="UpdatingByGoals" Description="Aktualisieren nach Zielen" />
+  </Type>
+  <Type Name="GoalOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="HalfDayType" Description="Halbtags-Typ">
     <Member Name="Afternoon" Description="Nachmittag" />
     <Member Name="Morning" Description="Morgen" />
   </Type>
   <Type Name="IProjectScope">
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
@@ -299,10 +324,10 @@
   <Type Name="ProjectAssumptionEntity" Description="Projektannahme" PluralDescription="Annahmen zum Projekt">
     <Member Name="Deadline" Description="Deadline" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="IsRisk" Description="Ist ein Risiko" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
@@ -341,6 +366,7 @@
     <Member Name="Attachments" Description="Anhänge" />
     <Member Name="Cost" Description="Kosten" />
     <Member Name="CostEstimate" Description="Kostenschätzung" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="ExactCost" Description="Genaue Kosten" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="ImplementationRisks" Description="Risiken bei der Implementierung" />
@@ -348,7 +374,6 @@
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="PlannedReleaseDate" Description="Geplantes Veröffentlichungsdatum" />
     <Member Name="Priority" Description="Priorität" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="RequestDate" Description="Datum der Anfrage" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
@@ -409,13 +434,13 @@
   </Type>
   <Type Name="ProjectConstraintEntity" Description="Projektbeschränkung">
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Event" Description="Veranstaltung" />
     <Member Name="EventDate" Description="Datum der Veranstaltung" />
     <Member Name="IsEvent" Description="Ist Ereignis" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
@@ -429,35 +454,16 @@
   </Type>
   <Type Name="ProjectDeliverableEntity" Description="Liefergegenstand" PluralDescription="Liefergegenstände" Gender="m">
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Owner" Description="Eigentümer" />
     <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ProjectDeliverableOperation">
-    <Member Name="CreateSibling" Description="Geschwister erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Move" Description="Bewegen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectGoalEntity" Description="Projektziel" Gender="n">
-    <Member Name="AcceptedBy" Description="Abnahme durch" />
-    <Member Name="Deadline" Description="Deadline" />
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="KeyResults" Description="Wichtigste Ergebnisse" />
-    <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Route" Description="Route" />
-    <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="UniqID" Description="Uniq-ID" />
-  </Type>
-  <Type Name="ProjectGoalOperation">
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Move" Description="Bewegen" />
@@ -498,12 +504,12 @@
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Dependencies" Description="Abhängigkeiten" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="InOut" Description="IN / OUT" />
     <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Priority" Description="Priorität" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Source" Description="Quelle" />
@@ -522,10 +528,10 @@
   <Type Name="ProjectServiceEntity" Description="Projektdienstleistung">
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
@@ -883,10 +889,10 @@
   </Type>
   <Type Name="ServiceTemplateEntity" Description="Service-Vorlage">
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />

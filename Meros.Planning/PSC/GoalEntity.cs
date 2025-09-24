@@ -60,5 +60,6 @@ public static class GoalOperation
 
 public enum GoalMessage
 {
-    UpdatingByGoals
+    UpdatingByGoals,
+    CompletedGoals
 }

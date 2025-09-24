@@ -263,6 +263,8 @@ export namespace PortfolioMessage {
   export const Progress: MessageKey = new MessageKey("PortfolioMessage", "Progress");
   export const ProgramModuleIsNotUsableInProjectDomain: MessageKey = new MessageKey("PortfolioMessage", "ProgramModuleIsNotUsableInProjectDomain");
   export const PortfolioModuleIsOnlyUsableInPortfolioDomain: MessageKey = new MessageKey("PortfolioMessage", "PortfolioModuleIsOnlyUsableInPortfolioDomain");
+  export const StartDate: MessageKey = new MessageKey("PortfolioMessage", "StartDate");
+  export const EndDate: MessageKey = new MessageKey("PortfolioMessage", "EndDate");
 }
 
 export namespace PortfolioOperation {
@@ -543,6 +545,7 @@ export namespace ProjectMessage {
   export const Project0InsideProgram: MessageKey = new MessageKey("ProjectMessage", "Project0InsideProgram");
   export const Parent: MessageKey = new MessageKey("ProjectMessage", "Parent");
   export const IsAdmin: MessageKey = new MessageKey("ProjectMessage", "IsAdmin");
+  export const No0AssignedToYou: MessageKey = new MessageKey("ProjectMessage", "No0AssignedToYou");
 }
 
 export namespace ProjectOperation {

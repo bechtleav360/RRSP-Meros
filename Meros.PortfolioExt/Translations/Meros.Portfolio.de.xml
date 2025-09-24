@@ -7,10 +7,6 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ChildObjectiveEmbedded" Description="Untergeordnetes Objectives">
-    <Member Name="Objective" Description="Objective" />
-    <Member Name="Weight" Description="Gewicht" />
-  </Type>
   <Type Name="DocumentSensitivity" Description="Sensibilität von Dokumenten">
     <Member Name="Basic" Description="Grundlegend" />
     <Member Name="High" Description="Hoch" />
@@ -78,47 +74,13 @@
     <Member Name="ProjectInsideProgram" Description="Projekt im Programm" />
     <Member Name="StandaloneProject" Description="Eigenständiges Projekt" />
   </Type>
-  <Type Name="KeyResultEntity" Description="Key Result" PluralDescription="Key Results" Gender="n">
-    <Member Name="BaseValue" Description="Basiswert" />
-    <Member Name="ChildObjectives" Description="Untergeordnete Ziele" />
-    <Member Name="CurrentValue" Description="Aktueller Wert" />
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="NewChildObjectiveAdded" Description="Neues untergeordnetes Ziel hinzugefügt" />
-    <Member Name="Objective" Description="Ziel" />
-    <Member Name="Order" Description="Reihenfolge" />
-    <Member Name="Progress" Description="Fortschritt" />
-    <Member Name="TargetDate" Description="Zieldatum" />
-    <Member Name="TargetValue" Description="Zielwert" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="Weight" Description="Gewicht" />
-  </Type>
-  <Type Name="KeyResultUpdateEmbedded" Description="Key Results Aktualisierung">
-    <Member Name="CurrentValue" Description="Aktueller Wert" />
-    <Member Name="KeyResult" Description="Key Result" />
-    <Member Name="Progress" Description="Fortschritt" />
-  </Type>
-  <Type Name="ObjectiveEntity" Description="Objective" PluralDescription="Objectives" Gender="n">
-    <Member Name="AcceptedBy" Description="Abnahme durch" />
-    <Member Name="Deadline" Description="Deadline" />
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="KeyResults" Description="Key Results" />
-    <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="ParentKeyResults" Description="übergeordneten Key Result" />
-    <Member Name="Progress" Description="Fortschritt" />
-    <Member Name="Scope" Description="Umfang" />
-    <Member Name="Title" Description="Titel" />
-  </Type>
-  <Type Name="ObjectiveOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="PlanLevel" Description="Plan-Ebene">
     <Member Name="Epic" Description="Epic" />
+    <Member Name="OrganizationalPortfolio" Description="Organisatorisches Portfolio" />
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="Program" Description="Programm" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="SubTask" Description="Teilaufgabe" />
-    <Member Name="SuperPortfolio" Description="Super-Portfolio" />
     <Member Name="Task" Description="Aufgabe" />
     <Member Name="UseCase" Description="Anwendungsfall" />
   </Type>
@@ -253,9 +215,6 @@
     <Member Name="Created" Description="Erstellt" />
     <Member Name="Declined" Description="Abgelehnt" />
   </Type>
-  <Type Name="ProcesStatusReportObjectivesOperation">
-    <Member Name="PublishToObjectives" Description="Veröffentlichen nach Objektiven" />
-  </Type>
   <Type Name="ProjectDeliveryType" Description="Art der Projektabwicklung">
     <Member Name="InHouse" Description="intern" />
     <Member Name="Mix" Description="Mix" />
@@ -327,8 +286,5 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="PrioritzeProjects" Description="Projekte priorisieren" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectStatusKeyResultsMixin">
-    <Member Name="KeyResults" Description="Wichtigste Ergebnisse" />
   </Type>
 </Translations>

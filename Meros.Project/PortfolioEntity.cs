@@ -154,7 +154,9 @@ public enum PortfolioMessage
     PlanOverview,
     Progress,
     ProgramModuleIsNotUsableInProjectDomain,
-    PortfolioModuleIsOnlyUsableInPortfolioDomain
+    PortfolioModuleIsOnlyUsableInPortfolioDomain,
+    StartDate,
+    EndDate
 }
 
 public class PortfolioLiteModel : ModelEntity
