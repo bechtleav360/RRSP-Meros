@@ -110,6 +110,7 @@ export interface GoalEntity extends Entities.Entity, IProjectScope {
 
 export namespace GoalMessage {
   export const UpdatingByGoals: MessageKey = new MessageKey("GoalMessage", "UpdatingByGoals");
+  export const CompletedGoals: MessageKey = new MessageKey("GoalMessage", "CompletedGoals");
 }
 
 export namespace GoalOperation {

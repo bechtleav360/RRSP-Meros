@@ -62,6 +62,7 @@ public static class PortfolioLogic
                     e.Name,
                     e.Portfolio
                 });
+
             ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
             ProgramGraph.Register();
 
@@ -127,9 +128,11 @@ public static class PortfolioLogic
      .ColumnProperyRoutes(a => a.StartDate,
          PropertyRoute.Construct((PortfolioEntity p) => p.StartYear),
          PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedStartDate))
+     .ColumnDisplayName(a=>a.StartDate, PortfolioMessage.StartDate)
      .ColumnProperyRoutes(a => a.EndDate,
          PropertyRoute.Construct((PortfolioEntity p) => p.EndYear),
          PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedEndDate))
+     .ColumnDisplayName(a => a.EndDate, PortfolioMessage.EndDate)
      .ColumnProperyRoutes(a => a.Responsible,
          PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
          PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),

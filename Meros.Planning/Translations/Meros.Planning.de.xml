@@ -261,6 +261,7 @@
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="GoalMessage">
+    <Member Name="CompletedGoals" Description="Erreichte Ziele" />
     <Member Name="UpdatingByGoals" Description="Aktualisieren nach Zielen" />
   </Type>
   <Type Name="GoalOperation">
