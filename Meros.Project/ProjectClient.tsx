@@ -71,7 +71,10 @@ export namespace ProjectClient {
             operation: "DistinctTo",
             value: null
           }]
-        }), { minLength: 0 })
+        }), {
+          minLength: 0,
+          notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(ProjectEntity.nicePluralName())
+        })
       }
     }));
 
@@ -101,7 +104,10 @@ export namespace ProjectClient {
             operation: "DistinctTo",
             value: null
           }]
-        }), { minLength: 0 })
+        }), {
+          minLength: 0,
+          notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(ProgramEntity.nicePluralName())
+        })
       }
     }));
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
@@ -116,23 +122,12 @@ export namespace ProjectClient {
             operation: "DistinctTo",
             value: null
           }]
-        }), { minLength: 0 })
+        }), {
+          minLength: 0,
+          notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(PortfolioEntity.nicePluralName())
+        })
       }
     }));
-
-
-    //Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
-    //  modalSize: 'xl',
-    //  isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
-    //  supportsAdditionalTabs: true
-    //}));
-    //Constructor.registerConstructor(PortfolioEntity, props => PortfolioEntity.New({ type: 'Portfolio', ...props }));
-
-    //Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
-    //  isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
-    //  modalMaxWidth: true
-    //}));
-
 
     DomainRoleOptions.register(d => d.project, ["Project"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.portfolio, ["Portfolio"]);

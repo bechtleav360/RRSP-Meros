@@ -149,13 +149,14 @@ public enum PortfolioMessage
     Components,
     GovernanceStructure,
     ResourcesAndBudget,
-    RisksAndDependencies,
     CommunicationAndReporting,
-    SubPortfolios,
+    Hierarchy,
     PlanOverview,
     Progress,
     ProgramModuleIsNotUsableInProjectDomain,
-    PortfolioModuleIsOnlyUsableInPortfolioDomain
+    PortfolioModuleIsOnlyUsableInPortfolioDomain,
+    StartDate,
+    EndDate
 }
 
 public class PortfolioLiteModel : ModelEntity
@@ -177,6 +178,20 @@ public class ProjectPortfolioMixin : MixinEntity
 
     public Lite<PortfolioEntity>? Portfolio { get; set; }
     public Lite<ProgramEntity>? Program { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name is nameof(Portfolio) or nameof(Program))
+        {
+            if (Portfolio == null && Program == null)
+                return ValidationMessage._0Or1ShouldBeSet.NiceToString(NicePropertyName(() => Portfolio), NicePropertyName(() => Program));
+
+            if (Portfolio != null && Program != null)
+                return ValidationMessage._0And1CanNotBeSetAtTheSameTime.NiceToString(NicePropertyName(() => Portfolio), NicePropertyName(() => Program));
+        }
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 
@@ -188,6 +203,7 @@ public class DomainRolePortfolioMixin : MixinEntity
     }
 
     public AccessLevel Portfolio { get; set; }
+
     public AccessLevel Program { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
@@ -195,10 +211,10 @@ public class DomainRolePortfolioMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Portfolio) && Portfolio != AccessLevel.None)
-            return dr.CompatibleWith(pi, (PortfolioEntity p) => p.ToLite());
+            return dr.CompatibleWith(pi, typeof(PortfolioEntity));
 
         if (pi.Name == nameof(Program) && Program != AccessLevel.None)
-            return dr.CompatibleWith(pi, (ProgramEntity p) => p.ToLite());
+            return dr.CompatibleWith(pi, typeof(ProgramEntity));
 
         return base.PropertyValidation(pi);
     }

@@ -13,9 +13,9 @@ export default function DomainGoalPage(): React.JSX.Element | string {
   const params = useParams() as { key: string | undefined };
 
   var ref = React.useRef<IHasChanges>(null);
-  var domain = params.key ? parseLite(params.key) : null;  
+  var domain = React.useMemo(() => params.key ? parseLite(params.key) : null, [params.key]);  
 
-  //Navigator.useFillToString(domain);
+  Navigator.useFillToString(domain);
 
   if (domain == null)
     return "Domain key is not defined";

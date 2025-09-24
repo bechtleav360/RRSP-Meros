@@ -9,12 +9,10 @@ import { PortfolioEntity, PortfolioMessage, PortfolioType } from "../Meros.Proje
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  const [typeIsReadonly, setTypeIsReadonly] = React.useState(ctx.value.parentPortfolio != null);
 
   return (
     <div>
       <Tabs id="appTabs" mountOnEnter unmountOnExit>
-        {addAdditionalTabs(p.ctx.frame)}
         <Tab eventKey="overview" title={PortfolioMessage.Overview.niceToString()} >
           <div className="row">
               <div className="col-sm-3">
@@ -31,17 +29,17 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
                   </div>
               </div>
             <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(a => a.type)} readOnly={typeIsReadonly ? true : undefined}
+              <AutoLine ctx={ctx.subCtx(a => a.type)} 
                 onChange={e => {
                   if (ctx.value.type == 'OrganizationalPortfolio') {
                     ctx.value.parentPortfolio = null;
-                    forceUpdate();
                   }
+                  forceUpdate();
                 }}
               />
             </div>
             <div className="col-sm-2">
-              {ctx.value.type == 'Portfolio' && <EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} readOnly findOptions={{
+              {ctx.value.type == 'Portfolio' && <EntityLine ctx={ctx.subCtx(a => a.parentPortfolio)} create={false} findOptions={{
                 queryName: PortfolioEntity,
                 filterOptions: [
                   { token: PortfolioEntity.token(p => p.entity.type), value: PortfolioType.value('OrganizationalPortfolio'), frozen: true },
@@ -64,17 +62,6 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
             </div>
           </div>
         </Tab>
-
-
-        {!ctx.value.isNew && ctx.value.type == 'OrganizationalPortfolio' && <Tab eventKey="portfolio" title={<span>{PortfolioMessage.SubPortfolios.niceToString()} <SearchValue findOptions={{
-          queryName: PortfolioEntity,
-          filterOptions: [{ token: PortfolioEntity.token(a => a.parentPortfolio), value: ctx.value, frozen: true }]
-        }} /></span>}>
-          <SearchControl findOptions={{
-            queryName: PortfolioEntity,
-            filterOptions: [{ token: PortfolioEntity.token(a => a.parentPortfolio), value: ctx.value, frozen: true }]
-          }} />
-        </Tab>}
 
         <Tab eventKey="governance" title={PortfolioMessage.GovernanceStructure.niceToString()} >
           <EntityTable ctx={ctx.subCtx(a => a.steeringCommittee)} />

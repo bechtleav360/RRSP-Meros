@@ -132,10 +132,10 @@ public enum ProjectMessage
     OldISOReportOlderThan6Month,
     ActiveProjects,
     ExternalProjectMembersForMeetingProtocols,
-    
+
     [Description("{0} does not exist as Project Member in the {1} project.")]
     _0DoesNotExistAsProjectMemberInThe1Project,
-    
+
     [Description("{0} does not exist as External Project Member in the {1} project.")]
     _0DoesNotExistAsExternalProjectMemberInThe1Project,
     MyProjects,
@@ -171,7 +171,7 @@ public enum ProjectMessage
     AccessControl,
     OnlyForMe,
     ReportTemplate,
-    
+
     ProjectEncrypted,
     DataEncryptionPassword,
     PleaseEnterYourDataEncryptionPassword,
@@ -211,7 +211,9 @@ public enum ProjectMessage
     [Description("Project {0} inside program")]
     Project0InsideProgram,
     Parent,
-    IsAdmin
+    IsAdmin,
+    [Description("No {0} assigned to you")]
+    No0AssignedToYou
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

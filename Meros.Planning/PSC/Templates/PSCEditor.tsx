@@ -19,6 +19,7 @@ import { DomUtils, classes } from '../../../../Framework/Signum/React/Globals'
 import './PSCEditor.css'
 import { KeyNames } from '../../../../Framework/Signum/React/Components'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
+import { ValidationErrors } from '../../../../Framework/Signum/React/Frames/ValidationErrors'
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -68,6 +69,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
   const [mouseIsInDetail, setMouseIsInDetail] = React.useState(false);
   const detailDiv = React.useRef<HTMLDivElement>(null);
+  const validationErrors = React.useRef<React.Component>(null);
 
   const [focused, setFocused] = React.useState<Lite<IProjectScope> | undefined>(undefined);
 
@@ -226,6 +228,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
               <FontAwesomeIcon icon={hideDetail ? 'arrow-left-long-to-line' : 'arrow-right-long-to-line'} />
             </button>
           </div>
+          {ctx && <ValidationErrors ref={validationErrors} entity={ctx.value} prefix="pscEditor" />}
           {!hideDetail && focusedNode?.modified && <div className='alert alert-warning'>{PSCMessage.SelectAnotherRowToSaveTheChanges.niceToString()}</div>}
           <div className='psc-detail' ref={detailDiv}
             onMouseDown={e => setMouseIsInDetail(Boolean(detailDiv.current?.contains(e.target as Node)))}

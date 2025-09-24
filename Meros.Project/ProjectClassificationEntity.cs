@@ -1,7 +1,7 @@
 
 namespace Meros.Project;
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class ProjectClassificationItemEntity : Entity
 {
     [UniqueIndex, NumberIsValidator(ComparisonType.GreaterThan, 0)]
@@ -28,7 +28,7 @@ public static class ProjectClassificationItemOperation
     public static readonly DeleteSymbol<ProjectClassificationItemEntity> Delete;
 }
 
-[EntityKind(EntityKind.SharedPart, EntityData.Transactional)]
+[EntityKind(EntityKind.SharedPart, EntityData.Master)]
 public class ProjectClassificationAnswerEntity : Entity, ICanBeOrdered
 {
     [NotNullValidator(Disabled = true)]    
@@ -74,7 +74,7 @@ public static class ProjectClassificationOperation
     public static readonly DeleteSymbol<ProjectClassificationEntity> Delete;
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class ProjectArtifactEntity : Entity
 {
     public Lite<ProjectArtifactGroupEntity> ArtifactGroup { get; set; }
@@ -104,7 +104,7 @@ public static class ProjectArtifactOperation
     public static readonly DeleteSymbol<ProjectArtifactEntity> Delete;
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional, IsLowPopulation = true)]
+[EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
 public class ProjectArtifactGroupEntity : Entity
 {
     [StringLengthValidator(Max = 100)]

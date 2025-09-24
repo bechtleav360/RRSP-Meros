@@ -7,7 +7,7 @@ import { Lite } from '@framework/Signum.Entities'
 import { EntityTableColumn, AutoLine, CheckboxLine } from '@framework/Lines';
 import { ajaxGet, ajaxPost } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
-import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, DomainRoleRiskMixin, RiskType } from './Meros.Risk'
+import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, DomainRoleRiskMixin, RiskType, RiskManagementEmbedded } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { ProjectClient, DomainRoleOptions } from '../Meros.Project/ProjectClient'
 import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
@@ -29,6 +29,7 @@ export namespace RiskClient {
     Navigator.addSettings(new EntitySettings(RiskCategoryTableEntity, b => import('./Templates/RiskCategoryTable')));
   
     Navigator.addSettings(new EntitySettings(RiskTemplateEntity, b => import('./Templates/RiskTemplate')));
+    Navigator.addSettings(new EntitySettings(RiskManagementEmbedded, b => import('./Templates/RiskManagement')));
   
     Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
       if (ProjectEntity.isLite(vr.ctx.value.domain))

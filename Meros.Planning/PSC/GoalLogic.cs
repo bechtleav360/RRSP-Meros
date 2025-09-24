@@ -18,12 +18,20 @@ public static class GoalLogic
     public static bool IsLeaf(this GoalEntity e) =>
         As.Expression(() => Database.Query<GoalEntity>().None(a => a.Parent.Is(e)));
 
+    [AutoExpressionField]
+    public static CompletedGoals CompletedGoals(this IDomainEntity p) => As.Expression(() => new CompletedGoals
+    {
+        Completed = p.Goals().Count(a => a.Progress >= 1),
+        Total = p.Goals().Count()
+    });
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<GoalEntity>()
                 .WithExpressionFrom((IDomainEntity domain) => domain.Goals())
+               
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -34,6 +42,7 @@ public static class GoalLogic
                     e.Domain,
                 });
             ProjectGoalGraph.Register();
+            QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoals(), GoalMessage.CompletedGoals);
             QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
         }
     }
@@ -51,6 +60,7 @@ public static class GoalLogic
                     var oldData = e.IsNew ? null : e.InDB(g => new { g.Parent, g.Progress, g.AppliesTo });
                     var isNew = e.IsNew;
                     e.HandleSave();
+                    e.Save();
 
                     List<GoalParentInfo> parents = [];
                     if(isNew || 
@@ -168,4 +178,10 @@ public static class GoalLogic
                 UpdateParentsData(list);
         }
     }
+}
+
+public class CompletedGoals
+{
+    public int Completed;
+    public int Total;
 }
