@@ -29,7 +29,11 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
   const forceUpdate = useForceUpdate();
   const [version, updateVersion] = useVersion();
   const [currentStep, setCurrentStep] = useState(1);
-  const totalSteps = 5;
+
+  useEffect(() => {
+    if (p.ctx.value.isNew)
+      setCurrentStep(1);
+  }, [p.ctx.value.temporalId]);
 
   const steps = [
     { id: 1, label: "Stammdaten", title: "Stammdaten", description: "Erfassen Sie die grundlegenden Projektinformationen entsprechend der PMFlex-Methodik." },
@@ -38,6 +42,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     { id: 4, label: "Beziehungen", title: "Beziehungen", description: "Definieren Sie die Abhängigkeiten und Verbindungen zu anderen Projekten oder Systemen." },
     { id: 5, label: "Übersicht", title: "Übersicht", description: "Überprüfen Sie alle Eingaben und vervollständigen Sie die PMFlex-Projektdokumentation." }
   ];
+  const totalSteps = steps.length;
 
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   const ctxLbl = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns: 8 });
