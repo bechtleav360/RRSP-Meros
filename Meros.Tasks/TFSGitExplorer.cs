@@ -101,7 +101,7 @@ public static class TFSGitExplorer
 
         var cache = GetCache();
 
-        var gitClient = connection.GetClient<GitHttpClient>(token);
+          var gitClient = connection.GetClient<GitHttpClient>(token);
 
         var project = cache.Projects.GetOrThrow(projectGuid);
 

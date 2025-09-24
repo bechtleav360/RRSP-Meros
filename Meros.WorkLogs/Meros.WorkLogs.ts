@@ -184,7 +184,12 @@ export interface WorkDayModel extends Entities.ModelEntity {
   Type: "WorkDayModel";
   showGitCommits: boolean;
   showEvents: boolean;
+  showTeamsCalls: boolean;
   compareWithUser: Entities.Lite<Authorization.UserEntity> | null;
+}
+
+export namespace WorkDayModelMessage {
+  export const Import: MessageKey = new MessageKey("WorkDayModelMessage", "Import");
 }
 
 export const WorkDayRequestModel: Type<WorkDayRequestModel> = new Type<WorkDayRequestModel>("WorkDayRequestModel");
