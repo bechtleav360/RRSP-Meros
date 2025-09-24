@@ -5,13 +5,14 @@ import { StyleContext, TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseC
 import { FindOptions, OrderOption, EntityLink } from '@framework/Search'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { toLite, getMixin, is, JavascriptMessage, Lite, SaveChangesMessage, EntityControlMessage, getToString } from '@framework/Signum.Entities';
-import { useForceUpdate, useAPI, useAPIWithReload, useSize, Size } from '@framework/Hooks';
+import { useForceUpdate, useAPI, useAPIWithReload, useSize, Size, useVersion } from '@framework/Hooks';
 import { DateTime, Duration } from 'luxon'
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
 import { translate, scale } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { Constructor } from '@framework/Constructor'
+import { UserADMixin } from '@extensions/Signum.Authorization.ActiveDirectory/Signum.Authorization.ActiveDirectory'
 import { Operations, EntityOperationContext } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as SolidSVG from '@fortawesome/free-solid-svg-icons'
@@ -27,7 +28,7 @@ import { EntityOperations, OperationButton } from '@framework/Operations/EntityO
 import DurationLine from './DurationLine'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
-import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogState } from '../Meros.WorkLogs'
+import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogState } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectState } from '../../Meros.Project/Meros.Project'
 import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskState } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
@@ -38,6 +39,8 @@ import { FilterGroupOption } from '@framework/FindOptions'
 import { OrderPositionInfo } from './OrderPositionInfo'
 import { OrderPositionEntity, OrderPositionType, OrderProjectEntity, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
+import { LocalStorageCall, TeamsImporterModal } from './TeamCallsImporter'
+import SelectorModal from '@framework/SelectorModal'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.JSX.Element {
 
@@ -159,6 +162,14 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       { token: TaskEntity.token(a => a.entity.title), orderType: "Descending" }
     ] as (OrderOption | undefined)[]).notNull(),
   });
+
+  var [teamsVersion, updateTeamsVersion] = useVersion();
+
+  var teamCalls = React.useMemo(() => {
+    var str = localStorage.getItem("teamsCalls-" + p.ctx.value.date);
+
+    return str ? JSON.parse(str) as LocalStorageCall[] : undefined;
+  }, [p.ctx.value.date, teamsVersion]);
 
   return (
     <div style={{ width: "fint-content" }} >
@@ -305,7 +316,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
                     readOnly={ectx.value.document ? true : undefined} />
                 </div>
               </div>
-              <EntityLine ctx={ectx.subCtx(b => b.document)} readOnly hideIfNull />
+                  <EntityLine ctx={ectx.subCtx(b => b.document)} readOnly hideIfNull />
             </>
           }
           extraButtons={ebc => <>
@@ -316,30 +327,54 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         />}
 
       <div ref={setContainer} style={{ minHeight: 12 * hourHeight }}>
-        {size && user && <WorkDayDiagram ctx={ctx} size={size} project={project ?? undefined} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} />}
+        {size && user && <WorkDayDiagram ctx={ctx} size={size} project={project ?? undefined} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} teamCalls={teamCalls} />}
       </div>
       <div className="row mt-2">
-        <div className="col-sm-2 offset-sm-1 pt-2">
+        <div className="col-sm-5 offset-sm-1 pt-1 pb-1">
           {AzureADClient.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
-            label={<span>Show {<FontAwesomeIcon icon={"calendar-days"} style={{ fontSize: "20px", verticalAlign: "bottom", color: "#1177cf" }} />} Outlook Events</span>}
-            onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; forceUpdate(); }} inlineCheckbox />
+            label={<span>Show {<FontAwesomeIcon icon={"calendar-days"} style={{ fontSize: "16px", color: "#1177cf" }} />} Outlook Events</span>}
+            onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; workDayModel.showTeamsCalls = false; forceUpdate(); }} inlineCheckbox />
           }
-        </div>
-        <div className="col-sm-3 pt-2">
           {tfsProjects === null ? null :
+            <div className="pt-1">
             <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showGitCommits)}
-              label={<span>Show {<FontAwesomeIcon icon={["fab", "git"]} style={{ fontSize: "20px", verticalAlign: "bottom" }} />} commits</span>}
-              helpText={tfsProjects === undefined ? <span> {JavascriptMessage.loading.niceToString()}</span> : <span>{Dic.getKeys(tfsProjects.projectGuids).length} projects, {Dic.getValues(tfsProjects.projectGuids).sum()} repos</span>}
-              onChange={() => { workDayModel.compareWithUser = null; workDayModel.showEvents = false; forceUpdate(); }} inlineCheckbox />
+                label={<span>Show {<FontAwesomeIcon icon={["fab", "git"]} style={{ fontSize: "20px" }} />} commits {tfsProjects === undefined ? <small className="text-muted"> {JavascriptMessage.loading.niceToString()}</small> : <small className="text-muted">{Dic.getKeys(tfsProjects.projectGuids).length} projects, {Dic.getValues(tfsProjects.projectGuids).sum()} repos</small>}</span>}
+                onChange={() => { workDayModel.compareWithUser = null; workDayModel.showEvents = false; workDayModel.showTeamsCalls = false; forceUpdate(); }} inlineCheckbox />
+            </div>
+          }
+          {<div className="pt-1">
+            <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showTeamsCalls)}
+              label={<span>Show {<FontAwesomeIcon icon={["fas", "users"]} style={{ color: "#4e56bd" }} />} Teams Calls <small className="text-muted">({teamCalls?.length ?? 0} calls)</small> 
+                <small className="text-muted ms-1"><a href="#" onClick={async e => {
+                  e.preventDefault();
+                  if (await TeamsImporterModal.show())
+                    updateTeamsVersion();
+                  forceUpdate();
+                }}>{WorkDayModelMessage.Import.niceToString()}</a></small></span>}
+                onChange={async () => {
+                  workDayModel.compareWithUser = null; workDayModel.showEvents = false; workDayModel.showGitCommits = false;
+                  forceUpdate();
+                  if (!teamCalls) {
+                    if (await TeamsImporterModal.show())
+                      updateTeamsVersion();
+                    forceUpdate();
+                  }
+                }} inlineCheckbox />
+            </div>
           }
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctxOtherWorkday.subCtx(w => w.compareWithUser)} onChange={() => { workDayModel.showGitCommits = false; workDayModel.showEvents = false; forceUpdate(); }} />
+          <EntityLine ctx={ctxOtherWorkday.subCtx(w => w.compareWithUser)} onChange={() => {
+            workDayModel.showGitCommits = false; workDayModel.showEvents = false; workDayModel.showGitCommits = false;
+            forceUpdate();
+          }} />
         </div>
       </div>
     </div>
   );
+
+
 }
 
 const marginHours = 2;
@@ -365,6 +400,7 @@ export function WorkDayDiagram(p: {
   ctx: TypeContext<WorkLogEntity>,
   size: Size, project?: Lite<ProjectEntity>,
   user: UserEntity,
+  teamCalls: LocalStorageCall[] | undefined,
   forceUpdate: () => void,
   workDayModel: WorkDayModel,
   tfsProjects?: TasksClient.TFSProjects | null
@@ -382,7 +418,7 @@ export function WorkDayDiagram(p: {
 
   var workDay = allWorkDay?.filter(wp => !is(wp.workLog, p.ctx.value));
 
-  const splitContent = p.workDayModel.compareWithUser || p.workDayModel.showGitCommits && p.tfsProjects || p.workDayModel.showEvents;
+  const splitContent = p.workDayModel.compareWithUser || p.workDayModel.showGitCommits && p.tfsProjects || p.workDayModel.showEvents || p.workDayModel.showTeamsCalls;
 
   var xRule = Rule.create({
     hours: 40,
@@ -593,6 +629,102 @@ export function WorkDayDiagram(p: {
 
   }
 
+  function roundToNearest15(time: string): string {
+
+    var dt = DateTime.fromISO(log.date).plus(Duration.fromISOTime(time));
+
+    const minutes = dt.minute;
+    const rounded = Math.round(minutes / 15) * 15;
+
+    var dt2 = dt.set({
+      minute: rounded % 60,
+      second: 0,
+      millisecond: 0,
+      hour: dt.hour + Math.floor(rounded / 60),
+    });
+
+    return dt2.toFormat("HH:mm:ss");
+  }
+
+  async function handleOnClickCallClone(e: React.MouseEvent<SVGGElement>, call: LocalStorageCall, users: Lite<UserEntity>[]) {
+
+    var d = DateTime.fromISO(log.date);
+    var start = getStartTime(DateTime.fromISO(call.startTime), d);
+    var end = getEndTime(DateTime.fromISO(call.endTime), d);
+
+    var workLogs = users.length == 0 ? [] : await Finder.fetchEntities({
+      queryName: WorkLogEntity,
+      filterOptions: [
+        { token: WorkLogEntity.token(a => a.user), operation: "IsIn", value: users },
+        { token: WorkLogEntity.token(a => a.date), value: log.date },
+        { token: WorkLogEntity.token(a => a.startTime), operation: "LessThanOrEqual", value: end },
+        { token: WorkLogEntity.token(a => a.endTime), operation: "GreaterThan", value: start },
+      ]
+    });
+    
+    var workLogIntervals = workLogs.map(wl => {
+
+      var startTime = wl.startTime > start ? wl.startTime : start;
+      var endTime = wl.endTime < end ? wl.endTime : end;
+      var durationMinutes = from0To24(Duration.fromISOTime(endTime)).minus(Duration.fromISOTime(startTime)).as("minute");
+
+      return ({ wl, startTime, endTime, durationMinutes });
+    });
+
+    var wli = await SelectorModal.chooseElement(workLogIntervals, {
+      size: "md",
+      buttonDisplay: a => <div>
+        {Navigator.renderLite(a.wl.user)} <span className="text-muted">{Navigator.renderLite(a.wl.task)}</span> ({Math.round(a.durationMinutes)} mins)
+        <br />
+        <small>{a.wl.comment}</small>
+      </div>
+    });
+
+    var startTime = roundToNearest15(wli?.startTime ?? start);
+    var endTime = roundToNearest15(wli?.endTime ?? end);
+
+    if (startTime == endTime) {
+      var diffStart = from0To24(Duration.fromISOTime(wli?.startTime ?? start)).minus(Duration.fromISOTime(startTime)).as("minute");
+      var diffEnd = from0To24(Duration.fromISOTime(wli?.endTime ?? end)).minus(Duration.fromISOTime(endTime)).as("minute");
+
+      if (Math.abs(diffStart) > Math.abs(diffEnd))
+        startTime = DateTime.fromISO(log.date).plus(Duration.fromISOTime(startTime).plus({ minutes: -15 })).toFormat("HH:mm:ss");
+      else
+        endTime = DateTime.fromISO(log.date).plus(from0To24(Duration.fromISOTime(endTime)).plus({ minutes: 15 })).toFormat("HH:mm:ss");
+    }
+
+    var durationMinutes = from0To24(Duration.fromISOTime(endTime)).minus(Duration.fromISOTime(startTime)).as("minute");
+
+    if (log.isNew) {
+      log.startTime = startTime;
+      log.endTime = endTime;
+      log.durationMinutes = durationMinutes;
+      log.task = wli?.wl.task!;
+      log.comment = wli?.wl.comment!;
+      log.eventInfo = null;
+      log.modified = true;
+      p.forceUpdate();
+    }
+    else {
+      var newWorkLog = WorkLogEntity.New({
+        user: log.user,
+        date: log.date,
+
+        startTime: startTime,
+        endTime: endTime,
+        durationMinutes: durationMinutes,
+        task: wli?.wl.task,
+        comment: wli?.wl.comment,
+        eventInfo: null,
+      });
+
+      Navigator.toEntityPack(newWorkLog)
+        .then(ep => p.ctx.frame!.onReload(ep));
+    }
+
+
+  }
+
   function handleOnClickCommitClone(e: React.MouseEvent<SVGGElement>, c: TasksClient.TFSGitCommit) {
     e.preventDefault();
     e.stopPropagation();
@@ -698,6 +830,8 @@ export function WorkDayDiagram(p: {
     }
   }, []);
 
+ 
+
   var logType = allWorkDay?.filter(w => is(w.workLog, log)).firstOrNull()?.orderPositionType;
 
   return (
@@ -769,6 +903,16 @@ export function WorkDayDiagram(p: {
           <OutlookEvents date={log.date} yTime={yTime} x={xRule.start('otherContent') + taskMargin} width={xRule.size('otherContent') - 2 * taskMargin}
             typicalDay={typicalDay}
             onEventButtonClick={(e, oe) => handleOnClickEventClone(e, oe)} />
+        </g>
+      }
+
+      {
+        p.workDayModel.showTeamsCalls &&
+        <g transform={translate(0, yRule.start('content'))}>
+          <TeamCalls date={log.date} yTime={yTime} x={xRule.start('otherContent') + taskMargin} width={xRule.size('otherContent') - 2 * taskMargin}
+              typicalDay={typicalDay}
+              calls={p.teamCalls}
+              onEventButtonClick={(e, call, users) => handleOnClickCallClone(e, call, users)} />
         </g>
       }
     </svg>
@@ -1030,6 +1174,134 @@ export function EventBlock({ className, oe, x, y, width, height, onClick, onButt
   );
 }
 
+export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isFicticious }: {
+export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isExtension }: {
+
+
+interface TeamCallInfo {
+  call: LocalStorageCall;
+  yStart: number;
+  yEnd: number;
+}
+
+export function TeamCalls({ date, x, width, yTime, calls, onEventButtonClick, typicalDay }:
+  {
+    date: string, x: number; width: number, yTime: (date: string) => number,
+    calls: LocalStorageCall[] | undefined,
+    onEventButtonClick: (me: React.MouseEvent<SVGGElement>, call: LocalStorageCall, users: Lite<UserEntity>[]) => void,
+    typicalDay: TypicalDayEmbedded
+  }): React.JSX.Element | null {
+
+  if (calls == null)
+    return null;
+
+  var d = DateTime.fromISO(date);
+
+  const normalEvents = calls.map((call, i) => {
+
+    var startTime = getStartTime(DateTime.fromISO(call.startTime), d);
+    var endTime = getEndTime(DateTime.fromISO(call.endTime), d);
+
+    return softCast<TeamCallInfo>({ call: call, yStart: yTime(startTime), yEnd: yTime(endTime) });
+  }).orderByDescending(a => a.yEnd - a.yStart);
+
+  const eventGroups: TeamCallInfo[][] = [];
+  normalEvents.forEach(a => {
+    let bestGroup = eventGroups.firstOrNull(g => g.every(b => (a.yEnd <= b.yStart || b.yEnd <= a.yStart)));
+
+    if (!bestGroup) {
+      bestGroup = [];
+      eventGroups.push(bestGroup);
+    }
+
+    bestGroup.push(a);
+  });
+
+  var normalDayWidth = eventGroups.length == 0 ? 0 : (width / eventGroups.length);
+  return (
+    <>
+      {normalEvents.map((a, i, array) => {
+        return (
+          <CallBlock className="teams-call-hour" key={a.call.callId} call={a.call}
+            x={x + eventGroups.findIndex(gr => gr.contains(a)) * (normalDayWidth) + 2}
+            width={normalDayWidth - 4}
+            y={a.yStart}
+            height={a.yEnd - a.yStart}
+            onButtonClick={(e, users) => onEventButtonClick(e, a.call, users)}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+
+export function CallBlock({ className, call, x, y, width, height, onButtonClick }: {
+  className: string, call: LocalStorageCall,
+  x: number, y: number, width: number, height: number,
+  onButtonClick: (e: React.MouseEvent<SVGGElement>, users: Lite<UserEntity>[]) => void;
+}): React.JSX.Element {
+
+  var textXMargin = 20;
+
+  var start = DateTime.fromISO(call.startTime);
+  var end = DateTime.fromISO(call.endTime);
+
+  var timeMessage = start.toFormat("HH:mm") + " - " + end.toFormat("HH:mm");
+
+  var iconHight = Math.min(height - 2, width - 2, 16);
+  var iconHight2 = Math.min(height - 2, width - 2, 12);
+
+  var iconY2 = y;
+
+  var oid = getMixin(AuthClient.currentUser(), UserADMixin).oID;
+
+  const userStarted = oid != null && call.participants.findIndex(p => p.endsWith(oid!)) == 0;
+
+  const users = useAPI(() => Promise.all(call.participants.filter(p => !p.endsWith(oid!)).map(p => getUserLite(p))), [call]);
+
+  var usersText = (users?.map(a => typeof a == "string" ? a : getToString(a)).join("\n") ?? JavascriptMessage.loading.niceToString()); 
+
+  const cleanUsers = users?.map(a => typeof a == "string" ? null : a).notNull() ?? [];
+
+  return (
+    <g className={className}>
+      <rect x={x} width={width} y={y} height={height} />
+      {height > 12 && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - iconHight2} style={{ fontSize: "12px" }}>{usersText}</TextEllipsis>}
+      {onButtonClick && <>
+        <path transform={translate(x + 1, y + 1) + scale(.05 * (iconHight / 24), .05 * (iconHight / 24))}
+          d={RegularSVG["faCaretSquareLeft"].icon[4] as string} onClick={e => onButtonClick(e, cleanUsers)} />
+        <rect className="copy" x={x + 1} width={iconHight} y={y} height={iconHight} onClick={e => onButtonClick(e, cleanUsers)} />
+      </>}
+
+      <title>
+      {
+          timeMessage + "\n" +
+          usersText
+      }
+      </title>
+    </g>
+  );
+}
+
+const oidPromise: Record<string, Promise<Lite<UserEntity> | string>> = {};
+
+function getUserLite(dityOid: string): Promise<Lite<UserEntity> | string> {
+
+  const oid = dityOid.tryAfterLast(":");
+
+  if (oid == null)
+    throw new Error("Unexpected!");
+
+  return oidPromise[oid] ??= Finder.fetchLites<UserEntity>({
+    queryName: UserEntity,
+    filterOptions: [{
+      token: UserEntity.token(a => a.entity).mixin(UserADMixin).append(a => a.oID),
+      value: oid
+    }]
+  }).then(lites => lites.firstOrNull() ?? oid);
+}
+
 export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isExtension }: {
   className: string, title: string, project?: Lite<ProjectEntity>, comment?: string,
   x: number, y: number, width: number, height: number,
@@ -1108,7 +1380,6 @@ export function HourGroup({ h, baseY, y, x1, x2 }: { h: number, x1: number, x2: 
 export function hourMinutes(d: Duration): string {
   return d.toFormat("hh:mm");
 }
-
 
 export function from0To24(duration: Duration): Duration {
   if (duration.valueOf() == 0)
