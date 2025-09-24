@@ -381,7 +381,10 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
           }
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctxOtherWorkday.subCtx(w => w.compareWithUser)} onChange={() => { workDayModel.showGitCommits = false; workDayModel.showEvents = false; forceUpdate(); }} />
+          <EntityLine ctx={ctxOtherWorkday.subCtx(w => w.compareWithUser)} onChange={() => {
+            workDayModel.showGitCommits = false; workDayModel.showEvents = false; workDayModel.showGitCommits = false;
+            forceUpdate();
+          }} />
         </div>
       </div>
     </div>
@@ -695,6 +698,16 @@ export function WorkDayDiagram(p: {
 
     var startTime = roundToNearest15(wli?.startTime ?? start);
     var endTime = roundToNearest15(wli?.endTime ?? end);
+
+    if (startTime == endTime) {
+      var diffStart = from0To24(Duration.fromISOTime(wli?.startTime ?? start)).minus(Duration.fromISOTime(startTime)).as("minute");
+      var diffEnd = from0To24(Duration.fromISOTime(wli?.endTime ?? end)).minus(Duration.fromISOTime(endTime)).as("minute");
+
+      if (Math.abs(diffStart) > Math.abs(diffEnd))
+        startTime = DateTime.fromISO(log.date).plus(Duration.fromISOTime(startTime).plus({ minutes: -15 })).toFormat("HH:mm:ss");
+      else
+        endTime = DateTime.fromISO(log.date).plus(from0To24(Duration.fromISOTime(endTime)).plus({ minutes: 15 })).toFormat("HH:mm:ss");
+    }
 
     var durationMinutes = from0To24(Duration.fromISOTime(endTime)).minus(Duration.fromISOTime(startTime)).as("minute");
 
