@@ -122,7 +122,7 @@ export namespace PortfolioExtClient {
         return new Finder.CellFormatter((dtoCell, ctx) => {
           if (!dtoCell)
             return undefined;
-          var progress = dtoCell.progress;
+          var progress = dtoCell.progress ?? 0;
           var width = Math.abs(Math.min(progress, 1) * 100);
 
           var formatter = toNumberFormat("P");
