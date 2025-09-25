@@ -33,6 +33,8 @@ public static class PortfolioLogic
             sb.Include<PortfolioEntity>()
                   .WithSave(PortfolioOperation.Save)
                   .WithDelete(PortfolioOperation.Delete)
+                  .WithExpressionTo(p => p.Projects())
+                  .WithExpressionTo(p => p.Programs())
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member })
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair }, sc => sc.Element.IsChair)
