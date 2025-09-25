@@ -42,7 +42,7 @@ public static class GoalLogic
                     e.Domain,
                 });
             ProjectGoalGraph.Register();
-            QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoals());
+            QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoals(), GoalMessage.CompletedGoals);
             QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
         }
     }

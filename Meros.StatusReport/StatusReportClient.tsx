@@ -210,20 +210,20 @@ export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }): Re
   );
 }
 
-export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded }): React.JSX.Element {
+export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded, showPercentage?: boolean }): React.JSX.Element {
   return (
     <OverlayTrigger
       placement={"bottom"}
       overlay={
         <Tooltip >
-          < div >
-            {p.cell.comment || ProjectStatusReportMessage.NoComment.niceToString()}
+          <div>
+            {p.cell.comment || <span className="text-muted">{ProjectStatusReportMessage.NoComment.niceToString()}</span>}
           </div>
         </Tooltip>
       }>
       <div style={{ display: "inline-flex", alignItems: "center" }}>
         <div style={{ color: getStatusColor(p.cell.status), marginRight: "4px" }}><FontAwesomeIcon icon="circle" /></div>
-        <ProgressBar value={p.cell.progress} showPercentageInMessage="P0"
+        <ProgressBar value={p.cell.progress} showPercentageInMessage={p.showPercentage ?? "P0"}
           containerHtmlAttributes={{ style: { width: "100px", height: "16px" } }}
           progressHtmlAttributes={{ style: { fontSize: "10px", backgroundColor: getStatusColor(p.cell.status) } }}
         />
@@ -275,9 +275,9 @@ export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): R
     <OverlayTrigger
       placement={"bottom"}
       overlay={
-        <Tooltip >
-          <div style={{ color: 'black' }}>
-            <table className="table table-sm bg-light m-0">
+        <Tooltip style={{ "--bs-tooltip-max-width":  "unset"} as any} >
+          <div style={{ whiteSpace: 'nowrap' }}>
+            <table className="m-0">
               <tbody>
                 <tr>
                   <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedCost!.maxCost)}</td>

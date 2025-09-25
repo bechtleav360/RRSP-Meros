@@ -33,24 +33,23 @@ public static class PortfolioLogic
             sb.Include<PortfolioEntity>()
                   .WithSave(PortfolioOperation.Save)
                   .WithDelete(PortfolioOperation.Delete)
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member})
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair}, sc => sc.Element.IsChair)
-                  .WithLiteModel(p => new PortfolioLiteModel { Name = p.Name, Type = p.Type })
                   .WithExpressionTo(p => p.Projects())
                   .WithExpressionTo(p => p.Programs())
-                  .WithQuery(() => DynamicQueryCore.Auto(
-                    from e in Database.Query<PortfolioEntity>()
-                    select new
-                    {
-                        Entity = e,
-                        e.Id,
-                        e.Name,
-                        e.Responsible,
-                        e.ParentPortfolio,
-                        e.StartYear,
-                        e.EndYear,
-                    }));
+                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member })
+                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
+                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair }, sc => sc.Element.IsChair)
+                  .WithLiteModel(p => new PortfolioLiteModel { Name = p.Name, Type = p.Type })
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Name,
+                      e.Responsible,
+                      e.ParentPortfolio,
+                      e.StartYear,
+                      e.EndYear,
+                  });
+
             PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));           
 
             sb.Include<ProgramEntity>()
@@ -62,6 +61,7 @@ public static class PortfolioLogic
                     e.Name,
                     e.Portfolio
                 });
+
             ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
             ProgramGraph.Register();
 
@@ -127,9 +127,11 @@ public static class PortfolioLogic
      .ColumnProperyRoutes(a => a.StartDate,
          PropertyRoute.Construct((PortfolioEntity p) => p.StartYear),
          PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedStartDate))
+     .ColumnDisplayName(a=>a.StartDate, PortfolioMessage.StartDate)
      .ColumnProperyRoutes(a => a.EndDate,
          PropertyRoute.Construct((PortfolioEntity p) => p.EndYear),
          PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedEndDate))
+     .ColumnDisplayName(a => a.EndDate, PortfolioMessage.EndDate)
      .ColumnProperyRoutes(a => a.Responsible,
          PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
          PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),

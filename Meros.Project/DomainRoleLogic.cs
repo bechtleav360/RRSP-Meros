@@ -154,13 +154,15 @@ public class MemberGraph : Graph<MemberEntity>
             {
                 if (pm.IsNew)
                 {
-                    if (!pm.User.Is(UserEntity.Current))
-                        ((Lite<ProjectEntity>)pm.Domain).CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: pm.User);
-                    if (pm.Domain is Lite<ProjectEntity>)
+                    if(pm.Domain is Lite<ProjectEntity>)
+                    {
+                        if (!pm.User.Is(UserEntity.Current))
+                            pm.Domain.CreateAlert(ProjectAlert.AddedAsMemberOfProject, recipient: pm.User);
                         foreach (var u in ((Lite<ProjectEntity>)pm.Domain).UsersToNotify().Except(new[] { pm.User }))
                         {
-                            ((Lite<ProjectEntity>)pm.Domain).CreateAlert(ProjectAlert.NewProjectMember, textArguments: new[] { pm.User.ToString() }, recipient: u);
+                            pm.Domain.CreateAlert(ProjectAlert.NewProjectMember, textArguments: new[] { pm.User.ToString() }, recipient: u);
                         }
+                    }
                 }
             },
         }.Register();

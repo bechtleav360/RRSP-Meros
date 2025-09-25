@@ -278,6 +278,10 @@
     <Member Name="CompareWithUser" Description="Vergleichen mit Benutzer" />
     <Member Name="ShowEvents" Description="Ereignisse anzeigen" />
     <Member Name="ShowGitCommits" Description="Git-Übergaben anzeigen" />
+    <Member Name="ShowTeamsCalls" Description="Teams Anrufe anzeigen " />
+  </Type>
+  <Type Name="WorkDayModelMessage">
+    <Member Name="Import" Description="Importieren" />
   </Type>
   <Type Name="WorkDayRequestModel" Description="Arbeitstagsanforderung">
     <Member Name="Date" Description="Datum" />

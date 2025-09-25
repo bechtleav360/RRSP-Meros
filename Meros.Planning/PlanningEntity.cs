@@ -1,3 +1,4 @@
+using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Tasks;
 using Signum.Authorization;
@@ -266,7 +267,7 @@ public class DomainRolePlanningMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Planning) && Planning != AccessLevel.None)
-            return dr.CompatibleWith(pi, (DayPlanEntity dp) => dp.ProjectPlans.First().Project);
+            return dr.CompatibleWith(pi, (GoalEntity g) => g.Domain);
 
         return base.PropertyValidation(pi);
     }

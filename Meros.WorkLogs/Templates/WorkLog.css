@@ -120,6 +120,34 @@ g.outlook-event-hour > rect.link {
         fill: transparent;
     }
 
+
+g.teams-call-hour > rect {
+    fill: rgb(78 86 189 / 24%);
+    stroke: rgb(78 86 189);
+    stroke-width: 1;
+}
+
+    g.teams-call-hour > rect.copy {
+        stroke-width: 0;
+        cursor: pointer;
+        fill: transparent;
+    }
+
+
+
+g.teams-call-hour > path.link {
+    fill: #0e00b0;
+}
+
+g.teams-call-hour > rect.link {
+    stroke-width: 0;
+    cursor: pointer;
+}
+
+    g.teams-call-hour > rect.link:hover {
+        fill: transparent;
+    }
+
 g.current-work-hour > rect:not(.billable) {
     fill: rgba(117, 184, 255, 0.4);
     stroke: #010054;
