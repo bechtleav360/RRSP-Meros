@@ -26,9 +26,11 @@ import { QueryString } from '@framework/QueryString'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 
 export namespace StatusReportClient {  
+  export let HasBilling: boolean = true;
   
-  export function start(options: { routes: RouteObject[] }): void {
-  
+  export function start(options: { routes: RouteObject[], hasBilling: boolean }): void {
+    HasBilling = options.hasBilling;
+
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
 
     Navigator.addSettings(new EntitySettings(StatusReportEntity, a => {
