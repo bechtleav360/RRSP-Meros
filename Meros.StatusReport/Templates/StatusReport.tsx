@@ -37,17 +37,18 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(p => p.domain)} readOnly />
           <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
-          <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
-            queryName: CustomerEntity,
-            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
-          }} onChange={forceUpdate} />
+          {ProjectEntity.isLite(ctx.value.domain) &&
+            <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
+              queryName: CustomerEntity,
+              filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
+            }} onChange={forceUpdate} />}
         </div>
-        {(ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
+        {StatusReportClient.HasBilling && (ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
           <ConsumedTime ctx={ctx.subCtx(p => p.consumedTime)} />
           <br />
           {ctx.value.consumedCost && < ConsumedCost ctx={ctx.subCtx(p => p.consumedCost!)} />}
         </div>}
-        <div className="col-sm-3">
+        {StatusReportClient.HasBilling && <div className="col-sm-3">
           <FileLine ctx={ctx.subCtx(p => p.generatedFile)} readOnly hideIfNull />
           <SearchValueLine ctx={ctx}
             findOptions={{
@@ -63,7 +64,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
           />
           <CheckboxLine ctx={ctx.subCtx(p => p.addOrderPositionsToReport)} inlineCheckbox={'block'} />
           <CheckboxLine ctx={ctx.subCtx(p => p.includeNonBillableOrderPositions)} inlineCheckbox={'block'} onChange={forceUpdate} />
-        </div>
+        </div>}
       </div>
 
       <div className="row">
@@ -106,13 +107,13 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
         </div>
       </div>
 
-      <div className="row">
+      {StatusReportClient.HasBilling && <div className="row">
         {StatusReportClient.Options.Goals && <div className="col-sm-3">
           {StatusReportClient.Options.Goals?.(ctx)}
         </div>
         }
         <div className={StatusReportClient.Options.Goals ? "col-sm-9" : "col-sm-12"}>
-          <EntityTable  ctx={ctx.subCtx(p => p.topRisksAndIssues)}
+          <EntityTable ctx={ctx.subCtx(p => p.topRisksAndIssues)}
             label={<span>
               {StatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
               {StatusReportClient.Options.RiskLink?.(ctx)}
@@ -138,7 +139,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
           <EntityTable ctx={ctx.subCtx(p => p.recentMilestones)}
             label={<span>
               {StatusReportEntity.nicePropertyName(sr => sr.recentMilestones)}
-              {StatusReportClient.Options.MilestoneLink?.(ctx) }              
+              {StatusReportClient.Options.MilestoneLink?.(ctx)}
             </span>}
 
             columns={[
@@ -159,7 +160,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
               },
             ]}
           />
-   
+
           <EntityTable ctx={ctx.subCtx(p => p.lastImportantActivities)}
             columns={[
               {
@@ -174,7 +175,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
               },
             ]}
           />
-      
+
           <EntityTable ctx={ctx.subCtx(p => p.nextImportantActivities)}
             label={<span>
               {StatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
@@ -194,9 +195,9 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
             ]}
           />
         </div>
-      </div>
+      </div>}
 
-      <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
+      {StatusReportClient.HasBilling && <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
         label={<span>
           {StatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
           {StatusReportClient.Options.PendingDecsisionLink?.(ctx)}
@@ -223,7 +224,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
             headerHtmlAttributes: { style: { width: "30%" } },
           },
         ]}
-      />
+      />}
     </div>
   );
 }
