@@ -26,7 +26,7 @@ import { QueryString } from '@framework/QueryString'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 
 export namespace StatusReportClient {  
-  export let HasBilling: boolean = true;
+  export let HasBilling: boolean;
   
   export function start(options: { routes: RouteObject[], hasBilling: boolean }): void {
     HasBilling = options.hasBilling;
