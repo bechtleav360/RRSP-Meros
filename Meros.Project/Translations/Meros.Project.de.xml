@@ -373,7 +373,7 @@
   </Type>
   <Type Name="PortfolioSteeringCommitteeMemberEmbedded" Description="Mitglied des Portfolio-Lenkungsausschusses">
     <Member Name="IsChair" Description="Ist Vorsitz" />
-    <Member Name="IsManager" Description="Ist Manager" />
+    <Member Name="IsManager" Description="Ist Manager/in" />
     <Member Name="Member" Description="Mitglied" />
   </Type>
   <Type Name="PortfolioType" Description="Portfolio-Typ">
@@ -391,7 +391,7 @@
   </Type>
   <Type Name="ProgramEntity" Description="Programm" PluralDescription="Programme" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
-    <Member Name="Manager" Description="Manager" />
+    <Member Name="Manager" Description="Manager/in" />
     <Member Name="Name" Description="Name" />
     <Member Name="Portfolio" Description="Portfolio" />
   </Type>
@@ -502,7 +502,7 @@
     <Member Name="EnableEncryption" Description="Verschlüsselung aktivieren" />
     <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
     <Member Name="IsInternal" Description="Ist intern" />
-    <Member Name="Manager" Description="Manager" />
+    <Member Name="Manager" Description="Manager/in" />
     <Member Name="Name" Description="Name" />
     <Member Name="OrganizationChart" Description="Organigramm" />
     <Member Name="Phase" Description="Phase" />

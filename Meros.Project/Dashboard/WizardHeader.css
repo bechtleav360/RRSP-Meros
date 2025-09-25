@@ -54,11 +54,9 @@
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    /* color: var(--bs-gray-600, #6c757d); */
     position: relative;
     z-index: 3;
     transition: all 0.3s ease;
-    cursor: pointer;
     font-size: 0.9rem;
     flex-shrink: 0;
     border: 3px solid var(--bs-secondary-bg);
