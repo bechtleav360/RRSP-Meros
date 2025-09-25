@@ -54,6 +54,14 @@ export function WizardHeader(p: {
             {p.values.map((step, index) => (
                 <div
                     key={String(step)}
+                    tabIndex={0}
+                    aria-label={`${index + 1} ${step}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        p.onStepClick?.(index);
+                      }
+                    }}
                     className={classes("pmflex-step",
                         p.currentIndex === index ? "active" :
                             p.currentIndex > index ? "completed" : null,

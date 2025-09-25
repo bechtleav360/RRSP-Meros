@@ -133,7 +133,7 @@ export namespace PortfolioClient {
 
           return <div className='d-flex' onClick={handleClick} style={{ cursor: 'pointer' }}>
             <div className="progress" style={{ width: 80, height: 13 }} title={(progress).toString()} onClick={handleClick} >
-              <div className="progress-bar" role="progressbar" onClick={handleClick} style={{
+              <div className="progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} onClick={handleClick} style={{
                 width: `${width}%`,
                 backgroundColor: progress < 0 ? 'red' : progress > 100 ? 'var(--bs-info)' : 'var(--bs-success)'
               }} >{progress}%</div>
@@ -171,7 +171,7 @@ export namespace PortfolioClient {
         return new Finder.CellFormatter((cell, ctx) => {
           const percentage = Math.round(cell * 100);
           return cell ? <div className="progress" style={{ height: 13 }} title={percentage.toString()}>
-            <div className="progress-bar" role="progressbar" style={{
+            <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={1} style={{
               width: `${percentage}%`,
               backgroundColor: cell < 0 ? 'red' : cell > 1 ? 'var(--bs-info)' : 'var(--bs-success)'
             }} >{percentage}%</div>
@@ -191,7 +191,7 @@ export namespace PortfolioClient {
         
           const percentage = ct.total > 0 ? Math.round(ct.completed / ct.total * 100) : 0;
           return cell ? <div className="progress" style={{ height: 18 }} title={percentage.toString()}>
-            <div className="progress-bar" role="progressbar" style={{
+            <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} style={{
               width: `${percentage}%`,
               fontSize: 12,
               backgroundColor: ct.completed < 0 ? 'red' : percentage > 100 ? 'purple' : '#2266ff'
@@ -209,7 +209,7 @@ export namespace PortfolioClient {
         return new Finder.CellFormatter((cell, ctx) => {
           const percentage = Math.round(cell * 100);
           return cell ? <div className="progress" style={{ height: 18, width: 150 }} title={percentage.toString()}>
-            <div className="progress-bar" role="progressbar" style={{
+            <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} style={{
               fontSize: 12,
               width: `${percentage}%`,
               backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : '#2266ff'
@@ -448,11 +448,17 @@ function BudgetProgressBar(p: { dto: BudgetDTO }) {
       <div
         className={classes("progress-bar")}
         role="progressbar"
+        aria-valuenow={allocated}
+        aria-valuemin={0}
+        aria-valuemax={100}
         style={{ backgroundColor: color, width: `${allocated! * 100 / budget}%`, opacity: 1 }}
       ></div>
       <div
         className={classes("progress-bar")}
         role="progressbar"
+        aria-valuenow={allocated}
+        aria-valuemin={0}
+        aria-valuemax={100}
         style={{ backgroundColor: color, width: `${(budget - (allocated ?? 0)) * 100 / budget}%`, opacity: .5 }}
       ></div>
     </div>
