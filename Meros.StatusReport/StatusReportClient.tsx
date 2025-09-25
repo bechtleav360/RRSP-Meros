@@ -275,7 +275,7 @@ export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): R
     <OverlayTrigger
       placement={"bottom"}
       overlay={
-        <Tooltip style={{ "--bs-tooltip-max-width":  "unset"}} >
+        <Tooltip style={{ "--bs-tooltip-max-width":  "unset"} as any} >
           <div style={{ whiteSpace: 'nowrap' }}>
             <table className="m-0">
               <tbody>

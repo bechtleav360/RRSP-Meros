@@ -39,8 +39,6 @@ public static class PortfolioLogic
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
                   .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair }, sc => sc.Element.IsChair)
                   .WithLiteModel(p => new PortfolioLiteModel { Name = p.Name, Type = p.Type })
-                  .WithExpressionTo(p => p.Projects())
-                  .WithExpressionTo(p => p.Programs())
                   .WithQuery(() => e => new
                   {
                       Entity = e,
