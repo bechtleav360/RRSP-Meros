@@ -12,6 +12,11 @@
     <Member Name="High" Description="Hoch" />
     <Member Name="Public" Description="Öffentlich" />
   </Type>
+  <Type Name="DomainRolePortfolioExtMixin">
+    <Member Name="Composition" Description="Zusammensetzung" />
+    <Member Name="Definition" Description="Definition" />
+    <Member Name="Realisation" Description="Verwirklichung" />
+  </Type>
   <Type Name="EvaluationValue" Description="Bewertungswert">
     <Member Name="High" Description="Hoch" />
     <Member Name="Low" Description="Niedrig" />

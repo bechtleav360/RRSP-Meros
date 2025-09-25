@@ -15,6 +15,7 @@ public class DomainRoleEntity : Entity
     public Lite<IDomainEntity>? OnlyFor { get; set; }
 
     public AccessLevel Project { get; set; }
+    public AccessLevel Member { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

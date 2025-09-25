@@ -70,6 +70,7 @@ export interface DomainRoleEntity extends Entities.Entity {
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   project: AccessLevel;
+  member: AccessLevel;
 }
 
 export namespace DomainRoleMessage {

@@ -70,6 +70,7 @@
   </Type>
   <Type Name="DomainRoleEntity" Description="Domänenrolle">
     <Member Name="Level" Description="Niveau" />
+    <Member Name="Member" Description="Mitglied" />
     <Member Name="Name" Description="Name" />
     <Member Name="OnlyFor" Description="Nur für" />
     <Member Name="Project" Description="Projekt" />
