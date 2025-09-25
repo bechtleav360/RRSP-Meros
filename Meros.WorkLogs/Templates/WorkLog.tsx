@@ -1174,10 +1174,6 @@ export function EventBlock({ className, oe, x, y, width, height, onClick, onButt
   );
 }
 
-export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isFicticious }: {
-export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isExtension }: {
-
-
 interface TeamCallInfo {
   call: LocalStorageCall;
   yStart: number;
