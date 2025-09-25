@@ -122,10 +122,10 @@ export namespace PortfolioExtClient {
         return new Finder.CellFormatter((dtoCell, ctx) => {
           if (!dtoCell)
             return undefined;
-          var progress = Math.round(dtoCell.progress * 100);
-          var width = Math.abs(progress);
-          if (width > 100)
-            width = 100;
+          var progress = dtoCell.progress;
+          var width = Math.abs(Math.min(progress, 1) * 100);
+
+          var formatter = toNumberFormat("P");
 
           function handleClick(e: React.MouseEvent<any>) {
             e.preventDefault();
@@ -141,8 +141,8 @@ export namespace PortfolioExtClient {
             <div className="progress" style={{ width: 80, height: 13 }} title={(progress).toString()} onClick={handleClick} >
               <div className="progress-bar" role="progressbar" onClick={handleClick} style={{
                 width: `${width}%`,
-                backgroundColor: progress < 0 ? 'red' : progress > 100 ? 'var(--bs-info)' : 'var(--bs-success)'
-              }} >{progress}%</div>
+                backgroundColor: progress < 0 ? 'red' : progress > 1 ? 'var(--bs-info)' : 'var(--bs-success)'
+              }} >{formatter.format(progress)}%</div>
             </div>
           </div>;
 
@@ -194,14 +194,14 @@ export namespace PortfolioExtClient {
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           const ct = cell as { completed: number, total: number };
-        
+          var formatter = toNumberFormat("P");
           const percentage = ct.total > 0 ? Math.round(ct.completed / ct.total * 100) : 0;
-          return cell ? <div className="progress" style={{ height: 18 }} title={percentage.toString()}>
+          return cell ? <div className="progress" style={{ height: 18 }} title={formatter.format(percentage)}>
             <div className="progress-bar" role="progressbar" style={{
               width: `${percentage}%`,
               fontSize: 12,
               backgroundColor: ct.completed < 0 ? 'red' : percentage > 100 ? 'purple' : '#2266ff'
-            }} >{percentage > 30 ? `${ct.completed}/${ct.total}` : null}</div>{percentage <= 30 ? <div style={{ marginLeft: 5 }}>{`${ct.completed}/${ct.total}`}</div> : null}
+            }} >{percentage > 0.3 ? `${ct.completed}/${ct.total}` : null}</div>{percentage <= 30 ? <div style={{ marginLeft: 5 }}>{`${ct.completed}/${ct.total}`}</div> : null}
           </div> : undefined
         }, false, "centered-cell");
       }
