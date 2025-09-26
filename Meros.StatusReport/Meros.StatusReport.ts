@@ -124,6 +124,8 @@ export namespace ProjectStatusReportMessage {
   export const LastReportDate0: MessageKey = new MessageKey("ProjectStatusReportMessage", "LastReportDate0");
   export const AggregateChildrens: MessageKey = new MessageKey("ProjectStatusReportMessage", "AggregateChildrens");
   export const Reason: MessageKey = new MessageKey("ProjectStatusReportMessage", "Reason");
+  export const Simple: MessageKey = new MessageKey("ProjectStatusReportMessage", "Simple");
+  export const Full: MessageKey = new MessageKey("ProjectStatusReportMessage", "Full");
 }
 
 export const ProjectStatusReportMixin: Type<ProjectStatusReportMixin> = new Type<ProjectStatusReportMixin>("ProjectStatusReportMixin");

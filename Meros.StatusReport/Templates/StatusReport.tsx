@@ -21,15 +21,34 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 
+  const [isFull, setIsFull] = React.useState(false);
+
   var responsibles = useAPI(() => ProjectEntity.isLite(ctx.value.domain) ? getResponsibles(ctx.value.domain) : Promise.resolve(null), []);
 
   return (
     <div>
       <div className="row" >
-        <div className="col-sm-6 text-start">
+        <div className="col-sm-2">
+          <div className="d-flex align-items-center gap-2" aria-live="polite">
+            <span className="fw-semibold">{ProjectStatusReportMessage.Simple.niceToString()}</span>
+            <div className="form-check form-switch m-0">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                role="switch"
+                id={"viewModeSelector" }
+                checked={isFull}
+                onChange={(e) => setIsFull(e.target.checked)}
+                aria-label="Toggle between Simple and Full mode"
+              />
+            </div>
+            <label className="fw-semibold" htmlFor={"viewModeSelector"}>{ProjectStatusReportMessage.Full.niceToString()}</label>
+          </div>
+        </div>
+        <div className="col-sm-2 text-start">
           <PreviousProjectStatusReport psr={ctx.value} />
         </div>
-        <div className="col-sm-6 text-end">
+        <div className="col-sm-4 text-end">
           <NextProjectStatusReport psr={ctx.value} />
         </div>
       </div>
@@ -43,12 +62,12 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
               filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
             }} onChange={forceUpdate} />}
         </div>
-        {StatusReportClient.HasBilling && (ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
+        {isFull && (ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
           <ConsumedTime ctx={ctx.subCtx(p => p.consumedTime)} />
           <br />
           {ctx.value.consumedCost && < ConsumedCost ctx={ctx.subCtx(p => p.consumedCost!)} />}
         </div>}
-        {StatusReportClient.HasBilling && <div className="col-sm-3">
+        {isFull && <div className="col-sm-3">
           <FileLine ctx={ctx.subCtx(p => p.generatedFile)} readOnly hideIfNull />
           <SearchValueLine ctx={ctx}
             findOptions={{
@@ -107,7 +126,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
         </div>
       </div>
 
-      {StatusReportClient.HasBilling && <div className="row">
+      {isFull && <div className="row">
         {StatusReportClient.Options.Goals && <div className="col-sm-3">
           {StatusReportClient.Options.Goals?.(ctx)}
         </div>
@@ -482,4 +501,3 @@ async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IDoma
     result.push(...externalProjectMembers.map(m => toLite(m, false, m.abbreviation || undefined)));
   return result.orderBy(m => getToString(m));
 }
-

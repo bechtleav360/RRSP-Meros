@@ -336,6 +336,8 @@ public enum ProjectStatusReportMessage
     LastReportDate0,
     AggregateChildrens,
     Reason,
+    Simple,
+    Full
 }
 
 public enum SpecialUserQueryType
