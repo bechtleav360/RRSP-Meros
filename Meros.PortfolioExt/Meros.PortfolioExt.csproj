@@ -33,6 +33,7 @@
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
 		<ProjectReference Include="..\Meros.Planning\Meros.Planning.csproj" />
 		<ProjectReference Include="..\Meros.Project\Meros.Project.csproj" />
+		<ProjectReference Include="..\Meros.Protocol\Meros.Protocol.csproj" />
 		<ProjectReference Include="..\Meros.Risk\Meros.Risk.csproj" />
 		<ProjectReference Include="..\Meros.Stakeholder\Meros.Stakeholder.csproj" />
 		<ProjectReference Include="..\Meros.StatusReport\Meros.StatusReport.csproj" />
