@@ -118,6 +118,40 @@ public class ProtocolController : ControllerBase
             return MimeMapping.GetFileStreamResult(new MemoryStream(file.BinaryFile), file.FileName);
         }
     }
+
+    [HttpPost("api/promt/changeProjectCryptoPass")]
+    public ActionResult<EntityPackTS>? ChangeProjectCryptoPass([FromBody, Required] ChangeCryptoPass changeCryptoPass)
+    {
+        using (var tr = new Transaction())
+        using (OperationLogic.AllowSave<MeetingProtocolEntity>())
+        using (OperationLogic.AllowSave<ProtocolPointEntity>())
+        {
+            var result = changeCryptoPass.project.ExecuteLite(ProjectProtocolOperation.ChangeEncryptionPassword, new ProjectSecretKeyModel
+            {
+                OldKey = changeCryptoPass.oldSecretKey,
+                NewKey = changeCryptoPass.newSecretKey
+            });
+            changeCryptoPass.meetingProtocols.SaveList();
+            changeCryptoPass.protocolPoints.SaveList();
+            tr.Commit();
+            return SignumServer.GetEntityPack(result);
+        }
+    }
+
+
+#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+    public class ChangeCryptoPass
+    {
+        public Lite<ProjectEntity> project;
+        public string oldSecretKey;
+        public string newSecretKey;
+        public MeetingProtocolEntity[] meetingProtocols;
+        public ProtocolPointEntity[] protocolPoints;
+    }
+#pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+
+
+
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
     public class RangeEventsRequest
     {

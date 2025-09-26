@@ -25,7 +25,8 @@ import { useAPI } from '@framework/Hooks'
 import {
   MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
   ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded,
-  DomainRoleProtocolMixin
+  DomainRoleProtocolMixin,
+  ProjectProtocolOperation
 } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { AccessLevel, MemberEntity, ExternalMemberEntity, IDomainMember, MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
@@ -34,6 +35,7 @@ import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { DateTime } from 'luxon'
 
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
+import ChangeEncryptionPassModal from './Templates/ChangeEncryptionPassModal'
 
 export namespace ProtocolClient {
   
@@ -328,6 +330,17 @@ export namespace ProtocolClient {
           return <ProtocolPointFilter ctx={TypeContext.root(model)} onChange={sfbc.search} scl={sfbc.searchControl!} />
       }
     });
+
+    Operations.addSettings(new EntityOperationSettings(ProjectProtocolOperation.ChangeEncryptionPassword, {
+      isVisible: eoc => false,
+      onClick: eoc => {
+        return ChangeEncryptionPassModal.show(eoc.getLite())
+          .then(entityPack => {
+            Operations.notifySuccess();
+          });
+      }
+    }));
+
   
     ProjectClient.Options.GetProtocolAccess = p => {
   
@@ -453,7 +466,20 @@ export namespace ProtocolClient {
     export function getRangeEvents(request: RangeEventsRequest, signal: AbortSignal): Promise<ProjectClient.OutlookEvent[]> {
       return ajaxPost({ url: `/api/rangeEvents`, signal }, request);
     }
+
+    export function changeProjectCryptoPass(changeCryptoPass: ChangeCryptoPass): Promise<EntityPack<ProjectEntity> | null> {
+      return ajaxPost({ url: `/api/promt/changeProjectCryptoPass` }, changeCryptoPass);
+    }
   }
+
+  interface ChangeCryptoPass {
+    project: Lite<ProjectEntity>;
+    oldSecretKey: string;
+    newSecretKey: string;
+    meetingProtocols: Array<MeetingProtocolEntity>;
+    protocolPoints: Array<ProtocolPointEntity>;
+  }
+
   
   export async function getMissingMembers(request: MissingMemberRequest): Promise<MissingMembersModel | null> {
   

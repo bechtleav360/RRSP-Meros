@@ -285,14 +285,6 @@ public enum MeetingProtocolEmailTemplateType
     External
 }
 
-public class ProjectSecretKeyModel : ModelEntity
-{
-    [StringLengthValidator(Max = 100)]
-    public string OldKey { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string NewKey { get; set; }
-}
 
 [AutoInit]
 public static class AccessTokenProtocol
@@ -325,4 +317,20 @@ public class DomainRoleProtocolMixin : MixinEntity
 
         return base.PropertyValidation(pi);
     }
+}
+
+[AutoInit]
+public static class ProjectProtocolOperation
+{
+    public static readonly ExecuteSymbol<ProjectEntity> ChangeEncryptionPassword;
+}
+
+
+public class ProjectSecretKeyModel : ModelEntity
+{
+    [StringLengthValidator(Max = 100)]
+    public string OldKey { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string NewKey { get; set; }
 }

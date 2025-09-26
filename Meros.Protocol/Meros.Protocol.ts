@@ -139,6 +139,10 @@ export interface ProjectProtocolMixin extends Entities.MixinEntity {
   emailTemplate: ProjectEmailTemplateEmbedded | null;
 }
 
+export namespace ProjectProtocolOperation {
+  export const ChangeEncryptionPassword : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectProtocolOperation.ChangeEncryptionPassword");
+}
+
 export const ProjectSecretKeyModel: Type<ProjectSecretKeyModel> = new Type<ProjectSecretKeyModel>("ProjectSecretKeyModel");
 export interface ProjectSecretKeyModel extends Entities.ModelEntity {
   Type: "ProjectSecretKeyModel";
