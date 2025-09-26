@@ -112,6 +112,9 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
           deps={[this.state.refreshKey]}
           findOptions={{ queryName: ProtocolPointEntity, filterOptions: this.getAllFilters(range) }}
           onRender={count => <div
+            aria-label={ProtocolPointDeadlineRange.niceToString(range)}
+            tabIndex={0}
+            role="button"
             className={classes("card btn btn-light", range == "Overdue" && count > 0 && "border-danger text-danger",   m.range == range && "active")}
             style={{ width: "100%", textAlign: "center" }}
             onClick={() => this.changeRange(range)}>
@@ -119,7 +122,7 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
               <h5 className="card-title">
                 {ProtocolPointDeadlineRange.niceToString(range)}
                 <br />
-                <span className={classes("badge mt-2", count ? (range == "Overdue" ? "bg-danger" : "bg-secondary") : "bg-light text-dark")}>{count}</span>
+                <span tabIndex={0} className={classes("badge mt-2", count ? (range == "Overdue" ? "bg-danger" : "bg-secondary") : "bg-light text-dark")}>{count}</span>
               </h5>
             </div>
           </div>
