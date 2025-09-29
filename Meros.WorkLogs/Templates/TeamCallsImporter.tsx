@@ -127,7 +127,7 @@ export function TeamsImporterModal(p: TeamsImporterModalProps): React.ReactEleme
         <button className="btn btn-primary sf-entity-button sf-ok-button" onClick={handleOkClicked} disabled={!Array.isArray(dates)}>
           {JavascriptMessage.ok.niceToString()}
         </button>
-        <button className="btn btn-light sf-entity-button sf-close-button" onClick={handleCancelClicked}>
+        <button className="btn btn-tertiary sf-entity-button sf-close-button" onClick={handleCancelClicked}>
           {JavascriptMessage.cancel.niceToString()}
         </button>
       </div>

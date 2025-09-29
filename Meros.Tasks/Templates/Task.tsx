@@ -154,7 +154,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
             {!ctx.value.isNew && <Tab eventKey="relationships" title={
               <SearchValue ref={relRef} findOptions={{ queryName: TaskRelationshipEntity, filterOptions: [{ token: TaskRelationshipEntity.token(a => a.fromTask), value: ctx4.value }] }}
                 onRender={val => <>
-                  <span className={classes("badge badge-pill", val ? "btn-secondary" : "btn-light")}>{val == undefined ? "…" : val}</span>
+                  <span className={classes("badge badge-pill", val ? "btn-secondary" : "btn-tertiary")}>{val == undefined ? "…" : val}</span>
                   &nbsp;
                   {TaskMessage.Relationships.niceToString()}
                 </>}
@@ -337,10 +337,10 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
       {
         !p.ctx.readOnly &&
         <div className="btn-toolbar">
-          {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button className="btn btn-light btn-sm" onClick={handleCreateRelatedTask}>
+          {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button className="btn btn-tertiary btn-sm" onClick={handleCreateRelatedTask}>
             <FontAwesomeIcon icon="plus" /> {TaskEntity.nicePluralName()}
           </button>}
-          {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button className="btn btn-light btn-sm" onClick={handleCreateRelationship}>
+          {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button className="btn btn-tertiary btn-sm" onClick={handleCreateRelationship}>
             <FontAwesomeIcon icon="link" /> {TaskRelationshipEntity.nicePluralName()}
           </button>}
         </div>

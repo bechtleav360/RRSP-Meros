@@ -115,7 +115,7 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
             aria-label={ProtocolPointDeadlineRange.niceToString(range)}
             tabIndex={0}
             role="button"
-            className={classes("card btn btn-light", range == "Overdue" && count > 0 && "border-danger text-danger",   m.range == range && "active")}
+            className={classes("card btn btn-tertiary", range == "Overdue" && count > 0 && "border-danger text-danger",   m.range == range && "active")}
             style={{ width: "100%", textAlign: "center" }}
             onClick={() => this.changeRange(range)}>
             <div className="card-body">
