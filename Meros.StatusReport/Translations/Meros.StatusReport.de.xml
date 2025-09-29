@@ -55,6 +55,7 @@
     <Member Name="AggregateChildrens" Description="Untergeordnete Elemente aggregieren" />
     <Member Name="AlternativeTextFor0IsNotSet" Description="Alternativtext für {0} ist nicht gesetzt!" />
     <Member Name="FirstAssignATemplateToThisProject" Description="Weisen Sie diesem Projekt zunächst eine Vorlage zu" />
+    <Member Name="Full" Description="Voll" />
     <Member Name="ImportantActivitiesInTheLastTwoWeeks" Description="Wichtige Aktivitäten in den letzten zwei Wochen" />
     <Member Name="ImportantActivitiesInTheNextTwoWeeks" Description="Wichtige Aktivitäten in den nächsten zwei Wochen" />
     <Member Name="ImportFromMilestones" Description="Import aus Meilensteinen" />
@@ -77,6 +78,7 @@
     <Member Name="RecentMilestones" Description="Jüngste Meilensteine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="ReportTemplate" Description="Berichtsvorlage" />
+    <Member Name="Simple" Description="Einfach" />
     <Member Name="SourceNotUpdated" Description="Quelle nicht aktualisiert" />
     <Member Name="StatusReportEmailTemplateIsNotConfigured" Description="E-Mail-Vorlage für den Statusbericht ist nicht konfiguriert" />
     <Member Name="StatusReportTemplateNotFound" Description="Statusberichtsvorlage nicht gefunden" />

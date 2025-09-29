@@ -65,6 +65,14 @@
     <Member Name="Program" Description="Programm" />
     <Member Name="Project" Description="Projekt" />
   </Type>
+  <Type Name="DomainParentEntity" Description="Übergeordnete Domäne">
+    <Member Name="Child" Description="Untergeordnet" />
+    <Member Name="Parent" Description="Übergeordnet" />
+  </Type>
+  <Type Name="DomainParentOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="DomainRoleBillingMixin">
     <Member Name="Billing" Description="Abrechnung" />
   </Type>
@@ -77,10 +85,12 @@
   </Type>
   <Type Name="DomainRoleMessage">
     <Member Name="_0CanNotBeSetFor1" Description="{0} kann nicht auf {1} eingestellt werden" />
+    <Member Name="Children" Description="Untergeordnete" />
     <Member Name="DomainMembers" Description="Domain-Mitglieder" />
     <Member Name="Domains" Description="Domains" />
     <Member Name="ModulesAccessLevel" Description="Zugriffsebene für Module" />
     <Member Name="MyDomainMember" Description="Mein Domain-Mitglied" />
+    <Member Name="Parent" Description="Übergeordnet" />
     <Member Name="Users" Description="Benutzer" />
   </Type>
   <Type Name="DomainRoleOperation">

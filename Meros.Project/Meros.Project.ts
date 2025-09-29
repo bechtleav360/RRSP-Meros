@@ -63,6 +63,18 @@ export type DomainLevel =
   "Program" |
   "Portfolio";
 
+export const DomainParentEntity: Type<DomainParentEntity> = new Type<DomainParentEntity>("DomainParent");
+export interface DomainParentEntity extends Entities.Entity {
+  Type: "DomainParent";
+  child: Entities.Lite<IDomainEntity>;
+  parent: Entities.Lite<IDomainEntity>;
+}
+
+export namespace DomainParentOperation {
+  export const Save : Operations.ExecuteSymbol<DomainParentEntity> = registerSymbol("Operation", "DomainParentOperation.Save");
+  export const Delete : Operations.DeleteSymbol<DomainParentEntity> = registerSymbol("Operation", "DomainParentOperation.Delete");
+}
+
 export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntity>("DomainRole");
 export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
@@ -80,6 +92,8 @@ export namespace DomainRoleMessage {
   export const Users: MessageKey = new MessageKey("DomainRoleMessage", "Users");
   export const MyDomainMember: MessageKey = new MessageKey("DomainRoleMessage", "MyDomainMember");
   export const _0CanNotBeSetFor1: MessageKey = new MessageKey("DomainRoleMessage", "_0CanNotBeSetFor1");
+  export const Parent: MessageKey = new MessageKey("DomainRoleMessage", "Parent");
+  export const Children: MessageKey = new MessageKey("DomainRoleMessage", "Children");
 }
 
 export namespace DomainRoleOperation {

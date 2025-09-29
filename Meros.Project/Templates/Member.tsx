@@ -3,8 +3,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, CheckboxLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
 import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
-import { MemberEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
-import { getMixin, getToString } from '@framework/Signum.Entities';
+import { DomainRoleEntity, IDomainEntity, MemberEntity, PortfolioEntity, ProgramEntity, ProjectEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
+import { getMixin, getToString, Lite } from '@framework/Signum.Entities';
 import { ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
 import { Finder } from '@framework/Finder';
@@ -34,6 +34,14 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
   var role = Finder.useInDB(ctx.value.user, UserEntity.token(a => a.role));
 
+  function getLevel(lite: Lite<IDomainEntity> | null) {
+    return lite == null ? null :
+      PortfolioEntity.isLite(lite) ? "Portfolio" :
+      ProgramEntity.isLite(lite) ? "Program" :
+        ProjectEntity.isLite(lite) ? "Project" :
+          null
+  }
+
   return (
     <div>
 
@@ -42,13 +50,19 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
           <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={() => refreshAbbreviation()} helpText={getToString(role)} />
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.domain)} />
+          <EntityLine ctx={ctx.subCtx(w => w.domain)} onChange={e => { ctx.value.role = null; forceUpdate(); }} />
         </div>
       </div>
 
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(w => w.role)} />
+          <EntityLine ctx={ctx.subCtx(w => w.role)} findOptions={{
+            queryName: DomainRoleEntity,
+            filterOptions: [{
+              token: DomainRoleEntity.token(a => a.level),
+              value: getLevel(ctx.value.domain)
+            }]
+          }} />
         </div>
         <div className="col-sm-6">
 

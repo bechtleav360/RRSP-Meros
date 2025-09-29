@@ -96,11 +96,6 @@ public static class InitiationRequestLogic
             
             InitiationRequestCache = sb.GlobalLazy(() => Database.Query<InitiationRequestEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(InitiationRequestEntity)));
             ProjectLogic.RegisterRetrieveFromCache((Lite<InitiationRequestEntity> ir) => ir.RetrieveFromCache());
-            PortfolioLogic.RegisterGetParent((Lite<InitiationRequestEntity> ir) =>
-            {
-                var initiationRequest = ir.RetrieveFromCache();
-                return initiationRequest.ParentProgramInitiationRequest ?? (Lite<IDomainEntity>?)initiationRequest.Portfolio;
-            });
 
             QueryLogic.Expressions.Register((InitiationRequestEntity pir) => pir.Parent())
                 .ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(ProjectEntity), typeof(PortfolioEntity)));
