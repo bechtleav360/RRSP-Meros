@@ -334,6 +334,8 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
             <label>
               {StatusReportEntity.nicePropertyName(a => a.overallProgress.status)}
               <div className="rounded-circle mt-1"
+                aria-label={`${StatusReportEntity.nicePropertyName(a => a.overallProgress.status)}: ${ctx.value.status}`}
+                aria-readonly={true}
                 style={{
                   width: "20px",
                   height: "20px",
