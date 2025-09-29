@@ -219,3 +219,22 @@ public class DomainRolePortfolioMixin : MixinEntity
         return base.PropertyValidation(pi);
     }
 }
+
+
+[EntityKind(EntityKind.System, EntityData.Master)]
+public class DomainParentEntity : Entity
+{
+    [UniqueIndex]
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity))]
+    public Lite<IDomainEntity> Child { get; set; }
+
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity> Parent { get; set; }
+}
+
+[AutoInit]
+public static class DomainParentOperation
+{
+    public static readonly ExecuteSymbol<DomainParentEntity> Save;
+    public static readonly DeleteSymbol<DomainParentEntity> Delete;
+}

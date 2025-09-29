@@ -60,7 +60,7 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
 
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
-      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       modalMaxWidth: true,
       autocomplete: fo => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
@@ -93,7 +93,7 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(DomainRoleEntity, a => import('./Templates/DomainRole')));
 
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
-      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       modalMaxWidth: true,
       autocomplete: fo => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
@@ -110,8 +110,9 @@ export namespace ProjectClient {
         })
       }
     }));
+
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
-      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'Always' : 'Never',
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       modalMaxWidth: true,
       autocomplete: fo => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({

@@ -204,7 +204,9 @@ public enum DomainRoleMessage
     Users,
     MyDomainMember,
     [Description("{0} can not be set for {1}")]
-    _0CanNotBeSetFor1
+    _0CanNotBeSetFor1,
+    Parent,
+    Children
 }
 
 public class MissingMembersModel : ModelEntity

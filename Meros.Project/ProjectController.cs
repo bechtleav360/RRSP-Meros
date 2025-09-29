@@ -10,7 +10,7 @@ public class ProjectController : ControllerBase
     [HttpPost("api/getParent")]
     public Lite<IDomainEntity>? GetParent([FromBody, Required] Lite<IDomainEntity> domain)
     {
-        return domain.GetParent();
+        return domain.Parent();
     }
 
     [HttpPost("api/notificationConfig")]
