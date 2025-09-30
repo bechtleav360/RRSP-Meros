@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Meros.Project;
 using Meros.Protocol;
 using System.ComponentModel.DataAnnotations;
+using Signum.Authorization;
 
 namespace Meros.Risk;
 
@@ -28,12 +29,15 @@ public class RiskController : ControllerBase
 
     RiskCategoryTableEntity? GetRiskTable(Lite<IDomainEntity> domain, RiskType riskType)
     {
-        var rm =
-            riskType == RiskType.Risk ? domain.InDB(a => ((Entity)a).Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable) :
-            riskType == RiskType.Chance ? domain.InDB(a => ((Entity)a).Mixin<DomainRiskMixin>().RiskManagement!.ChanceCategoryTable) :
-            throw new UnexpectedValueException(riskType);
+        using (AuthLogic.Disable())
+        {
+            var rm =
+                riskType == RiskType.Risk ? domain.InDB(a => ((Entity)a).Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable) :
+                riskType == RiskType.Chance ? domain.InDB(a => ((Entity)a).Mixin<DomainRiskMixin>().RiskManagement!.ChanceCategoryTable) :
+                throw new UnexpectedValueException(riskType);
 
-        return rm?.RetrieveFromCache();
+            return rm?.RetrieveFromCache();
+        }
     }
 
     [HttpGet("api/risk/getRiskCategoryTable/{riskType}/{liteKey}")]
