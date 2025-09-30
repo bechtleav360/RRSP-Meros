@@ -247,7 +247,17 @@ public static class PortfolioLogic
         };
 
         sb.Schema.EntityEvents<T>().PreUnsafeInsert += (query, constructor, entity) => throw new NotSupportedException();
-        sb.Schema.EntityEvents<T>().PreUnsafeUpdate += (update, entityQuery) => throw new NotSupportedException();
+        sb.Schema.EntityEvents<T>().PreUnsafeUpdate += (update, entityQuery) =>
+        {
+            if (update.SetterExpressions.Any(a => a.PropertyExpression.Body is MemberExpression me && me.Member.Name is
+                nameof(ProjectPortfolioMixin.Program) or
+                nameof(ProjectPortfolioMixin.Portfolio) or
+                nameof(ProgramEntity.Portfolio) or
+                nameof(PortfolioEntity.ParentPortfolio)))
+                throw new NotSupportedException("Not supported");
+
+            return null;
+        };
         sb.Schema.EntityEvents<T>().PreBulkInsert += isMlist => throw new NotSupportedException();
     }
 
