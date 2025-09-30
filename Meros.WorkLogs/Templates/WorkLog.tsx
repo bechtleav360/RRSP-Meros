@@ -127,7 +127,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
             style: "info",
             icon: "question",
             buttons: "yes_no_cancel",
-            buttonHtmlAttributes: b => b == "yes" || b == "no" || b == "cancel" ? { className: "btn-light" } : undefined,
+            buttonHtmlAttributes: b => b == "yes" || b == "no" || b == "cancel" ? { className: "btn-tertiary" } : undefined,
             buttonContent: b => <span>
               {renderWorkLocationIcon(b == "cancel" ? "Customer" : b == "no" ? "Office" : "Home")} &nbsp;
               {b == "cancel" ? WorkLocation.niceToString("Customer") : b == "no" ? WorkLocation.niceToString("Office") : WorkLocation.niceToString("Home")}

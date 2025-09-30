@@ -184,6 +184,7 @@ export function ColorCircle({ status, ...props }: ColorCircleProps): React.JSX.E
 
   return (<div className="rounded-circle"
     {...props}
+    aria-label={status}
     style={{
       width: "20px",
       height: "20px",
