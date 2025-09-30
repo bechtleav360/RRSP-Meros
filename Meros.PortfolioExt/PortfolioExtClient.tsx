@@ -137,15 +137,16 @@ export namespace PortfolioExtClient {
             });
           }
 
+          const formattedProgress = formatter.format(progress);
+
           return <div className='d-flex' onClick={handleClick} style={{ cursor: 'pointer' }}>
-            <div className="progress" style={{ width: 80, height: 13 }} title={(progress).toString()} onClick={handleClick} >
+            <div className="progress" style={{ width: 80, height: 13 }} title={formattedProgress} onClick={handleClick} >
               <div className="progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} onClick={handleClick} style={{
                 width: `${width}%`,
                 backgroundColor: progress < 0 ? 'red' : progress > 1 ? 'var(--bs-info)' : 'var(--bs-success)'
-              }} >{formatter.format(progress)}%</div>
+              }} >{formattedProgress}</div>
             </div>
           </div>;
-
         }
           , false, "centered-cell");
       }
