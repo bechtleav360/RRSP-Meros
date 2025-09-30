@@ -142,7 +142,7 @@
     <Member Name="Company" Description="Unternehmen" />
   </Type>
   <Type Name="ManagementOfficeEmbedded" Description="Geschäftsstelle">
-    <Member Name="Lead" Description="Blei" />
+    <Member Name="Lead" Description="Lead" />
     <Member Name="Team" Description="Team" />
   </Type>
   <Type Name="MemberEntity" Description="Mitglied" PluralDescription="Mitglieder" Gender="n">
