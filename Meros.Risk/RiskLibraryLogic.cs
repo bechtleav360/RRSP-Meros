@@ -4,17 +4,15 @@ using Meros.Project;
 namespace Meros.Risk;
 public static class RiskLibraryLogic
 {
-
     [AutoExpressionField]
-    public static IQueryable<Lite<ProjectEntity>> Projects(this RiskLibraryEntity e) =>
-        As.Expression(() => Database.Query<RiskEntity>().Where(a => a.RiskLibrary.Is(e)).Where(r => r.Domain is Lite<ProjectEntity>).Select(a => (Lite<ProjectEntity>)a.Domain));
+    public static IQueryable<Lite<IDomainEntity>> Domains(this RiskLibraryEntity e) =>
+        As.Expression(() => Database.Query<RiskEntity>().Where(a => a.RiskLibrary.Is(e)).Select(a => a.Domain));
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.NotDefined(MethodBase.GetCurrentMethod()))
         {
             sb.Include<RiskLibraryEntity>()
-                .WithExpressionTo(a => a.Projects())
                 .WithQuery(() => e => new
                 {
                     Entity = e,
@@ -25,6 +23,8 @@ public static class RiskLibraryLogic
                     e.ImpactOnBudget,
                     e.ImpactOnQuality,
                 });
+
+            QueryLogic.Expressions.Register((RiskLibraryEntity rl)=> rl.Domains()).ForceImplementations = Implementations.By(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity));
 
             RiskLibraryGraph.Register();
         }
