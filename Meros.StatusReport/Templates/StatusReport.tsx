@@ -52,7 +52,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
           <NextProjectStatusReport psr={ctx.value} />
         </div>
       </div>
-      <div className="row bg-light" >
+      <div className="row bg-tertiary" >
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(p => p.domain)} readOnly />
           <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
@@ -334,6 +334,8 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
             <label>
               {StatusReportEntity.nicePropertyName(a => a.overallProgress.status)}
               <div className="rounded-circle mt-1"
+                aria-label={`${StatusReportEntity.nicePropertyName(a => a.overallProgress.status)}: ${ctx.value.status}`}
+                aria-readonly={true}
                 style={{
                   width: "20px",
                   height: "20px",
@@ -417,17 +419,17 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
         </td>
       </tr>
       {(forceShow || hasFicticious) && <tr>
-        <td scope="row" className="bg-light py-1 ps-3 text-" >{ctx.niceName(a => a.tempReportingStatus)}</td>
-        <td className="bg-light" style={{ verticalAlign: "middle" }}> {ctx.value.tempReportingLastStatus && <div className="rounded-circle"
+        <td scope="row" className="bg-tertiary py-1 ps-3 text-" >{ctx.niceName(a => a.tempReportingStatus)}</td>
+        <td className="bg-tertiary" style={{ verticalAlign: "middle" }}> {ctx.value.tempReportingLastStatus && <div className="rounded-circle"
           style={{
             width: "20px",
             height: "20px",
             backgroundColor: getStatusColor(ctx.value.tempReportingLastStatus)
           }}
         />} </td>
-        <td className="bg-light py-1"> <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
-        <td className="bg-light py-1"> {!hasFicticious && <a href="#" className="sf-line-button sf-remove" onClick={e => { e.preventDefault(); setForceShow(false); }} title={p.ctx.niceName(a => a.tempReportingStatus)}><FontAwesomeIcon icon="xmark" title={EntityControlMessage.Remove.niceToString()} /></a>} </td>
-        <td className="bg-light py-1">
+        <td className="bg-tertiary py-1"> <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
+        <td className="bg-tertiary py-1"> {!hasFicticious && <a href="#" className="sf-line-button sf-remove" onClick={e => { e.preventDefault(); setForceShow(false); }} title={p.ctx.niceName(a => a.tempReportingStatus)}><FontAwesomeIcon icon="xmark" title={EntityControlMessage.Remove.niceToString()} /></a>} </td>
+        <td className="bg-tertiary py-1">
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingReason)} formGroupStyle="LabelColumns" label={ProjectStatusReportMessage.Reason.niceToString()} labelColumns={2} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
         </td>

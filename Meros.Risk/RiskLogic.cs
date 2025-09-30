@@ -284,6 +284,7 @@ public static class RiskLogic
         {
             new ConstructFrom<IDomainEntity>(RiskOperation.CreateRisk)
             {
+                CanConstruct = e => PropertyRoute.Construct((RiskEntity r) => r.Domain).GetImplementations().Types.Contains(e.GetType()) ? null : DomainRoleMessage.NotSupportedFor0.NiceToString(e.GetType().NiceName()),
                 Construct = (proj, args) =>
                 {
                     return new RiskEntity

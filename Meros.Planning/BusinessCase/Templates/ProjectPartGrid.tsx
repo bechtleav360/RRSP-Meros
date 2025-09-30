@@ -17,6 +17,7 @@ import ProjectDeliverables from '../../PSC/Templates/ProjectDeliverables';
 import ProjectConstraints from '../../PSC/Templates/ProjectConstraints';
 import ProjectAssumptions from '../../PSC/Templates/ProjectAssumptions';
 import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
+import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
 
 
 export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[] }): React.JSX.Element {
@@ -32,7 +33,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
           var items = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
-              { token: 'Domain', value: p.parentEntity.domain, frozen: true },
+              { token: p.type.typeName == MilestoneEntity.typeName ? 'Project' : 'Domain', value: p.parentEntity.domain, frozen: true },
               { token: 'Entity', operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true },
             ]
           }, { searchControlProps: { create: false } });

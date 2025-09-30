@@ -4,6 +4,7 @@ using Signum.Word;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using Signum.Alerts;
+using System.Linq.Expressions;
 
 namespace Meros.Project;
 
@@ -20,9 +21,13 @@ public static class DomainRoleLogic
     public static IQueryable<Lite<UserEntity>> Users(this IDomainEntity domain) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(domain.ToLite()) && !pm.Deleted).Select(a => a.User));
 
-    [AutoExpressionField]
-    public static MemberEntity? MyMember(this IDomainEntity domain) =>
-        As.Expression(() => domain.Members().SingleOrDefaultEx(a => a.User.Is(UserEntity.Current) && !a.Deleted));
+    internal static Expression<Func<IDomainEntity, MemberEntity?>> MyMemberExpression = (IDomainEntity domain) =>
+        domain.Members().SingleOrDefaultEx(a => a.User.Is(UserEntity.Current) && !a.Deleted);
+    [ExpressionField(nameof(MyMemberExpression))]
+    public static MemberEntity? MyMember(this IDomainEntity domain)
+    {
+        return domain.ToLite().GetMyMember();
+    }
 
     [AutoExpressionField]
     public static IQueryable<MemberEntity> Members(this IDomainEntity domain) =>
@@ -117,7 +122,6 @@ public static class DomainRoleLogic
     }
 
     
-    public static MemberEntity? GetMyMember(this IDomainEntity domain) => domain.ToLite().GetMyMember();
     public static MemberEntity? GetMyMember(this Lite<IDomainEntity> domain)
     {
         FrozenDictionary<Lite<IDomainEntity>, MemberEntity> dic = GetMembers(UserEntity.Current);

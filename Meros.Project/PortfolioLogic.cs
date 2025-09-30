@@ -1,5 +1,7 @@
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Signum.Authorization;
 using System.Collections.Frozen;
+using System.Linq.Expressions;
 
 namespace Meros.Project;
 
@@ -22,6 +24,32 @@ public static class PortfolioLogic
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this ProgramEntity e) =>
         As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().Program.Is(e)));
+
+
+    static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ChildrenExpression = (IDomainEntity p) =>
+       Administrator.QueryDisableAssertAllowed<DomainParentEntity>().Where(a => a.Parent.Is(p)).Select(a => a.Child);
+    [ExpressionField(nameof(ChildrenExpression))]
+    public static IEnumerable<Lite<IDomainEntity>> Children(this IDomainEntity p) =>
+        ChildrenCache.Value.TryGetC(p.ToLite()) ?? Enumerable.Empty<Lite<IDomainEntity>>();
+
+    static Expression<Func<Lite<IDomainEntity>, IEnumerable<Lite<IDomainEntity>>>> ChildrenLiteExpression = (Lite<IDomainEntity> p) =>
+       Administrator.QueryDisableAssertAllowed<DomainParentEntity>().Where(a => a.Parent.Is(p)).Select(a => a.Child);
+    [ExpressionField(nameof(ChildrenLiteExpression))]
+    public static IEnumerable<Lite<IDomainEntity>> Children(this Lite<IDomainEntity> p) =>
+        ChildrenCache.Value.TryGetC(p) ?? Enumerable.Empty<Lite<IDomainEntity>>();
+
+    static Expression<Func<IDomainEntity, Lite<IDomainEntity>?>> ParentExpression = (IDomainEntity child) =>
+        Administrator.QueryDisableAssertAllowed<DomainParentEntity>().SingleOrDefault(a => a.Child.Is(child))!.Parent;
+    [ExpressionField(nameof(ParentExpression))]
+    public static Lite<IDomainEntity>? Parent(this IDomainEntity child) => ParentCache.Value.TryGetC(child.ToLite());
+
+    static Expression<Func<Lite<IDomainEntity>, Lite<IDomainEntity>?>> ParentLiteExpression = (Lite<IDomainEntity> child) =>
+       Administrator.QueryDisableAssertAllowed<DomainParentEntity>().SingleOrDefault(a => a.Child.Is(child))!.Parent;
+    [ExpressionField(nameof(ParentLiteExpression))]
+    public static Lite<IDomainEntity>? Parent(this Lite<IDomainEntity> child) => ParentCache.Value.TryGetC(child);
+
+    static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, Lite<IDomainEntity>>> ParentCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ChildrenCache = null!;
 
     public static void Start(SchemaBuilder sb)
     {
@@ -50,6 +78,34 @@ public static class PortfolioLogic
                       e.EndYear,
                   });
 
+            sb.Include<DomainParentEntity>()
+                .WithQuery(() => e => new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Child,
+                    e.Parent,
+                });
+
+            RegisterEvents<ProjectEntity>(sb);
+            RegisterEvents<ProgramEntity>(sb);
+            RegisterEvents<PortfolioEntity>(sb);
+
+            QueryLogic.Expressions.Register((IDomainEntity d) => d.Parent(), DomainRoleMessage.Parent).Do(e =>
+            {
+                e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
+                e.ForceIsAllowed = () => null;
+            });
+
+            QueryLogic.Expressions.Register((IDomainEntity d) => d.Children(), DomainRoleMessage.Children).Do(e =>
+            { 
+                e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
+                e.ForceIsAllowed = () => null;
+            });
+
+            ParentCache = sb.GlobalLazy(() => Database.Query<DomainParentEntity>().ToFrozenDictionaryEx(a => a.Child, a => a.Parent), new InvalidateWith(typeof(DomainParentEntity)));
+            ChildrenCache = sb.GlobalLazy(() => ParentCache.Value.GroupBy(a=>a.Value, a=>a.Key).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainParentEntity)));
+
             PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));           
 
             sb.Include<ProgramEntity>()
@@ -67,15 +123,6 @@ public static class PortfolioLogic
 
             ProjectLogic.RegisterRetrieveFromCache((Lite<ProgramEntity> p) => p.RetrieveFromCache());
             ProjectLogic.RegisterRetrieveFromCache((Lite<PortfolioEntity> p) => p.RetrieveFromCache());
-
-            RegisterGetParent((Lite<ProjectEntity> p) =>
-            {
-                var project = p.RetrieveFromCache();
-                return project.Mixin<ProjectPortfolioMixin>().Program ?? (Lite<IDomainEntity>?)project.Mixin<ProjectPortfolioMixin>().Portfolio;
-            });
-
-            RegisterGetParent((Lite<ProgramEntity> p) => p.RetrieveFromCache().Portfolio);
-            RegisterGetParent((Lite<PortfolioEntity> p) => p.RetrieveFromCache().ParentPortfolio);
 
             QueryLogic.Queries.Register(PortfolioQuery.Domains, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
             {
@@ -140,6 +187,81 @@ public static class PortfolioLogic
         }
     }
 
+    private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity
+    {
+        sb.Schema.EntityEvents<T>().Saved += (T dom, SavedEventArgs args) =>
+        {
+            if (!args.WasSelfModified)
+                return;
+
+            var parent = 
+                dom is ProjectEntity proj ? (Lite<IDomainEntity>?)proj.Mixin<ProjectPortfolioMixin>().Program ?? proj.Mixin<ProjectPortfolioMixin>().Portfolio :
+                dom is ProgramEntity pro ? pro.Portfolio :
+                dom is PortfolioEntity por ? por.ParentPortfolio :
+                throw new UnexpectedValueException(dom);
+
+            using (AuthLogic.Disable())
+            {
+                if (args.WasNew)
+                {
+                    if (parent != null)
+                        new DomainParentEntity
+                        {
+                            Child = dom.ToLite(),
+                            Parent = parent
+                        }.Save();
+                }
+                else
+                {
+                    var dbParent = Database.Query<DomainParentEntity>().SingleOrDefault(a => a.Child.Is(dom));
+
+                    if (dbParent == null)
+                    {
+                        if (parent != null)
+                            new DomainParentEntity
+                            {
+                                Child = dom.ToLite(),
+                                Parent = parent
+                            }.Save();
+                    }
+                    else
+                    {
+                        if (parent == null)
+                            dbParent.Delete();
+
+                        else if (!dbParent.Parent.Is(parent))
+                        {
+                            dbParent.Parent = parent;
+                            dbParent.Save();
+                        }
+                    }
+                }
+            }
+        };
+
+        sb.Schema.EntityEvents<T>().PreUnsafeDelete += query =>
+        {
+            using (AuthLogic.Disable())
+                Database.Query<DomainParentEntity>().Where(a => query.Contains((T)a.Child.Entity)).UnsafeDelete();
+            return null;
+        };
+
+        sb.Schema.EntityEvents<T>().PreUnsafeInsert += (query, constructor, entity) => throw new NotSupportedException();
+        sb.Schema.EntityEvents<T>().PreUnsafeUpdate += (update, entityQuery) =>
+        {
+            if (update.SetterExpressions.Any(a => a.PropertyExpression.Body is MemberExpression me && me.Member.Name is
+                nameof(ProjectPortfolioMixin.Program) or
+                nameof(ProjectPortfolioMixin.Portfolio) or
+                nameof(ProgramEntity.Portfolio) or
+                nameof(PortfolioEntity.ParentPortfolio)))
+                throw new NotSupportedException("Not supported");
+
+            return null;
+        };
+        sb.Schema.EntityEvents<T>().PreBulkInsert += isMlist => throw new NotSupportedException();
+    }
+
+
     static ResetLazy<FrozenDictionary<Lite<PortfolioEntity>, PortfolioEntity>> PortfolioCache = null!;
     public static PortfolioEntity RetrieveFromCache(this Lite<PortfolioEntity> portfolio)
     {
@@ -151,18 +273,6 @@ public static class PortfolioLogic
     {
         return ProgramCache.Value.GetOrThrow(program);
     }
-
-    static Dictionary<Type, Func<Lite<IDomainEntity>, Lite<IDomainEntity>?>> GetParentDictionary = [];
-    public static void RegisterGetParent<T>(Func<Lite<T>, Lite<IDomainEntity>?> getParent)
-        where T : Entity, IDomainEntity
-    {
-        GetParentDictionary.Add(typeof(T), (Lite<IDomainEntity> e) => getParent((Lite<T>)e));
-    }
-    public static Lite<IDomainEntity>? GetParent(this Lite<IDomainEntity> domain)
-    {
-        return GetParentDictionary.GetOrThrow(domain.EntityType)(domain);
-    }
-
 }
 
 public class ProgramGraph : Graph<ProgramEntity>

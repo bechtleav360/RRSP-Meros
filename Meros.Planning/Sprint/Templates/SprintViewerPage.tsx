@@ -100,7 +100,7 @@ export default function SprintViewerPage(): React.JSX.Element {
   var members = useAPI(signal => Finder.fetchEntities({
     queryName: MemberEntity,
     filterOptions: [
-      { token: MemberEntity.token(s => s.domain.id), value: projectId },
+      { token: MemberEntity.token(s => s.domain).cast(ProjectEntity).append(a => a.id), value: projectId },
       { token: MemberEntity.token(s => s.deleted), operation: 'DistinctTo', value: true },
       { token: MemberEntity.token(s => s.entity.onlyForAccess), operation: 'DistinctTo', value: true }
     ]

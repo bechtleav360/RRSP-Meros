@@ -49,7 +49,7 @@ function CalendarModal(p: CalendarModalProps,): React.JSX.Element {
         <button className="btn btn-primary sf-entity-button sf-ok-button" onClick={handleOkClicked} disabled={dates.length == 0}>
           {JavascriptMessage.ok.niceToString()}
         </button>
-        <button className="btn btn-light sf-entity-button sf-close-button" onClick={handleCancelClicked}>
+        <button className="btn btn-tertiary sf-entity-button sf-close-button" onClick={handleCancelClicked}>
           {JavascriptMessage.cancel.niceToString()}
         </button>
       </div>
