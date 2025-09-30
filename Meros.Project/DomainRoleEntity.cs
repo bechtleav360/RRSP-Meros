@@ -206,7 +206,9 @@ public enum DomainRoleMessage
     [Description("{0} can not be set for {1}")]
     _0CanNotBeSetFor1,
     Parent,
-    Children
+    Children,
+    [Description("Not supported for {0}")]
+    NotSupportedFor0
 }
 
 public class MissingMembersModel : ModelEntity

@@ -58,14 +58,19 @@ export namespace RiskClient {
     DomainRoleOptions.registerMixin(DomainRoleRiskMixin, b => b.risk, RiskEntity.tryPropertyRoute(a => a.domain));
 
     Constructor.registerConstructor(RiskEntity, async props => {
+
       var proj = props?.domain ?? await ProjectClient.getProject()
   
       if (proj == null)
         return undefined;
   
       return await Operations.API.constructFromLite(proj, RiskOperation.CreateRisk);
-    });
-  
+    }, {});
+
+    Operations.addSettings(new EntityOperationSettings(RiskOperation.CreateRisk, {
+      hideOnCanExecute: true
+    }));
+
     Operations.addSettings(new EntityOperationSettings(RiskOperation.CreateRiskFromMilestone, {
       isVisible: () => false
     }));
