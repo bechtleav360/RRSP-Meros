@@ -131,6 +131,7 @@ export namespace ProjectClient {
     }));
 
     DomainRoleOptions.register(d => d.project, ["Project"]);
+    DomainRoleOptions.register(d => d.member, ["Project", "Program", "Portfolio"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.portfolio, ["Portfolio"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.program, ["Program"]);
 

@@ -57,6 +57,7 @@ public static class DomainRoleLogic
             sb.Include<MemberEntity>()
                 .WithExpressionFrom((IDomainEntity domain) => domain.Members())
                 .WithExpressionFrom((UserEntity u) => u.Members())
+                .WithUniqueIndex(m => new { m.User, m.Domain })
                 .WithQuery(() => e => new
                 {
                     Entity = e,

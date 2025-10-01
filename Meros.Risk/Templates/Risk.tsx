@@ -41,7 +41,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
 
     var libraryLite = await Finder.find<RiskLibraryEntity>({
       queryName: RiskLibraryEntity,
-      filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: ctx.value.domain, frozen: true }]
+      filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Domains").notAny(), value: ctx.value.domain, frozen: true }]
     });
 
     if (libraryLite == null)
