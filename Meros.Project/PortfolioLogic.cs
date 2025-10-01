@@ -118,6 +118,19 @@ public static class PortfolioLogic
                     e.Portfolio
                 });
 
+            new Graph<ProjectEntity, ProjectState>.Execute(ProjectProgramOperation.MoveToProgram)
+            {
+                FromStates = { ProjectState.Active },
+                ToStates = { ProjectState.Active },
+                Execute = (proj, args) =>
+                {
+                    var program = args.GetArg<Lite<ProgramEntity>>();
+
+                    proj.Mixin<ProjectPortfolioMixin>().Program = program;
+                    proj.Save();
+                },
+            }.Register();
+
             ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
             ProgramGraph.Register();
 

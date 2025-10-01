@@ -602,6 +602,10 @@ export namespace ProjectPositionOperation {
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
 }
 
+export namespace ProjectProgramOperation {
+  export const MoveToProgram : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectProgramOperation.MoveToProgram");
+}
+
 export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("ProjectState");
 export type ProjectState =
   "Active" |
