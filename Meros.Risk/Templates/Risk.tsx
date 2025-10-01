@@ -1,10 +1,8 @@
 import * as React from 'react'
-import { Binding, EntityDetail, EntityLine, EntityTable, FetchAndRemember, TypeContext, AutoLine } from '@framework/Lines';
+import { EntityDetail, EntityLine, EntityTable, TypeContext, AutoLine } from '@framework/Lines';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { Finder } from '@framework/Finder';
-import { Navigator } from '@framework/Navigator';
 import { EntityLink, SearchValueLine } from '@framework/Search';
-import HtmlEditor from '@extensions/Signum.HtmlEditor/HtmlEditor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Tabs } from 'react-bootstrap';
 import { Tab } from 'react-bootstrap';
@@ -13,9 +11,8 @@ import { is, liteKey, toLite } from '@framework/Signum.Entities'
 import { addAdditionalTabs } from '@framework/Frames/WidgetEmbedded';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import RiskMeasure, { ReadOnlyNumber } from './RiskMeasure';
-import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, DomainRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity } from '../Meros.Risk';
-import { ExternalMemberEntity, ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
-import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { RiskEntity, RiskMeasureEmbedded, DomainRiskMixin, RiskLibraryEntity, RiskMessage } from '../Meros.Risk';
+import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import { RiskClient } from '../RiskClient';
 
@@ -149,11 +146,11 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
               e.preventDefault();
               getFromLibrary().then(r => r && forceUpdate());
         }} >
-          <FontAwesomeIcon icon={"paste"} />&nbsp;{ProjectRiskMessage.GetRiskFromLibrary.niceToString()}
+          <FontAwesomeIcon icon={"paste"} />&nbsp;{RiskMessage.GetRiskFromLibrary.niceToString()}
         </button>
       </div>
       <Tabs id="appTabs" mountOnEnter>
-        <Tab eventKey="identification" title={ProjectRiskMessage.RiskIdentification.niceToString()}>
+        <Tab eventKey="identification" title={RiskMessage.RiskIdentification.niceToString()}>
           <div className="row">
             <div className="col-sm-6">
               <MemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.domain} />
@@ -172,7 +169,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
           </div>
         </Tab>
 
-        <Tab eventKey="assessment" title={<span> {ProjectRiskMessage.RiskAssessment.niceToString()} &nbsp;
+        <Tab eventKey="assessment" title={<span> {RiskMessage.RiskAssessment.niceToString()} &nbsp;
           <FontAwesomeIcon icon="circle" color={riskCategory?.color ?? "gray"} /> </span>} >
           <div className="row">
             <div className="col-sm-6">
@@ -209,7 +206,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
           </div>} />}
         </Tab>
 
-        <Tab eventKey="measures" title={ProjectRiskMessage.PlanningOfMeasures.niceToString()}>
+        <Tab eventKey="measures" title={RiskMessage.PlanningOfMeasures.niceToString()}>
           <div className="row">
             <div className="col-sm-6">
               <EntityDetail ctx={ctx.subCtx(b => b.preventive)} onChange={() => {
@@ -222,7 +219,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
                 getComponent={ectx => <RiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={true} />}
               />
               {ctx.value.preventive && <ReadOnlyNumber
-                label={ProjectRiskMessage.PreventiveMeasureCost.niceToString()}
+                label={RiskMessage.PreventiveMeasureCost.niceToString()}
                 value={ctx.value.preventive.costsInPD && projectDetail?.averageDailyRate ? ctx.value.preventive.costsInPD * projectDetail?.averageDailyRate : 0}
                 format="currency"
                 unit="€"
@@ -239,7 +236,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
                 getComponent={ectx => <RiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={false} />}
               />
               {ctx.value.corrective && <ReadOnlyNumber
-                label={ProjectRiskMessage.PreventiveMeasureCost.niceToString()}
+                label={RiskMessage.PreventiveMeasureCost.niceToString()}
                 value={ctx.value.corrective.costsInPD && projectDetail?.averageDailyRate ? ctx.value.corrective.costsInPD * projectDetail?.averageDailyRate : 0}
                 format="currency"
                 unit="€"
@@ -249,7 +246,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
           <AutoLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly={!ctx.value.preventive && !ctx.value.corrective} onChange={forceUpdate} />
         </Tab>
 
-        {!ctx.value.isNew && (ctx.value.preventive || ctx.value.corrective) && ctx.value.selectedMeasure && < Tab eventKey="riskRegister" title={ProjectRiskMessage.MeasureEvaluation.niceToString()}>
+        {!ctx.value.isNew && (ctx.value.preventive || ctx.value.corrective) && ctx.value.selectedMeasure && < Tab eventKey="riskRegister" title={RiskMessage.MeasureEvaluation.niceToString()}>
           <div className="row">
             <div className="col-sm-6">
               <AutoLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly />
@@ -262,7 +259,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
           <div className="row">
             <div className="col-sm-6">
               <fieldset>
-                <legend>{ProjectRiskMessage.EvaluationBeforeMeasurments.niceToString()}</legend>
+                <legend>{RiskMessage.EvaluationBeforeMeasurments.niceToString()}</legend>
                 <AutoLine ctx={ctx.subCtx(b => b.probability)} readOnly />
                 <AutoLine ctx={ctx.subCtx(b => b.impact)} readOnly />
                 <SearchValueLine ctx={ctx} valueToken={RiskEntity.token(a => a.entity).expression<number>("ImpactValue")} deps={[ctx.value]} />
@@ -271,7 +268,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
             </div>
             <div className="col-sm-6">
               <fieldset>
-                <legend>{ProjectRiskMessage.EvaluationByMeasuers.niceToString()}</legend>
+                <legend>{RiskMessage.EvaluationByMeasuers.niceToString()}</legend>
                 <AutoLine ctx={ctx.subCtx(b => b.measuredProbability)} />
                 <AutoLine ctx={ctx.subCtx(b => b.measuredImpact)} />
                 <SearchValueLine ctx={ctx} valueToken={RiskEntity.token(a => a.entity).expression<number>("MeasuredImpactValue")} deps={[ctx.value]} />

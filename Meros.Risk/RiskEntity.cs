@@ -121,6 +121,8 @@ public static class RiskOperation
     public static readonly ConstructSymbol<RiskEntity>.From<MilestoneEntity> CreateRiskFromMilestone;
     public static readonly ConstructSymbol<RiskEntity>.From<RiskEntity> CopyToAnotherProject;
     public static readonly ExecuteSymbol<RiskEntity> Save;
+    public static readonly ExecuteSymbol<RiskEntity> Escalate;
+    public static readonly ExecuteSymbol<RiskEntity> Deescalate;
     public static readonly DeleteSymbol<RiskEntity> Delete;
 }
 
@@ -207,7 +209,7 @@ public enum RiskType
     Issue
 }
 
-public enum ProjectRiskMessage
+public enum RiskMessage
 {
     [Description("RISK Management")]
     RiskManagement,
@@ -255,6 +257,10 @@ public enum ProjectRiskMessage
     TotalChanceValue,
     TotalMeasuredChanceValue,
     Escalated,
+    OnlyEscalatedRiskCanDeescalte,
+    [Description("There is not any escalation to `{0}`")]
+    ThereIsNotAnyEscalationTo0,
+    ParentPortfolioNotFound,
 }
 
 public class RiskManagementEmbedded : EmbeddedEntity

@@ -40,7 +40,7 @@ public class RiskLibraryEntity : Entity
 [AutoInit]
 public static class RiskLibraryOperation
 {
-    public static readonly ConstructSymbol<RiskLibraryEntity>.From<RiskEntity> CreateRiskLibraryFromProjectRisk;
+    public static readonly ConstructSymbol<RiskLibraryEntity>.From<RiskEntity> CreateRiskLibraryFromRisk;
     public static readonly ExecuteSymbol<RiskLibraryEntity> Save;
     public static readonly DeleteSymbol<RiskLibraryEntity> Delete;
 }

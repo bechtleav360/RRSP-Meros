@@ -17,7 +17,7 @@ import { Operations } from '@framework/Operations'
 import Risk from './Risk';
 import { JavascriptMessage, Lite, liteKey, parseLite, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
-import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage, DomainRiskMixin, RiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType, EscalationLevel } from '../Meros.Risk';
+import { RiskEntity, RiskMeasureEmbedded, RiskMessage, DomainRiskMixin, RiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType, EscalationLevel } from '../Meros.Risk';
 import { IDomainEntity, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
@@ -58,11 +58,11 @@ export default function RiskManagementPage(): React.JSX.Element {
   return (
     <div>
       <div>
-        <h3 className="my-2 display-6"><span>{ProjectRiskMessage.RiskManagement.niceToString()}</span></h3>
+        <h3 className="my-2 display-6"><span>{RiskMessage.RiskManagement.niceToString()}</span></h3>
       </div>
       <br />
        <div>
-          <h4>{ProjectRiskMessage.RiskRegister.niceToString()}</h4>
+          <h4>{RiskMessage.RiskRegister.niceToString()}</h4>
           <SearchControl
             hideFullScreenButton
             onCreate={sc => Constructor.construct(RiskEntity, { domain: domain }).then(r => r && Navigator.view(r))}
@@ -131,7 +131,7 @@ export default function RiskManagementPage(): React.JSX.Element {
 
                       return saveFile(response);
                     })
-                  }} >{ProjectRiskMessage.ExportToPdf.niceToString()} </Button>
+                  }} >{RiskMessage.ExportToPdf.niceToString()} </Button>
               },
               {
                 order: 11, button: <Button variant="outline-secondary" disabled={percentWordTemplate == null} style={{ opacity: percentWordTemplate == null ? 0.3 : undefined }}
@@ -142,7 +142,7 @@ export default function RiskManagementPage(): React.JSX.Element {
 
                       return saveFile(response);
                     })
-                  }} >{ProjectRiskMessage.ExportOnlyPercentToPdf.niceToString()} </Button>
+                  }} >{RiskMessage.ExportOnlyPercentToPdf.niceToString()} </Button>
               },
               {
                 order: 12, button: <Button variant="outline-secondary" onClick={async () => {
@@ -179,7 +179,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                     }
                   }
 
-                }} >{ProjectRiskMessage.ImportFromLibrary.niceToString()} </Button>
+                }} >{RiskMessage.ImportFromLibrary.niceToString()} </Button>
               },
               {
                 order: 13, button: <Button variant="outline-secondary" onClick={async () => {
@@ -197,21 +197,21 @@ export default function RiskManagementPage(): React.JSX.Element {
                       Operations.notifySuccess();
                     });
                   }
-                }} >{ProjectRiskMessage.ImportFromProtocolPoints.niceToString()} </Button>
+                }} >{RiskMessage.ImportFromProtocolPoints.niceToString()} </Button>
               },
 
             ]}
           />
           <br />
         {(riskCategoryTable == null || chanceCategoryTable == null) ?
-          <div className="alert alert-danger">{ProjectRiskMessage.RiskManagementSettingsIsEmpty.niceToString()} </div> :
+          <div className="alert alert-danger">{RiskMessage.RiskManagementSettingsIsEmpty.niceToString()} </div> :
           <div className="row">
             <div className="col-sm-0 col-lg-1 col-xl-2">
             </div>
 
             <div className="row">
               <div className="col-xl-6 text-center">
-                <h4>{ProjectRiskMessage.Risks.niceToString()}</h4>
+                <h4>{RiskMessage.Risks.niceToString()}</h4>
                 <RiskCategoryTableViewer entity={riskCategoryTable}
                   cellContent={cc =>
                     <SearchValue findOptions={{
@@ -253,7 +253,7 @@ export default function RiskManagementPage(): React.JSX.Element {
               </div>
 
               <div className="col-xl-6 text-center">
-                <h4>{ProjectRiskMessage.Chances.niceToString()}</h4>
+                <h4>{RiskMessage.Chances.niceToString()}</h4>
                 <RiskCategoryTableViewer entity={chanceCategoryTable}
                   cellContent={cc =>
                     <SearchValue findOptions={{
