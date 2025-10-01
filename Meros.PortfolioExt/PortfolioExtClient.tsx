@@ -408,9 +408,9 @@ export function BudgetCell(p: { cell: BudgetDTO }): React.JSX.Element {
     <OverlayTrigger
       placement={"bottom"}
       overlay={
-        <Tooltip >
-          <div style={{ color: 'black' }}>
-            <table className="table table-sm bg-light m-0">
+        <Tooltip style={{ "--bs-tooltip-max-width":  "unset"} as any} >
+          <div style={{ whiteSpace: 'nowrap' }}>
+            <table className="m-0">
               <tbody>
                 <tr>
                   <td className="text-cell">{PlannedBudgetMessage.Budget.niceToString()}</td>
