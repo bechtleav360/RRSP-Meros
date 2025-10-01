@@ -242,9 +242,9 @@ export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }): R
     <OverlayTrigger
       placement={"bottom"}
       overlay={
-        <Tooltip >
-          <div style={{ color: 'black' }}>
-            {<table className="table table-sm bg-light m-0">
+        <Tooltip style={{ "--bs-tooltip-max-width":  "unset"} as any} >
+          <div style={{ whiteSpace: 'nowrap' }}>
+            <table className="m-0">
               <tbody>
                 <tr>
                   <td className="text-cell">{StatusReportEntity.nicePropertyName(a => a.consumedTime.maxTime)}</td>
@@ -259,7 +259,7 @@ export function ConsumedTimeCell(p: { cell: ConsumedTimeStatisticsEmbedded }): R
                   <td className="numeric-cell">{numFormat.format(p.cell.billedTime) + " hrs"}</td>
                 </tr>
               </tbody>
-            </table>}
+            </table>
           </div>
         </Tooltip>
       }>

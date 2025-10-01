@@ -122,7 +122,7 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
               <h5 className="card-title">
                 {ProtocolPointDeadlineRange.niceToString(range)}
                 <br />
-                <span tabIndex={0} className={classes("badge mt-2", count ? (range == "Overdue" ? "bg-danger" : "bg-secondary") : "bg-light text-dark")}>{count}</span>
+                <span tabIndex={0} className={classes("badge mt-2", count ? (range == "Overdue" ? "bg-danger" : "bg-secondary") : "text-dark")} style={{ color: "var(--bs-body-color) !important" }}>{count}</span>
               </h5>
             </div>
           </div>
