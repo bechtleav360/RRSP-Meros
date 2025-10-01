@@ -20,6 +20,12 @@ public static class RiskLogic
     }
 
     [AutoExpressionField]
+    public static IQueryable<Lite<IDomainEntity>> EscallatedOwners(this RiskEntity e) =>
+    As.Expression(() => e.MListElements((RiskEntity r) => r.EscalationHistory).Where(s =>
+        s.Element.Type == EscalationType.Escalation && e.CurrentEscalationLevel > s.Element.FromEscalationLevel).Select(r => r.Element.From));
+
+
+    [AutoExpressionField]
     public static Lite<IDomainEntity>? FirstOwner(this RiskEntity e) =>
         As.Expression(() => e.EscalationHistory.Count > 0 ? e.EscalationHistory.OrderBy(a => a.DoneAt).First().From : null);
 
@@ -187,7 +193,11 @@ public static class RiskLogic
                         e.Priority,
                     }).ColumnDisplayName(a => a.Escalated, RiskMessage.Escalated));
 
-            MilestoneLogic.CreateRisk = e => {
+
+            QueryLogic.Expressions.Register((RiskEntity r) => r.EscallatedOwners());
+
+            MilestoneLogic.CreateRisk = e => 
+            {
                 if (e.Mixin<MilestoneRiskMixin>().AddToRisk && e.MilestoneRisk() == null)
                 {
                     e.Save();
