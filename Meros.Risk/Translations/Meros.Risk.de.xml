@@ -24,7 +24,7 @@
     <Member Name="Social" Description="Sozial" />
     <Member Name="Technical" Description="Technisch" />
   </Type>
-  <Type Name="ProjectRiskMessage">
+  <Type Name="RiskMessage">
     <Member Name="ActiveChances" Description="Aktive Chancen" />
     <Member Name="ActiveRisks" Description="Aktive Risiken" />
     <Member Name="Chances" Description="Chancen" />
@@ -72,9 +72,6 @@
   </Type>
   <Type Name="DomainRiskMixin">
     <Member Name="RiskManagement" Description="Risikomanagement" />
-  </Type>
-  <Type Name="ProjectRiskModel" Description="Projektrisiko">
-    <Member Name="Domain" Description="Domain" />
   </Type>
   <Type Name="ProtocolRiskMixin">
     <Member Name="Risk" Description="Risiko" />
@@ -184,7 +181,7 @@
     <Member Name="Title" Description="Titel" />
   </Type>
   <Type Name="RiskLibraryOperation">
-    <Member Name="CreateRiskLibraryFromProjectRisk" Description="Risikobibliothek aus Projektrisiko erstellen" />
+    <Member Name="CreateRiskLibraryFromRisk" Description="Risikobibliothek aus Projektrisiko erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>

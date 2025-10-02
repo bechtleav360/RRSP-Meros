@@ -1,5 +1,7 @@
 using Meros.Project;
 using Meros.Protocol;
+using Signum.Authorization;
+using Signum.Entities;
 using Signum.Word;
 
 namespace Meros.Risk;
@@ -16,6 +18,12 @@ public static class RiskLogic
     {
         get { return getRiskManagementReportTemplate(); }
     }
+
+    [AutoExpressionField]
+    public static IQueryable<Lite<IDomainEntity>> EscallatedOwners(this RiskEntity e) =>
+    As.Expression(() => e.MListElements((RiskEntity r) => r.EscalationHistory).Where(s =>
+        s.Element.Type == EscalationType.Escalation && e.CurrentEscalationLevel > s.Element.FromEscalationLevel).Select(r => r.Element.From));
+
 
     [AutoExpressionField]
     public static Lite<IDomainEntity>? FirstOwner(this RiskEntity e) =>
@@ -183,9 +191,13 @@ public static class RiskLogic
                         e.Category,
                         e.SelectedMeasure,
                         e.Priority,
-                    }).ColumnDisplayName(a => a.Escalated, ProjectRiskMessage.Escalated));
+                    }).ColumnDisplayName(a => a.Escalated, RiskMessage.Escalated));
 
-            MilestoneLogic.CreateRisk = e => {
+
+            QueryLogic.Expressions.Register((RiskEntity r) => r.EscallatedOwners());
+
+            MilestoneLogic.CreateRisk = e => 
+            {
                 if (e.Mixin<MilestoneRiskMixin>().AddToRisk && e.MilestoneRisk() == null)
                 {
                     e.Save();
@@ -226,33 +238,33 @@ public static class RiskLogic
                 }
             };
 
-            QueryLogic.Expressions.Register((RiskEntity e) => e.ImpactValue(), ProjectRiskMessage.ImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValue(), ProjectRiskMessage.RiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValuePercent(), ProjectRiskMessage.RiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveMeasureCost(), ProjectRiskMessage.PreventiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveTotalValue(), ProjectRiskMessage.PreventiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveMeasureCost(), ProjectRiskMessage.CorrectiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveTotalValue(), ProjectRiskMessage.CorrectiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasure(), ProjectRiskMessage.CostOfMeasure).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredImpactValue(), ProjectRiskMessage.MeasuredImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValue(), ProjectRiskMessage.MeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValuePercent(), ProjectRiskMessage.MeasuredRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveReducedRiskValuePercent(), ProjectRiskMessage.PreventiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveReducedRiskValuePercent(), ProjectRiskMessage.CorrectiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasurePercent(), ProjectRiskMessage.CostOfMeasurePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasureDescription(), ProjectRiskMessage.MeasureDescription);
-            QueryLogic.Expressions.Register((RiskEntity e) => e.ReducedRiskValue(), ProjectRiskMessage.ReducedRiskValue);
-            QueryLogic.Expressions.Register((RiskEntity e) => e.Escalated(), ProjectRiskMessage.Escalated);
+            QueryLogic.Expressions.Register((RiskEntity e) => e.ImpactValue(), RiskMessage.ImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValue(), RiskMessage.RiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValuePercent(), RiskMessage.RiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveMeasureCost(), RiskMessage.PreventiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveTotalValue(), RiskMessage.PreventiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveMeasureCost(), RiskMessage.CorrectiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveTotalValue(), RiskMessage.CorrectiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasure(), RiskMessage.CostOfMeasure).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredImpactValue(), RiskMessage.MeasuredImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValue(), RiskMessage.MeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValuePercent(), RiskMessage.MeasuredRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveReducedRiskValuePercent(), RiskMessage.PreventiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveReducedRiskValuePercent(), RiskMessage.CorrectiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasurePercent(), RiskMessage.CostOfMeasurePercent).Do(ex => { ex.ForceFormat = "p0"; });
+            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasureDescription(), RiskMessage.MeasureDescription);
+            QueryLogic.Expressions.Register((RiskEntity e) => e.ReducedRiskValue(), RiskMessage.ReducedRiskValue);
+            QueryLogic.Expressions.Register((RiskEntity e) => e.Escalated(), RiskMessage.Escalated);
           
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalRiskValue(), ProjectRiskMessage.TotalRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredRiskValue(), ProjectRiskMessage.TotalMeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalRiskValue(), RiskMessage.TotalRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredRiskValue(), RiskMessage.TotalMeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
 
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalChanceValue(), ProjectRiskMessage.TotalChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredChanceValue(), ProjectRiskMessage.TotalMeasuredChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalChanceValue(), RiskMessage.TotalChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredChanceValue(), RiskMessage.TotalMeasuredChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
 
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveRisks(), ProjectRiskMessage.ActiveRisks);
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveChances(), ProjectRiskMessage.ActiveChances);
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.RisksAndChances(), ProjectRiskMessage.RisksAndChances);
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveRisks(), RiskMessage.ActiveRisks);
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveChances(), RiskMessage.ActiveChances);
+            QueryLogic.Expressions.Register((ProjectEntity e) => e.RisksAndChances(), RiskMessage.RisksAndChances);
 
             QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ProtocolPointRisk(), ProtocolMessage.ProtocolPointRisk);
             
@@ -425,6 +437,68 @@ public static class RiskLogic
                 },
             }.Register();
 
+            new Execute(RiskOperation.Escalate)
+            {
+                CanExecute = e => GetNextEscalationLevel(e) is Escalation.Error error ? error.Message : null,
+                Execute = (e, _) =>
+                {
+                    var escalation = GetNextEscalationLevel(e);
+                    if (escalation is Escalation.Error error)
+                        throw new ApplicationException(error.Message);
+
+                    if (escalation is not Escalation.Success succ)
+                        throw new UnexpectedValueException(escalation);
+
+                    using (AuthLogic.Disable())
+                    {
+
+                        e.EscalationHistory.Add(new RiskEscalationEmbedded
+                        {
+                            From = e.Domain,
+                            FromEscalationLevel = e.CurrentEscalationLevel,
+                            To = succ.EscalateTo,
+                            DoneAt = Clock.Now,
+                            DoneBy = UserEntity.Current,
+                            Type = EscalationType.Escalation,
+                        });
+                        e.Domain = succ.EscalateTo;
+                        e.CurrentEscalationLevel = succ.EscalationLevel;
+                        e.Save();
+                    }
+                },
+            }.Register();
+
+            new Execute(RiskOperation.Deescalate)
+            {
+                CanExecute = e => e.EscalationHistory.Count == 0 ? RiskMessage.OnlyEscalatedRiskCanDeescalte.NiceToString() :
+                    !e.EscalationHistory.Any(s => s.To.Is(e.Domain) && s.Type == EscalationType.Escalation) ?
+                    RiskMessage.ThereIsNotAnyEscalationTo0.NiceToString(e.Domain.ToString()) : null,
+
+                Execute = (e, _) =>
+                {
+                    var lastEscalation = e.EscalationHistory.Where(h => h.To.Is(e.Domain) && h.Type == EscalationType.Escalation)
+                        .OrderByDescending(h => h.DoneAt).FirstEx();
+
+                    using (AuthLogic.Disable())
+                    {
+
+                        e.EscalationHistory.Add(new RiskEscalationEmbedded
+                        {
+                            From = e.Domain,
+                            FromEscalationLevel = e.CurrentEscalationLevel,
+                            To = lastEscalation.From,
+                            DoneAt = Clock.Now,
+                            DoneBy = UserEntity.Current,
+                            Type = EscalationType.Deescalation
+                        });
+                        e.Domain = lastEscalation.From;
+                        e.CurrentEscalationLevel = lastEscalation.FromEscalationLevel;
+
+                        e.Save();
+                    }
+                },
+            }.Register();
+
             new Delete(RiskOperation.Delete)
             {
                 Delete = (e, _) =>
@@ -440,7 +514,47 @@ public static class RiskLogic
             }.Register();
         }
 
-        public static Func<Lite<IDomainEntity>, EscalationLevel> GetEscalationLevel = (e) => EscalationLevel.Project;
+        record Escalation
+        {
+            public record Error(string Message) : Escalation;
+
+            public record Success(EscalationLevel EscalationLevel, Lite<IDomainEntity> EscalateTo) : Escalation;
+        }
+
+        private static Escalation GetNextEscalationLevel(RiskEntity e)
+        {
+            var parent = e.Domain.Parent();
+            return parent switch
+            {
+                Lite<ProgramEntity> program => new Escalation.Success(EscalationLevel.Program, program),
+                Lite<PortfolioEntity> portfolio =>
+                ((PortfolioLiteModel)portfolio.Model!).Type == PortfolioType.Portfolio ?
+                new Escalation.Success(EscalationLevel.Portfolio, portfolio) :
+                new Escalation.Success(EscalationLevel.SuperPortfolio, portfolio),
+                null => new Escalation.Error(RiskMessage.ParentPortfolioNotFound.NiceToString()),
+                _ => throw new InvalidOperationException($"Unknown parent of type `{parent.GetType()}`")
+            };
+        }
+
+        public static EscalationLevel GetEscalationLevel(Lite<IDomainEntity> domain)
+        {
+            if (domain is Lite<ProjectEntity>)
+                return EscalationLevel.Project;
+
+            if (domain is Lite<ProgramEntity>)
+                return EscalationLevel.Program;
+
+            if (domain is Lite<PortfolioEntity> port)
+            {
+                return ((PortfolioLiteModel)port.Model!).Type switch
+                {
+                    PortfolioType.Portfolio => EscalationLevel.Portfolio,
+                    PortfolioType.OrganizationalPortfolio => EscalationLevel.SuperPortfolio,
+                    var a => throw new UnexpectedValueException(a),
+                };
+            }
+            throw new UnexpectedValueException(domain);
+        }
 
         private static Lite<IDomainMember>? GetMemberFromDestinationProject(Lite<ProjectEntity> project, Lite<IDomainMember>? memberLite)
         {

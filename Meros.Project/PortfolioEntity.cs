@@ -129,6 +129,12 @@ public static class ProgramOperation
     public static readonly DeleteSymbol<ProgramEntity> Delete;
 }
 
+[AutoInit]
+public static class ProjectProgramOperation
+{
+    public static readonly ExecuteSymbol<ProjectEntity> MoveToProgram;
+}
+
 public enum PortfolioType
 {
     Portfolio,

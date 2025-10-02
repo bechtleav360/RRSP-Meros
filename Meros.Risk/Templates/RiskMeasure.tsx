@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, AutoLine } from '@framework/Lines';
 import { SearchValueLine } from '@framework/Search';
-import { RiskEntity, RiskMeasureEmbedded, ProjectRiskMessage } from '../Meros.Risk';
+import { RiskEntity, RiskMeasureEmbedded, RiskMessage } from '../Meros.Risk';
 import { useForceUpdate } from '@framework/Hooks';
 import { toNumberFormat } from '@framework/Reflection';
 
@@ -14,7 +14,7 @@ export default function RiskMeasure(p: { ctx: TypeContext<RiskMeasureEmbedded>, 
       <AutoLine ctx={ctx.subCtx(c => c.measureDescription)} />
       <AutoLine ctx={ctx.subCtx(c => c.reducedRiskValue)} onChange={forceUpdate} />
       <ReadOnlyNumber
-        label={ProjectRiskMessage.ReducedRiskPercent.niceToString()}
+        label={RiskMessage.ReducedRiskPercent.niceToString()}
         value={p.overallValue && ctx.value.reducedRiskValue ? ctx.value.reducedRiskValue / p.overallValue : 0}
         format="percent"
       />

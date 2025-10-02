@@ -40,7 +40,7 @@ public static class StatusReportExtraLogic
                     if (e.Domain is Lite<ProjectEntity> pr)
                     {
                         if (!e.MeasureDescription().HasText())
-                            return ProjectRiskMessage.MeasureIsNotDefined.NiceToString();
+                            return RiskMessage.MeasureIsNotDefined.NiceToString();
                         if (!e.RiskDescription.HasText())
                             return ValidationMessage._0IsEmpty.NiceToString(ModifiableEntity.NicePropertyName(() => e.RiskDescription));
                         if (pr.RetrieveFromCache().LastStatusReport() == null)

@@ -120,6 +120,18 @@ export namespace RiskClient {
         }
       }
     }));
+
+    Operations.addSettings(new EntityOperationSettings(RiskOperation.Escalate, {
+      hideOnCanExecute: true,
+      icon: 'arrow-up',
+      color: 'secondary',
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(RiskOperation.Deescalate, {
+      hideOnCanExecute: true,
+      icon: 'arrow-down',
+      color: 'secondary',
+    }));
   }
   
   export namespace API {

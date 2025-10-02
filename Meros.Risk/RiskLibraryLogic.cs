@@ -34,7 +34,7 @@ public static class RiskLibraryLogic
     {
         public static void Register()
         {
-            new ConstructFrom<RiskEntity>(RiskLibraryOperation.CreateRiskLibraryFromProjectRisk)
+            new ConstructFrom<RiskEntity>(RiskLibraryOperation.CreateRiskLibraryFromRisk)
             {
                 Construct = (risk, args) =>
                 {

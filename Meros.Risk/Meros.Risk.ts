@@ -51,53 +51,6 @@ export type PESTELCategoryType =
   "Ecological" |
   "Legal";
 
-export namespace ProjectRiskMessage {
-  export const RiskManagement: MessageKey = new MessageKey("ProjectRiskMessage", "RiskManagement");
-  export const RiskIdentification: MessageKey = new MessageKey("ProjectRiskMessage", "RiskIdentification");
-  export const RiskAssessment: MessageKey = new MessageKey("ProjectRiskMessage", "RiskAssessment");
-  export const PlanningOfMeasures: MessageKey = new MessageKey("ProjectRiskMessage", "PlanningOfMeasures");
-  export const MeasureEvaluation: MessageKey = new MessageKey("ProjectRiskMessage", "MeasureEvaluation");
-  export const EvaluationBeforeMeasurments: MessageKey = new MessageKey("ProjectRiskMessage", "EvaluationBeforeMeasurments");
-  export const EvaluationByMeasuers: MessageKey = new MessageKey("ProjectRiskMessage", "EvaluationByMeasuers");
-  export const ImpactValue: MessageKey = new MessageKey("ProjectRiskMessage", "ImpactValue");
-  export const RiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "RiskValue");
-  export const CostOfMeasure: MessageKey = new MessageKey("ProjectRiskMessage", "CostOfMeasure");
-  export const MeasuredImpactValue: MessageKey = new MessageKey("ProjectRiskMessage", "MeasuredImpactValue");
-  export const MeasuredRiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "MeasuredRiskValue");
-  export const MeasureDescription: MessageKey = new MessageKey("ProjectRiskMessage", "MeasureDescription");
-  export const MeasureIsNotDefined: MessageKey = new MessageKey("ProjectRiskMessage", "MeasureIsNotDefined");
-  export const PreventiveMeasureCost: MessageKey = new MessageKey("ProjectRiskMessage", "PreventiveMeasureCost");
-  export const CorrectiveMeasureCost: MessageKey = new MessageKey("ProjectRiskMessage", "CorrectiveMeasureCost");
-  export const ReducedRiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "ReducedRiskValue");
-  export const ReducedRiskPercent: MessageKey = new MessageKey("ProjectRiskMessage", "ReducedRiskPercent");
-  export const PreventiveTotalValue: MessageKey = new MessageKey("ProjectRiskMessage", "PreventiveTotalValue");
-  export const CorrectiveTotalValue: MessageKey = new MessageKey("ProjectRiskMessage", "CorrectiveTotalValue");
-  export const ExportToPdf: MessageKey = new MessageKey("ProjectRiskMessage", "ExportToPdf");
-  export const RiskManagementSettingsIsEmpty: MessageKey = new MessageKey("ProjectRiskMessage", "RiskManagementSettingsIsEmpty");
-  export const GetRiskFromLibrary: MessageKey = new MessageKey("ProjectRiskMessage", "GetRiskFromLibrary");
-  export const TotalRiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalRiskValue");
-  export const TotalMeasuredRiskValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalMeasuredRiskValue");
-  export const InvalidDocumentFormat: MessageKey = new MessageKey("ProjectRiskMessage", "InvalidDocumentFormat");
-  export const InvalidProejctRiskDocumentFile: MessageKey = new MessageKey("ProjectRiskMessage", "InvalidProejctRiskDocumentFile");
-  export const RiskRegister: MessageKey = new MessageKey("ProjectRiskMessage", "RiskRegister");
-  export const RiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "RiskValuePercent");
-  export const MeasuredRiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "MeasuredRiskValuePercent");
-  export const ExportOnlyPercentToPdf: MessageKey = new MessageKey("ProjectRiskMessage", "ExportOnlyPercentToPdf");
-  export const PreventiveReducedRiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "PreventiveReducedRiskValuePercent");
-  export const CorrectiveReducedRiskValuePercent: MessageKey = new MessageKey("ProjectRiskMessage", "CorrectiveReducedRiskValuePercent");
-  export const CostOfMeasurePercent: MessageKey = new MessageKey("ProjectRiskMessage", "CostOfMeasurePercent");
-  export const ImportFromLibrary: MessageKey = new MessageKey("ProjectRiskMessage", "ImportFromLibrary");
-  export const ImportFromProtocolPoints: MessageKey = new MessageKey("ProjectRiskMessage", "ImportFromProtocolPoints");
-  export const Risks: MessageKey = new MessageKey("ProjectRiskMessage", "Risks");
-  export const Chances: MessageKey = new MessageKey("ProjectRiskMessage", "Chances");
-  export const ActiveRisks: MessageKey = new MessageKey("ProjectRiskMessage", "ActiveRisks");
-  export const ActiveChances: MessageKey = new MessageKey("ProjectRiskMessage", "ActiveChances");
-  export const RisksAndChances: MessageKey = new MessageKey("ProjectRiskMessage", "RisksAndChances");
-  export const TotalChanceValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalChanceValue");
-  export const TotalMeasuredChanceValue: MessageKey = new MessageKey("ProjectRiskMessage", "TotalMeasuredChanceValue");
-  export const Escalated: MessageKey = new MessageKey("ProjectRiskMessage", "Escalated");
-}
-
 export const ProtocolRiskMixin: Type<ProtocolRiskMixin> = new Type<ProtocolRiskMixin>("ProtocolRiskMixin");
 export interface ProtocolRiskMixin extends Entities.MixinEntity {
   Type: "ProtocolRiskMixin";
@@ -236,7 +189,7 @@ export interface RiskLibraryEntity extends Entities.Entity {
 }
 
 export namespace RiskLibraryOperation {
-  export const CreateRiskLibraryFromProjectRisk : Operations.ConstructSymbol_From<RiskLibraryEntity, RiskEntity> = registerSymbol("Operation", "RiskLibraryOperation.CreateRiskLibraryFromProjectRisk");
+  export const CreateRiskLibraryFromRisk : Operations.ConstructSymbol_From<RiskLibraryEntity, RiskEntity> = registerSymbol("Operation", "RiskLibraryOperation.CreateRiskLibraryFromRisk");
   export const Save : Operations.ExecuteSymbol<RiskLibraryEntity> = registerSymbol("Operation", "RiskLibraryOperation.Save");
   export const Delete : Operations.DeleteSymbol<RiskLibraryEntity> = registerSymbol("Operation", "RiskLibraryOperation.Delete");
 }
@@ -263,12 +216,64 @@ export type RiskMeasureType =
   "Preventive" |
   "Corrective";
 
+export namespace RiskMessage {
+  export const RiskManagement: MessageKey = new MessageKey("RiskMessage", "RiskManagement");
+  export const RiskIdentification: MessageKey = new MessageKey("RiskMessage", "RiskIdentification");
+  export const RiskAssessment: MessageKey = new MessageKey("RiskMessage", "RiskAssessment");
+  export const PlanningOfMeasures: MessageKey = new MessageKey("RiskMessage", "PlanningOfMeasures");
+  export const MeasureEvaluation: MessageKey = new MessageKey("RiskMessage", "MeasureEvaluation");
+  export const EvaluationBeforeMeasurments: MessageKey = new MessageKey("RiskMessage", "EvaluationBeforeMeasurments");
+  export const EvaluationByMeasuers: MessageKey = new MessageKey("RiskMessage", "EvaluationByMeasuers");
+  export const ImpactValue: MessageKey = new MessageKey("RiskMessage", "ImpactValue");
+  export const RiskValue: MessageKey = new MessageKey("RiskMessage", "RiskValue");
+  export const CostOfMeasure: MessageKey = new MessageKey("RiskMessage", "CostOfMeasure");
+  export const MeasuredImpactValue: MessageKey = new MessageKey("RiskMessage", "MeasuredImpactValue");
+  export const MeasuredRiskValue: MessageKey = new MessageKey("RiskMessage", "MeasuredRiskValue");
+  export const MeasureDescription: MessageKey = new MessageKey("RiskMessage", "MeasureDescription");
+  export const MeasureIsNotDefined: MessageKey = new MessageKey("RiskMessage", "MeasureIsNotDefined");
+  export const PreventiveMeasureCost: MessageKey = new MessageKey("RiskMessage", "PreventiveMeasureCost");
+  export const CorrectiveMeasureCost: MessageKey = new MessageKey("RiskMessage", "CorrectiveMeasureCost");
+  export const ReducedRiskValue: MessageKey = new MessageKey("RiskMessage", "ReducedRiskValue");
+  export const ReducedRiskPercent: MessageKey = new MessageKey("RiskMessage", "ReducedRiskPercent");
+  export const PreventiveTotalValue: MessageKey = new MessageKey("RiskMessage", "PreventiveTotalValue");
+  export const CorrectiveTotalValue: MessageKey = new MessageKey("RiskMessage", "CorrectiveTotalValue");
+  export const ExportToPdf: MessageKey = new MessageKey("RiskMessage", "ExportToPdf");
+  export const RiskManagementSettingsIsEmpty: MessageKey = new MessageKey("RiskMessage", "RiskManagementSettingsIsEmpty");
+  export const GetRiskFromLibrary: MessageKey = new MessageKey("RiskMessage", "GetRiskFromLibrary");
+  export const TotalRiskValue: MessageKey = new MessageKey("RiskMessage", "TotalRiskValue");
+  export const TotalMeasuredRiskValue: MessageKey = new MessageKey("RiskMessage", "TotalMeasuredRiskValue");
+  export const InvalidDocumentFormat: MessageKey = new MessageKey("RiskMessage", "InvalidDocumentFormat");
+  export const InvalidProejctRiskDocumentFile: MessageKey = new MessageKey("RiskMessage", "InvalidProejctRiskDocumentFile");
+  export const RiskRegister: MessageKey = new MessageKey("RiskMessage", "RiskRegister");
+  export const RiskValuePercent: MessageKey = new MessageKey("RiskMessage", "RiskValuePercent");
+  export const MeasuredRiskValuePercent: MessageKey = new MessageKey("RiskMessage", "MeasuredRiskValuePercent");
+  export const ExportOnlyPercentToPdf: MessageKey = new MessageKey("RiskMessage", "ExportOnlyPercentToPdf");
+  export const PreventiveReducedRiskValuePercent: MessageKey = new MessageKey("RiskMessage", "PreventiveReducedRiskValuePercent");
+  export const CorrectiveReducedRiskValuePercent: MessageKey = new MessageKey("RiskMessage", "CorrectiveReducedRiskValuePercent");
+  export const CostOfMeasurePercent: MessageKey = new MessageKey("RiskMessage", "CostOfMeasurePercent");
+  export const ImportFromLibrary: MessageKey = new MessageKey("RiskMessage", "ImportFromLibrary");
+  export const ImportFromProtocolPoints: MessageKey = new MessageKey("RiskMessage", "ImportFromProtocolPoints");
+  export const Risks: MessageKey = new MessageKey("RiskMessage", "Risks");
+  export const Chances: MessageKey = new MessageKey("RiskMessage", "Chances");
+  export const ActiveRisks: MessageKey = new MessageKey("RiskMessage", "ActiveRisks");
+  export const ActiveChances: MessageKey = new MessageKey("RiskMessage", "ActiveChances");
+  export const RisksAndChances: MessageKey = new MessageKey("RiskMessage", "RisksAndChances");
+  export const TotalChanceValue: MessageKey = new MessageKey("RiskMessage", "TotalChanceValue");
+  export const TotalMeasuredChanceValue: MessageKey = new MessageKey("RiskMessage", "TotalMeasuredChanceValue");
+  export const Escalated: MessageKey = new MessageKey("RiskMessage", "Escalated");
+  export const OnlyEscalatedRiskCanDeescalte: MessageKey = new MessageKey("RiskMessage", "OnlyEscalatedRiskCanDeescalte");
+  export const ThereIsNotAnyEscalationTo0: MessageKey = new MessageKey("RiskMessage", "ThereIsNotAnyEscalationTo0");
+  export const ParentPortfolioNotFound: MessageKey = new MessageKey("RiskMessage", "ParentPortfolioNotFound");
+}
+
 export namespace RiskOperation {
   export const CreateRisk : Operations.ConstructSymbol_From<RiskEntity, Project.IDomainEntity> = registerSymbol("Operation", "RiskOperation.CreateRisk");
   export const CreateRiskFromProtocolPoint : Operations.ConstructSymbol_From<RiskEntity, Protocol.ProtocolPointEntity> = registerSymbol("Operation", "RiskOperation.CreateRiskFromProtocolPoint");
   export const CreateRiskFromMilestone : Operations.ConstructSymbol_From<RiskEntity, Protocol.MilestoneEntity> = registerSymbol("Operation", "RiskOperation.CreateRiskFromMilestone");
   export const CopyToAnotherProject : Operations.ConstructSymbol_From<RiskEntity, RiskEntity> = registerSymbol("Operation", "RiskOperation.CopyToAnotherProject");
   export const Save : Operations.ExecuteSymbol<RiskEntity> = registerSymbol("Operation", "RiskOperation.Save");
+  export const Escalate : Operations.ExecuteSymbol<RiskEntity> = registerSymbol("Operation", "RiskOperation.Escalate");
+  export const Deescalate : Operations.ExecuteSymbol<RiskEntity> = registerSymbol("Operation", "RiskOperation.Deescalate");
   export const Delete : Operations.DeleteSymbol<RiskEntity> = registerSymbol("Operation", "RiskOperation.Delete");
 }
 

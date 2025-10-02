@@ -8,7 +8,7 @@ import { JavascriptMessage, Lite, liteKey, parseLite } from '@framework/Signum.E
 import { auto } from '@popperjs/core';
 import * as React from 'react';
 import { IDomainEntity, ProjectEntity } from '../../../Meros/Meros.Project/Meros.Project';
-import { ProjectRiskMessage, RiskCategoryTableEntity, RiskEntity } from '../../../Meros/Meros.Risk/Meros.Risk';
+import { RiskMessage, RiskCategoryTableEntity, RiskEntity } from '../../../Meros/Meros.Risk/Meros.Risk';
 import { RiskCategoryTableViewer } from '../../../Meros/Meros.Risk/Templates/RiskCategoryTable';
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient';
 import { useParams, useSearchParams } from 'react-router-dom';
