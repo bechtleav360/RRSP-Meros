@@ -275,6 +275,18 @@ public static class ProtocolLogic
         }
     }
 
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<MeetingProtocolEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
+        DomainRoleLogic.RegisterDomain<ProtocolPointEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
+        DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Project, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
+        DomainRoleLogic.RegisterDomain<ProtocolTemplateEntity>(pt => pt.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
+
+        TypeConditionLogic.Register(ProtocolCondition.Confidential, (MeetingProtocolEntity pro) => pro.Domain is Lite<ProjectEntity> && pro.IsConfidential && !pro.Participants.Any(p => p.Member is MemberEntity && ((MemberEntity)p.Member).User.Is(UserEntity.Current)));
+        TypeConditionLogic.Register(ProtocolCondition.Confidential, (ProtocolPointEntity pp) => pp.Domain is Lite<ProjectEntity> && pp.MeetingProtocol != null && pp.MeetingProtocol.Entity.InCondition(ProtocolCondition.Confidential));
+
+        TypeConditionLogic.Register(ProtocolCondition.Private, (ProtocolPointEntity pp) => pp.Domain is Lite<ProjectEntity> && pp.IsPrivate && !pp.CreatedBy.Is(UserEntity.Current) && (pp.Responsible != null && pp.Responsible.Entity is MemberEntity && !((MemberEntity)pp.Responsible.Entity).User.Is(UserEntity.Current)));
+    }
 
     public class ProtocolPointGraph : Graph<ProtocolPointEntity>
     {

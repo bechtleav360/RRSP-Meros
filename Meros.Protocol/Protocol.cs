@@ -1,6 +1,7 @@
 using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Project.Orders;
+using Signum.Authorization.Rules;
 using Signum.Files;
 
 namespace Meros.Protocol;
@@ -333,4 +334,11 @@ public class ProjectSecretKeyModel : ModelEntity
 
     [StringLengthValidator(Max = 100)]
     public string NewKey { get; set; }
+}
+
+[AutoInit]
+public static class ProtocolCondition
+{
+    public static TypeConditionSymbol Confidential;
+    public static TypeConditionSymbol Private;
 }

@@ -411,6 +411,49 @@ public static class TaskLogic
         }
     }
 
+    public static void RegisterTypeConditions()
+    {
+        RegisterDomainWithFullSync<BoardEntity>(b => b.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<ColumnEntity>(c => c.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        RegisterDomainWithFullSync<LabelEntity>(l => l.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        RegisterDomainWithFullSync<TaskEntity>(t => t.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));
+        TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
+        TypeConditionLogic.Register(DomainCondition.Domain_Admin, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Admin) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Admin));
+        TypeConditionLogic.Register(SyncCondition.FullSynchronization, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(SyncCondition.FullSynchronization) || tr.ToTask.Entity.InCondition(SyncCondition.FullSynchronization));
+        RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<CommentEntity>(c => c.Task.Entity.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<AttachmentEntity>(a => a.Task.Entity.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<SynchronizationEntity>(a => a.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+    }
+
+    public static void RegisterDomainWithFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, bool compile = false, PropertyRoute? overridePr = null,
+        Func<T, Lite<IDomainEntity>>? getDomainFunc = null)
+        where T : Entity
+    {
+        DomainRoleLogic.RegisterDomainCondition<T>(DomainCondition.Domain_Read, getDomain, getAccessLevel, compile, getDomainFunc, AccessLevel.Read);
+        DomainRoleLogic.RegisterDomainCondition<T>(DomainCondition.Domain_Write, getDomain, getAccessLevel, compile, getDomainFunc, AccessLevel.Write);
+        DomainRoleLogic.RegisterDomainCondition<T>(DomainCondition.Domain_Admin, getDomain, getAccessLevel, compile, getDomainFunc, AccessLevel.Admin);
+
+        var pr = overridePr ?? PropertyRoute.Construct(getDomain);
+        DomainRoleLogic.RegisterDomainQueryContext<T>(pr, getAccessLevel);
+
+        RegisterFullSync(getDomain, compile);
+    }
+
+    static void RegisterFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool registerCompile) where T : Entity
+    {
+        if (registerCompile)
+            TypeConditionLogic.Register(SyncCondition.FullSynchronization,
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<ProjectTaskMixin>().SyncIntegration != null,
+                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<ProjectTaskMixin>().SyncIntegration != null
+                );
+        else
+            TypeConditionLogic.Register(SyncCondition.FullSynchronization,
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<ProjectTaskMixin>().SyncIntegration != null);
+    }
+
     public static TaskEntity SetTaskNumberAndRoute(this TaskEntity t)
     {
         using (ExecutionMode.Global())

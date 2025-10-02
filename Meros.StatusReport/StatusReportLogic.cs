@@ -152,6 +152,13 @@ public static class StatusReportLogic
             }.Register();
         }
     }
+    
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport);
+        DomainRoleLogic.RegisterDomain<StatusReportTemplateEntity>(srt => srt.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport);
+        DomainRoleLogic.RegisterParentsDomain<StatusReportEntity>(DomainCondition.ByParentDomain, sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport, compile: true);
+    }
 
     internal static void FixIsLast(Lite<IDomainEntity> domain, Lite<CustomerEntity>? customer)
     {

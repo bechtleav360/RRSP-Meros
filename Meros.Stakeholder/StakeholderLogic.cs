@@ -132,4 +132,11 @@ public static class StakeholderLogic
                 });
         }
     }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<StakeholderEntity>(s => s.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
+        DomainRoleLogic.RegisterDomain<StakeholderLogEntity>(s => s.Stakeholder.Entity.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
+        DomainRoleLogic.RegisterDomain<StakeholderTemplateEntity>(s => s.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
+    }
 }

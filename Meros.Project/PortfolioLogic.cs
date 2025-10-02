@@ -200,6 +200,15 @@ public static class PortfolioLogic
         }
     }
 
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
+        DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterParentsDomain<ProgramEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
+        DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentProgram, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, true);
+    }
+
     private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity
     {
         sb.Schema.EntityEvents<T>().Saved += (T dom, SavedEventArgs args) =>

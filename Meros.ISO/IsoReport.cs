@@ -2,6 +2,7 @@
 using Meros.Project;
 using Meros.Project.Orders;
 using Signum.Authorization;
+using Signum.Authorization.Rules;
 using Signum.Mailing.Templates;
 using Signum.Scheduler;
 using Signum.Utilities.Reflection;

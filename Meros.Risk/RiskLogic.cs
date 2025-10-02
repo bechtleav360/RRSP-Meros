@@ -290,6 +290,12 @@ public static class RiskLogic
         }
     }
 
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<RiskEntity>(r => r.Domain, dr => dr.Mixin<DomainRoleRiskMixin>().Risk);
+        DomainRoleLogic.RegisterDomain<RiskTemplateEntity>(rt => rt.Domain, dr => dr.Mixin<DomainRoleRiskMixin>().Risk);
+    }
+
     public class ProjectRiskGraph : Graph<RiskEntity>
     {
         public static void Register()

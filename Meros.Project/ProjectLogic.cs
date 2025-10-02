@@ -1,3 +1,4 @@
+using Meros.Project.Customers;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
@@ -160,6 +161,21 @@ public static class ProjectLogic
             ProjectClassificationLogic.Start(sb);
             DomainRoleLogic.Start(sb);
         }
+    }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<MemberEntity>(m => m.Domain, dr => dr.Member, compile: true);
+        DomainRoleLogic.RegisterDomain<ExternalMemberEntity>(em => em.Domain, dr => dr.Member);
+
+        DomainRoleLogic.RegisterDomain<ProjectEntity>(prj => prj.ToLite(), dr => dr.Project, compile: true, overridePr: PropertyRoute.Root(typeof(ProjectEntity)));
+        DomainRoleLogic.RegisterDomain<ProjectClassificationEntity>(pc => pc.Project, dr => dr.Project);
+        DomainRoleLogic.RegisterDomains<PlanningGroupEntity>(pg => pg.Projects, dr => dr.Project, overridePr: PropertyRoute.Construct((PlanningGroupEntity p) => p.Projects[0]));
+        DomainRoleLogic.RegisterDomains<CustomerEntity>(c => c.Projects().Select(a => a.ToLite()), dr => dr.Project, overridePr: PropertyRoute.Construct((CustomerProjectEntity p) => p.Project),
+            getDomainsFunc: c => c.ToLite().GetProjects());
+        DomainRoleLogic.RegisterDomain<CustomerProjectEntity>(cp => cp.Project, dr => dr.Project, compile: true);
+        DomainRoleLogic.RegisterDomains<UserEntity>(u => u.Domains().Select(p => p.ToLite()), dr => dr.Project, overridePr: PropertyRoute.Construct((MemberEntity p) => p.Domain),
+            getDomainsFunc: u => u.ToLite().GetMembers().Select(a => a.Value.Domain));
     }
 
     static ResetLazy<FrozenDictionary<Lite<ProjectEntity>, ProjectEntity>> ProjectCache = null!;
