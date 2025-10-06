@@ -1,3 +1,4 @@
+using Aspose.Pdf;
 using Meros.Planning.PSC;
 using Meros.Planning.WorkPackage;
 using Meros.Project;
@@ -14,7 +15,22 @@ public class PortfolioExtController : ControllerBase
         if (lite == null)
             return [];
 
-        if (lite is Lite<ProgramEntity> program)
+        if (lite is Lite<ProjectEntity> project)
+        {
+            var prj = project.RetrieveFromCache();
+            var node = new PlanOverviewInfo
+            {
+                Lite = prj.ToLite(),
+                Parent = lite,
+                StartDate = prj.PlannedStartDate,
+                EndDate = prj.PlannedEndDate,
+                Progress = prj.Goals().Average(a => a.Progress),
+                Level = PlanLevel.Project,
+                ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
+            };
+            return [node];
+        }
+        else if (lite is Lite<ProgramEntity> program)
         {
             var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().Program.Is(program))
                 .Select(prj => new PlanOverviewInfo
