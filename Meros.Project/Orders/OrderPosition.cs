@@ -33,7 +33,7 @@ public class OrderPositionEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string OrderReference { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public Guid? LegacyId { get; set; }
 
     public Lite<OrderProjectEntity> Order { get; set; }

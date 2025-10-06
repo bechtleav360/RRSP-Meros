@@ -14,7 +14,7 @@ public class ProjectTaskMixin : MixinEntity
     [StringLengthValidator(Min = 1, Max = 10)]
     public string Prefix { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public Guid? TfsLegacyId { get; set; }
 
     public SyncIntegrationEmbedded? SyncIntegration { get; set; }

@@ -9,10 +9,10 @@ public class ColumnEntity : Entity
     [StringLengthValidator(Min = 2, Max = 100)]
     public string Name { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public Guid? TfsLegacyId { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public string? JiraLegacyId { get; set; }
 
     [StringLengthValidator(Max = 100)]

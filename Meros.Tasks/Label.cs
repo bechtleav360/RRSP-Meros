@@ -9,7 +9,7 @@ public class LabelEntity : Entity
     [StringLengthValidator(Min = 1, Max = 300)]
     public string Name { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public Guid? TfsLegacyId { get; set; }
     
     public string? JiraLegacyId { get; set; }
@@ -82,7 +82,7 @@ public class LabelTypeEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public LabelKind? Kind { get; set; }
 
     [AutoExpressionField]

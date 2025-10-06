@@ -18,7 +18,7 @@ public class OrderProjectEntity : Entity
 
     public OrderState State { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string? NavisionOrderNumber { get; set; }
 

@@ -16,10 +16,10 @@ public class InitiationRequestEntity : Entity, IDomainEntity
 
     public Lite<InitiationRequestEntity>? ParentProgramInitiationRequest { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public Lite<ProjectEntity>? AssignedProject { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public Lite<ProgramEntity>? AssignedProgram { get; set; }
 
     public Lite<UserEntity>? Manager { get; set; }

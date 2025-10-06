@@ -358,7 +358,7 @@ public class UserQueryMixin : MixinEntity
     {
     }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public SpecialUserQueryType? SpecialUserQuery { get; set; }
 }
 
