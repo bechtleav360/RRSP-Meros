@@ -23,7 +23,7 @@ public static class SprintLogic
             MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectSprintMixin));
 
             sb.Include<SprintEntity>()
-                .WithUniqueIndex(e => new {e.Project, e.Number})
+                .WithUniqueIndex(e => new { e.Project, e.Number })
                 .WithExpressionFrom((ProjectEntity p) => p.Sprints())
                 .WithVirtualMList(s => s.LockedWeeks, w => w.Sprint)
                 .WithQuery(() => e => new
@@ -40,7 +40,7 @@ public static class SprintLogic
             SprintGraph.Register();
 
             sb.Include<SprintWeekEntity>()
-                  .WithUniqueIndex(s => new {s.Sprint, s.WeekNumber})
+                  .WithUniqueIndex(s => new { s.Sprint, s.WeekNumber })
                   .WithSave(SprintWeekOperation.Save)
                   .WithDelete(SprintWeekOperation.Delete)
                   .WithQuery(() => e => new
@@ -55,7 +55,7 @@ public static class SprintLogic
                   .WithSave(SprintDayOperation.Save)
                   .WithDelete(SprintDayOperation.Delete)
                   .WithExpressionFrom((TaskEntity t) => t.SprintDays())
-                  .WithUniqueIndex(e => new {e.Sprint, e.User, e.Date, e.IsWeeklyGoal })
+                  .WithUniqueIndex(e => new { e.Sprint, e.User, e.Date, e.IsWeeklyGoal })
                   .WithQuery(() => e => new
                   {
                       Entity = e,
