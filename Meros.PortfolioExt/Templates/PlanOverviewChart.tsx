@@ -7,18 +7,7 @@ import { useAPI, useUpdatedRef } from '@framework/Hooks';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { PlanOverviewInfo } from '../PortfolioExtClient';
 import { PlanLevelColorConfigEntity } from '../Meros.PortfolioExt';
-
-
-export const PLAN_LINE_COLOR = '#e2e6e9';
-export const PLAN_HEADER_COLOR = 'var(--bs-tertiary-bg)';
-export const PLAN_ROW_EDITING = '#f0fbff';
-export const PLAN_ROW_READONLY = '#e9ecef';
-export const PLAN_TEXT_READONLY = '#A19F9D';
-
-const PLAN_WP_DONE = '#75b798';
-const PLAN_WP_LACK_OF_RESOURCE = '#ffa50057';
-const PLAN_WEEK_DAY = '#6C757D';
-const PLAN_DEPENDENCY = '#6C757D';
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
 
 interface PlanDay {
   day: string;

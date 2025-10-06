@@ -8,7 +8,6 @@ import { DateTime } from 'luxon'
 import { useEffect } from 'react'
 import { toNumberFormat } from '@framework/Reflection'
 import { FontAwesomeIcon } from '../../../Framework/Signum/React/Lines'
-import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PlanOverviewChart } from './PlanOverviewChart'
 import * as AppContext from "@framework/AppContext"
 import { Navigator } from "@framework/Navigator"
 import { Finder } from '../../../Framework/Signum/React/Finder'
@@ -16,7 +15,8 @@ import { PlanOverviewInfo, PortfolioExtClient } from '../PortfolioExtClient'
 import { ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage'
 import { PlanLevel } from '../Meros.PortfolioExt'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
-
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
+import { PlanOverviewChart } from './PlanOverviewChart'
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
