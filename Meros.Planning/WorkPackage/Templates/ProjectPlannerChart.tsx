@@ -13,16 +13,16 @@ import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Script
 import { Color } from '@framework/Basics/Color'
 
 export const PLAN_LINE_COLOR = '#e2e6e9';
-export const PLAN_HEADER_COLOR = '#f2f4f6';
+export const PLAN_HEADER_COLOR = 'var(--bs-tertiary-bg)';
 export const PLAN_ROW_EDITING = '#f0fbff';
 export const PLAN_ROW_READONLY = '#e9ecef';
 export const PLAN_TEXT_READONLY = '#A19F9D';
 
-const PLAN_WP_DONE = '#75b798';
-const PLAN_WP_LACK_OF_RESOURCE = '#ffa50057';
-const PLAN_WEEK_DAY = '#6C757D';
-const PLAN_DEPENDENCY = '#6C757D';
-const PLAN_PREVIOUS = '#A370F7';
+export const PLAN_WP_DONE = '#75b798';
+export const PLAN_WP_LACK_OF_RESOURCE = '#ffa50057';
+export const PLAN_WEEK_DAY = '#6C757D';
+export const PLAN_DEPENDENCY = '#6C757D';
+export const PLAN_PREVIOUS = '#A370F7';
 
 interface PlanDay {
   day: string;

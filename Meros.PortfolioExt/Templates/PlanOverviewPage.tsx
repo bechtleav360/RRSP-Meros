@@ -1,39 +1,42 @@
 import * as React from 'react'
 import { useParams } from "react-router-dom"
 import { useAPI, useForceUpdate, useVersion } from '@framework/Hooks'
-import { Entity, getToString, JavascriptMessage, liteKey, toLite } from '@framework/Signum.Entities'
+import { Entity, getToString, JavascriptMessage, liteKey, parseLite, toLite } from '@framework/Signum.Entities'
 import { classes, softCast } from '../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
 import { DateTime } from 'luxon'
 import { useEffect } from 'react'
 import { toNumberFormat } from '@framework/Reflection'
 import { FontAwesomeIcon } from '../../../Framework/Signum/React/Lines'
-import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PlanOverviewChart } from './PlanOverviewChart'
 import * as AppContext from "@framework/AppContext"
 import { Navigator } from "@framework/Navigator"
 import { Finder } from '../../../Framework/Signum/React/Finder'
 import { PlanOverviewInfo, PortfolioExtClient } from '../PortfolioExtClient'
 import { ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage'
 import { PlanLevel } from '../Meros.PortfolioExt'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
+import { PlanOverviewChart } from './PlanOverviewChart'
 
-
-export default function PlanOverviewPage(): string | React.JSX.Element {
+export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
-  const forceUpdate = useForceUpdate();
+  return params.liteKey == null ? null : <PlanOverview liteKey={params.liteKey} />;
+}
 
+export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
   const [version, updateVersion] = useVersion();
-
-  const [expandedNodes, setExpandedNodes] = React.useState<string[]>([params.liteKey ?? '']);
+  const expandFirstNode = !ProjectEntity.isLite(parseLite(p.liteKey));
+  const [expandedNodes, setExpandedNodes] = React.useState<string[]>([expandFirstNode ? p.liteKey! : '']);
   const [cachedProjects, setCachedProjects] = React.useState<string[]>([]);
   const divRef = React.useRef<HTMLDivElement>(null);
 
-  const nodes = useAPI(() => !params.liteKey ? Promise.resolve(null) : PortfolioExtClient.API.getPlanOverviewInfo(params.liteKey).then(list => {
+  const nodes = useAPI(() => !p.liteKey ? Promise.resolve(null) : PortfolioExtClient.API.getPlanOverviewInfo(p.liteKey).then(list => {
     var map = list.toMap(l => liteKey(l.lite));
     list.orderBy(a => a.parent?.id ?? '0').forEach(n => {
       n.depth = n.parent != null ? map.get(liteKey(n.parent))!.depth + 1 : 0;
     });
     return list;
-  }), [params.liteKey]);
+  }), [p.liteKey]);
 
   useEffect(() => {
     if (divRef.current) {
@@ -60,7 +63,7 @@ export default function PlanOverviewPage(): string | React.JSX.Element {
       return;
 
     let sDate = DateTime.fromISO(nodes.min(n => n.startDate)!, { zone: 'utc' }).startOf('day').minus({ 'week': 1 }).startOf('week');
-    var planStartDate = DateTime.now().toUTC().startOf('day').minus({ 'week': 1 }).startOf('week'); 
+    var planStartDate = DateTime.now().toUTC().startOf('day').minus({ 'week': 1 }).startOf('week');
     if (!sDate.isValid && (!viewStartDate || planStartDate < viewStartDate))
       setViewStartDate(planStartDate);
 
@@ -75,7 +78,7 @@ export default function PlanOverviewPage(): string | React.JSX.Element {
         setViewEndDate(endDate.endOf('week'));
     }
     if (eDate.isValid && (!viewEndDate || eDate > viewEndDate))
-      setViewEndDate(eDate);    
+      setViewEndDate(eDate);
   }, [nodes]);
 
   if (nodes === undefined)
@@ -108,7 +111,7 @@ export default function PlanOverviewPage(): string | React.JSX.Element {
             nodes={nodes}
             setExpanded={node => {
 
-              if (expandedNodes.contains( liteKey(node.lite))) {
+              if (expandedNodes.contains(liteKey(node.lite))) {
                 var descendants = getDescendants(liteKey(node.lite), nodes);
                 setExpandedNodes(list => list.filter(n => !descendants.contains(n)));
                 return;
@@ -118,7 +121,7 @@ export default function PlanOverviewPage(): string | React.JSX.Element {
                 Finder.getResultTableTyped({
                   queryName: ProjectWorkPackageEntity,
                   filterOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.projectPlan), value: node.projectPlan }],
-                  pagination: { mode: 'All' } 
+                  pagination: { mode: 'All' }
                 }, {
                   lite: ProjectWorkPackageEntity.token(wp => wp.entity),
                   parent: ProjectWorkPackageEntity.token(wp => wp.entity.parent),
@@ -129,7 +132,7 @@ export default function PlanOverviewPage(): string | React.JSX.Element {
                 }).then(list => {
                   var wpis = list.orderBy(l => l.routeId).map(wp => {
                     var wpLevel = wp.routeId?.match(/\./g)!.length ?? 0;
-                    if (wpLevel > 3) 
+                    if (wpLevel > 3)
                       wpLevel = 3;
                     return softCast<PlanOverviewInfo>({
                       lite: wp.lite,
@@ -169,7 +172,6 @@ export default function PlanOverviewPage(): string | React.JSX.Element {
     </div>
   );
 }
-
 
 function PlanOverviewRow({ row, nodes, setExpanded, expandedNodes }: {
   row: PlanOverviewInfo,
