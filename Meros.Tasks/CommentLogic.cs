@@ -25,7 +25,7 @@ public static class CommentLogic
         if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
         {
             sb.Include<CommentEntity>()
-              .WithUniqueIndex(a => new { a.LegacyId, a.Task }, a => a.LegacyId != null)
+              .WithUniqueIndex(a => new { a.LegacyId, a.Task })
               .WithExpressionFrom((TaskEntity c) => c.Comments())
               .WithQuery(() => c => new
               {

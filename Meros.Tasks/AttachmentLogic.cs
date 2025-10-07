@@ -26,8 +26,8 @@ public static class AttachmentLogic
         if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
         {
             sb.Include<AttachmentEntity>()
-              .WithUniqueIndex(a => new { a.TfsLegacyId, a.Task}, a => a.TfsLegacyId != null)
-              .WithUniqueIndex(a => new { a.JiraLegacyId }, a => a.JiraLegacyId != null)
+              .WithUniqueIndex(a => new { a.TfsLegacyId, a.Task})
+              .WithUniqueIndex(a => new { a.JiraLegacyId })
               .WithExpressionFrom((TaskEntity c) => c.Attachments())
               .WithQuery(() => a => new
               {

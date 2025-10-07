@@ -163,8 +163,8 @@ public static class RiskLogic
 
             sb.Include<RiskEntity>()
                 .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.Title })
-                .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.RiskNumber }, pr => pr.RiskNumber != null)
-                .WithUniqueIndex(pr => new { pr.Domain, pr.RiskLibrary }, pr => pr.RiskLibrary != null)
+                .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.RiskNumber })
+                .WithUniqueIndex(pr => new { pr.Domain, pr.RiskLibrary })
                 .WithQuery(() => DynamicQueryCore.Auto(
                     from e in Database.Query<RiskEntity>()
                     select new

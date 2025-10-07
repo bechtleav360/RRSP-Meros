@@ -244,7 +244,7 @@ public static class TaskLogic
             getConfig = getTaskConfig;
 
             sb.Include<TaskEntity>()
-              .WithUniqueIndex((TaskEntity e) => new { e.Column, e.Order }, e => e.Column != null && e.DisableOrderIndex != true)
+              .WithUniqueIndex((TaskEntity e) => new { e.Column, e.Order }, e => e.DisableOrderIndex != true)
               .WithUniqueIndex((TaskEntity e) => new { e.Project, e.Route })
               .WithUniqueIndex((TaskEntity e) => new { e.TaskNumber, e.Project}, includeFields: t => new { t.ProjectPrefix, t.Title })
               .WithUniqueIndex((TaskEntity e) => new { e.TaskNumber, e.ProjectPrefix})

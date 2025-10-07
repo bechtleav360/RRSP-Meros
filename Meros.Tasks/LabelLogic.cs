@@ -34,7 +34,7 @@ public static class LabelLogic
 
             sb.Include<LabelEntity>()
               .WithUniqueIndex(l => new { l.Name, l.Project, l.Type }, l => l.State == LabelState.Active)
-              .WithUniqueIndex(l => new { l.Project,l.JiraLegacyId}, l => l.JiraLegacyId != null)
+              .WithUniqueIndex(l => new { l.Project,l.JiraLegacyId})
               .WithExpressionFrom((ProjectEntity p) => p.Labels())
               .WithExpressionTo(l => l.Tasks())
               .WithQuery(() => t => new

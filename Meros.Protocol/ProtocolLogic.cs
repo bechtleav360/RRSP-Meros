@@ -198,7 +198,7 @@ public static class ProtocolLogic
                   });
 
             sb.Include<ProtocolPointEntity>()
-                  .WithUniqueIndex(a => new { a.MeetingProtocol, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol != null && a.Updating == false)
+                  .WithUniqueIndex(a => new { a.MeetingProtocol, a.AgendaIndex, a.SubIndex }, a => a.Updating == false)
                   .WithUniqueIndex(a => new { a.Domain, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol == null)
                   .WithExpressionTo(p => p.WatchingUsers())
                   .WithExpressionFrom((ProjectEntity p) => p.ProtocolPoints())
