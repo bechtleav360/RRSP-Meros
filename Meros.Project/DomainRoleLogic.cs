@@ -135,7 +135,13 @@ public static class DomainRoleLogic
                 if (dqc == null)
                     return null;
 
+        
+
                 if (!dqc.Implementations.Types.Contains(domainType))
+                    return null;
+
+                var ta = TypeAuthLogic.GetAllowed(type);
+                if (ta.MinUI() > TypeAllowedBasic.None || !ta.ConditionRules.Any(a => a.TypeConditions.Any(tc => tc.Key.Before(".") == nameof(DomainCondition))))
                     return null;
 
                 return UserEntity.Current.GetMembers().Where(a => a.Key.EntityType == domainType && dqc.IsAllowed(a.Value.Role!.RetrieveFromCache())).Select(a => (Lite<Entity>)a.Key).ToList();
@@ -299,7 +305,31 @@ public static class DomainRoleLogic
 
         domainQueryContext.Add(typeof(T), new DomainQueryContext
         {
-            IsAllowed = dr => accessLevel(dr) > AccessLevel.None,
+            IsAllowed = dr =>
+            {
+                var ta = TypeAuthLogic.GetAllowed(typeof(T));
+                if (ta.MinUI() > TypeAllowedBasic.None)
+                    throw new InvalidOperationException("Should not be called");
+
+                var al = accessLevel(dr);
+
+                if (al == AccessLevel.None)
+                    return false;
+
+                var tc = al switch
+                {
+                    AccessLevel.Admin => DomainCondition.Domain_Admin,
+                    AccessLevel.Write => DomainCondition.Domain_Write,
+                    AccessLevel.Read => DomainCondition.Domain_Read,
+                     _ => throw new UnexpectedValueException(al)
+                };
+
+                var cond = ta.ConditionRules.FirstOrDefault(a => a.TypeConditions.Contains(tc));
+                if (cond.TypeConditions == null)
+                    return false;
+
+                return cond.Allowed.GetUI() > TypeAllowedBasic.None;
+            },
             Implementations =
                 prDomain.PropertyRouteType == PropertyRouteType.Root ? Implementations.By(prDomain.RootType) :
                 prDomain.PropertyRouteType == PropertyRouteType.FieldOrProperty && prDomain.Type.IsMList() ? prDomain.Add("Item").GetImplementations() :
