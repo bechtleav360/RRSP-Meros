@@ -13,7 +13,7 @@ import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Script
 import { Color } from '@framework/Basics/Color'
 
 export const PLAN_LINE_COLOR = '#e2e6e9';
-export const PLAN_HEADER_COLOR = 'var(--bs-tertiary-bg)';
+export const PLAN_HEADER_COLOR = 'var(--bs-secondary-bg)';
 export const PLAN_ROW_EDITING = '#f0fbff';
 export const PLAN_ROW_READONLY = '#e9ecef';
 export const PLAN_TEXT_READONLY = '#A19F9D';
