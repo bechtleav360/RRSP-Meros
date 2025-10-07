@@ -12,17 +12,17 @@ import { Finder } from '../../../../Framework/Signum/React/Finder';
 import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/TextEllipsis';
 import { Color } from '@framework/Basics/Color'
 
-export const PLAN_LINE_COLOR = '#e2e6e9';
+export const PLAN_LINE_COLOR = 'var(--bs-border-color)';
 export const PLAN_HEADER_COLOR = 'var(--bs-secondary-bg)';
-export const PLAN_ROW_EDITING = '#f0fbff';
-export const PLAN_ROW_READONLY = '#e9ecef';
-export const PLAN_TEXT_READONLY = '#A19F9D';
+export const PLAN_ROW_EDITING = 'var(--bs-primary)';
+export const PLAN_ROW_READONLY = 'var(--bs-tertiary-bg)';
+export const PLAN_TEXT_READONLY = 'var(--bs-secondary-color)';
 
-export const PLAN_WP_DONE = '#75b798';
-export const PLAN_WP_LACK_OF_RESOURCE = '#ffa50057';
-export const PLAN_WEEK_DAY = '#6C757D';
-export const PLAN_DEPENDENCY = '#6C757D';
-export const PLAN_PREVIOUS = '#A370F7';
+export const PLAN_WP_DONE = 'var(--bs-success-bg-subtle)';
+export const PLAN_WP_LACK_OF_RESOURCE = 'var(--bs-warning-bg-subtle)';
+export const PLAN_WEEK_DAY = 'var(--bs-secondary-color)';
+export const PLAN_DEPENDENCY = 'var(--bs-tertiary-color)';
+export const PLAN_PREVIOUS = 'var(--bs-purple)';
 
 interface PlanDay {
   day: string;
