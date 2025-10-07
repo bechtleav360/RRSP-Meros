@@ -18,7 +18,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       modalMaxWidth: true,
-      autocomplete: fo => {
+      autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProgramEntity,
           includeDefaultFilters: true,
@@ -29,6 +29,7 @@ export namespace PortfolioClient {
           }]
         }), {
           minLength: 0,
+          showType: showType,
           notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(ProgramEntity.nicePluralName())
         })
       }
@@ -37,7 +38,7 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       modalMaxWidth: true,
-      autocomplete: fo => {
+      autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: PortfolioEntity,
           includeDefaultFilters: true,
@@ -48,6 +49,7 @@ export namespace PortfolioClient {
           }]
         }), {
           minLength: 0,
+          showType: showType,
           notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(PortfolioEntity.nicePluralName())
         })
       }

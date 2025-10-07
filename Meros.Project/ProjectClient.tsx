@@ -64,7 +64,7 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       modalMaxWidth: true,
-      autocomplete: fo => {
+      autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProjectEntity,
           includeDefaultFilters: true,
@@ -75,6 +75,7 @@ export namespace ProjectClient {
           }]
         }), {
           minLength: 0,
+          showType: showType,
           notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(ProjectEntity.nicePluralName())
         })
       }
