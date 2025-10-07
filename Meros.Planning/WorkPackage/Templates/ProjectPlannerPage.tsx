@@ -84,7 +84,7 @@ export interface PreviousVersionInfo {
 }
 
 export default function ProjectPlannerPage(): string | React.JSX.Element {
-  const params = useParams() as { projectPlanId: string | undefined };
+  const params = useParams() as { projectKey: string | undefined, projectPlanId: string | undefined };
   const forceUpdate = useForceUpdate();
   const model = React.useMemo(() => { return ProjectPlannerModel.New({ selectedView: 'Manual' }) }, []);
   const svgRef = React.useRef<SVGSVGElement>(null);
