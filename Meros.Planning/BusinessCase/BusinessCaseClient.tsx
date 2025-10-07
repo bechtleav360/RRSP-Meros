@@ -29,6 +29,18 @@ export namespace BusinessCaseClient {
       });
     });
 
+    SubsClient.registerSub(ProjectEntity, CharterEntity, proj => {
+      return Finder.fetchLites({
+        queryName: CharterEntity,
+        filterOptions: [{ token: CharterEntity.token(bc => bc.domain), value: proj }]
+      }).then(list => {
+        var bc = list.singleOrNull();
+        if (bc)
+          return Navigator.API.fetchEntityPack(bc);
+        return Constructor.constructPack(CharterEntity, { domain: proj });
+      });
+    });
+
     Operations.addSettings(new EntityOperationSettings(BusinessCaseOperation.CreateBaseline, {
       hideOnCanExecute: true,
       color: "warning",
