@@ -244,10 +244,10 @@ public static class TaskLogic
             getConfig = getTaskConfig;
 
             sb.Include<TaskEntity>()
-              .WithUniqueIndex((TaskEntity e) => new { e.Column, e.Order }, e => e.DisableOrderIndex != true)
-              .WithUniqueIndex((TaskEntity e) => new { e.Project, e.Route })
-              .WithUniqueIndex((TaskEntity e) => new { e.TaskNumber, e.Project}, includeFields: t => new { t.ProjectPrefix, t.Title })
-              .WithUniqueIndex((TaskEntity e) => new { e.TaskNumber, e.ProjectPrefix})
+              .WithUniqueIndex(e => new { e.Column, e.Order }, e => e.DisableOrderIndex != true)
+              .WithUniqueIndex(e => new { e.Project, e.Route })
+              .WithUniqueIndex(e => new { e.TaskNumber, e.Project}, includeFields: t => new { t.ProjectPrefix, t.Title })
+              .WithUniqueIndex(e => new { e.TaskNumber, e.ProjectPrefix})
               .WithUniqueIndexMList(a => a.Labels, mle => new { mle.Element, mle.Parent })
               .WithExpressionFrom((ProjectEntity p) => p.Tasks())
               .WithExpressionFrom((ColumnEntity c) => c.Tasks())
@@ -352,7 +352,7 @@ public static class TaskLogic
               });
 
             sb.Include<TaskAssignedLogEntity>()
-                .WithUniqueIndex(a=>a.Task, a => a.EndDate == null)
+                .WithUniqueIndex(a => a.Task, a => a.EndDate == null)
               .WithQuery(() => e => new
               {
                   Entity = e,
