@@ -33,50 +33,50 @@ public static class CharterLogic
 
     public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            getDefaultReportTemplate = getDefaultReportTemplateConfig;
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<CharterEntity>()
-                .WithExpressionTo(e => e.TextBlocks())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Domain,
-                    e.ProjectSummary
-                });
+        getDefaultReportTemplate = getDefaultReportTemplateConfig;
 
-            ProjectCharterGraph.Register();
+        sb.Include<CharterEntity>()
+            .WithExpressionTo(e => e.TextBlocks())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Domain,
+                e.ProjectSummary
+            });
 
-            QueryLogic.Expressions.Register((CharterEntity bc) => bc.ExpectedTotalCost());
+        ProjectCharterGraph.Register();
 
-            sb.Include<ProjectCharterTemplateEntity>()
-                  .WithSave(ProjectCharterTemplateOperation.Save)
-                  .WithDelete(ProjectCharterTemplateOperation.Delete)
-                  .WithUniqueIndex(e => new { e.Source, e.Template })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Source,
-                      e.Template
-                  });
+        QueryLogic.Expressions.Register((CharterEntity bc) => bc.ExpectedTotalCost());
 
-            sb.Include<CharterTextBlockEntity>()
-                .WithSave(ProjectCharterTextBlockOperation.Save)
-                .WithDelete(ProjectCharterTextBlockOperation.Delete)
-                .WithUniqueIndex(pt => new { pt.Name, pt.Property }, pt => pt.Charter == null)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.Charter,
-                    e.Property,
-                    e.Text
-                });
-        }
+        sb.Include<ProjectCharterTemplateEntity>()
+              .WithSave(ProjectCharterTemplateOperation.Save)
+              .WithDelete(ProjectCharterTemplateOperation.Delete)
+              .WithUniqueIndex(e => new { e.Source, e.Template })
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Source,
+                  e.Template
+              });
+
+        sb.Include<CharterTextBlockEntity>()
+            .WithSave(ProjectCharterTextBlockOperation.Save)
+            .WithDelete(ProjectCharterTextBlockOperation.Delete)
+            .WithUniqueIndex(pt => new { pt.Name, pt.Property }, pt => pt.Charter == null)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Charter,
+                e.Property,
+                e.Text
+            });
     }
 }
 

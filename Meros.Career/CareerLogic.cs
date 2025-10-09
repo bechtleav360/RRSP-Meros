@@ -41,167 +41,167 @@ public static class CareerLogic
 
     public static void Start(SchemaBuilder sb, Func<string?> getUserCarrer, Action<string?> setUserCarrerConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        GetEncryptedApplicationName = getUserCarrer;
+        SetEncryptedApplicationName = setUserCarrerConfig;
+
+        sb.Include<OrganizationalUnitEntity>()
+              .WithSave(OrganizationalUnitOperation.Save)
+              .WithDelete(OrganizationalUnitOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+              });
+
+        QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.AssignedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Assigned.NiceToString()})");
+        QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.InterestedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Interested.NiceToString()})");
+
+        sb.Include<RoleAssignmentEntity>()
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.CreationDate,
+                  e.User,
+                  e.Role,
+                  e.Scope,
+                  e.Status,
+                  e.FromDate,
+                  e.ToDate
+              });
+
+        RoleAssignmentGraph.Register();
+
+        sb.Include<PracticeEntity>()
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.ShortName,
+                  e.FullName,
+                  e.OrganizationalUnit,
+                  e.PrincipalForNotifications,
+                  e.State
+              });
+
+        PracticeGraph.Register();
+
+        sb.Include<RoleDefinitionEntity>()
+              .WithSave(RoleDefinitionOperation.Save)
+              .WithDelete(RoleDefinitionOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.Type,
+                  e.Scope,
+                  e.MaxHours,
+                  e.AssignmentDuration,
+              });
+
+        sb.Include<SalaryRangeEntity>()
+              .WithSave(SalaryRangeOperation.Save)
+              .WithDelete(SalaryRangeOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.MinSalary,
+                  e.MaxSalary,
+              });
+
+        sb.Include<CareerPathEntity>()
+              .WithExpressionFrom((SkillEntity s) => s.CareerPaths())
+              .WithUniqueIndexMList(path => path.SpecificSkills, mle => new { mle.Parent, mle.Element.Skill })
+              .WithSave(CareerPathOperation.Save, (e, args) =>
+              {
+                  e.Save();
+
+                  Database.MListQuery((CareerPathStepEntity e) => e.SkillLevels)
+                  .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Element.Skill.IsGeneral && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
+                  .UnsafeDeleteMList();
+              })
+              .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathSteps().UnsafeDelete(); cp.Delete(); })
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.OrganizationalUnit,
+                  e.RelatedToPractice,
+              });
+
+        CareerPathCache = sb.GlobalLazy(() => Database.Query<CareerPathEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(CareerPathEntity)));
+        PracticeCache = sb.GlobalLazy(() => Database.Query<PracticeEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(PracticeEntity)));
+
+        sb.Include<CareerPathStepEntity>()
+            .WithLiteModel(cs => new  CareerPathStepLiteModel{ CareerPath = cs.CareerPath, Step = cs.Step })
+            .WithUniqueIndex(a => new { a.Step, a.CareerPath })
+            .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
+            .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathSteps())
+            .WithExpressionWithParameter(ExperienceMessage.Skill, qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()), (cp, sk) => cp.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level)
+            .WithSave(CareerPathStepOperation.Save)
+            .WithDelete(CareerPathStepOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.CareerPath,
+                e.Step,
+            });
+
+        new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)
         {
-            GetEncryptedApplicationName = getUserCarrer;
-            SetEncryptedApplicationName = setUserCarrerConfig;
+            CanBeModified = true,
+            Execute = (e, args) => {
+                e.Save();
+                var protocols = args.GetArg<List<CheckInEntity>>();
 
-            sb.Include<OrganizationalUnitEntity>()
-                  .WithSave(OrganizationalUnitOperation.Save)
-                  .WithDelete(OrganizationalUnitOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                  });
-            
-            QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.AssignedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Assigned.NiceToString()})");
-            QueryLogic.Expressions.Register((RoleDefinitionEntity r) => r.InterestedUsers(), () => $"{typeof(UserEntity).NicePluralName()} ({RoleAssignmentStatus.Interested.NiceToString()})");
-
-            sb.Include<RoleAssignmentEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.CreationDate,
-                      e.User,
-                      e.Role,
-                      e.Scope,
-                      e.Status,
-                      e.FromDate,
-                      e.ToDate
-                  });
-
-            RoleAssignmentGraph.Register();
-            
-            sb.Include<PracticeEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.ShortName,
-                      e.FullName,
-                      e.OrganizationalUnit,
-                      e.PrincipalForNotifications,
-                      e.State
-                  });
-
-            PracticeGraph.Register();
-
-            sb.Include<RoleDefinitionEntity>()
-                  .WithSave(RoleDefinitionOperation.Save)
-                  .WithDelete(RoleDefinitionOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.Type,
-                      e.Scope,
-                      e.MaxHours,
-                      e.AssignmentDuration,
-                  });
-
-            sb.Include<SalaryRangeEntity>()
-                  .WithSave(SalaryRangeOperation.Save)
-                  .WithDelete(SalaryRangeOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.MinSalary,
-                      e.MaxSalary,
-                  });
-
-            sb.Include<CareerPathEntity>()
-                  .WithExpressionFrom((SkillEntity s) => s.CareerPaths())
-                  .WithUniqueIndexMList(path => path.SpecificSkills, mle => new { mle.Parent, mle.Element.Skill })
-                  .WithSave(CareerPathOperation.Save, (e, args) =>
-                  {
-                      e.Save();
-
-                      Database.MListQuery((CareerPathStepEntity e) => e.SkillLevels)
-                      .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Element.Skill.IsGeneral && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
-                      .UnsafeDeleteMList();
-                  })
-                  .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathSteps().UnsafeDelete(); cp.Delete(); })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.OrganizationalUnit,
-                      e.RelatedToPractice,
-                  });
-
-            CareerPathCache = sb.GlobalLazy(() => Database.Query<CareerPathEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(CareerPathEntity)));
-            PracticeCache = sb.GlobalLazy(() => Database.Query<PracticeEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(PracticeEntity)));
-
-            sb.Include<CareerPathStepEntity>()
-                .WithLiteModel(cs => new  CareerPathStepLiteModel{ CareerPath = cs.CareerPath, Step = cs.Step })
-                .WithUniqueIndex(a => new { a.Step, a.CareerPath })
-                .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
-                .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathSteps())
-                .WithExpressionWithParameter(ExperienceMessage.Skill, qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()), (cp, sk) => cp.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level)
-                .WithSave(CareerPathStepOperation.Save)
-                .WithDelete(CareerPathStepOperation.Delete)
-                .WithQuery(() => e => new
+                foreach (var item in protocols)
                 {
-                    Entity = e,
-                    e.Id,
-                    e.CareerPath,
-                    e.Step,
-                });
+                    item.Execute(CheckInOperation.Save);
+                }
+            },
+        }.Register();
 
-            new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)
+        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((UserEntity u) => u.Mixin<UserCareerMixin>().ReceiverFromRolesInterest), PropertyAllowed.None);
+        PermissionLogic.RegisterTypes(typeof(UserCareerPermission));
+
+        EmailModelLogic.RegisterEmailModel<InterestedToRoleEmailModel>(() => new EmailTemplateEntity
+        {
+            DisableAuthorization = true,
+            MessageFormat = EmailMessageFormat.HtmlComplex,
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
             {
-                CanBeModified = true,
-                Execute = (e, args) => {
-                    e.Save();
-                    var protocols = args.GetArg<List<CheckInEntity>>();
+                Subject = "Talent @[User] is interested in @[Role]",
+                Text = """
+                    <p>Talent @[User] is interested in the @[Role]</p>
+                    <p>Check the <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">Role Assignment</a> to get more information.</p>
+                    """,
+            }).ToMList()
+        });
 
-                    foreach (var item in protocols)
-                    {
-                        item.Execute(CheckInOperation.Save);
-                    }
-                },
-            }.Register();
-
-            PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((UserEntity u) => u.Mixin<UserCareerMixin>().ReceiverFromRolesInterest), PropertyAllowed.None);
-            PermissionLogic.RegisterTypes(typeof(UserCareerPermission));
-
-            EmailModelLogic.RegisterEmailModel<InterestedToRoleEmailModel>(() => new EmailTemplateEntity
+        EmailModelLogic.RegisterEmailModel<RoleAssignmentStatusChangedEmailModel>(() => new EmailTemplateEntity
+        {
+            DisableAuthorization = true,
+            MessageFormat = EmailMessageFormat.HtmlComplex,
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
             {
-                DisableAuthorization = true,
-                MessageFormat = EmailMessageFormat.HtmlComplex,
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
-                {
-                    Subject = "Talent @[User] is interested in @[Role]",
-                    Text = """
-                        <p>Talent @[User] is interested in the @[Role]</p>
-                        <p>Check the <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">Role Assignment</a> to get more information.</p>
-                        """,
-                }).ToMList()
-            });
-
-            EmailModelLogic.RegisterEmailModel<RoleAssignmentStatusChangedEmailModel>(() => new EmailTemplateEntity
-            {
-                DisableAuthorization = true,
-                MessageFormat = EmailMessageFormat.HtmlComplex,
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
-                {
-                    Subject = "@[Role.Type] is @[Status]",
-                    Text = """
-                        <p>
-                        <!--@if[Status=Assigned]-->Congratulations! Your request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been accepted.<!--@endif-->
-                        <!--@if[Status=Rejected]-->Sorry! Your interest request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been rejected.<!--@endif-->
-                        <!--@if[Status=Finished]-->Your role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been marked as finished. <!--@endif-->
-                        </p>
-                        """,
-                }).ToMList()
-            });
-        }
+                Subject = "@[Role.Type] is @[Status]",
+                Text = """
+                    <p>
+                    <!--@if[Status=Assigned]-->Congratulations! Your request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been accepted.<!--@endif-->
+                    <!--@if[Status=Rejected]-->Sorry! Your interest request for the role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been rejected.<!--@endif-->
+                    <!--@if[Status=Finished]-->Your role <a href="@[g:UrlLeft]/view/roleAssignment/@[Entity.Id]/">@[Role]</a> has been marked as finished. <!--@endif-->
+                    </p>
+                    """,
+            }).ToMList()
+        });
     }
 
     public static CareerPathEntity RetrieveFromCache(this Lite<CareerPathEntity> lite) => CareerPathCache.Value.GetOrThrow(lite);

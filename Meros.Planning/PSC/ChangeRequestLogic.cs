@@ -28,53 +28,53 @@ public static class ChangeRequestLogic
         IFileTypeAlgorithm changeRequestAttachmentFileFolder, 
         Func<Lite<WordTemplateEntity>?> getChangeRequestReportTemplateConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            getChangeRequestReportTemplate = getChangeRequestReportTemplateConfig;
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<ProjectChangeRequestEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.UniqID,
-                    e.RequestDate,
-                    e.Status,
-                    e.Title,
-                    e.ExactCost,
-                    e.Domain,
-                });
-            ProjectChangeRequestGraph.Register();
+        getChangeRequestReportTemplate = getChangeRequestReportTemplateConfig;
 
-            sb.Include<ProjectChangeRequestTemplateEntity>()
-                .WithSave(ProjectChangeRequestTemplateOperation.Save)
-                .WithDelete(ProjectChangeRequestTemplateOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Project,
-                    e.Template
-                });
+        sb.Include<ProjectChangeRequestEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.UniqID,
+                e.RequestDate,
+                e.Status,
+                e.Title,
+                e.ExactCost,
+                e.Domain,
+            });
+        ProjectChangeRequestGraph.Register();
 
-            QueryLogic.Expressions.Register((ProjectChangeRequestEntity e) => e.ReportTemplate());
+        sb.Include<ProjectChangeRequestTemplateEntity>()
+            .WithSave(ProjectChangeRequestTemplateOperation.Save)
+            .WithDelete(ProjectChangeRequestTemplateOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Project,
+                e.Template
+            });
 
-            FileTypeLogic.Register(ChangeRequestFileType.ReportFile, changeRequestReportFileFolder);
-            FileTypeLogic.Register(ChangeRequestFileType.Attachment, changeRequestAttachmentFileFolder);
+        QueryLogic.Expressions.Register((ProjectChangeRequestEntity e) => e.ReportTemplate());
 
-            sb.Include<ProjectChangeRequestCommentEntity>()
-                  .WithSave(ProjectChangeRequestCommentOperation.Save)
-                  .WithDelete(ProjectChangeRequestCommentOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.User,
-                      e.Date,
-                      e.Comment,
-                      e.ChangeRequest,
-                  });
-        }
+        FileTypeLogic.Register(ChangeRequestFileType.ReportFile, changeRequestReportFileFolder);
+        FileTypeLogic.Register(ChangeRequestFileType.Attachment, changeRequestAttachmentFileFolder);
+
+        sb.Include<ProjectChangeRequestCommentEntity>()
+              .WithSave(ProjectChangeRequestCommentOperation.Save)
+              .WithDelete(ProjectChangeRequestCommentOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.User,
+                  e.Date,
+                  e.Comment,
+                  e.ChangeRequest,
+              });
     }
 
     public class ProjectChangeRequestGraph : Graph<ProjectChangeRequestEntity>

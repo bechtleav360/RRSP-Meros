@@ -23,30 +23,30 @@ public static class AttachmentLogic
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm attachmentsFolder)
     {
-        if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
-        {
-            sb.Include<AttachmentEntity>()
-              .WithUniqueIndex(a => new { a.TfsLegacyId, a.Task})
-              .WithUniqueIndex(a => new { a.JiraLegacyId })
-              .WithExpressionFrom((TaskEntity c) => c.Attachments())
-              .WithQuery(() => a => new
-              {
-                  Entity = a,
-                  a.Id,
-                  a.Type,
-                  a.File,
-                  a.Task,
-              });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            AttachmentGraph.Register();
-            AlertLogic.RegisterAlertType(AttachmentAlert.AttachmentCreated, AttachmentAlertMessage.NewAttachmentTargetCreatedIn0);
-            AlertLogic.RegisterAlertType(AttachmentAlert.AttachmentDeleted, AttachmentAlertMessage.AttachmentTarget0DeletedIn1);
+        sb.Include<AttachmentEntity>()
+          .WithUniqueIndex(a => new { a.TfsLegacyId, a.Task})
+          .WithUniqueIndex(a => new { a.JiraLegacyId })
+          .WithExpressionFrom((TaskEntity c) => c.Attachments())
+          .WithQuery(() => a => new
+          {
+              Entity = a,
+              a.Id,
+              a.Type,
+              a.File,
+              a.Task,
+          });
 
-            FileTypeLogic.Register(AttachmentFileType.Attachment, attachmentsFolder);
+        AttachmentGraph.Register();
+        AlertLogic.RegisterAlertType(AttachmentAlert.AttachmentCreated, AttachmentAlertMessage.NewAttachmentTargetCreatedIn0);
+        AlertLogic.RegisterAlertType(AttachmentAlert.AttachmentDeleted, AttachmentAlertMessage.AttachmentTarget0DeletedIn1);
 
-            Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query => { query.SelectMany(q => q.Attachments()).UnsafeDelete(); return null; };
-            Schema.Current.EntityEvents<CommentEntity>().PreUnsafeDelete += query => { query.SelectMany(q => q.Attachments()).UnsafeDelete(); return null; };
-        }
+        FileTypeLogic.Register(AttachmentFileType.Attachment, attachmentsFolder);
+
+        Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query => { query.SelectMany(q => q.Attachments()).UnsafeDelete(); return null; };
+        Schema.Current.EntityEvents<CommentEntity>().PreUnsafeDelete += query => { query.SelectMany(q => q.Attachments()).UnsafeDelete(); return null; };
     }
 
     public class AttachmentGraph : Graph<AttachmentEntity>

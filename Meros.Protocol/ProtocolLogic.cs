@@ -126,152 +126,152 @@ public static class ProtocolLogic
         IFileTypeAlgorithm protocolReportFileFolder,
         Func<Lite<WordTemplateEntity>?> getMeetingProtocolReportTemplateConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectProtocolMixin));
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleProtocolMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            getExcelTemplate = getExcelTemplateConfig;
-            getActiveDirectory = getActiveDirectoryConfig;
-            getMeetingProtocolReportTemplate = getMeetingProtocolReportTemplateConfig;
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectProtocolMixin));
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleProtocolMixin));
 
-            sb.Include<MeetingProtocolEntity>()
-                .WithUniqueIndex(a => new { a.Domain, a.Type, a.Index })
-                .WithUniqueIndexMList(a => a.Agenda, mle => new { mle.Parent, mle.Element.Index }, a => a.Element.Updating == false) //Makes problems when updating
-                .WithUniqueIndexMList(a => a.Participants, mle => new { mle.Parent, mle.Element.Member })
-                .WithExpressionFrom((ProjectEntity pr) => pr.MeetingProtocols())
-                .WithExpressionTo(pr => pr.ProtocolPoints())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Title,
-                    e.Type,
-                    e.Domain,
-                    e.Customer,
-                    e.Date,
-                    e.StartTime,
-                    e.EndTime,
-                });
+        getExcelTemplate = getExcelTemplateConfig;
+        getActiveDirectory = getActiveDirectoryConfig;
+        getMeetingProtocolReportTemplate = getMeetingProtocolReportTemplateConfig;
 
-            QueryLogic.Expressions.Register((MeetingProtocolEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
-            QueryLogic.Expressions.Register((MeetingProtocolEntity e) => e.Next());
-
-            QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.Following(), ProtocolMessage.Following);
-            QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.IsWatched(), ProtocolMessage.IsWatched);
-            QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ResponsibleName(), ProtocolMessage.ResponsibleName);
-
-            QueryLogic.Expressions.Register((IDomainEntity p) => p.UsersWithProtocolAccess(), ProtocolMessage.UsersWithProtocolAccess);
-            QueryLogic.Expressions.Register((IDomainEntity p) => p.UsersWithProtocolAccessWrite(), ProtocolMessage.UsersWithProtocolAccessWrite);
-
-            AccessTokenLogic.RegisterAccessTokenType(AccessTokenProtocol.Confluence);
-
-            MeetingProtocolGraph.Register();
-
-            ProjectLogic.memberIsUsed = a => Database.Query<ProtocolPointEntity>().Any(pp => pp.Responsible.Is(a)) ||
-                Database.MListQuery((MeetingProtocolEntity e) => e.Participants).Any(mle => mle.Element.Member.Is(a));
-
-            FileTypeLogic.Register(MeetingProtocolFileType.Attachment, protocolAttachmentFolder);
-
-            FileTypeLogic.Register(MeetingProtocolFileType.ReportFile, protocolReportFileFolder);
-
-            EmailModelLogic.RegisterEmailModel<MeetingProtocolEmailModel>(null);
-
-            sb.Include<ProtocolTypeEntity>()
-                  .WithSave(ProtocolTypeOperation.Save)
-                  .WithDelete(ProtocolTypeOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.ForProtocolPoint,
-                  });
-
-            sb.Include<WatchedProtocolPointEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.User,
-                      e.ProtocolPoint
-                  });
-
-            sb.Include<ProtocolPointEntity>()
-                  .WithUniqueIndex(a => new { a.MeetingProtocol, a.AgendaIndex, a.SubIndex }, a => a.Updating == false)
-                  .WithUniqueIndex(a => new { a.Domain, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol == null)
-                  .WithExpressionTo(p => p.WatchingUsers())
-                  .WithExpressionFrom((ProjectEntity p) => p.ProtocolPoints())
-                  .WithQuery(() => DynamicQueryCore.Auto(Database.Query<ProtocolPointEntity>().Select(e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Date,
-                      e.PointType,
-                      AgendaDescription = e.AgendPoint()!.Description,
-                      e.SubIndex,
-                      e.Description,
-                      e.Responsible,
-                      e.Type,
-                      e.Domain,
-                      e.MeetingProtocol,
-                      e.Deadline,
-                      e.DoneOn,
-                      e.Priority,
-                      e.Print,
-                      e.State,
-                      e.Previous,
-                  })).ColumnDisplayName(a => a.AgendaDescription, ProtocolMessage.AgendaDescription));
-
-            AlertLogic.RegisterAlertType(ProtocolPointAlert.ProtocolPointHasBeenModified, ProtocolPointAlertMessage.YourWatchingProtocolPointHasBeenModified);
-            AlertLogic.RegisterAlertType(ProtocolPointAlert.FollowupProtocolPointHasBeenCreated, ProtocolPointAlertMessage.FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated);
-            AlertLogic.RegisterAlertType(ProtocolPointAlert.NewProtocolPointAssignedToYou, ProtocolPointAlertMessage.YouHaveBeenAssignedToTarget);
-            AlertLogic.RegisterAlertType(ProtocolPointAlert.NoLongerAssignedToProtocolPoint, ProtocolPointAlertMessage.YouAreNoLongerAssignedToTarget);
-
-            ProtocolPointGraph.Register();
-
-            sb.Include<ProtocolPointTypeEntity>()
-                  .WithSave(ProtocolPointTypeOperation.Save)
-                  .WithDelete(ProtocolPointTypeOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Abbreviation,
-                      e.Name,
-                      e.IsDefault,
-                      e.RequiresDate,
-                  });
-
-            sb.Include<ProtocolPointDecisionEntity>()
-                  .WithSave(ProtocolPointDecisionOperation.Save)
-                  .WithDelete(ProtocolPointDecisionOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                  });
-
-            sb.Include<ProtocolTemplateEntity>()
-                .WithSave(ProtocolTemplateOperation.Save)
-                .WithDelete(ProtocolTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Domain, t.Customer })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Domain,
-                    e.Customer,
-                    e.Template
-                });
-
-            WordModelLogic.RegisterWordModel<MeetingProtocolWordModel>(null);
-
-            if (sb.WebServerBuilder != null)
+        sb.Include<MeetingProtocolEntity>()
+            .WithUniqueIndex(a => new { a.Domain, a.Type, a.Index })
+            .WithUniqueIndexMList(a => a.Agenda, mle => new { mle.Parent, mle.Element.Index }, a => a.Element.Updating == false) //Makes problems when updating
+            .WithUniqueIndexMList(a => a.Participants, mle => new { mle.Parent, mle.Element.Member })
+            .WithExpressionFrom((ProjectEntity pr) => pr.MeetingProtocols())
+            .WithExpressionTo(pr => pr.ProtocolPoints())
+            .WithQuery(() => e => new
             {
-                ProtocolServer.Start(sb.WebServerBuilder);
-            }
+                Entity = e,
+                e.Id,
+                e.Title,
+                e.Type,
+                e.Domain,
+                e.Customer,
+                e.Date,
+                e.StartTime,
+                e.EndTime,
+            });
+
+        QueryLogic.Expressions.Register((MeetingProtocolEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
+        QueryLogic.Expressions.Register((MeetingProtocolEntity e) => e.Next());
+
+        QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.Following(), ProtocolMessage.Following);
+        QueryLogic.Expressions.Register((ProtocolPointEntity pr) => pr.IsWatched(), ProtocolMessage.IsWatched);
+        QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ResponsibleName(), ProtocolMessage.ResponsibleName);
+
+        QueryLogic.Expressions.Register((IDomainEntity p) => p.UsersWithProtocolAccess(), ProtocolMessage.UsersWithProtocolAccess);
+        QueryLogic.Expressions.Register((IDomainEntity p) => p.UsersWithProtocolAccessWrite(), ProtocolMessage.UsersWithProtocolAccessWrite);
+
+        AccessTokenLogic.RegisterAccessTokenType(AccessTokenProtocol.Confluence);
+
+        MeetingProtocolGraph.Register();
+
+        ProjectLogic.memberIsUsed = a => Database.Query<ProtocolPointEntity>().Any(pp => pp.Responsible.Is(a)) ||
+            Database.MListQuery((MeetingProtocolEntity e) => e.Participants).Any(mle => mle.Element.Member.Is(a));
+
+        FileTypeLogic.Register(MeetingProtocolFileType.Attachment, protocolAttachmentFolder);
+
+        FileTypeLogic.Register(MeetingProtocolFileType.ReportFile, protocolReportFileFolder);
+
+        EmailModelLogic.RegisterEmailModel<MeetingProtocolEmailModel>(null);
+
+        sb.Include<ProtocolTypeEntity>()
+              .WithSave(ProtocolTypeOperation.Save)
+              .WithDelete(ProtocolTypeOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.ForProtocolPoint,
+              });
+
+        sb.Include<WatchedProtocolPointEntity>()
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.User,
+                  e.ProtocolPoint
+              });
+
+        sb.Include<ProtocolPointEntity>()
+              .WithUniqueIndex(a => new { a.MeetingProtocol, a.AgendaIndex, a.SubIndex }, a => a.Updating == false)
+              .WithUniqueIndex(a => new { a.Domain, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol == null)
+              .WithExpressionTo(p => p.WatchingUsers())
+              .WithExpressionFrom((ProjectEntity p) => p.ProtocolPoints())
+              .WithQuery(() => DynamicQueryCore.Auto(Database.Query<ProtocolPointEntity>().Select(e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Date,
+                  e.PointType,
+                  AgendaDescription = e.AgendPoint()!.Description,
+                  e.SubIndex,
+                  e.Description,
+                  e.Responsible,
+                  e.Type,
+                  e.Domain,
+                  e.MeetingProtocol,
+                  e.Deadline,
+                  e.DoneOn,
+                  e.Priority,
+                  e.Print,
+                  e.State,
+                  e.Previous,
+              })).ColumnDisplayName(a => a.AgendaDescription, ProtocolMessage.AgendaDescription));
+
+        AlertLogic.RegisterAlertType(ProtocolPointAlert.ProtocolPointHasBeenModified, ProtocolPointAlertMessage.YourWatchingProtocolPointHasBeenModified);
+        AlertLogic.RegisterAlertType(ProtocolPointAlert.FollowupProtocolPointHasBeenCreated, ProtocolPointAlertMessage.FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated);
+        AlertLogic.RegisterAlertType(ProtocolPointAlert.NewProtocolPointAssignedToYou, ProtocolPointAlertMessage.YouHaveBeenAssignedToTarget);
+        AlertLogic.RegisterAlertType(ProtocolPointAlert.NoLongerAssignedToProtocolPoint, ProtocolPointAlertMessage.YouAreNoLongerAssignedToTarget);
+
+        ProtocolPointGraph.Register();
+
+        sb.Include<ProtocolPointTypeEntity>()
+              .WithSave(ProtocolPointTypeOperation.Save)
+              .WithDelete(ProtocolPointTypeOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Abbreviation,
+                  e.Name,
+                  e.IsDefault,
+                  e.RequiresDate,
+              });
+
+        sb.Include<ProtocolPointDecisionEntity>()
+              .WithSave(ProtocolPointDecisionOperation.Save)
+              .WithDelete(ProtocolPointDecisionOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+              });
+
+        sb.Include<ProtocolTemplateEntity>()
+            .WithSave(ProtocolTemplateOperation.Save)
+            .WithDelete(ProtocolTemplateOperation.Delete)
+            .WithUniqueIndex(t => new { t.Domain, t.Customer })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Domain,
+                e.Customer,
+                e.Template
+            });
+
+        WordModelLogic.RegisterWordModel<MeetingProtocolWordModel>(null);
+
+        if (sb.WebServerBuilder != null)
+        {
+            ProtocolServer.Start(sb.WebServerBuilder);
         }
     }
 

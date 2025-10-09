@@ -49,133 +49,133 @@ public static class WorkPackageLogic
 
         getWorkPackageReportTemplate = getWorkPackageReportTemplateConfig;
 
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        if (sb.WebServerBuilder != null)
         {
-            if (sb.WebServerBuilder != null)
-            {
-                WorkPackageServer.Start(sb.WebServerBuilder);
-            }
-
-            sb.Include<ProjectPlanEntity>()
-                .WithConstruct(ProjectPlanOperation.Create)
-                .WithSave(ProjectPlanOperation.Save)
-                .WithDelete(ProjectPlanOperation.Delete)
-                .WithUniqueIndex(e => new { e.Project, e.Name })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.StartDate,
-                    e.EndDate,
-                    e.Project,
-                    Planner = e.Id.ToString()
-                });
-
-            sb.Include<PlanBaselineEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.ProjectPlan,                      
-                      e.Name,
-                      e.Date
-                  });
-
-            PlanBaselineGraph.Register();
-
-            sb.Include<ProjectWorkPackageEntity>()
-                .WithExpressionTo(wp => wp.Children())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.UniqID,
-                    e.RouteId,
-                    e.Title,
-                    e.ProjectPlan,
-                });
-            ProjectWorkPackageGraph.Register();
-
-            QueryLogic.Expressions.Register((ProjectWorkPackageEntity wp) => wp.HasChild());
-
-            sb.Include<ProjectWorkPackageTemplateEntity>()
-                .WithUniqueIndex(e => new { e.Project, e.Template })
-                .WithSave(ProjectWorkPackageTemplateOperation.Save)
-                .WithDelete(ProjectWorkPackageTemplateOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Project,
-                    e.Template
-                });
-
-            sb.Include<WorkPackageSyncEntity>()
-                  .WithSave(WorkPackageSyncOperation.Save)
-                  .WithDelete(WorkPackageSyncOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Project,
-                      e.SyncTime
-                  });
-
-            QueryLogic.Expressions.Register((ProjectWorkPackageEntity e) => e.ReportTemplate());
-
-            sb.Include<WPSyncConfigurationEntity>()
-                  .WithSave(WPSyncConfigurationOperation.Save)
-                  .WithDelete(WPSyncConfigurationOperation.Delete)
-                  .WithExpressionFrom((ProjectEntity prj) => prj.WorkPackageSyncConfiguration())
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Project
-                  });
-
-            FileTypeLogic.Register(WorkPackageFileType.ReportFile, workPackageReportFileFolder);
-            FileTypeLogic.Register(WorkPackageFileType.Attachment, workPackageAttachmentFileFolder);
-
-            new Graph<ProjectPlanEntity>.Execute(ProjectWorkPackageOperation.UpdateManualByEffort)
-            {
-                Execute = (e, args) =>
-                {
-                    var list = args.GetArg<List<SavePlanModel>>();
-
-                    foreach (var item in list)
-                    {
-                        item.WorkPackage.InDB()
-                        .UnsafeUpdate()
-                        .Set(wp => wp.StartDate, wp => item.StartDate)
-                        .Set(wp => wp.EndDate, wp => item.EndDate)
-                        .Set(wp => wp.EffectiveDuration, wp => WorkingDaysBetween(item.StartDate, item.EndDate))
-                        .Execute();
-                    }
-                },
-            }.Register();
-
-            new Graph<ProjectEntity>.Execute(ProjectWorkPackageOperation.SyncWorkPackages)
-            {
-                Execute = (e, args) =>
-                {
-                    WorkPackageLogicHelpers.SyncWorkPackages(e, args);
-                },
-            }.Register();
-
-            Schema.Current.EntityEvents<MilestoneEntity>().Saved += (e, args) => {
-                var list = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Milestone.Is(e)).ToList();
-                foreach (var wp in list)
-                {
-                    wp.StartDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
-                    wp.EndDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
-                    wp.Title = e.Name;
-                    wp.Description = e.Description;
-                    wp.Execute(ProjectWorkPackageOperation.Save);
-                }
-            };
+            WorkPackageServer.Start(sb.WebServerBuilder);
         }
+
+        sb.Include<ProjectPlanEntity>()
+            .WithConstruct(ProjectPlanOperation.Create)
+            .WithSave(ProjectPlanOperation.Save)
+            .WithDelete(ProjectPlanOperation.Delete)
+            .WithUniqueIndex(e => new { e.Project, e.Name })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.StartDate,
+                e.EndDate,
+                e.Project,
+                Planner = e.Id.ToString()
+            });
+
+        sb.Include<PlanBaselineEntity>()
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.ProjectPlan,                      
+                  e.Name,
+                  e.Date
+              });
+
+        PlanBaselineGraph.Register();
+
+        sb.Include<ProjectWorkPackageEntity>()
+            .WithExpressionTo(wp => wp.Children())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.UniqID,
+                e.RouteId,
+                e.Title,
+                e.ProjectPlan,
+            });
+        ProjectWorkPackageGraph.Register();
+
+        QueryLogic.Expressions.Register((ProjectWorkPackageEntity wp) => wp.HasChild());
+
+        sb.Include<ProjectWorkPackageTemplateEntity>()
+            .WithUniqueIndex(e => new { e.Project, e.Template })
+            .WithSave(ProjectWorkPackageTemplateOperation.Save)
+            .WithDelete(ProjectWorkPackageTemplateOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Project,
+                e.Template
+            });
+
+        sb.Include<WorkPackageSyncEntity>()
+              .WithSave(WorkPackageSyncOperation.Save)
+              .WithDelete(WorkPackageSyncOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Project,
+                  e.SyncTime
+              });
+
+        QueryLogic.Expressions.Register((ProjectWorkPackageEntity e) => e.ReportTemplate());
+
+        sb.Include<WPSyncConfigurationEntity>()
+              .WithSave(WPSyncConfigurationOperation.Save)
+              .WithDelete(WPSyncConfigurationOperation.Delete)
+              .WithExpressionFrom((ProjectEntity prj) => prj.WorkPackageSyncConfiguration())
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Project
+              });
+
+        FileTypeLogic.Register(WorkPackageFileType.ReportFile, workPackageReportFileFolder);
+        FileTypeLogic.Register(WorkPackageFileType.Attachment, workPackageAttachmentFileFolder);
+
+        new Graph<ProjectPlanEntity>.Execute(ProjectWorkPackageOperation.UpdateManualByEffort)
+        {
+            Execute = (e, args) =>
+            {
+                var list = args.GetArg<List<SavePlanModel>>();
+
+                foreach (var item in list)
+                {
+                    item.WorkPackage.InDB()
+                    .UnsafeUpdate()
+                    .Set(wp => wp.StartDate, wp => item.StartDate)
+                    .Set(wp => wp.EndDate, wp => item.EndDate)
+                    .Set(wp => wp.EffectiveDuration, wp => WorkingDaysBetween(item.StartDate, item.EndDate))
+                    .Execute();
+                }
+            },
+        }.Register();
+
+        new Graph<ProjectEntity>.Execute(ProjectWorkPackageOperation.SyncWorkPackages)
+        {
+            Execute = (e, args) =>
+            {
+                WorkPackageLogicHelpers.SyncWorkPackages(e, args);
+            },
+        }.Register();
+
+        Schema.Current.EntityEvents<MilestoneEntity>().Saved += (e, args) => {
+            var list = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Milestone.Is(e)).ToList();
+            foreach (var wp in list)
+            {
+                wp.StartDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
+                wp.EndDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
+                wp.Title = e.Name;
+                wp.Description = e.Description;
+                wp.Execute(ProjectWorkPackageOperation.Save);
+            }
+        };
     }
 
     public static void SetPlannedEffort(ProjectWorkPackageEntity e)

@@ -10,24 +10,24 @@ public static class RiskLibraryLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<RiskLibraryEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Title,
-                    e.PESTELCategory,
-                    e.ImpactOnTime,
-                    e.ImpactOnBudget,
-                    e.ImpactOnQuality,
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            QueryLogic.Expressions.Register((RiskLibraryEntity rl)=> rl.Domains()).ForceImplementations = Implementations.By(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity));
+        sb.Include<RiskLibraryEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Title,
+                e.PESTELCategory,
+                e.ImpactOnTime,
+                e.ImpactOnBudget,
+                e.ImpactOnQuality,
+            });
 
-            RiskLibraryGraph.Register();
-        }
+        QueryLogic.Expressions.Register((RiskLibraryEntity rl)=> rl.Domains()).ForceImplementations = Implementations.By(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity));
+
+        RiskLibraryGraph.Register();
     }
 
     public class RiskLibraryGraph : Graph<RiskLibraryEntity>

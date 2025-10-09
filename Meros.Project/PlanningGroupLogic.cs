@@ -16,21 +16,21 @@ public static class PlanningGroupLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<PlanningGroupEntity>()
-                .WithExpressionFrom((UserEntity u) => u.PlanningGroups())
-                .WithExpressionFrom((ProjectEntity p) => p.PlanningGroups())
-                .WithSave(PlanningGroupOperation.Save)
-                .WithDelete(PlanningGroupOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            FilterValueConverter.SpecificConverters.Insert(0, new FirstPlanningGroupValueConverter());
-        }
+        sb.Include<PlanningGroupEntity>()
+            .WithExpressionFrom((UserEntity u) => u.PlanningGroups())
+            .WithExpressionFrom((ProjectEntity p) => p.PlanningGroups())
+            .WithSave(PlanningGroupOperation.Save)
+            .WithDelete(PlanningGroupOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name
+            });
+
+        FilterValueConverter.SpecificConverters.Insert(0, new FirstPlanningGroupValueConverter());
     }
 }

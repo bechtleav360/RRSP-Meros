@@ -22,39 +22,39 @@ public static class AgreementLogic
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm agreementMarkdownFolder)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<AgreementEntity>()
-                .WithUniqueIndex(p => new {  p.User }, p => p.State == AgreementState.Active || p.State == AgreementState.Draft)
-                .WithExpressionFrom((UserEntity u) => u.Agreements())
-                .WithVirtualMList(e => e.Targets, t => t.Agreement)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.AgreedOn,
-                    e.State
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            QueryLogic.Expressions.Register((AgreementEntity p) => p.Next(), AgreementMessage.Next);
+        sb.Include<AgreementEntity>()
+            .WithUniqueIndex(p => new {  p.User }, p => p.State == AgreementState.Active || p.State == AgreementState.Draft)
+            .WithExpressionFrom((UserEntity u) => u.Agreements())
+            .WithVirtualMList(e => e.Targets, t => t.Agreement)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.User,
+                e.AgreedOn,
+                e.State
+            });
 
-            FileTypeLogic.Register(AgreementFileType.MarkdownFileType, agreementMarkdownFolder);
+        QueryLogic.Expressions.Register((AgreementEntity p) => p.Next(), AgreementMessage.Next);
 
-            PermissionLogic.RegisterTypes(typeof(AgreementPermission));
+        FileTypeLogic.Register(AgreementFileType.MarkdownFileType, agreementMarkdownFolder);
 
-            AgreementGraph.Register();
+        PermissionLogic.RegisterTypes(typeof(AgreementPermission));
 
-            sb.Include<AgreementTargetEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Type,
-                      e.Deadline,
-                      e.Completed
-                  });
-        }
+        AgreementGraph.Register();
+
+        sb.Include<AgreementTargetEntity>()
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Type,
+                  e.Deadline,
+                  e.Completed
+              });
     }
 
     public static void GenerateAgreementDocuments(AgreementEntity agreement)

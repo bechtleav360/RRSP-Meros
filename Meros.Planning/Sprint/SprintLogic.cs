@@ -18,65 +18,65 @@ public static class SprintLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectSprintMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<SprintEntity>()
-                .WithUniqueIndex(e => new { e.Project, e.Number })
-                .WithExpressionFrom((ProjectEntity p) => p.Sprints())
-                .WithVirtualMList(s => s.LockedWeeks, w => w.Sprint)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Project,
-                    e.Number,
-                    e.StartDate,
-                    e.EndDate,
-                    SprintChart = $"{e.Project.Id}",
-                });
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectSprintMixin));
 
-            SprintGraph.Register();
+        sb.Include<SprintEntity>()
+            .WithUniqueIndex(e => new { e.Project, e.Number })
+            .WithExpressionFrom((ProjectEntity p) => p.Sprints())
+            .WithVirtualMList(s => s.LockedWeeks, w => w.Sprint)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Project,
+                e.Number,
+                e.StartDate,
+                e.EndDate,
+                SprintChart = $"{e.Project.Id}",
+            });
 
-            sb.Include<SprintWeekEntity>()
-                  .WithUniqueIndex(s => new { s.Sprint, s.WeekNumber })
-                  .WithSave(SprintWeekOperation.Save)
-                  .WithDelete(SprintWeekOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Sprint,
-                      e.WeekNumber
-                  });
+        SprintGraph.Register();
 
-            sb.Include<SprintDayEntity>()
-                  .WithSave(SprintDayOperation.Save)
-                  .WithDelete(SprintDayOperation.Delete)
-                  .WithExpressionFrom((TaskEntity t) => t.SprintDays())
-                  .WithUniqueIndex(e => new { e.Sprint, e.User, e.Date, e.IsWeeklyGoal })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Sprint,
-                      e.User,
-                      e.Date,
-                      e.IsWeeklyGoal,
-                      e.Mood
-                  });
+        sb.Include<SprintWeekEntity>()
+              .WithUniqueIndex(s => new { s.Sprint, s.WeekNumber })
+              .WithSave(SprintWeekOperation.Save)
+              .WithDelete(SprintWeekOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Sprint,
+                  e.WeekNumber
+              });
 
-            sb.Include<ProjectTopicEntity>()
-                  .WithSave(ProjectTopicOperation.Save)
-                  .WithDelete(ProjectTopicOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Project
-                  });
-        }
+        sb.Include<SprintDayEntity>()
+              .WithSave(SprintDayOperation.Save)
+              .WithDelete(SprintDayOperation.Delete)
+              .WithExpressionFrom((TaskEntity t) => t.SprintDays())
+              .WithUniqueIndex(e => new { e.Sprint, e.User, e.Date, e.IsWeeklyGoal })
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Sprint,
+                  e.User,
+                  e.Date,
+                  e.IsWeeklyGoal,
+                  e.Mood
+              });
+
+        sb.Include<ProjectTopicEntity>()
+              .WithSave(ProjectTopicOperation.Save)
+              .WithDelete(ProjectTopicOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Project
+              });
     }
 
 

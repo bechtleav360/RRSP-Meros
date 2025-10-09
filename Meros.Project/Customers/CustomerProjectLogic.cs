@@ -29,85 +29,85 @@ public static class CustomerProjectLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<CustomerProjectEntity>()
+            .WithUniqueIndex(e => new { e.Customer, e.Project })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Customer,
+                e.Project
+            });
+
+        QueryLogic.Expressions.Register((ProjectEntity p) => p.Customers(), () => typeof(CustomerEntity).NicePluralName());
+        QueryLogic.Expressions.Register((CustomerEntity p) => p.Projects(), () => typeof(ProjectEntity).NicePluralName());
+
+        customerLazy = sb.GlobalLazy(() => Database.Query<CustomerProjectEntity>().GroupToFrozenDictionary(a => a.Customer, a => a.Project), new InvalidateWith(typeof(CustomerProjectEntity)));
+
+        sb.Schema.EntityEvents<OrderProjectEntity>().Saving += e =>
         {
-            sb.Include<CustomerProjectEntity>()
-                .WithUniqueIndex(e => new { e.Customer, e.Project })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Customer,
-                    e.Project
-                });
+            if(tempDisabled.Value) 
+                return;
 
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.Customers(), () => typeof(CustomerEntity).NicePluralName());
-            QueryLogic.Expressions.Register((CustomerEntity p) => p.Projects(), () => typeof(ProjectEntity).NicePluralName());
-
-            customerLazy = sb.GlobalLazy(() => Database.Query<CustomerProjectEntity>().GroupToFrozenDictionary(a => a.Customer, a => a.Project), new InvalidateWith(typeof(CustomerProjectEntity)));
-
-            sb.Schema.EntityEvents<OrderProjectEntity>().Saving += e =>
+            if (!e.IsNew)
             {
-                if(tempDisabled.Value) 
-                    return;
+                var oldCustomer = e.InDB(a => a.Customer);
+                if (!oldCustomer.Is(e.Customer))
+                    SyncCustomerOnCommit(oldCustomer);
+            }
 
-                if (!e.IsNew)
+            SyncCustomerOnCommit(e.Customer);
+        };
+
+        sb.Schema.EntityEvents<OrderPositionEntity>().Saving += (e) =>
+        {
+            if (tempDisabled.Value)
+                return;
+
+            var newCustomer = e.Order.EntityOrNull?.Customer ?? e.Order.InDB(a => a.Customer);
+            if (!e.IsNew)
+            {
+                var oldCustomer = e.InDB(a => a.Order.Entity.Customer);
+                if (!oldCustomer.Is(newCustomer))
+                    SyncCustomerOnCommit(oldCustomer);
+            }
+
+            SyncCustomerOnCommit(newCustomer);
+        };
+
+        sb.Schema.EntityEvents<OrderProjectEntity>().PreUnsafeDelete += (query) =>
+        {
+            if (tempDisabled.Value)
+                return null;
+
+            var customers = query.Select(a=>a.Customer).ToList();
+            return new Disposable(() =>
+            {
+                foreach (var c in customers)
                 {
-                    var oldCustomer = e.InDB(a => a.Customer);
-                    if (!oldCustomer.Is(e.Customer))
-                        SyncCustomerOnCommit(oldCustomer);
+                    SyncCustomerOnCommit(c);
                 }
+            });
 
-                SyncCustomerOnCommit(e.Customer);
-            };
+        };
 
-            sb.Schema.EntityEvents<OrderPositionEntity>().Saving += (e) =>
+        sb.Schema.EntityEvents<OrderPositionEntity>().PreUnsafeDelete += (query) =>
+        {
+            if (tempDisabled.Value)
+                return null;
+
+            var customers = query.Select(a => a.Order.Entity.Customer).ToList();
+            return new Disposable(() =>
             {
-                if (tempDisabled.Value)
-                    return;
-
-                var newCustomer = e.Order.EntityOrNull?.Customer ?? e.Order.InDB(a => a.Customer);
-                if (!e.IsNew)
+                foreach (var c in customers)
                 {
-                    var oldCustomer = e.InDB(a => a.Order.Entity.Customer);
-                    if (!oldCustomer.Is(newCustomer))
-                        SyncCustomerOnCommit(oldCustomer);
+                    SyncCustomerOnCommit(c);
                 }
-
-                SyncCustomerOnCommit(newCustomer);
-            };
-
-            sb.Schema.EntityEvents<OrderProjectEntity>().PreUnsafeDelete += (query) =>
-            {
-                if (tempDisabled.Value)
-                    return null;
-
-                var customers = query.Select(a=>a.Customer).ToList();
-                return new Disposable(() =>
-                {
-                    foreach (var c in customers)
-                    {
-                        SyncCustomerOnCommit(c);
-                    }
-                });
-
-            };
-
-            sb.Schema.EntityEvents<OrderPositionEntity>().PreUnsafeDelete += (query) =>
-            {
-                if (tempDisabled.Value)
-                    return null;
-
-                var customers = query.Select(a => a.Order.Entity.Customer).ToList();
-                return new Disposable(() =>
-                {
-                    foreach (var c in customers)
-                    {
-                        SyncCustomerOnCommit(c);
-                    }
-                });
-            };
-        }
+            });
+        };
     }
 
     public static List<Lite<ProjectEntity>> GetProjects(this Lite<CustomerEntity> customer)

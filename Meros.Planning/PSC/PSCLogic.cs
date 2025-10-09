@@ -21,22 +21,22 @@ public static class PSCLogic
         IFileTypeAlgorithm changeRequestAttachmentFileFolder,
         Func<Lite<WordTemplateEntity>?> getChangeRequestReportTemplateConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            if (sb.WebServerBuilder != null)
-            {
-                ReflectionServer.RegisterLike(typeof(PSCMessage), () => true);
-                PSCServer.Start(sb.WebServerBuilder);
-            }
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            GoalLogic.Start(sb);
-            RequirementLogic.Start(sb);
-            AssumptionLogic.Start(sb);
-            ConstraintLogic.Start(sb);
-            ServiceLogic.Start(sb);
-            DeliverableLogic.Start(sb);
-            ChangeRequestLogic.Start(sb, changeRequestReportFileFolder, changeRequestAttachmentFileFolder, getChangeRequestReportTemplateConfig);
+        if (sb.WebServerBuilder != null)
+        {
+            ReflectionServer.RegisterLike(typeof(PSCMessage), () => true);
+            PSCServer.Start(sb.WebServerBuilder);
         }
+
+        GoalLogic.Start(sb);
+        RequirementLogic.Start(sb);
+        AssumptionLogic.Start(sb);
+        ConstraintLogic.Start(sb);
+        ServiceLogic.Start(sb);
+        DeliverableLogic.Start(sb);
+        ChangeRequestLogic.Start(sb, changeRequestReportFileFolder, changeRequestAttachmentFileFolder, getChangeRequestReportTemplateConfig);
     }
 
     public static SqlHierarchyId LastChild<T>(SqlHierarchyId node, Lite<IDomainEntity>? project) where T : Entity, IProjectScope

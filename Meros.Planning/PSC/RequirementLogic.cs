@@ -12,33 +12,33 @@ public static class RequirementLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<ProjectRequirementEntity>()
-                .WithIndex(e => e.RouteId)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.UniqID,
-                    e.RouteId,
-                    e.Title,
-                    e.Domain,
-                });
-            ProjectRequirementGraph.Register();
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<EstimationSizeEntity>()
-                  .WithSave(SizeOperation.Save)
-                  .WithDelete(SizeOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.Min,
-                      e.Max
-                  });
-        }
+        sb.Include<ProjectRequirementEntity>()
+            .WithIndex(e => e.RouteId)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.UniqID,
+                e.RouteId,
+                e.Title,
+                e.Domain,
+            });
+        ProjectRequirementGraph.Register();
+
+        sb.Include<EstimationSizeEntity>()
+              .WithSave(SizeOperation.Save)
+              .WithDelete(SizeOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.Min,
+                  e.Max
+              });
     }
 
     public class ProjectRequirementGraph : Graph<ProjectRequirementEntity>

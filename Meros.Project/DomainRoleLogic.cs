@@ -41,112 +41,112 @@ public static class DomainRoleLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<DomainRoleEntity>()
-                .WithSave(DomainRoleOperation.Save)
-                .WithDelete(DomainRoleOperation.Delete)
-                .WithUniqueIndex(r => new { r.Level, r.Name, r.OnlyFor })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.Level,
-                    e.OnlyFor
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<MemberEntity>()
-                .WithExpressionFrom((IDomainEntity domain) => domain.Members())
-                .WithExpressionFrom((UserEntity u) => u.Members())
-                .WithUniqueIndex(m => new { m.User, m.Domain })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.Domain,
-                    e.Role,
-                    e.Abbreviation,
-                    e.Position,
-                    e.Company,
-                    e.Deleted,
-                });
-            MemberGraph.Register();
-
-            sb.Include<ExternalMemberEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.FirstName,
-                    e.LastName,
-                    e.Abbreviation,
-                    e.Email,
-                    e.Position,
-                    e.Company,
-                    e.Deleted,
-                    e.Domain,
-                });
-            ExternalMemberGraph.Register();
-
-            sb.Include<ProjectPositionEntity>()
-                .WithSave(ProjectPositionOperation.Save)
-                .WithDelete(ProjectPositionOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name
-                });
-
-            sb.Include<CompanyEntity>()
-                .WithSave(CompanyOperation.Save)
-                .WithDelete(CompanyOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name
-                });
-
-            //QueryLogic.Expressions.Register((IDomainMember dm) => dm.Company);
-            //QueryLogic.Expressions.Register((IDomainMember dm) => dm.Abbreviation);
-
-            DomainRoleCache = sb.GlobalLazy(() => Database.Query<DomainRoleEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(DomainRoleEntity)));
-            MemberCache = sb.GlobalLazy(() => new ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<IDomainEntity>, MemberEntity>>(),
-                new InvalidateWith(typeof(MemberEntity)) { UseBaseImplementation = true });
-
-            QueryLogic.Expressions.Register((UserEntity u) => u.Domains(), DomainRoleMessage.Domains);
-            QueryLogic.Expressions.Register((IDomainEntity domain) => domain.Users(), DomainRoleMessage.Users);
-            QueryLogic.Expressions.Register((IDomainEntity domain) => domain.MyMember(), DomainRoleMessage.MyDomainMember);
-
-            QueryLogic.Queries.AllowedContexts.Add(typeof(PortfolioEntity), query => GetAllowedContext(query, typeof(PortfolioEntity)));
-            QueryLogic.Queries.AllowedContexts.Add(typeof(ProgramEntity), query => GetAllowedContext(query, typeof(ProgramEntity)));
-            QueryLogic.Queries.AllowedContexts.Add(typeof(ProjectEntity), query => GetAllowedContext(query, typeof(ProjectEntity)));
-
-            List<Lite<Entity>>? GetAllowedContext(object queryName, Type domainType)
+        sb.Include<DomainRoleEntity>()
+            .WithSave(DomainRoleOperation.Save)
+            .WithDelete(DomainRoleOperation.Delete)
+            .WithUniqueIndex(r => new { r.Level, r.Name, r.OnlyFor })
+            .WithQuery(() => e => new
             {
-                var type = queryName as Type ?? QueryLogic.Queries.GetEntityImplementations(queryName).Types.Only();
-                if (type == null)
-                    return null;
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Level,
+                e.OnlyFor
+            });
 
-                var dqc = domainQueryContext.TryGetC(type);
-                if (dqc == null)
-                    return null;
+        sb.Include<MemberEntity>()
+            .WithExpressionFrom((IDomainEntity domain) => domain.Members())
+            .WithExpressionFrom((UserEntity u) => u.Members())
+            .WithUniqueIndex(m => new { m.User, m.Domain })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.User,
+                e.Domain,
+                e.Role,
+                e.Abbreviation,
+                e.Position,
+                e.Company,
+                e.Deleted,
+            });
+        MemberGraph.Register();
 
-        
+        sb.Include<ExternalMemberEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.FirstName,
+                e.LastName,
+                e.Abbreviation,
+                e.Email,
+                e.Position,
+                e.Company,
+                e.Deleted,
+                e.Domain,
+            });
+        ExternalMemberGraph.Register();
 
-                if (!dqc.Implementations.Types.Contains(domainType))
-                    return null;
+        sb.Include<ProjectPositionEntity>()
+            .WithSave(ProjectPositionOperation.Save)
+            .WithDelete(ProjectPositionOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name
+            });
 
-                var ta = TypeAuthLogic.GetAllowed(type);
-                if (ta.MinUI() > TypeAllowedBasic.None || !ta.ConditionRules.Any(a => a.TypeConditions.Any(tc => tc.Key.Before(".") == nameof(DomainCondition))))
-                    return null;
+        sb.Include<CompanyEntity>()
+            .WithSave(CompanyOperation.Save)
+            .WithDelete(CompanyOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name
+            });
 
-                return UserEntity.Current.GetMembers().Where(a => a.Key.EntityType == domainType && dqc.IsAllowed(a.Value.Role!.RetrieveFromCache())).Select(a => (Lite<Entity>)a.Key).ToList();
-            };
-        }
+        //QueryLogic.Expressions.Register((IDomainMember dm) => dm.Company);
+        //QueryLogic.Expressions.Register((IDomainMember dm) => dm.Abbreviation);
+
+        DomainRoleCache = sb.GlobalLazy(() => Database.Query<DomainRoleEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(DomainRoleEntity)));
+        MemberCache = sb.GlobalLazy(() => new ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<IDomainEntity>, MemberEntity>>(),
+            new InvalidateWith(typeof(MemberEntity)) { UseBaseImplementation = true });
+
+        QueryLogic.Expressions.Register((UserEntity u) => u.Domains(), DomainRoleMessage.Domains);
+        QueryLogic.Expressions.Register((IDomainEntity domain) => domain.Users(), DomainRoleMessage.Users);
+        QueryLogic.Expressions.Register((IDomainEntity domain) => domain.MyMember(), DomainRoleMessage.MyDomainMember);
+
+        QueryLogic.Queries.AllowedContexts.Add(typeof(PortfolioEntity), query => GetAllowedContext(query, typeof(PortfolioEntity)));
+        QueryLogic.Queries.AllowedContexts.Add(typeof(ProgramEntity), query => GetAllowedContext(query, typeof(ProgramEntity)));
+        QueryLogic.Queries.AllowedContexts.Add(typeof(ProjectEntity), query => GetAllowedContext(query, typeof(ProjectEntity)));
+
+        List<Lite<Entity>>? GetAllowedContext(object queryName, Type domainType)
+        {
+            var type = queryName as Type ?? QueryLogic.Queries.GetEntityImplementations(queryName).Types.Only();
+            if (type == null)
+                return null;
+
+            var dqc = domainQueryContext.TryGetC(type);
+            if (dqc == null)
+                return null;
+
+
+
+            if (!dqc.Implementations.Types.Contains(domainType))
+                return null;
+
+            var ta = TypeAuthLogic.GetAllowed(type);
+            if (ta.MinUI() > TypeAllowedBasic.None || !ta.ConditionRules.Any(a => a.TypeConditions.Any(tc => tc.Key.Before(".") == nameof(DomainCondition))))
+                return null;
+
+            return UserEntity.Current.GetMembers().Where(a => a.Key.EntityType == domainType && dqc.IsAllowed(a.Value.Role!.RetrieveFromCache())).Select(a => (Lite<Entity>)a.Key).ToList();
+        };
     }
 
     

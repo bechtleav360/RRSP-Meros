@@ -18,65 +18,65 @@ public static class RasciMatrixLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<RASCIMatrixTemplateEntity>()
-                .WithVirtualMList(e => e.Tasks, t => t.Parent)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            RASCIMatrixTemplateGraph.Register();
+        sb.Include<RASCIMatrixTemplateEntity>()
+            .WithVirtualMList(e => e.Tasks, t => t.Parent)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name
+            });
 
-            sb.Include<RASCIMatrixTemplateTaskEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Parent,
-                      e.Task
-                  });
+        RASCIMatrixTemplateGraph.Register();
 
-            RASCIMatrixTemplateTaskGraph.Register();
+        sb.Include<RASCIMatrixTemplateTaskEntity>()
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Parent,
+                  e.Task
+              });
 
-            sb.Include<RASCIRoleEntity>()
-                  .WithSave(RASCIRoleOperation.Save)
-                  .WithDelete(RASCIRoleOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Domain,
-                      e.Name
-                  });
+        RASCIMatrixTemplateTaskGraph.Register();
 
-            sb.Include<RASCIMatrixEntity>()
-                .WithVirtualMList(e => e.Tasks, t => t.Parent)
-                .WithExpressionFrom((ProjectEntity p) => p.RASCIMatrix())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.Domain
-                });
+        sb.Include<RASCIRoleEntity>()
+              .WithSave(RASCIRoleOperation.Save)
+              .WithDelete(RASCIRoleOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Domain,
+                  e.Name
+              });
 
-            ProjectRASCIMatrixGraph.Register();
+        sb.Include<RASCIMatrixEntity>()
+            .WithVirtualMList(e => e.Tasks, t => t.Parent)
+            .WithExpressionFrom((ProjectEntity p) => p.RASCIMatrix())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Domain
+            });
 
-            sb.Include<RASCIMatrixTaskEntity>()
-                  .WithSave(RASCIMatrixTaskOperation.Save)
-                  .WithDelete(RASCIMatrixTaskOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Parent,
-                      e.Task
-                  });
-        }
+        ProjectRASCIMatrixGraph.Register();
+
+        sb.Include<RASCIMatrixTaskEntity>()
+              .WithSave(RASCIMatrixTaskOperation.Save)
+              .WithDelete(RASCIMatrixTaskOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Parent,
+                  e.Task
+              });
     }
 
     public class RASCIMatrixTemplateGraph : Graph<RASCIMatrixTemplateEntity>

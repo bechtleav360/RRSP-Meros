@@ -82,168 +82,168 @@ public static class InvestmentLogic
         IFileTypeAlgorithm investmentAttachmentFolder,
         IFileTypeAlgorithm investmentReportFileFolder)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        MixinDeclarations.AssertDeclared(typeof(OrderPositionEntity), typeof(OrderPositionInvestmentMixin));
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleInvestmentMixin));
+
+        getInvestmentApprover = getInvestmentApproverConfig;
+        getHRSupervisor = getHRSupervisorConfig;
+        getInternalProjectCustomer = getInternalProjectCustomerConfig;
+        getPricePerHour = getPricePerHourConfig;
+
+        sb.Include<InvestmentEntity>()
+            .WithExpressionTo(e => e.OrderPositions())
+            .WithQuery(() => DynamicQueryCore.Auto(
+                from e in Database.Query<InvestmentEntity>()
+                select new
+            {
+                Entity = e,
+                e.Id,
+                InvestId = e.InvestId(),
+                e.Title,
+                e.State,
+                Year = e.Year(),
+                e.TotalHours,
+                e.Description,
+                e.Requester,
+                e.Approver,
+                e.Project,
+             }).ColumnDisplayName(a => a.Year, () => InvestmentMessage.Year.NiceToString())
+               .ColumnDisplayName(a => a.InvestId, () => InvestmentMessage.InvestId.NiceToString()));
+           
+        QueryLogic.Expressions.Register((InvestmentEntity i) => i.Next(), InvestmentMessage.Next.NiceToString);
+
+        QueryLogic.Expressions.Register((InvestmentEntity i) => i.Year(), InvestmentMessage.Year.NiceToString).ForceFormat = "D";
+        QueryLogic.Expressions.Register((InvestmentEntity i) => i.Used(), InvestmentMessage.Used.NiceToString).Do(ei => {ei.ForceUnit = "hrs"; ei.ForceFormat = "N0";});
+        QueryLogic.Expressions.Register((InvestmentEntity i) => i.Consumed(), InvestmentMessage.Consumed.NiceToString).Do(ei => { ei.ForceUnit = "hrs"; ei.ForceFormat = "N0"; });
+        QueryLogic.Expressions.Register((InvestmentEntity i) => i.InvestId(), InvestmentMessage.InvestId.NiceToString);
+        QueryLogic.Expressions.Register((InvestmentEntity i) => i.TotalDays(), InvestmentMessage.TotalDays.NiceToString);
+
+        InvestmentGraph.Register();
+
+        PermissionLogic.RegisterTypes(typeof(InvestmentPermission));
+
+        AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentSent, InvestmentAlertMessage.TargetHasBeenSentForApproval);
+        AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentApproved, InvestmentAlertMessage.TargetApprovedBy0);
+        AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentRejected, InvestmentAlertMessage.TargetRejectedBy0);
+
+        FileTypeLogic.Register(InvestmentFileType.Attachment, investmentAttachmentFolder);
+
+        FileTypeLogic.Register(InvestmentFileType.ReportFile, investmentReportFileFolder);
+
+        WordModelLogic.RegisterWordModel<InvestmentWordModel>(null);
+
+        Validator.PropertyValidator((OrderPositionEntity op) => op.AvoidBookingOverLimit).StaticPropertyValidation += (op, pi) =>
         {
-            MixinDeclarations.AssertDeclared(typeof(OrderPositionEntity), typeof(OrderPositionInvestmentMixin));
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleInvestmentMixin));
-
-            getInvestmentApprover = getInvestmentApproverConfig;
-            getHRSupervisor = getHRSupervisorConfig;
-            getInternalProjectCustomer = getInternalProjectCustomerConfig;
-            getPricePerHour = getPricePerHourConfig;
-
-            sb.Include<InvestmentEntity>()
-                .WithExpressionTo(e => e.OrderPositions())
-                .WithQuery(() => DynamicQueryCore.Auto(
-                    from e in Database.Query<InvestmentEntity>()
-                    select new
-                {
-                    Entity = e,
-                    e.Id,
-                    InvestId = e.InvestId(),
-                    e.Title,
-                    e.State,
-                    Year = e.Year(),
-                    e.TotalHours,
-                    e.Description,
-                    e.Requester,
-                    e.Approver,
-                    e.Project,
-                 }).ColumnDisplayName(a => a.Year, () => InvestmentMessage.Year.NiceToString())
-                   .ColumnDisplayName(a => a.InvestId, () => InvestmentMessage.InvestId.NiceToString()));
-               
-            QueryLogic.Expressions.Register((InvestmentEntity i) => i.Next(), InvestmentMessage.Next.NiceToString);
-
-            QueryLogic.Expressions.Register((InvestmentEntity i) => i.Year(), InvestmentMessage.Year.NiceToString).ForceFormat = "D";
-            QueryLogic.Expressions.Register((InvestmentEntity i) => i.Used(), InvestmentMessage.Used.NiceToString).Do(ei => {ei.ForceUnit = "hrs"; ei.ForceFormat = "N0";});
-            QueryLogic.Expressions.Register((InvestmentEntity i) => i.Consumed(), InvestmentMessage.Consumed.NiceToString).Do(ei => { ei.ForceUnit = "hrs"; ei.ForceFormat = "N0"; });
-            QueryLogic.Expressions.Register((InvestmentEntity i) => i.InvestId(), InvestmentMessage.InvestId.NiceToString);
-            QueryLogic.Expressions.Register((InvestmentEntity i) => i.TotalDays(), InvestmentMessage.TotalDays.NiceToString);
-
-            InvestmentGraph.Register();
-
-            PermissionLogic.RegisterTypes(typeof(InvestmentPermission));
-
-            AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentSent, InvestmentAlertMessage.TargetHasBeenSentForApproval);
-            AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentApproved, InvestmentAlertMessage.TargetApprovedBy0);
-            AlertLogic.RegisterAlertType(InvestmentAlert.InvestmentRejected, InvestmentAlertMessage.TargetRejectedBy0);
-
-            FileTypeLogic.Register(InvestmentFileType.Attachment, investmentAttachmentFolder);
-
-            FileTypeLogic.Register(InvestmentFileType.ReportFile, investmentReportFileFolder);
-
-            WordModelLogic.RegisterWordModel<InvestmentWordModel>(null);
-
-            Validator.PropertyValidator((OrderPositionEntity op) => op.AvoidBookingOverLimit).StaticPropertyValidation += (op, pi) =>
+            if (op.Type?.Type == OrderPositionType.IBOF && op.State != OrderPositionState.Closed)
             {
-                if (op.Type?.Type == OrderPositionType.IBOF && op.State != OrderPositionState.Closed)
+                if (!op.AvoidBookingOverLimit)
+                    return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+            }
+
+            return null;
+        };
+
+        Validator.PropertyValidator((OrderPositionEntity op) => op.BookableFrom).StaticPropertyValidation += (op, pi) =>
+        {
+            if (op.Type?.Type == OrderPositionType.IBOF && op.State != OrderPositionState.Closed)
+            {
+                var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
+                if (investment != null && op.BookableFrom != null && (op.BookableFrom < investment.PlannedStartDate || op.BookableFrom > investment.PlannedEndDate))
+                    return InvestmentMessage.BookableFromDoesntMatchWithInvestmentPlannedDuration.NiceToString();
+            }
+
+            return null;
+        };
+
+        Validator.PropertyValidator((OrderPositionEntity op) => op.BookableTo).StaticPropertyValidation += (op, pi) =>
+        {
+            if (op.Type?.Type == OrderPositionType.IBOF && op.State != OrderPositionState.Closed)
+            {
+                var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
+                if (investment != null && op.BookableTo != null && (op.BookableTo < investment.PlannedStartDate || op.BookableTo > investment.PlannedEndDate))
+                    return InvestmentMessage.BookableToDoesntMatchWithInvestmentPlannedDuration.NiceToString();
+            }
+
+            return null;
+        };
+
+        Validator.PropertyValidator((WorkLogEntity wl) => wl.Date).StaticPropertyValidation += (wl, pi) =>
+        {
+            using (AuthLogic.Disable())
+            {
+                var orderPosition = wl.Billable?.OrderPosition.Retrieve();
+                if (orderPosition != null && orderPosition.Type.Type == OrderPositionType.IBOF)
                 {
-                    if (!op.AvoidBookingOverLimit)
-                        return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+                    var investment = orderPosition.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
+                    if (investment != null && (wl.Date < investment.PlannedStartDate || wl.Date > investment.PlannedEndDate))
+                        return InvestmentMessage.TheOrderPositionBookableDurationIsFrom0To1Contact2.NiceToString(investment.PlannedStartDate.ToString(), investment.PlannedEndDate.ToString(), orderPosition.Responsible);
                 }
+            }
+            return null;
+        };
 
-                return null;
-            };
+        EmailModelLogic.RegisterEmailModel<InvestmentRequestEmailModel>(() => new EmailTemplateEntity
+        {
+            DisableAuthorization = true,
+            MessageFormat = EmailMessageFormat.HtmlComplex,
 
-            Validator.PropertyValidator((OrderPositionEntity op) => op.BookableFrom).StaticPropertyValidation += (op, pi) =>
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
             {
-                if (op.Type?.Type == OrderPositionType.IBOF && op.State != OrderPositionState.Closed)
-                {
-                    var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
-                    if (investment != null && op.BookableFrom != null && (op.BookableFrom < investment.PlannedStartDate || op.BookableFrom > investment.PlannedEndDate))
-                        return InvestmentMessage.BookableFromDoesntMatchWithInvestmentPlannedDuration.NiceToString();
-                }
+                Text = $@"
+        <p>Guten Tag Herr Maierhofer, guten Tag Herr Kusel,</p>
+        <br />
+        <p>es wurde ein neuer Investitionsantrag für eine interne Investition von @[Requester] gestellt.</p>
+        <p>•	Der Titel der Investition lautet: @[Title]</p>
+        <p>•	Der Gesamtaufwand beträgt: @[Entity.TotalHours] hrs</p>
+        <p>•	Startdatum der Investition: @[Entity.PlannedStartDate]</p>
+        <p>•	Enddatum der Investition: @[Entity.PlannedEndDate]</p>
 
-                return null;
-            };
+        <p>Bitte prüfen Sie die Investition unter folgendem Link: <a href=""https://work.av360.org/view/investment/@[Entity.Id]/"">Investition</a></p>
+        ",
+                Subject = "Investitionsantrag @[InvestId] von @[Requester]: @[Title]",
+            }).ToMList()
+        });
 
-            Validator.PropertyValidator((OrderPositionEntity op) => op.BookableTo).StaticPropertyValidation += (op, pi) =>
+        EmailModelLogic.RegisterEmailModel<InvestmentApproveEmailModel>(() => new EmailTemplateEntity
+        {
+            DisableAuthorization = true,
+            MessageFormat = EmailMessageFormat.HtmlComplex,
+
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
             {
-                if (op.Type?.Type == OrderPositionType.IBOF && op.State != OrderPositionState.Closed)
-                {
-                    var investment = op.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
-                    if (investment != null && op.BookableTo != null && (op.BookableTo < investment.PlannedStartDate || op.BookableTo > investment.PlannedEndDate))
-                        return InvestmentMessage.BookableToDoesntMatchWithInvestmentPlannedDuration.NiceToString();
-                }
+                Text = $@"
+        <p>Guten Tag @[Requester],</p>
+        <br />
+        <p>ihre Investition mit dem Titel ""@[Title]"" wurde genehmigt.</p>
+        <p>Bitte wenden Sie sich an die zuständigen Personen in der Administration, um ein neues Projekt zu erstellen oder die Investition einem bestehenden Projekt zuweisen zu lassen.</p>
+        <p>Den Link zum Antrag und zur weiteren Bearbeitung finden Sie hier: <a href=""https://work.av360.org/view/investment/@[Entity.Id]/"">Investition</a></p>
+        ",
+                Subject = "Investitionsantrag @[InvestId] von @[Requester]: @[Title]",
+            }).ToMList()
+        });
 
-                return null;
-            };
+        EmailModelLogic.RegisterEmailModel<InvestmentRejectEmailModel>(() => new EmailTemplateEntity
+        {
+            DisableAuthorization = true,
+            MessageFormat = EmailMessageFormat.HtmlComplex,
 
-            Validator.PropertyValidator((WorkLogEntity wl) => wl.Date).StaticPropertyValidation += (wl, pi) =>
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
             {
-                using (AuthLogic.Disable())
-                {
-                    var orderPosition = wl.Billable?.OrderPosition.Retrieve();
-                    if (orderPosition != null && orderPosition.Type.Type == OrderPositionType.IBOF)
-                    {
-                        var investment = orderPosition.Mixin<OrderPositionInvestmentMixin>().Investment?.Retrieve();
-                        if (investment != null && (wl.Date < investment.PlannedStartDate || wl.Date > investment.PlannedEndDate))
-                            return InvestmentMessage.TheOrderPositionBookableDurationIsFrom0To1Contact2.NiceToString(investment.PlannedStartDate.ToString(), investment.PlannedEndDate.ToString(), orderPosition.Responsible);
-                    }
-                }
-                return null;
-            };
-
-            EmailModelLogic.RegisterEmailModel<InvestmentRequestEmailModel>(() => new EmailTemplateEntity
-            {
-                DisableAuthorization = true,
-                MessageFormat = EmailMessageFormat.HtmlComplex,
-
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
-                {
-                    Text = $@"
-<p>Guten Tag Herr Maierhofer, guten Tag Herr Kusel,</p>
-<br />
-<p>es wurde ein neuer Investitionsantrag für eine interne Investition von @[Requester] gestellt.</p>
-<p>•	Der Titel der Investition lautet: @[Title]</p>
-<p>•	Der Gesamtaufwand beträgt: @[Entity.TotalHours] hrs</p>
-<p>•	Startdatum der Investition: @[Entity.PlannedStartDate]</p>
-<p>•	Enddatum der Investition: @[Entity.PlannedEndDate]</p>
-
-<p>Bitte prüfen Sie die Investition unter folgendem Link: <a href=""https://work.av360.org/view/investment/@[Entity.Id]/"">Investition</a></p>
-",
-                    Subject = "Investitionsantrag @[InvestId] von @[Requester]: @[Title]",
-                }).ToMList()
-            });
-
-            EmailModelLogic.RegisterEmailModel<InvestmentApproveEmailModel>(() => new EmailTemplateEntity
-            {
-                DisableAuthorization = true,
-                MessageFormat = EmailMessageFormat.HtmlComplex,
-
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
-                {
-                    Text = $@"
-<p>Guten Tag @[Requester],</p>
-<br />
-<p>ihre Investition mit dem Titel ""@[Title]"" wurde genehmigt.</p>
-<p>Bitte wenden Sie sich an die zuständigen Personen in der Administration, um ein neues Projekt zu erstellen oder die Investition einem bestehenden Projekt zuweisen zu lassen.</p>
-<p>Den Link zum Antrag und zur weiteren Bearbeitung finden Sie hier: <a href=""https://work.av360.org/view/investment/@[Entity.Id]/"">Investition</a></p>
-",
-                    Subject = "Investitionsantrag @[InvestId] von @[Requester]: @[Title]",
-                }).ToMList()
-            });
-
-            EmailModelLogic.RegisterEmailModel<InvestmentRejectEmailModel>(() => new EmailTemplateEntity
-            {
-                DisableAuthorization = true,
-                MessageFormat = EmailMessageFormat.HtmlComplex,
-
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
-                {
-                    Text = $@"
-<p>Guten Tag @[Requester],</p>
-<br />
-<p>ihre Investition mit dem Titel ""@[Title]"" wurde abgelehnt.</p>
-<p>Es wurde folgende Begründung der Ablehnung angegeben:</p>
-<p style=""background-color:lightgray; margin:1rem; padding:2rem"" >@[Entity.RejectComment]</p>
-<p>Sollten Sie ihre Investition überarbeiten wollen, finden Sie den Antrag unter folgendem Link: <a href=""""https://work.av360.org/view/investment/@[Entity.Id]/"""">Investition</a></p>
-<p>Sollte keine Überarbeitung erfolgen, sind keine weiteren Schritte nötig.</p>
-",
-                    Subject = "Investitionsantrag @[InvestId] von @[Requester]: @[Title]",
-                }).ToMList()
-            });
-        }
+                Text = $@"
+        <p>Guten Tag @[Requester],</p>
+        <br />
+        <p>ihre Investition mit dem Titel ""@[Title]"" wurde abgelehnt.</p>
+        <p>Es wurde folgende Begründung der Ablehnung angegeben:</p>
+        <p style=""background-color:lightgray; margin:1rem; padding:2rem"" >@[Entity.RejectComment]</p>
+        <p>Sollten Sie ihre Investition überarbeiten wollen, finden Sie den Antrag unter folgendem Link: <a href=""""https://work.av360.org/view/investment/@[Entity.Id]/"""">Investition</a></p>
+        <p>Sollte keine Überarbeitung erfolgen, sind keine weiteren Schritte nötig.</p>
+        ",
+                Subject = "Investitionsantrag @[InvestId] von @[Requester]: @[Title]",
+            }).ToMList()
+        });
     }
 
     public class InvestmentGraph : Graph<InvestmentEntity, InvestmentState>

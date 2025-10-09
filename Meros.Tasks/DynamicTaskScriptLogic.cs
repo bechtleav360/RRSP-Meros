@@ -9,25 +9,25 @@ public static class DynamicTaskScriptLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<DynamicTaskScriptEntity>()
-                .WithUniqueIndex(a => new { a.Project, a.Order })
-                .WithUniqueIndex(a => new { a.Project, a.Name })
-                .WithSave(DynamicTaskScriptOperation.Save)
-                .WithDelete(DynamicTaskScriptOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    Script = e.Eval.Script.Etc(100),
-                    e.Project,
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            DynamicTaskScripts = sb.GlobalLazy(() => Database.Query<DynamicTaskScriptEntity>().GroupToFrozenDictionary(a => a.Project), 
-                new InvalidateWith(typeof(DynamicTaskScriptEntity)));
-        }
+        sb.Include<DynamicTaskScriptEntity>()
+            .WithUniqueIndex(a => new { a.Project, a.Order })
+            .WithUniqueIndex(a => new { a.Project, a.Name })
+            .WithSave(DynamicTaskScriptOperation.Save)
+            .WithDelete(DynamicTaskScriptOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                Script = e.Eval.Script.Etc(100),
+                e.Project,
+            });
+
+        DynamicTaskScripts = sb.GlobalLazy(() => Database.Query<DynamicTaskScriptEntity>().GroupToFrozenDictionary(a => a.Project), 
+            new InvalidateWith(typeof(DynamicTaskScriptEntity)));
     }
 
     public static TaskEntity ExecuteDynamicScripts(this TaskEntity task, OperationSymbol operation, params object?[] args)

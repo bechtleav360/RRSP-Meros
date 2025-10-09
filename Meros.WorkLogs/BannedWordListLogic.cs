@@ -12,45 +12,45 @@ public static class BannedWordListLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(CustomerEntity), typeof(CustomerMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<BannedWordListEntity>()
-                .WithSave(BannedWordListOperation.Save)
-                .WithDelete(BannedWordListOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.ListName,
-                    e.IncludeAllUserNames,
-                    e.BannedWords,
-                });
+        MixinDeclarations.AssertDeclared(typeof(CustomerEntity), typeof(CustomerMixin));
 
-            BannedWordListCache = sb.GlobalLazy(() =>
+        sb.Include<BannedWordListEntity>()
+            .WithSave(BannedWordListOperation.Save)
+            .WithDelete(BannedWordListOperation.Delete)
+            .WithQuery(() => e => new
             {
-                var users = Database.Query<UserEntity>().Select(a => new
-                {
-                    a.UserName,
-                    a.Mixin<UserProjectMixin>().FirstName,
-                    a.Mixin<UserProjectMixin>().LastName
-                }).ToList();
+                Entity = e,
+                e.Id,
+                e.ListName,
+                e.IncludeAllUserNames,
+                e.BannedWords,
+            });
 
-                var userWords = users.SelectMany(a =>
-                    Tokenize(a.FirstName)
-                    .Concat(Tokenize(a.LastName)))
-                .Distinct()
-                .Where(a => a.Length > 2)
-                .ToList();
+        BannedWordListCache = sb.GlobalLazy(() =>
+        {
+            var users = Database.Query<UserEntity>().Select(a => new
+            {
+                a.UserName,
+                a.Mixin<UserProjectMixin>().FirstName,
+                a.Mixin<UserProjectMixin>().LastName
+            }).ToList();
+
+            var userWords = users.SelectMany(a =>
+                Tokenize(a.FirstName)
+                .Concat(Tokenize(a.LastName)))
+            .Distinct()
+            .Where(a => a.Length > 2)
+            .ToList();
 
 
-                return Database.Query<BannedWordListEntity>()
-                .ToFrozenDictionary(bw => bw.ToLite(),
-                bt => Tokenize(bt.BannedWords).Concat(bt.IncludeAllUserNames ? userWords.Except(Tokenize(bt.ExeptTheWords)) : Enumerable.Empty<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            return Database.Query<BannedWordListEntity>()
+            .ToFrozenDictionary(bw => bw.ToLite(),
+            bt => Tokenize(bt.BannedWords).Concat(bt.IncludeAllUserNames ? userWords.Except(Tokenize(bt.ExeptTheWords)) : Enumerable.Empty<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase));
 
-            }, new InvalidateWith(typeof(BannedWordListEntity), typeof(UserEntity)));
-        }
+        }, new InvalidateWith(typeof(BannedWordListEntity), typeof(UserEntity)));
     }
 
     public static List<string> Tokenize(string? v)

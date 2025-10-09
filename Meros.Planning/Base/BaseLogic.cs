@@ -7,33 +7,33 @@ public static class BaseLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<ProjectTeamEntity>()
-                  .WithSave(ProjectTeamOperation.Save)
-                  .WithDelete(ProjectTeamOperation.Delete)
-                  .WithUniqueIndex(e => new { e.Project, e.Name })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.Project
-                  });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<PlanningRoleEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.CapacityPerWeek,
-                      e.Allocated,
-                      e.Unallocated,
-                      e.Project
-                  });
-            PlanningRoleGraph.Register();
-        }
+        sb.Include<ProjectTeamEntity>()
+              .WithSave(ProjectTeamOperation.Save)
+              .WithDelete(ProjectTeamOperation.Delete)
+              .WithUniqueIndex(e => new { e.Project, e.Name })
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.Project
+              });
+
+        sb.Include<PlanningRoleEntity>()
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.CapacityPerWeek,
+                  e.Allocated,
+                  e.Unallocated,
+                  e.Project
+              });
+        PlanningRoleGraph.Register();
     }
 
     public class PlanningRoleGraph : Graph<PlanningRoleEntity>

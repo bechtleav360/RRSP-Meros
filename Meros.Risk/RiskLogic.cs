@@ -150,144 +150,144 @@ public static class RiskLogic
         Func<Lite<WordTemplateEntity>?> getRiskManagementPercentReportTemplateConfig,
         Func<Lite<WordTemplateEntity>?> getRiskManagementReportTemplateConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            getRiskManagementPercentReportTemplate = getRiskManagementPercentReportTemplateConfig;
-            getRiskManagementReportTemplate = getRiskManagementReportTemplateConfig;
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainRiskMixin));
+        getRiskManagementPercentReportTemplate = getRiskManagementPercentReportTemplateConfig;
+        getRiskManagementReportTemplate = getRiskManagementReportTemplateConfig;
 
-            MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
-            MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleRiskMixin));
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainRiskMixin));
 
-            sb.Include<RiskEntity>()
-                .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.Title })
-                .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.RiskNumber })
-                .WithUniqueIndex(pr => new { pr.Domain, pr.RiskLibrary })
-                .WithQuery(() => DynamicQueryCore.Auto(
-                    from e in Database.Query<RiskEntity>()
-                    select new
-                    {
-                        Entity = e,
-                        e.Id,
-                        e.Type,
-                        Escalated = e.Escalated(),
-                        e.Origin,
-                        e.Domain,
-                        e.Customer,
-                        e.RiskNumber,
-                        e.Date,
-                        e.Title,
-                        e.RiskReporter,
-                        e.Status,
-                        e.PESTELCategory,
-                        e.RiskOwner,
-                        e.ImpactOnTime,
-                        e.ImpactOnBudget,
-                        e.ImpactOnQuality,
-                        e.Probability,
-                        e.Impact,
-                        e.Category,
-                        e.SelectedMeasure,
-                        e.Priority,
-                    }).ColumnDisplayName(a => a.Escalated, RiskMessage.Escalated));
+        MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
+        MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleRiskMixin));
 
-
-            QueryLogic.Expressions.Register((RiskEntity r) => r.EscallatedOwners());
-
-            MilestoneLogic.CreateRisk = e => 
-            {
-                if (e.Mixin<MilestoneRiskMixin>().AddToRisk && e.MilestoneRisk() == null)
-                {
-                    e.Save();
-                    e.ConstructFrom(RiskOperation.CreateRiskFromMilestone);
-                }
-            };
-
-            ProtocolLogic.CreateRisk = e => {
-                if (e.Mixin<ProtocolRiskMixin>().Risk && e.ProtocolPointRisk() == null)
-                {
-                    e.Save();
-                    e.ConstructFrom(RiskOperation.CreateRiskFromProtocolPoint);
-                }
-            };
-
-            ProjectLogic.OnSave += proj =>
-            {
-                if (proj.IsNew)
-                    return;
-
-                var oldRiskCategory = proj.InDB(a => a.Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable);
-                var newRiskCategory = proj.Mixin<DomainRiskMixin>().RiskManagement?.RiskCategoryTable;
-
-                if (!oldRiskCategory.Is(newRiskCategory))
-                {
-                    if (newRiskCategory == null)
-                        proj.RisksAndChances().UnsafeUpdate(r => r.Category, r => null);
-                    else
-                    {
-                        proj.Save();
-                        proj.RisksAndChances()
-                        .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Risk)
-                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
-                        proj.RisksAndChances()
-                        .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Chance)
-                        .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<DomainRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
-                    }
-                }
-            };
-
-            QueryLogic.Expressions.Register((RiskEntity e) => e.ImpactValue(), RiskMessage.ImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValue(), RiskMessage.RiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValuePercent(), RiskMessage.RiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveMeasureCost(), RiskMessage.PreventiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveTotalValue(), RiskMessage.PreventiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveMeasureCost(), RiskMessage.CorrectiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveTotalValue(), RiskMessage.CorrectiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasure(), RiskMessage.CostOfMeasure).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredImpactValue(), RiskMessage.MeasuredImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValue(), RiskMessage.MeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValuePercent(), RiskMessage.MeasuredRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveReducedRiskValuePercent(), RiskMessage.PreventiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveReducedRiskValuePercent(), RiskMessage.CorrectiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasurePercent(), RiskMessage.CostOfMeasurePercent).Do(ex => { ex.ForceFormat = "p0"; });
-            QueryLogic.Expressions.Register((RiskEntity e) => e.MeasureDescription(), RiskMessage.MeasureDescription);
-            QueryLogic.Expressions.Register((RiskEntity e) => e.ReducedRiskValue(), RiskMessage.ReducedRiskValue);
-            QueryLogic.Expressions.Register((RiskEntity e) => e.Escalated(), RiskMessage.Escalated);
-          
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalRiskValue(), RiskMessage.TotalRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredRiskValue(), RiskMessage.TotalMeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalChanceValue(), RiskMessage.TotalChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredChanceValue(), RiskMessage.TotalMeasuredChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveRisks(), RiskMessage.ActiveRisks);
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveChances(), RiskMessage.ActiveChances);
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.RisksAndChances(), RiskMessage.RisksAndChances);
-
-            QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ProtocolPointRisk(), ProtocolMessage.ProtocolPointRisk);
-            
-            QueryLogic.Expressions.Register((RiskEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
-
-            UnitAttribute.UnitTranslations.Add("PD", () => ProjectMessage.PD.NiceToString());
-
-            ProjectRiskGraph.Register();
-
-            sb.Include<RiskTemplateEntity>()
-                .WithSave(RiskTemplateOperation.Save)
-                .WithDelete(RiskTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Domain, t.Customer })
-                .WithQuery(() => e => new
+        sb.Include<RiskEntity>()
+            .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.Title })
+            .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.RiskNumber })
+            .WithUniqueIndex(pr => new { pr.Domain, pr.RiskLibrary })
+            .WithQuery(() => DynamicQueryCore.Auto(
+                from e in Database.Query<RiskEntity>()
+                select new
                 {
                     Entity = e,
                     e.Id,
+                    e.Type,
+                    Escalated = e.Escalated(),
+                    e.Origin,
                     e.Domain,
                     e.Customer,
-                    e.Template,
-                    e.OnlyPercentTemplate
-                });
-        }
+                    e.RiskNumber,
+                    e.Date,
+                    e.Title,
+                    e.RiskReporter,
+                    e.Status,
+                    e.PESTELCategory,
+                    e.RiskOwner,
+                    e.ImpactOnTime,
+                    e.ImpactOnBudget,
+                    e.ImpactOnQuality,
+                    e.Probability,
+                    e.Impact,
+                    e.Category,
+                    e.SelectedMeasure,
+                    e.Priority,
+                }).ColumnDisplayName(a => a.Escalated, RiskMessage.Escalated));
+
+
+        QueryLogic.Expressions.Register((RiskEntity r) => r.EscallatedOwners());
+
+        MilestoneLogic.CreateRisk = e => 
+        {
+            if (e.Mixin<MilestoneRiskMixin>().AddToRisk && e.MilestoneRisk() == null)
+            {
+                e.Save();
+                e.ConstructFrom(RiskOperation.CreateRiskFromMilestone);
+            }
+        };
+
+        ProtocolLogic.CreateRisk = e => {
+            if (e.Mixin<ProtocolRiskMixin>().Risk && e.ProtocolPointRisk() == null)
+            {
+                e.Save();
+                e.ConstructFrom(RiskOperation.CreateRiskFromProtocolPoint);
+            }
+        };
+
+        ProjectLogic.OnSave += proj =>
+        {
+            if (proj.IsNew)
+                return;
+
+            var oldRiskCategory = proj.InDB(a => a.Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable);
+            var newRiskCategory = proj.Mixin<DomainRiskMixin>().RiskManagement?.RiskCategoryTable;
+
+            if (!oldRiskCategory.Is(newRiskCategory))
+            {
+                if (newRiskCategory == null)
+                    proj.RisksAndChances().UnsafeUpdate(r => r.Category, r => null);
+                else
+                {
+                    proj.Save();
+                    proj.RisksAndChances()
+                    .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Risk)
+                    .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                    proj.RisksAndChances()
+                    .Where(r => r.Probability.HasValue && r.Impact.HasValue && r.Type == RiskType.Chance)
+                    .UnsafeUpdate(r => r.Category, r => ((Entity)r.Domain.Entity).Mixin<DomainRiskMixin>().RiskManagement!.ChanceCategoryTable!.Entity.GetRiskCategory(r.Probability!.Value, r.Impact!.Value));
+                }
+            }
+        };
+
+        QueryLogic.Expressions.Register((RiskEntity e) => e.ImpactValue(), RiskMessage.ImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValue(), RiskMessage.RiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.RiskValuePercent(), RiskMessage.RiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveMeasureCost(), RiskMessage.PreventiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveTotalValue(), RiskMessage.PreventiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveMeasureCost(), RiskMessage.CorrectiveMeasureCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveTotalValue(), RiskMessage.CorrectiveTotalValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasure(), RiskMessage.CostOfMeasure).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredImpactValue(), RiskMessage.MeasuredImpactValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValue(), RiskMessage.MeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.MeasuredRiskValuePercent(), RiskMessage.MeasuredRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.PreventiveReducedRiskValuePercent(), RiskMessage.PreventiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.CorrectiveReducedRiskValuePercent(), RiskMessage.CorrectiveReducedRiskValuePercent).Do(ex => { ex.ForceFormat = "p0"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.CostOfMeasurePercent(), RiskMessage.CostOfMeasurePercent).Do(ex => { ex.ForceFormat = "p0"; });
+        QueryLogic.Expressions.Register((RiskEntity e) => e.MeasureDescription(), RiskMessage.MeasureDescription);
+        QueryLogic.Expressions.Register((RiskEntity e) => e.ReducedRiskValue(), RiskMessage.ReducedRiskValue);
+        QueryLogic.Expressions.Register((RiskEntity e) => e.Escalated(), RiskMessage.Escalated);
+
+        QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalRiskValue(), RiskMessage.TotalRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredRiskValue(), RiskMessage.TotalMeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+
+        QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalChanceValue(), RiskMessage.TotalChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredChanceValue(), RiskMessage.TotalMeasuredChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+
+        QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveRisks(), RiskMessage.ActiveRisks);
+        QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveChances(), RiskMessage.ActiveChances);
+        QueryLogic.Expressions.Register((ProjectEntity e) => e.RisksAndChances(), RiskMessage.RisksAndChances);
+
+        QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ProtocolPointRisk(), ProtocolMessage.ProtocolPointRisk);
+
+        QueryLogic.Expressions.Register((RiskEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
+
+        UnitAttribute.UnitTranslations.Add("PD", () => ProjectMessage.PD.NiceToString());
+
+        ProjectRiskGraph.Register();
+
+        sb.Include<RiskTemplateEntity>()
+            .WithSave(RiskTemplateOperation.Save)
+            .WithDelete(RiskTemplateOperation.Delete)
+            .WithUniqueIndex(t => new { t.Domain, t.Customer })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Domain,
+                e.Customer,
+                e.Template,
+                e.OnlyPercentTemplate
+            });
     }
 
     public static void RegisterTypeConditions()

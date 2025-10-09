@@ -10,46 +10,46 @@ public static class BillingDocumentEmailLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        EmailModelLogic.RegisterEmailModel<SignatureEmailModel>(() => new EmailTemplateEntity
         {
-            EmailModelLogic.RegisterEmailModel<SignatureEmailModel>(() => new EmailTemplateEntity
+            DisableAuthorization = true,
+            Recipients =
             {
-                DisableAuthorization = true,
-                Recipients =
+                new EmailTemplateRecipientEmbedded
                 {
-                    new EmailTemplateRecipientEmbedded
-                    {
-                        Kind = EmailRecipientKind.To,
-                        Token = new QueryTokenEmbedded($"Entity.{nameof(BillingDocumentEntity.Order)}.{nameof(OrderProjectEntity.SignatureEmailReceiver)}.{nameof(UserEntity.EmailOwnerData)}")
-                    }
-                },
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
-                {
-                    Subject = "Signierung DLN (@[Order.Customer.InternalName] @[StartTime:MMMM yyyy])",
-                    Text = Encoding.UTF8.GetString(typeof(BillingDocumentEmailLogic).Assembly.GetManifestResourceStream("Meros.WorkLogs.Documents.SignatureEmail.html")!.ReadAllBytes()),
-                }).ToMList()
-            });
-
-
-            EmailModelLogic.RegisterEmailModel<SendToAccountEmailModel>(() => new EmailTemplateEntity
+                    Kind = EmailRecipientKind.To,
+                    Token = new QueryTokenEmbedded($"Entity.{nameof(BillingDocumentEntity.Order)}.{nameof(OrderProjectEntity.SignatureEmailReceiver)}.{nameof(UserEntity.EmailOwnerData)}")
+                }
+            },
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
             {
-                DisableAuthorization = true,
-                Recipients =
-                {
-                    new EmailTemplateRecipientEmbedded
-                    {
-                        Kind = EmailRecipientKind.To,
-                        Token = new QueryTokenEmbedded($"Entity.{nameof(BillingDocumentEntity.Order)}.{nameof(OrderLogic.AccountingEmailOwnerData)}"),
+                Subject = "Signierung DLN (@[Order.Customer.InternalName] @[StartTime:MMMM yyyy])",
+                Text = Encoding.UTF8.GetString(typeof(BillingDocumentEmailLogic).Assembly.GetManifestResourceStream("Meros.WorkLogs.Documents.SignatureEmail.html")!.ReadAllBytes()),
+            }).ToMList()
+        });
 
-                    }
-                },
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+
+        EmailModelLogic.RegisterEmailModel<SendToAccountEmailModel>(() => new EmailTemplateEntity
+        {
+            DisableAuthorization = true,
+            Recipients =
+            {
+                new EmailTemplateRecipientEmbedded
                 {
-                    Subject = "DLN @[Order.Customer.InternalName] @[StartTime:MMMM yyyy]",
-                    Text = Encoding.UTF8.GetString(typeof(BillingDocumentEmailLogic).Assembly.GetManifestResourceStream("Meros.WorkLogs.Documents.AccountingEmail.html")!.ReadAllBytes()),
-                }).ToMList()
-            });
-        }
+                    Kind = EmailRecipientKind.To,
+                    Token = new QueryTokenEmbedded($"Entity.{nameof(BillingDocumentEntity.Order)}.{nameof(OrderLogic.AccountingEmailOwnerData)}"),
+
+                }
+            },
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+            {
+                Subject = "DLN @[Order.Customer.InternalName] @[StartTime:MMMM yyyy]",
+                Text = Encoding.UTF8.GetString(typeof(BillingDocumentEmailLogic).Assembly.GetManifestResourceStream("Meros.WorkLogs.Documents.AccountingEmail.html")!.ReadAllBytes()),
+            }).ToMList()
+        });
     }
 }
 

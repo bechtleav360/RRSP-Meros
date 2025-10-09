@@ -52,105 +52,105 @@ public static class StatusReportLogic
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectStatusReportFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStatusReportMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            MixinDeclarations.AssertDeclared(typeof(UserQueryEntity), typeof(UserQueryMixin));
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleStatusReportMixin));
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStatusReportMixin));
 
-            getDefaultReportTemplate = getDefaultReportTemplateConfig;
+        MixinDeclarations.AssertDeclared(typeof(UserQueryEntity), typeof(UserQueryMixin));
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleStatusReportMixin));
 
-            sb.Include<StatusReportEntity>()
-                .WithUniqueIndex(a => new { a.Domain, a.ReportDate })
-                .WithUniqueIndex(a => new { a.Domain }, a => a.IsLast == true)
-                .WithExpressionTo(psr => psr.OrderPositions())
-                .WithExpressionFrom((IDomainEntity prj) => prj.StatusReports())
-                .WithExpressionFrom((IDomainEntity m) => m.LastStatusReport())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Customer,
-                    e.Domain,
-                    e.ReportDate,
-                    e.OverallProgress,
-                    e.ConsumedTime,
-                    e.ConsumedCost,
-                    e.Budget,
-                    e.Scope,
-                    e.TimeLine,
-                    e.Resources,
-                    e.RisksAndIssues,
-                    e.Dependencies
-                });
+        getDefaultReportTemplate = getDefaultReportTemplateConfig;
 
-
-            sb.Schema.EntityEvents<StatusReportEntity>().PreUnsafeDelete += query =>
-            {                
-                var pairs = query.Select(psr => new { psr.Domain, psr.Customer }).Distinct().ToList();
-
-                return new Disposable(() =>
-                {
-                    foreach (var item in pairs)
-                    {
-                        FixIsLast(item.Domain, item.Customer);
-                    }
-                });
-            };
-
-            sb.Include<StatusReportTemplateEntity>()
-                .WithSave(StatusReportTemplateOperation.Save)
-                .WithDelete(StatusReportTemplateOperation.Delete)
-                .WithUniqueIndex(t => new { t.Domain, t.Customer })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Domain,
-                    e.Customer,
-                    e.Template
-                });
-
-            ProjectStatusReportGraph.Register();
-
-            EmailModelLogic.RegisterEmailModel<ProjectStatusReportEmailModel>(null);
-
-            QueryLogic.Expressions.Register((StatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
-            QueryLogic.Expressions.Register((StatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
-            QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
-
-            FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
-
-            PermissionLogic.RegisterTypes(typeof(SpecialUserQueryPermission));
-
-            new Graph<MeetingProtocolEntity>.Execute(StatusReportOperation.AddStatusReport)
+        sb.Include<StatusReportEntity>()
+            .WithUniqueIndex(a => new { a.Domain, a.ReportDate })
+            .WithUniqueIndex(a => new { a.Domain }, a => a.IsLast == true)
+            .WithExpressionTo(psr => psr.OrderPositions())
+            .WithExpressionFrom((IDomainEntity prj) => prj.StatusReports())
+            .WithExpressionFrom((IDomainEntity m) => m.LastStatusReport())
+            .WithQuery(() => e => new
             {
-                CanBeModified = true,
-                CanExecute = e =>
-                {
-                    if(e.Domain is Lite<ProjectEntity> prj)
-                    {
-                        var psr = prj.RetrieveFromCache().LastStatusReport();
-                        if (psr == null)
-                            return ProjectStatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
-                        if (psr.GeneratedFile == null)
-                            return ProjectStatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString();
-                        return null;
-                    }
-                    return ProjectMessage.NeedsAProject.NiceToString();
-                },
+                Entity = e,
+                e.Id,
+                e.Customer,
+                e.Domain,
+                e.ReportDate,
+                e.OverallProgress,
+                e.ConsumedTime,
+                e.ConsumedCost,
+                e.Budget,
+                e.Scope,
+                e.TimeLine,
+                e.Resources,
+                e.RisksAndIssues,
+                e.Dependencies
+            });
 
-                Execute = (e, _) =>
-                {
-                    var psr = ((Lite<ProjectEntity>)e.Domain).RetrieveFromCache().LastStatusReport();
-                    if (psr == null || psr.GeneratedFile == null)
-                        throw new InvalidOperationException(ProjectStatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString());
 
-                    e.Attachments.Add(new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, psr.GeneratedFile));
-                },
-            }.Register();
-        }
+        sb.Schema.EntityEvents<StatusReportEntity>().PreUnsafeDelete += query =>
+        {                
+            var pairs = query.Select(psr => new { psr.Domain, psr.Customer }).Distinct().ToList();
+
+            return new Disposable(() =>
+            {
+                foreach (var item in pairs)
+                {
+                    FixIsLast(item.Domain, item.Customer);
+                }
+            });
+        };
+
+        sb.Include<StatusReportTemplateEntity>()
+            .WithSave(StatusReportTemplateOperation.Save)
+            .WithDelete(StatusReportTemplateOperation.Delete)
+            .WithUniqueIndex(t => new { t.Domain, t.Customer })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Domain,
+                e.Customer,
+                e.Template
+            });
+
+        ProjectStatusReportGraph.Register();
+
+        EmailModelLogic.RegisterEmailModel<ProjectStatusReportEmailModel>(null);
+
+        QueryLogic.Expressions.Register((StatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
+        QueryLogic.Expressions.Register((StatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
+        QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
+
+        FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
+
+        PermissionLogic.RegisterTypes(typeof(SpecialUserQueryPermission));
+
+        new Graph<MeetingProtocolEntity>.Execute(StatusReportOperation.AddStatusReport)
+        {
+            CanBeModified = true,
+            CanExecute = e =>
+            {
+                if(e.Domain is Lite<ProjectEntity> prj)
+                {
+                    var psr = prj.RetrieveFromCache().LastStatusReport();
+                    if (psr == null)
+                        return ProjectStatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
+                    if (psr.GeneratedFile == null)
+                        return ProjectStatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString();
+                    return null;
+                }
+                return ProjectMessage.NeedsAProject.NiceToString();
+            },
+
+            Execute = (e, _) =>
+            {
+                var psr = ((Lite<ProjectEntity>)e.Domain).RetrieveFromCache().LastStatusReport();
+                if (psr == null || psr.GeneratedFile == null)
+                    throw new InvalidOperationException(ProjectStatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString());
+
+                e.Attachments.Add(new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, psr.GeneratedFile));
+            },
+        }.Register();
     }
     
     public static void RegisterTypeConditions()
