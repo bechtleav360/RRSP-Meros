@@ -17,58 +17,58 @@ public static class LabelLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<LabelTypeEntity>()
+          .WithSave(LabelTypeOperation.Save)
+          .WithDelete(LabelTypeOperation.Delete)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Name,
+          });
+
+
+        LabelTypesCache = sb.GlobalLazy(() => Database.Query<LabelTypeEntity>().ToFrozenSet(), new InvalidateWith(typeof(LabelTypeEntity)));
+
+        sb.Include<LabelEntity>()
+          .WithUniqueIndex(l => new { l.Name, l.Project, l.Type }, l => l.State == LabelState.Active)
+          .WithUniqueIndex(l => new { l.Project,l.JiraLegacyId})
+          .WithExpressionFrom((ProjectEntity p) => p.Labels())
+          .WithExpressionTo(l => l.Tasks())
+          .WithQuery(() => t => new
+          {
+              Entity = t,
+              t.Id,
+              t.Name,
+              t.Project,
+              t.Type,
+              t.State,
+          });
+
+        LabelCache = sb.GlobalLazy(() => Database.Query<LabelEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(LabelEntity)));
+
+        LabelGraph.Register();
+
+        Lite.RegisterLiteModelConstructor((LabelEntity l) => new LabelLiteModel
         {
-            sb.Include<LabelTypeEntity>()
-              .WithSave(LabelTypeOperation.Save)
-              .WithDelete(LabelTypeOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Name,
-              });
+            Name = l.Name,
+            Color = l.Color,
+            Type = l.Type,
+        });
 
-
-            LabelTypesCache = sb.GlobalLazy(() => Database.Query<LabelTypeEntity>().ToFrozenSet(), new InvalidateWith(typeof(LabelTypeEntity)));
-
-            sb.Include<LabelEntity>()
-              .WithUniqueIndex(l => new { l.Name, l.Project, l.Type }, l => l.State == LabelState.Active)
-              .WithUniqueIndex(l => new { l.Project,l.JiraLegacyId})
-              .WithExpressionFrom((ProjectEntity p) => p.Labels())
-              .WithExpressionTo(l => l.Tasks())
-              .WithQuery(() => t => new
-              {
-                  Entity = t,
-                  t.Id,
-                  t.Name,
-                  t.Project,
-                  t.Type,
-                  t.State,
-              });
-
-            LabelCache = sb.GlobalLazy(() => Database.Query<LabelEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(LabelEntity)));
-
-            LabelGraph.Register();
-
-            Lite.RegisterLiteModelConstructor((LabelEntity l) => new LabelLiteModel
-            {
-                Name = l.Name,
-                Color = l.Color,
-                Type = l.Type,
-            });
-
-            sb.Include<TeamMemberEntity>()
-              .WithSave(TeamMemberOperation.Save)
-              .WithDelete(TeamMemberOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Team,
-                  e.User
-              });
-        }
+        sb.Include<TeamMemberEntity>()
+          .WithSave(TeamMemberOperation.Save)
+          .WithDelete(TeamMemberOperation.Delete)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Team,
+              e.User
+          });
     }
 
     public static LabelEntity RetrieveFromCache(this Lite<LabelEntity> lite)

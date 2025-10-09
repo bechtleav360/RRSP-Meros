@@ -10,57 +10,57 @@ public static class VideoLogic
         IFileTypeAlgorithm videoThumbnailsFolder,
         IFileTypeAlgorithm videoInlineImages)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<VideoEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.ShortDescription,
-                    e.Thumbnail,
-                    e.Category,
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<VideoCategoryEntity>()
-                .WithSave(VideoCategoryOperation.Save)
-                .WithDelete(VideoCategoryOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                });
+        sb.Include<VideoEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.ShortDescription,
+                e.Thumbnail,
+                e.Category,
+            });
 
-            sb.Include<VideoViewLogEntity>()
+        sb.Include<VideoCategoryEntity>()
+            .WithSave(VideoCategoryOperation.Save)
+            .WithDelete(VideoCategoryOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+            });
+
+        sb.Include<VideoViewLogEntity>()
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Video,
+              e.User,
+              e.StartDate,
+              e.EndDate,
+              e.Duration
+          });
+
+        sb.Include<DocumentationImageEntity>()
               .WithQuery(() => e => new
               {
                   Entity = e,
                   e.Id,
-                  e.Video,
-                  e.User,
-                  e.StartDate,
-                  e.EndDate,
-                  e.Duration
+                  e.CreationDate,
+                  e.Target,
+                  e.File
               });
 
-            sb.Include<DocumentationImageEntity>()
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.CreationDate,
-                      e.Target,
-                      e.File
-                  });
-
-            FileTypeLogic.Register(VideoFileType.Videos, videosFolder);
-            FileTypeLogic.Register(VideoFileType.VideoThumbnails, videoThumbnailsFolder);
-            FileTypeLogic.Register(VideoFileType.InlineImages, videoInlineImages);
-                        
-            VideoGraph.Register();
-        }
+        FileTypeLogic.Register(VideoFileType.Videos, videosFolder);
+        FileTypeLogic.Register(VideoFileType.VideoThumbnails, videoThumbnailsFolder);
+        FileTypeLogic.Register(VideoFileType.InlineImages, videoInlineImages);
+                    
+        VideoGraph.Register();
     }
 
 

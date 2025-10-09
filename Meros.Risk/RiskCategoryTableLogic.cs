@@ -16,36 +16,36 @@ public static class RiskCategoryTableLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<RiskCategoryTableEntity>()
-                .WithVirtualMList(e => e.Categories, c => c.Table)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<RiskCategoryEntity>()
-                  .WithSave(RiskCategoryOperation.Save)
-                  .WithDelete(RiskCategoryOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.Color
-                  });
+        sb.Include<RiskCategoryTableEntity>()
+            .WithVirtualMList(e => e.Categories, c => c.Table)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name
+            });
 
-            //Lite.RegisterLiteModelConstructor((RiskCategoryEntity e) => new RiskCategoryLiteModel { Name = e.Name, Color = e.Color});
+        sb.Include<RiskCategoryEntity>()
+              .WithSave(RiskCategoryOperation.Save)
+              .WithDelete(RiskCategoryOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.Color
+              });
 
-            RiskCategoryTableCache = sb.GlobalLazy(
-                () => Database.Query<RiskCategoryTableEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
-                new InvalidateWith(typeof(RiskCategoryTableEntity)));
+        //Lite.RegisterLiteModelConstructor((RiskCategoryEntity e) => new RiskCategoryLiteModel { Name = e.Name, Color = e.Color});
 
-            RiskCategoryTableGraph.Register();
-        }
+        RiskCategoryTableCache = sb.GlobalLazy(
+            () => Database.Query<RiskCategoryTableEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
+            new InvalidateWith(typeof(RiskCategoryTableEntity)));
+
+        RiskCategoryTableGraph.Register();
     }
 
     public class RiskCategoryTableGraph : Graph<RiskCategoryTableEntity>

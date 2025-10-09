@@ -164,155 +164,155 @@ public static class OrderLogic
         IFileTypeAlgorithm orderAttachmentsFolder,
         IFileTypeAlgorithm externalBillableAttachmentFolder)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            getDefaultAccountReceiver = getDefaultAccountReceiverConfig;
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<OrderProjectEntity>()
-                .WithVirtualMList((OrderProjectEntity o) => o.TimeCategories, cat => cat.Order)
-                .WithExpressionFrom((CustomerEntity e) => e.Orders())
-                .WithExpressionTo(o => o.Projects())
-                .WithQuery(() => DynamicQueryCore.Auto(
-                    from e in Database.Query<OrderProjectEntity>()
-                    select new
-                    {
-                        Entity = e,
-                        e.Id,
-                        e.NavisionOrderNumber,
-                        e.Customer,
-                        e.State,
-                        e.MaxCost,
-                        BudgetOverview = new OrderBudgetModel
-                        {
-                            MaxCost = e.MaxCost,
-                            ConsumedCost = e.ConsumedCost(),
-                            BilledCost = e.BilledCost(),
-                        },
-                    }).ColumnDisplayName(o => o.BudgetOverview, () => OrderMessage.BudgetOverview.NiceToString()));
+        getDefaultAccountReceiver = getDefaultAccountReceiverConfig;
 
-            OrderGraph.Register();
-
-            QueryLogic.Expressions.Register((OrderProjectEntity e) => e.AccountingEmailOwnerData());
-            QueryLogic.Expressions.Register((ProjectEntity e) => e.Orders());
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.BillingUsers(), ProjectMessage.BillingUsers);
-
-            sb.Include<BillingTypeEntity>()
-                  .WithSave(BillingTypeOperation.Save)
-                  .WithDelete(BillingTypeOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.Type
-                  });
-
-            sb.Include<OrderPositionEntity>()
-                .WithUniqueIndex(a => new { a.Order, a.Role, a.OrderReference })
-                .WithExpressionFrom((ProjectEntity e) => e.OrdersPositions())
-                .WithExpressionFrom((OrderProjectEntity o) => o.OrderPositions())
-                .WithQuery(() => DynamicQueryCore.FromSelector((OrderPositionEntity e) => new
+        sb.Include<OrderProjectEntity>()
+            .WithVirtualMList((OrderProjectEntity o) => o.TimeCategories, cat => cat.Order)
+            .WithExpressionFrom((CustomerEntity e) => e.Orders())
+            .WithExpressionTo(o => o.Projects())
+            .WithQuery(() => DynamicQueryCore.Auto(
+                from e in Database.Query<OrderProjectEntity>()
+                select new
                 {
                     Entity = e,
                     e.Id,
-                    e.Role,
-                    e.OrderReference,
+                    e.NavisionOrderNumber,
+                    e.Customer,
                     e.State,
-                    e.Type,
-                    e.PricePerHour,
-                    e.TotalMaxTime,
-                    e.Responsible,
-                    BudgetOverview = new OrderPositionBudgetModel
+                    e.MaxCost,
+                    BudgetOverview = new OrderBudgetModel
                     {
-                        TotalMaxTime = e.TotalMaxTime, 
-                        ExternalConsumedTime = e.ExternalConsumedTime(),
-                        ExternalBilledTime = e.ExternalBilledTime(),
-                        InternalConsumedTime = e.InternalConsumedTime(),
-                        InternalBilledTime = e.InternalBilledTime(),
+                        MaxCost = e.MaxCost,
+                        ConsumedCost = e.ConsumedCost(),
+                        BilledCost = e.BilledCost(),
                     },
-                    e.Order,
-                    ConsumedTime = e.ConsumedTime(),
-                    BilledTime = e.BilledTime(),
-                    ConsumedPercentage = e.ConsumedPercentage(),
-                })
-                .ColumnDisplayName(a => a.ConsumedTime, () => OrderMessage.ConsumedTime.NiceToString())
-                .ColumnDisplayName(a => a.BilledTime, () => OrderMessage.BilledTime.NiceToString())
-                .Column(a => a.ConsumedPercentage, c => { c.OverrideDisplayName = () => OrderMessage.ConsumedPercentage.NiceToString(); c.Unit = null; c.Format = "p"; })
-                .ColumnDisplayName(a => a.BudgetOverview, () => OrderMessage.BudgetOverview.NiceToString())
-                );
+                }).ColumnDisplayName(o => o.BudgetOverview, () => OrderMessage.BudgetOverview.NiceToString()));
 
-            OrderPositionCache = sb.GlobalLazy(
-                () => Database.Query<OrderPositionEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
-                new InvalidateWith(typeof(OrderPositionEntity)));
+        OrderGraph.Register();
 
-            OrderCache = sb.GlobalLazy(
-                () => Database.Query<OrderProjectEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
-                new InvalidateWith(typeof(OrderProjectEntity)));
+        QueryLogic.Expressions.Register((OrderProjectEntity e) => e.AccountingEmailOwnerData());
+        QueryLogic.Expressions.Register((ProjectEntity e) => e.Orders());
+        QueryLogic.Expressions.Register((ProjectEntity p) => p.BillingUsers(), ProjectMessage.BillingUsers);
 
-            CustomerToOrderCache = sb.GlobalLazy(
-             () => OrderCache.Value.Values.GroupBy(a => a.Customer).ToFrozenDictionary(gr => gr.Key, gr => gr.ToReadOnly()),
-             new InvalidateWith(typeof(OrderProjectEntity)));
-
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedTime(), OrderMessage.ConsumedTime);
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedCost(), OrderMessage.ConsumedCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.BilledCost(), OrderMessage.BilledCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.RemainingTime(), OrderMessage.RemainingTime);
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.RemainingCost(), OrderMessage.RemainingCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.BilledTime(), OrderMessage.BilledTime);
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedPercentage(), OrderMessage.ConsumedPercentage).Do(ex => { ex.ForceUnit = null; ex.ForceFormat = "p"; });
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.PricePerDay(), OrderMessage.PricePerDay);
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ExternalBillableConcepts());
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ExternalConsumedTime(), OrderMessage.ExternalConsumedTime);
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ExternalBilledTime(), OrderMessage.ExternalBilledTime);
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.InternalConsumedTime(), OrderMessage.InternalConsumedTime);
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.InternalBilledTime(), OrderMessage.InternalBilledTime);
-
-            QueryLogic.Expressions.Register((ExternalBillableConceptEntity e) => e.TotalPrice(), OrderMessage.TotalPrice).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-
-            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.HasExternal());
-            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.ConsumedCost(), OrderMessage.ConsumedCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.BilledCost(), OrderMessage.BilledCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.RemainingCost(), OrderMessage.RemainingCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((OrderProjectEntity op) => op.CalculatedMaxCost(), OrderMessage.CalculatedMaxCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-
-            sb.Include<ExternalBillableConceptEntity>()
-                  .WithSave(ExternalBillableConceptOperation.Save)
-                  .WithDelete(ExternalBillableConceptOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.OrderPosition,
-                      e.CreationDate,
-                      e.TotalHours,
-                      e.StartDate,
-                      e.EndDate,
-                      e.BilledOn,
-                      e.Resource
-                  });
-
-            FileTypeLogic.Register(OrderAttachmentFileType.Attachment, orderAttachmentsFolder);
-
-            FileTypeLogic.Register(ExternalBillableConceptFileType.Attachment, externalBillableAttachmentFolder);
-
-            sb.Include<OrderTimeCategoryEntity>()
-              .WithUniqueIndex(a => new { a.Order, a.Name })
-              .WithUniqueIndex(a => new { a.Order }, a => a.IsDefault)
+        sb.Include<BillingTypeEntity>()
+              .WithSave(BillingTypeOperation.Save)
+              .WithDelete(BillingTypeOperation.Delete)
               .WithQuery(() => e => new
               {
                   Entity = e,
                   e.Id,
                   e.Name,
-                  e.IsDefault,
-                  e.Order,
+                  e.Type
               });
 
-            DefaultOrderTimeCategoryCache = sb.GlobalLazy(
-                () => Database.Query<OrderTimeCategoryEntity>().Where(a=>a.IsDefault).ToFrozenDictionaryEx(a => a.Order),
-                new InvalidateWith(typeof(OrderTimeCategoryEntity)));
+        sb.Include<OrderPositionEntity>()
+            .WithUniqueIndex(a => new { a.Order, a.Role, a.OrderReference })
+            .WithExpressionFrom((ProjectEntity e) => e.OrdersPositions())
+            .WithExpressionFrom((OrderProjectEntity o) => o.OrderPositions())
+            .WithQuery(() => DynamicQueryCore.FromSelector((OrderPositionEntity e) => new
+            {
+                Entity = e,
+                e.Id,
+                e.Role,
+                e.OrderReference,
+                e.State,
+                e.Type,
+                e.PricePerHour,
+                e.TotalMaxTime,
+                e.Responsible,
+                BudgetOverview = new OrderPositionBudgetModel
+                {
+                    TotalMaxTime = e.TotalMaxTime, 
+                    ExternalConsumedTime = e.ExternalConsumedTime(),
+                    ExternalBilledTime = e.ExternalBilledTime(),
+                    InternalConsumedTime = e.InternalConsumedTime(),
+                    InternalBilledTime = e.InternalBilledTime(),
+                },
+                e.Order,
+                ConsumedTime = e.ConsumedTime(),
+                BilledTime = e.BilledTime(),
+                ConsumedPercentage = e.ConsumedPercentage(),
+            })
+            .ColumnDisplayName(a => a.ConsumedTime, () => OrderMessage.ConsumedTime.NiceToString())
+            .ColumnDisplayName(a => a.BilledTime, () => OrderMessage.BilledTime.NiceToString())
+            .Column(a => a.ConsumedPercentage, c => { c.OverrideDisplayName = () => OrderMessage.ConsumedPercentage.NiceToString(); c.Unit = null; c.Format = "p"; })
+            .ColumnDisplayName(a => a.BudgetOverview, () => OrderMessage.BudgetOverview.NiceToString())
+            );
 
-            OrderPositionGraph.Register();
-        }
+        OrderPositionCache = sb.GlobalLazy(
+            () => Database.Query<OrderPositionEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
+            new InvalidateWith(typeof(OrderPositionEntity)));
+
+        OrderCache = sb.GlobalLazy(
+            () => Database.Query<OrderProjectEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
+            new InvalidateWith(typeof(OrderProjectEntity)));
+
+        CustomerToOrderCache = sb.GlobalLazy(
+         () => OrderCache.Value.Values.GroupBy(a => a.Customer).ToFrozenDictionary(gr => gr.Key, gr => gr.ToReadOnly()),
+         new InvalidateWith(typeof(OrderProjectEntity)));
+
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedTime(), OrderMessage.ConsumedTime);
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedCost(), OrderMessage.ConsumedCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.BilledCost(), OrderMessage.BilledCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.RemainingTime(), OrderMessage.RemainingTime);
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.RemainingCost(), OrderMessage.RemainingCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.BilledTime(), OrderMessage.BilledTime);
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedPercentage(), OrderMessage.ConsumedPercentage).Do(ex => { ex.ForceUnit = null; ex.ForceFormat = "p"; });
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.PricePerDay(), OrderMessage.PricePerDay);
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ExternalBillableConcepts());
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ExternalConsumedTime(), OrderMessage.ExternalConsumedTime);
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ExternalBilledTime(), OrderMessage.ExternalBilledTime);
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.InternalConsumedTime(), OrderMessage.InternalConsumedTime);
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.InternalBilledTime(), OrderMessage.InternalBilledTime);
+
+        QueryLogic.Expressions.Register((ExternalBillableConceptEntity e) => e.TotalPrice(), OrderMessage.TotalPrice).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+
+        QueryLogic.Expressions.Register((OrderProjectEntity op) => op.HasExternal());
+        QueryLogic.Expressions.Register((OrderProjectEntity op) => op.ConsumedCost(), OrderMessage.ConsumedCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((OrderProjectEntity op) => op.BilledCost(), OrderMessage.BilledCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((OrderProjectEntity op) => op.RemainingCost(), OrderMessage.RemainingCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((OrderProjectEntity op) => op.CalculatedMaxCost(), OrderMessage.CalculatedMaxCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+
+        sb.Include<ExternalBillableConceptEntity>()
+              .WithSave(ExternalBillableConceptOperation.Save)
+              .WithDelete(ExternalBillableConceptOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.OrderPosition,
+                  e.CreationDate,
+                  e.TotalHours,
+                  e.StartDate,
+                  e.EndDate,
+                  e.BilledOn,
+                  e.Resource
+              });
+
+        FileTypeLogic.Register(OrderAttachmentFileType.Attachment, orderAttachmentsFolder);
+
+        FileTypeLogic.Register(ExternalBillableConceptFileType.Attachment, externalBillableAttachmentFolder);
+
+        sb.Include<OrderTimeCategoryEntity>()
+          .WithUniqueIndex(a => new { a.Order, a.Name })
+          .WithUniqueIndex(a => new { a.Order }, a => a.IsDefault)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Name,
+              e.IsDefault,
+              e.Order,
+          });
+
+        DefaultOrderTimeCategoryCache = sb.GlobalLazy(
+            () => Database.Query<OrderTimeCategoryEntity>().Where(a=>a.IsDefault).ToFrozenDictionaryEx(a => a.Order),
+            new InvalidateWith(typeof(OrderTimeCategoryEntity)));
+
+        OrderPositionGraph.Register();
     }
 
     public static void UpdateOrderMaxCost(this Lite<OrderProjectEntity> order)

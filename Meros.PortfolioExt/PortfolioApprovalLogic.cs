@@ -4,19 +4,19 @@ public static class PortfolioApprovalLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<PortfolioApprovalEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Date,
-                    e.State
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            PortfolioApprovalGraph.Register();
-        }
+        sb.Include<PortfolioApprovalEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Date,
+                e.State
+            });
+
+        PortfolioApprovalGraph.Register();
     }
 
     public class PortfolioApprovalGraph : Graph<PortfolioApprovalEntity, PortfolioApprovalState>

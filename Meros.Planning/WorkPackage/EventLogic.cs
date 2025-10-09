@@ -11,23 +11,23 @@ public static class EventLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<EventEntity>()
-                .WithUniqueIndex(e => new {e.Project, e.Name })
-                .WithExpressionFrom((ProjectEntity p) => p.Events())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Date,
-                    e.Name,
-                    e.Project,
-                    e.Description,
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            EventGraph.Register();
-        }
+        sb.Include<EventEntity>()
+            .WithUniqueIndex(e => new {e.Project, e.Name })
+            .WithExpressionFrom((ProjectEntity p) => p.Events())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Date,
+                e.Name,
+                e.Project,
+                e.Description,
+            });
+
+        EventGraph.Register();
     }
 
     public class EventGraph : Graph<EventEntity>

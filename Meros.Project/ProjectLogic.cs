@@ -79,88 +79,88 @@ public static class ProjectLogic
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder, Func<Lite<DomainRoleEntity>?> getPMRoleConfig, Func<Lite<DomainRoleEntity>?> getMemberRoleConfig)
     {
-        if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserProjectMixin));
+
+        getPMRole = getPMRoleConfig;
+        getMemberRole = getMemberRoleConfig;
+
+        sb.Include<ProjectEntity>()
+          .WithExpressionTo(p => p.Users())
+          .WithExpressionFrom((UserEntity u) => u.Projects())
+          .WithQuery(() => p => new
+          {
+              Entity = p,
+              p.Id,
+              p.Name,
+              p.Manager,
+              p.State,
+          });
+
+        RegisterRetrieveFromCache((Lite<ProjectEntity> p) => p.RetrieveFromCache());
+
+        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.EnableEncryption), PropertyAllowed.Read);
+        PermissionLogic.RegisterTypes(typeof(ProjectPermission));
+
+        QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
+        QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
+        QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
+
+        FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
+
+        getEmailRecepients += project => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(project) && !pm.Deleted && pm.User.Entity.Email.HasText())
+                .Select(pm => new ProjectEmailRecipientEmbedded
+                {
+                    Name = pm.ToString()!,
+                    Email = pm.User.Entity.Email!,
+                    Source = pm.ToLite(),
+                }).ToList();
+
+        OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
         {
-            MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserProjectMixin));
+            var membersQuery = Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(toDelete) &&
+                Database.Query<MemberEntity>().Any(pma => pma.Domain.Is(alternative) && pma.User.Is(pm.User)));
+            var existingMembers = membersQuery.ToList();
+            var users = existingMembers.Select(pm => pm.User);
 
-            getPMRole = getPMRoleConfig;
-            getMemberRole = getMemberRoleConfig;
+            var alternativeMembers = Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(alternative) && users.Contains(pm.User)).ToDictionary(pm => pm.User, pm => pm.ToLite());
 
-            sb.Include<ProjectEntity>()
-              .WithExpressionTo(p => p.Users())
-              .WithExpressionFrom((UserEntity u) => u.Projects())
-              .WithQuery(() => p => new
-              {
-                  Entity = p,
-                  p.Id,
-                  p.Name,
-                  p.Manager,
-                  p.State,
-              });
+            foreach (var member in existingMembers)
+                Administrator.MoveAllForeignKeys(member.ToLite(), alternativeMembers.GetOrThrow(member.User));
             
-            RegisterRetrieveFromCache((Lite<ProjectEntity> p) => p.RetrieveFromCache());
+            membersQuery.UnsafeDelete();
+        };
 
-            PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((ProjectEntity p) => p.EnableEncryption), PropertyAllowed.Read);
-            PermissionLogic.RegisterTypes(typeof(ProjectPermission));
-
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
-
-            FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
-
-            getEmailRecepients += project => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(project) && !pm.Deleted && pm.User.Entity.Email.HasText())
-                    .Select(pm => new ProjectEmailRecipientEmbedded
-                    {
-                        Name = pm.ToString()!,
-                        Email = pm.User.Entity.Email!,
-                        Source = pm.ToLite(),
-                    }).ToList();
-
-            OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
-            {
-                var membersQuery = Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(toDelete) &&
-                    Database.Query<MemberEntity>().Any(pma => pma.Domain.Is(alternative) && pma.User.Is(pm.User)));
-                var existingMembers = membersQuery.ToList();
-                var users = existingMembers.Select(pm => pm.User);
-
-                var alternativeMembers = Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(alternative) && users.Contains(pm.User)).ToDictionary(pm => pm.User, pm => pm.ToLite());
-
-                foreach (var member in existingMembers)
-                    Administrator.MoveAllForeignKeys(member.ToLite(), alternativeMembers.GetOrThrow(member.User));
-                
-                membersQuery.UnsafeDelete();
-            };
-
-            getEmailRecepients += project => Database.Query<ExternalMemberEntity>().Where(epm => epm.Domain.Is(project) && !epm.Deleted && epm.Email.HasText())
-                    .Select(epm => new ProjectEmailRecipientEmbedded
-                    {
-                        Name = epm.ToString()!,
-                        Email = epm.Email!,
-                        Source = epm.ToLite(),
-                    }).ToList();
+        getEmailRecepients += project => Database.Query<ExternalMemberEntity>().Where(epm => epm.Domain.Is(project) && !epm.Deleted && epm.Email.HasText())
+                .Select(epm => new ProjectEmailRecipientEmbedded
+                {
+                    Name = epm.ToString()!,
+                    Email = epm.Email!,
+                    Source = epm.ToLite(),
+                }).ToList();
 
 
-            ProjectCache = sb.GlobalLazy(() => Database.Query<ProjectEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProjectEntity)));
+        ProjectCache = sb.GlobalLazy(() => Database.Query<ProjectEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProjectEntity)));
 
-            sb.Schema.EntityEvents<UserEntity>().PreUnsafeDelete += query =>
-            {
-                query.SelectMany(u => Database.Query<MemberEntity>().Where(pm => pm.User.Is(u))).UnsafeDelete();
-                query.SelectMany(u => Database.Query<AlertEntity>().Where(pm => pm.Recipient.Is(u))).UnsafeDelete();
-                return null;
-            };
+        sb.Schema.EntityEvents<UserEntity>().PreUnsafeDelete += query =>
+        {
+            query.SelectMany(u => Database.Query<MemberEntity>().Where(pm => pm.User.Is(u))).UnsafeDelete();
+            query.SelectMany(u => Database.Query<AlertEntity>().Where(pm => pm.Recipient.Is(u))).UnsafeDelete();
+            return null;
+        };
 
-            AlertLogic.RegisterAlertType(ProjectAlert.AddedAsMemberOfProject, ProjectAlertMessage.YouHaveBeenAddedAsMemberOfTarget);
-            AlertLogic.RegisterAlertType(ProjectAlert.RemovedAsMemberOfProject, ProjectAlertMessage.YouHaveBeenRemovedAsMemberOfTarget);
-            AlertLogic.RegisterAlertType(ProjectAlert.NewProjectMember, ProjectAlertMessage._0HaveBeenAddedAsMemberOfTarget);
-            AlertLogic.RegisterAlertType(ProjectAlert.ProjectMemberRemoved, ProjectAlertMessage._0HaveBeenRemovedAsMemberOfTarget);
+        AlertLogic.RegisterAlertType(ProjectAlert.AddedAsMemberOfProject, ProjectAlertMessage.YouHaveBeenAddedAsMemberOfTarget);
+        AlertLogic.RegisterAlertType(ProjectAlert.RemovedAsMemberOfProject, ProjectAlertMessage.YouHaveBeenRemovedAsMemberOfTarget);
+        AlertLogic.RegisterAlertType(ProjectAlert.NewProjectMember, ProjectAlertMessage._0HaveBeenAddedAsMemberOfTarget);
+        AlertLogic.RegisterAlertType(ProjectAlert.ProjectMemberRemoved, ProjectAlertMessage._0HaveBeenRemovedAsMemberOfTarget);
 
-            ProjectGraph.Register();
-            AccessTokenLogic.Start(sb);
-            OrganizationalUnitLogic.Start(sb);
-            ProjectClassificationLogic.Start(sb);
-            DomainRoleLogic.Start(sb);
-        }
+        ProjectGraph.Register();
+        AccessTokenLogic.Start(sb);
+        OrganizationalUnitLogic.Start(sb);
+        ProjectClassificationLogic.Start(sb);
+        DomainRoleLogic.Start(sb);
     }
 
     public static void RegisterTypeConditions()

@@ -127,88 +127,88 @@ public static class BillingScriptLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<BillingScriptEntity>()
+            .WithSave(BillingScriptOperation.Save)
+            .WithUniqueIndex(bs => bs.Project)
+            .WithVirtualMList(bs => bs.BillingRules, br => br.BillingScript)
+            .WithExpressionFrom((ProjectEntity p) => p.BillingScript())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Project,
+            });
+
+        sb.Include<BillingRuleEntity>()
+            .WithExpressionFrom((ProjectEntity p) => p.BillingRules())
+            .WithExpressionFrom((BillableUserGroupEntity p) => p.BillingRules())
+            .WithExpressionFrom((LabelEntity p) => p.BillingRules())
+            .WithExpressionFrom((TaskEntity p) => p.BillingRules())
+            .WithExpressionFrom((OrderPositionEntity p) => p.BillingRules())
+            .WithExpressionFrom((WorkLogEntity p) => p.ApplicableRule())
+            .WithExpressionFrom((TaskEntity p) => p.MyApplicableRule())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Order,
+                e.IfTask,
+                e.IfUserGroup,
+                e.ThenBehaviour,
+                e.ThenOrderPosition,
+                e.BillingScript,
+            });
+
+        sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>
         {
-            sb.Include<BillingScriptEntity>()
-                .WithSave(BillingScriptOperation.Save)
-                .WithUniqueIndex(bs => bs.Project)
-                .WithVirtualMList(bs => bs.BillingRules, br => br.BillingScript)
-                .WithExpressionFrom((ProjectEntity p) => p.BillingScript())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Project,
-                });
+            query.SelectMany(p => Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(p))).UnsafeDelete();
+            return null;
+        };
 
-            sb.Include<BillingRuleEntity>()
-                .WithExpressionFrom((ProjectEntity p) => p.BillingRules())
-                .WithExpressionFrom((BillableUserGroupEntity p) => p.BillingRules())
-                .WithExpressionFrom((LabelEntity p) => p.BillingRules())
-                .WithExpressionFrom((TaskEntity p) => p.BillingRules())
-                .WithExpressionFrom((OrderPositionEntity p) => p.BillingRules())
-                .WithExpressionFrom((WorkLogEntity p) => p.ApplicableRule())
-                .WithExpressionFrom((TaskEntity p) => p.MyApplicableRule())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Order,
-                    e.IfTask,
-                    e.IfUserGroup,
-                    e.ThenBehaviour,
-                    e.ThenOrderPosition,
-                    e.BillingScript,
-                });
+        ProjectLogic.OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) => 
+        {
+            var alternativeBS = Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(alternative)).Single();
+            Database.Query<BillingRuleEntity>().Where(br => br.BillingScript.Entity.Project.Is(toDelete))
+                .UnsafeUpdate()
+                .Set(br => br.BillingScript, br => alternativeBS.ToLite())
+                .Set(br => br.Order, br => alternativeBS.BillingRules.Count + br.Order)
+                .Execute();
+            Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(toDelete)).UnsafeDelete();
+        };
 
-            sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>
+
+        BillingScriptCache = sb.GlobalLazy(() =>
+        {
+            var dic = Database.Query<BillingRuleEntity>().Where(a => a.IfTask != null).Select(a => a.IfTask!).Distinct().Select(t => KeyValuePair.Create(t, t.Entity.Route)).ToDictionaryEx();
+
+            return Database.Query<BillingScriptEntity>().ToFrozenDictionaryEx(a => a.ToLite(), a =>
             {
-                query.SelectMany(p => Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(p))).UnsafeDelete();
-                return null;
-            };
-
-            ProjectLogic.OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) => 
-            {
-                var alternativeBS = Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(alternative)).Single();
-                Database.Query<BillingRuleEntity>().Where(br => br.BillingScript.Entity.Project.Is(toDelete))
-                    .UnsafeUpdate()
-                    .Set(br => br.BillingScript, br => alternativeBS.ToLite())
-                    .Set(br => br.Order, br => alternativeBS.BillingRules.Count + br.Order)
-                    .Execute();
-                Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(toDelete)).UnsafeDelete();
-            };
-
-
-            BillingScriptCache = sb.GlobalLazy(() =>
-            {
-                var dic = Database.Query<BillingRuleEntity>().Where(a => a.IfTask != null).Select(a => a.IfTask!).Distinct().Select(t => KeyValuePair.Create(t, t.Entity.Route)).ToDictionaryEx();
-
-                return Database.Query<BillingScriptEntity>().ToFrozenDictionaryEx(a => a.ToLite(), a =>
+                foreach (var item in a.BillingRules)
                 {
-                    foreach (var item in a.BillingRules)
-                    {
-                        item.IfTaskRoute = item.IfTask == null ? null : dic.GetOrThrow(item.IfTask);
-                    }
-                    return a;
-                });
+                    item.IfTaskRoute = item.IfTask == null ? null : dic.GetOrThrow(item.IfTask);
+                }
+                return a;
+            });
 
-            }, new InvalidateWith(typeof(BillingRuleEntity)));
+        }, new InvalidateWith(typeof(BillingRuleEntity)));
 
-            BillingScriptFromProjectCache = sb.GlobalLazy(() => BillingScriptCache.Value.Values.ToFrozenDictionaryEx(a => a.Project), new InvalidateWith(typeof(BillingRuleEntity)));
+        BillingScriptFromProjectCache = sb.GlobalLazy(() => BillingScriptCache.Value.Values.ToFrozenDictionaryEx(a => a.Project), new InvalidateWith(typeof(BillingRuleEntity)));
 
-            BillableUserGroupsCache = sb.GlobalLazy(() => Database.Query<BillableUserGroupEntity>().ToFrozenDictionaryEx(a=>a.ToLite()),
-             new InvalidateWith(typeof(BillableUserGroupEntity)));
+        BillableUserGroupsCache = sb.GlobalLazy(() => Database.Query<BillableUserGroupEntity>().ToFrozenDictionaryEx(a=>a.ToLite()),
+         new InvalidateWith(typeof(BillableUserGroupEntity)));
 
-            sb.Include<BillableUserGroupEntity>()
-                  .WithSave(BillableUserGroupOperation.Save)
-                  .WithDelete(BillableUserGroupOperation.Delete)
-                   .WithExpressionFrom((UserEntity p) => p.BillableUserGroups())
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      UsersCount = e.Users.Count
-                  });
-        }
+        sb.Include<BillableUserGroupEntity>()
+              .WithSave(BillableUserGroupOperation.Save)
+              .WithDelete(BillableUserGroupOperation.Delete)
+               .WithExpressionFrom((UserEntity p) => p.BillableUserGroups())
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  UsersCount = e.Users.Count
+              });
     }
 }

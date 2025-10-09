@@ -16,66 +16,66 @@ public static class WorkLogReminderLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            EmailModelLogic.RegisterEmailModel<WorkLogReminderEmailModelWeek>(() => CreateStandardMailTemplate("Meros.WorkLogs.WorkLogReminderEmailByWeek.html"));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<WorkLogReminderEntity>()
-                .WithExpressionFrom((UserEntity u) => u.WorkLogReminder())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.ReminderLevel,
-                    e.MinimumContractPercantage,
-                    e.StartDate,
-                });
+        EmailModelLogic.RegisterEmailModel<WorkLogReminderEmailModelWeek>(() => CreateStandardMailTemplate("Meros.WorkLogs.WorkLogReminderEmailByWeek.html"));
 
-            sb.Include<WorkLogReminderChangeEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Configuration,
-                    e.PreviousStartDate,
-                    e.NewStartDate,
-                    e.Comment
-
-                });
-
-            new Graph<UserEntity>.Execute(WorkLogUserOperation.CheckWorkLogs)
+        sb.Include<WorkLogReminderEntity>()
+            .WithExpressionFrom((UserEntity u) => u.WorkLogReminder())
+            .WithQuery(() => e => new
             {
-                CanExecute = u =>
-                u.State.InState(UserState.Active) ??
-                (u.Mixin<UserWorkLogMixin>().Contract == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName((UserWorkLogMixin um) => um.Contract)) :
-                null),
-                Execute = (e, _) =>
-                {
-                    var check = e.WorkLogReminder() ??
-                    e.ConstructFrom(WorkLogReminderOperation.CreateWorkLogReminderFromUser);
-
-                    check.Execute(WorkLogReminderOperation.CheckWorkLogs);
-                },
-            }.Register();
-
-            SimpleTaskLogic.Register(WorkLogReminderTask.CheckWorkLogs, (ctx) =>
-            {
-                var actualworklogs = Database.Query<UserEntity>().Where(user =>
-                user.Mixin<UserWorkLogMixin>().Contract != null &&
-                user.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay > 0 &&
-                user.State == UserState.Active)
-                .ToList();
-
-                var pkg = new PackageEntity().CreateLines(actualworklogs);
-
-                return WorkLogReminderProcessAlgorithm.CheckWorkLogs.Create(pkg).Execute(ProcessOperation.Execute).ToLite();
+                Entity = e,
+                e.Id,
+                e.User,
+                e.ReminderLevel,
+                e.MinimumContractPercantage,
+                e.StartDate,
             });
-            ProcessLogic.Register(WorkLogReminderProcessAlgorithm.CheckWorkLogs, new PackageExecuteAlgorithm<UserEntity>(WorkLogUserOperation.CheckWorkLogs));
 
-            WorkLogReminderGraph.Register();
-            WorkLogReminderChangeGraph.Register();
-        }
+        sb.Include<WorkLogReminderChangeEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Configuration,
+                e.PreviousStartDate,
+                e.NewStartDate,
+                e.Comment
+
+            });
+
+        new Graph<UserEntity>.Execute(WorkLogUserOperation.CheckWorkLogs)
+        {
+            CanExecute = u =>
+            u.State.InState(UserState.Active) ??
+            (u.Mixin<UserWorkLogMixin>().Contract == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName((UserWorkLogMixin um) => um.Contract)) :
+            null),
+            Execute = (e, _) =>
+            {
+                var check = e.WorkLogReminder() ??
+                e.ConstructFrom(WorkLogReminderOperation.CreateWorkLogReminderFromUser);
+
+                check.Execute(WorkLogReminderOperation.CheckWorkLogs);
+            },
+        }.Register();
+
+        SimpleTaskLogic.Register(WorkLogReminderTask.CheckWorkLogs, (ctx) =>
+        {
+            var actualworklogs = Database.Query<UserEntity>().Where(user =>
+            user.Mixin<UserWorkLogMixin>().Contract != null &&
+            user.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay > 0 &&
+            user.State == UserState.Active)
+            .ToList();
+
+            var pkg = new PackageEntity().CreateLines(actualworklogs);
+
+            return WorkLogReminderProcessAlgorithm.CheckWorkLogs.Create(pkg).Execute(ProcessOperation.Execute).ToLite();
+        });
+        ProcessLogic.Register(WorkLogReminderProcessAlgorithm.CheckWorkLogs, new PackageExecuteAlgorithm<UserEntity>(WorkLogUserOperation.CheckWorkLogs));
+
+        WorkLogReminderGraph.Register();
+        WorkLogReminderChangeGraph.Register();
     }
 
     public class WorkLogReminderGraph : Graph<WorkLogReminderEntity>

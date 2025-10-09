@@ -36,33 +36,33 @@ public static class ResourceLedgerLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<ResourceLedgerEntity>()
-                .WithExpressionFrom((BillingDocumentEntity bd) => bd.ResourceLedgers())
-                .WithUniqueIndex(e => new {e.BillingDocument, e.OrderPosition, e.User})
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Date,
-                    e.User,
-                    e.TotalHours,
-                    e.TargetResource,
-                    e.OrderPosition,
-                    e.BillingDocument,
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            QueryLogic.Expressions.Register((ResourceLedgerEntity rl) => rl.TotalCost()).Do(a => { a.ForceUnit = "€"; a.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((ResourceLedgerEntity rl) => rl.ResourceNumber());
-            QueryLogic.Expressions.Register((ResourceLedgerEntity rl) => rl.AccountName());
-            
-            QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.ResourceLedgersTotalDays()).Do(a => { a.ForceUnit = "€"; a.ForceFormat = "N4"; });
-            QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.ResourceLedgersTotalHours()).Do(a => { a.ForceUnit = "€"; a.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.ResourceLedgersTotalCost()).Do(a => { a.ForceUnit = "€"; a.ForceFormat = "N2"; });
+        sb.Include<ResourceLedgerEntity>()
+            .WithExpressionFrom((BillingDocumentEntity bd) => bd.ResourceLedgers())
+            .WithUniqueIndex(e => new {e.BillingDocument, e.OrderPosition, e.User})
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Date,
+                e.User,
+                e.TotalHours,
+                e.TargetResource,
+                e.OrderPosition,
+                e.BillingDocument,
+            });
 
-            ResourceLedgerGraph.Register();
-        }
+        QueryLogic.Expressions.Register((ResourceLedgerEntity rl) => rl.TotalCost()).Do(a => { a.ForceUnit = "€"; a.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((ResourceLedgerEntity rl) => rl.ResourceNumber());
+        QueryLogic.Expressions.Register((ResourceLedgerEntity rl) => rl.AccountName());
+
+        QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.ResourceLedgersTotalDays()).Do(a => { a.ForceUnit = "€"; a.ForceFormat = "N4"; });
+        QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.ResourceLedgersTotalHours()).Do(a => { a.ForceUnit = "€"; a.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.ResourceLedgersTotalCost()).Do(a => { a.ForceUnit = "€"; a.ForceFormat = "N2"; });
+
+        ResourceLedgerGraph.Register();
     }
 
     public class ResourceLedgerGraph : Graph<ResourceLedgerEntity, ResourceLedgerState>

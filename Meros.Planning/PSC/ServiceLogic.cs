@@ -7,69 +7,69 @@ public static class ServiceLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<ProjectServiceEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.UniqID,
-                    e.RouteId,
-                    e.Title,
-                    e.Domain,
-                });
-            ProjectServiceGraph.Register();
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<ServiceTemplateEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.UniqID,
-                    e.RouteId,
-                    e.Title,
-                });
-            ServiceTemplateGraph.Register();
-
-
-            new Graph<ProjectEntity>.Execute(ProjectServiceOperation.ImportServiceTemplate)
+        sb.Include<ProjectServiceEntity>()
+            .WithQuery(() => e => new
             {
-                Execute = (e, _) => 
+                Entity = e,
+                e.Id,
+                e.UniqID,
+                e.RouteId,
+                e.Title,
+                e.Domain,
+            });
+        ProjectServiceGraph.Register();
+
+        sb.Include<ServiceTemplateEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.UniqID,
+                e.RouteId,
+                e.Title,
+            });
+        ServiceTemplateGraph.Register();
+
+
+        new Graph<ProjectEntity>.Execute(ProjectServiceOperation.ImportServiceTemplate)
+        {
+            Execute = (e, _) => 
+            {
+                var template = Database.Query<ServiceTemplateEntity>().OrderBy(t => t.Route).ToList();
+                if(template.Count > 0)
                 {
-                    var template = Database.Query<ServiceTemplateEntity>().OrderBy(t => t.Route).ToList();
-                    if(template.Count > 0)
+
+                    var currentServices = Database.Query<ProjectServiceEntity>().Where(s => s.Domain.Is(e)).OrderBy(t => t.Route).ToDictionary(t => t.RouteId!);
+
+                    using (OperationLogic.AllowSave<ProjectServiceEntity>())
                     {
 
-                        var currentServices = Database.Query<ProjectServiceEntity>().Where(s => s.Domain.Is(e)).OrderBy(t => t.Route).ToDictionary(t => t.RouteId!);
-
-                        using (OperationLogic.AllowSave<ProjectServiceEntity>())
+                        foreach (var service in template)
                         {
-
-                            foreach (var service in template)
+                            var ps = currentServices.GetOrCreate(service.RouteId!, () =>
                             {
-                                var ps = currentServices.GetOrCreate(service.RouteId!, () =>
+                                return new ProjectServiceEntity
                                 {
-                                    return new ProjectServiceEntity
-                                    {
-                                        Domain = e.ToLite(),
-                                        Title = service.Title,
-                                        Parent = service.Parent == null ? null : currentServices.GetOrThrow(service.RouteId!.Trim('.').BeforeLast(".") + ".", "Parent node not found").ToLite(),
-                                    }.SetRoute().Save();
-                                });
-                                ps.Title = service.Title;
-                                ps.Description = service.Description;
-                                ps.Estimation = service.Estimation;
-                                ps.OtherInformation = service.OtherInformation;
-                                ps.Save();
-                            }
+                                    Domain = e.ToLite(),
+                                    Title = service.Title,
+                                    Parent = service.Parent == null ? null : currentServices.GetOrThrow(service.RouteId!.Trim('.').BeforeLast(".") + ".", "Parent node not found").ToLite(),
+                                }.SetRoute().Save();
+                            });
+                            ps.Title = service.Title;
+                            ps.Description = service.Description;
+                            ps.Estimation = service.Estimation;
+                            ps.OtherInformation = service.OtherInformation;
+                            ps.Save();
                         }
-                        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                        pd.Add($"{TypeLogic.GetCleanName(typeof(ProjectServiceEntity))}{e.Id}", ["Null"]);
                     }
-                },
-            }.Register();
-        }
+                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
+                    pd.Add($"{TypeLogic.GetCleanName(typeof(ProjectServiceEntity))}{e.Id}", ["Null"]);
+                }
+            },
+        }.Register();
     }
 
     public class ProjectServiceGraph : Graph<ProjectServiceEntity>

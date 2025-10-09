@@ -4,52 +4,52 @@ public static class ProjectClassificationLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<ProjectClassificationItemEntity>()
-                .WithSave(ProjectClassificationItemOperation.Save)
-                .WithDelete(ProjectClassificationItemOperation.Delete)
-                .WithVirtualMList(c => c.Answers, a => a.ClassificationItem)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Number,
-                    e.Title
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<ProjectClassificationEntity>()                  
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Project,
-                      e.Classification,
-                  });
+        sb.Include<ProjectClassificationItemEntity>()
+            .WithSave(ProjectClassificationItemOperation.Save)
+            .WithDelete(ProjectClassificationItemOperation.Delete)
+            .WithVirtualMList(c => c.Answers, a => a.ClassificationItem)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Number,
+                e.Title
+            });
 
-            ProjectClassificationGraph.Register();
+        sb.Include<ProjectClassificationEntity>()                  
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Project,
+                  e.Classification,
+              });
 
-            sb.Include<ProjectArtifactGroupEntity>()
-                  .WithSave(ProjectArtifactGroupOperation.Save)
-                  .WithDelete(ProjectArtifactGroupOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name
-                  });
+        ProjectClassificationGraph.Register();
 
-            sb.Include<ProjectArtifactEntity>()
-                  .WithSave(ProjectArtifactOperation.Save)
-                  .WithDelete(ProjectArtifactOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.ArtifactGroup,
-                      e.Artifact
-                  });
-        }
+        sb.Include<ProjectArtifactGroupEntity>()
+              .WithSave(ProjectArtifactGroupOperation.Save)
+              .WithDelete(ProjectArtifactGroupOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name
+              });
+
+        sb.Include<ProjectArtifactEntity>()
+              .WithSave(ProjectArtifactOperation.Save)
+              .WithDelete(ProjectArtifactOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.ArtifactGroup,
+                  e.Artifact
+              });
     }
 
 

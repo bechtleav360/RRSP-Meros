@@ -30,107 +30,107 @@ public static class DocumentQMLogic
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm documentQMAttachmentFolder)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<DocumentQMEntity>()
-                .WithExpressionFrom((ProjectEntity p) => p.Documents())
-                .WithExpressionFrom((OrderProjectEntity p) => p.Documents())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Type,
-                    e.Name,
-                    e.Description,
-                    e.VersionNumber,
-                    e.ContentStatus,
-                    e.ResponsibleForDelivering,
-                    e.ResponsibleForAcceptance,
-                    e.Source,
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            DocumentQMGraph.Register();
-
-            FileTypeLogic.Register(DocumentQMFileType.Attachment, documentQMAttachmentFolder);
-
-            sb.Include<DocumentQMCriteriaEntity>()
-                  .WithSave(DocumentQMCriteriaOperation.Save)
-                  .WithDelete(DocumentQMCriteriaOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Document,
-                      e.Name,
-                  });
-
-            sb.Include<DocumentTypeEntity>()
-                .WithSave(DocumentTypeOperation.Save)
-                .WithDelete(DocumentTypeOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                });
-
-            sb.Include<DocumentTypeCriteriaEntity>()
-                  .WithSave(DocumentTypeCriteriaOperation.Save)
-                  .WithDelete(DocumentTypeCriteriaOperation.Delete)
-                  .WithExpressionFrom((DocumentTypeEntity dt) => dt.Criterias())
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.DocumentType,
-                      e.Name,
-                  });
-
-            sb.Include<DocumentQMCommentEntity>()
-                  .WithExpressionFrom((DocumentQMEntity d) => d.Comments())
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Date,
-                      e.User,
-                      e.Text
-                  });
-            
-            DocumentQMCommentGraph.Register();
-
-            sb.Include<ISODocumentSettingEntity>()
-                  .WithSave(ISODocumentSettingOperation.Save)
-                  .WithDelete(ISODocumentSettingOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Type
-                  });
-
-            new Graph<OrderProjectEntity>.Execute(DocumentQMOperation.CreateISODocuments)
+        sb.Include<DocumentQMEntity>()
+            .WithExpressionFrom((ProjectEntity p) => p.Documents())
+            .WithExpressionFrom((OrderProjectEntity p) => p.Documents())
+            .WithQuery(() => e => new
             {
-                Execute = (order, args) =>
-                {
-                    if (order.Mixin<OrderProjectIsoMixin>().ISO9001Settings == null)
-                        throw new InvalidOperationException(ValidationMessage._0IsEmpty.NiceToString(ModifiableEntity.NicePropertyName(() => order.Mixin<OrderProjectIsoMixin>().ISO9001Settings)));
+                Entity = e,
+                e.Id,
+                e.Type,
+                e.Name,
+                e.Description,
+                e.VersionNumber,
+                e.ContentStatus,
+                e.ResponsibleForDelivering,
+                e.ResponsibleForAcceptance,
+                e.Source,
+            });
 
-                    var projDocTypes = order.Documents().Select(d => d.Type).Distinct().ToList();
+        DocumentQMGraph.Register();
 
-                    Database.Query<ISODocumentSettingEntity>()
-                        .Where(i => i.Type == order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.ISO9001ProjectType)
-                        .SelectMany(i => i.Documents)
-                        .Where(dt => !projDocTypes.Contains(dt.Type))
-                        .Select(dt => new DocumentQMEntity
-                        {
-                            Source = order.ToLite(),
-                            Type = dt.Type,
-                            Name = dt.Name,
-                        }).BulkInsertQueryIds(a => new { a.Source, a.Type });
-                },
-            }.Register();
-        }
+        FileTypeLogic.Register(DocumentQMFileType.Attachment, documentQMAttachmentFolder);
+
+        sb.Include<DocumentQMCriteriaEntity>()
+              .WithSave(DocumentQMCriteriaOperation.Save)
+              .WithDelete(DocumentQMCriteriaOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Document,
+                  e.Name,
+              });
+
+        sb.Include<DocumentTypeEntity>()
+            .WithSave(DocumentTypeOperation.Save)
+            .WithDelete(DocumentTypeOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+            });
+
+        sb.Include<DocumentTypeCriteriaEntity>()
+              .WithSave(DocumentTypeCriteriaOperation.Save)
+              .WithDelete(DocumentTypeCriteriaOperation.Delete)
+              .WithExpressionFrom((DocumentTypeEntity dt) => dt.Criterias())
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.DocumentType,
+                  e.Name,
+              });
+
+        sb.Include<DocumentQMCommentEntity>()
+              .WithExpressionFrom((DocumentQMEntity d) => d.Comments())
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Date,
+                  e.User,
+                  e.Text
+              });
+
+        DocumentQMCommentGraph.Register();
+
+        sb.Include<ISODocumentSettingEntity>()
+              .WithSave(ISODocumentSettingOperation.Save)
+              .WithDelete(ISODocumentSettingOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Type
+              });
+
+        new Graph<OrderProjectEntity>.Execute(DocumentQMOperation.CreateISODocuments)
+        {
+            Execute = (order, args) =>
+            {
+                if (order.Mixin<OrderProjectIsoMixin>().ISO9001Settings == null)
+                    throw new InvalidOperationException(ValidationMessage._0IsEmpty.NiceToString(ModifiableEntity.NicePropertyName(() => order.Mixin<OrderProjectIsoMixin>().ISO9001Settings)));
+
+                var projDocTypes = order.Documents().Select(d => d.Type).Distinct().ToList();
+
+                Database.Query<ISODocumentSettingEntity>()
+                    .Where(i => i.Type == order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.ISO9001ProjectType)
+                    .SelectMany(i => i.Documents)
+                    .Where(dt => !projDocTypes.Contains(dt.Type))
+                    .Select(dt => new DocumentQMEntity
+                    {
+                        Source = order.ToLite(),
+                        Type = dt.Type,
+                        Name = dt.Name,
+                    }).BulkInsertQueryIds(a => new { a.Source, a.Type });
+            },
+        }.Register();
     }
 
     public class DocumentQMGraph : Graph<DocumentQMEntity>

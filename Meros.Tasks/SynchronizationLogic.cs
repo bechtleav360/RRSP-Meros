@@ -50,92 +50,92 @@ public static class SynchronizationLogic
 
     public static void Start(SchemaBuilder sb, Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectoryConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserSyncMixin));
+
+        getConfig = getActiveDirectoryConfig;
+
+        sb.Include<SynchronizationEntity>()
+          .WithExpressionFrom((ProjectEntity p) => p.Synchronizations())
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.MaxDate,
+              e.TransactionStart,
+              e.Project,
+              e.NumChanges,
+          });
+
+        AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.TFS);
+        AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.JIRA);
+        AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.GitLab);
+
+        sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>
         {
-            MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserSyncMixin));
+            query.SelectMany(a => a.Synchronizations()).UnsafeDelete();
+            return null;
+        };
 
-            getConfig = getActiveDirectoryConfig;
+        ProcessLogic.Register(DevelopmentProcess.SyncProjects, 
+            new PackageConstructFromAlgorithm<ProjectEntity, SynchronizationEntity>(ProjectWorkingOperation.Sync));
 
-            sb.Include<SynchronizationEntity>()
-              .WithExpressionFrom((ProjectEntity p) => p.Synchronizations())
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.MaxDate,
-                  e.TransactionStart,
-                  e.Project,
-                  e.NumChanges,
-              });
-
-            AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.TFS);
-            AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.JIRA);
-            AccessTokenLogic.RegisterAccessTokenType(AccessTokenTask.GitLab);
-
-            sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>
+        new Graph<SynchronizationEntity>.ConstructFrom<ProjectEntity>(ProjectWorkingOperation.Sync)
+        {
+            CanConstruct = pro => pro.Mixin<ProjectTaskMixin>().SyncIntegration == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => pro.Mixin<ProjectTaskMixin>().SyncIntegration)) : null,
+                            
+            Construct = (pro, args) =>
             {
-                query.SelectMany(a => a.Synchronizations()).UnsafeDelete();
-                return null;
-            };
+                var transactionStart = Clock.Now;
 
-            ProcessLogic.Register(DevelopmentProcess.SyncProjects, 
-                new PackageConstructFromAlgorithm<ProjectEntity, SynchronizationEntity>(ProjectWorkingOperation.Sync));
-
-            new Graph<SynchronizationEntity>.ConstructFrom<ProjectEntity>(ProjectWorkingOperation.Sync)
-            {
-                CanConstruct = pro => pro.Mixin<ProjectTaskMixin>().SyncIntegration == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => pro.Mixin<ProjectTaskMixin>().SyncIntegration)) : null,
-                                
-                Construct = (pro, args) =>
+                using (UserHolder.UserSession(AuthLogic.SystemUser!))
                 {
-                    var transactionStart = Clock.Now;
+                    var minDate =
+                        Database.Query<SynchronizationEntity>().Where(a => a.Project.Is(pro)).Max(ti => (DateOnly?)ti.MaxDate) ??
+                        new DateOnly(2010, 1, 1);
 
-                    using (UserHolder.UserSession(AuthLogic.SystemUser!))
+                    var sync = new SynchronizationEntity()
                     {
-                        var minDate =
-                            Database.Query<SynchronizationEntity>().Where(a => a.Project.Is(pro)).Max(ti => (DateOnly?)ti.MaxDate) ??
-                            new DateOnly(2010, 1, 1);
+                        MaxDate = Clock.Today,
+                        TransactionStart = transactionStart,
+                        Project = pro.ToLite()
+                    };
 
-                        var sync = new SynchronizationEntity()
-                        {
-                            MaxDate = Clock.Today,
-                            TransactionStart = transactionStart,
-                            Project = pro.ToLite()
-                        };
-
-                        if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
-                        {
-                            TFSSynchronizer importer = new TFSSynchronizer(pro.ToLite());
-                            sync.NumChanges = importer.SyncTFS(minDate, sync.MaxDate);
-                        }
-                        else if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.JIRA)
-                        {
-                            JIRASynchronizer importer = new JIRASynchronizer(pro.ToLite());
-                            sync.NumChanges = importer.SyncJIRA(minDate, sync.MaxDate);
-                        }
-                        else if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.GITLAB)
-                        {
-                            GitLabSynchronizer importer = new GitLabSynchronizer(pro.ToLite());
-                            sync.NumChanges = importer.SyncGitLab(minDate, sync.MaxDate);
-                        }
-                        return sync.Save();
+                    if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                    {
+                        TFSSynchronizer importer = new TFSSynchronizer(pro.ToLite());
+                        sync.NumChanges = importer.SyncTFS(minDate, sync.MaxDate);
                     }
+                    else if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.JIRA)
+                    {
+                        JIRASynchronizer importer = new JIRASynchronizer(pro.ToLite());
+                        sync.NumChanges = importer.SyncJIRA(minDate, sync.MaxDate);
+                    }
+                    else if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.GITLAB)
+                    {
+                        GitLabSynchronizer importer = new GitLabSynchronizer(pro.ToLite());
+                        sync.NumChanges = importer.SyncGitLab(minDate, sync.MaxDate);
+                    }
+                    return sync.Save();
                 }
+            }
 
-            }.Register();
+        }.Register();
 
-            SimpleTaskLogic.Register(DevelopmentTask.SyncProjects, stc =>
-            {
-                var toUpdate = (from t in Database.Query<ProjectEntity>()
-                                where t.State == ProjectState.Active && t.Mixin<ProjectTaskMixin>().SyncIntegration != null
-                                select t);
+        SimpleTaskLogic.Register(DevelopmentTask.SyncProjects, stc =>
+        {
+            var toUpdate = (from t in Database.Query<ProjectEntity>()
+                            where t.State == ProjectState.Active && t.Mixin<ProjectTaskMixin>().SyncIntegration != null
+                            select t);
 
-                if (toUpdate.IsEmpty())
-                    return null;
+            if (toUpdate.IsEmpty())
+                return null;
 
-                return ProcessLogic.Create(DevelopmentProcess.SyncProjects, new PackageEntity().CreateLinesQuery(toUpdate)).Execute(ProcessOperation.Execute).ToLite();
-            });
+            return ProcessLogic.Create(DevelopmentProcess.SyncProjects, new PackageEntity().CreateLinesQuery(toUpdate)).Execute(ProcessOperation.Execute).ToLite();
+        });
 
-        }
     }
 
 }

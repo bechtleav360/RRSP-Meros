@@ -30,36 +30,36 @@ public static class BusinessCaseLogic
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm businessCaseBaseLineFileFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            getDefaultReportTemplate = getDefaultReportTemplateConfig;
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<BusinessCaseEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Domain,
-                    e.ClientSummary
-                });
+        getDefaultReportTemplate = getDefaultReportTemplateConfig;
 
-            BusinessCaseGraph.Register();
-            FileTypeLogic.Register(BusinessCaseFileType.BaseLine, businessCaseBaseLineFileFolder);
+        sb.Include<BusinessCaseEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Domain,
+                e.ClientSummary
+            });
 
-            QueryLogic.Expressions.Register((BusinessCaseEntity bc) => bc.ExpectedTotalCost());
+        BusinessCaseGraph.Register();
+        FileTypeLogic.Register(BusinessCaseFileType.BaseLine, businessCaseBaseLineFileFolder);
 
-            sb.Include<ProjectBusinessCaseTemplateEntity>()
-                  .WithSave(ProjectBusinessCaseTemplateOperation.Save)
-                  .WithDelete(ProjectBusinessCaseTemplateOperation.Delete)
-                  .WithUniqueIndex(e => new { e.Project, e.Template })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Project,
-                      e.Template
-                  });
-        }
+        QueryLogic.Expressions.Register((BusinessCaseEntity bc) => bc.ExpectedTotalCost());
+
+        sb.Include<ProjectBusinessCaseTemplateEntity>()
+              .WithSave(ProjectBusinessCaseTemplateOperation.Save)
+              .WithDelete(ProjectBusinessCaseTemplateOperation.Delete)
+              .WithUniqueIndex(e => new { e.Project, e.Template })
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Project,
+                  e.Template
+              });
     }
 }
 

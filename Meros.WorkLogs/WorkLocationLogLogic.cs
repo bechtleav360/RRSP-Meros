@@ -3,21 +3,21 @@ public static class WorkLocationLogLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<WorkLocationLogEntity>()
-                .WithUniqueIndex(e => new { e.User, e.Date })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.Date,
-                    e.LastChange,
-                    e.WorkLocation
-                });
-            WorkLocationLogGraph.Register();
-        }
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<WorkLocationLogEntity>()
+            .WithUniqueIndex(e => new { e.User, e.Date })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.User,
+                e.Date,
+                e.LastChange,
+                e.WorkLocation
+            });
+        WorkLocationLogGraph.Register();
     }
 }
 

@@ -13,21 +13,21 @@ public static class MilestoneLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<MilestoneEntity>()
-                .WithExpressionFrom((ProjectEntity p) => p.Milestones())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.TargetDate,
-                    e.Project
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            MilestoneGraph.Register();
-        }
+        sb.Include<MilestoneEntity>()
+            .WithExpressionFrom((ProjectEntity p) => p.Milestones())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.TargetDate,
+                e.Project
+            });
+
+        MilestoneGraph.Register();
     }
 
     public class MilestoneGraph : Graph<MilestoneEntity>

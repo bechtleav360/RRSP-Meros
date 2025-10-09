@@ -6,22 +6,22 @@ public static class AccessTokenLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<AccessTokenEntity>()
-                .WithSave(AccessTokenOperation.Save)
-                .WithDelete(AccessTokenOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.AccessTokenType,
-                    e.Project,
-                    e.PersonalAccessToken
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            SymbolLogic<AccessTokenTypeSymbol>.Start(sb, () => AccessTokenTypes);
-        }
+        sb.Include<AccessTokenEntity>()
+            .WithSave(AccessTokenOperation.Save)
+            .WithDelete(AccessTokenOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.AccessTokenType,
+                e.Project,
+                e.PersonalAccessToken
+            });
+
+        SymbolLogic<AccessTokenTypeSymbol>.Start(sb, () => AccessTokenTypes);
     }
 
     public static void RegisterAccessTokenType(AccessTokenTypeSymbol accessTokenType)

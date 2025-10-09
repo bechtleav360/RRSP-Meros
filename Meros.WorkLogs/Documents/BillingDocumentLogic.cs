@@ -57,50 +57,50 @@ public static class BillingDocumentLogic
         IFileTypeAlgorithm billingDocumentFolder,
         IFileTypeAlgorithm billingDocumentWeak)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(WordTemplateEntity), typeof(OrderTemplateMixin));
-            MixinDeclarations.AssertDeclared(typeof(OrderProjectEntity), typeof(OrderDocumentMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<BillingDocumentEntity>()
-                .WithExpressionTo(bd => bd.BillableWorkLogs())
-                .WithVirtualMList(bd => bd.GeneratedFiles, f => f.BillingDocument)
-                .WithQuery(() => DynamicQueryCore.Auto(
-                    from e in Database.Query<BillingDocumentEntity>()
-                    select new
-                    {
-                        Entity = e,
-                        e.Id,
-                        e.StartTime,
-                        e.EndTime,
-                        e.State,
-                        LastActionDate = e.LastActionDate(),
-                        e.Order,
-                        e.Order.Entity.Customer,
-                    }).ColumnDisplayName(a => a.LastActionDate, () => BillingMessage.LastActionDate.NiceToString()));
+        MixinDeclarations.AssertDeclared(typeof(WordTemplateEntity), typeof(OrderTemplateMixin));
+        MixinDeclarations.AssertDeclared(typeof(OrderProjectEntity), typeof(OrderDocumentMixin));
 
-            sb.Include<BillingDocumentFileEntity>()
-              .WithExpressionTo(bdf => bdf.BillableWorkLogs())
-              .WithExpressionTo(bdf => bdf.ResourceLedger())
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.BillingDocument,
-                  e.OrderPosition,
-                  e.User,
-                  e.File,
-              });
+        sb.Include<BillingDocumentEntity>()
+            .WithExpressionTo(bd => bd.BillableWorkLogs())
+            .WithVirtualMList(bd => bd.GeneratedFiles, f => f.BillingDocument)
+            .WithQuery(() => DynamicQueryCore.Auto(
+                from e in Database.Query<BillingDocumentEntity>()
+                select new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.StartTime,
+                    e.EndTime,
+                    e.State,
+                    LastActionDate = e.LastActionDate(),
+                    e.Order,
+                    e.Order.Entity.Customer,
+                }).ColumnDisplayName(a => a.LastActionDate, () => BillingMessage.LastActionDate.NiceToString()));
 
-            QueryLogic.Expressions.Register((UserEntity u) => u.BillingName(), BillingMessage.BillingName);
-            QueryLogic.Expressions.Register((BillingDocumentFileEntity bd) => bd.SumBillableWorkLogsDuration(), BillingMessage.SumBillableWorkLogsDuration);
-            QueryLogic.Expressions.Register((BillingDocumentFileEntity bd) => bd.SumBillableWorkLogsDurationDays(), BillingMessage.SumBillableWorkLogsDurationDays).ForceFormat = "0.00000";
-            QueryLogic.Expressions.Register((BillingDocumentFileEntity bd) => bd.TotalCost(), BillingMessage.TotalCost);
-            QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.LastActionDate(), BillingMessage.LastActionDate);
-            BillingDocumentGraph.Register();
-            FileTypeLogic.Register(BillingDocumentFileType.BillingDocument, billingDocumentFolder);
-            FileTypeLogic.Register(BillingDocumentFileType.BillingDocumentWeak, billingDocumentWeak);
-        }
+        sb.Include<BillingDocumentFileEntity>()
+          .WithExpressionTo(bdf => bdf.BillableWorkLogs())
+          .WithExpressionTo(bdf => bdf.ResourceLedger())
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.BillingDocument,
+              e.OrderPosition,
+              e.User,
+              e.File,
+          });
+
+        QueryLogic.Expressions.Register((UserEntity u) => u.BillingName(), BillingMessage.BillingName);
+        QueryLogic.Expressions.Register((BillingDocumentFileEntity bd) => bd.SumBillableWorkLogsDuration(), BillingMessage.SumBillableWorkLogsDuration);
+        QueryLogic.Expressions.Register((BillingDocumentFileEntity bd) => bd.SumBillableWorkLogsDurationDays(), BillingMessage.SumBillableWorkLogsDurationDays).ForceFormat = "0.00000";
+        QueryLogic.Expressions.Register((BillingDocumentFileEntity bd) => bd.TotalCost(), BillingMessage.TotalCost);
+        QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.LastActionDate(), BillingMessage.LastActionDate);
+        BillingDocumentGraph.Register();
+        FileTypeLogic.Register(BillingDocumentFileType.BillingDocument, billingDocumentFolder);
+        FileTypeLogic.Register(BillingDocumentFileType.BillingDocumentWeak, billingDocumentWeak);
     }
 
     public static FileContent CombineDocuments(List<Lite<BillingDocumentEntity>> documents)

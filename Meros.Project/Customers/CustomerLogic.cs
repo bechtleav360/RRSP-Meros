@@ -21,42 +21,42 @@ public static class CustomerLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<CustomerEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.InternalName,
-                    e.NameForBilling,
-                    e.FromSystemHouse,
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<CustomerGroupEntity>()
-              .WithSave(CustomerGroupOperation.Save)
-              .WithDelete(CustomerGroupOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Name,
-                  e.IsDummy,
-              });
+        sb.Include<CustomerEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.InternalName,
+                e.NameForBilling,
+                e.FromSystemHouse,
+            });
 
-            CustomerGraph.Register();
+        sb.Include<CustomerGroupEntity>()
+          .WithSave(CustomerGroupOperation.Save)
+          .WithDelete(CustomerGroupOperation.Delete)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Name,
+              e.IsDummy,
+          });
 
-            CustomerCache = sb.GlobalLazy(
-               () => Database.Query<CustomerEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
-               new InvalidateWith(typeof(CustomerEntity)));
+        CustomerGraph.Register();
 
-            CustomerGroupToCustomerCache = sb.GlobalLazy(() =>
-            (from c in CustomerCache.Value.Values
-             from g in c.Groups
-             group c by g into gr
-             select KeyValuePair.Create(gr.Key.ToLite(), gr.ToReadOnly())).ToFrozenDictionaryEx(),
-                 new InvalidateWith(typeof(CustomerEntity)));
-        }
+        CustomerCache = sb.GlobalLazy(
+           () => Database.Query<CustomerEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
+           new InvalidateWith(typeof(CustomerEntity)));
+
+        CustomerGroupToCustomerCache = sb.GlobalLazy(() =>
+        (from c in CustomerCache.Value.Values
+         from g in c.Groups
+         group c by g into gr
+         select KeyValuePair.Create(gr.Key.ToLite(), gr.ToReadOnly())).ToFrozenDictionaryEx(),
+             new InvalidateWith(typeof(CustomerEntity)));
     }
 }
 

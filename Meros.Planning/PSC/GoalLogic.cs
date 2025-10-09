@@ -27,24 +27,24 @@ public static class GoalLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<GoalEntity>()
-                .WithExpressionFrom((IDomainEntity domain) => domain.Goals())
-               
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.UniqID,
-                    e.RouteId,
-                    e.Title,
-                    e.Domain,
-                });
-            ProjectGoalGraph.Register();
-            QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoals(), GoalMessage.CompletedGoals);
-            QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
-        }
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<GoalEntity>()
+            .WithExpressionFrom((IDomainEntity domain) => domain.Goals())
+           
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.UniqID,
+                e.RouteId,
+                e.Title,
+                e.Domain,
+            });
+        ProjectGoalGraph.Register();
+        QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoals(), GoalMessage.CompletedGoals);
+        QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
     }
 
     public class ProjectGoalGraph : Graph<GoalEntity>

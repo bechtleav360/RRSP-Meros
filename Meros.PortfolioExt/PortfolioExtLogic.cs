@@ -59,74 +59,74 @@ public static class PortfolioExtLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(PortfolioEntity), typeof(DomainRiskMixin));
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePortfolioExtMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            QueryUtils.RegisterOrderAdapter((GoalProgresDTO e) => e.Progress);
-            QueryUtils.RegisterOrderAdapter((BudgetDTO e) => e.Allocated / e.Budget);
+        MixinDeclarations.AssertDeclared(typeof(PortfolioEntity), typeof(DomainRiskMixin));
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePortfolioExtMixin));
 
-            QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
-            QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
+        QueryUtils.RegisterOrderAdapter((GoalProgresDTO e) => e.Progress);
+        QueryUtils.RegisterOrderAdapter((BudgetDTO e) => e.Allocated / e.Budget);
 
-            QueryLogic.Queries.Register(PortfolioQuery.PortfolioProjectStatusReports, () =>
-                from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart().AddMonths(1), TimeSeriesUnit.Month.ToString(), 1)
-                from p in Database.Query<PortfolioEntity>()
-                from pro in p.Projects()
-                let lastSR = pro.StatusReports().Where(a => a.ReportDate < ms.Date.ToDateOnly().AddMonths(1)).OrderByDescending(a => a.ReportDate).FirstOrDefault()
-                select new
-                {
-                    Entity = lastSR,
-                    Portfolio = p,
-                    PortfolioProject = pro,
-                    Month = ms.Date.ToDateOnly(),
-                });
+        QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
+        QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
+
+        QueryLogic.Queries.Register(PortfolioQuery.PortfolioProjectStatusReports, () =>
+            from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart().AddMonths(1), TimeSeriesUnit.Month.ToString(), 1)
+            from p in Database.Query<PortfolioEntity>()
+            from pro in p.Projects()
+            let lastSR = pro.StatusReports().Where(a => a.ReportDate < ms.Date.ToDateOnly().AddMonths(1)).OrderByDescending(a => a.ReportDate).FirstOrDefault()
+            select new
+            {
+                Entity = lastSR,
+                Portfolio = p,
+                PortfolioProject = pro,
+                Month = ms.Date.ToDateOnly(),
+            });
 
 
 
-            QueryLogic.Expressions.Register((IDomainEntity e) => e.InitiationRequest());
-            QueryLogic.Expressions.Register((PortfolioEntity e) => e.Status());
-            QueryLogic.Expressions.Register((PortfolioEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
-            QueryLogic.Expressions.Register((PortfolioEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
-            QueryLogic.Expressions.Register((PortfolioEntity e) => e.Consumed());
-            QueryLogic.Expressions.Register((PortfolioEntity e) => e.BudgetProgress()).Do(p => { p.ForceFormat = "p"; p.ForceUnit = ""; });
-            QueryLogic.Expressions.Register((PortfolioEntity e) => e.Risk());
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.InitiationRequest());
+        QueryLogic.Expressions.Register((PortfolioEntity e) => e.Status());
+        QueryLogic.Expressions.Register((PortfolioEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
+        QueryLogic.Expressions.Register((PortfolioEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
+        QueryLogic.Expressions.Register((PortfolioEntity e) => e.Consumed());
+        QueryLogic.Expressions.Register((PortfolioEntity e) => e.BudgetProgress()).Do(p => { p.ForceFormat = "p"; p.ForceUnit = ""; });
+        QueryLogic.Expressions.Register((PortfolioEntity e) => e.Risk());
 
-            sb.Include<PlannedBudgetEntity>()
-              .WithSave(PlannedBudgetOperation.Save)
-              .WithDelete(PlannedBudgetOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Source,
-                  e.StartDate,
-                  e.EndDate,
-                  e.BudgetAmount
-              });
+        sb.Include<PlannedBudgetEntity>()
+          .WithSave(PlannedBudgetOperation.Save)
+          .WithDelete(PlannedBudgetOperation.Delete)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Source,
+              e.StartDate,
+              e.EndDate,
+              e.BudgetAmount
+          });
 
-            sb.Include<PortfolioRelationshipEntity>()
-              .WithSave(PortfolioRelationshipOperation.Save)
-              .WithDelete(PortfolioRelationshipOperation.Delete)
-              .WithUniqueIndex(a => new { a.Source, a.Target })
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Type,
-                  e.Source,
-                  e.Target,
-                  e.Description
-              });
+        sb.Include<PortfolioRelationshipEntity>()
+          .WithSave(PortfolioRelationshipOperation.Save)
+          .WithDelete(PortfolioRelationshipOperation.Delete)
+          .WithUniqueIndex(a => new { a.Source, a.Target })
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Type,
+              e.Source,
+              e.Target,
+              e.Description
+          });
 
-            PortfolioGlobalConfigurationLogic.Start(sb);
-            InitiationRequestLogic.Start(sb);
-            PortfolioApprovalLogic.Start(sb);
-            ProjectPrioritizationLogic.Start(sb);
-            PlannedCapacityLogic.Start(sb);
-            PlanLevelColorConfigLogic.Start(sb);
-        }
+        PortfolioGlobalConfigurationLogic.Start(sb);
+        InitiationRequestLogic.Start(sb);
+        PortfolioApprovalLogic.Start(sb);
+        ProjectPrioritizationLogic.Start(sb);
+        PlannedCapacityLogic.Start(sb);
+        PlanLevelColorConfigLogic.Start(sb);
     }
 
     public static void RegisterTypeConditions()

@@ -236,179 +236,179 @@ public static class TaskLogic
 
     public static void Start(SchemaBuilder sb, Func<TaskConfigEmbedded> getTaskConfig)
     {
-        if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectTaskMixin));
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleTaskMixin));
+
+        getConfig = getTaskConfig;
+
+        sb.Include<TaskEntity>()
+          .WithUniqueIndex(e => new { e.Column, e.Order }, e => e.DisableOrderIndex != true)
+          .WithUniqueIndex(e => new { e.Project, e.Route })
+          .WithUniqueIndex(e => new { e.TaskNumber, e.Project}, includeFields: t => new { t.ProjectPrefix, t.Title })
+          .WithUniqueIndex(e => new { e.TaskNumber, e.ProjectPrefix})
+          .WithUniqueIndexMList(a => a.Labels, mle => new { mle.Element, mle.Parent })
+          .WithExpressionFrom((ProjectEntity p) => p.Tasks())
+          .WithExpressionFrom((ColumnEntity c) => c.Tasks())
+          .WithExpressionWithParameter(TaskMessage.Label, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
+          .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
+          .WithQuery(() => c => new
+          {
+              Entity = c,
+              c.TaskCode,
+              c.Title,
+              c.State,
+              c.DueDate,
+              c.Column,
+              c.Project,
+          });
+
+        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.OnlyAllowedUsers), PropertyAllowed.None);
+        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.AllowedUsers), PropertyAllowed.None);
+
+        ProjectLogic.OnSave += proj => {
+            if (proj.IsNew)
+                return;
+            if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().Prefix) != proj.Mixin<ProjectTaskMixin>().Prefix)
+            {
+                proj.Tasks()
+                .UnsafeUpdate()
+                .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectTaskMixin>().Prefix)
+                .Execute();
+            }
+        };
+
+        QueryLogic.Expressions.Register((TaskEntity t) => t.AncestorsBillableLabels());
+        QueryLogic.Expressions.Register((TaskEntity t) => t.InheritedLabelsWithType(), TaskMessage.InheritedLabelsWithType);
+        QueryLogic.Expressions.Register((TaskEntity t) => t.InheritedLabelsWithoutType(), TaskMessage.InheritedLabelsWithoutType);
+
+        QueryUtils.OrderAdapters.Add(qt =>
         {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectTaskMixin));
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleTaskMixin));
-
-            getConfig = getTaskConfig;
-
-            sb.Include<TaskEntity>()
-              .WithUniqueIndex(e => new { e.Column, e.Order }, e => e.DisableOrderIndex != true)
-              .WithUniqueIndex(e => new { e.Project, e.Route })
-              .WithUniqueIndex(e => new { e.TaskNumber, e.Project}, includeFields: t => new { t.ProjectPrefix, t.Title })
-              .WithUniqueIndex(e => new { e.TaskNumber, e.ProjectPrefix})
-              .WithUniqueIndexMList(a => a.Labels, mle => new { mle.Element, mle.Parent })
-              .WithExpressionFrom((ProjectEntity p) => p.Tasks())
-              .WithExpressionFrom((ColumnEntity c) => c.Tasks())
-              .WithExpressionWithParameter(TaskMessage.Label, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
-              .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
-              .WithQuery(() => c => new
-              {
-                  Entity = c,
-                  c.TaskCode,
-                  c.Title,
-                  c.State,
-                  c.DueDate,
-                  c.Column,
-                  c.Project,
-              });
-
-            PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.OnlyAllowedUsers), PropertyAllowed.None);
-            PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.AllowedUsers), PropertyAllowed.None);
-
-            ProjectLogic.OnSave += proj => {
-                if (proj.IsNew)
-                    return;
-                if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().Prefix) != proj.Mixin<ProjectTaskMixin>().Prefix)
-                {
-                    proj.Tasks()
-                    .UnsafeUpdate()
-                    .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectTaskMixin>().Prefix)
-                    .Execute();
-                }
-            };
-
-            QueryLogic.Expressions.Register((TaskEntity t) => t.AncestorsBillableLabels());
-            QueryLogic.Expressions.Register((TaskEntity t) => t.InheritedLabelsWithType(), TaskMessage.InheritedLabelsWithType);
-            QueryLogic.Expressions.Register((TaskEntity t) => t.InheritedLabelsWithoutType(), TaskMessage.InheritedLabelsWithoutType);
-
-            QueryUtils.OrderAdapters.Add(qt =>
+            QueryToken? st;
+            if (qt is EntityPropertyToken ept && ept.PropertyInfo.Name == nameof(TaskEntity.TaskCode))
+                st = qt.Parent!.SubTokenInternal(nameof(TaskEntity.TaskNumber), 0);
+            else if (qt is ColumnToken ct && ct.QueryName.Equals(typeof(TaskEntity)) && ct.Column.Name == nameof(TaskEntity.TaskCode))
             {
-                QueryToken? st;
-                if (qt is EntityPropertyToken ept && ept.PropertyInfo.Name == nameof(TaskEntity.TaskCode))
-                    st = qt.Parent!.SubTokenInternal(nameof(TaskEntity.TaskNumber), 0);
-                else if (qt is ColumnToken ct && ct.QueryName.Equals(typeof(TaskEntity)) && ct.Column.Name == nameof(TaskEntity.TaskCode))
-                {
-                    var entity = QueryLogic.Queries.QueryDescription(typeof(TaskEntity)).Columns.Single(a => a.IsEntity);
-                    st = new ColumnToken(entity, typeof(TaskEntity)).SubTokenInternal(nameof(TaskEntity.TaskNumber), 0);
-                }
-                else
-                    st = null;
+                var entity = QueryLogic.Queries.QueryDescription(typeof(TaskEntity)).Columns.Single(a => a.IsEntity);
+                st = new ColumnToken(entity, typeof(TaskEntity)).SubTokenInternal(nameof(TaskEntity.TaskNumber), 0);
+            }
+            else
+                st = null;
 
-                if (st == null)
-                    return null;
-
-                return ctx => st.BuildExpression(ctx);
-            });
-
-            QueryLogic.Expressions.Register((SqlHierarchyId t) => t.ToString(), TaskMessage.ToStr.NiceToString, "ToString");
-            QueryLogic.Expressions.Register((TaskEntity t) => t.ChildTasks(), TaskMessage.ChildTasks);
-            QueryLogic.Expressions.Register((TaskEntity t) => t.ActiveChildTasks());
-            QueryLogic.Expressions.Register((TaskEntity t) => t.ParentTask(), TaskMessage.ParentTask);
-            QueryLogic.Expressions.Register((TaskEntity t) => t.AncestorTasks(), TaskMessage.AncestorTasks);
-            QueryLogic.Expressions.Register((TaskEntity t) => t.DescendantTasks(), TaskMessage.DescendantTasks);
-
-
-
-
-            AlertLogic.RegisterAlertType(TaskAlert.NewTaskCreatedForYou, TaskAlertMessage.TargetHasBeenCreatedForYou);
-            AlertLogic.RegisterAlertType(TaskAlert.NewTaskAssignedToYou, TaskAlertMessage.YouHaveBeenAssignedToTarget);
-            AlertLogic.RegisterAlertType(TaskAlert.NoLongerAssignedToTask, TaskAlertMessage.YouAreNoLongerAssignedToTarget);
-            AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenModified, TaskAlertMessage.YourTaskTargetHasBeenModified);
-            AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenDeleted, TaskAlertMessage.YourTaskTarget0HasBeenDeleted);
-            AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenDeletedWithAlternative, TaskAlertMessage.YourTaskTarget0HasBeenDeletedWith1AsAlternative);
-            AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenMoved, TaskAlertMessage.YourTaskTargetHasBeenMovedTo0);
-            AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenDiscarded, TaskAlertMessage.YourTaskTargetHasBeenDiscarded);
-            AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenReactivated, TaskAlertMessage.YourTaskTargetHasBeenReactivated);
-            AlertLogic.RegisterAlertType(TaskAlert.YourTaskPriorityChanged, TaskAlertMessage.ThePriorityOfYourTaskTargetHasChangedFrom0To1);
-
-            AlertLogic.RegisterAlertType(TaskAlert.NewTaskCreated, TaskAlertMessage.TargetHasBeenCreated);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskAssignedToChanged, TaskAlertMessage.TargetHasBeenAssignedTo0Was1);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenModified, TaskAlertMessage.TargetHasBeenModified);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenDeleted, TaskAlertMessage.Target0HasBeenDeleted);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenDeletedWithAlternative, TaskAlertMessage.Target0HasBeenDeletedWith1AsAlternative);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenMoved, TaskAlertMessage.TargetHasBeenMovedTo0);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenDiscarded, TaskAlertMessage.TargetHasBeenDiscarded);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenReactivated, TaskAlertMessage.TargetHasBeenReactivated);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskPriorityChanged, TaskAlertMessage.ThePriorityOfTargetHasChangedFrom0To1);           
-            AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetWarning, TaskAlertMessage.Consumed0HoursOf1HoursThatAssignedToTarget);
-            AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetExceedsLimit, TaskAlertMessage._0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit);
-
-            sb.Include<TaskTransitionEntity>()
-              .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
-              .WithExpressionFrom((TaskEntity t)=> t.TaskTransitions())
-              .WithQuery(() => c => new
-              {
-                  Entity = c,
-                  c.Id,
-                  c.CreationDate,
-                  c.Task,
-                  c.User,
-                  c.From,
-                  c.FromPosition,
-                  c.To,
-                  c.ToPosition,
-              });
-
-            sb.Include<TaskAssignedLogEntity>()
-                .WithUniqueIndex(a => a.Task, a => a.EndDate == null)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.StartDate,
-                  e.EndDate,
-                  e.Duration,
-                  e.AssignedTo,
-                  e.Task,
-              });
-
-            sb.Include<TaskRelationshipEntity>()
-                .WithExpressionFrom((TaskEntity t) => t.Relationships())
-                .WithUniqueIndex(a => new { a.FromTask, a.ToTask })
-                .WithUniqueIndex(a => new { a.FromTask }, a => a.Type == TaskRelationshipType.Parent)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.FromTask,
-                    e.Type,
-                    e.ToTask,
-                });
-
-            sb.Schema.EntityEvents<TaskEntity>().PreUnsafeDelete += query =>
-            {
-                if (query.SelectMany(t => t.ChildTasks()).Any())
-                    throw new InvalidOperationException("Some tasks have children");
-
-                query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.FromTask.Is(a))).UnsafeDelete();
-                query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.ToTask.Is(a))).UnsafeDelete();
-                query.SelectMany(a => a.TaskTransitions()).UnsafeDelete();
+            if (st == null)
                 return null;
-            };
 
-            ProcessLogic.Register(DevelopmentProcess.ArchiveTasks, new PackageExecuteAlgorithm<TaskEntity>(TaskOperation.ArchiveDone));
-            SimpleTaskLogic.Register(DevelopmentTask.ArchiveTasks, stc =>
+            return ctx => st.BuildExpression(ctx);
+        });
+
+        QueryLogic.Expressions.Register((SqlHierarchyId t) => t.ToString(), TaskMessage.ToStr.NiceToString, "ToString");
+        QueryLogic.Expressions.Register((TaskEntity t) => t.ChildTasks(), TaskMessage.ChildTasks);
+        QueryLogic.Expressions.Register((TaskEntity t) => t.ActiveChildTasks());
+        QueryLogic.Expressions.Register((TaskEntity t) => t.ParentTask(), TaskMessage.ParentTask);
+        QueryLogic.Expressions.Register((TaskEntity t) => t.AncestorTasks(), TaskMessage.AncestorTasks);
+        QueryLogic.Expressions.Register((TaskEntity t) => t.DescendantTasks(), TaskMessage.DescendantTasks);
+
+
+
+
+        AlertLogic.RegisterAlertType(TaskAlert.NewTaskCreatedForYou, TaskAlertMessage.TargetHasBeenCreatedForYou);
+        AlertLogic.RegisterAlertType(TaskAlert.NewTaskAssignedToYou, TaskAlertMessage.YouHaveBeenAssignedToTarget);
+        AlertLogic.RegisterAlertType(TaskAlert.NoLongerAssignedToTask, TaskAlertMessage.YouAreNoLongerAssignedToTarget);
+        AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenModified, TaskAlertMessage.YourTaskTargetHasBeenModified);
+        AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenDeleted, TaskAlertMessage.YourTaskTarget0HasBeenDeleted);
+        AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenDeletedWithAlternative, TaskAlertMessage.YourTaskTarget0HasBeenDeletedWith1AsAlternative);
+        AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenMoved, TaskAlertMessage.YourTaskTargetHasBeenMovedTo0);
+        AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenDiscarded, TaskAlertMessage.YourTaskTargetHasBeenDiscarded);
+        AlertLogic.RegisterAlertType(TaskAlert.YourTaskHasBeenReactivated, TaskAlertMessage.YourTaskTargetHasBeenReactivated);
+        AlertLogic.RegisterAlertType(TaskAlert.YourTaskPriorityChanged, TaskAlertMessage.ThePriorityOfYourTaskTargetHasChangedFrom0To1);
+
+        AlertLogic.RegisterAlertType(TaskAlert.NewTaskCreated, TaskAlertMessage.TargetHasBeenCreated);
+        AlertLogic.RegisterAlertType(TaskAlert.TaskAssignedToChanged, TaskAlertMessage.TargetHasBeenAssignedTo0Was1);
+        AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenModified, TaskAlertMessage.TargetHasBeenModified);
+        AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenDeleted, TaskAlertMessage.Target0HasBeenDeleted);
+        AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenDeletedWithAlternative, TaskAlertMessage.Target0HasBeenDeletedWith1AsAlternative);
+        AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenMoved, TaskAlertMessage.TargetHasBeenMovedTo0);
+        AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenDiscarded, TaskAlertMessage.TargetHasBeenDiscarded);
+        AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenReactivated, TaskAlertMessage.TargetHasBeenReactivated);
+        AlertLogic.RegisterAlertType(TaskAlert.TaskPriorityChanged, TaskAlertMessage.ThePriorityOfTargetHasChangedFrom0To1);           
+        AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetWarning, TaskAlertMessage.Consumed0HoursOf1HoursThatAssignedToTarget);
+        AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetExceedsLimit, TaskAlertMessage._0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit);
+
+        sb.Include<TaskTransitionEntity>()
+          .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
+          .WithExpressionFrom((TaskEntity t)=> t.TaskTransitions())
+          .WithQuery(() => c => new
+          {
+              Entity = c,
+              c.Id,
+              c.CreationDate,
+              c.Task,
+              c.User,
+              c.From,
+              c.FromPosition,
+              c.To,
+              c.ToPosition,
+          });
+
+        sb.Include<TaskAssignedLogEntity>()
+            .WithUniqueIndex(a => a.Task, a => a.EndDate == null)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.StartDate,
+              e.EndDate,
+              e.Duration,
+              e.AssignedTo,
+              e.Task,
+          });
+
+        sb.Include<TaskRelationshipEntity>()
+            .WithExpressionFrom((TaskEntity t) => t.Relationships())
+            .WithUniqueIndex(a => new { a.FromTask, a.ToTask })
+            .WithUniqueIndex(a => new { a.FromTask }, a => a.Type == TaskRelationshipType.Parent)
+            .WithQuery(() => e => new
             {
-                var toUpdate = (from t in Database.Query<TaskEntity>()
-                                where t.Column != null && t.Column.ArchiveTasksOlderThan != null
-                                let tt = t.TaskTransitions().Where(a => a.To.Is(t.Column)).OrderByDescending(a => a.CreationDate).FirstOrDefault()
-                                where tt.CreationDate.AddDays(t.Column!.ArchiveTasksOlderThan!.Value) < Clock.Now
-                                select t);
-
-                if (toUpdate.IsEmpty())
-                    return null;
-
-                return ProcessLogic.Create(DevelopmentProcess.ArchiveTasks, new PackageEntity().CreateLinesQuery(toUpdate)).Execute(ProcessOperation.Execute).ToLite();
+                Entity = e,
+                e.Id,
+                e.FromTask,
+                e.Type,
+                e.ToTask,
             });
 
-            TaskRelationshipGraph.Register();
-            TaskGraph.Register();
+        sb.Schema.EntityEvents<TaskEntity>().PreUnsafeDelete += query =>
+        {
+            if (query.SelectMany(t => t.ChildTasks()).Any())
+                throw new InvalidOperationException("Some tasks have children");
 
-            if (sb.WebServerBuilder != null)
-                ProjectServer.Start(sb.WebServerBuilder);
-        }
+            query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.FromTask.Is(a))).UnsafeDelete();
+            query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.ToTask.Is(a))).UnsafeDelete();
+            query.SelectMany(a => a.TaskTransitions()).UnsafeDelete();
+            return null;
+        };
+
+        ProcessLogic.Register(DevelopmentProcess.ArchiveTasks, new PackageExecuteAlgorithm<TaskEntity>(TaskOperation.ArchiveDone));
+        SimpleTaskLogic.Register(DevelopmentTask.ArchiveTasks, stc =>
+        {
+            var toUpdate = (from t in Database.Query<TaskEntity>()
+                            where t.Column != null && t.Column.ArchiveTasksOlderThan != null
+                            let tt = t.TaskTransitions().Where(a => a.To.Is(t.Column)).OrderByDescending(a => a.CreationDate).FirstOrDefault()
+                            where tt.CreationDate.AddDays(t.Column!.ArchiveTasksOlderThan!.Value) < Clock.Now
+                            select t);
+
+            if (toUpdate.IsEmpty())
+                return null;
+
+            return ProcessLogic.Create(DevelopmentProcess.ArchiveTasks, new PackageEntity().CreateLinesQuery(toUpdate)).Execute(ProcessOperation.Execute).ToLite();
+        });
+
+        TaskRelationshipGraph.Register();
+        TaskGraph.Register();
+
+        if (sb.WebServerBuilder != null)
+            ProjectServer.Start(sb.WebServerBuilder);
     }
 
     public static void RegisterTypeConditions()

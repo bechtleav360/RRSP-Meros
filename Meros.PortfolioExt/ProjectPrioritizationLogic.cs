@@ -6,19 +6,19 @@ public static class ProjectPrioritizationLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<ProjectPrioritizationEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Portfolio,
-                    e.State
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            ProjectPrioritizationGraph.Register();
-        }
+        sb.Include<ProjectPrioritizationEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Portfolio,
+                e.State
+            });
+
+        ProjectPrioritizationGraph.Register();
     }
 
     public class ProjectPrioritizationGraph : Graph<ProjectPrioritizationEntity, PrioritizationState>

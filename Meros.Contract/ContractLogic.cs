@@ -34,159 +34,159 @@ public static class ContractLogic
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm contractAttachmentFileFolder)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<ContractEntity>()
+           .WithVirtualMList(l => l.Products, p => p.Contract)
+           .WithQuery(() => DynamicQueryCore.FromSelector((ContractEntity e) => new
+           {
+               Entity = e,
+               e.Id,
+               e.Contractname,
+               e.Issuer,
+               e.ContractPartner,
+               ResponsiblePersons = e.ConcatenatedPersonInCharge(),
+               e.ContractType,
+               e.Status,
+               StartDate = CalculateStartDate(e),
+               ExpirationDate = ExpirationDateString(e),
+               LastUpdatedBy = e.LastUpdatedByUser() ?? "-",
+               e.Sum,
+           })
+            .ColumnDisplayName(a => a.ResponsiblePersons, () => ContractMessage.PersonInCharge.NiceToString())
+            .ColumnDisplayName(a => a.ExpirationDate, () => ContractMessage.ExpirationDate.NiceToString())
+            .ColumnDisplayName(a => a.LastUpdatedBy, () => ContractMessage.LastUpdateFrom.NiceToString())
+            .ColumnDisplayName(a => a.StartDate, () => ContractEntity.NicePropertyName((ContractEntity c) => c.StartDate))
+            );
+
+        sb.Include<ProductIssuerEntity>()
+           .WithSave(ProductIssuerOperation.Save)
+           .WithDelete(ProductIssuerOperation.Delete)
+           .WithQuery(() => e => new
+           {
+               Entity = e,
+               e.Id,
+               e.Name,
+               e.Address,
+               e.Telefonnumber,
+               e.Email,
+               e.Website,
+               e.Currency,
+           });
+
+        sb.Include<ContractDocumentEntity>()
+          .WithSave(ContractDocumentOperation.Save)
+          .WithDelete(ContractDocumentOperation.Delete)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.User,
+              e.UploadDate,
+              e.Document,
+          });
+
+        sb.Include<ContractUseCaseEntity>()
+           .WithSave(ContractUseCaseOperation.Save)
+           .WithDelete(ContractUseCaseOperation.Delete)
+           .WithQuery(() => e => new
+           {
+               Entity = e,
+               e.Id,
+               e.Designation
+           });
+
+        sb.Include<PaymentMethodEntity>()
+         .WithSave(PaymentMethodOperation.Save)
+         .WithDelete(PaymentMethodOperation.Delete)
+         .WithQuery(() => e => new
+         {
+             Entity = e,
+             e.Id,
+             e.Designation,
+         });
+
+        sb.Include<ContractProductEntity>()
+           .WithSave(ContractProductOperation.Save)
+           .WithDelete(ContractProductOperation.Delete)
+           .WithExpressionFrom((UserEntity u) => u.ContractProducts())
+           .WithQuery(() => e => new
+           {
+               Entity = e,
+               e.Id,
+               e.ProductName,
+               e.ProductType,
+               e.ProductVersion,
+               e.QuantityOfProducts
+           });
+
+        sb.Include<ProductActivationEntity>()
+           .WithSave(ProductActivationOperation.Save)
+           .WithDelete(ProductActivationOperation.Delete)
+           .WithQuery(() => DynamicQueryCore.FromSelector((ProductActivationEntity e) => new
+           {
+               Entity = e,
+               e.Id,
+               e.Product,
+               e.Key,
+               Users = e.ConcatenatedPersonInCharge(),
+           })
+           .ColumnDisplayName(a => a.Users, () => ContractMessage.Users.NiceToString())
+           );
+
+        FileTypeLogic.Register(ContractFileType.ContractAttachmentFileType, contractAttachmentFileFolder);
+
+        AlertLogic.RegisterAlertType(ContractAlert.ContractReactivated, ContractAlertMessage.ContractTargetWasReactivated);
+        AlertLogic.RegisterAlertType(ContractAlert.ContractActivated, ContractAlertMessage.ContractTargetWasActivated);
+        AlertLogic.RegisterAlertType(ContractAlert.ContractDeactivated, ContractAlertMessage.ContractTargetWasDeactivated);
+        AlertLogic.RegisterAlertType(ContractAlert.ContractAboutToExpire, ContractAlertMessage.ContractTargetWillExpireOn0);
+        AlertLogic.RegisterAlertType(ContractAlert.ContractAboutToExpireSecondWarning, ContractAlertMessage.ContractTargetWillExpireOn0);
+        AlertLogic.RegisterAlertType(ContractAlert.ContractExpired, ContractAlertMessage.ContractTargetHasExpiredOn0);
+        AlertLogic.RegisterAlertType(ContractAlert.ContractComingTermination, ContractAlertMessage.ContractTargetWillBeTerminated);
+        AlertLogic.RegisterAlertType(ContractAlert.ContractManuallyRenewed, ContractAlertMessage.ContractTargetHasBeenManuallyRenewed);
+        AlertLogic.RegisterAlertType(ContractAlert.ContractAutomaticallyRenewed, ContractAlertMessage.ContractTargetHasBeenAutomaticallyRenewed);
+        AlertLogic.RegisterAlertType(ContractAlert.ContractRemoved, ContractAlertMessage.ContractTargetHasBeenDeletet);
+
+        SimpleTaskLogic.Register(ContractTask.ContractStatusReminder, (ScheduledTaskContext ctx) =>
         {
-            sb.Include<ContractEntity>()
-               .WithVirtualMList(l => l.Products, p => p.Contract)
-               .WithQuery(() => DynamicQueryCore.FromSelector((ContractEntity e) => new
-               {
-                   Entity = e,
-                   e.Id,
-                   e.Contractname,
-                   e.Issuer,
-                   e.ContractPartner,
-                   ResponsiblePersons = e.ConcatenatedPersonInCharge(),
-                   e.ContractType,
-                   e.Status,
-                   StartDate = CalculateStartDate(e),
-                   ExpirationDate = ExpirationDateString(e),
-                   LastUpdatedBy = e.LastUpdatedByUser() ?? "-",
-                   e.Sum,
-               })
-                .ColumnDisplayName(a => a.ResponsiblePersons, () => ContractMessage.PersonInCharge.NiceToString())
-                .ColumnDisplayName(a => a.ExpirationDate, () => ContractMessage.ExpirationDate.NiceToString())
-                .ColumnDisplayName(a => a.LastUpdatedBy, () => ContractMessage.LastUpdateFrom.NiceToString())
-                .ColumnDisplayName(a => a.StartDate, () => ContractEntity.NicePropertyName((ContractEntity c) => c.StartDate))
-                );
+            var pkg = new PackageEntity();
 
-            sb.Include<ProductIssuerEntity>()
-               .WithSave(ProductIssuerOperation.Save)
-               .WithDelete(ProductIssuerOperation.Delete)
-               .WithQuery(() => e => new
-               {
-                   Entity = e,
-                   e.Id,
-                   e.Name,
-                   e.Address,
-                   e.Telefonnumber,
-                   e.Email,
-                   e.Website,
-                   e.Currency,
-               });
-
-            sb.Include<ContractDocumentEntity>()
-              .WithSave(ContractDocumentOperation.Save)
-              .WithDelete(ContractDocumentOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.User,
-                  e.UploadDate,
-                  e.Document,
-              });
-
-            sb.Include<ContractUseCaseEntity>()
-               .WithSave(ContractUseCaseOperation.Save)
-               .WithDelete(ContractUseCaseOperation.Delete)
-               .WithQuery(() => e => new
-               {
-                   Entity = e,
-                   e.Id,
-                   e.Designation
-               });
-
-            sb.Include<PaymentMethodEntity>()
-             .WithSave(PaymentMethodOperation.Save)
-             .WithDelete(PaymentMethodOperation.Delete)
-             .WithQuery(() => e => new
-             {
-                 Entity = e,
-                 e.Id,
-                 e.Designation,
-             });
-
-            sb.Include<ContractProductEntity>()
-               .WithSave(ContractProductOperation.Save)
-               .WithDelete(ContractProductOperation.Delete)
-               .WithExpressionFrom((UserEntity u) => u.ContractProducts())
-               .WithQuery(() => e => new
-               {
-                   Entity = e,
-                   e.Id,
-                   e.ProductName,
-                   e.ProductType,
-                   e.ProductVersion,
-                   e.QuantityOfProducts
-               });
-
-            sb.Include<ProductActivationEntity>()
-               .WithSave(ProductActivationOperation.Save)
-               .WithDelete(ProductActivationOperation.Delete)
-               .WithQuery(() => DynamicQueryCore.FromSelector((ProductActivationEntity e) => new
-               {
-                   Entity = e,
-                   e.Id,
-                   e.Product,
-                   e.Key,
-                   Users = e.ConcatenatedPersonInCharge(),
-               })
-               .ColumnDisplayName(a => a.Users, () => ContractMessage.Users.NiceToString())
-               );
-
-            FileTypeLogic.Register(ContractFileType.ContractAttachmentFileType, contractAttachmentFileFolder);
-
-            AlertLogic.RegisterAlertType(ContractAlert.ContractReactivated, ContractAlertMessage.ContractTargetWasReactivated);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractActivated, ContractAlertMessage.ContractTargetWasActivated);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractDeactivated, ContractAlertMessage.ContractTargetWasDeactivated);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractAboutToExpire, ContractAlertMessage.ContractTargetWillExpireOn0);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractAboutToExpireSecondWarning, ContractAlertMessage.ContractTargetWillExpireOn0);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractExpired, ContractAlertMessage.ContractTargetHasExpiredOn0);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractComingTermination, ContractAlertMessage.ContractTargetWillBeTerminated);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractManuallyRenewed, ContractAlertMessage.ContractTargetHasBeenManuallyRenewed);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractAutomaticallyRenewed, ContractAlertMessage.ContractTargetHasBeenAutomaticallyRenewed);
-            AlertLogic.RegisterAlertType(ContractAlert.ContractRemoved, ContractAlertMessage.ContractTargetHasBeenDeletet);
-
-            SimpleTaskLogic.Register(ContractTask.ContractStatusReminder, (ScheduledTaskContext ctx) =>
-            {
-                var pkg = new PackageEntity();
-
-                var oneWeek = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.AboutToExpire && c.CanExpire()).ToList();
-                var oneWeekInFuture = Clock.Today.AddDays(7);
-                List<ContractEntity> oneWeekLines = new();
-                oneWeek.ForEach(c => {
-                    if (ExpirationDate(c)! <= oneWeekInFuture)
-                        oneWeekLines.Add(c);
-                });
-                pkg.CreateLines(oneWeekLines);
-
-                var twoWeeks = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.Active && c.CanExpire()).ToList();
-                var twoWeeksInFuture = Clock.Today.AddDays(14);
-                List<ContractEntity> twoWeeksLines = new();
-                twoWeeks.ForEach(c => {
-                    if (ExpirationDate(c)! <= twoWeeksInFuture)
-                        twoWeeksLines.Add(c);
-                });
-                pkg.CreateLines(twoWeeksLines);
-
-                return ProcessLogic.Create(ContractProcessAlgorithm.ContractStatusReminder, pkg).Execute(ProcessOperation.Execute).ToLite();
+            var oneWeek = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.AboutToExpire && c.CanExpire()).ToList();
+            var oneWeekInFuture = Clock.Today.AddDays(7);
+            List<ContractEntity> oneWeekLines = new();
+            oneWeek.ForEach(c => {
+                if (ExpirationDate(c)! <= oneWeekInFuture)
+                    oneWeekLines.Add(c);
             });
+            pkg.CreateLines(oneWeekLines);
 
-            SimpleTaskLogic.Register(ContractTask.ContractAutomaticRenew, (ScheduledTaskContext ctx) =>
-            {
-                var pkg = new PackageEntity();
-
-                var automaticRenews = Database.Query<ContractEntity>().Where(c => c.RenewType == RenewType.AutomaticRenew && (c.Status == ContractStatus.Active || c.Status == ContractStatus.AboutToExpire) && ExpirationDate(c)! >= Clock.Today).ToList();
-                pkg.CreateLines(automaticRenews);
-
-                return ProcessLogic.Create(ContractProcessAlgorithm.ContractAutomaticRenew, pkg).Execute(ProcessOperation.Execute).ToLite();
+            var twoWeeks = Database.Query<ContractEntity>().Where(c => c.Status == ContractStatus.Active && c.CanExpire()).ToList();
+            var twoWeeksInFuture = Clock.Today.AddDays(14);
+            List<ContractEntity> twoWeeksLines = new();
+            twoWeeks.ForEach(c => {
+                if (ExpirationDate(c)! <= twoWeeksInFuture)
+                    twoWeeksLines.Add(c);
             });
+            pkg.CreateLines(twoWeeksLines);
 
-            ProcessLogic.Register(ContractProcessAlgorithm.ContractStatusReminder, new ContractStatusReminderAlgorithm());
-            ProcessLogic.Register(ContractProcessAlgorithm.ContractAutomaticRenew, new ContractAutomaticRenewAlgorithm());
+            return ProcessLogic.Create(ContractProcessAlgorithm.ContractStatusReminder, pkg).Execute(ProcessOperation.Execute).ToLite();
+        });
 
-            ContractGraph.Register();
-        }
+        SimpleTaskLogic.Register(ContractTask.ContractAutomaticRenew, (ScheduledTaskContext ctx) =>
+        {
+            var pkg = new PackageEntity();
+
+            var automaticRenews = Database.Query<ContractEntity>().Where(c => c.RenewType == RenewType.AutomaticRenew && (c.Status == ContractStatus.Active || c.Status == ContractStatus.AboutToExpire) && ExpirationDate(c)! >= Clock.Today).ToList();
+            pkg.CreateLines(automaticRenews);
+
+            return ProcessLogic.Create(ContractProcessAlgorithm.ContractAutomaticRenew, pkg).Execute(ProcessOperation.Execute).ToLite();
+        });
+
+        ProcessLogic.Register(ContractProcessAlgorithm.ContractStatusReminder, new ContractStatusReminderAlgorithm());
+        ProcessLogic.Register(ContractProcessAlgorithm.ContractAutomaticRenew, new ContractAutomaticRenewAlgorithm());
+
+        ContractGraph.Register();
     }
 
     public class ContractStatusReminderAlgorithm : IProcessAlgorithm
