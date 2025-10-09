@@ -14,7 +14,7 @@ import { Color } from '@framework/Basics/Color'
 
 export const PLAN_LINE_COLOR = 'var(--bs-border-color)';
 export const PLAN_HEADER_COLOR = 'var(--bs-secondary-bg)';
-export const PLAN_ROW_EDITING = 'var(--bs-primary)';
+export const PLAN_ROW_EDITING = 'var(--bs-primary-bg-subtle)';
 export const PLAN_ROW_READONLY = 'var(--bs-tertiary-bg)';
 export const PLAN_TEXT_READONLY = 'var(--bs-secondary-color)';
 
