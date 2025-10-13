@@ -162,7 +162,7 @@ public static class GoalLogic
             {
                 var children = goals.Where(g => g.Parent.Is(info.parent) || g.AppliesTo.Is(info.parent));
                 var goal = dic.GetOrThrow(info.parent);
-                var progress = children.Average(g => g.Progress);
+                var progress = children.Any() ? children.Average(g => g.Progress) : 0;
                 if(progress != goal.Progress)
                 {
                     goal.Progress = progress.RoundTo(4);
