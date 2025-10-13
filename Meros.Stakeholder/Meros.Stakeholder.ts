@@ -113,7 +113,7 @@ export namespace StakeholderMessage {
 export const StakeholderModel: Type<StakeholderModel> = new Type<StakeholderModel>("StakeholderModel");
 export interface StakeholderModel extends Entities.ModelEntity {
   Type: "StakeholderModel";
-  domain: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
 }
 
 export namespace StakeholderOperation {

@@ -11,12 +11,13 @@ import { newLite } from '@framework/Reflection';
 import { WordClient } from '@extensions/Signum.Word/WordClient'
 import { saveFile } from '@framework/Services';
 import { StakeholderEntity, StakeholderMessage, StakeholderModel } from '../Meros.Stakeholder';
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { StakeholderClient } from '../StakeholderClient';
 import { StakeholderMap, CellContext } from './StakeholderMap';
+import { Lite, parseLite } from '@framework/Signum.Entities';
 
 export default function StakeholderManagementPage(): React.JSX.Element {
-  const params = useParams();
+  const params = useParams() as { domainKey: string };
 
   const forceUpdate = useForceUpdate();
 
@@ -24,10 +25,9 @@ export default function StakeholderManagementPage(): React.JSX.Element {
 
   var model = React.useMemo(() => {
     var m = StakeholderModel.New();
-    if (params.projectId)
-      m.domain = newLite(ProjectEntity, params.projectId);
+    m.domain = parseLite(params.domainKey) as Lite<IDomainEntity>;
     return m;
-  }, [params.projectId]);
+  }, [params.domainKey]);
 
   var wordTemplate = useAPI(() => StakeholderClient.API.getContactListTemplate(model.domain.id!.toString()), [model.domain]);
 
