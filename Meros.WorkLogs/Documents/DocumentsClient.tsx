@@ -150,7 +150,7 @@ export namespace DocumentsClient {
                 if (pack.entity.totalHours == 0) {
                   return Operations.API.deleteLite(toLite(pack.entity), ResourceLedgerOperation.Delete)
                     .then(() => {
-                      eoc.frame.onClose();
+                      eoc.frame.onClose?.();
                       Operations.notifySuccess();
                     });
                 } else {
