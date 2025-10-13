@@ -95,7 +95,7 @@ export namespace StatusReportClient {
     }));
 
     Constructor.registerConstructor(StatusReportEntity, async props => {
-      var domain = props?.domain ?? await ProjectClient.getProject()
+      var domain = props?.domain ?? await ProjectClient.getProject();
 
       if (domain == null)
         return undefined;
