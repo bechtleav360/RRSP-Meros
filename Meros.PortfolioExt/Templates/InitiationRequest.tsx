@@ -143,7 +143,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 valueHtmlAttributes={{ className: "pmflex-select" }}
                 onChange={e => {
                   if (ctx.value.type != 'ProjectInsideProgram') {
-                    ctx.value.assignedProgram = null;
+                    ctx.value.parentProgramInitiationRequest = null;
                     ctx.value.modified = true;
                   }
                   forceUpdate();
@@ -154,7 +154,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              {ctx.value.type == 'ProjectInsideProgram' ? <EntityLine ctx={ctx.subCtx(a => a.assignedProgram)}
+              {ctx.value.type == 'ProjectInsideProgram' ? <EntityLine ctx={ctx.subCtx(a => a.parentProgramInitiationRequest)}
                 findOptions={{
                   queryName: InitiationRequestEntity,
                   filterOptions: [{ token: InitiationRequestEntity.token(a => a.type), value: InitiationRequestType.value('Program'), frozen: true }]

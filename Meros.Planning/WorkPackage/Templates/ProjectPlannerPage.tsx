@@ -559,11 +559,6 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       {projectPlan && <div>
         <a href='#' onClick={e => {
           e.preventDefault();
-          AppContext.navigate(Navigator.navigateRoute(projectPlan!.project))
-        }}>{getToString(projectPlan.project)}</a>
-        <FontAwesomeIcon className='mx-2' icon='chevron-right' />
-        <a href='#' onClick={e => {
-          e.preventDefault();
           Navigator.view(projectPlan).then(plan => reloadProjectPlan());
         }}>{projectPlan?.name}</a>
         <FontAwesomeIcon className='mx-2' icon='chevron-right' />

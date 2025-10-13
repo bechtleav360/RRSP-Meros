@@ -17,6 +17,7 @@ import { PlanLevel } from '../Meros.PortfolioExt'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanOverviewChart } from './PlanOverviewChart'
+import { EntityLink } from '../../../Framework/Signum/React/Search'
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
@@ -195,10 +196,7 @@ function PlanOverviewRow({ row, nodes, setExpanded, expandedNodes }: {
             e.preventDefault();
             setExpanded(row);
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
-        <a href="#" onClick={e => {
-          e.preventDefault();
-          window.open(AppContext.toAbsoluteUrl(Navigator.navigateRoute(row.lite)));
-        }} >{getToString(row.lite)}</a> 
+        <EntityLink lite={row.lite} />
       </div>
       <div className="col-sm-4 d-flex">
         <div style={{ minWidth: 100 }} >{row.startDate && DateTime.fromISO(row.startDate).toLocaleString()}</div>

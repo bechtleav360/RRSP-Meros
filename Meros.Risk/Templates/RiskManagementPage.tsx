@@ -148,8 +148,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                 order: 12, button: <Button variant="outline-secondary" onClick={async () => {
                   var libraryLites = await Finder.findMany<RiskLibraryEntity>({
                     queryName: RiskLibraryEntity,
-                    filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Projects").notAny(), value: domain, frozen: true }]
-
+                    filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Domains").notAny(), value: domain, frozen: true }]
                   });
                   if (libraryLites && libraryLites.length > 0) {
 
