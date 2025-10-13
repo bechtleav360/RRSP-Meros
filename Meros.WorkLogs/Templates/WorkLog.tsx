@@ -148,16 +148,19 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
   var eocRecalculate = EntityOperationContext.fromTypeContext(ctx, WorkLogOperation.RecalculateBillable);
   var eocCloneAsFicticious = EntityOperationContext.fromTypeContext(ctx, WorkLogOperation.CloneAsFicticious);
 
+  var dateToken = TaskEntity.token(a => a.entity).expression(sortTasksBy == "SortByMyLastWorkLogs" ? "MyLastWorkLog" : "MyLastTransition");
+
   const user = useRetrieveUser(ctx.value.user);
   const fo: (p: { withAlwaysOnTop: boolean }) => FindOptions = p => ({
     queryName: TaskEntity,
     filterOptions: [
-      { token: TaskEntity.token(a => a.entity.project!.entity!.state), value: ProjectState.value("Active") },      
+      { token: TaskEntity.token(a => a.entity.project!.entity!.state), value: ProjectState.value("Active") },
+      { token: dateToken, operation: "DistinctTo" },      
     ],
     orderOptions: ([
       p.withAlwaysOnTop ? { token: TaskEntity.token(a => a.entity.alwaysOnTop), orderType: "Descending" } as OrderOption : undefined,
       {
-        token: TaskEntity.token(a => a.entity).expression(sortTasksBy == "SortByMyLastWorkLogs" ? "MyLastWorkLog" : "MyLastTransition"),
+        token: dateToken,
         orderType: "Descending"
       },
       { token: TaskEntity.token(a => a.entity.title), orderType: "Descending" }
