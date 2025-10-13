@@ -335,6 +335,9 @@ export interface ProgramEntity extends Entities.Entity, IDomainEntity {
   Type: "Program";
   name: string;
   manager: Entities.Lite<Authorization.UserEntity> | null;
+  phase: ProjectPhase | null;
+  plannedStartDate: string /*DateOnly*/ | null;
+  plannedEndDate: string /*DateOnly*/ | null;
   portfolio: Entities.Lite<PortfolioEntity> | null;
   averageDailyRate: number;
 }

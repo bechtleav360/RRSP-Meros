@@ -114,6 +114,12 @@ public class ProgramEntity : Entity, IDomainEntity
 
     public Lite<UserEntity>? Manager { get; set; }
 
+    public ProjectPhase? Phase { get; set; }
+
+    public DateOnly? PlannedStartDate { get; set; }
+
+    public DateOnly? PlannedEndDate { get; set; }
+
     public Lite<PortfolioEntity>? Portfolio { get; set; }
 
     public decimal AverageDailyRate { get; set; }
