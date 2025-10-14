@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { useParams } from "react-router-dom"
 import { useAPI, useForceUpdate, useVersion } from '@framework/Hooks'
-import { Entity, getToString, JavascriptMessage, liteKey, parseLite, toLite } from '@framework/Signum.Entities'
+import { Entity, getToString, is, JavascriptMessage, liteKey, parseLite, toLite } from '@framework/Signum.Entities'
 import { classes, softCast } from '../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
 import { DateTime } from 'luxon'
@@ -196,7 +196,8 @@ function PlanOverviewRow({ row, nodes, setExpanded, expandedNodes }: {
             e.preventDefault();
             setExpanded(row);
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
-        <EntityLink lite={row.lite} />
+
+        {is(nodes.first().lite, row.lite) ? getToString(row.lite) : <EntityLink lite={row.lite} />}
       </div>
       <div className="col-sm-4 d-flex">
         <div style={{ minWidth: 100 }} >{row.startDate && DateTime.fromISO(row.startDate).toLocaleString()}</div>
