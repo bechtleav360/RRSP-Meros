@@ -603,7 +603,7 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration, rowBac
       value={duration}
       style={{
         border: 0, height: 31,
-        backgroundColor: rowBackgroundColor ?? (readOnly ? 'white' : undefined),
+        backgroundColor: rowBackgroundColor ?? (readOnly ? PLAN_TEXT_READONLY : undefined),
         color: readOnly ? PLAN_TEXT_READONLY : undefined,
         cursor: readOnly ? 'not-allowed' : undefined,
       }}
