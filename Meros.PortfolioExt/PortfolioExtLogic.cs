@@ -2,6 +2,7 @@ using Meros.PortfolioExt;
 using Meros.Project;
 using Meros.Risk;
 using Meros.StatusReport;
+using Signum.Authorization;
 using Signum.Authorization.Rules;
 
 namespace Meros.PortfolioExt;
@@ -134,11 +135,13 @@ public static class PortfolioExtLogic
         DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
         DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition);
 
+        TypeConditionLogic.Register(DomainCondition.Domain_Read, (PortfolioApprovalEntity pa) => UserEntity.Current.Members().Any(m => m.Role!.Entity.Mixin<DomainRolePortfolioExtMixin>().Composition == AccessLevel.Read));
+        TypeConditionLogic.Register(DomainCondition.Domain_Write, (PortfolioApprovalEntity pa) => UserEntity.Current.Members().Any(m => m.Role!.Entity.Mixin<DomainRolePortfolioExtMixin>().Composition == AccessLevel.Write));
+        TypeConditionLogic.Register(DomainCondition.Domain_Admin, (PortfolioApprovalEntity pa) => UserEntity.Current.Members().Any(m => m.Role!.Entity.Mixin<DomainRolePortfolioExtMixin>().Composition == AccessLevel.Admin));
 
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Read) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Write) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Admin) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Admin));
-
 
         DomainRoleLogic.RegisterDomain<PlannedBudgetEntity>(ir => ir.Source, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Realisation);
         DomainRoleLogic.RegisterDomain<PlannedCapacityEntity>(ir => ir.Source!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Realisation);
