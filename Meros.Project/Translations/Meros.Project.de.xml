@@ -631,8 +631,8 @@
   </Type>
   <Type Name="ProjectPhase" Description="Projektphase">
     <Member Name="Closing" Description="Schließen" />
-    <Member Name="Executing" Description="Ausführen" />
-    <Member Name="Initiating" Description="Initiieren" />
+    <Member Name="Executing" Description="Durchführung" />
+    <Member Name="Initiating" Description="Initiierung" />
     <Member Name="Planing" Description="Planung" />
   </Type>
   <Type Name="ProjectPortfolioMixin">
