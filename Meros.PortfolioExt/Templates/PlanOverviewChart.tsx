@@ -6,8 +6,8 @@ import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
 import { useAPI, useUpdatedRef } from '@framework/Hooks';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { PlanOverviewInfo } from '../PortfolioExtClient';
-import { PlanLevelColorConfigEntity } from '../Meros.PortfolioExt';
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
+import { PlanLevelColorConfigEntity } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
 
 interface PlanDay {
   day: string;
@@ -301,14 +301,18 @@ export function PlanOverviewChart(p: {
 
     let wpStartX = posX(DateTime.max(sDate, p.startDate));
     let wpEndX = posX(DateTime.min(eDate, p.endDate));
-
+    let isMilestone = sDate.equals(eDate);
     let wpWidth = wpEndX - wpStartX;
     let progressWidth = progressDate ? posX(DateTime.min(progressDate, p.endDate)) - wpStartX : undefined;
+    let milestoneSize = yRule.size('milestone');
     return (
       <g>
         <g key={"wp" + wp.id} transform={translate(0, wpStartY)} className="animated-rect">
           <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} stroke={PLAN_LINE_COLOR} />
-          {<g transform={translate(wpStartX, yRule.size('margin'))}>
+          {isMilestone && sDate > p.startDate && sDate < p.endDate && <g transform={translate(wpStartX - milestoneSize / 2, (rowHeight - milestoneSize) / 2)}>
+            <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={wpColor} />
+          </g>}
+          {!isMilestone &&  <g transform={translate(wpStartX, yRule.size('margin'))}>
             {/* work package width ( done + remained ) */}
             {row.progress < 1 && <rect
               className="animated-rect"
