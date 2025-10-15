@@ -12,8 +12,7 @@ import * as AppContext from "@framework/AppContext"
 import { Navigator } from "@framework/Navigator"
 import { Finder } from '../../../Framework/Signum/React/Finder'
 import { PlanOverviewInfo, PortfolioExtClient } from '../PortfolioExtClient'
-import { ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage'
-import { PlanLevel } from '../Meros.PortfolioExt'
+import { PlanLevel, ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanOverviewChart } from './PlanOverviewChart'
@@ -197,7 +196,7 @@ function PlanOverviewRow({ row, nodes, setExpanded, expandedNodes }: {
             setExpanded(row);
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
 
-        {is(nodes.first().lite, row.lite) ? getToString(row.lite) : <EntityLink lite={row.lite} />}
+        {liteKey(nodes.first().lite) == liteKey(row.lite) ? getToString(row.lite) : <EntityLink lite={row.lite} />}
       </div>
       <div className="col-sm-4 d-flex">
         <div style={{ minWidth: 100 }} >{row.startDate && DateTime.fromISO(row.startDate).toLocaleString()}</div>
