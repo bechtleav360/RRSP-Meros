@@ -104,28 +104,6 @@ export type InitiationRequestType =
   "Program" |
   "ProjectInsideProgram";
 
-export const PlanLevel: EnumType<PlanLevel> = new EnumType<PlanLevel>("PlanLevel");
-export type PlanLevel =
-  "OrganizationalPortfolio" |
-  "Portfolio" |
-  "Program" |
-  "Project" |
-  "Epic" |
-  "UseCase" |
-  "Task" |
-  "SubTask";
-
-export const PlanLevelColorConfigEntity: Type<PlanLevelColorConfigEntity> = new Type<PlanLevelColorConfigEntity>("PlanLevelColorConfig");
-export interface PlanLevelColorConfigEntity extends Entities.Entity {
-  Type: "PlanLevelColorConfig";
-  level: PlanLevel;
-  colorHex: string;
-}
-
-export namespace PlanLevelColorConfigOperation {
-  export const Save : Operations.ExecuteSymbol<PlanLevelColorConfigEntity> = registerSymbol("Operation", "PlanLevelColorConfigOperation.Save");
-}
-
 export const PlannedBudgetEntity: Type<PlannedBudgetEntity> = new Type<PlannedBudgetEntity>("PlannedBudget");
 export interface PlannedBudgetEntity extends Entities.Entity {
   Type: "PlannedBudget";

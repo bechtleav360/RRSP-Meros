@@ -5,7 +5,7 @@ import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUt
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
 import { useAPI, useUpdatedRef } from '@framework/Hooks';
 import { FontAwesomeIcon } from '@framework/Lines';
-import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity, ProjectPlannerModel, EventEntity } from '../Meros.Planning.WorkPackage';
+import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity, ProjectPlannerModel, EventEntity, PlanLevelColorConfigEntity, PlanLevel } from '../Meros.Planning.WorkPackage';
 import { minusWorkingDays, NodeInfo, plusWorkingDays, PreviousVersionInfo, WPInfo } from './ProjectPlannerPage';
 import { isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
@@ -61,6 +61,7 @@ export function ProjectPlannerChart(p: {
   const [mouseIsMoved, setMouseIsMoved] = React.useState(false);
 
   var viewDaysCount = p.endDate.diff(p.startDate, 'days').days;
+  const levelColors = Finder.useFetchEntities({ queryName: PlanLevelColorConfigEntity })?.toMap(c => c.level, c => c.colorHex);
 
   const planDays = React.useMemo<PlanDay[]>(() => {
     return allDays(p.startDate, p.endDate);
@@ -104,7 +105,7 @@ export function ProjectPlannerChart(p: {
 
   var datePair = useUpdatedRef({ startDate: p.startDate, endDate: p.endDate });
 
-  if (events === undefined)
+  if (events === undefined || levelColors === undefined)
     return JavascriptMessage.loading.niceToString();
 
   var nodesMap = p.nodes.filter(n => !n.node.isNew).toMap(n => n.node.id, n => n.node);
@@ -319,9 +320,10 @@ export function ProjectPlannerChart(p: {
     {/* workPackages  */}
     <g>
       {p.nodes.filter(wpi => wpi.node.parent == null || p.expandedNodes.contains(Number(wpi.node.parent.id))).map((wpi, j) => {
-        var wp = wpi.node;
+        var wp = wpi.node;        
         let rowBG = isLockedByUser(wp, p.connections) ? PLAN_ROW_EDITING : isReadOnly(wp, p.connections) ? PLAN_ROW_READONLY : undefined;
-        let wpColor = wp.color ?? PLAN_WP_DONE;
+        let wpColorLevel = wpi.level >= 4 ? 4 : wpi.level;
+        let wpColor = wp.color ?? levelColors.get(PlanLevel.values()[PlanLevel.index('Project') + wpColorLevel]) ?? PLAN_WP_DONE;
         let wpHeight = yRule.size('wp');
         let rowHeight = yRule.size('row');
         let wpStartY = yRule.start('row') + (j * 50);

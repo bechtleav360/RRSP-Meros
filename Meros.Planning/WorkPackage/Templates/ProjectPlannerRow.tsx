@@ -381,7 +381,7 @@ export function ProjectPlannerRow(p: {
                     border: 0,
                     cursor: 'not-allowed',
                     color: PLAN_TEXT_READONLY,
-                    backgroundColor: rowBG ?? 'white'
+                    backgroundColor: rowBG ?? PLAN_ROW_READONLY
                   }
                 }} readOnly={true} readonlyAsPlainText={infoIsReadOnly} />
               }
@@ -563,7 +563,7 @@ export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate, r
     value={date}
     title={dateError + '\n' + errors.map(e => e.message).join('\n')}
     style={{
-      backgroundColor: rowBackgroundColor ?? (readOnly ? 'white' : undefined),
+      backgroundColor: rowBackgroundColor ?? (readOnly ? 'var(--bs-secondary-bg)' : undefined),
       color: dateError || errors.some(e => e.type == 'Error') ? 'var(--bs-danger)' : errors.some(e => e.type == 'Warning') ? 'var(--bs-warning)' : readOnly ? PLAN_TEXT_READONLY : undefined,
       border: 0,
       cursor: readOnly ? 'not-allowed' : undefined,
@@ -603,7 +603,7 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration, rowBac
       value={duration}
       style={{
         border: 0, height: 31,
-        backgroundColor: rowBackgroundColor ?? (readOnly ? PLAN_TEXT_READONLY : undefined),
+        backgroundColor: rowBackgroundColor ?? (readOnly ? 'var(--bs-secondary-bg)' : undefined),
         color: readOnly ? PLAN_TEXT_READONLY : undefined,
         cursor: readOnly ? 'not-allowed' : undefined,
       }}
