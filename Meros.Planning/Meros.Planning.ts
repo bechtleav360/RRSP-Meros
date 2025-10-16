@@ -291,6 +291,10 @@ export namespace ResourcePlanMessage {
   export const PublicHolidays0: MessageKey = new MessageKey("ResourcePlanMessage", "PublicHolidays0");
   export const TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders: MessageKey = new MessageKey("ResourcePlanMessage", "TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders");
   export const AbsenceOverview: MessageKey = new MessageKey("ResourcePlanMessage", "AbsenceOverview");
+  export const ResourcePlanTableForProjects: MessageKey = new MessageKey("ResourcePlanMessage", "ResourcePlanTableForProjects");
+  export const CollapseDetails: MessageKey = new MessageKey("ResourcePlanMessage", "CollapseDetails");
+  export const ExpandDetails: MessageKey = new MessageKey("ResourcePlanMessage", "ExpandDetails");
+  export const OptionsForProjectMember: MessageKey = new MessageKey("ResourcePlanMessage", "OptionsForProjectMember");
 }
 
 export const ResourcePlanModel: Type<ResourcePlanModel> = new Type<ResourcePlanModel>("ResourcePlanModel");

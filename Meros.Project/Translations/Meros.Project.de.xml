@@ -90,6 +90,7 @@
     <Member Name="Domains" Description="Domains" />
     <Member Name="ModulesAccessLevel" Description="Zugriffsebene für Module" />
     <Member Name="MyDomainMember" Description="Mein Domain-Mitglied" />
+    <Member Name="NotSupportedFor0" Description="Nicht unterstützt für {0}" />
     <Member Name="Parent" Description="Übergeordnet" />
     <Member Name="Users" Description="Benutzer" />
   </Type>
