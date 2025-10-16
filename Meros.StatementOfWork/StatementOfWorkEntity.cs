@@ -123,7 +123,7 @@ public static class StatementOfWorkServiceOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StatementOfWorkServiceTemplateEntity : Entity
 {
-    [UniqueIndex(AllowMultipleNulls =true), StringLengthValidator(Max = 20)]
+    [UniqueIndex, StringLengthValidator(Max = 20)]
     public string? Code{ get; set; }
 
     [UniqueIndex, StringLengthValidator(Max = 100)]

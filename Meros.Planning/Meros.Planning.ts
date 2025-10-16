@@ -170,7 +170,7 @@ export interface RasciFilterModel extends Entities.ModelEntity {
 export const RASCIMatrixEntity: Type<RASCIMatrixEntity> = new Type<RASCIMatrixEntity>("RASCIMatrix");
 export interface RASCIMatrixEntity extends Entities.Entity {
   Type: "RASCIMatrix";
-  domain: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   name: string;
   roles: Entities.MList<RASCIRoleEntity>;
   tasks: Entities.MList<RASCIMatrixTaskEntity>;

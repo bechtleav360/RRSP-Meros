@@ -22,140 +22,140 @@ public static class LicenseLogic
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm licenseInvestFileFolder, IFileTypeAlgorithm licenseKeyFolder)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<LicenseEntity>()
+           .WithVirtualMList(l => l.Products, p => p.License)
+           .WithQuery(() => DynamicQueryCore.FromSelector((LicenseEntity e) => new
+           {
+                Entity = e,
+                e.Id,
+                e.Name,
+                ResponsiblePersons = e.ConcatenatedPersonInCharge(),
+                e.Issuer,
+                e.OrderDate,
+                e.ExpirationDate,
+                e.RenewType,
+                e.LicenseType,
+            })
+            .ColumnDisplayName(a => a.ResponsiblePersons, () => LicenseMessage.PersonInCharge.NiceToString())
+            );
+
+        sb.Include<LicenseIssuerEntity>()
+           .WithSave(LicenseIssuerOperation.Save)
+           .WithDelete(LicenseIssuerOperation.Delete)
+           .WithQuery(() => e => new
+           {
+               Entity = e,
+               e.Id,
+               e.Name,
+               e.Address,
+               e.Telefonnumber,
+               e.Email,
+               e.Website,
+           });
+
+        sb.Include<LicenseInvoiceEntity>()
+           .WithSave(LicenseInvoiceOperation.Save)
+           .WithDelete(LicenseInvoiceOperation.Delete)
+           .WithQuery(() => e => new
+           {
+               Entity = e,
+               e.Id,
+               e.InvoiceDate,
+               e.PaymentMode,
+               e.InvoicePrice,
+               e.License,
+               e.Status,
+           });
+
+        new Graph<LicenseInvoiceEntity>.ConstructFrom<LicenseEntity>(LicenseInvoiceOperation.CreateInvoiceFromLicense)
         {
-            sb.Include<LicenseEntity>()
-               .WithVirtualMList(l => l.Products, p => p.License)
-               .WithQuery(() => DynamicQueryCore.FromSelector((LicenseEntity e) => new
-               {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    ResponsiblePersons = e.ConcatenatedPersonInCharge(),
-                    e.Issuer,
-                    e.OrderDate,
-                    e.ExpirationDate,
-                    e.RenewType,
-                    e.LicenseType,
-                })
-                .ColumnDisplayName(a => a.ResponsiblePersons, () => LicenseMessage.PersonInCharge.NiceToString())
-                );
-
-            sb.Include<LicenseIssuerEntity>()
-               .WithSave(LicenseIssuerOperation.Save)
-               .WithDelete(LicenseIssuerOperation.Delete)
-               .WithQuery(() => e => new
-               {
-                   Entity = e,
-                   e.Id,
-                   e.Name,
-                   e.Address,
-                   e.Telefonnumber,
-                   e.Email,
-                   e.Website,
-               });
-
-            sb.Include<LicenseInvoiceEntity>()
-               .WithSave(LicenseInvoiceOperation.Save)
-               .WithDelete(LicenseInvoiceOperation.Delete)
-               .WithQuery(() => e => new
-               {
-                   Entity = e,
-                   e.Id,
-                   e.InvoiceDate,
-                   e.PaymentMode,
-                   e.InvoicePrice,
-                   e.License,
-                   e.Status,
-               });
-
-            new Graph<LicenseInvoiceEntity>.ConstructFrom<LicenseEntity>(LicenseInvoiceOperation.CreateInvoiceFromLicense)
+            Construct = (l, _) => new LicenseInvoiceEntity
             {
-                Construct = (l, _) => new LicenseInvoiceEntity
-                {
-                    License = l.ToLite(),
-                    InvoiceDate = Clock.Today,
-                    PaymentMode = l.NextPaymentMode!,
-                    InvoicePrice = l.NextInvoicePrice,
-                }
-            }.Register();
+                License = l.ToLite(),
+                InvoiceDate = Clock.Today,
+                PaymentMode = l.NextPaymentMode!,
+                InvoicePrice = l.NextInvoicePrice,
+            }
+        }.Register();
 
-            sb.Include<LicenseTypeEntity>()
-               .WithSave(LicenseTypeOperation.Save)
-               .WithDelete(LicenseTypeOperation.Delete)
-               .WithQuery(() => e => new
-               {
-                   Entity = e,
-                   e.Id,
-                   e.Designation,
-                   e.HasMultipleKeys,
-                   e.IsForAllUsers,
-               });
+        sb.Include<LicenseTypeEntity>()
+           .WithSave(LicenseTypeOperation.Save)
+           .WithDelete(LicenseTypeOperation.Delete)
+           .WithQuery(() => e => new
+           {
+               Entity = e,
+               e.Id,
+               e.Designation,
+               e.HasMultipleKeys,
+               e.IsForAllUsers,
+           });
 
-            sb.Include<LicenseUseCaseEntity>()
-               .WithSave(LicenseUsecaseOperation.Save)
-               .WithDelete(LicenseUsecaseOperation.Delete)
-               .WithQuery(() => e => new
-               {
-                   Entity = e,
-                   e.Id,
-                   e.Designation,
-               });
+        sb.Include<LicenseUseCaseEntity>()
+           .WithSave(LicenseUsecaseOperation.Save)
+           .WithDelete(LicenseUsecaseOperation.Delete)
+           .WithQuery(() => e => new
+           {
+               Entity = e,
+               e.Id,
+               e.Designation,
+           });
 
-            sb.Include<PaymentModeEntity>()
-              .WithSave(PaymentModeOperation.Save)
-              .WithDelete(PaymentModeOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Designation,
-              });
+        sb.Include<PaymentModeEntity>()
+          .WithSave(PaymentModeOperation.Save)
+          .WithDelete(PaymentModeOperation.Delete)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Designation,
+          });
 
-            sb.Include<LicenseProductEntity>()
-             .WithQuery(() => DynamicQueryCore.FromSelector((LicenseProductEntity e) => new
-             {
-                 Entity = e,
-                 e.Id,
-                 e.Name,
-                 e.Quantity,
-                 Usage = e.ComputeUsage(),
-                 e.License,
-                 
-             })
-             .ColumnDisplayName(a => a.Usage, () => LicenseMessage.InUsage.NiceToString())
-             );
+        sb.Include<LicenseProductEntity>()
+         .WithQuery(() => DynamicQueryCore.FromSelector((LicenseProductEntity e) => new
+         {
+             Entity = e,
+             e.Id,
+             e.Name,
+             e.Quantity,
+             Usage = e.ComputeUsage(),
+             e.License,
+             
+         })
+         .ColumnDisplayName(a => a.Usage, () => LicenseMessage.InUsage.NiceToString())
+         );
 
-            LicenseGraph.Register();
-            LicenseInvoiceGraph.Register();
+        LicenseGraph.Register();
+        LicenseInvoiceGraph.Register();
 
-            FileTypeLogic.Register(LicenseFileType.LicenseKeyFileType, licenseInvestFileFolder);
-            FileTypeLogic.Register(LicenseFileType.LicenseInvestFileType, licenseKeyFolder);
+        FileTypeLogic.Register(LicenseFileType.LicenseKeyFileType, licenseInvestFileFolder);
+        FileTypeLogic.Register(LicenseFileType.LicenseInvestFileType, licenseKeyFolder);
 
-            SimpleTaskLogic.Register(LicenseTask.ExpireOrRenewLicenses, (ScheduledTaskContext ctx) =>
-            {
-                var pkg = new PackageEntity();
+        SimpleTaskLogic.Register(LicenseTask.ExpireOrRenewLicenses, (ScheduledTaskContext ctx) =>
+        {
+            var pkg = new PackageEntity();
 
-                var expires = Database.Query<LicenseEntity>().Where(le => le.Status == LicenseStatus.Active  && Clock.Today < le.ExpirationDate && le.ExpirationDate < Clock.Today.AddDays(AutoToExpireDays)).ToList();
-                pkg.CreateLines(expires);
-                var automaticRenews = Database.Query<LicenseEntity>().Where(le => (le.Status == LicenseStatus.Active || le.Status == LicenseStatus.AboutToExpire) && le.ExpirationDate <= Clock.Today).ToList();
-                pkg.CreateLines(automaticRenews);
+            var expires = Database.Query<LicenseEntity>().Where(le => le.Status == LicenseStatus.Active  && Clock.Today < le.ExpirationDate && le.ExpirationDate < Clock.Today.AddDays(AutoToExpireDays)).ToList();
+            pkg.CreateLines(expires);
+            var automaticRenews = Database.Query<LicenseEntity>().Where(le => (le.Status == LicenseStatus.Active || le.Status == LicenseStatus.AboutToExpire) && le.ExpirationDate <= Clock.Today).ToList();
+            pkg.CreateLines(automaticRenews);
 
-                return ProcessLogic.Create(LicenseProcessAlgorithm.ExpireOrRenewLicenses, pkg).Execute(ProcessOperation.Execute).ToLite();
-            });
+            return ProcessLogic.Create(LicenseProcessAlgorithm.ExpireOrRenewLicenses, pkg).Execute(ProcessOperation.Execute).ToLite();
+        });
 
-            ProcessLogic.Register(LicenseProcessAlgorithm.ExpireOrRenewLicenses, new ExpireOrRenewLicensesAlgorithm());
+        ProcessLogic.Register(LicenseProcessAlgorithm.ExpireOrRenewLicenses, new ExpireOrRenewLicensesAlgorithm());
 
-            AlertLogic.RegisterAlertType(LicenseAlert.LicenseCreated, LicenseAlertMessage.License0WasCreated);
-            AlertLogic.RegisterAlertType(LicenseAlert.LicenseDeactivated, LicenseAlertMessage.License0WasDeactivated);
-            AlertLogic.RegisterAlertType(LicenseAlert.LicenseReactivated, LicenseAlertMessage.License0WasReactivated);
-            AlertLogic.RegisterAlertType(LicenseAlert.LicenseAboutToExpire, LicenseAlertMessage.License0WillExpireOn1);
-            AlertLogic.RegisterAlertType(LicenseAlert.LicenseAboutToRenew, LicenseAlertMessage.License0WillBeAutomaticallyRenewedOn1);
-            AlertLogic.RegisterAlertType(LicenseAlert.LicenseExpired, LicenseAlertMessage.License0HasExpiredOn1);
-            AlertLogic.RegisterAlertType(LicenseAlert.LicenseManuallyRenewed, LicenseAlertMessage.License0HasBeenManuallyRenewed);
-            AlertLogic.RegisterAlertType(LicenseAlert.LicenseAutomaticallyRenewed, LicenseAlertMessage.License0HasBeeAutomaticallyRenewed);
-            AlertLogic.RegisterAlertType(LicenseAlert.RemovedUserFromLicense, LicenseAlertMessage.YouHaveBeenRemovedFromLicense0);
-        }
+        AlertLogic.RegisterAlertType(LicenseAlert.LicenseCreated, LicenseAlertMessage.License0WasCreated);
+        AlertLogic.RegisterAlertType(LicenseAlert.LicenseDeactivated, LicenseAlertMessage.License0WasDeactivated);
+        AlertLogic.RegisterAlertType(LicenseAlert.LicenseReactivated, LicenseAlertMessage.License0WasReactivated);
+        AlertLogic.RegisterAlertType(LicenseAlert.LicenseAboutToExpire, LicenseAlertMessage.License0WillExpireOn1);
+        AlertLogic.RegisterAlertType(LicenseAlert.LicenseAboutToRenew, LicenseAlertMessage.License0WillBeAutomaticallyRenewedOn1);
+        AlertLogic.RegisterAlertType(LicenseAlert.LicenseExpired, LicenseAlertMessage.License0HasExpiredOn1);
+        AlertLogic.RegisterAlertType(LicenseAlert.LicenseManuallyRenewed, LicenseAlertMessage.License0HasBeenManuallyRenewed);
+        AlertLogic.RegisterAlertType(LicenseAlert.LicenseAutomaticallyRenewed, LicenseAlertMessage.License0HasBeeAutomaticallyRenewed);
+        AlertLogic.RegisterAlertType(LicenseAlert.RemovedUserFromLicense, LicenseAlertMessage.YouHaveBeenRemovedFromLicense0);
     }
 
     static int AutoToExpireDays = 30; 

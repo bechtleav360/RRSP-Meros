@@ -12,7 +12,7 @@ import Goals from '../../PSC/Templates/Goals';
 import './BusinessCase.css'
 import { HtmlViewer } from '../../../../Framework/Extensions/Signum.Dashboard/Admin/TextPart';
 import ProjectRequirements from '../../PSC/Templates/ProjectRequirements';
-import { getQueryKey, Type } from '@framework/Reflection';
+import { getQueryKey, PseudoType, Type } from '@framework/Reflection';
 import ProjectDeliverables from '../../PSC/Templates/ProjectDeliverables';
 import ProjectConstraints from '../../PSC/Templates/ProjectConstraints';
 import ProjectAssumptions from '../../PSC/Templates/ProjectAssumptions';
@@ -73,7 +73,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
           ],
         }}
         formatters={{
-          'Entity.Id': removeLinkFormatter(ctx, forceUpdate),
+          'Entity.Id': removeLinkFormatter(ctx, p.parentEntity.Type, forceUpdate),
           'Entity.Description': new Finder.CellFormatter((cell, cfc) => <HtmlViewer text={cell} />, true),
         }}
       />
@@ -142,19 +142,19 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         }}
         formatters={{
           'Entity.Description': new Finder.CellFormatter((cell, cfc) => <HtmlViewer text={cell} />, true),
-          'Entity.Id': removeLinkFormatter(ctx, forceUpdate)
+          'Entity.Id': removeLinkFormatter(ctx, p.parentEntity.Type, forceUpdate)
         }}
       />
     </div>
   );
 }
 
-function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, onRefresh: () => void) {
+function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, parentType: PseudoType, onRefresh: () => void) {
   return (new Finder.CellFormatter((cell, cfc) => <a className='' href='#' onClick={e => {
     e.preventDefault();
     var item = ctx.value.single(i => is(cfc.row.entity, i.element));
     ctx.value.remove(item);
-    ctx.findParentCtx(CharterEntity.typeName).value.modified = true;
+    ctx.findParentCtx(parentType).value.modified = true;
     onRefresh();
   }} ><FontAwesomeIcon icon="x" fontSize="12" color="red" /></a>, false)
   );

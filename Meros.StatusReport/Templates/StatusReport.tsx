@@ -70,20 +70,22 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
         </div>}
         {isFull && <div className="col-sm-3">
           <FileLine ctx={ctx.subCtx(p => p.generatedFile)} readOnly hideIfNull />
-          <SearchValueLine ctx={ctx}
-            findOptions={{
-              queryName: OrderPositionEntity,
-              includeDefaultFilters: false,
-              filterOptions: [
-                { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value.domain },
-                { token: OrderPositionEntity.token(a => a.order.entity?.customer), value: ctx.value.customer },
-                { token: OrderPositionEntity.token(a => a.state), value: OrderPositionState.value("Active") },
-                !ctx.value.includeNonBillableOrderPositions ? { token: OrderPositionEntity.token(a => a.entity.type.type), value: OrderPositionType.value('Billable') } : undefined,
-              ],
-            }}
-          />
-          <CheckboxLine ctx={ctx.subCtx(p => p.addOrderPositionsToReport)} inlineCheckbox={'block'} />
-          <CheckboxLine ctx={ctx.subCtx(p => p.includeNonBillableOrderPositions)} inlineCheckbox={'block'} onChange={forceUpdate} />
+          {ProjectEntity.isLite(ctx.value.domain) && <div>
+            <SearchValueLine ctx={ctx}
+              findOptions={{
+                queryName: OrderPositionEntity,
+                includeDefaultFilters: false,
+                filterOptions: [
+                  { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value.domain },
+                  { token: OrderPositionEntity.token(a => a.order.entity?.customer), value: ctx.value.customer },
+                  { token: OrderPositionEntity.token(a => a.state), value: OrderPositionState.value("Active") },
+                  !ctx.value.includeNonBillableOrderPositions ? { token: OrderPositionEntity.token(a => a.entity.type.type), value: OrderPositionType.value('Billable') } : undefined,
+                ],
+              }}
+            />
+            <CheckboxLine ctx={ctx.subCtx(p => p.addOrderPositionsToReport)} inlineCheckbox={'block'} />
+            <CheckboxLine ctx={ctx.subCtx(p => p.includeNonBillableOrderPositions)} inlineCheckbox={'block'} onChange={forceUpdate} />
+          </div>}
         </div>}
       </div>
 

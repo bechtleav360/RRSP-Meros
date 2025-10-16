@@ -7,6 +7,7 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Orders from './Orders/Meros.Project.Orders'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
@@ -55,6 +56,16 @@ export interface DescriptiveItemEmbedded extends Entities.EmbeddedEntity {
   Type: "DescriptiveItemEmbedded";
   title: string;
   description: string | null;
+}
+
+export namespace DomainCondition {
+  export const ByParentDomain : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByParentDomain");
+  export const ByChildrenDomain : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByChildrenDomain");
+  export const ByParentProgram : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByParentProgram");
+  export const ByParentPortfolio : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByParentPortfolio");
+  export const Domain_Read : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.Domain_Read");
+  export const Domain_Write : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.Domain_Write");
+  export const Domain_Admin : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.Domain_Admin");
 }
 
 export const DomainLevel: EnumType<DomainLevel> = new EnumType<DomainLevel>("DomainLevel");
@@ -324,6 +335,9 @@ export interface ProgramEntity extends Entities.Entity, IDomainEntity {
   Type: "Program";
   name: string;
   manager: Entities.Lite<Authorization.UserEntity> | null;
+  phase: ProjectPhase | null;
+  plannedStartDate: string /*DateOnly*/ | null;
+  plannedEndDate: string /*DateOnly*/ | null;
   portfolio: Entities.Lite<PortfolioEntity> | null;
   averageDailyRate: number;
 }
@@ -600,6 +614,10 @@ export interface ProjectPositionEntity extends Entities.Entity {
 export namespace ProjectPositionOperation {
   export const Save : Operations.ExecuteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
+}
+
+export namespace ProjectProgramOperation {
+  export const MoveToProgram : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectProgramOperation.MoveToProgram");
 }
 
 export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("ProjectState");

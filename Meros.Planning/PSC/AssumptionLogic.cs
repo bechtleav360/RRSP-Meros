@@ -12,30 +12,30 @@ public static class AssumptionLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(RiskEntity), typeof(RiskAssumptionMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<ProjectAssumptionEntity>()
-                .WithExpressionTo(e => e.AssumptionRisk())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.UniqID,
-                    e.RouteId,
-                    e.Title,
-                    e.Domain,
-                });
+        MixinDeclarations.AssertDeclared(typeof(RiskEntity), typeof(RiskAssumptionMixin));
 
-            Schema.Current.EntityEvents<RiskEntity>().PreUnsafeDelete += query => {
-                query.Where(r => r.Mixin<RiskAssumptionMixin>().Assumption != null).Select(r => r.Mixin<RiskAssumptionMixin>().Assumption!.Entity)
-                    .UnsafeUpdate(a => a.IsRisk, a => false);
-                return null;
-            };
+        sb.Include<ProjectAssumptionEntity>()
+            .WithExpressionTo(e => e.AssumptionRisk())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.UniqID,
+                e.RouteId,
+                e.Title,
+                e.Domain,
+            });
 
-            ProjectAssumptionGraph.Register();
-        }
+        Schema.Current.EntityEvents<RiskEntity>().PreUnsafeDelete += query => {
+            query.Where(r => r.Mixin<RiskAssumptionMixin>().Assumption != null).Select(r => r.Mixin<RiskAssumptionMixin>().Assumption!.Entity)
+                .UnsafeUpdate(a => a.IsRisk, a => false);
+            return null;
+        };
+
+        ProjectAssumptionGraph.Register();
     }
 
     public class ProjectAssumptionGraph : Graph<ProjectAssumptionEntity>

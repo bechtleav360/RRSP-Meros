@@ -8,10 +8,10 @@ public class CareerWordLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            new Aspose.Words.License().SetLicense(GetLicenseFile());
-        }
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        new Aspose.Words.License().SetLicense(GetLicenseFile());
     }
 
     private static Stream GetLicenseFile()

@@ -22,31 +22,31 @@ public static class CommentLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<CommentEntity>()
+          .WithUniqueIndex(a => new { a.LegacyId, a.Task })
+          .WithExpressionFrom((TaskEntity c) => c.Comments())
+          .WithQuery(() => c => new
+          {
+              Entity = c,
+              c.Id,
+              c.Task,
+              c.Text,
+          });
+
+        AlertLogic.RegisterAlertType(CommentAlert.CommentCreated, CommentAlertMessage.NewCommentTargetCreatedIn0);
+        AlertLogic.RegisterAlertType(CommentAlert.CommentModified, CommentAlertMessage.CommentTargetModifiedIn0);
+        AlertLogic.RegisterAlertType(CommentAlert.CommentDeleted, CommentAlertMessage.CommentTarget0DeletedIn1);
+
+        CommentGraph.Register();
+
+        Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query =>
         {
-            sb.Include<CommentEntity>()
-              .WithUniqueIndex(a => new { a.LegacyId, a.Task }, a => a.LegacyId != null)
-              .WithExpressionFrom((TaskEntity c) => c.Comments())
-              .WithQuery(() => c => new
-              {
-                  Entity = c,
-                  c.Id,
-                  c.Task,
-                  c.Text,
-              });
-
-            AlertLogic.RegisterAlertType(CommentAlert.CommentCreated, CommentAlertMessage.NewCommentTargetCreatedIn0);
-            AlertLogic.RegisterAlertType(CommentAlert.CommentModified, CommentAlertMessage.CommentTargetModifiedIn0);
-            AlertLogic.RegisterAlertType(CommentAlert.CommentDeleted, CommentAlertMessage.CommentTarget0DeletedIn1);
-
-            CommentGraph.Register();
-
-            Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query =>
-            {
-                query.SelectMany(q => q.Comments()).UnsafeDelete();
-                return null;
-            };
-        }
+            query.SelectMany(q => q.Comments()).UnsafeDelete();
+            return null;
+        };
     }
 
 

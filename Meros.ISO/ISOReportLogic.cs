@@ -15,68 +15,78 @@ public static class ISOReportLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(OrderProjectIsoMixin));
-            MixinDeclarations.AssertDeclared(typeof(OrderProjectEntity), typeof(OrderProjectIsoMixin));
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleIsoMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<ISOReportEntity>()
-                .WithDelete(ISOReportOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.ReportDate,
-                    e.OrderProject,
-                    e.NavisionNumber,
-                    e.ISODocuments, 
-                    e.ISOFolder,
-                    e.FileLocationLink,
-                    e.ISOCompliant,
-                    e.CreatedBy,
-                });
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(OrderProjectIsoMixin));
+        MixinDeclarations.AssertDeclared(typeof(OrderProjectEntity), typeof(OrderProjectIsoMixin));
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleIsoMixin));
 
-            QueryLogic.Expressions.Register((OrderProjectEntity p) => p.HasNotUpdatedIsoReport(), ProjectMessage.OldISOReportOlderThan6Month);
-
-            sb.Schema.EntityEvents<ISOReportEntity>().PreUnsafeDelete += query =>
+        sb.Include<ISOReportEntity>()
+            .WithDelete(ISOReportOperation.Delete)
+            .WithQuery(() => e => new
             {
-                var orders = query.Select(isr => isr.OrderProject).Distinct().ToList();
-
-                return new Disposable(() =>
-                {
-                    foreach (var item in orders)
-                    {
-                        FixIsLast(item!);
-                    }
-                });
-            };
-
-            SimpleTaskLogic.Register(OrderProjectIsoTask.SetISOSetting, stc =>
-            {
-
-                Database.Query<OrderProjectEntity>().Where(p => p.State == OrderState.Active).ToList().ForEach(order => 
-                { 
-                    if(order.Mixin<OrderProjectIsoMixin>().ISO9001Settings == null)
-                    {
-                        order.Mixin<OrderProjectIsoMixin>().ISO9001Settings = new ISO9001SettingsEmbedded();
-                        order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.IsAgile = true;
-                    }
-                    
-                    order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.HasMoreThanTwoMembers = order.BillableWorkLogs().GroupBy(wl => wl.User).Count() > 2;
-                    
-                    order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.IsMoreThan40KService = order.OrderPositions()
-                        .Where(op => op.Type.Type == OrderPositionType.Billable).Sum(op => op.TotalPrice) > 40000;
-
-                    using (OperationLogic.AllowSave<OrderProjectEntity>())
-                        order.Save();
-                });
-                
-                return null;
+                Entity = e,
+                e.Id,
+                e.ReportDate,
+                e.OrderProject,
+                e.NavisionNumber,
+                e.ISODocuments, 
+                e.ISOFolder,
+                e.FileLocationLink,
+                e.ISOCompliant,
+                e.CreatedBy,
             });
 
-            ISOReportGraph.Register();
-        }
+        QueryLogic.Expressions.Register((OrderProjectEntity p) => p.HasNotUpdatedIsoReport(), ProjectMessage.OldISOReportOlderThan6Month);
+
+        sb.Schema.EntityEvents<ISOReportEntity>().PreUnsafeDelete += query =>
+        {
+            var orders = query.Select(isr => isr.OrderProject).Distinct().ToList();
+
+            return new Disposable(() =>
+            {
+                foreach (var item in orders)
+                {
+                    FixIsLast(item!);
+                }
+            });
+        };
+
+        SimpleTaskLogic.Register(OrderProjectIsoTask.SetISOSetting, stc =>
+        {
+
+            Database.Query<OrderProjectEntity>().Where(p => p.State == OrderState.Active).ToList().ForEach(order => 
+            { 
+                if(order.Mixin<OrderProjectIsoMixin>().ISO9001Settings == null)
+                {
+                    order.Mixin<OrderProjectIsoMixin>().ISO9001Settings = new ISO9001SettingsEmbedded();
+                    order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.IsAgile = true;
+                }
+                
+                order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.HasMoreThanTwoMembers = order.BillableWorkLogs().GroupBy(wl => wl.User).Count() > 2;
+                
+                order.Mixin<OrderProjectIsoMixin>().ISO9001Settings!.IsMoreThan40KService = order.OrderPositions()
+                    .Where(op => op.Type.Type == OrderPositionType.Billable).Sum(op => op.TotalPrice) > 40000;
+
+                using (OperationLogic.AllowSave<OrderProjectEntity>())
+                    order.Save();
+            });
+            
+            return null;
+        });
+
+        ISOReportGraph.Register();
+    }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomains<ISOReportEntity>(iso => iso.OrderProject!.Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().Iso);
+        DomainRoleLogic.RegisterDomains<CommunicationLetterEntity>(cl => cl.OrderProject!.Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().Iso);
+
+        DomainRoleLogic.RegisterDomainDomains<DocumentQMEntity>(d => (Lite<ProjectEntity>)d.Source, d => ((Lite<OrderProjectEntity>)d.Source).Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().DocumentQM, PropertyRoute.Root(typeof(ProjectEntity)));
+        DomainRoleLogic.RegisterDomainDomains<DocumentQMCommentEntity>(d => (Lite<ProjectEntity>)d.Document.Entity.Source, d => ((Lite<OrderProjectEntity>)d.Document.Entity.Source).Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().DocumentQM, PropertyRoute.Root(typeof(ProjectEntity)));
+        DomainRoleLogic.RegisterDomainDomains<DocumentQMCriteriaEntity>(d => (Lite<ProjectEntity>)d.Document.Entity.Source, d => ((Lite<OrderProjectEntity>)d.Document.Entity.Source).Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().DocumentQM, PropertyRoute.Root(typeof(ProjectEntity)));
     }
 
     public class ISOReportGraph : Graph<ISOReportEntity>

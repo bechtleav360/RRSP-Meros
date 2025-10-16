@@ -10,38 +10,38 @@ public static class PlannedCapacityLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(PlanningRoleEntity), typeof(PlanningRolePlannedCapacityMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<PlannedCapacityEntity>()
-                .WithUniqueIndex(c => new { c.Source, c.Role })
-                .WithLiteModel(c => new PlannedCapacityLiteModel { Source = c.Source, Role = c.Role })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Role,
-                    e.Source,
-                    e.StartDate,
-                    e.EndDate,
-                    e.CapacityAmount
-                });
+        MixinDeclarations.AssertDeclared(typeof(PlanningRoleEntity), typeof(PlanningRolePlannedCapacityMixin));
 
-            PlannedCapacityGraph.Register();
+        sb.Include<PlannedCapacityEntity>()
+            .WithUniqueIndex(c => new { c.Source, c.Role })
+            .WithLiteModel(c => new PlannedCapacityLiteModel { Source = c.Source, Role = c.Role })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Role,
+                e.Source,
+                e.StartDate,
+                e.EndDate,
+                e.CapacityAmount
+            });
 
-            QueryLogic.Expressions.Register((PlannedCapacityEntity pc) => pc.Allocated(), PlannedCapacityMessage.Allocated).Do(p => p.ForceUnit = "PD");
+        PlannedCapacityGraph.Register();
 
-            sb.Include<CapacityRoleEntity>()
-                .WithSave(CapacityRoleOperation.Save)
-                .WithDelete(CapacityRoleOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                });
-        }
+        QueryLogic.Expressions.Register((PlannedCapacityEntity pc) => pc.Allocated(), PlannedCapacityMessage.Allocated).Do(p => p.ForceUnit = "PD");
+
+        sb.Include<CapacityRoleEntity>()
+            .WithSave(CapacityRoleOperation.Save)
+            .WithDelete(CapacityRoleOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+            });
     }
 }
 

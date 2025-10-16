@@ -166,7 +166,7 @@ export function ProjectPlannerRow(p: {
     if (!over || !is(over.node, p.node))
       return;
 
-    var borderStyle = `8px solid ${over.error == 'Error' ? 'red' : 'lightgray'}`;
+    var borderStyle = `8px solid ${over.error == 'Error' ? 'var(--bs-danger)' : 'lightgray'}`;
 
     return over.position == 'Top' ? { borderTop: borderStyle } : { borderBottom: borderStyle };
   }
@@ -221,7 +221,7 @@ export function ProjectPlannerRow(p: {
         }}
       >
         <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-3' : 'col-sm-9')}>
-          <a href="#" style={{ marginLeft: (nodeInfo.level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'black' }}
+          <a href="#" style={{ marginLeft: (nodeInfo.level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'var(--bs-body-color)' }}
             onClick={e => {
               e.preventDefault();
               p.setExpanded(node);
@@ -455,7 +455,7 @@ export function ProjectPlannerRow(p: {
                         setDisableAutoFocus(false);
                       });
                     }}>
-                    <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} color='black' />
+                    <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} color='var(--bs-body-color)' />
                   </a>
                 </div>
                 {node.milestone == null && <div className='ms-1 text-center'>
@@ -468,7 +468,7 @@ export function ProjectPlannerRow(p: {
                     var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
                     p.nodes.insertAt(newChildIndex, { node: child, source: toLite(node), level: nodeInfo.level + 1, newMode: 'child' });
                     p.onFocus(child);
-                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} color='black' />
+                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} color='var(--bs-body-color)' />
                   </a>
                 </div>}
                 <div className='ms-1 text-center'>
@@ -477,13 +477,13 @@ export function ProjectPlannerRow(p: {
                     var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
                     p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node), level: nodeInfo.level, newMode: 'sibling' });
                     p.onFocus(newSibling);
-                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} color='black' />
+                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} color='var(--bs-body-color)' />
                   </a>
                 </div>
                 <div className='ms-1 text-center'>
                   <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
                     onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.connections, p.nodes.map(n => n.node))}>
-                    <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} color='black' />
+                    <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} color='var(--bs-body-color)' />
                   </a>
                 </div>
               </div>}
@@ -564,7 +564,7 @@ export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate, r
     title={dateError + '\n' + errors.map(e => e.message).join('\n')}
     style={{
       backgroundColor: rowBackgroundColor ?? (readOnly ? 'white' : undefined),
-      color: dateError || errors.some(e => e.type == 'Error') ? 'red' : errors.some(e => e.type == 'Warning') ? 'orange' : readOnly ? PLAN_TEXT_READONLY : undefined,
+      color: dateError || errors.some(e => e.type == 'Error') ? 'var(--bs-danger)' : errors.some(e => e.type == 'Warning') ? 'var(--bs-warning)' : readOnly ? PLAN_TEXT_READONLY : undefined,
       border: 0,
       cursor: readOnly ? 'not-allowed' : undefined,
       height: 31,
@@ -623,7 +623,7 @@ export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseE
   if (lockedChilds.length > 0) {
     await MessageModal.show({
       title: JavascriptMessage.error.niceToString(),
-      message: PSCMessage.YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0.niceToString().formatHtml(<div>{lockedChilds.map(c => <strong style={{ color: 'red' }} > {getToString(c)}</strong >).joinCommaHtml(CollectionMessage.And.niceToString())}</div>),
+      message: PSCMessage.YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0.niceToString().formatHtml(<div>{lockedChilds.map(c => <strong style={{ color: 'var(--bs-danger)' }} > {getToString(c)}</strong >).joinCommaHtml(CollectionMessage.And.niceToString())}</div>),
       buttons: "ok",
       icon: "error",
       style: "error",
@@ -635,8 +635,8 @@ export async function handleDelete(e: React.MouseEvent<HTMLAnchorElement, MouseE
 
   var result = await MessageModal.show({
     title: OperationMessage.Confirm.niceToString(),
-    message: isPrerequisite ? WorkPackageMessage.TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(node)}</strong>) :
-      WorkPackageMessage.PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren.niceToString().formatHtml(<strong style={{ color: 'red' }}>{getToString(node)}</strong>),
+    message: isPrerequisite ? WorkPackageMessage.TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList.niceToString().formatHtml(<strong style={{ color: 'var(--bs-danger)' }}>{getToString(node)}</strong>) :
+      WorkPackageMessage.PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren.niceToString().formatHtml(<strong style={{ color: 'var(--bs-danger)' }}>{getToString(node)}</strong>),
     buttons: "yes_no",
     icon: "warning",
     style: "warning",

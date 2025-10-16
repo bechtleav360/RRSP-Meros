@@ -17,7 +17,7 @@ public class WorkLogEntity : Entity
         Validator.PropertyValidator((WorkLogEntity wl) => wl.Duration).IsApplicableValidator<NumberBetweenValidatorAttribute>(wl => wl.LegacyId == null);
     }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public Guid? LegacyId { get; set; }
 
     public DateTime CreationDate { get; set; } = Clock.Now;

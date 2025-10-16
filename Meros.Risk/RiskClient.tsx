@@ -10,10 +10,11 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, DomainRoleRiskMixin, RiskType, RiskManagementEmbedded } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { ProjectClient, DomainRoleOptions } from '../Meros.Project/ProjectClient'
-import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
+import { MissingMembersModel, PortfolioEntity, ProgramEntity, ProjectEntity } from '../Meros.Project/Meros.Project'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { ProtocolPointTable } from '../Meros.Protocol/Templates/ProtocolPointTable'
+import { DashboardClient } from '@extensions/Signum.Dashboard/DashboardClient'
 
 export namespace RiskClient {
   
@@ -54,6 +55,10 @@ export namespace RiskClient {
     Navigator.getSettings(ProtocolPointEntity)?.overrideView(vr => {
       vr.insertAfterLine(pp => pp.print, ctx => [<CheckboxLine ctx={ctx.subCtx(ProtocolRiskMixin).subCtx(w => w.risk)} inlineCheckbox />]);
     });
+
+    DashboardClient.Options.registerCustomPartRenderer(ProjectEntity, "RiskPart", () => import("./Dashboard/RiskPart"));
+    DashboardClient.Options.registerCustomPartRenderer(PortfolioEntity, "RiskPart", () => import("./Dashboard/RiskPart"));
+    DashboardClient.Options.registerCustomPartRenderer(ProgramEntity, "RiskPart", () => import("./Dashboard/RiskPart"));
 
     DomainRoleOptions.registerMixin(DomainRoleRiskMixin, b => b.risk, RiskEntity.tryPropertyRoute(a => a.domain));
 
@@ -114,6 +119,18 @@ export namespace RiskClient {
           Navigator.view(project);
         }
       }
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(RiskOperation.Escalate, {
+      hideOnCanExecute: true,
+      icon: 'arrow-up',
+      color: 'secondary',
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(RiskOperation.Deescalate, {
+      hideOnCanExecute: true,
+      icon: 'arrow-down',
+      color: 'secondary',
     }));
   }
   

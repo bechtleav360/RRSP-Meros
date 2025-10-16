@@ -50,61 +50,61 @@ public static class AbsenceTimeLogic
         Func<Lite<TaskEntity>?> getAbsenceTimeTaskConfig, 
         Func<string?> getAbsenceEmailAddressConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskAbsenceMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            getHRSupervisor = getHRSupervisorConfig;
+        MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskAbsenceMixin));
 
-            getAbsenceTimeTask = getAbsenceTimeTaskConfig;
+        getHRSupervisor = getHRSupervisorConfig;
 
-            getAbsenceEmailAddress = getAbsenceEmailAddressConfig;
+        getAbsenceTimeTask = getAbsenceTimeTaskConfig;
 
-            sb.Include<AbsenceTimeEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.StartDate,
-                    e.EndDate,
-                    e.State,
-                });
+        getAbsenceEmailAddress = getAbsenceEmailAddressConfig;
 
-            AbsenceTimeGraph.Register();
-
-            QueryLogic.Expressions.Register((AbsenceTimeEntity e) => e.AbsenceDuration());
-            QueryLogic.Expressions.Register((MemberEntity e) => e.AbsenceTime());
-
-            AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeCreated, AbsenceTimeAlertMessage._0IsAbsenceFrom1To2);
-
-            AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeDeleted, AbsenceTimeAlertMessage._0DeletedTheAbsenceFrom1To2);
-
-            EmailModelLogic.RegisterEmailModel<AbsenceEmailModel>(() => new EmailTemplateEntity
+        sb.Include<AbsenceTimeEntity>()
+            .WithQuery(() => e => new
             {
-                DisableAuthorization = true,
-                MessageFormat = EmailMessageFormat.HtmlComplex,
-
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
-                {
-                    Text = $@"
-<p>Guten Tag,</p>
-<br />
-<p>hiermit melde ich mich bis einschließlich @[EndDate] krank.</p>
-<p>Name: \t@[User]</p>
-<p>Personalnummer: \t@[User.PersonnelNumber]</p>
-<br />
-<!--@if[m:AdditionalNote!=null]--> 
-<p>Bemerkung: @[m:AdditionalNote]</p>
-<!--@endif-->
-<br />
-<p>Mit freundlichen Grüßen</p> 
-<br />
-<p>@[g:Signature]</p>",
-                    Subject = "Krankmeldung @[User] PersNr. @[User.PersonnelNumber]",                    
-                }).ToMList()
+                Entity = e,
+                e.Id,
+                e.User,
+                e.StartDate,
+                e.EndDate,
+                e.State,
             });
-        }
+
+        AbsenceTimeGraph.Register();
+
+        QueryLogic.Expressions.Register((AbsenceTimeEntity e) => e.AbsenceDuration());
+        QueryLogic.Expressions.Register((MemberEntity e) => e.AbsenceTime());
+
+        AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeCreated, AbsenceTimeAlertMessage._0IsAbsenceFrom1To2);
+
+        AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeDeleted, AbsenceTimeAlertMessage._0DeletedTheAbsenceFrom1To2);
+
+        EmailModelLogic.RegisterEmailModel<AbsenceEmailModel>(() => new EmailTemplateEntity
+        {
+            DisableAuthorization = true,
+            MessageFormat = EmailMessageFormat.HtmlComplex,
+
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+            {
+                Text = $@"
+        <p>Guten Tag,</p>
+        <br />
+        <p>hiermit melde ich mich bis einschließlich @[EndDate] krank.</p>
+        <p>Name: \t@[User]</p>
+        <p>Personalnummer: \t@[User.PersonnelNumber]</p>
+        <br />
+        <!--@if[m:AdditionalNote!=null]--> 
+        <p>Bemerkung: @[m:AdditionalNote]</p>
+        <!--@endif-->
+        <br />
+        <p>Mit freundlichen Grüßen</p> 
+        <br />
+        <p>@[g:Signature]</p>",
+                Subject = "Krankmeldung @[User] PersNr. @[User.PersonnelNumber]",                    
+            }).ToMList()
+        });
     }
 
     public class AbsenceTimeGraph : Graph<AbsenceTimeEntity, AbsenceTimeState>

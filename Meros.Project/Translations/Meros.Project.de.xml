@@ -60,6 +60,15 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Title" Description="Titel" />
   </Type>
+  <Type Name="DomainCondition">
+    <Member Name="ByChildrenDomain" Description="Nach untergeordneter Domäne" />
+    <Member Name="ByParentDomain" Description="Nach übergeordneter Domäne" />
+    <Member Name="ByParentPortfolio" Description="Nach übergeordnetem Portfolio" />
+    <Member Name="ByParentProgram" Description="Nach übergeordnetem Programm" />
+    <Member Name="Domain_Admin" Description="Domain-Administrator" />
+    <Member Name="Domain_Read" Description="Domain gelesen" />
+    <Member Name="Domain_Write" Description="Domain-Schreiben" />
+  </Type>
   <Type Name="DomainLevel" Description="Domain-Ebene">
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="Program" Description="Programm" />
@@ -405,6 +414,9 @@
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="Manager" Description="Manager/in" />
     <Member Name="Name" Description="Name" />
+    <Member Name="Phase" Description="Phase" />
+    <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
+    <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
     <Member Name="Portfolio" Description="Portfolio" />
   </Type>
   <Type Name="ProgramOperation">
@@ -633,6 +645,9 @@
   <Type Name="ProjectPositionOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectProgramOperation">
+    <Member Name="MoveToProgram" Description="Zum Programm verschieben" />
   </Type>
   <Type Name="ProjectState" Description="Projektstatus">
     <Member Name="Active" Description="Aktiv" />

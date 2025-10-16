@@ -17,36 +17,36 @@ public static class CommunicationLetterLogic
 {
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm communicationLetterFolder)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<CommunicationLetterEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.LetterType,
-                    e.Title,
-                    e.Date,
-                    e.Description,
-                    e.OrderProject
-                });
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            CommunicationLetterGraph.Register();
+        sb.Include<CommunicationLetterEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.LetterType,
+                e.Title,
+                e.Date,
+                e.Description,
+                e.OrderProject
+            });
 
-            EmailModelLogic.RegisterEmailModel<CommunicationLetterEmailModel>(null);
+        CommunicationLetterGraph.Register();
 
-            sb.Include<CommunicationLetterTypeEntity>()
-                  .WithSave(CommunicationLetterTypeOperation.Save)
-                  .WithDelete(CommunicationLetterTypeOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                  });
-            FileTypeLogic.Register(CommunicationLetterFileType.Attachment, communicationLetterFolder);
+        EmailModelLogic.RegisterEmailModel<CommunicationLetterEmailModel>(null);
 
-        }
+        sb.Include<CommunicationLetterTypeEntity>()
+              .WithSave(CommunicationLetterTypeOperation.Save)
+              .WithDelete(CommunicationLetterTypeOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+              });
+        FileTypeLogic.Register(CommunicationLetterFileType.Attachment, communicationLetterFolder);
+
     }
 
 

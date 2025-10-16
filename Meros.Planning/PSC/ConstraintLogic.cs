@@ -7,20 +7,20 @@ public static class ConstraintLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<ProjectConstraintEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.UniqID,
-                    e.RouteId,
-                    e.Title,
-                    e.Domain,
-                });
-            ProjectConstrainGraph.Register();
-        }
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<ProjectConstraintEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.UniqID,
+                e.RouteId,
+                e.Title,
+                e.Domain,
+            });
+        ProjectConstrainGraph.Register();
     }
 
     public class ProjectConstrainGraph : Graph<ProjectConstraintEntity>

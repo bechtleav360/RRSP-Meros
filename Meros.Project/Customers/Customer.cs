@@ -8,7 +8,7 @@ public class CustomerEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string InternalName { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string? NameForBilling { get; set; }
 

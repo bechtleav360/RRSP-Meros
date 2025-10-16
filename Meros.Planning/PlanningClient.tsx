@@ -20,7 +20,7 @@ import {
 } from './Meros.Planning'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { PlanningGroupEntity, ProjectEntity, MemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project'
+import { PlanningGroupEntity, ProjectEntity, MemberEntity, ProjectMessage, ProgramEntity } from '../Meros.Project/Meros.Project'
 import { getQueryKey } from '@framework/Reflection'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
@@ -31,6 +31,7 @@ import { WorkPackageClient } from './WorkPackage/WorkPackageClient'
 import { BusinessCaseClient } from './BusinessCase/BusinessCaseClient'
 import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
+import { SubsClient } from '../../Framework/Extensions/Signum.Toolbar/Subs/SubsClient'
 
 export namespace PlanningClient {
   
@@ -48,6 +49,30 @@ export namespace PlanningClient {
     Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(RASCIMatrixEntity, m => import('./Templates/RasciMatrix'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(RASCIRoleEntity, m => import('./Templates/RASCIRole')));
+
+    SubsClient.registerSub(ProjectEntity, RASCIMatrixEntity, proj => {
+      return Finder.fetchLites({
+        queryName: RASCIMatrixEntity,
+        filterOptions: [{ token: RASCIMatrixEntity.token(rm => rm.domain), value: proj }]
+      }).then(list => {
+        var rm = list.singleOrNull();
+        if (rm)
+          return Navigator.API.fetchEntityPack(rm);
+        return Constructor.constructPack(RASCIMatrixEntity, { domain: proj });
+      });
+    });
+
+    SubsClient.registerSub(ProgramEntity, RASCIMatrixEntity, prog => {
+      return Finder.fetchLites({
+        queryName: RASCIMatrixEntity,
+        filterOptions: [{ token: RASCIMatrixEntity.token(rm => rm.domain), value: prog }]
+      }).then(list => {
+        var rm = list.singleOrNull();
+        if (rm)
+          return Navigator.API.fetchEntityPack(rm);
+        return Constructor.constructPack(RASCIMatrixEntity, { domain: prog });
+      });
+    });
 
     DomainRoleOptions.registerMixin(DomainRolePlanningMixin, b => b.planning, DayPlanEntity.propertyRouteAssert(a => a.projectPlans[0].element.project));
 

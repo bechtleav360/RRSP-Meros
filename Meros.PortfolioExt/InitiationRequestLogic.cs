@@ -62,72 +62,72 @@ public static class InitiationRequestLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            sb.Include<InitiationRequestEntity>()
-                .WithIndexMList(a => a.EvaluationCriteriaValues, mle => new { mle.Parent, mle.Element.Criteria})
-                .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
-                .WithExpressionFrom((ProjectEntity pe)=> pe.InitiationRequest())
-                .WithExpressionFrom((ProgramEntity pe) => pe.InitiationRequest())
-                .WithExpressionFrom((PortfolioEntity pe) => pe.InitiationRequest())
-                .WithExpressionWithParameter(ProjectInitRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
-                .WithExpressionWithParameter(ProjectInitRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
-                .WithQuery(() => DynamicQueryCore.Auto(
-                    from e in Database.Query<InitiationRequestEntity>()
-                    select new
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<InitiationRequestEntity>()
+            .WithIndexMList(a => a.EvaluationCriteriaValues, mle => new { mle.Parent, mle.Element.Criteria})
+            .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
+            .WithExpressionFrom((ProjectEntity pe)=> pe.InitiationRequest())
+            .WithExpressionFrom((ProgramEntity pe) => pe.InitiationRequest())
+            .WithExpressionFrom((PortfolioEntity pe) => pe.InitiationRequest())
+            .WithExpressionWithParameter(ProjectInitRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
+            .WithExpressionWithParameter(ProjectInitRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
+            .WithQuery(() => DynamicQueryCore.Auto(
+                from e in Database.Query<InitiationRequestEntity>()
+                select new
+                {
+                    Entity = e,
+                    e.Id,
+                    e.Title,
+                    e.Type,
+                    Progress = new GoalProgresDTO
                     {
-                        Entity = e,
-                        e.Id,
-                        e.Title,
-                        e.Type,
-                        Progress = new GoalProgresDTO
-                        {
-                            Progress = e.Goals().Average(a => a.Progress),
-                        },
-                        e.Initiator,
-                        e.State,
-                        e.DateOfRequest,
-                        e.Portfolio,
-                        e.AssignedProgram,
-                        e.TotalScore,
-                        Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
-                        Shortcuts = e.Id,
-                    }).ColumnDisplayName(a => a.Progress, () => PortfolioMessage.Progress.NiceToString()));
-            
-            InitiationRequestCache = sb.GlobalLazy(() => Database.Query<InitiationRequestEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(InitiationRequestEntity)));
-            ProjectLogic.RegisterRetrieveFromCache((Lite<InitiationRequestEntity> ir) => ir.RetrieveFromCache());
+                        Progress = e.Goals().Average(a => a.Progress),
+                    },
+                    e.Initiator,
+                    e.State,
+                    e.DateOfRequest,
+                    e.Portfolio,
+                    e.AssignedProgram,
+                    e.TotalScore,
+                    Budget = new BudgetDTO { Budget = e.Budget(), Allocated = e.AllocatedBudget() },
+                    Shortcuts = e.Id,
+                }).ColumnDisplayName(a => a.Progress, () => PortfolioMessage.Progress.NiceToString()));
 
-            QueryLogic.Expressions.Register((InitiationRequestEntity pir) => pir.Parent())
-                .ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(ProjectEntity), typeof(PortfolioEntity)));
+        InitiationRequestCache = sb.GlobalLazy(() => Database.Query<InitiationRequestEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(InitiationRequestEntity)));
+        ProjectLogic.RegisterRetrieveFromCache((Lite<InitiationRequestEntity> ir) => ir.RetrieveFromCache());
 
-            Lite.RegisterLiteModelConstructor((InitiationRequestEntity e) => new ProjectInitiationRequestLiteModel
-            {
-                Title = e.Title,
-                Project = e.AssignedProject,
-                Portfolio = e.Portfolio,
-                State = e.State,
-                TotalScore = e.TotalScore,
-                Type = e.Type,
-            });
+        QueryLogic.Expressions.Register((InitiationRequestEntity pir) => pir.Parent())
+            .ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(ProjectEntity), typeof(PortfolioEntity)));
 
-            ProjectInitiationRequestGraph.Register();
+        Lite.RegisterLiteModelConstructor((InitiationRequestEntity e) => new ProjectInitiationRequestLiteModel
+        {
+            Title = e.Title,
+            Project = e.AssignedProject,
+            Portfolio = e.Portfolio,
+            State = e.State,
+            TotalScore = e.TotalScore,
+            Type = e.Type,
+        });
 
-            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.BechtleContacts());
-            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.CustomerContacts());
-            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.SupplierContacts());
-            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
-            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
-            QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.Projects());
+        ProjectInitiationRequestGraph.Register();
 
-            CriteriaLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationCriteriaEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
-                new InvalidateWith(typeof(PortfolioEvaluationCriteriaEntity)));
+        QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.BechtleContacts());
+        QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.CustomerContacts());
+        QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.SupplierContacts());
+        QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
+        QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
+        QueryLogic.Expressions.Register((InitiationRequestEntity e) => e.Projects());
+
+        CriteriaLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationCriteriaEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
+            new InvalidateWith(typeof(PortfolioEvaluationCriteriaEntity)));
 
 
-            DimensionLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationDimensionEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
-                new InvalidateWith(typeof(PortfolioEvaluationDimensionEntity)));
+        DimensionLazy = sb.GlobalLazy(() => Database.Query<PortfolioEvaluationDimensionEntity>().ToFrozenDictionaryEx(a => a.ToLite()),
+            new InvalidateWith(typeof(PortfolioEvaluationDimensionEntity)));
 
-            WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
-        }
+        WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
     }
 
     static ResetLazy<FrozenDictionary<Lite<InitiationRequestEntity>, InitiationRequestEntity>> InitiationRequestCache = null!;

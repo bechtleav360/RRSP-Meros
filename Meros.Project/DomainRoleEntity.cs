@@ -1,5 +1,6 @@
 using Meros.Project.Orders;
 using Signum.Authorization;
+using Signum.Authorization.Rules;
 using System.Linq.Expressions;
 
 namespace Meros.Project;
@@ -277,4 +278,16 @@ public static class CompanyOperation
 {
     public static readonly ExecuteSymbol<CompanyEntity> Save;
     public static readonly DeleteSymbol<CompanyEntity> Delete;
+}
+
+[AutoInit]
+public static class DomainCondition
+{
+    public static TypeConditionSymbol ByParentDomain;
+    public static TypeConditionSymbol ByChildrenDomain;
+    public static TypeConditionSymbol ByParentProgram;
+    public static TypeConditionSymbol ByParentPortfolio;
+    public static TypeConditionSymbol Domain_Read;
+    public static TypeConditionSymbol Domain_Write;
+    public static TypeConditionSymbol Domain_Admin;
 }

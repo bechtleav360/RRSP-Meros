@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { RouteObject } from 'react-router'
 import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
@@ -14,13 +15,14 @@ import {
   AccessLevel,
   AccessTokenEntity, CompanyEntity, DomainRoleEntity, ExternalMemberEntity, ExternalProjectMemberOperation, IDomainEntity, PlanningGroupEntity,
 
-  PortfolioEntity,
-  ProgramEntity,
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
   ProjectState, ProjectTab, StakeholderEmailRecipientsModel,
   DomainLevel,
-  DomainRolePortfolioMixin
+  DomainRolePortfolioMixin,
+  ProjectProgramOperation,
+  ProgramEntity,
+  PortfolioEntity
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
@@ -53,7 +55,7 @@ export namespace ProjectClient {
   export const red = "#CB4335";
   export const violet = "#7D3C98";
 
-  export function start(): void {
+  export function start(options: { routes: RouteObject[] }): void {
 
     ChangeLogClient.registerChangeLogModule("Meros.Project", () => import("./Changelog"));
 
@@ -62,7 +64,7 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       modalMaxWidth: true,
-      autocomplete: fo => {
+      autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProjectEntity,
           includeDefaultFilters: true,
@@ -73,12 +75,11 @@ export namespace ProjectClient {
           }]
         }), {
           minLength: 0,
+          showType: showType,
           notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(ProjectEntity.nicePluralName())
         })
       }
     }));
-
-   
 
     Navigator.addSettings(new EntitySettings(MemberEntity, a => import('./Templates/Member')));
     Navigator.addSettings(new EntitySettings(ExternalMemberEntity, a => import('./Templates/ExternalMemeber')));
@@ -91,44 +92,6 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectArtifactGroupEntity, a => import('./Templates/ProjectArtifactGroup')));
     Navigator.addSettings(new EntitySettings(ProjectArtifactEntity, a => import('./Templates/ProjectArtifact')));
     Navigator.addSettings(new EntitySettings(DomainRoleEntity, a => import('./Templates/DomainRole')));
-
-    Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
-      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
-      modalMaxWidth: true,
-      autocomplete: fo => {
-        return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
-          queryName: ProgramEntity,
-          includeDefaultFilters: true,
-          filterOptions: [str ? null : {
-            token: ProgramEntity.token(a => a.entity).expression<Lite<MemberEntity>>("MyMember"),
-            operation: "DistinctTo",
-            value: null
-          }]
-        }), {
-          minLength: 0,
-          notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(ProgramEntity.nicePluralName())
-        })
-      }
-    }));
-
-    Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
-      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
-      modalMaxWidth: true,
-      autocomplete: fo => {
-        return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
-          queryName: PortfolioEntity,
-          includeDefaultFilters: true,
-          filterOptions: [str ? null : {
-            token: PortfolioEntity.token(a => a.entity).expression<Lite<MemberEntity>>("MyMember"),
-            operation: "DistinctTo",
-            value: null
-          }]
-        }), {
-          minLength: 0,
-          notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(PortfolioEntity.nicePluralName())
-        })
-      }
-    }));
 
     DomainRoleOptions.register(d => d.project, ["Project"]);
     DomainRoleOptions.register(d => d.member, ["Project", "Program", "Portfolio"]);

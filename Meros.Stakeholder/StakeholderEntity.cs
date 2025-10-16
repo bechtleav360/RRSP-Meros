@@ -85,7 +85,7 @@ public static class StakeholderOperation
 
 public class StakeholderModel : ModelEntity
 {
-    public Lite<ProjectEntity> Domain { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

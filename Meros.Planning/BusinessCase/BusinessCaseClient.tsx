@@ -4,7 +4,10 @@ import { EntityOperationSettings, Operations } from '@framework/Operations'
 import { BusinessCaseEntity, BusinessCaseMessage, BusinessCaseOperation, CharterEntity, ProjectCharterMessage, CharterOperation, CharterTextBlockEntity } from './Meros.Planning.BusinessCase';
 import AutoLineModal from '../../../Framework/Signum/React/AutoLineModal';
 import { PropertyRouteEntity } from '../../../Framework/Signum/React/Signum.Basics';
-import { ajaxGet } from '../../../Framework/Signum/React/Services';
+import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { Finder } from '../../../Framework/Signum/React/Finder';
+import { Constructor } from '../../../Framework/Signum/React/Constructor';
 
 export namespace BusinessCaseClient {
   
@@ -13,6 +16,30 @@ export namespace BusinessCaseClient {
     Navigator.addSettings(new EntitySettings(BusinessCaseEntity, m => import('./Templates/BusinessCase'), { modalMaxWidth: true }));
     Navigator.addSettings(new EntitySettings(CharterEntity, m => import('./Templates/ProjectCharter'), { modalMaxWidth: true }));
     Navigator.addSettings(new EntitySettings(CharterTextBlockEntity, b => import('./Templates/ProjectCharterTextBlock'), { isCreable: "Always", modalSize: 'xl' }));
+
+    SubsClient.registerSub(ProjectEntity, BusinessCaseEntity, proj => {
+      return Finder.fetchLites({
+        queryName: BusinessCaseEntity,
+        filterOptions: [{ token: BusinessCaseEntity.token(bc => bc.domain), value: proj }]
+      }).then(list => {
+        var bc = list.singleOrNull();
+        if (bc)
+          return Navigator.API.fetchEntityPack(bc);
+        return Constructor.constructPack(BusinessCaseEntity, { domain: proj });
+      });
+    });
+
+    SubsClient.registerSub(ProjectEntity, CharterEntity, proj => {
+      return Finder.fetchLites({
+        queryName: CharterEntity,
+        filterOptions: [{ token: CharterEntity.token(bc => bc.domain), value: proj }]
+      }).then(list => {
+        var bc = list.singleOrNull();
+        if (bc)
+          return Navigator.API.fetchEntityPack(bc);
+        return Constructor.constructPack(CharterEntity, { domain: proj });
+      });
+    });
 
     Operations.addSettings(new EntityOperationSettings(BusinessCaseOperation.CreateBaseline, {
       hideOnCanExecute: true,

@@ -39,97 +39,104 @@ public static class StakeholderLogic
 
     public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>?> getContactTemplateConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStakeholderMixin));
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleStakeholderMixin));
+
+        getContactTemplate = getContactTemplateConfig;
+
+        sb.Include<StakeholderEntity>()
+            .WithUniqueIndex(e => new {e.Domain, e.Name })
+            .WithExpressionFrom((ProjectEntity p) => p.BechtleContacts(), StakeholderMessage.BechtleContacts.NiceToString)
+            .WithExpressionFrom((ProjectEntity p) => p.CustomerContacts(), StakeholderMessage.CustomerContacts.NiceToString)
+            .WithExpressionFrom((ProjectEntity p) => p.SupplierContacts(), StakeholderMessage.SupplierContacts.NiceToString)
+            .WithExpressionFrom((ProjectEntity p) => p.Stakeholders())
+            .WithSave(StakeholderOperation.Save)
+            .WithDelete(StakeholderOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Domain,
+                e.Member,
+                e.Name,
+                e.Role,
+                e.PreferredCommunicationType,
+                e.Email,
+                e.Email2,
+                e.Phone,
+                e.ContactGroup,
+                e.DegreeOfAffectedness,
+                e.TypeOfAffectedness,
+                e.DegreeOfInfluenceOrPower,
+                e.PotentialForConflict,
+                e.Expectations,
+                e.BehavioralStrategy,
+                e.Responsible,
+            });
+
+        ProjectLogic.getEmailRecepients += project => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(project) && s.Email.HasText())
+                .Select(s => new ProjectEmailRecipientEmbedded
+                {
+                    Name = s.Name,
+                    Email = s.Email!,
+                    Source = s.ToLite(),
+                }).ToList();            
+
+        QueryLogic.Expressions.Register((ProjectEntity p) => p.HasStakeholderAccess(), StakeholderMessage.HasStakeHolderAccess);
+
+        sb.Include<StakeholderLogEntity>()
+            .WithSave(StakeholderLogOperation.Save)
+            .WithDelete(StakeholderLogOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Stakeholder,
+                e.Date,
+                e.Comment,
+            });
+
+        new Graph<StakeholderLogEntity>.Construct(StakeholderLogOperation.Create)
         {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStakeholderMixin));
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleStakeholderMixin));
-
-            getContactTemplate = getContactTemplateConfig;
-
-            sb.Include<StakeholderEntity>()
-                .WithUniqueIndex(e => new {e.Domain, e.Name })
-                .WithExpressionFrom((ProjectEntity p) => p.BechtleContacts(), StakeholderMessage.BechtleContacts.NiceToString)
-                .WithExpressionFrom((ProjectEntity p) => p.CustomerContacts(), StakeholderMessage.CustomerContacts.NiceToString)
-                .WithExpressionFrom((ProjectEntity p) => p.SupplierContacts(), StakeholderMessage.SupplierContacts.NiceToString)
-                .WithExpressionFrom((ProjectEntity p) => p.Stakeholders())
-                .WithSave(StakeholderOperation.Save)
-                .WithDelete(StakeholderOperation.Delete)
-                .WithQuery(() => e => new
+            Construct = (args) => {
+                return new StakeholderLogEntity
                 {
-                    Entity = e,
-                    e.Id,
-                    e.Domain,
-                    e.Member,
-                    e.Name,
-                    e.Role,
-                    e.PreferredCommunicationType,
-                    e.Email,
-                    e.Email2,
-                    e.Phone,
-                    e.ContactGroup,
-                    e.DegreeOfAffectedness,
-                    e.TypeOfAffectedness,
-                    e.DegreeOfInfluenceOrPower,
-                    e.PotentialForConflict,
-                    e.Expectations,
-                    e.BehavioralStrategy,
-                    e.Responsible,
-                });
+                    Date = Clock.Now.ToDateOnly()
+                };
+            }
+        }.Register();
 
-            ProjectLogic.getEmailRecepients += project => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(project) && s.Email.HasText())
-                    .Select(s => new ProjectEmailRecipientEmbedded
-                    {
-                        Name = s.Name,
-                        Email = s.Email!,
-                        Source = s.ToLite(),
-                    }).ToList();            
+        PermissionLogic.RegisterTypes(typeof(StakeholderPermission));
 
-            QueryLogic.Expressions.Register((ProjectEntity p) => p.HasStakeholderAccess(), StakeholderMessage.HasStakeHolderAccess);
-
-            sb.Include<StakeholderLogEntity>()
-                .WithSave(StakeholderLogOperation.Save)
-                .WithDelete(StakeholderLogOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Stakeholder,
-                    e.Date,
-                    e.Comment,
-                });
-
-            new Graph<StakeholderLogEntity>.Construct(StakeholderLogOperation.Create)
+        sb.Schema.EntityEvents<StakeholderEntity>().Saving += e =>
+        {
+            if (e.Member != null)
             {
-                Construct = (args) => {
-                    return new StakeholderLogEntity
-                    {
-                        Date = Clock.Now.ToDateOnly()
-                    };
-                }
-            }.Register();
+                e.Name = e.Member.ToString()!;
+                e.Email = e.Member is Lite<MemberEntity> ? ((Lite<MemberEntity>)e.Member).InDB(pm => pm.User.Entity.Email) :
+                    ((Lite<ExternalMemberEntity>)e.Member).InDB(pm => pm.Email);
+            }
+        };
 
-            PermissionLogic.RegisterTypes(typeof(StakeholderPermission));
-            
-            sb.Schema.EntityEvents<StakeholderEntity>().Saving += e =>
+        sb.Include<StakeholderTemplateEntity>()
+            .WithSave(StakeholderTemplateOperation.Save)
+            .WithDelete(StakeholderTemplateOperation.Delete)
+            .WithQuery(() => e => new
             {
-                if (e.Member != null)
-                {
-                    e.Name = e.Member.ToString()!;
-                    e.Email = e.Member is Lite<MemberEntity> ? ((Lite<MemberEntity>)e.Member).InDB(pm => pm.User.Entity.Email) :
-                        ((Lite<ExternalMemberEntity>)e.Member).InDB(pm => pm.Email);
-                }
-            };
-            
-            sb.Include<StakeholderTemplateEntity>()
-                .WithSave(StakeholderTemplateOperation.Save)
-                .WithDelete(StakeholderTemplateOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Domain,
-                    e.Template
-                });
-        }
+                Entity = e,
+                e.Id,
+                e.Domain,
+                e.Template
+            });
+    }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<StakeholderEntity>(s => s.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
+        DomainRoleLogic.RegisterDomain<StakeholderLogEntity>(s => s.Stakeholder.Entity.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
+        DomainRoleLogic.RegisterDomain<StakeholderTemplateEntity>(s => s.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
     }
 }

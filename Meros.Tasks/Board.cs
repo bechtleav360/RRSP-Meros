@@ -13,10 +13,10 @@ public class BoardEntity : Entity
 
     public Lite<ProjectEntity> Project { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public Guid? TfsLegacyId { get; set; }
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public string? JiraLegacyId { get; set; }
 
     [NoRepeatValidator, PreserveOrder]

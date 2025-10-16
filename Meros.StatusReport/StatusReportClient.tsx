@@ -95,7 +95,7 @@ export namespace StatusReportClient {
     }));
 
     Constructor.registerConstructor(StatusReportEntity, async props => {
-      var domain = props?.domain ?? await ProjectClient.getProject()
+      var domain = props?.domain ?? await ProjectClient.getProject();
 
       if (domain == null)
         return undefined;
@@ -225,7 +225,7 @@ export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded, s
         </Tooltip>
       }>
       <div style={{ display: "inline-flex", alignItems: "center" }}>
-        <div style={{ color: getStatusColor(p.cell.status), marginRight: "4px" }}><FontAwesomeIcon icon="circle" /></div>
+        <div style={{ color: getStatusColor(p.cell.status), marginRight: "4px", display: "flex" }}><FontAwesomeIcon icon="circle" /></div>
         <ProgressBar value={p.cell.progress} showPercentageInMessage={p.showPercentage ?? "P0"}
           containerHtmlAttributes={{ style: { width: "100px", height: "16px" } }}
           progressHtmlAttributes={{ style: { fontSize: "10px", backgroundColor: getStatusColor(p.cell.status) } }}

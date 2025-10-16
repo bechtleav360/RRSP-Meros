@@ -3,7 +3,7 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EventEntity, PlanBaselineEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
-import { Lite, toLite } from '@framework/Signum.Entities';
+import { Lite, liteKey, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
@@ -16,9 +16,9 @@ export namespace WorkPackageClient {
   
   export function start(options: { routes: RouteObject[] }): void {
 
-    options.routes.push({ path: "/projectPlanner/:projectPlanId?", element: <ImportComponent onImport={() => import("./Templates/ProjectPlannerPage")} /> });
+    options.routes.push({ path: "/projectPlanner/:projectKey/:projectPlanId?", element: <ImportComponent onImport={() => import("./Templates/ProjectPlannerPage")} /> });
 
-    Navigator.addSettings(new EntitySettings(ProjectWorkPackageEntity, m => import('./Templates/ProjectWorkPackage')));
+    Navigator.addSettings(new EntitySettings(ProjectWorkPackageEntity, m => import('./Templates/ProjectWorkPackage'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageTemplateEntity, m => import('./Templates/ProjectWorkPackageTemplate')));
     Navigator.addSettings(new EntitySettings(WPSyncConfigurationEntity, m => import('./Templates/WPSyncConfiguration')));
     Navigator.addSettings(new EntitySettings(ProjectPlanEntity, m => import('./Templates/ProjectPlan')));
@@ -68,7 +68,12 @@ export namespace WorkPackageClient {
     Finder.addSettings({
       queryName: ProjectPlanEntity,
       formatters: {
-        "Planner": new Finder.CellFormatter((val, ctx) => val && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${val}`, e)}>{WorkPackageMessage.Planner.niceToString()} </a>, true)
+        "Planner": new Finder.CellFormatter((val, ctx) => {
+          var project = ctx.row.columns[ctx.columns.indexOf('Project')];
+          return (
+            val && project && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${liteKey(project)}/${val}`, e)}>{WorkPackageMessage.Planner.niceToString()} </a>
+          );
+        }, true)
       },
     });
   }

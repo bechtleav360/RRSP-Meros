@@ -58,299 +58,299 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm skillCertificateFolder)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        sb.Include<SkillGroupEntity>()
+            .WithSave(SkillGroupOperation.Save)
+            .WithDelete(SkillGroupOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+            });
+        sb.Include<SkillAlternativesGroupEntity>()
+            .WithSave(SkillAlternativesGroupOperation.Save)
+            .WithDelete(SkillAlternativesGroupOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+            });
+
+
+        sb.Include<SkillEntity>()
+            .WithUniqueIndex(s => new { s.Name })
+            .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level, mle.Element.Practice })
+            .WithLiteModel(sk => new SkillLiteModel
+            {
+                Name = sk.Name,
+                IsGeneral = sk.IsGeneral,
+                NumLevels = sk.NumLevels,
+                State = sk.State,
+            })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Description,
+                e.IsGeneral,
+                e.NumLevels,
+                e.State,
+            });
+
+
+
+        SkillGraph.Register();
+
+        SkillCache = sb.GlobalLazy(() => Database.Query<SkillEntity>().ToHashSet(), new InvalidateWith(typeof(SkillEntity)));
+
+        sb.Include<UserSkillEntity>()
+            .WithUniqueIndex(us => new { us.User, us.Skill })
+            .WithExpressionFrom((UserEntity u) => u.UserSkills())
+            .WithExpressionFrom((SkillEntity u) => u.UserSkills())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.User,
+                e.Skill,
+                e.SkillLevel
+            });
+
+        var ex = QueryLogic.Expressions.Register((UserSkillEntity u) => u.IsLevelSet());
+        ex.ForceIsAllowed = () => null;
+        ex.ForcePropertyRoute = new Box<PropertyRoute?>(null);
+
+        UserSkillGraph.Register();
+
+        QueryUtils.OrderAdapters.Add(qt =>
         {
-            sb.Include<SkillGroupEntity>()
-                .WithSave(SkillGroupOperation.Save)
-                .WithDelete(SkillGroupOperation.Delete)
-                .WithQuery(() => e => new
+            if (qt.Type.UnNullify() == typeof(UserSkillEntity))
+                return ctx =>
                 {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                });
-          sb.Include<SkillAlternativesGroupEntity>()
-                .WithSave(SkillAlternativesGroupOperation.Save)
-                .WithDelete(SkillAlternativesGroupOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                });
+                    var exp = qt.BuildExpression(ctx);
+
+                    return Expression.Property(exp, nameof(UserSkillEntity.SkillLevel));
+                };
+
+            return null;
+        });
+
+        var info = QueryLogic.Expressions.RegisterWithParameter(ExperienceMessage.Skill,
+            qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()),
+            (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)));
 
 
-            sb.Include<SkillEntity>()
-                .WithUniqueIndex(s => new { s.Name })
-                .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level, mle.Element.Practice })
-                .WithLiteModel(sk => new SkillLiteModel
-                {
-                    Name = sk.Name,
-                    IsGeneral = sk.IsGeneral,
-                    NumLevels = sk.NumLevels,
-                    State = sk.State,
-                })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.Description,
-                    e.IsGeneral,
-                    e.NumLevels,
-                    e.State,
-                });
+        sb.Include<CertificateEntity>()
+          .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
+          .WithSave(CertificateOperation.Save, (c, args) =>
+          {
+              c.Save();
+              var users = c.UserCertificates().Select(uc => uc.User).ToList();
+              users.ForEach(u => CreateMissingUserSkills(u, c.SkillLevels));
+          })
+          .WithDelete(CertificateOperation.Delete)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Name,
+              e.Issuer,
+              e.ExamPrice,
+              e.Level,
+              e.Role,
+              e.Product,
+              e.Subject,
+              e.RenewalFrequency,
+              e.LastUpdated,
+              e.Url,
+          });
 
 
-
-            SkillGraph.Register();
-
-            SkillCache = sb.GlobalLazy(() => Database.Query<SkillEntity>().ToHashSet(), new InvalidateWith(typeof(SkillEntity)));
-
-            sb.Include<UserSkillEntity>()
-                .WithUniqueIndex(us => new { us.User, us.Skill })
-                .WithExpressionFrom((UserEntity u) => u.UserSkills())
-                .WithExpressionFrom((SkillEntity u) => u.UserSkills())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.Skill,
-                    e.SkillLevel
-                });
-
-            var ex = QueryLogic.Expressions.Register((UserSkillEntity u) => u.IsLevelSet());
-            ex.ForceIsAllowed = () => null;
-            ex.ForcePropertyRoute = new Box<PropertyRoute?>(null);
-
-            UserSkillGraph.Register();
-
-            QueryUtils.OrderAdapters.Add(qt =>
+        new Graph<TrainingEntity>.ConstructFrom<CertificateEntity>(CertificateOperation.ConvertInTraining)
+        {
+            Construct = (e, _) => 
             {
-                if (qt.Type.UnNullify() == typeof(UserSkillEntity))
-                    return ctx =>
-                    {
-                        var exp = qt.BuildExpression(ctx);
+                var training = new TrainingEntity
+                {
+                    Name = e.Name,
+                    Issuer = e.Issuer,
+                    Description = e.Description,
+                    Price = e.ExamPrice,
+                    Url = e.Url,
+                    SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
+                }.Execute(TrainingOperation.Save);
 
-                        return Expression.Property(exp, nameof(UserSkillEntity.SkillLevel));
-                    };
+                e.UserCertificates().Select(a => new UserTrainingEntity
+                {
+                    AssistanceCertificateFile = a.CertificateFile,
+                    Notes = a.Notes,
+                    Training = training.ToLite(),
+                    StartDate = a.Date,
+                    EndDate = null,
+                    User = a.User,
+                }).UnsafeInsert();
 
-                return null;
+                e.UserCertificates().UnsafeDelete();
+                e.Delete();
+
+                return training;
+            },
+        }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
+
+        sb.Include<UserCertificateEntity>()
+             .WithSave(UserCertificateOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Certificate.Retrieve().SkillLevels))
+             .WithDelete(UserCertificateOperation.Delete)
+             .WithExpressionFrom((UserEntity u) => u.UserCertificates())
+             .WithExpressionFrom((CertificateEntity c) => c.UserCertificates())
+             .WithExpressionFrom((UserSkillEntity c) => c.UserCertificates())
+             .WithQuery(() => e => new
+             {
+                 Entity = e,
+                 e.Id,
+                 e.Date,
+                 e.ExpireDate,
+                 e.CetificationCode,
+                 e.User,
+                 e.Certificate,
+                 e.CertificateFile,
+             });
+
+        sb.Include<TrainingEntity>()
+            .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
+            .WithSave(TrainingOperation.Save)
+            .WithDelete(TrainingOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Type,
+                e.Issuer,
+                e.Duration,
+                e.Price,
+                e.Url,
             });
 
-            var info = QueryLogic.Expressions.RegisterWithParameter(ExperienceMessage.Skill,
-                qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()),
-                (UserEntity u, Lite<SkillEntity> sk) => u.UserSkills().SingleOrDefaultEx(sl => sl.Skill.Is(sk)));
-
-
-            sb.Include<CertificateEntity>()
-              .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
-              .WithSave(CertificateOperation.Save, (c, args) =>
-              {
-                  c.Save();
-                  var users = c.UserCertificates().Select(uc => uc.User).ToList();
-                  users.ForEach(u => CreateMissingUserSkills(u, c.SkillLevels));
-              })
-              .WithDelete(CertificateOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Name,
-                  e.Issuer,
-                  e.ExamPrice,
-                  e.Level,
-                  e.Role,
-                  e.Product,
-                  e.Subject,
-                  e.RenewalFrequency,
-                  e.LastUpdated,
-                  e.Url,
-              });
-
-
-            new Graph<TrainingEntity>.ConstructFrom<CertificateEntity>(CertificateOperation.ConvertInTraining)
+        new Graph<CertificateEntity>.ConstructFrom<TrainingEntity>(TrainingOperation.ConvertInCertificate)
+        {
+            Construct = (e, _) =>
             {
-                Construct = (e, _) => 
+                var certificate = new CertificateEntity
                 {
-                    var training = new TrainingEntity
-                    {
-                        Name = e.Name,
-                        Issuer = e.Issuer,
-                        Description = e.Description,
-                        Price = e.ExamPrice,
-                        Url = e.Url,
-                        SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
-                    }.Execute(TrainingOperation.Save);
+                    Name = e.Name,
+                    Issuer = e.Issuer,
+                    Description = e.Description,
+                    ExamPrice = e.Price,
+                    Url = e.Url,
+                    SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
+                }.Execute(CertificateOperation.Save);
 
-                    e.UserCertificates().Select(a => new UserTrainingEntity
-                    {
-                        AssistanceCertificateFile = a.CertificateFile,
-                        Notes = a.Notes,
-                        Training = training.ToLite(),
-                        StartDate = a.Date,
-                        EndDate = null,
-                        User = a.User,
-                    }).UnsafeInsert();
-
-                    e.UserCertificates().UnsafeDelete();
-                    e.Delete();
-
-                    return training;
-                },
-            }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
-
-            sb.Include<UserCertificateEntity>()
-                 .WithSave(UserCertificateOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Certificate.Retrieve().SkillLevels))
-                 .WithDelete(UserCertificateOperation.Delete)
-                 .WithExpressionFrom((UserEntity u) => u.UserCertificates())
-                 .WithExpressionFrom((CertificateEntity c) => c.UserCertificates())
-                 .WithExpressionFrom((UserSkillEntity c) => c.UserCertificates())
-                 .WithQuery(() => e => new
-                 {
-                     Entity = e,
-                     e.Id,
-                     e.Date,
-                     e.ExpireDate,
-                     e.CetificationCode,
-                     e.User,
-                     e.Certificate,
-                     e.CertificateFile,
-                 });
-
-            sb.Include<TrainingEntity>()
-                .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
-                .WithSave(TrainingOperation.Save)
-                .WithDelete(TrainingOperation.Delete)
-                .WithQuery(() => e => new
+                e.UserTrainings().Select(a => new UserCertificateEntity
                 {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.Type,
-                    e.Issuer,
-                    e.Duration,
-                    e.Price,
-                    e.Url,
-                });
+                    CertificateFile = a.AssistanceCertificateFile,
+                    Notes = a.Notes,
+                    Certificate = certificate.ToLite(),
+                    Date = a.StartDate,
+                    User = a.User,
+                }).UnsafeInsert();
 
-            new Graph<CertificateEntity>.ConstructFrom<TrainingEntity>(TrainingOperation.ConvertInCertificate)
+                e.UserTrainings().UnsafeDelete();
+                e.Delete();
+
+                return certificate;
+            },
+        }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
+
+        sb.Include<UserTrainingEntity>()
+             .WithSave(UserTrainingOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Training.Retrieve().SkillLevels))
+             .WithDelete(UserTrainingOperation.Delete)
+             .WithExpressionFrom((UserEntity u) => u.UserTrainings())
+             .WithExpressionFrom((TrainingEntity c) => c.UserTrainings())
+             .WithExpressionFrom((UserSkillEntity c) => c.UserTrainings())
+             .WithQuery(() => e => new
+             {
+                 Entity = e,
+                 e.Id,
+                 e.StartDate,
+                 e.EndDate,
+                 e.User,
+                 e.Training,
+                 e.AssistanceCertificateFile,
+             });
+
+        sb.Include<ExperienceEntity>()
+            .WithUniqueIndexMList(a => a.UsedSkills, mle => new { mle.Parent, mle.Element })
+            .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills.Select(skill=>(skill, (int?)null)).ToList()))
+            .WithDelete(ExperienceOperation.Delete)
+            .WithExpressionFrom((UserEntity u) => u.Experiences())
+            .WithExpressionFrom((UserSkillEntity c) => c.Experiences())
+            .WithQuery(() => e => new
             {
-                Construct = (e, _) =>
-                {
-                    var certificate = new CertificateEntity
-                    {
-                        Name = e.Name,
-                        Issuer = e.Issuer,
-                        Description = e.Description,
-                        ExamPrice = e.Price,
-                        Url = e.Url,
-                        SkillLevels = e.SkillLevels.Select(a => a.Clone()).ToMList()
-                    }.Execute(CertificateOperation.Save);
-
-                    e.UserTrainings().Select(a => new UserCertificateEntity
-                    {
-                        CertificateFile = a.AssistanceCertificateFile,
-                        Notes = a.Notes,
-                        Certificate = certificate.ToLite(),
-                        Date = a.StartDate,
-                        User = a.User,
-                    }).UnsafeInsert();
-
-                    e.UserTrainings().UnsafeDelete();
-                    e.Delete();
-
-                    return certificate;
-                },
-            }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
-
-            sb.Include<UserTrainingEntity>()
-                 .WithSave(UserTrainingOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.Training.Retrieve().SkillLevels))
-                 .WithDelete(UserTrainingOperation.Delete)
-                 .WithExpressionFrom((UserEntity u) => u.UserTrainings())
-                 .WithExpressionFrom((TrainingEntity c) => c.UserTrainings())
-                 .WithExpressionFrom((UserSkillEntity c) => c.UserTrainings())
-                 .WithQuery(() => e => new
-                 {
-                     Entity = e,
-                     e.Id,
-                     e.StartDate,
-                     e.EndDate,
-                     e.User,
-                     e.Training,
-                     e.AssistanceCertificateFile,
-                 });
-
-            sb.Include<ExperienceEntity>()
-                .WithUniqueIndexMList(a => a.UsedSkills, mle => new { mle.Parent, mle.Element })
-                .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills.Select(skill=>(skill, (int?)null)).ToList()))
-                .WithDelete(ExperienceOperation.Delete)
-                .WithExpressionFrom((UserEntity u) => u.Experiences())
-                .WithExpressionFrom((UserSkillEntity c) => c.Experiences())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.ProjectName,
-                    e.Customer,
-                    e.From,
-                    e.To,
-                });
-
-            FileTypeLogic.Register(SkillCertificateFileType.Certificate, skillCertificateFolder);
-
-            EmailModelLogic.RegisterEmailModel<UserEvaluationStartedEmailModel>(() => new EmailTemplateEntity
-            {
-                DisableAuthorization = true,
-                Recipients =
-                {
-                    new EmailTemplateRecipientEmbedded
-                    {
-                        Kind = EmailRecipientKind.To,
-                        Token = new QueryTokenEmbedded($"Entity.{nameof(UserEntity.EmailOwnerData)}"),
-                    },
-                    new EmailTemplateRecipientEmbedded
-                    {
-                        Kind = EmailRecipientKind.Cc,
-                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead.{nameof(UserEntity.EmailOwnerData)}"),
-                    }
-                },
-
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
-                {
-                    Subject = "Skill evaluation requested",
-                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Career.UserEvaluationStartedEmail.html")!.ReadAllBytes()),
-                }).ToMList()
+                Entity = e,
+                e.Id,
+                e.User,
+                e.ProjectName,
+                e.Customer,
+                e.From,
+                e.To,
             });
 
-            EmailModelLogic.RegisterEmailModel<UserEvaluationCompletedEmailModel>(() => new EmailTemplateEntity
+        FileTypeLogic.Register(SkillCertificateFileType.Certificate, skillCertificateFolder);
+
+        EmailModelLogic.RegisterEmailModel<UserEvaluationStartedEmailModel>(() => new EmailTemplateEntity
+        {
+            DisableAuthorization = true,
+            Recipients =
             {
-                DisableAuthorization = true,
-                Recipients =
+                new EmailTemplateRecipientEmbedded
                 {
-                    new EmailTemplateRecipientEmbedded
-                    {
-                        Kind = EmailRecipientKind.To,
-                        Token = new QueryTokenEmbedded($"Entity.Practice.PrincipalForNotifications.{nameof(UserEntity.EmailOwnerData)}"),
-                    },
-                    new EmailTemplateRecipientEmbedded
-                    {
-                        Kind = EmailRecipientKind.Cc,
-                        Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead.{nameof(UserEntity.EmailOwnerData)}"),
-                    }
+                    Kind = EmailRecipientKind.To,
+                    Token = new QueryTokenEmbedded($"Entity.{nameof(UserEntity.EmailOwnerData)}"),
                 },
-
-                Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+                new EmailTemplateRecipientEmbedded
                 {
-                    Subject = "@[Entity] has completed skill evaluation",
-                    Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Career.UserEvaluationFinishedEmail.html")!.ReadAllBytes()),
-                }).ToMList()
-            });
+                    Kind = EmailRecipientKind.Cc,
+                    Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead.{nameof(UserEntity.EmailOwnerData)}"),
+                }
+            },
 
-            UserEvaluatonGraph.Register();
-        }
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+            {
+                Subject = "Skill evaluation requested",
+                Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Career.UserEvaluationStartedEmail.html")!.ReadAllBytes()),
+            }).ToMList()
+        });
+
+        EmailModelLogic.RegisterEmailModel<UserEvaluationCompletedEmailModel>(() => new EmailTemplateEntity
+        {
+            DisableAuthorization = true,
+            Recipients =
+            {
+                new EmailTemplateRecipientEmbedded
+                {
+                    Kind = EmailRecipientKind.To,
+                    Token = new QueryTokenEmbedded($"Entity.Practice.PrincipalForNotifications.{nameof(UserEntity.EmailOwnerData)}"),
+                },
+                new EmailTemplateRecipientEmbedded
+                {
+                    Kind = EmailRecipientKind.Cc,
+                    Token = new QueryTokenEmbedded($"Entity.Practice.PracticeLead.{nameof(UserEntity.EmailOwnerData)}"),
+                }
+            },
+
+            Messages = CultureInfoLogic.ForEachCulture(culture => new EmailTemplateMessageEmbedded(culture)
+            {
+                Subject = "@[Entity] has completed skill evaluation",
+                Text = Encoding.UTF8.GetString(typeof(SkillLogic).Assembly.GetManifestResourceStream("Meros.Career.UserEvaluationFinishedEmail.html")!.ReadAllBytes()),
+            }).ToMList()
+        });
+
+        UserEvaluatonGraph.Register();
     }
 
     static void CreateMissingUserSkills(Lite<UserEntity> user, MList<SkillLevelEmbedded> levels) =>

@@ -1,3 +1,4 @@
+using Aspose.Pdf;
 using Meros.Planning.PSC;
 using Meros.Planning.WorkPackage;
 using Meros.Project;
@@ -14,7 +15,22 @@ public class PortfolioExtController : ControllerBase
         if (lite == null)
             return [];
 
-        if (lite is Lite<ProgramEntity> program)
+        if (lite is Lite<ProjectEntity> project)
+        {
+            var prj = project.RetrieveFromCache();
+            var node = new PlanOverviewInfo
+            {
+                Lite = prj.ToLite(),
+                Parent = null,
+                StartDate = prj.PlannedStartDate,
+                EndDate = prj.PlannedEndDate,
+                Progress = prj.Goals().Average(a => (decimal?)a.Progress) ?? 0,
+                Level = PlanLevel.Project,
+                ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
+            };
+            return [node];
+        }
+        else if (lite is Lite<ProgramEntity> program)
         {
             var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().Program.Is(program))
                 .Select(prj => new PlanOverviewInfo
@@ -23,7 +39,7 @@ public class PortfolioExtController : ControllerBase
                     Parent = lite,
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
-                    Progress = prj.Goals().Average(a => a.Progress),
+                    Progress = prj.Goals().Average(a => (decimal?)a.Progress) ?? 0,
                     Level = PlanLevel.Project,
                     ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
                 }).ToList();
@@ -34,7 +50,7 @@ public class PortfolioExtController : ControllerBase
                 Parent = null,
                 StartDate = projects.Min(p => p.StartDate),
                 EndDate = projects.Max(p => p.EndDate),
-                Progress = Database.Query<GoalEntity>().Where(p => p.Domain.Is(program)).Average(a => a.Progress),
+                Progress = Database.Query<GoalEntity>().Where(p => p.Domain.Is(program)).Average(a => (decimal?)a.Progress) ?? 0,
                 Level = PlanLevel.Program,
                 ProjectPlan = null
             });
@@ -50,7 +66,7 @@ public class PortfolioExtController : ControllerBase
                     Parent = prtf.Is(portfolio) ? null : prtf.ParentPortfolio,
                     StartDate = prtf.StartYear.HasValue ? DateOnly.Parse($"{prtf.StartYear}/01/01") : null,
                     EndDate = prtf.EndYear.HasValue ? DateOnly.Parse($"{prtf.EndYear}/12/31") : null,
-                    Progress = prtf.Goals().Average(a => a.Progress),
+                    Progress = prtf.Goals().Average(a => (decimal?)a.Progress) ?? 0,
                     Level = prtf.Type == PortfolioType.OrganizationalPortfolio ? PlanLevel.OrganizationalPortfolio : PlanLevel.Portfolio
                 }).ToList();
 
@@ -65,7 +81,7 @@ public class PortfolioExtController : ControllerBase
                     Parent = (Lite<IDomainEntity>?)prj.Mixin<ProjectPortfolioMixin>().Program ?? prj.Mixin<ProjectPortfolioMixin>().Portfolio,
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
-                    Progress = prj.Goals().Average(a => a.Progress),
+                    Progress = prj.Goals().Average(a => (decimal?)a.Progress) ?? 0,
                     Level = PlanLevel.Project,
                     ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
                 }).ToList();
@@ -76,7 +92,7 @@ public class PortfolioExtController : ControllerBase
                 {
                     Lite = prog.ToLite(),
                     Parent = prog.Portfolio,
-                    Progress = prog.Goals()!.Average(a => a.Progress),
+                    Progress = prog.Goals().Average(a => (decimal?)a.Progress) ?? 0,
                     Level = PlanLevel.Program,
                     ProjectPlan = null
                 }).ToList();

@@ -85,9 +85,16 @@
     <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
     <Member Name="PushConfluence" Description="Push-Confluence" />
   </Type>
+  <Type Name="ProjectProtocolOperation">
+    <Member Name="ChangeEncryptionPassword" Description="Verschlüsselungskennwort ändern" />
+  </Type>
   <Type Name="ProjectSecretKeyModel" Description="Geheimer Projektschlüssel">
     <Member Name="NewKey" Description="Neuer Schlüssel" />
     <Member Name="OldKey" Description="Alter Schlüssel" />
+  </Type>
+  <Type Name="ProtocolCondition">
+    <Member Name="Confidential" Description="Vertraulich" />
+    <Member Name="Private" Description="Privat" />
   </Type>
   <Type Name="ProtocolEmailRecipientsModel" Description="Protokoll-E-Mail-Empfänger">
     <Member Name="AccessToken" Description="Zugriffstoken" />

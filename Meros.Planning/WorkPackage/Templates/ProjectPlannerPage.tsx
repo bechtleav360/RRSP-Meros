@@ -84,7 +84,7 @@ export interface PreviousVersionInfo {
 }
 
 export default function ProjectPlannerPage(): string | React.JSX.Element {
-  const params = useParams() as { projectPlanId: string | undefined };
+  const params = useParams() as { projectKey: string | undefined, projectPlanId: string | undefined };
   const forceUpdate = useForceUpdate();
   const model = React.useMemo(() => { return ProjectPlannerModel.New({ selectedView: 'Manual' }) }, []);
   const svgRef = React.useRef<SVGSVGElement>(null);
@@ -557,11 +557,6 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   return (
     <div>
       {projectPlan && <div>
-        <a href='#' onClick={e => {
-          e.preventDefault();
-          AppContext.navigate(Navigator.navigateRoute(projectPlan!.project))
-        }}>{getToString(projectPlan.project)}</a>
-        <FontAwesomeIcon className='mx-2' icon='chevron-right' />
         <a href='#' onClick={e => {
           e.preventDefault();
           Navigator.view(projectPlan).then(plan => reloadProjectPlan());

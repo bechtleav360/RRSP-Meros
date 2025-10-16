@@ -56,90 +56,90 @@ public static class StatementOfWorkLogic
 
     public static void Start(SchemaBuilder sb, Func<decimal?> getPerDayPriceConfig, IFileTypeAlgorithm sowReportFileFolder)
     {        
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            getPerDayPrice = getPerDayPriceConfig;
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            sb.Include<StatementOfWorkEntity>()
-                .WithVirtualMList(e => e.Services, s => s.Parent, 
-                    onSave: (s, t) => s.Execute(StatementOfWorkServiceOperation.Save),
-                    onRemove: (s, t) => s.Delete(StatementOfWorkServiceOperation.Delete))
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.Customer,
-                    e.Duration,
-                    e.NumberOfUsers,
-                    e.WordTemplate,
-                });
+        getPerDayPrice = getPerDayPriceConfig;
 
-            StatementOfWorkGraph.Register();
+        sb.Include<StatementOfWorkEntity>()
+            .WithVirtualMList(e => e.Services, s => s.Parent, 
+                onSave: (s, t) => s.Execute(StatementOfWorkServiceOperation.Save),
+                onRemove: (s, t) => s.Delete(StatementOfWorkServiceOperation.Delete))
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Customer,
+                e.Duration,
+                e.NumberOfUsers,
+                e.WordTemplate,
+            });
 
-            QueryLogic.Expressions.Register((StatementOfWorkEntity e) => e.StartingFee(), StatementOfWorkMessage.StartingFee).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
-            QueryLogic.Expressions.Register((StatementOfWorkEntity e) => e.MonthlyRate(), StatementOfWorkMessage.MonthlyRate).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+        StatementOfWorkGraph.Register();
 
-            sb.Include<StatementOfWorkServiceEntity>()
-                .WithExpressionTo(e => e.TextBlocks())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.ServiceTemplate,
-                    e.TicketPrice,
-                    e.NumberOfUsers,
-                    e.RequiredStaff,
-                    e.Parent
-                });
+        QueryLogic.Expressions.Register((StatementOfWorkEntity e) => e.StartingFee(), StatementOfWorkMessage.StartingFee).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+        QueryLogic.Expressions.Register((StatementOfWorkEntity e) => e.MonthlyRate(), StatementOfWorkMessage.MonthlyRate).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
 
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.BasicValue(), StatementOfWorkMessage.BasicValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.MonthlyRate(), StatementOfWorkMessage.MonthlyRate).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.AnnualValue(), StatementOfWorkMessage.AnnualValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.ContractValue(), StatementOfWorkMessage.ContractValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+        sb.Include<StatementOfWorkServiceEntity>()
+            .WithExpressionTo(e => e.TextBlocks())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.ServiceTemplate,
+                e.TicketPrice,
+                e.NumberOfUsers,
+                e.RequiredStaff,
+                e.Parent
+            });
 
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffBasicValue(), StatementOfWorkMessage.StaffBasicValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffMonthlyRate(), StatementOfWorkMessage.StaffMonthlyRate).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffAnnualValue(), StatementOfWorkMessage.StaffAnnualValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffContractValue(), StatementOfWorkMessage.StaffContractValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
-            
-            QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StartingFee(), StatementOfWorkMessage.StartingFee).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
-            
-            StatementOfWorkServiceGraph.Register();
+        QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.BasicValue(), StatementOfWorkMessage.BasicValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+        QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.MonthlyRate(), StatementOfWorkMessage.MonthlyRate).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.AnnualValue(), StatementOfWorkMessage.AnnualValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+        QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.ContractValue(), StatementOfWorkMessage.ContractValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
 
-            sb.Include<StatementOfWorkServiceTemplateEntity>()
-                .WithExpressionTo(e => e.TextBlocks())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Code,
-                    e.Name,                    
-                    e.TicketPrice,
-                    e.InitialSituation,
-                    e.ScopeOfService,
-                    e.Boundary,
-                    e.Contribute,
-                    e.Dependencies,
-                    e.Assumptions
-                });
+        QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffBasicValue(), StatementOfWorkMessage.StaffBasicValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+        QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffMonthlyRate(), StatementOfWorkMessage.StaffMonthlyRate).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+        QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffAnnualValue(), StatementOfWorkMessage.StaffAnnualValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
+        QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StaffContractValue(), StatementOfWorkMessage.StaffContractValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
 
-            StatementOfWorkServiceTemplateGraph.Register();
+        QueryLogic.Expressions.Register((StatementOfWorkServiceEntity e) => e.StartingFee(), StatementOfWorkMessage.StartingFee).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; }); 
 
-            sb.Include<TextBlockEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.Origin,
-                    e.Property,
-                    e.Text
-                });
+        StatementOfWorkServiceGraph.Register();
 
-            WordModelLogic.RegisterWordModel<StatementOfWorkWordModel>(null);
-            FileTypeLogic.Register(StatementOfWorkFileType.ReportFile, sowReportFileFolder);
-        }
+        sb.Include<StatementOfWorkServiceTemplateEntity>()
+            .WithExpressionTo(e => e.TextBlocks())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Code,
+                e.Name,                    
+                e.TicketPrice,
+                e.InitialSituation,
+                e.ScopeOfService,
+                e.Boundary,
+                e.Contribute,
+                e.Dependencies,
+                e.Assumptions
+            });
+
+        StatementOfWorkServiceTemplateGraph.Register();
+
+        sb.Include<TextBlockEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Origin,
+                e.Property,
+                e.Text
+            });
+
+        WordModelLogic.RegisterWordModel<StatementOfWorkWordModel>(null);
+        FileTypeLogic.Register(StatementOfWorkFileType.ReportFile, sowReportFileFolder);
     }
 
     public class StatementOfWorkGraph : Graph<StatementOfWorkEntity>

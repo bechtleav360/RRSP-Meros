@@ -7,6 +7,8 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Protocol from '../Meros.Protocol/Meros.Protocol'
+import * as Risk from '../Meros.Risk/Meros.Risk'
 
 
 export const CapacityRoleEntity: Type<CapacityRoleEntity> = new Type<CapacityRoleEntity>("CapacityRole");
@@ -380,5 +382,10 @@ export namespace ProjectPrioritizationOperation {
   export const Approve : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Approve");
   export const Decline : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Decline");
   export const Delete : Operations.DeleteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Delete");
+}
+
+export namespace StatusReportExtraOperation {
+  export const AddMilestoneToProjectStatusReport : Operations.ExecuteSymbol<Protocol.MilestoneEntity> = registerSymbol("Operation", "StatusReportExtraOperation.AddMilestoneToProjectStatusReport");
+  export const AddRiskToProjectStatusReport : Operations.ExecuteSymbol<Risk.RiskEntity> = registerSymbol("Operation", "StatusReportExtraOperation.AddRiskToProjectStatusReport");
 }
 

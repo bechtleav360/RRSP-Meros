@@ -3,11 +3,15 @@ using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.Planning.Base;
 using Meros.Planning.BusinessCase;
+using Meros.Planning.PSC;
+using Meros.Planning.Sprint;
+using Meros.Planning.WorkPackage;
 using Meros.Project;
 using Meros.Tasks;
 using Meros.WorkLogs;
 using Signum.Authorization;
 using Signum.Authorization.ActiveDirectory;
+using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
 using Signum.Excel;
 using Signum.Files;
@@ -41,110 +45,153 @@ public static class PlanningLogic
         Func<Lite<WordTemplateEntity>?> getBusinessCaseReportTemplateConfig,
         Func<Lite<WordTemplateEntity>?> getProjectCharterReportTemplateConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePlanningMixin));
+
+        getHolidayTask = getHolidyTaskConfig;
+
+        sb.Include<DayPlanEntity>()
+            .WithUniqueIndex(dp => new { dp.User, dp.Date })
+            .WithUniqueIndexMList(dp => dp.ProjectPlans, mle => new { mle.Parent, mle.Element.Project, mle.Element.Label })
+            .WithSave(DayPlanOperation.Save)
+            .WithDelete(DayPlanOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.User,
+                e.Date,
+                e.AvailableTime,
+                e.RemainingTime,
+            });
+
+        QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.IsAbsence());
+        QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.HasArchivedProject());
+        QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.PlannedPercentage()).Do(dp => dp.ForceUnit = "p");
+
+        OperationLogic.FindExecute(ProjectOperation.Archive).OverrideExecute(baseCall => (e, args) =>
         {
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePlanningMixin));
+            baseCall(e, args);
 
-            getHolidayTask = getHolidyTaskConfig;
+            Database.MListQuery((DayPlanEntity dp) => dp.ProjectPlans).Where(mle => mle.Element.Project.Is(e) && mle.Parent.Date > Clock.Today)
+                .UnsafeUpdateMList(mle => mle.Element.Time, mle => 0);
 
-            sb.Include<DayPlanEntity>()
-                .WithUniqueIndex(dp => new { dp.User, dp.Date })
-                .WithUniqueIndexMList(dp => dp.ProjectPlans, mle => new { mle.Parent, mle.Element.Project, mle.Element.Label })
-                .WithSave(DayPlanOperation.Save)
-                .WithDelete(DayPlanOperation.Delete)
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.User,
-                    e.Date,
-                    e.AvailableTime,
-                    e.RemainingTime,
-                });
+            Database.Query<DayPlanEntity>().Where(dp => dp.Date > Clock.Today && dp.ProjectPlans.Any(p => p.Project.Is(e)))
+                .UnsafeUpdate(dp => dp.RemainingTime, dp => dp.CalculateReminingTime);
 
-            QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.IsAbsence());
-            QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.HasArchivedProject());
-            QueryLogic.Expressions.Register((DayPlanEntity dp) => dp.PlannedPercentage()).Do(dp => dp.ForceUnit = "p");
+            Database.MListQuery((DayPlanEntity dp) => dp.ProjectPlans).Where(mle => mle.Element.Project.Is(e) && mle.Parent.Date > Clock.Today)
+                .UnsafeDeleteMList();
 
-            OperationLogic.FindExecute(ProjectOperation.Archive).OverrideExecute(baseCall => (e, args) =>
+            Database.Query<DefaultWeeklyProjectPlanEntity>().Where(wp => wp.Project.Is(e)).UnsafeDelete();
+            
+        });
+
+        new Graph<HolidayCalendarEntity>.Execute(DayPlanOperation.SyncPlans)
+        {
+            Execute = (e, _) =>
             {
-                baseCall(e, args);
+                SyncPlans(e);
+            },
+        }.Register();
 
-                Database.MListQuery((DayPlanEntity dp) => dp.ProjectPlans).Where(mle => mle.Element.Project.Is(e) && mle.Parent.Date > Clock.Today)
-                    .UnsafeUpdateMList(mle => mle.Element.Time, mle => 0);
-
-                Database.Query<DayPlanEntity>().Where(dp => dp.Date > Clock.Today && dp.ProjectPlans.Any(p => p.Project.Is(e)))
-                    .UnsafeUpdate(dp => dp.RemainingTime, dp => dp.CalculateReminingTime);
-
-                Database.MListQuery((DayPlanEntity dp) => dp.ProjectPlans).Where(mle => mle.Element.Project.Is(e) && mle.Parent.Date > Clock.Today)
-                    .UnsafeDeleteMList();
-
-                Database.Query<DefaultWeeklyProjectPlanEntity>().Where(wp => wp.Project.Is(e)).UnsafeDelete();
-                
-            });
-
-            new Graph<HolidayCalendarEntity>.Execute(DayPlanOperation.SyncPlans)
+        new Graph<HolidayCalendarEntity>.Execute(DayPlanOperation.AddPublicHolidays)
+        {
+            Execute = (e, _) =>
             {
-                Execute = (e, _) =>
-                {
-                    SyncPlans(e);
-                },
-            }.Register();
+                AddYearPublicHolidays(e, Clock.Now.AddMonths(6).Year);
+            },
+        }.Register();
 
-            new Graph<HolidayCalendarEntity>.Execute(DayPlanOperation.AddPublicHolidays)
+        SimpleTaskLogic.Register(PublicHolidayTask.SyncWorkLogs, stc =>
+        {
+            var year = Clock.Now.Year;
+            var yearCalendar = Database.Query<HolidayCalendarEntity>().SingleOrDefault(c => c.Holidays.First().Date.Year == year);
+
+            using (CultureInfoUtils.ChangeBothCultures(CultureInfo.GetCultureInfo("de-DE")))
             {
-                Execute = (e, _) =>
+                if (yearCalendar == null)
                 {
-                    AddYearPublicHolidays(e, Clock.Now.AddMonths(6).Year);
-                },
-            }.Register();
-
-            SimpleTaskLogic.Register(PublicHolidayTask.SyncWorkLogs, stc =>
-            {
-                var year = Clock.Now.Year;
-                var yearCalendar = Database.Query<HolidayCalendarEntity>().SingleOrDefault(c => c.Holidays.First().Date.Year == year);
-
-                using (CultureInfoUtils.ChangeBothCultures(CultureInfo.GetCultureInfo("de-DE")))
-                {
-                    if (yearCalendar == null)
+                    yearCalendar = new HolidayCalendarEntity
                     {
-                        yearCalendar = new HolidayCalendarEntity
-                        {
-                            Name = ResourcePlanMessage.PublicHolidays0.NiceToString(year)
-                        };
+                        Name = ResourcePlanMessage.PublicHolidays0.NiceToString(year)
+                    };
 
-                        yearCalendar.Execute(HolidayCalendarOperation.Save);
+                    yearCalendar.Execute(HolidayCalendarOperation.Save);
 
-                        AddYearPublicHolidays(yearCalendar, year);
-                    }
-
-                    SyncPlans(yearCalendar);
-
-                    if (HolidayTask != null)
-                        WorkLogLogic.SyncWorkLog(yearCalendar, HolidayTask, Clock.Now, Clock.Now.YearStart().ToDateOnly());
+                    AddYearPublicHolidays(yearCalendar, year);
                 }
-                return null;
-            });
 
-            sb.Include<DefaultWeeklyProjectPlanEntity>()
-                  .WithUniqueIndex(e => new {e.User, e.Project, e.Label})
-                  .WithSave(DefaultWeeklyProjectPlanOperation.Save)
-                  .WithDelete(DefaultWeeklyProjectPlanOperation.Delete)
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.User,
-                      e.Project,
-                      e.Label,
-                      e.Time
-                  });
+                SyncPlans(yearCalendar);
 
-            BaseLogic.Start(sb);
-            BusinessCaseLogic.Start(sb, businessCaseBaseLineFileFolder, getBusinessCaseReportTemplateConfig);
-            CharterLogic.Start(sb, getProjectCharterReportTemplateConfig);
-        }
+                if (HolidayTask != null)
+                    WorkLogLogic.SyncWorkLog(yearCalendar, HolidayTask, Clock.Now, Clock.Now.YearStart().ToDateOnly());
+            }
+            return null;
+        });
+
+        sb.Include<DefaultWeeklyProjectPlanEntity>()
+              .WithUniqueIndex(e => new {e.User, e.Project, e.Label})
+              .WithSave(DefaultWeeklyProjectPlanOperation.Save)
+              .WithDelete(DefaultWeeklyProjectPlanOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.User,
+                  e.Project,
+                  e.Label,
+                  e.Time
+              });
+
+        BaseLogic.Start(sb);
+        BusinessCaseLogic.Start(sb, businessCaseBaseLineFileFolder, getBusinessCaseReportTemplateConfig);
+        CharterLogic.Start(sb, getProjectCharterReportTemplateConfig);
     }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.ProjectPlans.Select(a => a.Project), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.ProjectPlans[0].Project));
+        DomainRoleLogic.RegisterDomain<EventEntity>(e => e.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<RASCIMatrixEntity>(r => r.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<RASCIMatrixTaskEntity>(rt => rt.Parent!.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<GoalEntity>(pg => pg.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterParentsDomain<GoalEntity>(DomainCondition.ByParentDomain, sr => sr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning, compile: true);
+        DomainRoleLogic.RegisterChildrenDomain<GoalEntity>(DomainCondition.ByChildrenDomain, sr => sr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning, compile: true);
+        DomainRoleLogic.RegisterDomain<ProjectRequirementEntity>(pr => pr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectAssumptionEntity>(pa => pa.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectServiceEntity>(ps => ps.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+
+        TypeConditionLogic.Register(DomainCondition.Domain_Read, (ServiceTemplateEntity st) => st.Domain != null &&
+            st.Domain.Entity.MyMember()!.Role!.Entity.Mixin<DomainRolePlanningMixin>().Planning != AccessLevel.None);
+        TypeConditionLogic.Register(DomainCondition.Domain_Write, (ServiceTemplateEntity st) => st.Domain != null &&
+            st.Domain.Entity.MyMember()!.Role!.Entity.Mixin<DomainRolePlanningMixin>().Planning >= AccessLevel.Write);
+        TypeConditionLogic.Register(DomainCondition.Domain_Admin, (ServiceTemplateEntity st) => st.Domain != null &&
+            st.Domain.Entity.MyMember()!.Role!.Entity.Mixin<DomainRolePlanningMixin>().Planning >= AccessLevel.Admin);
+
+        DomainRoleLogic.RegisterDomain<ProjectDeliverableEntity>(pd => pd.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectConstraintEntity>(pc => pc.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectChangeRequestEntity>(pcr => pcr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectChangeRequestCommentEntity>(pcrc => pcrc.ChangeRequest.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectChangeRequestTemplateEntity>(pcrt => pcrt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<SprintWeekEntity>(sw => sw.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<SprintDayEntity>(sd => sd.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectTopicEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectTeamEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<PlanningRoleEntity>(pr => pr.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectPlanEntity>(pp => pp.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<PlanBaselineEntity>(pb => pb.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectWorkPackageEntity>(wp => wp.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectWorkPackageTemplateEntity>(wpt => wpt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<BusinessCaseEntity>(bc => bc.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectBusinessCaseTemplateEntity>(bct => bct.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<CharterEntity>(c => c.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectCharterTemplateEntity>(ct => ct.Source, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<CharterTextBlockEntity>(c => c.Charter!.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+    }
+
 
     public static void AddYearPublicHolidays(HolidayCalendarEntity entity, int year)
     {

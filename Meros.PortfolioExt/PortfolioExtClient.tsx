@@ -261,7 +261,7 @@ export namespace PortfolioExtClient {
       commonOnClick: async oc => {
         return oc.defaultClick().then(r => {
           if (oc instanceof EntityOperationContext)
-            oc.frame?.onClose()
+            oc.frame?.onClose?.()
         });
       },
       contextualFromMany: {
@@ -286,7 +286,7 @@ export namespace PortfolioExtClient {
         });
         return project && oc.defaultClick(project).then(r => {
           if (oc instanceof EntityOperationContext)
-            oc.frame?.onClose()
+            oc.frame?.onClose?.()
         });
       },
     }));
@@ -362,7 +362,7 @@ export namespace PortfolioExtClient {
         const reason = await askDeclineReason();
         return !reason ? undefined : oc.defaultClick(reason).then(r => {
           if (oc instanceof EntityOperationContext)
-            oc.frame?.onClose()
+            oc.frame?.onClose?.()
         });
       },
     }));

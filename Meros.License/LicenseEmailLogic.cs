@@ -9,18 +9,18 @@ public static class LicenseEmailLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            EmailModelLogic.RegisterEmailModel<LicenseAboutToExpireEmailModel>(() => CreateStandardMailTemplate("License @[Entity.Name] is about to expire", "Meros.License.LicenseAboutToExpireEmail.html"));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            EmailModelLogic.RegisterEmailModel<LicenseExpiredEmailModel>(() => CreateStandardMailTemplate("License @[Entity.Name] expired", "Meros.License.ExpiredEmail.html"));
+        EmailModelLogic.RegisterEmailModel<LicenseAboutToExpireEmailModel>(() => CreateStandardMailTemplate("License @[Entity.Name] is about to expire", "Meros.License.LicenseAboutToExpireEmail.html"));
 
-            EmailModelLogic.RegisterEmailModel<LicenseAutomaticallyRenewedEmailModel>(() => CreateStandardMailTemplate("License @[Entity.Name] renewed at @[StartTime:MMMM yyyy]", "Meros.License.RenewedEmail.html"));
-            
-            EmailModelLogic.RegisterEmailModel<UserRemovedFromLicenseEmailModel>(() => CreateStandardMailTemplate("You got removed from License @[Entity.Name] on @[StartTime:MMMM yyyy]", "Meros.License.UserRemovedEmail.html"));
-            
-            EmailModelLogic.RegisterEmailModel<UserAddedToLicenseEmailModel>(() => CreateStandardMailTemplate("You got added to License @[Entity.Name] on @[StartTime:MMMM yyyy]", "Meros.License.UserAddedEmail.html"));
-        }
+        EmailModelLogic.RegisterEmailModel<LicenseExpiredEmailModel>(() => CreateStandardMailTemplate("License @[Entity.Name] expired", "Meros.License.ExpiredEmail.html"));
+
+        EmailModelLogic.RegisterEmailModel<LicenseAutomaticallyRenewedEmailModel>(() => CreateStandardMailTemplate("License @[Entity.Name] renewed at @[StartTime:MMMM yyyy]", "Meros.License.RenewedEmail.html"));
+
+        EmailModelLogic.RegisterEmailModel<UserRemovedFromLicenseEmailModel>(() => CreateStandardMailTemplate("You got removed from License @[Entity.Name] on @[StartTime:MMMM yyyy]", "Meros.License.UserRemovedEmail.html"));
+
+        EmailModelLogic.RegisterEmailModel<UserAddedToLicenseEmailModel>(() => CreateStandardMailTemplate("You got added to License @[Entity.Name] on @[StartTime:MMMM yyyy]", "Meros.License.UserAddedEmail.html"));
 
         static EmailTemplateEntity CreateStandardMailTemplate(string subject, string manifest) => new EmailTemplateEntity
         {

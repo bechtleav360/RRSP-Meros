@@ -114,6 +114,12 @@ public class ProgramEntity : Entity, IDomainEntity
 
     public Lite<UserEntity>? Manager { get; set; }
 
+    public ProjectPhase? Phase { get; set; }
+
+    public DateOnly? PlannedStartDate { get; set; }
+
+    public DateOnly? PlannedEndDate { get; set; }
+
     public Lite<PortfolioEntity>? Portfolio { get; set; }
 
     public decimal AverageDailyRate { get; set; }
@@ -127,6 +133,12 @@ public static class ProgramOperation
 {
     public static readonly ExecuteSymbol<ProgramEntity> Save;
     public static readonly DeleteSymbol<ProgramEntity> Delete;
+}
+
+[AutoInit]
+public static class ProjectProgramOperation
+{
+    public static readonly ExecuteSymbol<ProjectEntity> MoveToProgram;
 }
 
 public enum PortfolioType

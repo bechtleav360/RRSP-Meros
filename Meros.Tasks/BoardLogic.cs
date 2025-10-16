@@ -36,77 +36,77 @@ public static class BoardLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+
+
+        sb.Include<BoardEntity>()
+             .WithUniqueIndex(b => new { b.Name, b.Project })
+             .WithExpressionFrom((ProjectEntity pe) => pe.Boards())
+            .WithQuery(() => b => new 
+            {
+                Entity = b,
+                b.Id,
+                b.Name,
+                b.State,
+                b.Project,
+            });
+
+        ProjectLogic.OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
         {
+            var alternativeBoards = Database.Query<BoardEntity>().Where(pm => pm.Project.Is(alternative)).ToDictionary(b => b.Name, b => b.ToLite());               
+            
+            var boardsQuery = Database.Query<BoardEntity>().Where(b => b.Project.Is(toDelete) && alternativeBoards.Keys.Contains(b.Name));
+
+            foreach (var board in boardsQuery.ToList())
+                Administrator.MoveAllForeignKeys(board.ToLite(), alternativeBoards.GetOrThrow(board.Name));
+
+            boardsQuery.UnsafeDelete();
+        };
+
+        sb.Include<ColumnEntity>()
+            .WithExpressionFrom((ProjectEntity pe) => pe.Columns())
+            .WithQuery(() => c => new
+            {
+                Entity = c,
+                c.Id,
+                c.Name,
+                c.Project,
+                c.ArchiveTasksOlderThan,
+            });
+
+        new Graph<ColumnEntity>.Execute(ColumnOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => { },
+        }.Register();
 
 
-            sb.Include<BoardEntity>()
-                 .WithUniqueIndex(b => new { b.Name, b.Project })
-                 .WithExpressionFrom((ProjectEntity pe) => pe.Boards())
-                .WithQuery(() => b => new 
+        new Graph<ColumnEntity>.Execute(ColumnOperation.ArchiveAllTasks)
+        {
+            Execute = (col, _) => {
+
+                var tasks = Database.Query<TaskEntity>().Where(a => a.Column.Is(col)).ToList();
+                var op = col.ArchiveTasksOlderThan.HasValue ? TaskOperation.ArchiveDone : TaskOperation.ArchiveDiscard;
+                foreach (var t in tasks)
                 {
-                    Entity = b,
-                    b.Id,
-                    b.Name,
-                    b.State,
-                    b.Project,
-                });
+                    t.Execute(op);
+                }
+            },
+        }.Register();
 
-            ProjectLogic.OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
+        new Graph<ColumnEntity>.Delete(ColumnOperation.Delete)
+        {
+            Delete = (e, _) => 
             {
-                var alternativeBoards = Database.Query<BoardEntity>().Where(pm => pm.Project.Is(alternative)).ToDictionary(b => b.Name, b => b.ToLite());               
-                
-                var boardsQuery = Database.Query<BoardEntity>().Where(b => b.Project.Is(toDelete) && alternativeBoards.Keys.Contains(b.Name));
+                NotificationConfigLogic.DeleteAllConfigs(e.ToLite());
+                e.Delete();
+            },
+        }.Register();
 
-                foreach (var board in boardsQuery.ToList())
-                    Administrator.MoveAllForeignKeys(board.ToLite(), alternativeBoards.GetOrThrow(board.Name));
-
-                boardsQuery.UnsafeDelete();
-            };
-
-            sb.Include<ColumnEntity>()
-                .WithExpressionFrom((ProjectEntity pe) => pe.Columns())
-                .WithQuery(() => c => new
-                {
-                    Entity = c,
-                    c.Id,
-                    c.Name,
-                    c.Project,
-                    c.ArchiveTasksOlderThan,
-                });
-
-            new Graph<ColumnEntity>.Execute(ColumnOperation.Save)
-            {
-                CanBeNew = true,
-                CanBeModified = true,
-                Execute = (e, _) => { },
-            }.Register();
-
-
-            new Graph<ColumnEntity>.Execute(ColumnOperation.ArchiveAllTasks)
-            {
-                Execute = (col, _) => {
-
-                    var tasks = Database.Query<TaskEntity>().Where(a => a.Column.Is(col)).ToList();
-                    var op = col.ArchiveTasksOlderThan.HasValue ? TaskOperation.ArchiveDone : TaskOperation.ArchiveDiscard;
-                    foreach (var t in tasks)
-                    {
-                        t.Execute(op);
-                    }
-                },
-            }.Register();
-
-            new Graph<ColumnEntity>.Delete(ColumnOperation.Delete)
-            {
-                Delete = (e, _) => 
-                {
-                    NotificationConfigLogic.DeleteAllConfigs(e.ToLite());
-                    e.Delete();
-                },
-            }.Register();
-
-            BoardGraph.Register();
-        }
+        BoardGraph.Register();
     }
 }
 

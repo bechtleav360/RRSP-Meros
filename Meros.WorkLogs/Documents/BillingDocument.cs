@@ -13,7 +13,7 @@ public class BillingDocumentEntity : Entity
     public Lite<OrderProjectEntity> Order { get; set; }
 
 
-    [UniqueIndex(AllowMultipleNulls = true)]
+    [UniqueIndex]
     public Guid? LegacyId { get; set; }
 
     public DateOnly StartTime { get; set; }

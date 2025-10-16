@@ -53,138 +53,160 @@ public static class PortfolioLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
+
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectPortfolioMixin));
+        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePortfolioMixin));
+
+        sb.Include<PortfolioEntity>()
+              .WithSave(PortfolioOperation.Save)
+              .WithDelete(PortfolioOperation.Delete)
+              .WithExpressionTo(p => p.Projects())
+              .WithExpressionTo(p => p.Programs())
+              .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member })
+              .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
+              .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair }, sc => sc.Element.IsChair)
+              .WithLiteModel(p => new PortfolioLiteModel { Name = p.Name, Type = p.Type })
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.Responsible,
+                  e.ParentPortfolio,
+                  e.StartYear,
+                  e.EndYear,
+              });
+
+        sb.Include<DomainParentEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Child,
+                e.Parent,
+            });
+
+        RegisterEvents<ProjectEntity>(sb);
+        RegisterEvents<ProgramEntity>(sb);
+        RegisterEvents<PortfolioEntity>(sb);
+
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Parent(), DomainRoleMessage.Parent).Do(e =>
         {
-            MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectPortfolioMixin));
-            MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePortfolioMixin));
+            e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
+            e.ForceIsAllowed = () => null;
+        });
 
-            sb.Include<PortfolioEntity>()
-                  .WithSave(PortfolioOperation.Save)
-                  .WithDelete(PortfolioOperation.Delete)
-                  .WithExpressionTo(p => p.Projects())
-                  .WithExpressionTo(p => p.Programs())
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member })
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsManager }, sc => sc.Element.IsManager)
-                  .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.IsChair }, sc => sc.Element.IsChair)
-                  .WithLiteModel(p => new PortfolioLiteModel { Name = p.Name, Type = p.Type })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.Name,
-                      e.Responsible,
-                      e.ParentPortfolio,
-                      e.StartYear,
-                      e.EndYear,
-                  });
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Children(), DomainRoleMessage.Children).Do(e =>
+        { 
+            e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
+            e.ForceIsAllowed = () => null;
+        });
 
-            sb.Include<DomainParentEntity>()
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Child,
-                    e.Parent,
-                });
+        ParentCache = sb.GlobalLazy(() => Database.Query<DomainParentEntity>().ToFrozenDictionaryEx(a => a.Child, a => a.Parent), new InvalidateWith(typeof(DomainParentEntity)));
+        ChildrenCache = sb.GlobalLazy(() => ParentCache.Value.GroupBy(a=>a.Value, a=>a.Key).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainParentEntity)));
 
-            RegisterEvents<ProjectEntity>(sb);
-            RegisterEvents<ProgramEntity>(sb);
-            RegisterEvents<PortfolioEntity>(sb);
+        PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));           
 
-            QueryLogic.Expressions.Register((IDomainEntity d) => d.Parent(), DomainRoleMessage.Parent).Do(e =>
+        sb.Include<ProgramEntity>()
+            .WithExpressionTo(p => p.Projects())
+            .WithQuery(() => e => new
             {
-                e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
-                e.ForceIsAllowed = () => null;
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Portfolio
             });
 
-            QueryLogic.Expressions.Register((IDomainEntity d) => d.Children(), DomainRoleMessage.Children).Do(e =>
-            { 
-                e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
-                e.ForceIsAllowed = () => null;
-            });
-
-            ParentCache = sb.GlobalLazy(() => Database.Query<DomainParentEntity>().ToFrozenDictionaryEx(a => a.Child, a => a.Parent), new InvalidateWith(typeof(DomainParentEntity)));
-            ChildrenCache = sb.GlobalLazy(() => ParentCache.Value.GroupBy(a=>a.Value, a=>a.Key).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainParentEntity)));
-
-            PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));           
-
-            sb.Include<ProgramEntity>()
-                .WithExpressionTo(p => p.Projects())
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Name,
-                    e.Portfolio
-                });
-
-            ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
-            ProgramGraph.Register();
-
-            ProjectLogic.RegisterRetrieveFromCache((Lite<ProgramEntity> p) => p.RetrieveFromCache());
-            ProjectLogic.RegisterRetrieveFromCache((Lite<PortfolioEntity> p) => p.RetrieveFromCache());
-
-            QueryLogic.Queries.Register(PortfolioQuery.Domains, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
+        new Graph<ProjectEntity, ProjectState>.Execute(ProjectProgramOperation.MoveToProgram)
+        {
+            FromStates = { ProjectState.Active },
+            ToStates = { ProjectState.Active },
+            Execute = (proj, args) =>
             {
-                var portfolios = Database.Query<PortfolioEntity>().Select(p => new DomainInfo
-                {
-                    Entity = (Lite<IDomainEntity>)p.ToLite(),
-                    Parent = p.ParentPortfolio,
-                    Name = p.Name,
-                   
-                    StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
-                    EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
-                    Responsible = p.Responsible,
-                }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+                var program = args.GetArg<Lite<ProgramEntity>>();
 
-                var programs = Database.Query<ProgramEntity>().Select(p => new DomainInfo
-                {
-                    Entity = (Lite<IDomainEntity>)p.ToLite(),
-                    Parent = p.Portfolio,
-                    Name = p.Name,
-                    StartDate = p.Projects().Min(a => a.PlannedStartDate),
-                    EndDate = p.Projects().Max(a => a.PlannedStartDate),
-                    Responsible = p.Manager,
-                }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+                proj.Mixin<ProjectPortfolioMixin>().Program = program;
+                proj.Save();
+            },
+        }.Register();
 
-                var projects = Database.Query<ProjectEntity>().Select(p => new DomainInfo
-                {
-                    Entity = (Lite<IDomainEntity>)p.ToLite(),
-                    Parent = p.Mixin<ProjectPortfolioMixin>().Program ?? (Lite<IDomainEntity>)p.Mixin<ProjectPortfolioMixin>().Portfolio!,
-                    Name = p.Name,
-                    StartDate = p.PlannedStartDate,
-                    EndDate = p.PlannedEndDate,
-                    Responsible = p.Manager,
-                }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+        ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
+        ProgramGraph.Register();
 
-                return (await portfolios).Concat(await projects).Concat(await programs)
-                    .OrderBy(request.Orders)
-                    .TryPaginate(request.Pagination);
+        ProjectLogic.RegisterRetrieveFromCache((Lite<ProgramEntity> p) => p.RetrieveFromCache());
+        ProjectLogic.RegisterRetrieveFromCache((Lite<PortfolioEntity> p) => p.RetrieveFromCache());
 
-            })
-     .ColumnProperyRoutes(a => a.Parent,
-         PropertyRoute.Construct((PortfolioEntity comp) => comp.ParentPortfolio),
-         PropertyRoute.Construct((ProgramEntity pro) => pro.Portfolio),
-         PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Program),
-         PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Portfolio))
-      .ColumnProperyRoutes(a => a.Name,
-         PropertyRoute.Construct((PortfolioEntity comp) => comp.Name),
-         PropertyRoute.Construct((ProjectEntity prj) => prj.Name),
-         PropertyRoute.Construct((ProgramEntity prg) => prg.Name))
-     .ColumnProperyRoutes(a => a.StartDate,
-         PropertyRoute.Construct((PortfolioEntity p) => p.StartYear),
-         PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedStartDate))
-     .ColumnDisplayName(a=>a.StartDate, PortfolioMessage.StartDate)
-     .ColumnProperyRoutes(a => a.EndDate,
-         PropertyRoute.Construct((PortfolioEntity p) => p.EndYear),
-         PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedEndDate))
-     .ColumnDisplayName(a => a.EndDate, PortfolioMessage.EndDate)
-     .ColumnProperyRoutes(a => a.Responsible,
-         PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
-         PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
-         PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
-       , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
-        }
+        QueryLogic.Queries.Register(PortfolioQuery.Domains, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
+        {
+            var portfolios = Database.Query<PortfolioEntity>().Select(p => new DomainInfo
+            {
+                Entity = (Lite<IDomainEntity>)p.ToLite(),
+                Parent = p.ParentPortfolio,
+                Name = p.Name,
+               
+                StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
+                EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
+                Responsible = p.Responsible,
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+
+            var programs = Database.Query<ProgramEntity>().Select(p => new DomainInfo
+            {
+                Entity = (Lite<IDomainEntity>)p.ToLite(),
+                Parent = p.Portfolio,
+                Name = p.Name,
+                StartDate = p.Projects().Min(a => a.PlannedStartDate),
+                EndDate = p.Projects().Max(a => a.PlannedStartDate),
+                Responsible = p.Manager,
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+
+            var projects = Database.Query<ProjectEntity>().Select(p => new DomainInfo
+            {
+                Entity = (Lite<IDomainEntity>)p.ToLite(),
+                Parent = p.Mixin<ProjectPortfolioMixin>().Program ?? (Lite<IDomainEntity>)p.Mixin<ProjectPortfolioMixin>().Portfolio!,
+                Name = p.Name,
+                StartDate = p.PlannedStartDate,
+                EndDate = p.PlannedEndDate,
+                Responsible = p.Manager,
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+
+            return (await portfolios).Concat(await projects).Concat(await programs)
+                .OrderBy(request.Orders)
+                .TryPaginate(request.Pagination);
+
+        })
+         .ColumnProperyRoutes(a => a.Parent,
+        PropertyRoute.Construct((PortfolioEntity comp) => comp.ParentPortfolio),
+        PropertyRoute.Construct((ProgramEntity pro) => pro.Portfolio),
+        PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Program),
+        PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Portfolio))
+          .ColumnProperyRoutes(a => a.Name,
+        PropertyRoute.Construct((PortfolioEntity comp) => comp.Name),
+        PropertyRoute.Construct((ProjectEntity prj) => prj.Name),
+        PropertyRoute.Construct((ProgramEntity prg) => prg.Name))
+         .ColumnProperyRoutes(a => a.StartDate,
+        PropertyRoute.Construct((PortfolioEntity p) => p.StartYear),
+        PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedStartDate))
+         .ColumnDisplayName(a=>a.StartDate, PortfolioMessage.StartDate)
+         .ColumnProperyRoutes(a => a.EndDate,
+        PropertyRoute.Construct((PortfolioEntity p) => p.EndYear),
+        PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedEndDate))
+         .ColumnDisplayName(a => a.EndDate, PortfolioMessage.EndDate)
+         .ColumnProperyRoutes(a => a.Responsible,
+        PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
+        PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
+        PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
+           , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
+    }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
+        DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterParentsDomain<ProgramEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
+        DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentProgram, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, true);
     }
 
     private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity

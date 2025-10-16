@@ -143,306 +143,333 @@ public static class WorkLogLogic
 
     public static void Start(SchemaBuilder sb, Func<bool> getDisplayWarningConfig)
     {
-        if (sb.NotDefined(MethodBase.GetCurrentMethod()))
-        {
-            MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserWorkLogMixin));
+        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+            return;
 
-            getWarningConfig = getDisplayWarningConfig;
+        MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserWorkLogMixin));
 
-            sb.Include<WorkLogEntity>()
-                .WithExpressionFrom((TaskEntity t) => t.WorkLogs())
-                .WithExpressionFrom((TaskEntity t) => t.WorkLogsIncludingFicticious())
-                .WithExpressionFrom((UserEntity t) => t.WorkLogs())
-                .WithExpressionFrom((OrderPositionEntity op) => op.BillableWorkLogs())
-                .WithExpressionFrom((OrderProjectEntity op) => op.BillableWorkLogs())
-                .WithExpressionFrom((UserDayStateEntity uds) => uds.WorkLogs())
-                .WithExpressionTo(wl => wl.DayState())
-                .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
-                .WithIndex(a => new { a.User, a.Date })
-                .WithIndex(a => new { a.EventInfo!.EventSeriesMasterID })
-                .WithIndex(a => new { a.EventInfo!.EventID })
-                .WithIndex(a => new { a.EventInfo!.ICalUId })
-                .WithQuery(() => e => new
-                {
-                    Entity = e,
-                    e.Id,
-                    e.Date,
-                    Locked = e.Locked(),
-                    e.State,
-                    e.StartTime,
-                    e.EndTime,
-                    e.Duration,
-                    e.User,
-                    e.Task,
-                    e.Task!.Entity.Project,
-                    e.Comment
-                });
+        getWarningConfig = getDisplayWarningConfig;
 
-            As.ReplaceExpression((OrderPositionEntity op) => op.ConsumedTime(), op => op.BillableWorkLogs().Sum(bh => bh.Duration) + op.ExternalConsumedTime());
-
-            As.ReplaceExpression((OrderPositionEntity op) => op.BilledTime(), op => op.BillableWorkLogs().Where(bl => bl.Billable!.Document != null).Sum(bh => bh.Duration) +
-                op.ExternalBillableConcepts().Where(ebc => ebc.BilledOn.HasValue).Sum(ebc => ebc.TotalHours));
-
-            As.ReplaceExpression((OrderPositionEntity op) => op.InternalConsumedTime(), op => op.BillableWorkLogs().Sum(bh => bh.Duration));
-
-            As.ReplaceExpression((OrderPositionEntity op) => op.InternalBilledTime(), op => op.BillableWorkLogs().Where(bl => bl.Billable!.Document != null).Sum(bh => bh.Duration));
-
-            TaskLogic.RegisteredTaskInfoExtensions.Add("workLogs", t => Schema.Current.IsAllowed(typeof(WorkLogEntity), true).HasText() ? null : t.WorkLogs().Sum(a => a.Duration));
-
-            SimpleTaskLogic.Register(SpecialResourceTask.ClearExpiredSpecialResource, stc =>
+        sb.Include<WorkLogEntity>()
+            .WithExpressionFrom((TaskEntity t) => t.WorkLogs())
+            .WithExpressionFrom((TaskEntity t) => t.WorkLogsIncludingFicticious())
+            .WithExpressionFrom((UserEntity t) => t.WorkLogs())
+            .WithExpressionFrom((OrderPositionEntity op) => op.BillableWorkLogs())
+            .WithExpressionFrom((OrderProjectEntity op) => op.BillableWorkLogs())
+            .WithExpressionFrom((UserDayStateEntity uds) => uds.WorkLogs())
+            .WithExpressionTo(wl => wl.DayState())
+            .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
+            .WithIndex(a => new { a.User, a.Date })
+            .WithIndex(a => new { a.EventInfo!.EventSeriesMasterID })
+            .WithIndex(a => new { a.EventInfo!.EventID })
+            .WithIndex(a => new { a.EventInfo!.ICalUId })
+            .WithQuery(() => e => new
             {
-                Database.Query<UserEntity>()
-                .Where(u => u.State == UserState.Active && u.Mixin<UserWorkLogMixin>().SpecialResourceEndDate.HasValue && u.Mixin<UserWorkLogMixin>().SpecialResourceEndDate!.Value < Clock.Today)
-                .UnsafeUpdate(u => u.Mixin<UserWorkLogMixin>().SpecialResource, u => null);
-                return null;
+                Entity = e,
+                e.Id,
+                e.Date,
+                Locked = e.Locked(),
+                e.State,
+                e.StartTime,
+                e.EndTime,
+                e.Duration,
+                e.User,
+                e.Task,
+                e.Task!.Entity.Project,
+                e.Comment
             });
 
-            BoardController.GetFilter = httpContext =>
+        As.ReplaceExpression((OrderPositionEntity op) => op.ConsumedTime(), op => op.BillableWorkLogs().Sum(bh => bh.Duration) + op.ExternalConsumedTime());
+
+        As.ReplaceExpression((OrderPositionEntity op) => op.BilledTime(), op => op.BillableWorkLogs().Where(bl => bl.Billable!.Document != null).Sum(bh => bh.Duration) +
+            op.ExternalBillableConcepts().Where(ebc => ebc.BilledOn.HasValue).Sum(ebc => ebc.TotalHours));
+
+        As.ReplaceExpression((OrderPositionEntity op) => op.InternalConsumedTime(), op => op.BillableWorkLogs().Sum(bh => bh.Duration));
+
+        As.ReplaceExpression((OrderPositionEntity op) => op.InternalBilledTime(), op => op.BillableWorkLogs().Where(bl => bl.Billable!.Document != null).Sum(bh => bh.Duration));
+
+        TaskLogic.RegisteredTaskInfoExtensions.Add("workLogs", t => Schema.Current.IsAllowed(typeof(WorkLogEntity), true).HasText() ? null : t.WorkLogs().Sum(a => a.Duration));
+
+        SimpleTaskLogic.Register(SpecialResourceTask.ClearExpiredSpecialResource, stc =>
+        {
+            Database.Query<UserEntity>()
+            .Where(u => u.State == UserState.Active && u.Mixin<UserWorkLogMixin>().SpecialResourceEndDate.HasValue && u.Mixin<UserWorkLogMixin>().SpecialResourceEndDate!.Value < Clock.Today)
+            .UnsafeUpdate(u => u.Mixin<UserWorkLogMixin>().SpecialResource, u => null);
+            return null;
+        });
+
+        BoardController.GetFilter = httpContext =>
+        {
+            var onlyBillable = httpContext.Request.Query["onlyBillable"].Only()?.ToBool();
+
+            if (onlyBillable == true)
+                return t => t.ApplicableRule(null)!.ThenOrderPosition != null;
+
+
+            if (onlyBillable == false)
+                return t => t.ApplicableRule(null)!.ThenOrderPosition == null;
+
+            return t => true; ;
+        };
+
+        TaskLogic.BudgetExceeds = t =>
+        {
+            if (t.Budget == null)
+                return false;
+
+            return t.WorkLogs().Sum(w => w.Duration) > t.Budget.Hours;
+        };
+
+        TaskLogic.BillableChange = (t, args) =>
+        {
+            var bcb = args.TryGetArgS<BillableChangeBehaviour>();
+            if (bcb != null)
             {
-                var onlyBillable = httpContext.Request.Query["onlyBillable"].Only()?.ToBool();
-
-                if (onlyBillable == true)
-                    return t => t.ApplicableRule(null)!.ThenOrderPosition != null;
-
-
-                if (onlyBillable == false)
-                    return t => t.ApplicableRule(null)!.ThenOrderPosition == null;
-
-                return t => true; ;
-            };
-
-            TaskLogic.BudgetExceeds = t =>
-            {
-                if (t.Budget == null)
-                    return false;
-
-                return t.WorkLogs().Sum(w => w.Duration) > t.Budget.Hours;
-            };
-
-            TaskLogic.BillableChange = (t, args) =>
-            {
-                var bcb = args.TryGetArgS<BillableChangeBehaviour>();
-                if (bcb != null)
+                using (AuthLogic.Disable())
                 {
-                    using (AuthLogic.Disable())
+                    var oldTask = t.ToLite().Retrieve();
+                    var newRule = t.MyApplicableRule();
+                    var oldRule = oldTask.MyApplicableRule();
+                    if (!oldRule.Is(newRule) && t.WorkLogs().Any())
                     {
-                        var oldTask = t.ToLite().Retrieve();
-                        var newRule = t.MyApplicableRule();
-                        var oldRule = oldTask.MyApplicableRule();
-                        if (!oldRule.Is(newRule) && t.WorkLogs().Any())
+                        if (bcb.Value == BillableChangeBehaviour.Ask)
+                            throw new InvalidOperationException("BillableChangeBehaviour: " + BillableChangeMessage.TheTaskWas0ButNowIs1WhatDoYouWantToDo.NiceToString(
+                                " ".Combine(oldRule?.ToString() ?? BillableChangeMessage.None.NiceToString()),
+                                " ".Combine(newRule?.ToString() ?? BillableChangeMessage.None.NiceToString())
+                                ));
+
+                        t.Save();
+
+                        if (bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ||
+                            bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ||
+                            bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled)
                         {
-                            if (bcb.Value == BillableChangeBehaviour.Ask)
-                                throw new InvalidOperationException("BillableChangeBehaviour: " + BillableChangeMessage.TheTaskWas0ButNowIs1WhatDoYouWantToDo.NiceToString(
-                                    " ".Combine(oldRule?.ToString() ?? BillableChangeMessage.None.NiceToString()),
-                                    " ".Combine(newRule?.ToString() ?? BillableChangeMessage.None.NiceToString())
-                                    ));
+                            var wls =
+                            bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ? t.WorkLogsIncludingFicticious() :
+                            bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ? t.WorkLogsIncludingFicticious().Where(a => a.Date >= Clock.Today.MonthStart().AddMonths(-1)) :
+                            bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled ? t.WorkLogsIncludingFicticious().Where(a => a.Billable!.Document == null) :
+                            throw new UnexpectedValueException(bcb);
 
-                            t.Save();
-
-                            if (bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ||
-                                bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ||
-                                bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled)
+                            foreach (var bl in wls)
                             {
-                                var wls =
-                                bcb == BillableChangeBehaviour.ModifyEveryWorkLogs ? t.WorkLogsIncludingFicticious() :
-                                bcb == BillableChangeBehaviour.ModifyOnlyOpenWorkLogs ? t.WorkLogsIncludingFicticious().Where(a => a.Date >= Clock.Today.MonthStart().AddMonths(-1)) :
-                                bcb == BillableChangeBehaviour.ModifyWorkLogsNotAlreadyBilled ? t.WorkLogsIncludingFicticious().Where(a => a.Billable!.Document == null) :
-                                throw new UnexpectedValueException(bcb);
-
-                                foreach (var bl in wls)
-                                {
-                                    bl.Execute(WorkLogOperation.RecalculateBillable);
-                                }
+                                bl.Execute(WorkLogOperation.RecalculateBillable);
                             }
                         }
                     }
                 }
-            };
+            }
+        };
 
-            new Graph<TaskEntity>.ConstructFromMany<WorkLogEntity>(WorkLogOperation.SetBillableLabelAndRecalculate)
+        new Graph<TaskEntity>.ConstructFromMany<WorkLogEntity>(WorkLogOperation.SetBillableLabelAndRecalculate)
+        {
+            Construct = (wls, args) =>
             {
-                Construct = (wls, args) =>
+                var worklogs = wls.RetrieveList();
+
+                var tasks = worklogs.Select(a => a.Task).Distinct().ToList();
+
+                if (tasks.Count != 1)
+                    throw new ApplicationException(TaskMessage.TheWorkLogsBelongToDifferentTasks0.NiceToString(tasks.ToString(", ")));
+
+                var task = tasks.SingleEx().Retrieve();
+
+                var label = args.TryGetArgC<Lite<LabelEntity>>()?.Retrieve();
+
+                if (label != null)
                 {
-                    var worklogs = wls.RetrieveList();
+                    if (!label.Project.Is(task.Project))
+                        throw new InvalidOperationException($"Label {label} is not from {label.Project}");
 
-                    var tasks = worklogs.Select(a => a.Task).Distinct().ToList();
-
-                    if (tasks.Count != 1)
-                        throw new ApplicationException(TaskMessage.TheWorkLogsBelongToDifferentTasks0.NiceToString(tasks.ToString(", ")));
-
-                    var task = tasks.SingleEx().Retrieve();
-
-                    var label = args.TryGetArgC<Lite<LabelEntity>>()?.Retrieve();
-
-                    if (label != null)
-                    {
-                        if (!label.Project.Is(task.Project))
-                            throw new InvalidOperationException($"Label {label} is not from {label.Project}");
-
-                        if (label.Type == null || label.Type.Kind != LabelKind.Billable)
-                            throw new InvalidOperationException($"Label {label} is not of type Billable");
-                    }
-
-                    task.Labels.RemoveAll(a => a.Type?.Kind == LabelKind.Billable);
-
-                    if (label != null)
-                        task.Labels.Add(label);
-
-                    using (TypeAuthLogic.OverrideTypeAllowed<TaskEntity>(a => a.WithoutCondition(SyncCondition.FullSynchronization)))
-                    {
-                        task.Save();
-                    }
-
-
-                    var proj = task.Project.Retrieve();
-                    if (proj.Mixin<ProjectTaskMixin>().SyncIntegration != null)
-                    {
-                        if (proj.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
-                        {
-                            var tfsSync = new TFSSynchronizer(task.Project);
-
-                            tfsSync.SetAndRemoveLabels(task, label, proj.Labels().Where(a => a.Type!.Kind == LabelKind.Billable).ToList());
-                        }
-                        else
-                            throw new NotImplementedException();
-                    }
-
-                    foreach (var item in worklogs)
-                    {
-                        item.Execute(WorkLogOperation.RecalculateBillable);
-                    }
-
-                    return null;
+                    if (label.Type == null || label.Type.Kind != LabelKind.Billable)
+                        throw new InvalidOperationException($"Label {label} is not of type Billable");
                 }
-            }.Register();
 
+                task.Labels.RemoveAll(a => a.Type?.Kind == LabelKind.Billable);
 
-            new Graph<HolidayCalendarEntity>.Execute(WorkLogOperation.SyncWorkPlans)
-            {
-                Execute = (e, args) =>
+                if (label != null)
+                    task.Labels.Add(label);
+
+                using (TypeAuthLogic.OverrideTypeAllowed<TaskEntity>(a => a.WithoutCondition(SyncCondition.FullSynchronization)))
                 {
-                    var syncPlanModel = args![0] as SyncWorkPlanModel;
-                    SyncWorkLog(e, syncPlanModel!.Task, syncPlanModel.CreationDate, syncPlanModel.MinDate);
-                },
-            }.Register();
+                    task.Save();
+                }
 
-            PermissionLogic.RegisterTypes(typeof(WorklogPermission));
 
-            AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogCreatedForYour, WorkLogAlertMessage.TargetHasBeenCreatedForYour);
-            AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogModifiedForYour);
-            AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogDeletedForYour, WorkLogAlertMessage.Target0HasBeenDeletedForYour);
-            AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogRejected, WorkLogAlertMessage.TargetHasBeenRejected);
+                var proj = task.Project.Retrieve();
+                if (proj.Mixin<ProjectTaskMixin>().SyncIntegration != null)
+                {
+                    if (proj.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                    {
+                        var tfsSync = new TFSSynchronizer(task.Project);
 
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillableTime(), OrderMessage.BillableTime).ForceUnit = "hrs";
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.MicroMacroTime(), OrderMessage.MicroMacroTime).ForceUnit = "hrs";
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.IBOFTime(), OrderMessage.IBOFTime).ForceUnit = "hrs";
-            QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
-            QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.OrderPositionType());
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType()).Do(ex =>
-            {
-                ex.ForceIsAllowed = () => Schema.Current.IsAllowed(typeof(BillingTypeEntity), true);
-                ex.ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(BillingTypeEntity)));
-            });
-            QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
+                        tfsSync.SetAndRemoveLabels(task, label, proj.Labels().Where(a => a.Type!.Kind == LabelKind.Billable).ToList());
+                    }
+                    else
+                        throw new NotImplementedException();
+                }
 
-            QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs";
-            QueryLogic.Expressions.Register((UserEntity u) => u.CurrentProgress()).ForceFormat = "p1";
-            QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
+                foreach (var item in worklogs)
+                {
+                    item.Execute(WorkLogOperation.RecalculateBillable);
+                }
 
-            QueryLogic.Expressions.Register((OrderPositionEntity op) => op.LastBillableWorkLog(), OrderMessage.LastBillableWorkLog);
-
-            QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastWorkLog());
-            QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastTransition());
-            QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastDate()).ForceFormat = "G";
-            QueryLogic.Expressions.Register((TaskEntity t) => t.WorkLogsRecursive(), WorkLogMessage.WorkLogsRecursive);
-            QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHours(), WorkLogMessage.WorkedHours);
-            QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHoursRecursive(), WorkLogMessage.WorkedHoursRecursive);
-
-            Validator.PropertyValidator((WorkLogEntity w) => w.Comment).StaticPropertyValidation = (wl, pi) =>
-            {
-                if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => a.Project.Entity.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory)))
-                    return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
                 return null;
-            };
-
-            QueryLogic.Queries.Register(BillingQuery.LogsByUserAndDate, () => DynamicQueryCore.Auto(
-                from u in Database.Query<UserEntity>()
-                where u.Mixin<UserWorkLogMixin>().Contract != null
-                from cd in Database.Query<CalendarDayEntity>()
-                let wls = Database.Query<WorkLogEntity>().Where(a => a.User.Is(u) && a.Date == cd.Date).Sum(a => a.Duration)
-                let bls = Database.Query<WorkLogEntity>().Where(a => a.User.Is(u) && a.Date == cd.Date && a.Billable != null).Sum(a => a.Duration)
-                let isWeekend = cd.Date.DayOfWeek == DayOfWeek.Saturday || cd.Date.DayOfWeek == DayOfWeek.Sunday
-                let shouldWork = isWeekend ? 0 : u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay
-                let workLocation = Database.Query<WorkLocationLogEntity>().SingleOrDefault(a => a.User.Is(u) && a.Date == cd.Date)
-                select new
-                {
-                    Entity = u,
-                    User = u,
-                    cd.Date,
-                    IsWeekend = isWeekend,
-                    ShouldWork = shouldWork,
-                    WorkLogs = wls,
-                    Overtime = wls - shouldWork,
-                    DateWithLogs = wls == 0 ? null : (DateOnly?)cd.Date,
-                    BillableWorkLogs = bls,
-                    WorkLocation = workLocation == null ? 0 : 1,
-                    InOffice = workLocation != null && workLocation.WorkLocation != WorkLocation.Home ? 1 : 0,
-                })
-                .Column(a => a.WorkLocation, c => { c.OverrideDisplayName = () => WorkLocationLogMessage.WorkLocations.NiceToString(); c.Unit = "days"; })
-                .Column(a => a.InOffice, c => { c.OverrideDisplayName = () => WorkLocationLogMessage.AtTheOffice.NiceToString(); c.Unit = "days"; })
-                );
+            }
+        }.Register();
 
 
-            sb.Include<UserContractEntity>()
-              .WithSave(UserContractOperation.Save)
-              .WithDelete(UserContractOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Name,
-                  e.AverageWorkDay,
-              });
+        new Graph<HolidayCalendarEntity>.Execute(WorkLogOperation.SyncWorkPlans)
+        {
+            Execute = (e, args) =>
+            {
+                var syncPlanModel = args![0] as SyncWorkPlanModel;
+                SyncWorkLog(e, syncPlanModel!.Task, syncPlanModel.CreationDate, syncPlanModel.MinDate);
+            },
+        }.Register();
 
-            sb.Include<SupervisedUserEntity>()
-                .WithUniqueIndex(a => new { a.User, a.Supervisor })
-              .WithSave(SupervisedUserOperation.Save)
-              .WithDelete(SupervisedUserOperation.Delete)
+        PermissionLogic.RegisterTypes(typeof(WorklogPermission));
+
+        AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogCreatedForYour, WorkLogAlertMessage.TargetHasBeenCreatedForYour);
+        AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogModifiedForYour);
+        AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogDeletedForYour, WorkLogAlertMessage.Target0HasBeenDeletedForYour);
+        AlertLogic.RegisterAlertType(WorkLogAlert.WorkLogRejected, WorkLogAlertMessage.TargetHasBeenRejected);
+
+        QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillableTime(), OrderMessage.BillableTime).ForceUnit = "hrs";
+        QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.MicroMacroTime(), OrderMessage.MicroMacroTime).ForceUnit = "hrs";
+        QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.IBOFTime(), OrderMessage.IBOFTime).ForceUnit = "hrs";
+        QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Cost(), OrderMessage.Cost).ForceUnit = "€";
+        QueryLogic.Expressions.Register((WorkLogEntity bl) => bl.Difference(), OrderMessage.Difference);
+        QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.OrderPositionType());
+        QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.BillingType()).Do(ex =>
+        {
+            ex.ForceIsAllowed = () => Schema.Current.IsAllowed(typeof(BillingTypeEntity), true);
+            ex.ForceImplementations = new Box<Implementations?>(Implementations.By(typeof(BillingTypeEntity)));
+        });
+        QueryLogic.Expressions.Register((WorkLogEntity wl) => wl.Locked(), WorkLogMessage.Locked);
+
+        QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs";
+        QueryLogic.Expressions.Register((UserEntity u) => u.CurrentProgress()).ForceFormat = "p1";
+        QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
+
+        QueryLogic.Expressions.Register((OrderPositionEntity op) => op.LastBillableWorkLog(), OrderMessage.LastBillableWorkLog);
+
+        QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastWorkLog());
+        QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastTransition());
+        QueryLogic.Expressions.Register((TaskEntity t) => t.MyLastDate()).ForceFormat = "G";
+        QueryLogic.Expressions.Register((TaskEntity t) => t.WorkLogsRecursive(), WorkLogMessage.WorkLogsRecursive);
+        QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHours(), WorkLogMessage.WorkedHours);
+        QueryLogic.Expressions.Register((TaskEntity t) => t.WorkedHoursRecursive(), WorkLogMessage.WorkedHoursRecursive);
+
+        Validator.PropertyValidator((WorkLogEntity w) => w.Comment).StaticPropertyValidation = (wl, pi) =>
+        {
+            if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => a.Project.Entity.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory)))
+                return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+            return null;
+        };
+
+        QueryLogic.Queries.Register(BillingQuery.LogsByUserAndDate, () => DynamicQueryCore.Auto(
+            from u in Database.Query<UserEntity>()
+            where u.Mixin<UserWorkLogMixin>().Contract != null
+            from cd in Database.Query<CalendarDayEntity>()
+            let wls = Database.Query<WorkLogEntity>().Where(a => a.User.Is(u) && a.Date == cd.Date).Sum(a => a.Duration)
+            let bls = Database.Query<WorkLogEntity>().Where(a => a.User.Is(u) && a.Date == cd.Date && a.Billable != null).Sum(a => a.Duration)
+            let isWeekend = cd.Date.DayOfWeek == DayOfWeek.Saturday || cd.Date.DayOfWeek == DayOfWeek.Sunday
+            let shouldWork = isWeekend ? 0 : u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay
+            let workLocation = Database.Query<WorkLocationLogEntity>().SingleOrDefault(a => a.User.Is(u) && a.Date == cd.Date)
+            select new
+            {
+                Entity = u,
+                User = u,
+                cd.Date,
+                IsWeekend = isWeekend,
+                ShouldWork = shouldWork,
+                WorkLogs = wls,
+                Overtime = wls - shouldWork,
+                DateWithLogs = wls == 0 ? null : (DateOnly?)cd.Date,
+                BillableWorkLogs = bls,
+                WorkLocation = workLocation == null ? 0 : 1,
+                InOffice = workLocation != null && workLocation.WorkLocation != WorkLocation.Home ? 1 : 0,
+            })
+            .Column(a => a.WorkLocation, c => { c.OverrideDisplayName = () => WorkLocationLogMessage.WorkLocations.NiceToString(); c.Unit = "days"; })
+            .Column(a => a.InOffice, c => { c.OverrideDisplayName = () => WorkLocationLogMessage.AtTheOffice.NiceToString(); c.Unit = "days"; })
+            );
+
+
+        sb.Include<UserContractEntity>()
+          .WithSave(UserContractOperation.Save)
+          .WithDelete(UserContractOperation.Delete)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Name,
+              e.AverageWorkDay,
+          });
+
+        sb.Include<SupervisedUserEntity>()
+            .WithUniqueIndex(a => new { a.User, a.Supervisor })
+          .WithSave(SupervisedUserOperation.Save)
+          .WithDelete(SupervisedUserOperation.Delete)
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.User,
+              e.Supervisor,
+          });
+
+        sb.Include<UserDayStateEntity>()
+              .WithSave(UserDayStateOperation.Save)
+              .WithDelete(UserDayStateOperation.Delete)
+              .WithUniqueIndex((UserDayStateEntity ds) => new { ds.User, ds.Date })
               .WithQuery(() => e => new
               {
                   Entity = e,
                   e.Id,
                   e.User,
-                  e.Supervisor,
+                  e.Date,
+                  e.Locked,
               });
 
-            sb.Include<UserDayStateEntity>()
-                  .WithSave(UserDayStateOperation.Save)
-                  .WithDelete(UserDayStateOperation.Delete)
-                  .WithUniqueIndex((UserDayStateEntity ds) => new { ds.User, ds.Date })
-                  .WithQuery(() => e => new
-                  {
-                      Entity = e,
-                      e.Id,
-                      e.User,
-                      e.Date,
-                      e.Locked,
-                  });
+        SupervisedUsersCache = sb.GlobalLazy(() => Database.Query<SupervisedUserEntity>().GroupToFrozenDictionary(a => a.Supervisor, a => a.User), new InvalidateWith(typeof(SupervisedUserEntity)));
 
-            SupervisedUsersCache = sb.GlobalLazy(() => Database.Query<SupervisedUserEntity>().GroupToFrozenDictionary(a => a.Supervisor, a => a.User), new InvalidateWith(typeof(SupervisedUserEntity)));
+        Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => ProjectServer.NotifyOnCommit(e.Task.InDB(t => t.Project));
+        Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
 
-            Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => ProjectServer.NotifyOnCommit(e.Task.InDB(t => t.Project));
-            Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
+        WorkLogGraph.Register();
 
-            WorkLogGraph.Register();
-
-            QueryAuthLogic.SetMaxAutomaticUpgrade(typeof(UserDayStateEntity), QueryAllowed.EmbeddedOnly);
-        }
+        QueryAuthLogic.SetMaxAutomaticUpgrade(typeof(UserDayStateEntity), QueryAllowed.EmbeddedOnly);
     }
 
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Project, dr => dr.Mixin<DomainRoleWorkLogMixin>().WorkLogs);
+        DomainRoleLogic.RegisterDomains<OrderProjectEntity>(op => op.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
+        DomainRoleLogic.RegisterDomains<OrderPositionEntity>(op => op.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
+            getDomainsFunc: op => op.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
+        DomainRoleLogic.RegisterDomains<OrderTimeCategoryEntity>(otc => otc.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
+            getDomainsFunc: otc => otc.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
+        DomainRoleLogic.RegisterDomain<BillingScriptEntity>(bs => bs.Project, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
+        DomainRoleLogic.RegisterDomain<BillingRuleEntity>(br => br.BillingScript.Entity.Project, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
+            getDomainFunc: br => br.BillingScript.RetrieveFromCache().Project);
+        DomainRoleLogic.RegisterDomains<BillingDocumentEntity>(bd => bd.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
+        DomainRoleLogic.RegisterDomains<BillingDocumentFileEntity>(bd => bd.BillingDocument.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
+        DomainRoleLogic.RegisterDomains<ExternalBillableConceptEntity>(eb => eb.OrderPosition.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
+        DomainRoleLogic.RegisterDomains<ResourceLedgerEntity>(rl => rl.BillingDocument!.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
 
-
+        TypeConditionLogic.Register(DomainCondition.Domain_Read,
+            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Read) && o.Customer.Entity.Groups.Contains(cg)),
+            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Read))
+            );
+        TypeConditionLogic.Register(DomainCondition.Domain_Write,
+            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Write) && o.Customer.Entity.Groups.Contains(cg)),
+            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Write))
+            );
+        TypeConditionLogic.Register(DomainCondition.Domain_Admin,
+            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Admin) && o.Customer.Entity.Groups.Contains(cg)),
+            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Admin))
+            );
+    }
 
     [AutoExpressionField]
     public static bool IsSupervised(this Lite<UserEntity> user) => 

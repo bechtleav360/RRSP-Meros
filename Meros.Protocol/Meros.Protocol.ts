@@ -10,6 +10,7 @@ import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
@@ -139,11 +140,20 @@ export interface ProjectProtocolMixin extends Entities.MixinEntity {
   emailTemplate: ProjectEmailTemplateEmbedded | null;
 }
 
+export namespace ProjectProtocolOperation {
+  export const ChangeEncryptionPassword : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectProtocolOperation.ChangeEncryptionPassword");
+}
+
 export const ProjectSecretKeyModel: Type<ProjectSecretKeyModel> = new Type<ProjectSecretKeyModel>("ProjectSecretKeyModel");
 export interface ProjectSecretKeyModel extends Entities.ModelEntity {
   Type: "ProjectSecretKeyModel";
   oldKey: string;
   newKey: string;
+}
+
+export namespace ProtocolCondition {
+  export const Confidential : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "ProtocolCondition.Confidential");
+  export const Private : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "ProtocolCondition.Private");
 }
 
 export const ProtocolEmailRecipientsModel: Type<ProtocolEmailRecipientsModel> = new Type<ProtocolEmailRecipientsModel>("ProtocolEmailRecipientsModel");
