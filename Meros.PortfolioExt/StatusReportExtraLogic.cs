@@ -16,15 +16,15 @@ public static class StatusReportExtraLogic
         {
             CanExecute = e =>
             {
-                if (e.Project.RetrieveFromCache().LastStatusReport() == null)
+                if (e.Domain.RetrieveFromCache().LastStatusReport() == null)
                     return ProjectMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
-                if (e.Project.IsEncrypted())
+                if (e.Domain is Lite<ProjectEntity> proj && proj.IsEncrypted())
                     return ProjectMessage.ProjectEncrypted.NiceToString();
                 return null;
             },
             Execute = (e, _) =>
             {
-                var psr = e.Project.RetrieveFromCache().LastStatusReport()!;
+                var psr = e.Domain.RetrieveFromCache().LastStatusReport()!;
                 psr.RecentMilestones.Add(new MilestoneEmbedded
                 {
                     Milestone = e.Name,

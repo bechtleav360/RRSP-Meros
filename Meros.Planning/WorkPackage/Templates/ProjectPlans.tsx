@@ -70,7 +70,7 @@ export function ProjectPlans(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.
               findOptions={{
                 queryName: MilestoneEntity,
                 filterOptions: [
-                  { token: MilestoneEntity.token(a => a.project), value: ctx.value },
+                  { token: MilestoneEntity.token(a => a.domain), value: ctx.value },
                 ],
               }}
             />

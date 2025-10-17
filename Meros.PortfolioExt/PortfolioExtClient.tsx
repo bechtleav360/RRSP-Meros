@@ -7,7 +7,8 @@ import {
   PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity,
   ProjectInitiationRequestLiteModel, InitiationRequestOperation, ProjectPrioritizationEntity, ProjectPrioritizationOperation,
   PortfolioApprovalOperation, PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel, PlanLevelColorConfigEntity, PlanLevel,
-  DomainRolePortfolioExtMixin, 
+  DomainRolePortfolioExtMixin,
+  ProgramBusinessCaseEntity, 
 } from './Meros.PortfolioExt'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
@@ -29,6 +30,7 @@ import { TypeContext } from '@framework/TypeContext';
 import { EntityLine } from '../../Framework/Signum/React/Lines';
 import { GoalEntity } from '../Meros.Planning/PSC/Meros.Planning.PSC';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
+import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
 
 export namespace PortfolioExtClient {
 
@@ -47,6 +49,19 @@ export namespace PortfolioExtClient {
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
     Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
+    Navigator.addSettings(new EntitySettings(ProgramBusinessCaseEntity, m => import('./Templates/ProgramBusinessCase')));
+
+    SubsClient.registerSub(ProgramEntity, ProgramBusinessCaseEntity, prog => {
+      return Finder.fetchLites({
+        queryName: ProgramBusinessCaseEntity,
+        filterOptions: [{ token: ProgramBusinessCaseEntity.token(bc => bc.program), value: prog }]
+      }).then(list => {
+        var bc = list.singleOrNull();
+        if (bc)
+          return Navigator.API.fetchEntityPack(bc);
+        return Constructor.constructPack(ProgramBusinessCaseEntity, { program: prog });
+      });
+    });
 
     DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.composition, ProjectPrioritizationEntity.tryPropertyRoute(a => a.portfolio));
     DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.definition, PortfolioRelationshipEntity.tryPropertyRoute(a => a.source));

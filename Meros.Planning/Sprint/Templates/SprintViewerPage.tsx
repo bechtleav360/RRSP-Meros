@@ -83,7 +83,7 @@ export default function SprintViewerPage(): React.JSX.Element {
     Finder.fetchEntities({
       queryName: MilestoneEntity,
       filterOptions: [
-        { token: MilestoneEntity.token(m => m.project.id), value: projectId },
+        { token: MilestoneEntity.token(m => m.domain.id), value: projectId },
       ]
     })
     , [projectId])?.groupBy(m => m.targetDate).toObject(gr => gr.key, gr => gr.elements.length);
@@ -366,7 +366,7 @@ export default function SprintViewerPage(): React.JSX.Element {
                               findOptions={{
                                 queryName: MilestoneEntity,
                                 filterOptions: [
-                                  { token: MilestoneEntity.token(a => a.project.id), value: projectId, frozen: true },
+                                  { token: MilestoneEntity.token(a => a.domain.id), value: projectId, frozen: true },
                                   { token: MilestoneEntity.token(a => a.targetDate), value: wd, frozen: true },
                                 ],
                                 columnOptionsMode: "ReplaceAll",

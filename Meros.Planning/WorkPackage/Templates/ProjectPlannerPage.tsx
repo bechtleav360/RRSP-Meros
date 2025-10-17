@@ -615,7 +615,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               var milestones = await Finder.findMany<MilestoneEntity>({
                 queryName: MilestoneEntity,
                 filterOptions: [
-                  { token: MilestoneEntity.token(a => a.project), value: projectPlan.project, frozen: true },
+                  { token: MilestoneEntity.token(a => a.domain), value: projectPlan.project, frozen: true },
                   { token: MilestoneEntity.token(a => a.entity), operation: 'IsNotIn', value: nodes.filter(n => n.node.milestone != null).map(n => n.node.milestone!), frozen: true }
                 ]
               });

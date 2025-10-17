@@ -213,7 +213,9 @@ public enum ProjectMessage
     Parent,
     IsAdmin,
     [Description("No {0} assigned to you")]
-    No0AssignedToYou
+    No0AssignedToYou,
+    [Description("Select {0}")]
+    Select0,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
