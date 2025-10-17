@@ -3,13 +3,13 @@ import { TypeContext, EntityLine, FontAwesomeIcon } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
 import './ProgramBusinessCase.css'
 import { ProgramBusinessCaseMessage, ProgramBusinessCaseEntity } from '../Meros.PortfolioExt';
-import MarkdownLine from '../../Meros.Planning/Base/Templates/MarkdownLine';
 import { RiskEntity } from '../../Meros.Risk/Meros.Risk';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { GoalEntity } from '../../Meros.Planning/PSC/Meros.Planning.PSC';
 import { SearchControl } from '../../../Framework/Signum/React/Search';
 import PSCModal from '../../Meros.Planning/PSC/Templates/PSCModal';
 import Goals from '../../Meros.Planning/PSC/Templates/Goals';
+import HtmlEditorLine from '../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine';
 
 export default function ProgramBusinessCase(p: { ctx: TypeContext<ProgramBusinessCaseEntity> }): React.JSX.Element | string {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
@@ -21,16 +21,16 @@ export default function ProgramBusinessCase(p: { ctx: TypeContext<ProgramBusines
           <div className="col-sm-3">
             <EntityLine ctx={ctx.subCtx(b => b.program)} readOnly view={false} />
           </div>
-          <MarkdownLine ctx={ctx.subCtx(b => b.situation)} />
-          <MarkdownLine ctx={ctx.subCtx(b => b.urgency)} />
-          <MarkdownLine ctx={ctx.subCtx(b => b.impactOnStrategicObjectives)} />
-          <MarkdownLine ctx={ctx.subCtx(b => b.impactOnProcesses)} />
+          <HtmlEditorLine ctx={ctx.subCtx(b => b.situation)} />
+          <HtmlEditorLine ctx={ctx.subCtx(b => b.urgency)} />
+          <HtmlEditorLine ctx={ctx.subCtx(b => b.impactOnStrategicObjectives)} />
+          <HtmlEditorLine ctx={ctx.subCtx(b => b.impactOnProcesses)} />
         </Tab>
 
         <Tab eventKey="direction" className="pbc-tab-vertical-scroll" title={ProgramBusinessCaseMessage.Direction.niceToString()} >
-          <MarkdownLine ctx={ctx.subCtx(b => b.programScope)} />
-          <MarkdownLine ctx={ctx.subCtx(b => b.assumptions)} />
-          <MarkdownLine ctx={ctx.subCtx(b => b.constraints)} />
+          <HtmlEditorLine ctx={ctx.subCtx(b => b.programScope)} />
+          <HtmlEditorLine ctx={ctx.subCtx(b => b.assumptions)} />
+          <HtmlEditorLine ctx={ctx.subCtx(b => b.constraints)} />
         </Tab>
 
         <Tab eventKey="risks" className="pbc-tab-vertical-scroll" title={RiskEntity.nicePluralName()} >
