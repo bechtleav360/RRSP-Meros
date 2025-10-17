@@ -36,11 +36,11 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
   }, [p.ctx.value.temporalId]);
 
   const steps = [
-    { id: 1, label: "Stammdaten", title: "Stammdaten", description: "Erfassen Sie die grundlegenden Projektinformationen entsprechend der PMFlex-Methodik." },
-    { id: 2, label: "Kontext", title: "Kontext", description: "Beschreiben Sie den projektspezifischen Kontext und die Rahmenbedingungen." },
-    { id: 3, label: "Ressourcen & Budget", title: "Ressourcen und Budget", description: "Definieren Sie die finanziellen und personellen Ressourcen für das Projekt." },
-    { id: 4, label: "Beziehungen", title: "Beziehungen", description: "Definieren Sie die Abhängigkeiten und Verbindungen zu anderen Projekten oder Systemen." },
-    { id: 5, label: "Übersicht", title: "Übersicht", description: "Überprüfen Sie alle Eingaben und vervollständigen Sie die PMFlex-Projektdokumentation." }
+    { id: 1, label: ProjectInitiationMessage.MasterData.niceToString(), title: ProjectInitiationMessage.MasterData.niceToString(), description: ProjectInitiationMessage.EnterTheBasicProjectInformationAccordingToThePMFlexMethodology.niceToString() },
+    { id: 2, label: ProjectInitiationMessage.Context.niceToString(), title: ProjectInitiationMessage.Context.niceToString(), description: ProjectInitiationMessage.DescribeTheProjectSpecificContextAndFrameworkConditions.niceToString() },
+    { id: 3, label: ProjectInitiationMessage.ResscourceAndBudget.niceToString(), title: ProjectInitiationMessage.ResscourceAndBudget.niceToString(), description: ProjectInitiationMessage.DefineTheFinancialAndHumanResourcesForTheProject.niceToString() },
+    { id: 4, label: ProjectInitiationMessage.Connections.niceToString(), title: ProjectInitiationMessage.Connections.niceToString(), description: ProjectInitiationMessage.DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems.niceToString() },
+    { id: 5, label: ProjectInitiationMessage.Overview.niceToString(), title: ProjectInitiationMessage.Overview.niceToString(), description: ProjectInitiationMessage.ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation.niceToString() }
   ];
   const totalSteps = steps.length;
 
@@ -129,8 +129,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           <p className="pmflex-step-description">{steps[0].description}</p>
 
           <div className="pmflex-section-header">
-            <div className="pmflex-section-title">Projekt-Grundlagen</div>
-            <div className="pmflex-section-description">Definieren Sie die Basis-Eigenschaften des Projekts</div>
+            <div className="pmflex-section-title">{ProjectInitiationMessage.ProjectBasics.niceToString()}</div>
+            <div className="pmflex-section-description">{ProjectInitiationMessage.DefineTheBasicPropertiesOfTheProject.niceToString()}</div>
           </div>
 
           <div className="pmflex-form-row">
@@ -167,8 +167,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           </div>
 
           <div className="pmflex-section-header">
-            <div className="pmflex-section-title">Verantwortlichkeiten</div>
-            <div className="pmflex-section-description">PMFlex-Rollen und Zuständigkeiten</div>
+            <div className="pmflex-section-title">{ProjectInitiationMessage.Responibilities.niceToString()}</div>
+            <div className="pmflex-section-description">{ProjectInitiationMessage.PMFlexRolesAndResponsibilities.niceToString()}</div>
           </div>
 
           <div className="pmflex-form-row">
@@ -363,30 +363,30 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
           {/* Project Summary */}
           <div className="pmflex-summary-card">
-            <div className="pmflex-summary-header"><FontAwesomeIcon icon="file-pen" /> Projekt-Übersicht</div>
+            <div className="pmflex-summary-header"><FontAwesomeIcon aria-hidden="true" icon="file-pen"/> {ProjectInitiationMessage.ProjectOverview.niceToString()}</div>
             <div className="pmflex-summary-grid">
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">Titel</div>
+                <div className="pmflex-summary-label">{ProjectInitiationMessage.Title.niceToString()}</div>
                 <div className="pmflex-summary-value">{ctx.value.title || '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">Typ</div>
+                <div className="pmflex-summary-label">{ProjectInitiationMessage.Type.niceToString()}</div>
                 <div className="pmflex-summary-value">{ctx.value.type || '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">Portfolio</div>
+                <div className="pmflex-summary-label">{ProjectInitiationMessage.Portfolio.niceToString()}</div>
                 <div className="pmflex-summary-value">{getToString(ctx.value.portfolio) || '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">Manager</div>
+                <div className="pmflex-summary-label">{ProjectInitiationMessage.Manager.niceToString()}</div>
                 <div className="pmflex-summary-value">{getToString(ctx.value.manager) || '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">Aufwand</div>
+                <div className="pmflex-summary-label">{ProjectInitiationMessage.Effort.niceToString()}</div>
                 <div className="pmflex-summary-value">{ctx.value.estimatedEffort ? `${ctx.value.estimatedEffort} PT` : '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">Zieltermin</div>
+                <div className="pmflex-summary-label">{ProjectInitiationMessage.DeliveryDate.niceToString()}</div>
                 <div className="pmflex-summary-value">{ctx.value.targetDeliveryDate || '-'}</div>
               </div>
             </div>
@@ -436,14 +436,14 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
             onClick={previousStep} 
             disabled={currentStep === 1}
           >
-            ← Zurück
+            ← {ProjectInitiationMessage.Back.niceToString()}
           </button>
           <button 
             className="pmflex-btn pmflex-btn-primary" 
             onClick={nextStep}
             disabled={currentStep === totalSteps}
           >
-            Weiter →
+            {ProjectInitiationMessage.Next.niceToString()} →
           </button>
         </div>
       </div>

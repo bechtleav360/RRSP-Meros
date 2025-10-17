@@ -329,6 +329,29 @@ export namespace ProjectInitiationMessage {
   export const HighLevel: MessageKey = new MessageKey("ProjectInitiationMessage", "HighLevel");
   export const BusinessNeedProblemOpportunity: MessageKey = new MessageKey("ProjectInitiationMessage", "BusinessNeedProblemOpportunity");
   export const PleaseProvideTheReasonForDecliningTheRequest: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseProvideTheReasonForDecliningTheRequest");
+  export const MasterData: MessageKey = new MessageKey("ProjectInitiationMessage", "MasterData");
+  export const EnterTheBasicProjectInformationAccordingToThePMFlexMethodology: MessageKey = new MessageKey("ProjectInitiationMessage", "EnterTheBasicProjectInformationAccordingToThePMFlexMethodology");
+  export const Context: MessageKey = new MessageKey("ProjectInitiationMessage", "Context");
+  export const DescribeTheProjectSpecificContextAndFrameworkConditions: MessageKey = new MessageKey("ProjectInitiationMessage", "DescribeTheProjectSpecificContextAndFrameworkConditions");
+  export const ResscourceAndBudget: MessageKey = new MessageKey("ProjectInitiationMessage", "ResscourceAndBudget");
+  export const DefineTheFinancialAndHumanResourcesForTheProject: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheFinancialAndHumanResourcesForTheProject");
+  export const Connections: MessageKey = new MessageKey("ProjectInitiationMessage", "Connections");
+  export const DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems");
+  export const Overview: MessageKey = new MessageKey("ProjectInitiationMessage", "Overview");
+  export const ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation: MessageKey = new MessageKey("ProjectInitiationMessage", "ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation");
+  export const ProjectBasics: MessageKey = new MessageKey("ProjectInitiationMessage", "ProjectBasics");
+  export const DefineTheBasicPropertiesOfTheProject: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheBasicPropertiesOfTheProject");
+  export const Responibilities: MessageKey = new MessageKey("ProjectInitiationMessage", "Responibilities");
+  export const PMFlexRolesAndResponsibilities: MessageKey = new MessageKey("ProjectInitiationMessage", "PMFlexRolesAndResponsibilities");
+  export const Back: MessageKey = new MessageKey("ProjectInitiationMessage", "Back");
+  export const Next: MessageKey = new MessageKey("ProjectInitiationMessage", "Next");
+  export const ProjectOverview: MessageKey = new MessageKey("ProjectInitiationMessage", "ProjectOverview");
+  export const DeliveryDate: MessageKey = new MessageKey("ProjectInitiationMessage", "DeliveryDate");
+  export const Effort: MessageKey = new MessageKey("ProjectInitiationMessage", "Effort");
+  export const Manager: MessageKey = new MessageKey("ProjectInitiationMessage", "Manager");
+  export const Portfolio: MessageKey = new MessageKey("ProjectInitiationMessage", "Portfolio");
+  export const Type: MessageKey = new MessageKey("ProjectInitiationMessage", "Type");
+  export const Title: MessageKey = new MessageKey("ProjectInitiationMessage", "Title");
 }
 
 export const ProjectInitiationRequestLiteModel: Type<ProjectInitiationRequestLiteModel> = new Type<ProjectInitiationRequestLiteModel>("ProjectInitiationRequestLiteModel");
