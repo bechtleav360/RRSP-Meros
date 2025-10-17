@@ -115,8 +115,6 @@ public enum ProjectCharterMessage
     ScheduleAndMilestones,
     TimeFrame,
     ChangeHistory,
-    [Description("Select {0}")]
-    Select0,
     Summary,
     CharterTemplateNotFound,
     BaselineTitle,

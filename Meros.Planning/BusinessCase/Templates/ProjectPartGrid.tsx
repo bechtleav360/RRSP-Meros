@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
-import { ColumnOption, FilterOption, SearchControl } from '../../../../Framework/Signum/React/Search';
+import { ColumnOption, FilterOption, FindOptions, SearchControl } from '../../../../Framework/Signum/React/Search';
 import { BusinessCaseEntity, CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
@@ -16,24 +16,22 @@ import { getQueryKey, PseudoType, Type } from '@framework/Reflection';
 import ProjectDeliverables from '../../PSC/Templates/ProjectDeliverables';
 import ProjectConstraints from '../../PSC/Templates/ProjectConstraints';
 import ProjectAssumptions from '../../PSC/Templates/ProjectAssumptions';
-import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
-import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
+import { ProjectMessage } from '../../../Meros.Project/Meros.Project';
 
-
-export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[] }): React.JSX.Element {
+export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity , type: Type<Entity>, columns: ColumnOption[] }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx;
   return (
     <div>
       <span>{ctx.niceName()}</span>
       <a className="ms-2" href="#"
-        title={ProjectCharterMessage.Select0.niceToString(ctx.niceName())}
+        title={ProjectMessage.Select0.niceToString(ctx.niceName())}
         onClick={async e => {
           e.preventDefault();
           var items = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
-              { token: p.type.typeName == MilestoneEntity.typeName ? 'Project' : 'Domain', value: p.parentEntity.domain, frozen: true },
+              { token: 'Domain', value: p.parentEntity.domain, frozen: true },
               { token: 'Entity', operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true },
             ]
           }, { searchControlProps: { create: false } });
@@ -41,6 +39,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
             return;
 
           items.forEach(g => ctx.value.push(newMListElement(g)));
+          ctx.binding.setValue(ctx.value);
           p.parentEntity.modified = true;
 
           forceUpdate();
@@ -73,7 +72,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
           ],
         }}
         formatters={{
-          'Entity.Id': removeLinkFormatter(ctx, p.parentEntity.Type, forceUpdate),
+          'Entity.Id': removeLinkFormatter(ctx, forceUpdate),
           'Entity.Description': new Finder.CellFormatter((cell, cfc) => <HtmlViewer text={cell} />, true),
         }}
       />
@@ -88,7 +87,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
     <div>
       <span>{ctx.niceName()}</span>
       <a className="ms-2" href="#"
-        title={ProjectCharterMessage.Select0.niceToString(ctx.niceName())}
+        title={ProjectMessage.Select0.niceToString(ctx.niceName())}
         onClick={async e => {
           e.preventDefault();
           var selectedItems = await Finder.findMany({
@@ -142,19 +141,20 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         }}
         formatters={{
           'Entity.Description': new Finder.CellFormatter((cell, cfc) => <HtmlViewer text={cell} />, true),
-          'Entity.Id': removeLinkFormatter(ctx, p.parentEntity.Type, forceUpdate)
+          'Entity.Id': removeLinkFormatter(ctx, forceUpdate)
         }}
       />
     </div>
   );
 }
 
-function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, parentType: PseudoType, onRefresh: () => void) {
+
+function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, onRefresh: () => void): Finder.CellFormatter {
   return (new Finder.CellFormatter((cell, cfc) => <a className='' href='#' onClick={e => {
     e.preventDefault();
     var item = ctx.value.single(i => is(cfc.row.entity, i.element));
     ctx.value.remove(item);
-    ctx.findParentCtx(parentType).value.modified = true;
+    ctx.binding.setValue(ctx.value);
     onRefresh();
   }} ><FontAwesomeIcon icon="x" fontSize="12" color="red" /></a>, false)
   );

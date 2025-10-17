@@ -595,8 +595,8 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }): React.JS
   var milestone = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: MilestoneEntity.token(e => e.name),
     date: MilestoneEntity.token(e => e.targetDate),
-    isEncrypted: MilestoneEntity.token(e => e.project.entity?.enableEncryption),
-    project: MilestoneEntity.token(e => e.project),
+    isEncrypted: MilestoneEntity.token(e => e.domain.entity).cast(ProjectEntity).append(p => p.enableEncryption),
+    project: MilestoneEntity.token(e => e.domain).cast(ProjectEntity),
   }), [p.lite]);
 
   var cryptoKey = useCryptoKey(milestone?.project, milestone?.isEncrypted);

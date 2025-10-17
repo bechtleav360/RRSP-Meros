@@ -9,7 +9,7 @@ public static class MilestoneLogic
 
     [AutoExpressionField]
     public static IQueryable<MilestoneEntity> Milestones(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<MilestoneEntity>().Where(a => a.Project.Is(e)));
+        As.Expression(() => Database.Query<MilestoneEntity>().Where(a => a.Domain.Is(e)));
 
     public static void Start(SchemaBuilder sb)
     {
@@ -24,7 +24,7 @@ public static class MilestoneLogic
                 e.Id,
                 e.Name,
                 e.TargetDate,
-                e.Project
+                e.Domain
             });
 
         MilestoneGraph.Register();

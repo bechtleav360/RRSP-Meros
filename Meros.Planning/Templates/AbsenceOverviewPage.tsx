@@ -22,6 +22,7 @@ import "./Planning.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { PlanningClient, UserAbsence } from '../PlanningClient'
+import { AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 
 export default function AbsenceOverviewPage(): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -206,38 +207,41 @@ function AbsenceOverview(p: {
   return (
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
       {usersAbsences && users && days && days.length > 0 &&
-        <table className="table fix-header-first-column" style={{ width: "initial" }}>
+        <AccessibleTable
+          caption={ResourcePlanMessage.AbsenceOverview.niceToString()}
+          className="table fix-header-first-column"
+          style={{ width: "initial" }}
+          multiselectable={false}>
           <thead className="align-middle text-center" >
-            <tr>
-              <th style={{ minWidth: '250px' }} scope="col">{UserEntity.nicePluralName()}</th>
-              {days.map(day => {
-                var date = DateTime.fromISO(day);
-                return (
-                  <th key={day} className={classes(date.weekday >= 6 && "bg-body-tertiary")} style={{ maxWidth: '150px!important' }} scope="col">{date.toFormat("EEE dd.MM")}</th>
-                );
-              })}
-            </tr>
-          </thead>
+              <tr>
+                <th style={{ minWidth: '250px' }}>{UserEntity.nicePluralName()}</th>
+                  {days.map(day => {
+                    var date = DateTime.fromISO(day);
+                    return (
+                      <th key={day} className={classes(date.weekday >= 6 && "bg-body-tertiary")} style={{ maxWidth: '150px!important' }}>{date.toFormat("EEE dd.MM")}</th>
+                    );
+                  })}
+                </tr>
+            </thead>
           <tbody>
-            {users.map(u => {
-              return (<tr key={u.id}>
-                <td className="ps-5" >
-                  <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
-                </td>
-
-                {days.map(day => {
-                  var userAbsence = usersAbsences[liteKey(u)]?.firstOrNull(ua => ua.date == day);
-                  return (
-                    <td key={day} className="align-middle text-center" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userAbsence) }} >
-                      {is(user, user) && absences?.some(a => a.startDate <= day && a.endDate >= day) && <FontAwesomeIcon icon="envelope" />}
+              {users.map(u => {
+                return (
+                  <tr key={u.id}>
+                    <td className="ps-5" >
+                      <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
                     </td>
-                  )
-                })}
-              </tr>);
-            })
-            }
+
+                    {days.map(day => {
+                      var userAbsence = usersAbsences[liteKey(u)]?.firstOrNull(ua => ua.date == day);
+                      return (
+                        <td key={day} className="align-middle text-center" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userAbsence) }} >
+                          {is(user, user) && absences?.some(a => a.startDate <= day && a.endDate >= day) && <FontAwesomeIcon icon="envelope" />}
+                        </td>)
+                    })}
+                </tr>);
+              })}
           </tbody>
-        </table>}
+      </AccessibleTable>}
     </div>
   );
 }

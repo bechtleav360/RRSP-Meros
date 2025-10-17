@@ -279,7 +279,7 @@ public static class ProtocolLogic
     {
         DomainRoleLogic.RegisterDomain<MeetingProtocolEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
         DomainRoleLogic.RegisterDomain<ProtocolPointEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
-        DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Project, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
+        DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
         DomainRoleLogic.RegisterDomain<ProtocolTemplateEntity>(pt => pt.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
 
         TypeConditionLogic.Register(ProtocolCondition.Confidential, (MeetingProtocolEntity pro) => pro.Domain is Lite<ProjectEntity> && pro.IsConfidential && !pro.Participants.Any(p => p.Member is MemberEntity && ((MemberEntity)p.Member).User.Is(UserEntity.Current)));

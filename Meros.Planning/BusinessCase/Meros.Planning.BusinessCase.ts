@@ -66,7 +66,6 @@ export namespace BusinessCaseMessage {
   export const ChangeHistory: MessageKey = new MessageKey("BusinessCaseMessage", "ChangeHistory");
   export const ShowAdvancedFields: MessageKey = new MessageKey("BusinessCaseMessage", "ShowAdvancedFields");
   export const HideAdvancedFields: MessageKey = new MessageKey("BusinessCaseMessage", "HideAdvancedFields");
-  export const Select0: MessageKey = new MessageKey("BusinessCaseMessage", "Select0");
   export const Summary: MessageKey = new MessageKey("BusinessCaseMessage", "Summary");
   export const BusinessCaseTemplateNotFound: MessageKey = new MessageKey("BusinessCaseMessage", "BusinessCaseTemplateNotFound");
   export const BaselineTitle: MessageKey = new MessageKey("BusinessCaseMessage", "BaselineTitle");
@@ -151,7 +150,6 @@ export namespace ProjectCharterMessage {
   export const ScheduleAndMilestones: MessageKey = new MessageKey("ProjectCharterMessage", "ScheduleAndMilestones");
   export const TimeFrame: MessageKey = new MessageKey("ProjectCharterMessage", "TimeFrame");
   export const ChangeHistory: MessageKey = new MessageKey("ProjectCharterMessage", "ChangeHistory");
-  export const Select0: MessageKey = new MessageKey("ProjectCharterMessage", "Select0");
   export const Summary: MessageKey = new MessageKey("ProjectCharterMessage", "Summary");
   export const CharterTemplateNotFound: MessageKey = new MessageKey("ProjectCharterMessage", "CharterTemplateNotFound");
   export const BaselineTitle: MessageKey = new MessageKey("ProjectCharterMessage", "BaselineTitle");

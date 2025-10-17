@@ -9,6 +9,7 @@ import { SearchValueLine } from '@framework/Search';
 import { ISODocumentEmbedded, ISOReportEntity, ISOReportMessage } from '../Meros.ISO';
 import { ProjectEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import { WCAGRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
 
 
 export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): React.JSX.Element {
@@ -19,17 +20,17 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
   return (
     <div>
       <div className="row">
-        <div className="col-sm-3">
+        <div className="colsm3">
           <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
           <EntityLine ctx={ctx.subCtx(p => p.createdBy)} readOnly />
           <EntityLine ctx={ctx.subCtx(p => p.orderProject)} />
           <SearchValueLine ctx={ctx.subCtx(p => p.orderProject)} valueToken={OrderProjectEntity.token(p => p.state)} />
           <div>
-            <div className="form-group form-group-sm">
-              <label className="col-form-label col-form-label-sm">{ISOReportEntity.nicePropertyName(a => a.fileLocationLink)}</label>
-              <input type="text" className="form-control form-control-sm" defaultValue={fileLocation} onBlur={val => {
+            <div className="formgroup formgroupsm">
+              <label className="colformlabel colformlabelsm">{ISOReportEntity.nicePropertyName(a => a.fileLocationLink)}</label>
+              <input type="text" className="formcontrol formcontrolsm" defaultValue={fileLocation} onBlur={val => {
                 val.preventDefault();
-                var regex = new RegExp(/^[a-zA-Z]+:\/\//);
+                var regex = new RegExp(/^[azAZ]+:\/\//);
                 var value = val.target.value
                 if (!regex.test(value)) {
                   value = 'http://' + value;
@@ -46,46 +47,92 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
             <a href={toAbsoluteUrl(fileLocation)}>{ISOReportMessage.OpenFileLocation.niceToString()}</a>}
           <AutoLine ctx={ctx.subCtx(p => p.comment)} />
         </div>
-        <div className="col-sm-9">
-          <table className="table table-bordered" >
+        <div className="colsm9">
+          <AccessibleTable
+            caption={ISOReportMessage.ISOMandatoryFolders.niceToString()}
+            className="table tablebordered"
+            mapCustomComponents={new Map([[IsoFolderGroup, "tr"]])}
+            multiselectable={false}>
             <thead>
               <tr>
-                <th scope="col" className="col-5">{ISOReportMessage.ISOMandatoryFolders.niceToString()}</th>
-                <th scope="col" className="col-2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.lastStatus)}</th>
-                <th scope="col" className="col-2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.status)}</th>
-                <th scope="col" className="col-3">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.comment)}</th>
+                <th className="col5">{ISOReportMessage.ISOMandatoryFolders.niceToString()}</th>
+                <th className="col2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.lastStatus)}</th>
+                <th className="col2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.status)}</th>
+                <th className="col3">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.comment)}</th>
               </tr>
             </thead>
             <tbody>
-              <IsoFolderGroup ctx={ctx.subCtx(p => p.offeringGroupFolder)} msg={ISOReportMessage.OfferingAndContracting.niceToString()} rawspan={4 } />
-              <tr> <td>{ISOReportMessage.OfferingAndContractManagement.niceToString()} </td> </tr>
-              <tr> <td>{ISOReportMessage.Contracts.niceToString()} </td> </tr>
-              <tr> <td>{ISOReportMessage.ChangeContracts.niceToString()} </td> </tr>
+              <IsoFolderGroup
+                ctx={ctx.subCtx(p => p.offeringGroupFolder)}
+                msg={ISOReportMessage.OfferingAndContracting.niceToString()}
+                rawspan={4} />
+              <tr>
+                <td>{ISOReportMessage.OfferingAndContractManagement.niceToString()}</td>
+              </tr>
+              <tr>
+                <td>{ISOReportMessage.Contracts.niceToString()}</td>
+              </tr>
+              <tr>
+                <td>{ISOReportMessage.ChangeContracts.niceToString()}</td>
+              </tr>
 
-              <IsoFolderGroup ctx={ctx.subCtx(p => p.reportingGroupFolder)} msg={ISOReportMessage.Reporting.niceToString()} rawspan={4} />
-              <tr> <td>{ISOReportMessage.PerformanceRecords.niceToString()} </td> </tr>
-              <tr> <td>{ISOReportMessage.Protocols.niceToString()} </td> </tr>
-              <tr> <td>{ISOReportMessage.StatusReports.niceToString()} </td> </tr>
+              <IsoFolderGroup
+                ctx={ctx.subCtx(p => p.reportingGroupFolder)}
+                msg={ISOReportMessage.Reporting.niceToString()}
+                rawspan={4} />
+              <tr>
+                <td>{ISOReportMessage.PerformanceRecords.niceToString()}</td>
+              </tr>
+              <tr>
+                <td>{ISOReportMessage.Protocols.niceToString()}</td>
+              </tr>
+              <tr>
+                <td>{ISOReportMessage.StatusReports.niceToString()}</td>
+              </tr>
 
-              <IsoFolderGroup ctx={ctx.subCtx(p => p.configurationGroupFolder)} msg={ISOReportMessage.ConfigurationAndChangeManagement.niceToString()} rawspan={2} />
-              <tr> <td>{ISOReportMessage.PreparationChangeProcedures.niceToString()} </td> </tr>
+              <IsoFolderGroup
+                ctx={ctx.subCtx(p => p.configurationGroupFolder)}
+                msg={ISOReportMessage.ConfigurationAndChangeManagement.niceToString()}
+                rawspan={2} />
+              <tr>
+                <td>{ISOReportMessage.PreparationChangeProcedures.niceToString()}</td>
+              </tr>
 
-              <IsoFolderGroup ctx={ctx.subCtx(p => p.logisticGroupFolder)} msg={ISOReportMessage.LogisticsElements.niceToString()} rawspan={3} />
-              <tr> <td>{ISOReportMessage.Concepts.niceToString()} </td> </tr>
-              <tr> <td>{ISOReportMessage.Documentation.niceToString()} </td> </tr>
+              <IsoFolderGroup
+                ctx={ctx.subCtx(p => p.logisticGroupFolder)}
+                msg={ISOReportMessage.LogisticsElements.niceToString()}
+                rawspan={3} />
+              <tr>
+                <td>{ISOReportMessage.Concepts.niceToString()}</td>
+              </tr>
+              <tr>
+                <td>{ISOReportMessage.Documentation.niceToString()}</td>
+              </tr>
 
-              <IsoFolderGroup ctx={ctx.subCtx(p => p.planningGroupFolder)} msg={ISOReportMessage.PlanningAndControl.niceToString()} rawspan={3} />
-              <tr> <td>{ISOReportMessage.Organization.niceToString()} </td> </tr>
-              <tr> <td>{ISOReportMessage.RiskManagement.niceToString()} </td> </tr>
+              <IsoFolderGroup
+                ctx={ctx.subCtx(p => p.planningGroupFolder)}
+                msg={ISOReportMessage.PlanningAndControl.niceToString()}
+                rawspan={3} />
+              <tr>
+                <td>{ISOReportMessage.Organization.niceToString()}</td>
+              </tr>
+              <tr>
+                <td>{ISOReportMessage.RiskManagement.niceToString()}</td>
+              </tr>
             </tbody>
-          </table>
-          <table className="table table-bordered">
+          </AccessibleTable>
+
+          <AccessibleTable
+            caption={ISOReportMessage.ISODocuments.niceToString()}
+            className="table tablebordered"
+            mapCustomComponents={new Map([[IsoDocument, "tr"]])}
+            multiselectable={false}>
             <thead>
               <tr>
-                <th scope="col" className="col-5">{ISOReportMessage.ISODocuments.niceToString()}</th>
-                <th scope="col" className="col-2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.lastStatus)}</th>
-                <th scope="col" className="col-2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.status)}</th>
-                <th scope="col" className="col-3">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.comment)}</th>
+                <th className="col5">{ISOReportMessage.ISODocuments.niceToString()}</th>
+                <th className="col2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.lastStatus)}</th>
+                <th className="col2">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.status)}</th>
+                <th className="col3">{ISOReportEntity.nicePropertyName(a => a.offeringGroupFolder.comment)}</th>
               </tr>
             </thead>
             <tbody>
@@ -97,7 +144,7 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
               <IsoDocument ctx={ctx.subCtx(p => p.backlogReference)} />
               <IsoDocument ctx={ctx.subCtx(p => p.listOfContactPersons)} />
             </tbody>
-          </table>
+          </AccessibleTable>
         </div>
       </div>
     </div>
@@ -105,12 +152,12 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
 }
 
 
-function IsoDocument(p: { ctx: TypeContext<ISODocumentEmbedded>}) {
+function IsoDocument(p: { ctx: TypeContext<ISODocumentEmbedded> }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "None" });
   return (
-    <tr style={{ verticalAlign: "middle" }}>
-      <td scope="row">{ctx.niceName()}</td>
-      <td> <div className="rounded-circle"
+    <WCAGRow style={{ verticalAlign: "middle" }}>
+      <td>{ctx.niceName()}</td>
+      <td> <div className="roundedcircle"
         style={{
           width: "20px",
           height: "20px",
@@ -119,21 +166,21 @@ function IsoDocument(p: { ctx: TypeContext<ISODocumentEmbedded>}) {
           backgroundColor: getStatusColor(ctx.value.lastStatus)
         }}
       /> </td>
-      <td>       
-        {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} /> }
+      <td>
+        {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} />}
       </td>
       <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
-    </tr>
+    </WCAGRow>
   );
 }
 
-function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string, rawspan: number}) {
+function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string, rawspan: number }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "None" });
   return (
-    <tr style={{ borderColor: "#dee2e6", borderTopWidth: "2px", verticalAlign:"middle" }}>
+    <WCAGRow style={{ borderColor: "#dee2e6", borderTopWidth: "2px", verticalAlign: "middle" }} >
       <td> {p.msg} </td>
-      <td rowSpan={p.rawspan} className="text-center">
-        <div className="rounded-circle" style={{
+      <td rowSpan={p.rawspan} className="textcenter">
+        <div className="roundedcircle" style={{
           width: "20px",
           height: "20px",
           marginLeft: "auto",
@@ -145,7 +192,7 @@ function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string,
         {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} />}
       </td>
       <td rowSpan={p.rawspan}> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
-    </tr>
+    </WCAGRow>
   );
 }
 
@@ -157,7 +204,7 @@ function getStatusColor(status: ProgressType | undefined | null): string {
 
 export function ColorCircle(p: { status: ProgressType | undefined }): React.JSX.Element {
 
-  return (<div className="rounded-circle"
+  return (<div className="roundedcircle"
     style={{
       width: "20px",
       height: "20px",
@@ -180,7 +227,7 @@ export function IsoDocumentCell(p: { cell: ISODocumentEmbedded }): React.JSX.Ele
           </div>
         </Tooltip>
       }>
-      <div style={{ display: "inline-block", color: getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
+      <div style={{ display: "inlineblock", color: getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
     </OverlayTrigger>
   );
 }
