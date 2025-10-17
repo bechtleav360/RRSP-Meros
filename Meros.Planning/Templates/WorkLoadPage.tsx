@@ -22,18 +22,12 @@ import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
 import { ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
+import { WCAGRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 
 interface PlanPack {
   dictionary: {
     [date: string]: { [user: string]: DayPlanEntity }
   }
-}
-
-interface PlanInfo {
-  user: Lite<UserEntity>;
-  date: string;
-  availableTime: number;
-  remainingTime: number;
 }
 
 export default function WorkLoadPage(): React.JSX.Element {
@@ -371,10 +365,10 @@ function WorkLoad(p: {
     return range.days.map(d => p.dayPlans[d]).notNull().flatMap(dic => Object.values(dic));
   }
 
-  function renderPlannedPercent() {
+  function RenderPlannedPercent() {
     return (
       <>
-        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <tr key={ui.user.id} >
+        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <WCAGRow key={ui.user.id} >
           <td className="ps-5">
             <a className="d-flex align-items-center" href="#" onClick={e => {
               e.preventDefault();
@@ -403,7 +397,7 @@ function WorkLoad(p: {
                 </div>
               </td>);
           })}
-        </tr>)}
+        </WCAGRow>)}
       </>
     );
   }
@@ -411,7 +405,12 @@ function WorkLoad(p: {
   return (
     <div className={classes("mt-3")} style={{ maxHeight: '75vh', overflow: 'auto' }} >
       {ranges && ranges.length > 0 &&
-        <table className="table table-hover-soft" style={{ width: "initial" }}>
+        <AccessibleTable
+          caption={UserWorkLoadModel.niceName()}
+          className="table table-hover-soft"
+          style={{ width: "initial" }}
+          mapCustomComponents={new Map([[RenderPlannedPercent, "tr"]])}
+          multiselectable={false}>
           <thead className="align-middle text-center" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
             <tr>
               <th style={{ minWidth: '250px' }} scope="col">{UserEntity.nicePluralName()}&nbsp;
@@ -441,13 +440,12 @@ function WorkLoad(p: {
             </tr>
           </thead>
           <tbody>
-            {renderPlannedPercent()}
+            <RenderPlannedPercent />
           </tbody>
-        </table>}
+        </AccessibleTable>}
     </div>
   );
 }
-
 
 export interface ProjectSprintInfo {
   project: Lite<ProjectEntity>;

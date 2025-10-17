@@ -101,7 +101,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
       <EntityDetail ctx={modelCtx.subCtx(c => c.test)}
         onChange={forceUpdate}
         formSize="xs"
-        formGroupHtmlAttributes={{ style: { backgroundColor: "#fff8e9", marginTop: "0px" } }}
+        formGroupHtmlAttributes={{ style: { marginTop: "0px" } }}
         getComponent={ectx =>
           <div className="row">
             <div className={classes(tableMode ? "col-sm-4" : "col-sm-8")} >
