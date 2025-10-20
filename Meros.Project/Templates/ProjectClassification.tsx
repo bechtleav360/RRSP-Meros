@@ -31,7 +31,7 @@ function ProjectClassificationModal(p: { project: Lite<ProjectEntity> } & IModal
 
       <div className="modal-header">
         <h4 className="modal-title">
-          <FontAwesomeIcon icon='compass' color='lightblue' className='mx-3' /> {ProjectClassificationMessage.ProjectClassificationAndTailoringWizard.niceToString()}
+          <FontAwesomeIcon aria-hidden={true} icon='compass' color='lightblue' className='mx-3' /> {ProjectClassificationMessage.ProjectClassificationAndTailoringWizard.niceToString()}
         </h4>
         <button type="button" className="btn-close" onClick={() => setShow(false)} />
       </div>
@@ -50,7 +50,7 @@ function ProjectClassificationModal(p: { project: Lite<ProjectEntity> } & IModal
             </ul>
             <button className="btn btn-primary" onClick={() => setMode('wizard')}>
               {ProjectClassificationMessage.Start.niceToString()}
-              <FontAwesomeIcon icon='arrow-right' color='lightblue' className='ms-2' />
+              <FontAwesomeIcon aria-hidden={true} icon='arrow-right' color='lightblue' className='ms-2' />
             </button>
           </div>
         )}

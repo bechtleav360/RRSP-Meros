@@ -87,7 +87,7 @@ export default function BoardPage(): React.JSX.Element {
                                   BoardMessage.NotBillableTasks.niceToString()}
               className={classes("m-1 btn", onlyBillable == undefined ? "btn-tertiary" : onlyBillable == true ? "btn-warning" : "btn-info")} style={{ height: "35px" }}
               onClick={() => setOnlyBillable(onlyBillable == null ? true : onlyBillable ? false : undefined)}>
-              <FontAwesomeIcon icon={onlyBillable == false ? ["fab", "creative-commons-nc-eu"] : "euro-sign"} />
+              <FontAwesomeIcon aria-hidden={true} icon={onlyBillable == false ? ["fab", "creative-commons-nc-eu"] : "euro-sign"} />
             </button>
             <AutoLine ctx={ctx.subCtx(a => a.search)}
               onChange={() => setFilterChanges(a => a + 1)} />

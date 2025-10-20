@@ -111,7 +111,7 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
         }}
         title={ProjectCharterMessage.CloneAndEdit.niceToString()}>
         <span>
-          <FontAwesomeIcon icon={"pen-to-square"} />
+          <FontAwesomeIcon aria-hidden={true} icon={"pen-to-square"} />
         </span>
       </button>}
     />

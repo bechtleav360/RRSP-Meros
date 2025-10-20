@@ -91,7 +91,7 @@ export default function ProgramBusinessCase(p: { ctx: TypeContext<ProgramBusines
                     .then(r => sc.doSearch({ force: true })); 
                 }}
                 style={{ color: "gray" }}>
-                <FontAwesomeIcon icon="edit" /> {ProgramBusinessCaseMessage.EditGoals.niceToString()}
+                <FontAwesomeIcon aria-hidden={true} icon="edit" /> {ProgramBusinessCaseMessage.EditGoals.niceToString()}
               </button>,
               order: -1
             }]}

@@ -90,7 +90,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
               cellHtmlAttributes: ectx => ({ style: { backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
               template: ectx => <div className='d-flex align-items-center'>
                 <AutoLine ctx={ectx.subCtx(r => r.isHeader)} onChange={forceUpdate}/>
-                {ectx.value.isHeader && <a className='ms-2' href="#" style={{visibility: modelCtx.value.task ? 'hidden' : undefined}} onClick={e => {
+                {ectx.value.isHeader && <a className='ms-2' href="#" role="button" tabIndex={0} style={{visibility: modelCtx.value.task ? 'hidden' : undefined}} onClick={e => {
                   e.preventDefault();
                   setTaskHasFocus(false);
                   setCollapsedHeaders(list => {
@@ -98,7 +98,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                       return [...list.filter(l => !is(l, ectx.value))];
                     return [...list, ectx.value];
                   });
-                }}><FontAwesomeIcon icon={collapsedHeaders.some(c => is(c, ectx.value)) ? "chevron-right" : "chevron-down"} /></a>}
+                }}><FontAwesomeIcon aria-hidden={true} icon={collapsedHeaders.some(c => is(c, ectx.value)) ? "chevron-right" : "chevron-down"} /></a>}
               </div>,
               header: <div style={{ writingMode: 'vertical-lr' }}>
               <div><small>{RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.isHeader)}</small></div>
@@ -109,7 +109,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
               header: <div className='h-100 d-flex flex-column justify-content-between' >
                 <div className='d-flex justify-content-end'>
                   {RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.roles)}
-                  <a className='ms-1' href="#" title={RasciMessage.ConfigRoles.niceToString()}
+                  <a className='ms-1' role="button" tabIndex={0} href="#" title={RasciMessage.ConfigRoles.niceToString()}
                     onClick={e => {
                       e.preventDefault();
                       MessageModal.show({
@@ -127,16 +127,16 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                             });
                             return Promise.resolve(true);
                           }} />,
-                        title: <><FontAwesomeIcon icon="users" />&nbsp;{RasciMessage.ConfigRoles.niceToString()} </>,
+                        title: <><FontAwesomeIcon aria-hidden={true} icon="users" />&nbsp;{RasciMessage.ConfigRoles.niceToString()} </>,
                         buttons: 'ok'
                       });
-                    }}> <FontAwesomeIcon icon="gear" /></a>
+                    }}> <FontAwesomeIcon aria-hidden={true} icon="gear" /></a>
                 </div>
                 <div>{RASCIMatrixTemplateEntity.nicePropertyName(t => t.tasks)}</div>
               </div>,
               template: (ectx) => <AutoFocus disabled={!taskHasFocus} ><TextBoxLine 
                 ctx={ectx.subCtx(r => r.task)}                
-                extraButtons={ebc => <a href='#' style={{ marginLeft: 1, marginRight: 2 }} className="sf-line-button input-group-text" title={RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.description)}
+                extraButtons={ebc => <a href='#' role="button" tabIndex={0} style={{ marginLeft: 1, marginRight: 2 }} className="sf-line-button input-group-text" title={RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.description)}
                   onClick={e => {
                     e.preventDefault();
                     MessageModal.show({
@@ -147,7 +147,7 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
                       title: RASCIMatrixTemplateTaskEntity.nicePropertyName(t => t.description),
                       buttons: 'ok'
                     }).then(m => forceUpdate());
-                  }}><FontAwesomeIcon icon='ellipsis' /></a>}
+                  }}><FontAwesomeIcon aria-hidden={true} icon='ellipsis' /></a>}
                 valueHtmlAttributes={{
                   onFocus:() => setTaskHasFocus(true),
                   title: ectx.value.description ?? undefined, style: { fontWeight: ectx.value.isHeader ? 'bold' : undefined },

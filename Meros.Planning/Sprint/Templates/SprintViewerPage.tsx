@@ -292,14 +292,14 @@ export default function SprintViewerPage(): React.JSX.Element {
         </div>
         <div className="col-sm-2 d-flex mt-4">
           {sprint && <>
-            <a className="me-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w - 1); }} style={arrowStyle(weekNumber > 1)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
+            <a className="me-2" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); setWeekNumber(w => w - 1); }} style={arrowStyle(weekNumber > 1)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </a>
             <h6 className="my-2" style={{ color: "navy" }}><strong>{SprintMessage.Week0.niceToString(weekNumber)}</strong></h6>
-            <a className="ms-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w + 1); }} style={arrowStyle(weekNumber < sprintDuration)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
+            <a className="ms-2" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); setWeekNumber(w => w + 1); }} style={arrowStyle(weekNumber < sprintDuration)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </a>
-            <a className="ms-4" href="#" style={arrowStyle(true)} onClick={e => {
+            <a className="ms-4" href="#" role="button" tabIndex={0} style={arrowStyle(true)} onClick={e => {
               e.preventDefault();
               if (weekIsLocked) {
                 sprint!.lockedWeeks.remove(weekIsLocked);
@@ -309,9 +309,9 @@ export default function SprintViewerPage(): React.JSX.Element {
               sprint!.modified = true;
               Operations.API.executeEntity(sprint!, SprintOperation.Save).then(p => reloadSprint());
             }} >
-              <FontAwesomeIcon icon={weekIsLocked ? "lock" : "lock-open"} color={weekIsLocked ? "black" : "orange"} />
+              <FontAwesomeIcon aria-hidden={true} icon={weekIsLocked ? "lock" : "lock-open"} color={weekIsLocked ? "black" : "orange"} />
             </a>
-            <a className="ms-4" href="#" style={arrowStyle(true)} onClick={e => {
+            <a className="ms-4" href="#" role="button" tabIndex={0} style={arrowStyle(true)} onClick={e => {
               e.preventDefault();
               MessageModal.show({
                 title: '',
@@ -325,7 +325,7 @@ export default function SprintViewerPage(): React.JSX.Element {
                 buttons: 'ok'
               });
             }} >
-              <FontAwesomeIcon icon="question" color="navy" />
+              <FontAwesomeIcon aria-hidden={true} icon="question" color="navy" />
             </a>
           </>}
         </div>
@@ -589,7 +589,12 @@ function SprintDay(p: {
                   p.onTaskSelected(tasks as Lite<TaskEntity>[]);
               });
             }}><small>{SprintMessage.SelectTask.niceToString()}</small></a>
-            <a className="text-secondary ms-4" href="#" title={SprintMessage.CreateNewTask.niceToString()} onClick={async e => {
+            <a className="text-secondary ms-4"
+              href="#"
+              title={SprintMessage.CreateNewTask.niceToString()}
+              role="button"
+              tabIndex={0}
+              onClick={async e => {
               e.preventDefault();
               var newTask = await Constructor.construct(TaskEntity, { project: p.project, assignedTo: p.user });
               if (!newTask)
@@ -606,7 +611,7 @@ function SprintDay(p: {
               var task = await Navigator.view(newTask);
               if (task)
                 p.onTaskSelected([toLite(task)]);
-            }}><FontAwesomeIcon icon="plus" /></a>
+            }}><FontAwesomeIcon aria-hidden={true} icon="plus" /></a>
           </div>}
         </div>)}
     </Droppable >
@@ -624,13 +629,17 @@ function Task(p: { index: number, parentKey: string, taskInfo: TaskInfo, sprintD
         {...providedDraggable.dragHandleProps}
       >
         <div className="d-flex" style={{ overflow: 'hidden', textOverflow: 'clip' }}>
-          {!p.locked && <a className='me-1' href="#" onClick={e => {
+          {!p.locked && <a className='me-1'
+            href="#"
+            role="button"
+            tabIndex={0}
+            onClick={e => {
             e.preventDefault();
 
             var t = p.sprintDay.tasks.single(t => is(t.element, task));
             p.sprintDay.tasks.remove(t);
             p.onSave(p.sprintDay);
-          }}><FontAwesomeIcon icon='xmark' color='red' /></a>}
+            }}><FontAwesomeIcon aria-hidden={true} icon='xmark' color='red' /></a>}
           <small><EntityLink lite={task} onNavigated={() => p.onReload()} /></small>
         </div>
         <div className='d-flex justify-content-between'>
@@ -658,8 +667,8 @@ function MoodScale(p: { sprintDay?: SprintDayEntity | null, onMoodSelected: (moo
     var color = sd == null || sd.mood != mood ? nullColor : sd.mood == 'Great' ? "green" : sd.mood == 'Good' ? "lightgreen" : sd.mood == 'SoSo' ? "gold" : sd.mood == 'Bad' ? "orange" : "red";
     if (p.locked)
       return <div className="me-2"><FontAwesomeIcon size={'2x'} icon={icon} color={color} /></div>;
-    return <div className="me-2"> <a href="#" onClick={e => { e.preventDefault(); p.onMoodSelected(mood); }} >
-      <FontAwesomeIcon size={'2x'} icon={icon} color={color} /></a></div>;
+    return <div className="me-2"> <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); p.onMoodSelected(mood); }} >
+      <FontAwesomeIcon aria-hidden={true} size={'2x'} icon={icon} color={color} /></a></div>;
   }
 
   return (
@@ -753,10 +762,14 @@ function ActionTracker(p: { projectId: string }) {
 
   return (
     <div className='d-flex flex-column'>
-      <div ><a href="#" style={{ float: 'right' }} onClick={e => {
+      <div ><a href="#"
+        style={{ float: 'right' }}
+        role="button"
+        tabIndex={0}
+        onClick={e => {
         e.preventDefault();
         Navigator.view(ProtocolPointEntity.New({ domain: newLite(ProjectEntity, p.projectId), type: taskType, state: 'Open' })).then(p => p && setRefreshCount(i => i + 1));
-      }}><FontAwesomeIcon icon="plus-circle" /></a></div>
+        }}><FontAwesomeIcon aria-hidden={true} icon="plus-circle" /></a></div>
 
       {groups.map(g => <div className='mb-2' key={g.key} style={{ color: gradient.getColor(g.key / maxPrio).toString() }}><strong >{ProtocolPointEntity.nicePropertyName(pp => pp.priority)}: {g.key}</strong>
         {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }} onClick={e => {

@@ -227,7 +227,12 @@ export function IsoDocumentCell(p: { cell: ISODocumentEmbedded }): React.JSX.Ele
           </div>
         </Tooltip>
       }>
-      <div style={{ display: "inlineblock", color: getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
+      <div style={{ display: "inlineblock", color: getStatusColor(p.cell.status) }}>
+        <FontAwesomeIcon
+          icon={p.cell.comment ? "circle-info" : "circle"}
+          title={p.cell.comment ?? ISOReportMessage.NoComment.niceToString()}
+          aria-label={p.cell.comment ?? ISOReportMessage.NoComment.niceToString()}/>
+      </div>
     </OverlayTrigger>
   );
 }

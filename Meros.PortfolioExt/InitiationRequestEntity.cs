@@ -268,7 +268,37 @@ public enum ProjectInitiationMessage
     [Description("Business Need/ Problem / Opportunity")]
     BusinessNeedProblemOpportunity,
     [Description("Please provide the reason for declining the request:")]
-    PleaseProvideTheReasonForDecliningTheRequest
+    PleaseProvideTheReasonForDecliningTheRequest,
+
+    MasterData,
+    [Description("Enter the basic project information according to the PMFlex methodology.")]
+    EnterTheBasicProjectInformationAccordingToThePMFlexMethodology,
+    Context,
+    [Description("Describe the project-specific context and framework conditions.")]
+    DescribeTheProjectSpecificContextAndFrameworkConditions,
+    ResscourceAndBudget,
+    [Description("Define the financial and human resources for the project.")]
+    DefineTheFinancialAndHumanResourcesForTheProject,
+    Connections,
+    [Description("Define the dependencies and connections to other projects or systems.")]
+    DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems,
+    Overview,
+    [Description("Review all entries and complete the PMFlex project documentation.")]
+    ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation,
+    ProjectBasics,
+    DefineTheBasicPropertiesOfTheProject,
+    Responibilities,
+    [Description("PMFlex roles and responsibilities")]
+    PMFlexRolesAndResponsibilities,
+    Back,
+    Next,
+    ProjectOverview,
+    DeliveryDate,
+    Effort,
+    Manager,
+    Portfolio,
+    Type, 
+    Title,
 }
 
 public class ProjectInitiationRequestLiteModel : ModelEntity

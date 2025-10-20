@@ -280,7 +280,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
           message: <div>
             <p>{ResourcePlanMessage.ThereAreSomeUnsavedPlansContinueAnyway.niceToString()}</p>
           </div>,
-          buttonContent: b => b == "yes" ? <span><FontAwesomeIcon icon={"arrow-rotate-left"} />&nbsp;{ResourcePlanMessage.LoseChangesAndContinue.niceToString()}</span> : undefined,
+          buttonContent: b => b == "yes" ? <span><FontAwesomeIcon aria-hidden={true} icon={"arrow-rotate-left"} />&nbsp;{ResourcePlanMessage.LoseChangesAndContinue.niceToString()}</span> : undefined,
           buttons: "yes_cancel",
         });
 
@@ -376,8 +376,8 @@ export default function ResourcePlanningPage(): React.JSX.Element {
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
+            <a className="me-1" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </a>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={e => {
@@ -387,15 +387,15 @@ export default function ResourcePlanningPage(): React.JSX.Element {
                 forceUpdate();
               })
             }} />
-            <a href="#" onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
+            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </a>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
+            <a className="me-1" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </a>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={e => {
               confirmMakeChanges(e.newValue, e.oldValue).then(r => {
@@ -404,8 +404,8 @@ export default function ResourcePlanningPage(): React.JSX.Element {
                 forceUpdate();
               })
             }} />
-            <a href="#" onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
+            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </a>
           </div>
         </div>
@@ -416,7 +416,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
           title={(model.viewType != "Monthly" || model.valueType == 'TypicalDay') ? ResourcePlanMessage.ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay.niceToString() : undefined}>
           <button className="btn btn-secondary mx-2" onClick={handleExportPlanToExcel} disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} >{ResourcePlanMessage.ExportToExcel.niceToString()} </button>
         </div>}
-        <a style={{ float: 'right' }} href="#" role="button" title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} aria-label={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }} >
+        <a style={{ float: 'right' }} href="#" role="button" tabIndex={0} title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} aria-label={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }} >
           <FontAwesomeIcon aria-hidden="true" icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"} />
         </a>
 
@@ -972,7 +972,7 @@ function ResourcePlanner(p: {
         message: <div>
           <p>{ResourcePlanMessage.AreYouSureYouWantToRemove0ProjectFrom1Group.niceToString(getToString(project), getToString(model.userOrGroup))}</p>
         </div>,
-        buttonContent: b => b == "yes" ? <span><FontAwesomeIcon icon={"circle-minus"} />&nbsp;{ResourcePlanMessage.RemoveProjectFromGroup.niceToString()}</span> : undefined,
+        buttonContent: b => b == "yes" ? <span><FontAwesomeIcon aria-hidden={true} icon={"circle-minus"} />&nbsp;{ResourcePlanMessage.RemoveProjectFromGroup.niceToString()}</span> : undefined,
         buttons: "yes_cancel",
       });
 
@@ -1106,7 +1106,7 @@ function ResourcePlanner(p: {
 
   function renderChevron(name: string) {
     return (
-      listHasManyUsers && <a href="#" role="button" title={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} aria-label={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} onClick={() => setShowDetail({ ...showDetail, [name]: !showDetail[name] })}
+      listHasManyUsers && <a href="#" role="button" tabIndex={0} title={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} aria-label={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} onClick={() => setShowDetail({ ...showDetail, [name]: !showDetail[name] })}
         style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }}>
         <FontAwesomeIcon aria-hidden="true" icon={showDetail[name] ? "chevron-down" : "chevron-right"} />&nbsp;
       </a>
@@ -1443,7 +1443,7 @@ function ResourcePlanner(p: {
                     <span>
                       {renderChevron(projectLabelCaption)}
                       <EntityLink lite={projectLabel.project} /> {projectLabel.label && <EntityLink lite={projectLabel.label} />}
-                      {projectLabel.label == null && !ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" role="button" title={ResourcePlanMessage.OptionsForProjectMember.niceToString()} aria-label={ResourcePlanMessage.OptionsForProjectMember.niceToString()} onClick={e => {
+                      {projectLabel.label == null && !ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" role="button" tabIndex={0} title={ResourcePlanMessage.OptionsForProjectMember.niceToString()} aria-label={ResourcePlanMessage.OptionsForProjectMember.niceToString()} onClick={e => {
                         e.preventDefault();
                         removeProject(projectLabel.project).then(r => {
                           if (r) {
@@ -1789,7 +1789,7 @@ function ResourcePlanner(p: {
           <thead className="align-middle text-center" >
             <tr>
               <th style={{ minWidth: '250px' }}>{ProjectEntity.nicePluralName()}&nbsp;
-                {!ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" role="button" onClick={e => {
+                {!ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" role="button" tabIndex={0} onClick={e => {
                   e.preventDefault();
                   addProjects().then(r => r && updateVersion())
                 }}

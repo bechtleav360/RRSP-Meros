@@ -68,9 +68,9 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
           <fieldset>
             <legend>{ProjectMessage.MeetingProtocols.niceToString()}</legend>
-            <TextBoxLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
+            <TextBoxLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" role="button" tabIndex={0} className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
               onClick={e => { e.preventDefault(); refreshAbbreviation() }}>
-              <FontAwesomeIcon icon={"arrows-rotate"} />
+              <FontAwesomeIcon aria-hidden={true} icon={"arrows-rotate"} />
             </a>)} />
             <EntityLine ctx={ctx.subCtx(w => w.company)} />
             <EntityLine ctx={ctx.subCtx(w => w.position)} />

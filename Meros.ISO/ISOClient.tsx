@@ -85,7 +85,7 @@ export namespace ISOClient {
               e.preventDefault();
               API.exportDocumentQMToExcel(scl.props.findOptions.filterOptions[0].value);
             }}>
-            <FontAwesomeIcon icon="download" /> Download Excel
+            <FontAwesomeIcon aria-hidden={true} icon="download" /> Download Excel
           </button>
         }]  
       });

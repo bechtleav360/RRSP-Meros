@@ -121,7 +121,7 @@ export function TeamsImporterModal(p: TeamsImporterModalProps): React.ReactEleme
       </div>
       <div className="modal-footer">
         {alreadyKeys.length > 0 && < button className="btn btn-sm btn-outline-danger sf-entity-button me-auto" onClick={handleDeleteClick} title={alreadyKeys.orderBy(a => a).join("\n")}>
-          <FontAwesomeIcon icon="trash" /> Delete all Calls ({alreadyKeys.length} days)
+          <FontAwesomeIcon aria-hidden={true} icon="trash" /> Delete all Calls ({alreadyKeys.length} days)
         </button>
         }
         <button className="btn btn-primary sf-entity-button sf-ok-button" onClick={handleOkClicked} disabled={!Array.isArray(dates)}>

@@ -98,10 +98,10 @@ export namespace ProjectClient {
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.portfolio, ["Portfolio"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.program, ["Program"]);
 
-    AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
-    AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
-    AlertToast.icons[ProjectAlert.NewProjectMember.key!] = <FontAwesomeIcon icon="users" color={green} />
-    AlertToast.icons[ProjectAlert.ProjectMemberRemoved.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
+    AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon aria-hidden={true} icon="users" color={green} />
+    AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon aria-hidden={true} icon="users-slash" color={red} />
+    AlertToast.icons[ProjectAlert.NewProjectMember.key!] = <FontAwesomeIcon aria-hidden={true} icon="users" color={green} />
+    AlertToast.icons[ProjectAlert.ProjectMemberRemoved.key!] = <FontAwesomeIcon aria-hidden={true} icon="users-slash" color={red} />
 
     Widgets.onWidgets.push(ctx => {
 
@@ -460,7 +460,16 @@ export function ProjectItemsComponent(p: { tab: ProjectTab, ctx: TypeContext<Pro
     <div className='row'>
       <div className='col-2 px-1' style={{ overflow: 'hidden' }}>
         <nav className="nav nav-pills flex-column">
-          {ProjectItems[p.tab]?.orderBy(item => item.order).map(item => <a key={item.title} className={classes('nav-link p-1', selected == item.title ? "active" : "")} href="#" onClick={e => { e.preventDefault(); setSelected(item.title) }}>{item.icon ? <FontAwesomeIcon className='mx-1' icon={item.icon} /> : undefined} {item.title}</a>)}
+          {ProjectItems[p.tab]?.orderBy(item => item.order).map(item =>
+            <a
+              key={item.title}
+              className={classes('nav-link p-1', selected == item.title ? "active" : "")}
+              role="button"
+              tabIndex={0}
+              href="#"
+              onClick={e => { e.preventDefault(); setSelected(item.title) }}>
+              {item.icon ? <FontAwesomeIcon aria-hidden={true} className='mx-1' icon={item.icon} /> : undefined} {item.title}
+            </a>)}
         </nav>
       </div>
       <div className='col-10 px-2' style={{ border: 0, borderLeft: 1, borderColor: "#e5e5e5", borderStyle: 'solid', minHeight: 450, maxHeight: 450, overflow: 'auto' }} key={selected as string}>

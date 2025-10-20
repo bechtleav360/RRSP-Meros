@@ -105,7 +105,10 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               }
               ctx.value.modified = true;
               forceUpdate();
-            }}>{<FontAwesomeIcon icon='cloud' color="#0071ca" title={ProtocolMessage.ImportFromOutlookEvent.niceToString()} />} </button>}
+            }}
+              title={ProtocolMessage.ImportFromOutlookEvent.niceToString()}>
+              {<FontAwesomeIcon aria-hidden={true} icon='cloud' color="#0071ca" />}
+            </button>}
           />
 
           <CheckboxLine ctx={ctx3.subCtx(w => w.isConfidential)} inlineCheckbox="block" />
@@ -208,7 +211,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                     });
                   }}
                   title={ProtocolMessage.FixIndexes.niceToString()}>
-                  {<FontAwesomeIcon icon={"wrench"} />}
+                  {<FontAwesomeIcon aria-hidden={true} icon={"wrench"} />}
                 </button>
               }
             </span>,

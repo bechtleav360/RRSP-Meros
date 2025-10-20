@@ -225,7 +225,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
                 e.preventDefault();
                 setHideDetail(a => !a);
               }}>
-              <FontAwesomeIcon icon={hideDetail ? 'arrow-left-long-to-line' : 'arrow-right-long-to-line'} />
+              <FontAwesomeIcon aria-hidden={true} icon={hideDetail ? 'arrow-left-long-to-line' : 'arrow-right-long-to-line'} />
             </button>
           </div>
           {ctx && <ValidationErrors ref={validationErrors} entity={ctx.value} prefix="pscEditor" />}
@@ -395,10 +395,14 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   return (
     <div>
       <div className='d-flex align-items-center'>
-        <a href="#" style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }} onClick={e => {
+        <a href="#"
+          role="button"
+          tabIndex={0}
+          style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }}
+          onClick={e => {
           e.preventDefault();
           setExpanded(a => !a);
-        }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
+          }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
 
         <div ref={rowDiv} className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
           style={{
@@ -494,7 +498,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                 ><FontAwesomeIcon icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
               </div>
               <div className='ms-1 text-center'>
-                <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                <a href='#' role="button" tabIndex={0} className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                   e.preventDefault();
                   if (!expanded)
                     setExpanded(true);
@@ -503,22 +507,31 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                   var newChildIndex = (lastChild ? nodes.indexOf(lastChild) : index) + 1;
                   nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
                   p.onFocus(child);
-                }}><FontAwesomeIcon icon={"diagram-subtask"} />
+                }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-subtask"} />
                 </a>
               </div>
               <div className='ms-1 text-center'>
-                <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
+                <a href='#'
+                  className=''
+                  title={PSCMessage.InsertSibling.niceToString()}
+                  role="button"
+                  tabIndex={0}
+                  onClick={e => {
                   e.preventDefault();                 
                   var newSibling = p.parentProps.type.New({ domain: node.domain, parent: node.parent } as T);
                   nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
                   p.onFocus(newSibling);
-                }}><FontAwesomeIcon icon={"diagram-next"} />
+                }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-next"} />
                 </a>
               </div>
               <div className='mx-1 text-center'>
-                <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
+                <a href='#'
+                  className=''
+                  role="button"
+                  tabIndex={0}
+                  title={EntityControlMessage.Remove.niceToString()}
                   onClick={e => handleDelete(e, node, p.parentProps.deleteOperationKey, p.parentProps.reloadNodes, p.connections, p.parentProps.nodes.map(n => n.node))}>
-                  <FontAwesomeIcon icon={"trash-can"} />
+                  <FontAwesomeIcon aria-hidden={true} icon={"trash-can"} />
                 </a>
               </div>
             </div>}

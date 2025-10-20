@@ -131,7 +131,7 @@ export namespace PortfolioExtClient {
       isApplicable: qt => qt.type.name == ProgressType.typeName,
       formatter: qt => {
         return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}>
-          <FontAwesomeIcon icon={"circle"} />
+          <FontAwesomeIcon icon={"circle"} title={cell} />
         </div> : undefined, false, "centered-cell");
       }
     });
@@ -186,7 +186,7 @@ export namespace PortfolioExtClient {
       formatters: {
         'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
-            <a href='#' title={MeetingProtocolEntity.nicePluralName()}
+            <a href='#' role="button" tabIndex={0} title={MeetingProtocolEntity.nicePluralName()}
               onClick={e => {
                 e.preventDefault();
                 Finder.explore({
@@ -194,7 +194,7 @@ export namespace PortfolioExtClient {
                   filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
                 });
               }}>
-              <FontAwesomeIcon icon='handshake' color='gray' />
+              <FontAwesomeIcon aria-hidden={true} icon='handshake' color='gray' />
             </a>
           </div>, false)
       }
@@ -261,7 +261,7 @@ export namespace PortfolioExtClient {
       formatters: {
         'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
-            <a href='#' title={MeetingProtocolEntity.nicePluralName()}
+            <a href='#' role="button" tabIndex={0} title={MeetingProtocolEntity.nicePluralName()}
               onClick={e => {
                 e.preventDefault();
                 Finder.explore({
@@ -269,7 +269,7 @@ export namespace PortfolioExtClient {
                   filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
                 });
               }}>
-              <FontAwesomeIcon icon='handshake' color='gray' />
+              <FontAwesomeIcon aria-hidden={true} icon='handshake' color='gray' />
             </a>
           </div>, false)
       }

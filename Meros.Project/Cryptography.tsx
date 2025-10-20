@@ -134,7 +134,7 @@ export async function setPassword(project: Lite<ProjectEntity>): Promise<void> {
     type: { name: "string" },
     customComponent: props => <PasswordLine {...props} />,
     modalSize: "md",
-    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProjectMessage.DataEncryptionPassword.niceToString()} </>,
+    title: <><FontAwesomeIcon aria-hidden={true} icon="lock" />&nbsp;{ProjectMessage.DataEncryptionPassword.niceToString()} </>,
     label: ProjectMessage.DataEncryptionPassword.niceToString(),
   });
 
@@ -184,7 +184,7 @@ export async function getEncryptedSecret(project: Lite<ProjectEntity>) : Promise
     type: { name: "string" },
     customComponent: props => <PasswordLine {...props} />,
     modalSize: "md",
-    title: <><FontAwesomeIcon icon="lock" />&nbsp;{ProjectMessage.DataEncryptionPassword.niceToString()} </>,
+    title: <><FontAwesomeIcon aria-hidden={true} icon="lock" />&nbsp;{ProjectMessage.DataEncryptionPassword.niceToString()} </>,
     label: ProjectMessage.DataEncryptionPassword.niceToString(),
   });
 
@@ -202,13 +202,13 @@ export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boole
     return (<button
       className="btn btn-xs btn-outline-secondary mx-2"
       onClick={() => { clearPassword(p.project); }}>
-      <FontAwesomeIcon icon="lock-open" title={ProjectMessage.RemovePasswordAndLockAgain.niceToString()} />
+      <FontAwesomeIcon aria-hidden={true} icon="lock-open" title={ProjectMessage.RemovePasswordAndLockAgain.niceToString()} />
     </button>);
 
   return <button
     className="btn btn-sm btn-secondary"
     onClick={() => { setPassword(p.project); }}>
-    <FontAwesomeIcon icon="lock" title={ProjectMessage.UnlockEncryptedContent.niceToString()} />
+    <FontAwesomeIcon aria-hidden={true} icon="lock" title={ProjectMessage.UnlockEncryptedContent.niceToString()} />
   </button>;
 }
 
@@ -220,8 +220,9 @@ export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>})
   return (<FormGroup ctx={p.ctx} >
     {() => <button
       className="btn btn-sm btn-secondary me-1"
+      title={ProjectMessage.UnlockEncryptedContent.niceToString()}
       onClick={() => { setPassword(p.project); }}>
-      <FontAwesomeIcon icon="lock" title={ProjectMessage.UnlockEncryptedContent.niceToString()} />
+      <FontAwesomeIcon aria-hidden={true} icon="lock" />
     </button>}
   </FormGroup>);
 }
@@ -229,8 +230,9 @@ export function LockedLine(p: {ctx: StyleContext, project: Lite<ProjectEntity>})
 export function UnlockedButton(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
   return (<button
     className="sf-line-button input-group-text"
+    title={ProjectMessage.RemovePasswordAndLockAgain.niceToString()}
     onClick={() => { clearPassword(p.project); }}>
-    <FontAwesomeIcon icon="lock-open" title={ProjectMessage.RemovePasswordAndLockAgain.niceToString()} />
+    <FontAwesomeIcon aria-hidden={true} icon="lock-open"  />
   </button>);
 }
 

@@ -31,11 +31,11 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
               },
               {
                 property: p => p.color,
-                template: (ectx) => <div className="d-flex align-items-center"> <AutoLine ctx={ectx.subCtx(p => p.color)} onChange={forceUpdate} />&nbsp; {ectx.value.color && <FontAwesomeIcon icon="circle" color={ectx.value.color} />}</div>,
+                template: (ectx) => <div className="d-flex align-items-center"> <AutoLine ctx={ectx.subCtx(p => p.color)} onChange={forceUpdate} />&nbsp; {ectx.value.color && <FontAwesomeIcon aria-hidden={true} icon="circle" color={ectx.value.color} />}</div>,
               },
               {
                 property: p => p.fontColor,
-                template: (ectx) => <div className="d-flex align-items-center"> <AutoLine ctx={ectx.subCtx(p => p.fontColor)} onChange={forceUpdate} />&nbsp; {ectx.value.fontColor && <FontAwesomeIcon icon="circle" color={ectx.value.fontColor} />}</div>,
+                template: (ectx) => <div className="d-flex align-items-center"> <AutoLine ctx={ectx.subCtx(p => p.fontColor)} onChange={forceUpdate} />&nbsp; {ectx.value.fontColor && <FontAwesomeIcon aria-hidden={true} icon="circle" color={ectx.value.fontColor} />}</div>,
               }]
             }
           />

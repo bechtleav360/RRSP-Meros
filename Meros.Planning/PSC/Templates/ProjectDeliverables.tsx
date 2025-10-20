@@ -69,7 +69,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
           e.preventDefault();
           PSCModal.show(ProjectDeliverableEntity.nicePluralName(), ref => <ProjectDeliverablesChart project={p.project} innerRef={ref} />)
         }}>
-          <FontAwesomeIcon icon='chart-gantt' className='me-1' />{PSCMessage.Chart.niceToString()}
+          <FontAwesomeIcon aria-hidden={true} icon='chart-gantt' className='me-1' />{PSCMessage.Chart.niceToString()}
         </button>
       ]}
       hasWriteAccess={hasWriteAccess}

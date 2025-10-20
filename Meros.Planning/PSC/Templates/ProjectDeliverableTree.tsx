@@ -361,6 +361,7 @@ function AddNewChild(p: { node: ProjectDeliverableEntity | null, project: Lite<I
     <title>{PSCMessage.AddChild.niceToString()}</title>
     {<rect x={0} y={0} width={p.width} height={p.height} fill={'white'} opacity={hovering || p.parentIsHovering ? 0.1 : 0} />}
     <FontAwesomeIcon
+      aria-hidden={true}
       icon={"chevron-square-down"}
       width={20} height={20} x={0} y={0} fill={'blue'}
       opacity={hovering || p.parentIsHovering ? 1 : 0} />
