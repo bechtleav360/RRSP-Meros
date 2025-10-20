@@ -219,7 +219,22 @@ public enum ResourcePlanMessage
     ResourcePlanTableForProjects,
     CollapseDetails,
     ExpandDetails,
-    OptionsForProjectMember
+    OptionsForProjectMember,
+    YourProjects,
+    YourRole,
+    Items,
+    NeedsAttention,
+    Progress,
+    [Description("Good morning, {0}!")]
+    GoodMorning0,
+    [Description("Good afternoon, {0}!")]
+    GoodAfternoon0,
+    [Description("Here's your work overview for today")]
+    HeresYourWorkOverviewForToday,
+    ActiveProjects,
+    TotalItems,
+    OnTrack,
+    ViewDetail,
 }
 
 

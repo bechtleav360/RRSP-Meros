@@ -342,6 +342,13 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                     Constraints = e.Constraints,
                 }.Execute(ProgramBusinessCaseOperation.Save);
 
+                new ProgramCharterEntity
+                {
+                    Program = program.ToLite(),
+                    Justification = e.ContextSituation,
+                    SuccessCriteria = e.SuccessCriteria,
+                }.Execute(ProgramCharterOperation.Save);
+
                 Database.Query<MeetingProtocolEntity>().Where(mp => mp.Domain.Is(e)).UnsafeUpdate(mp => mp.Domain, mp => program.ToLite());
                 Database.Query<ProtocolPointEntity>().Where(pp => pp.Domain.Is(e)).UnsafeUpdate(pp => pp.Domain, pp => program.ToLite());
                 Database.Query<ExternalMemberEntity>().Where(epm => epm.Domain.Is(e)).UnsafeUpdate(epm => epm.Domain, epm => program.ToLite());

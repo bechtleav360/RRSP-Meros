@@ -8,7 +8,8 @@ import {
   ProjectInitiationRequestLiteModel, InitiationRequestOperation, ProjectPrioritizationEntity, ProjectPrioritizationOperation,
   PortfolioApprovalOperation, PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel, PlanLevelColorConfigEntity, PlanLevel,
   DomainRolePortfolioExtMixin,
-  ProgramBusinessCaseEntity, 
+  ProgramBusinessCaseEntity,
+  ProgramCharterEntity, 
 } from './Meros.PortfolioExt'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
@@ -50,6 +51,7 @@ export namespace PortfolioExtClient {
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
     Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
     Navigator.addSettings(new EntitySettings(ProgramBusinessCaseEntity, m => import('./Templates/ProgramBusinessCase')));
+    Navigator.addSettings(new EntitySettings(ProgramCharterEntity, m => import('./Templates/ProgramCharter')));
 
     SubsClient.registerSub(ProgramEntity, ProgramBusinessCaseEntity, prog => {
       return Finder.fetchLites({
@@ -60,6 +62,18 @@ export namespace PortfolioExtClient {
         if (bc)
           return Navigator.API.fetchEntityPack(bc);
         return Constructor.constructPack(ProgramBusinessCaseEntity, { program: prog });
+      });
+    });
+
+    SubsClient.registerSub(ProgramEntity, ProgramCharterEntity, prog => {
+      return Finder.fetchLites({
+        queryName: ProgramCharterEntity,
+        filterOptions: [{ token: ProgramCharterEntity.token(bc => bc.program), value: prog }]
+      }).then(list => {
+        var bc = list.singleOrNull();
+        if (bc)
+          return Navigator.API.fetchEntityPack(bc);
+        return Constructor.constructPack(ProgramCharterEntity, { program: prog });
       });
     });
 

@@ -220,6 +220,45 @@
     <Member Name="Created" Description="Erstellt" />
     <Member Name="Declined" Description="Abgelehnt" />
   </Type>
+  <Type Name="ProgramBusinessCaseEntity" Description="Programm-Business-Case">
+    <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="Constraints" Description="Einschränkungen" />
+    <Member Name="ImpactOnProcesses" Description="Auswirkungen auf Prozesse" />
+    <Member Name="ImpactOnStrategicObjectives" Description="Auswirkungen auf die strategischen Ziele" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="ProgramScope" Description="Umfang des Programms" />
+    <Member Name="Situation" Description="Situation" />
+    <Member Name="Urgency" Description="Dringlichkeit" />
+  </Type>
+  <Type Name="ProgramBusinessCaseMessage">
+    <Member Name="BasicData" Description="Grundlegende Daten" />
+    <Member Name="Direction" Description="Richtung" />
+    <Member Name="EditGoals" Description="Ziele bearbeiten" />
+  </Type>
+  <Type Name="ProgramBusinessCaseOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProgramCharterEntity" Description="Programm-Charta" PluralDescription="Programm-Chartas" Gender="f">
+    <Member Name="Benefits" Description="Vorteile" />
+    <Member Name="BusinessContext" Description="Geschäftlicher Kontext" />
+    <Member Name="Escalation" Description="Eskalation" />
+    <Member Name="Exclusions" Description="Ausschlüsse" />
+    <Member Name="Justification" Description="Rechtfertigung" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="ProgramControl" Description="Programmsteuerung" />
+    <Member Name="ProgramVision" Description="Programm-Vision" />
+    <Member Name="Scope" Description="Umfang" />
+    <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
+  </Type>
+  <Type Name="ProgramCharterMessage">
+    <Member Name="BasicData" Description="Grundlegende Daten" />
+    <Member Name="ProgramApproach" Description="Programmansatz" />
+  </Type>
+  <Type Name="ProgramCharterOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ProjectDeliveryType" Description="Art der Projektabwicklung">
     <Member Name="InHouse" Description="intern" />
     <Member Name="Mix" Description="Mix" />
