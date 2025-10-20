@@ -101,7 +101,7 @@ export function TextBlockLine(p: { ctx: TypeContext<TextBlockEntity | null>, ori
         }}
         title={StatementOfWorkMessage.CloneAndEdit.niceToString()}>
         <span>
-          <FontAwesomeIcon icon={"pen-to-square"} />
+          <FontAwesomeIcon aria-hidden={true} icon={"pen-to-square"} />
         </span>
       </button>}
     />

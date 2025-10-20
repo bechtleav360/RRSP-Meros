@@ -120,7 +120,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
                       forceUpdate();
                     });
                   }} className="sf-line-button input-group-text" >
-                    <FontAwesomeIcon icon="ellipsis" />
+                    <FontAwesomeIcon aria-hidden={true} icon="ellipsis" />
                   </button>}
                 />
               </div>

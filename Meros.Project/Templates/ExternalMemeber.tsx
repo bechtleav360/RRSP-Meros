@@ -25,9 +25,9 @@ export default function ExternalMember(p: { ctx: TypeContext<ExternalMemberEntit
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(w => w.firstName)} onChange={() => refreshAbbreviation()} />
           <AutoLine ctx={ctx.subCtx(w => w.lastName)} onChange={() => refreshAbbreviation()} />
-          <TextBoxLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
+          <TextBoxLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" role="button" tabIndex={0} className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
             onClick={e => { e.preventDefault(); refreshAbbreviation() }}>
-            <FontAwesomeIcon icon={"arrows-rotate"} />
+            <FontAwesomeIcon aria-hidden={true} icon={"arrows-rotate"} />
           </a>)} />
           <AutoLine ctx={ctx.subCtx(w => w.email)} />
           <AutoLine ctx={ctx.subCtx(w => w.deleted)} />

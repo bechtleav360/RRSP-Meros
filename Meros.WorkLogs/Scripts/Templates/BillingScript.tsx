@@ -137,12 +137,12 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
           window.localStorage.setItem("BS_TableMode", "");
           setTableMode(false);
         }
-        }><FontAwesomeIcon icon="code-branch" rotation={180} flip="vertical" /> {BillingScriptMessage.ScriptMode.niceToString()}</button>
+        }><FontAwesomeIcon aria-hidden={true} icon="code-branch" rotation={180} flip="vertical" /> {BillingScriptMessage.ScriptMode.niceToString()}</button>
         <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", tableMode && "active")} onClick={() => {
           window.localStorage.setItem("BS_TableMode", "true");
           setTableMode(true);
         }
-        }><FontAwesomeIcon icon="table" /> {BillingScriptMessage.TableMode.niceToString()}</button>
+        }><FontAwesomeIcon aria-hidden={true} icon="table" /> {BillingScriptMessage.TableMode.niceToString()}</button>
       </div>
       <div className="ms-2">
         {tableMode ? <EntityTable ctx={ctx.subCtx(c => c.billingRules)}
@@ -200,7 +200,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                   }} create onCreate={() => createTask(ectx.value, project!)}
                 /></AutoFocus>
                 {alwaysTrueIndex != -1 && ectx.index! > alwaysTrueIndex &&
-                  <div className="text-warning"><FontAwesomeIcon icon="warning" /> {BillingScriptMessage.ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue.niceToString()}</div>}
+                  <div className="text-warning"><FontAwesomeIcon aria-hidden={true} icon="warning" /> {BillingScriptMessage.ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue.niceToString()}</div>}
               </div>,
               headerHtmlAttributes: { style: { width: "20%" } },
             },
@@ -322,7 +322,7 @@ function BillingRuleScript(p: {
   var hasCondition = ifLabels.length > 0 || ifTask || ifUserGroup;
   return (
     <div className="w-100" style={{ opacity: p.notReachable ? 0.6 : undefined }}>
-      {p.notReachable && <div className="my-1 text-warning"><FontAwesomeIcon icon="warning" />{BillingScriptMessage.ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue.niceToString()}</div>}
+      {p.notReachable && <div className="my-1 text-warning"><FontAwesomeIcon aria-hidden={true} icon="warning" />{BillingScriptMessage.ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue.niceToString()}</div>}
       <div className="d-flex align-items-center w-100" >
         <div style={{ fontFamily: 'monospace', flexGrow: 1 }}>
           {hasCondition ? <><span className="text-primary">IF </span>

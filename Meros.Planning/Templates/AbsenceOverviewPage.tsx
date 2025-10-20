@@ -77,40 +77,54 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
       {showFilter && <div className="row ">
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => {
+            <a className="me-1"
+              href="#"
+              role="button"
+              tabIndex={0}
+              onClick={e => {
               e.preventDefault();
               model.startDate = DateTime.fromISO(model.startDate).minus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(true)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </a>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
-            <a href="#" onClick={e => {
+            <a href="#"
+              role="button"
+              tabIndex={0}
+              onClick={e => {
               e.preventDefault();
               model.startDate = DateTime.fromISO(model.startDate).plus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(canDecreaseRangeStart)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </a>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => {
+            <a className="me-1"
+              href="#"
+              role="button"
+              tabIndex={0}
+              onClick={e => {
               e.preventDefault();
               model.endDate = DateTime.fromISO(model.endDate).minus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(canDecreaseRangeEnd)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </a>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
-            <a href="#" onClick={e => {
+            <a href="#"
+              role="button"
+              tabIndex={0}
+              onClick={e => {
               e.preventDefault();
               model.endDate = DateTime.fromISO(model.endDate).plus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(true)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </a>
           </div>
         </div>
@@ -126,7 +140,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
                   Navigator.view(nat);
               }}
             >
-              <FontAwesomeIcon icon='plus' className='me-1' />
+              <FontAwesomeIcon aria-hidden={true} icon='plus' className='me-1' />
               {SearchMessage.Create.niceToString()}
             </button>}
             findOptions={{
@@ -138,8 +152,13 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
         </div>
       </div>}
       {<div className="my-2">
-        <a style={{ float: 'right' }} href="#" onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }} >
-          <FontAwesomeIcon icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"} title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} />
+        <a style={{ float: 'right' }}
+          href="#"
+          role="button"
+          tabIndex={0}
+          onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }}
+          title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()}>
+          <FontAwesomeIcon aria-hidden={true} icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"}  />
         </a>
       </div>}
       {<AbsenceOverview
@@ -235,7 +254,7 @@ function AbsenceOverview(p: {
                       var userAbsence = usersAbsences[liteKey(u)]?.firstOrNull(ua => ua.date == day);
                       return (
                         <td key={day} className="align-middle text-center" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userAbsence) }} >
-                          {is(user, user) && absences?.some(a => a.startDate <= day && a.endDate >= day) && <FontAwesomeIcon icon="envelope" />}
+                          {is(user, user) && absences?.some(a => a.startDate <= day && a.endDate >= day) && <FontAwesomeIcon aria-hidden={true} icon="envelope" />}
                         </td>)
                     })}
                 </tr>);

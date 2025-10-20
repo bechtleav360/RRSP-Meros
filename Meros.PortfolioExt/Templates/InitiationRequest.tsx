@@ -523,7 +523,7 @@ function EvaluationDimentions(p: {
         backgroundColor: color?.lerp(.6, Color.White).toString(),
       }}>{p.scoreCtx.value.score}
       </span> :
-        <a href="#" className="ms-2 partial-score" onClick={e => {
+        <a href="#" role="button" tabIndex={0} className="ms-2 partial-score" onClick={e => {
           e.preventDefault();
           p.critCtxs.forEach(a => {
             a.value.value ??= EvaluationValue.values()[Math.floor(Math.random() * EvaluationValue.values().length)];
@@ -532,7 +532,7 @@ function EvaluationDimentions(p: {
 
           recalculateScore();
         }}>
-          <FontAwesomeIcon icon="wand-magic" />
+          <FontAwesomeIcon aria-hidden={true} icon="wand-magic" />
         </a>
       }
     </h5 >

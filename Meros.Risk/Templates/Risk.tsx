@@ -146,7 +146,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
               e.preventDefault();
               getFromLibrary().then(r => r && forceUpdate());
         }} >
-          <FontAwesomeIcon icon={"paste"} />&nbsp;{RiskMessage.GetRiskFromLibrary.niceToString()}
+          <FontAwesomeIcon aria-hidden={true} icon={"paste"} />&nbsp;{RiskMessage.GetRiskFromLibrary.niceToString()}
         </button>
       </div>
       <Tabs id="appTabs" mountOnEnter>
@@ -170,7 +170,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
         </Tab>
 
         <Tab eventKey="assessment" title={<span> {RiskMessage.RiskAssessment.niceToString()} &nbsp;
-          <FontAwesomeIcon icon="circle" color={riskCategory?.color ?? "gray"} /> </span>} >
+          <FontAwesomeIcon aria-hidden={true} icon="circle" color={riskCategory?.color ?? "gray"} /> </span>} >
           <div className="row">
             <div className="col-sm-6">
               <AutoLine ctx={ctx.subCtx(b => b.probability)} onChange={forceUpdate} />
@@ -201,7 +201,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
             {is(cc.category, ctx.value.category) && ctx.value.probability != null && ctx.value.impact != null &&
               ctx.value.probability >= cc.probability.minValue && ctx.value.probability <= cc.probability.maxValue &&
               ctx.value.impact >= cc.impact.minValue && ctx.value.impact <= cc.impact.maxValue &&
-              <span><FontAwesomeIcon icon="circle" color="darkgray"/>&nbsp;</span>}
+              <span><FontAwesomeIcon aria-hidden={true} icon="circle" color="darkgray"/>&nbsp;</span>}
             <small>{cc.category?.name}</small>
           </div>} />}
         </Tab>

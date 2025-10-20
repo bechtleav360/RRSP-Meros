@@ -23,11 +23,14 @@ export default function DomainGoalPage(): React.JSX.Element | string {
   return (
     <div>
       <div>
-        <a href='#' onClick={e => {
+        <a href='#'
+          role="button"
+          tabIndex={0}
+          onClick={e => {
           e.preventDefault();
           AppContext.navigate(Navigator.navigateRoute(domain!))
         }}>{getToString(domain)}</a>
-        <FontAwesomeIcon className='mx-2' icon='chevron-right' />
+        <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         {GoalEntity.nicePluralName()}
       </div>
       <div className='d-flex' style={{ overflowX: 'hidden' }}>

@@ -113,31 +113,31 @@ export namespace TasksClient {
         openInAnotherTab: true
       }));
 
-    AlertToast.icons[TaskAlert.NewTaskAssignedToYou.key!] = <FontAwesomeIcon icon="user-tag" color={ProjectClient.green} />
-    AlertToast.icons[TaskAlert.NewTaskCreatedForYou.key!] = <FontAwesomeIcon icon="list-check" color={ProjectClient.green} />
-    AlertToast.icons[TaskAlert.NoLongerAssignedToTask.key!] = <FontAwesomeIcon icon="user-tag" color={ProjectClient.red} />
-    AlertToast.icons[TaskAlert.YourTaskHasBeenModified.key!] = <FontAwesomeIcon icon="list-check" color={ProjectClient.yellow} />
-    AlertToast.icons[TaskAlert.YourTaskHasBeenMoved.key!] = <FontAwesomeIcon icon="hand-back-fist" color={ProjectClient.violet} />
-    AlertToast.icons[TaskAlert.YourTaskHasBeenReactivated.key!] = <FontAwesomeIcon icon="arrow-up" color={ProjectClient.green} />
-    AlertToast.icons[TaskAlert.YourTaskHasBeenDiscarded.key!] = <FontAwesomeIcon icon="arrow-down" color={ProjectClient.red} />
-    AlertToast.icons[TaskAlert.YourTaskHasBeenDeleted.key!] = <FontAwesomeIcon icon="list-check" color={ProjectClient.red} />
-    AlertToast.icons[TaskAlert.YourTaskPriorityChanged.key!] = <FontAwesomeIcon icon="list-check" color={ProjectClient.violet} />
+    AlertToast.icons[TaskAlert.NewTaskAssignedToYou.key!] = <FontAwesomeIcon aria-hidden={true} icon="user-tag" color={ProjectClient.green} />
+    AlertToast.icons[TaskAlert.NewTaskCreatedForYou.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.green} />
+    AlertToast.icons[TaskAlert.NoLongerAssignedToTask.key!] = <FontAwesomeIcon aria-hidden={true} icon="user-tag" color={ProjectClient.red} />
+    AlertToast.icons[TaskAlert.YourTaskHasBeenModified.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.yellow} />
+    AlertToast.icons[TaskAlert.YourTaskHasBeenMoved.key!] = <FontAwesomeIcon aria-hidden={true} icon="hand-back-fist" color={ProjectClient.violet} />
+    AlertToast.icons[TaskAlert.YourTaskHasBeenReactivated.key!] = <FontAwesomeIcon aria-hidden={true} icon="arrow-up" color={ProjectClient.green} />
+    AlertToast.icons[TaskAlert.YourTaskHasBeenDiscarded.key!] = <FontAwesomeIcon aria-hidden={true} icon="arrow-down" color={ProjectClient.red} />
+    AlertToast.icons[TaskAlert.YourTaskHasBeenDeleted.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.red} />
+    AlertToast.icons[TaskAlert.YourTaskPriorityChanged.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.violet} />
 
-    AlertToast.icons[TaskAlert.NewTaskCreated.key!] = <FontAwesomeIcon icon="list-check" color={ProjectClient.green} />
-    AlertToast.icons[TaskAlert.TaskAssignedToChanged.key!] = <FontAwesomeIcon icon="user-tag" color={ProjectClient.violet} />
-    AlertToast.icons[TaskAlert.TaskHasBeenModified.key!] = <FontAwesomeIcon icon="list-check" color={ProjectClient.yellow} />
-    AlertToast.icons[TaskAlert.TaskHasBeenMoved.key!] = <FontAwesomeIcon icon="hand-back-fist" color={ProjectClient.violet} />
-    AlertToast.icons[TaskAlert.TaskHasBeenReactivated.key!] = <FontAwesomeIcon icon="arrow-up" color={ProjectClient.green} />
-    AlertToast.icons[TaskAlert.TaskHasBeenDiscarded.key!] = <FontAwesomeIcon icon="arrow-down" color={ProjectClient.red} />
-    AlertToast.icons[TaskAlert.TaskHasBeenDeleted.key!] = <FontAwesomeIcon icon="list-check" color={ProjectClient.red} />
-    AlertToast.icons[TaskAlert.TaskPriorityChanged.key!] = <FontAwesomeIcon icon="list-check" color={ProjectClient.violet} />
+    AlertToast.icons[TaskAlert.NewTaskCreated.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.green} />
+    AlertToast.icons[TaskAlert.TaskAssignedToChanged.key!] = <FontAwesomeIcon aria-hidden={true} icon="user-tag" color={ProjectClient.violet} />
+    AlertToast.icons[TaskAlert.TaskHasBeenModified.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.yellow} />
+    AlertToast.icons[TaskAlert.TaskHasBeenMoved.key!] = <FontAwesomeIcon aria-hidden={true} icon="hand-back-fist" color={ProjectClient.violet} />
+    AlertToast.icons[TaskAlert.TaskHasBeenReactivated.key!] = <FontAwesomeIcon aria-hidden={true} icon="arrow-up" color={ProjectClient.green} />
+    AlertToast.icons[TaskAlert.TaskHasBeenDiscarded.key!] = <FontAwesomeIcon aria-hidden={true} icon="arrow-down" color={ProjectClient.red} />
+    AlertToast.icons[TaskAlert.TaskHasBeenDeleted.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.red} />
+    AlertToast.icons[TaskAlert.TaskPriorityChanged.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.violet} />
 
-    AlertToast.icons[AttachmentAlert.AttachmentCreated.key!] = <FontAwesomeIcon icon="paperclip" color={ProjectClient.green} />
-    AlertToast.icons[AttachmentAlert.AttachmentDeleted.key!] = <FontAwesomeIcon icon="paperclip" color={ProjectClient.red} />
+    AlertToast.icons[AttachmentAlert.AttachmentCreated.key!] = <FontAwesomeIcon aria-hidden={true} icon="paperclip" color={ProjectClient.green} />
+    AlertToast.icons[AttachmentAlert.AttachmentDeleted.key!] = <FontAwesomeIcon aria-hidden={true} icon="paperclip" color={ProjectClient.red} />
 
-    AlertToast.icons[CommentAlert.CommentCreated.key!] = <FontAwesomeIcon icon="comment" color={ProjectClient.green} />
-    AlertToast.icons[CommentAlert.CommentModified.key!] = <FontAwesomeIcon icon="comment" color={ProjectClient.yellow} />
-    AlertToast.icons[CommentAlert.CommentDeleted.key!] = <FontAwesomeIcon icon="comment-slash" color={ProjectClient.red} />
+    AlertToast.icons[CommentAlert.CommentCreated.key!] = <FontAwesomeIcon aria-hidden={true} icon="comment" color={ProjectClient.green} />
+    AlertToast.icons[CommentAlert.CommentModified.key!] = <FontAwesomeIcon aria-hidden={true} icon="comment" color={ProjectClient.yellow} />
+    AlertToast.icons[CommentAlert.CommentDeleted.key!] = <FontAwesomeIcon aria-hidden={true} icon="comment-slash" color={ProjectClient.red} />
 
     registerToString(TaskEntity, t => t.isNew ? t.title : t.toStr ?? "");
 
@@ -445,7 +445,7 @@ export namespace TasksClient {
       formatters: {
         "Title": new Finder.CellFormatter((cell, ctx) => {
           var alwaysOnTop = ctx.row.columns[ctx.columns.indexOf(TaskEntity.token(t => t.entity.alwaysOnTop).toString())] as boolean;
-          return <span style={closed ? { color: 'lightgray', opacity: 0.6 } : undefined} >{alwaysOnTop && <FontAwesomeIcon icon="star" color="gold" className="me-1" />}{cell}</span>
+          return <span style={closed ? { color: 'lightgray', opacity: 0.6 } : undefined} >{alwaysOnTop && <FontAwesomeIcon aria-hidden={true} icon="star" color="gold" className="me-1" />}{cell}</span>
         }, true)
       }
     });
@@ -535,33 +535,33 @@ export namespace TasksClient {
       ti =>
         ti.hasDescription &&
         <li title={TaskEntity.nicePropertyName(t => t.description)}>
-          <FontAwesomeIcon icon="align-left" />
+          <FontAwesomeIcon aria-hidden={true} icon="align-left" />
         </li>
       ,
       ti =>
         ti.comments > 0 &&
         <li title={CommentEntity.nicePluralName()} >
-          <FontAwesomeIcon icon="comments" /> <span>&nbsp;{ti.comments}</span>
+          <FontAwesomeIcon aria-hidden={true} icon="comments" /> <span>&nbsp;{ti.comments}</span>
         </li >
       ,
   
       ti =>
         ti.attachments > 0 &&
         <li title={AttachmentEntity.nicePluralName()} >
-          <FontAwesomeIcon icon="paperclip" /> <span>&nbsp;{ti.attachments}</span>
+          <FontAwesomeIcon aria-hidden={true} icon="paperclip" /> <span>&nbsp;{ti.attachments}</span>
         </li >
       ,
       ti =>
         Boolean(ti.dueDate) &&
         <li className={dueDateStateClass(ti.dueDateState)}
           title={TaskEntity.nicePropertyName(t => t.dueDate) + " " + DateTime.fromISO(ti.dueDate!).toFormat("DDD") + (ti.dueDateState ? (" (" + DueDateState.niceToString(ti.dueDateState) + ")") : "")} >
-          <FontAwesomeIcon icon="clock" /> <span>&nbsp;{DateTime.fromISO(ti.dueDate!).toRelativeCalendar()}</span>
+          <FontAwesomeIcon aria-hidden={true} icon="clock" /> <span>&nbsp;{DateTime.fromISO(ti.dueDate!).toRelativeCalendar()}</span>
         </li >
       ,
       ti =>
         ti.subTasks.length > 0 &&
         <li className={"text-warning"} title={TaskMessage.ChildTasks.niceToString()} >
-          <FontAwesomeIcon icon="clipboard-check" /> <span>
+          <FontAwesomeIcon aria-hidden={true} icon="clipboard-check" /> <span>
             {ti.subTasks.filter(a => a.state == "ArchivedDone" || a.inDoneColumn).length} / {ti.subTasks.filter(a => a.state == "Active" || a.state == "ArchivedDone").length}
           </span>
         </li >
@@ -586,7 +586,7 @@ export namespace TasksClient {
         var closed = row.columns[2] != TaskState.value('Active');
         return (
           <span style={{ wordBreak: "break-all", color: closed ? '#bbb' : undefined }} title={getToString(row.entity) + " (" + getToString(row.columns[0] as Lite<ProjectEntity>) + ")"}>
-            {row.columns[1] && <FontAwesomeIcon icon="star" color="gold" className="me-1" />}
+            {row.columns[1] && <FontAwesomeIcon aria-hidden={true} icon="star" color="gold" className="me-1" />}
             <u>{hl.highlight(getToString(row.entity)!.before(" - "))}</u>{" "}
             {hl.highlight(getToString(row.entity)!.after(" - "))}{" "}
             <small className="badge bg-info">{hl.highlight(getToString(row.columns[0] as Lite<ProjectEntity>))}</small>

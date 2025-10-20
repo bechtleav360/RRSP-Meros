@@ -376,7 +376,7 @@ export function ProtocolPointTable(p: {
             template: (ectx) => <div>
               <EntityCombo ctx={ectx.subCtx(p => p.decision)} data={decision ?? []} mandatory={ectx.value.print ? true : "warning"} readOnly={isReadOnly(ectx.value)} helpText={errorMsg(ectx.value, ProtocolPointEntity.memberInfo(pp => pp.decision))} />
               <div className='d-flex'>
-                {ectx.value.error && <FontAwesomeIcon icon="exclamation-triangle" color='red' size='2x' style={{ marginLeft: -40 }} />}
+                {ectx.value.error && <FontAwesomeIcon aria-hidden={true} icon="exclamation-triangle" color='red' size='2x' style={{ marginLeft: -40 }} />}
                 {FocusedUser(ectx.value)}
               </div>
             </div>,

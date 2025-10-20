@@ -28,7 +28,7 @@ export function WorkingNotificationConfigIcon(p: { lite: Lite<TaskEntity | Colum
   if (res == null)
     return (
       <div title={JavascriptMessage.loading.niceToString()} >
-        <FontAwesomeIcon icon="circle-notch" spin />
+        <FontAwesomeIcon aria-hidden={true} icon="circle-notch" spin />
       </div>
     );
 
@@ -41,7 +41,7 @@ export function WorkingNotificationConfigIcon(p: { lite: Lite<TaskEntity | Colum
 
       style={{ color: "gray" /*res.receiveNotifications ? "#F5B041": "gray"*/, ...p.style }}
     >
-      <FontAwesomeIcon icon={res.receiveNotifications ? "bell" : "bell-slash"} />
+      <FontAwesomeIcon aria-hidden={true} icon={res.receiveNotifications ? "bell" : "bell-slash"} />
     </div>
   );
 }

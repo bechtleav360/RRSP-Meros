@@ -127,18 +127,18 @@ export default function CalendarPage(): React.JSX.Element {
       <div className="row">
         <div className="col-sm-3">
           <div style={{ display: "flex", marginBottom: "15px" }}>
-            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
+            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
               <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
             </a>
             <DateTimeLine ctx={ctx.subCtx(m => m.currentMonth)} onChange={e => changeDate(model, DateTime.fromISO(e.newValue).startOf('month'))} format="MMMM yyyy" formGroupStyle="SrOnly" showTimeBox={false} />
-            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
+            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
               <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
             </a>
           </div>
         </div>
         <div className="col-sm-3">
           <div style={{ display: "flex", marginBottom: "15px" }}>
-            {hasBillingAccess && <a href="#" onClick={e => {
+            {hasBillingAccess && <a href="#" role="button" tabIndex={0} onClick={e => {
               e.preventDefault();
 
               var user = ctx.value.user == null ? fetchUser("Descending") :
@@ -150,11 +150,11 @@ export default function CalendarPage(): React.JSX.Element {
               });
 
             }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
-              <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" size="2x" />
             </a>
             }
             <EntityLine ctx={ctx.subCtx(m => m.user)} formGroupStyle="SrOnly" placeholderLabels onChange={forceUpdate} />
-            {hasBillingAccess && <a href="#" onClick={e => {
+            {hasBillingAccess && <a href="#" role="button" tabIndex={0} onClick={e => {
               e.preventDefault();
 
               var user = ctx.value.user == null ? fetchUser("Ascending") :
@@ -166,7 +166,7 @@ export default function CalendarPage(): React.JSX.Element {
               });
 
             }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
-              <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" size="2x" />
             </a>
             }
           </div>
@@ -177,12 +177,12 @@ export default function CalendarPage(): React.JSX.Element {
             window.localStorage.setItem("CP_Progressbar", "");
             setProgressbarMode(false);
           }
-          }><FontAwesomeIcon icon="stopwatch" /> {WorkLogMessage.Hours.niceToString()}</button>
+          }><FontAwesomeIcon aria-hidden={true} icon="stopwatch" /> {WorkLogMessage.Hours.niceToString()}</button>
           <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", progressbarMode && "active")} onClick={() => {
             window.localStorage.setItem("CP_Progressbar", "true");
             setProgressbarMode(true);
           }
-          }><FontAwesomeIcon icon="bars-progress" /> {WorkLogMessage.ProgressBar.niceToString()}</button>
+          }><FontAwesomeIcon aria-hidden={true} icon="bars-progress" /> {WorkLogMessage.ProgressBar.niceToString()}</button>
         </div>
       </div>
       {
@@ -418,6 +418,8 @@ function CalendarTable(p: {
                         <div style={{ minWidth: 60 }}>
                           {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' && !isPermissionAuthorized(WorklogPermission.UnlockApprovedDay) ? <FontAwesomeIcon icon="lock" color="var(--bs-body-color)" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
                             <a href="#"
+                              role="button"
+                              tabIndex={0}
                               title={dayState?.exceedsConsecutiveTime ? DayLogWarning.niceToString('ExceedsConsecutiveTimeLimit') :
                                 dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null ? WorkLogMessage.UnlockTheDay.niceToString() :
                                   dayState?.userDayState?.locked ? WorkLogMessage.UnlockTheDay.niceToString() : WorkLogMessage.LockTheDay.niceToString()}
@@ -426,14 +428,14 @@ function CalendarTable(p: {
                               onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
                               style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: dayState?.exceedsConsecutiveTime ? 'not-allowed' : undefined }}
                             >
-                              <FontAwesomeIcon icon={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
+                              <FontAwesomeIcon aria-hidden={true} icon={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
                                 color={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "var(--bs-body-color)" : "var(--bs-warning)"} />
                             </a>}</span>}
                           <RenderWorkLogState state={p.dayStates?.[dayFormatted]?.state} />
                         </div>
                         <div>
                           <div style={{ minWidth: 26 }}>
-                            {!dayState?.userDayState?.locked && <a href="#" onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
+                            {!dayState?.userDayState?.locked && <a href="#" role="button" tabIndex={0} onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
                               <FontAwesomeIcon icon="plus" />
                             </a>}
                           </div>

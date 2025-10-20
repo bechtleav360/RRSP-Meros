@@ -32,7 +32,7 @@ export default function ProjectProjectCharter(p: { ctx: TypeContext<ProjectEntit
       <button className='btn btn-sm btn-outline-secondary mt-2' onClick={async e => {
         e.preventDefault();
         Navigator.view(projectCharter).then(() => updateVersion());
-      }}><FontAwesomeIcon icon='edit' className='me-1'></FontAwesomeIcon>{CharterEntity.niceName()}</button>
+      }}><FontAwesomeIcon aria-hidden={true} icon='edit' className='me-1' />{CharterEntity.niceName()}</button>
     </div>
   );
 }

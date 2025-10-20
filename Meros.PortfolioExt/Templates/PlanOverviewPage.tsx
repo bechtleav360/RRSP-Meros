@@ -192,10 +192,12 @@ function PlanOverviewRow({ row, nodes, setExpanded, expandedNodes }: {
           visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
           color: 'black'
         }}
+          role="button"
+          tabIndex={0}
           onClick={e => {
             e.preventDefault();
             setExpanded(row);
-          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
+          }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
         <EntityLink lite={row.lite} />
       </div>
       <div className="col-sm-4 d-flex">

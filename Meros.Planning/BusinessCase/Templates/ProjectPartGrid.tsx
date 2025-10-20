@@ -26,6 +26,8 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
       <span>{ctx.niceName()}</span>
       <a className="ms-2" href="#"
         title={ProjectMessage.Select0.niceToString(ctx.niceName())}
+        role="button"
+        tabIndex={0}
         onClick={async e => {
           e.preventDefault();
           var items = await Finder.findMany({
@@ -45,10 +47,12 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
           forceUpdate();
         }}
         style={{ color: "gray" }}>
-        <FontAwesomeIcon icon="magnifying-glass" />
+        <FontAwesomeIcon aria-hidden={true} icon="magnifying-glass" />
       </a>
       {(p.type.typeName == ProjectConstraintEntity.typeName || p.type.typeName == ProjectAssumptionEntity.typeName) && <a className="ms-2" href="#"
         title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
+        role="button"
+        tabIndex={0}
         onClick={async e => {
           e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
@@ -56,7 +60,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
               <ProjectAssumptions project={p.parentEntity.domain} innerRef={ref} />);
         }}
         style={{ color: "gray" }}>
-        <FontAwesomeIcon icon="external-link-square" />
+        <FontAwesomeIcon aria-hidden={true} icon="external-link-square" />
       </a>}
       <SearchControl
         showHeader={false}
@@ -87,6 +91,8 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
     <div>
       <span>{ctx.niceName()}</span>
       <a className="ms-2" href="#"
+        role="button"
+        tabIndex={0}
         title={ProjectMessage.Select0.niceToString(ctx.niceName())}
         onClick={async e => {
           e.preventDefault();
@@ -107,10 +113,12 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
           forceUpdate();
         }}
         style={{ color: "gray" }}>
-        <FontAwesomeIcon icon="magnifying-glass" />
+        <FontAwesomeIcon aria-hidden={true} icon="magnifying-glass" />
       </a>
       <a className="ms-2" href="#"
         title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
+        role="button"
+        tabIndex={0}
         onClick={async e => {
           e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
@@ -120,7 +128,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
                   <div>{p.type.typeName} is not Implemented in PSCGrid!</div>);
         }}
         style={{ color: "gray" }}>
-        <FontAwesomeIcon icon="external-link-square" />
+        <FontAwesomeIcon aria-hidden={true} icon="external-link-square" />
       </a>
       <SearchControl
         showHeader={false}
@@ -150,12 +158,17 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
 
 
 function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, onRefresh: () => void): Finder.CellFormatter {
-  return (new Finder.CellFormatter((cell, cfc) => <a className='' href='#' onClick={e => {
-    e.preventDefault();
-    var item = ctx.value.single(i => is(cfc.row.entity, i.element));
-    ctx.value.remove(item);
-    ctx.binding.setValue(ctx.value);
-    onRefresh();
-  }} ><FontAwesomeIcon icon="x" fontSize="12" color="red" /></a>, false)
+  return (new Finder.CellFormatter((cell, cfc) => <a href='#'
+    role="button"
+    tabIndex={0}
+    onClick={e => {
+      e.preventDefault();
+      var item = ctx.value.single(i => is(cfc.row.entity, i.element));
+      ctx.value.remove(item);
+      ctx.binding.setValue(ctx.value);
+      onRefresh();
+    }}>
+    <FontAwesomeIcon aria-hidden={true} icon="x" fontSize="12" color="red" />
+  </a>, false)
   );
 }

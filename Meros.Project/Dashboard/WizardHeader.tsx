@@ -69,7 +69,7 @@ export function WizardHeader(p: {
                     onClick={() => p.onStepClick?.(index)}
                 >
                     <span>
-                        {p.currentIndex > index ? <FontAwesomeIcon icon="check" /> : (index + 1)}
+                        {p.currentIndex > index ? <FontAwesomeIcon aria-hidden={true} icon="check" /> : (index + 1)}
                     </span>
                     <div className="pmflex-step-label">{step}</div>
                 </div>

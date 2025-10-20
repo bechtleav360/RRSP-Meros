@@ -299,13 +299,13 @@ function ConsumedCost(p: { ctx: TypeContext<ConsumedCostStatisticsEmbedded> }) {
 }
 
 function AggegateButton(p: { onClick: () => void }) {
-  return <a href="#" aria-disabled={p.onClick == null} className={classes("sf-line-button", "sf-view", "input-group-text")}
+  return <a href="#" role="button" tabIndex={0} aria-disabled={p.onClick == null} className={classes("sf-line-button", "sf-view", "input-group-text")}
     title={ProjectStatusReportMessage.AggregateChildrens.niceToString()}
     onClick={e => {
       e.preventDefault()
       p.onClick();
     }}>
-    <FontAwesomeIcon icon="list-tree" />
+    <FontAwesomeIcon aria-hidden={true} icon="list-tree" />
   </a>
 }
 
@@ -396,8 +396,8 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
           />} />
         </td>
         <td className={hasFicticious ? "opacity-50" : undefined}>
-          {!forceShow && !hasFicticious && <a href="#" className="opacity-25" onClick={e => { e.preventDefault(); setForceShow(true); }} title={p.ctx.niceName(a => a.tempReportingStatus)}>
-            <FontAwesomeIcon icon="hand-fingers-crossed" />
+          {!forceShow && !hasFicticious && <a href="#" role="button" tabIndex={0} className="opacity-25" onClick={e => { e.preventDefault(); setForceShow(true); }} title={p.ctx.niceName(a => a.tempReportingStatus)}>
+            <FontAwesomeIcon aria-hidden={true} icon="hand-fingers-crossed" />
           </a>}
         </td>
         <td className={hasFicticious ? "opacity-50" : undefined}> <TextBoxLine ctx={ctx.subCtx(p => p.comment)} extraButtons={() => p.children && <AggegateButton onClick={async () => {
@@ -434,7 +434,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
           }}
         />} </td>
         <td className="bg-tertiary py-1"> <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
-        <td className="bg-tertiary py-1"> {!hasFicticious && <a href="#" role="button" className="sf-line-button sf-remove" onClick={e => { e.preventDefault(); setForceShow(false); }} title={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`} aria-label={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`}><FontAwesomeIcon icon="xmark" aria-hidden="true" /></a>} </td>
+        <td className="bg-tertiary py-1"> {!hasFicticious && <a href="#" role="button" tabIndex={0} className="sf-line-button sf-remove" onClick={e => { e.preventDefault(); setForceShow(false); }} title={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`} aria-label={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`}><FontAwesomeIcon icon="xmark" aria-hidden={true} /></a>} </td>
         <td className="bg-tertiary py-1">
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingReason)} formGroupStyle="LabelColumns" label={ProjectStatusReportMessage.Reason.niceToString()} labelColumns={2} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
