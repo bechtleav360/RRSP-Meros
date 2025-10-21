@@ -597,6 +597,7 @@
     <Member Name="ProjectStateShouldBeActive" Description="Der Projektstatus sollte aktiv sein" />
     <Member Name="RemovePasswordAndLockAgain" Description="Passwort entfernen und wieder sperren" />
     <Member Name="ReportTemplate" Description="Berichtsvorlage" />
+    <Member Name="Select0" Description="Wählen Sie {0}" />
     <Member Name="SelectAll" Description="Alle auswählen" />
     <Member Name="SelectHowToRemoveTheProjectMember" Description="Wählen Sie aus, wie das Projektmitglied entfernt werden soll" />
     <Member Name="ShowChildren" Description="Kinder anzeigen" />

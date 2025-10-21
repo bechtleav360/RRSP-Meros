@@ -196,9 +196,9 @@ export namespace WorkLogsClient {
         ]);
       }
     });
-    AlertToast.icons[WorkLogAlert.WorkLogCreatedForYour.key!] = <FontAwesomeIcon icon="hourglass" color={ProjectClient.green} />;
-    AlertToast.icons[WorkLogAlert.WorkLogModifiedForYour.key!] = <FontAwesomeIcon icon="hourglass" color={ProjectClient.yellow} />;
-    AlertToast.icons[WorkLogAlert.WorkLogDeletedForYour.key!] = <FontAwesomeIcon icon="hourglass" color={ProjectClient.red} />;
+    AlertToast.icons[WorkLogAlert.WorkLogCreatedForYour.key!] = <FontAwesomeIcon aria-hidden={true} icon="hourglass" color={ProjectClient.green} />;
+    AlertToast.icons[WorkLogAlert.WorkLogModifiedForYour.key!] = <FontAwesomeIcon aria-hidden={true} icon="hourglass" color={ProjectClient.yellow} />;
+    AlertToast.icons[WorkLogAlert.WorkLogDeletedForYour.key!] = <FontAwesomeIcon aria-hidden={true} icon="hourglass" color={ProjectClient.red} />;
 
     Constructor.registerConstructor(WorkLogReminderChangeEntity, props => Finder.fetchEntities({
       queryName: WorkLogReminderEntity,
@@ -871,7 +871,7 @@ export namespace WorkLogsClient {
     TasksClient.taskCardElements.insertAt(3,
       ti => ti.workLogs > 0 &&
         <li title={WorkLogEntity.nicePluralName()}>
-          <FontAwesomeIcon icon="hourglass" /> <span>&nbsp;{toNumberFormat("0.##").format(ti.workLogs)}</span>
+          <FontAwesomeIcon aria-hidden={true} icon="hourglass" /> <span>&nbsp;{toNumberFormat("0.##").format(ti.workLogs)}</span>
         </li>);
 
     DocumentsClient.start();

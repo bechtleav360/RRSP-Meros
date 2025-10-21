@@ -221,11 +221,11 @@ export function ProjectPlannerRow(p: {
         }}
       >
         <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-3' : 'col-sm-9')}>
-          <a href="#" style={{ marginLeft: (nodeInfo.level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'var(--bs-body-color)' }}
+          <a href="#" role="button" tabIndex={0} style={{ marginLeft: (nodeInfo.level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'var(--bs-body-color)' }}
             onClick={e => {
               e.preventDefault();
               p.setExpanded(node);
-            }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
+            }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -455,11 +455,11 @@ export function ProjectPlannerRow(p: {
                         setDisableAutoFocus(false);
                       });
                     }}>
-                    <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} color='var(--bs-body-color)' />
+                    <FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"arrow-up-right-from-square"} color='var(--bs-body-color)' />
                   </a>
                 </div>
                 {node.milestone == null && <div className='ms-1 text-center'>
-                  <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                  <a href='#' role="button" tabIndex={0} className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                     e.preventDefault();
                     if (!isExpanded)
                       p.setExpanded(node);
@@ -468,22 +468,22 @@ export function ProjectPlannerRow(p: {
                     var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
                     p.nodes.insertAt(newChildIndex, { node: child, source: toLite(node), level: nodeInfo.level + 1, newMode: 'child' });
                     p.onFocus(child);
-                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} color='var(--bs-body-color)' />
+                  }}><FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"diagram-subtask"} color='var(--bs-body-color)' />
                   </a>
                 </div>}
                 <div className='ms-1 text-center'>
-                  <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
+                  <a href='#' role="button" tabIndex={0} className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
                     e.preventDefault();
                     var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
                     p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node), level: nodeInfo.level, newMode: 'sibling' });
                     p.onFocus(newSibling);
-                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} color='var(--bs-body-color)' />
+                  }}><FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"diagram-next"} color='var(--bs-body-color)' />
                   </a>
                 </div>
                 <div className='ms-1 text-center'>
-                  <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
+                  <a href='#' role="button" tabIndex={0} className='' title={EntityControlMessage.Remove.niceToString()}
                     onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.connections, p.nodes.map(n => n.node))}>
-                    <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} color='var(--bs-body-color)' />
+                    <FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"trash-can"} color='var(--bs-body-color)' />
                   </a>
                 </div>
               </div>}

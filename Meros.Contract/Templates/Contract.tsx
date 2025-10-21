@@ -44,7 +44,6 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
         else
           return "Not expected TerminationPeriodUnit";
 
-        console.log(DateTime.fromISO(checkDate.toString()).toFormat("dd.MM.yyyy"));
       } while (checkDate < DateTime.now())
       return ContractMessage.TheContractMustBeTerminatedBy0AtTheLatest.niceToString(DateTime.fromISO(checkDate.toString()).toFormat("dd.MM.yyyy"));
     }

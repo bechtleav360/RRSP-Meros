@@ -81,7 +81,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
             <button className='btn btn-sm btn-outline-warning mt-1' title={ChangeRequestMessage.Generate.niceToString()} onClick={e => {
               e.preventDefault();
               Operations.API.executeLite(toLite(ctx.value), ProjectChangeRequestOperation.Generate).then(g => reloadNodes());
-            }}><FontAwesomeIcon icon={"gear"} className='me-1' />{ChangeRequestMessage.Generate.niceToString()}</button>
+            }}><FontAwesomeIcon aria-hidden={true} icon={"gear"} className='me-1' />{ChangeRequestMessage.Generate.niceToString()}</button>
             <div className="row">
               <div className="col-sm-2">
                 <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectChangeRequestEntity.nicePropertyName(r => r.id)} readOnly />

@@ -151,7 +151,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
 
             downloadSVG(svgRef.current, `${getToString(p.project)} ${ProjectDeliverableEntity.nicePluralName()}`);
           }}>
-            <FontAwesomeIcon icon="download" className="me-1" title={FileMessage.DownloadFile.niceToString()} />{FileMessage.DownloadFile.niceToString()}
+            <FontAwesomeIcon aria-hidden={true} icon="download" className="me-1" />{FileMessage.DownloadFile.niceToString()}
           </button>
         </div>
       </div>
@@ -208,11 +208,18 @@ function NodeDetail(p: {
   return (
     <div>
       {!ctx.readOnly && <div>
-        <a className='btn btn-sm btn-primary my-4' onClick={e => {
+        <a className='btn btn-sm btn-primary my-4'
+          role="button"
+          tabIndex={0}
+          onClick={e => {
           e.preventDefault();
           p.onSave(p.entity);
-        } }><FontAwesomeIcon icon="floppy-disk" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Save, ProjectDeliverableEntity).niceName}</a>
-        <a className='btn btn-sm btn-danger ms-2' onClick={e => handleDelete(e, p.entity, ProjectDeliverableOperation.Delete.key, p.onDelete, p.connections, p.nodes)}><FontAwesomeIcon icon="trash-can" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Delete, ProjectDeliverableEntity).niceName}</a>
+        }}><FontAwesomeIcon aria-hidden={true} icon="floppy-disk" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Save, ProjectDeliverableEntity).niceName}</a>
+        <a className='btn btn-sm btn-danger ms-2'
+          role="button"
+          tabIndex={0}
+          onClick={e => handleDelete(e, p.entity, ProjectDeliverableOperation.Delete.key, p.onDelete, p.connections, p.nodes)}>
+          <FontAwesomeIcon aria-hidden={true} icon="trash-can" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Delete, ProjectDeliverableEntity).niceName}</a>
       </div>}
 
       <AutoLine ctx={ctx.subCtx(n => n.routeId)} readOnly />

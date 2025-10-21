@@ -188,7 +188,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
       <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={forceUpdate} extraButtons={() => eocCloneUsers &&
         <OperationButton eoc={eocCloneUsers} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
-          <FontAwesomeIcon icon="clone" />
+          <FontAwesomeIcon aria-hidden={true} icon="clone" />
         </OperationButton>} />
       <EntityLine ctx={ctx.subCtx(w => w.task)}        
         onChange={async (e) => {
@@ -248,7 +248,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         <div className="col-sm-6">
           <DateTimeLine ctx={ctx2.subCtx(w => w.date)} onChange={forceUpdate} extraButtons={() => eocCloneDates &&
             <OperationButton eoc={eocCloneDates} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
-              <FontAwesomeIcon icon="clone" />
+              <FontAwesomeIcon aria-hidden={true} icon="clone" />
             </OperationButton>} />
         </div>
       </div>
@@ -273,13 +273,13 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         optionItems={task?.commentList?.split('\n').map(l => l)}
         extraButtons={() =>
           <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
-            <FontAwesomeIcon icon={"language"} />
+            <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
         helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
       /> : <TextBoxLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
         extraButtons={() =>
           <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
-            <FontAwesomeIcon icon={"language"} />
+            <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
         helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
       /> }
@@ -336,20 +336,20 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         <div className="col-sm-5 offset-sm-1 pt-1 pb-1">
           {AzureADClient.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
-            label={<span>Show {<FontAwesomeIcon icon={"calendar-days"} style={{ fontSize: "16px", color: "#1177cf" }} />} Outlook Events</span>}
+            label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={"calendar-days"} style={{ fontSize: "16px", color: "#1177cf" }} />} Outlook Events</span>}
             onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; workDayModel.showTeamsCalls = false; forceUpdate(); }} inlineCheckbox />
           }
           {tfsProjects === null ? null :
             <div className="pt-1">
             <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showGitCommits)}
-                label={<span>Show {<FontAwesomeIcon icon={["fab", "git"]} style={{ fontSize: "20px" }} />} commits {tfsProjects === undefined ? <small className="text-muted"> {JavascriptMessage.loading.niceToString()}</small> : <small className="text-muted">{Dic.getKeys(tfsProjects.projectGuids).length} projects, {Dic.getValues(tfsProjects.projectGuids).sum()} repos</small>}</span>}
+                label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={["fab", "git"]} style={{ fontSize: "20px" }} />} commits {tfsProjects === undefined ? <small className="text-muted"> {JavascriptMessage.loading.niceToString()}</small> : <small className="text-muted">{Dic.getKeys(tfsProjects.projectGuids).length} projects, {Dic.getValues(tfsProjects.projectGuids).sum()} repos</small>}</span>}
                 onChange={() => { workDayModel.compareWithUser = null; workDayModel.showEvents = false; workDayModel.showTeamsCalls = false; forceUpdate(); }} inlineCheckbox />
             </div>
           }
           {<div className="pt-1">
             <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showTeamsCalls)}
-              label={<span>Show {<FontAwesomeIcon icon={["fas", "users"]} style={{ color: "#4e56bd" }} />} Teams Calls <small className="text-muted">({teamCalls?.length ?? 0} calls)</small> 
-                <small className="text-muted ms-1"><a href="#" onClick={async e => {
+              label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={["fas", "users"]} style={{ color: "#4e56bd" }} />} Teams Calls <small className="text-muted">({teamCalls?.length ?? 0} calls)</small> 
+                <small className="text-muted ms-1"><a href="#" role="button" tabIndex={0} onClick={async e => {
                   e.preventDefault();
                   if (await TeamsImporterModal.show())
                     updateTeamsVersion();

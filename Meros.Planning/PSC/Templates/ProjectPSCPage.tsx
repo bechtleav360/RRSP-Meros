@@ -53,11 +53,14 @@ export default function ProjectPSCPage(): React.JSX.Element | null | string {
   return (
     <div>
       <div>
-        <a href='#' onClick={e => {
+        <a href='#'
+          role="button"
+          tabIndex={0}
+          onClick={e => {
           e.preventDefault();
           AppContext.navigate(Navigator.navigateRoute(project))
         }}>{projectName}</a>
-        <FontAwesomeIcon className='mx-2' icon='chevron-right' />
+        <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         PSC
       </div>
       <div className='d-flex' style={{ overflowX: 'hidden' }}>
@@ -68,7 +71,7 @@ export default function ProjectPSCPage(): React.JSX.Element | null | string {
                 e.preventDefault();
                 setHideNavbar(a => !a);
               }}>
-              <FontAwesomeIcon icon={hideNavbar ? 'arrow-right-long-to-line' : 'arrow-left-long-to-line'} />
+              <FontAwesomeIcon aria-hidden={true} icon={hideNavbar ? 'arrow-right-long-to-line' : 'arrow-left-long-to-line'} />
             </button>
           </div>
           {<div style={{ maxWidth: 200, textAlign: 'left' }}>

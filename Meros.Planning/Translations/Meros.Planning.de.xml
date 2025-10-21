@@ -812,6 +812,8 @@
     <Member Name="AreYouSureYouWantToRemove0ProjectFrom1Group" Description="Sind Sie sicher, dass Sie das Projekt {0} aus der Gruppe {1} entfernen möchten?" />
     <Member Name="AverageDailyRateIs0" Description="Durchschnittlicher Tagessatz beträgt {0} €" />
     <Member Name="AverageDailyRateIsNotDefined" Description="Durchschnittlicher Tagessatz ist nicht definiert" />
+    <Member Name="CollapseDetails" Description="Details einklappen" />
+    <Member Name="ExpandDetails" Description="Details erweitern" />
     <Member Name="ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay" Description="Der Export ist nur möglich, wenn der Ansichtstyp monatlich ist und der Werttyp kein typischer Tag ist" />
     <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
     <Member Name="From0To1" Description="Von {0} bis {1}" />
@@ -820,6 +822,7 @@
     <Member Name="HideUsers" Description="Benutzer ausblenden" />
     <Member Name="HolidayAndAbsences" Description="Urlaub und Abwesenheiten" />
     <Member Name="LoseChangesAndContinue" Description="Änderungen verlieren und fortfahren" />
+    <Member Name="OptionsForProjectMember" Description="Optionen für Projekt-Eigenschaft" />
     <Member Name="OtherAbsenceTimeCanNotSetOnHolidays" Description="Andere Abwesenheitszeiten können an Feiertagen nicht eingestellt werden" />
     <Member Name="OtherProjects" Description="Andere Projekte" />
     <Member Name="OutlookVacationsAreSyncedWithYourPlan" Description="Outlook-Ferien werden mit Ihrem Plan synchronisiert" />
@@ -829,6 +832,7 @@
     <Member Name="RemoveProject" Description="Projekt entfernen" />
     <Member Name="RemoveProjectFromGroup" Description="Projekt aus der Gruppe entfernen" />
     <Member Name="ResourcePlanning" Description="Ressourcenplanung" />
+    <Member Name="ResourcePlanTableForProjects" Description="Ressourcenplantabelle für Projekte" />
     <Member Name="SavePlans" Description="Pläne speichern" />
     <Member Name="ShowFilter" Description="Filter anzeigen" />
     <Member Name="ShowUsers" Description="Benutzer anzeigen" />

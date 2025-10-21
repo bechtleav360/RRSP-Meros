@@ -495,7 +495,7 @@ export namespace ProtocolClient {
         {model.members.length > 0 && <div><strong>{MemberEntity.nicePluralName()}</strong><ul>{model.members.map(pm => <li key={pm.element.id}>{getToString(pm.element)} {pm.element.id} </li>)} </ul> </div>}
         {model.externalMembers.length > 0 && <div><strong>{ExternalMemberEntity.nicePluralName()}</strong><ul>{model.externalMembers.map(epm => <li key={epm.element.id}> {getToString(epm.element)} {epm.element.id}</li>)} </ul> </div>}
       </div>,
-      buttonContent: b => b == "yes" ? <span><FontAwesomeIcon icon={"plus"} />&nbsp;{ProtocolMessage.AddMembers.niceToString()}</span> : undefined,
+      buttonContent: b => b == "yes" ? <span><FontAwesomeIcon aria-hidden={true} icon={"plus"} />&nbsp;{ProtocolMessage.AddMembers.niceToString()}</span> : undefined,
       buttons: "yes_cancel",
     });
   
@@ -595,8 +595,8 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }): React.JS
   var milestone = useAPI(() => !p.lite || p.lite.entity?.isNew ? Promise.resolve(null) : Finder.inDBMany(p.lite, {
     name: MilestoneEntity.token(e => e.name),
     date: MilestoneEntity.token(e => e.targetDate),
-    isEncrypted: MilestoneEntity.token(e => e.project.entity?.enableEncryption),
-    project: MilestoneEntity.token(e => e.project),
+    isEncrypted: MilestoneEntity.token(e => e.domain.entity).cast(ProjectEntity).append(p => p.enableEncryption),
+    project: MilestoneEntity.token(e => e.domain).cast(ProjectEntity),
   }), [p.lite]);
 
   var cryptoKey = useCryptoKey(milestone?.project, milestone?.isEncrypted);
@@ -658,7 +658,7 @@ export function HTMLEditorHelp(p: { hideNewItem?: boolean }): React.JSX.Element 
         </Popover>
       }>
       <span>
-        <FontAwesomeIcon icon={"circle-question"} />
+        <FontAwesomeIcon aria-hidden={true} icon={"circle-question"} />
       </span>
     </OverlayTrigger>
   );

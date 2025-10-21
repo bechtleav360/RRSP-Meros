@@ -89,7 +89,7 @@ export namespace MeetingProtocolOperation {
 export const MilestoneEntity: Type<MilestoneEntity> = new Type<MilestoneEntity>("Milestone");
 export interface MilestoneEntity extends Entities.Entity {
   Type: "Milestone";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   name: string;
   targetDate: string /*DateOnly*/;
   description: string | null;

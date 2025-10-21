@@ -279,6 +279,55 @@ export type PrioritizationState =
   "Approved" |
   "Declined";
 
+export const ProgramBusinessCaseEntity: Type<ProgramBusinessCaseEntity> = new Type<ProgramBusinessCaseEntity>("ProgramBusinessCase");
+export interface ProgramBusinessCaseEntity extends Entities.Entity {
+  Type: "ProgramBusinessCase";
+  program: Entities.Lite<Project.ProgramEntity>;
+  situation: string | null;
+  urgency: string | null;
+  impactOnStrategicObjectives: string | null;
+  impactOnProcesses: string | null;
+  programScope: string | null;
+  assumptions: string | null;
+  constraints: string | null;
+}
+
+export namespace ProgramBusinessCaseMessage {
+  export const BasicData: MessageKey = new MessageKey("ProgramBusinessCaseMessage", "BasicData");
+  export const Direction: MessageKey = new MessageKey("ProgramBusinessCaseMessage", "Direction");
+  export const EditGoals: MessageKey = new MessageKey("ProgramBusinessCaseMessage", "EditGoals");
+}
+
+export namespace ProgramBusinessCaseOperation {
+  export const Save : Operations.ExecuteSymbol<ProgramBusinessCaseEntity> = registerSymbol("Operation", "ProgramBusinessCaseOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProgramBusinessCaseEntity> = registerSymbol("Operation", "ProgramBusinessCaseOperation.Delete");
+}
+
+export const ProgramCharterEntity: Type<ProgramCharterEntity> = new Type<ProgramCharterEntity>("ProgramCharter");
+export interface ProgramCharterEntity extends Entities.Entity {
+  Type: "ProgramCharter";
+  program: Entities.Lite<Project.ProgramEntity>;
+  programVision: string | null;
+  justification: string | null;
+  businessContext: string | null;
+  scope: string | null;
+  exclusions: string | null;
+  successCriteria: string | null;
+  benefits: string | null;
+  programControl: string | null;
+  escalation: string | null;
+}
+
+export namespace ProgramCharterMessage {
+  export const BasicData: MessageKey = new MessageKey("ProgramCharterMessage", "BasicData");
+  export const ProgramApproach: MessageKey = new MessageKey("ProgramCharterMessage", "ProgramApproach");
+}
+
+export namespace ProgramCharterOperation {
+  export const Save : Operations.ExecuteSymbol<ProgramCharterEntity> = registerSymbol("Operation", "ProgramCharterOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProgramCharterEntity> = registerSymbol("Operation", "ProgramCharterOperation.Delete");
+}
+
 export const ProjectDeliveryType: EnumType<ProjectDeliveryType> = new EnumType<ProjectDeliveryType>("ProjectDeliveryType");
 export type ProjectDeliveryType =
   "InHouse" |
@@ -307,6 +356,29 @@ export namespace ProjectInitiationMessage {
   export const HighLevel: MessageKey = new MessageKey("ProjectInitiationMessage", "HighLevel");
   export const BusinessNeedProblemOpportunity: MessageKey = new MessageKey("ProjectInitiationMessage", "BusinessNeedProblemOpportunity");
   export const PleaseProvideTheReasonForDecliningTheRequest: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseProvideTheReasonForDecliningTheRequest");
+  export const MasterData: MessageKey = new MessageKey("ProjectInitiationMessage", "MasterData");
+  export const EnterTheBasicProjectInformationAccordingToThePMFlexMethodology: MessageKey = new MessageKey("ProjectInitiationMessage", "EnterTheBasicProjectInformationAccordingToThePMFlexMethodology");
+  export const Context: MessageKey = new MessageKey("ProjectInitiationMessage", "Context");
+  export const DescribeTheProjectSpecificContextAndFrameworkConditions: MessageKey = new MessageKey("ProjectInitiationMessage", "DescribeTheProjectSpecificContextAndFrameworkConditions");
+  export const ResscourceAndBudget: MessageKey = new MessageKey("ProjectInitiationMessage", "ResscourceAndBudget");
+  export const DefineTheFinancialAndHumanResourcesForTheProject: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheFinancialAndHumanResourcesForTheProject");
+  export const Connections: MessageKey = new MessageKey("ProjectInitiationMessage", "Connections");
+  export const DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems");
+  export const Overview: MessageKey = new MessageKey("ProjectInitiationMessage", "Overview");
+  export const ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation: MessageKey = new MessageKey("ProjectInitiationMessage", "ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation");
+  export const ProjectBasics: MessageKey = new MessageKey("ProjectInitiationMessage", "ProjectBasics");
+  export const DefineTheBasicPropertiesOfTheProject: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheBasicPropertiesOfTheProject");
+  export const Responibilities: MessageKey = new MessageKey("ProjectInitiationMessage", "Responibilities");
+  export const PMFlexRolesAndResponsibilities: MessageKey = new MessageKey("ProjectInitiationMessage", "PMFlexRolesAndResponsibilities");
+  export const Back: MessageKey = new MessageKey("ProjectInitiationMessage", "Back");
+  export const Next: MessageKey = new MessageKey("ProjectInitiationMessage", "Next");
+  export const ProjectOverview: MessageKey = new MessageKey("ProjectInitiationMessage", "ProjectOverview");
+  export const DeliveryDate: MessageKey = new MessageKey("ProjectInitiationMessage", "DeliveryDate");
+  export const Effort: MessageKey = new MessageKey("ProjectInitiationMessage", "Effort");
+  export const Manager: MessageKey = new MessageKey("ProjectInitiationMessage", "Manager");
+  export const Portfolio: MessageKey = new MessageKey("ProjectInitiationMessage", "Portfolio");
+  export const Type: MessageKey = new MessageKey("ProjectInitiationMessage", "Type");
+  export const Title: MessageKey = new MessageKey("ProjectInitiationMessage", "Title");
 }
 
 export const ProjectInitiationRequestLiteModel: Type<ProjectInitiationRequestLiteModel> = new Type<ProjectInitiationRequestLiteModel>("ProjectInitiationRequestLiteModel");

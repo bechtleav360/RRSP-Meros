@@ -18,10 +18,16 @@ export default function MarkdownLine({ ctx, markdownOption, readOnly, ...p }: Ma
     <ErrorBoundary>
       <div>
         <label>{ctx.niceName()}
-          <a className='ms-1' href='#' onClick={e => {
+          <a className='ms-1'
+            href='#'
+            role="button"
+            tabIndex={0}
+            onClick={e => {
             e.preventDefault();
-            setPreview(a => !a);
-          }}><FontAwesomeIcon icon={preview ? "edit" : "eye"} /></a>
+              setPreview(a => !a);
+            }}>
+            <FontAwesomeIcon aria-hidden={true} icon={preview ? "edit" : "eye"} />
+          </a>
         </label>
         {preview ? <div className='form-control form-control-sm'><Markdown>{ctx.value}</Markdown></div> : <AutoLine ctx={ctx.subCtx({ formGroupStyle: 'None' })} />}
       </div>

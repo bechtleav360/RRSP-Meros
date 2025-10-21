@@ -45,7 +45,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
               downloadFile(bl.element.baseLine).then(resp => Services.saveFile(resp));;
             }}>
             <div className='d-flex'>
-              <FontAwesomeIcon icon='file-pdf' color='red' className='me-1' />
+              <FontAwesomeIcon aria-hidden={true} icon='file-pdf' color='red' className='me-1' />
               <small>{`Version ${bl.element.version} ${bl.element.title ? bl.element.title.etc(20) : ''}`}</small>
             </div>
           </NavDropdown.Item>)}

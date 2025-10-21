@@ -65,11 +65,11 @@ export default function BillableDayPage(): React.JSX.Element {
       
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <div style={{ display: "flex" }}>
-          <a href="#" onClick={e => handleDayClick(e, -1)} style={{ marginRight: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start" }} >
+          <a href="#" role="button" tabIndex={0} onClick={e => handleDayClick(e, -1)} style={{ marginRight: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start" }} >
             <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
           </a>
           <AutoLine ctx={ctx.subCtx(m => m.date)} onChange={forceUpdate} formGroupStyle="SrOnly" />
-          <a href="#" onClick={e => handleDayClick(e, +1)} style={{ marginLeft: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start"}} >
+          <a href="#" role="button" tabIndex={0} onClick={e => handleDayClick(e, +1)} style={{ marginLeft: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start"}} >
             <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
           </a>
    

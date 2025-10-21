@@ -285,9 +285,9 @@ export function CreateNewTextArea(p: {
           <br />
         </>
       }
-      <a className="btn btn-success btn-sm column-create-task-button" href="#" onClick={e => { e.preventDefault(); createTask(); }}>{TaskMessage.Create.niceToString()}</a>
-      <a type="button" className="btn btn-sm column-create-task-cancel sf-pointer" onClick={e => p.onClose()}>
-        <FontAwesomeIcon icon="xmark" />
+      <a className="btn btn-success btn-sm column-create-task-button" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); createTask(); }}>{TaskMessage.Create.niceToString()}</a>
+      <a type="button" className="btn btn-sm column-create-task-cancel sf-pointer" role="button" tabIndex={0} onClick={e => p.onClose()}>
+        <FontAwesomeIcon aria-hidden={true} icon="xmark" />
       </a>
     </div>
   );

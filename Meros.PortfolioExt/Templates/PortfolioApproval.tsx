@@ -68,7 +68,7 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
                     forceUpdate();
                   });
                 }}
-              ><FontAwesomeIcon icon='check' className='me-1' />{approveBtn.niceName}</button>
+              ><FontAwesomeIcon aria-hidden={true} icon='check' className='me-1' />{approveBtn.niceName}</button>
               <button className='btn btn-sm btn-warning mx-2'
                 disabled={state != 'EvaluationFinished'}
                 onClick={e => {
@@ -79,7 +79,7 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
                     forceUpdate();
                   });
                 }}
-              ><FontAwesomeIcon icon='pause-circle' className='me-1' />{suspendBtn.niceName}</button>
+              ><FontAwesomeIcon aria-hidden={true} icon='pause-circle' className='me-1' />{suspendBtn.niceName}</button>
               <button className='btn btn-sm btn-danger'
                 disabled={state != 'EvaluationFinished'}
                 onClick={async e => {
@@ -92,7 +92,7 @@ export default function PortfolioApproval(p: { ctx: TypeContext<PortfolioApprova
                       forceUpdate();
                     });
                 }}
-              ><FontAwesomeIcon icon='times' className='me-1' />{declineBtn.niceName}</button>
+              ><FontAwesomeIcon aria-hidden={true} icon='times' className='me-1' />{declineBtn.niceName}</button>
             </div>
           }
         }

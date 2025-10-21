@@ -191,6 +191,8 @@ function PlanOverviewRow({ row, nodes, setExpanded, expandedNodes }: {
           visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
           color: 'black'
         }}
+          role="button"
+          tabIndex={0}
           onClick={e => {
             e.preventDefault();
             setExpanded(row);

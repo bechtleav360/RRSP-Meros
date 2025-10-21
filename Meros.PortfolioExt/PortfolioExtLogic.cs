@@ -129,6 +129,8 @@ public static class PortfolioExtLogic
         ProjectPrioritizationLogic.Start(sb);
         PlannedCapacityLogic.Start(sb);
         PlanLevelColorConfigLogic.Start(sb);
+        ProgramBusinessCaseLogic.Start(sb);
+        ProgramCharterLogic.Start(sb);
     }
 
     public static void RegisterTypeConditions()

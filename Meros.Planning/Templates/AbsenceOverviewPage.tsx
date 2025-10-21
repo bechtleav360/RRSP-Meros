@@ -22,6 +22,7 @@ import "./Planning.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { PlanningClient, UserAbsence } from '../PlanningClient'
+import { AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 
 export default function AbsenceOverviewPage(): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -76,40 +77,54 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
       {showFilter && <div className="row ">
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => {
+            <a className="me-1"
+              href="#"
+              role="button"
+              tabIndex={0}
+              onClick={e => {
               e.preventDefault();
               model.startDate = DateTime.fromISO(model.startDate).minus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(true)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </a>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
-            <a href="#" onClick={e => {
+            <a href="#"
+              role="button"
+              tabIndex={0}
+              onClick={e => {
               e.preventDefault();
               model.startDate = DateTime.fromISO(model.startDate).plus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(canDecreaseRangeStart)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </a>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => {
+            <a className="me-1"
+              href="#"
+              role="button"
+              tabIndex={0}
+              onClick={e => {
               e.preventDefault();
               model.endDate = DateTime.fromISO(model.endDate).minus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(canDecreaseRangeEnd)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </a>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
-            <a href="#" onClick={e => {
+            <a href="#"
+              role="button"
+              tabIndex={0}
+              onClick={e => {
               e.preventDefault();
               model.endDate = DateTime.fromISO(model.endDate).plus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(true)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </a>
           </div>
         </div>
@@ -125,7 +140,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
                   Navigator.view(nat);
               }}
             >
-              <FontAwesomeIcon icon='plus' className='me-1' />
+              <FontAwesomeIcon aria-hidden={true} icon='plus' className='me-1' />
               {SearchMessage.Create.niceToString()}
             </button>}
             findOptions={{
@@ -137,8 +152,13 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
         </div>
       </div>}
       {<div className="my-2">
-        <a style={{ float: 'right' }} href="#" onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }} >
-          <FontAwesomeIcon icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"} title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} />
+        <a style={{ float: 'right' }}
+          href="#"
+          role="button"
+          tabIndex={0}
+          onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }}
+          title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()}>
+          <FontAwesomeIcon aria-hidden={true} icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"}  />
         </a>
       </div>}
       {<AbsenceOverview
@@ -206,38 +226,41 @@ function AbsenceOverview(p: {
   return (
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
       {usersAbsences && users && days && days.length > 0 &&
-        <table className="table fix-header-first-column" style={{ width: "initial" }}>
+        <AccessibleTable
+          caption={ResourcePlanMessage.AbsenceOverview.niceToString()}
+          className="table fix-header-first-column"
+          style={{ width: "initial" }}
+          multiselectable={false}>
           <thead className="align-middle text-center" >
-            <tr>
-              <th style={{ minWidth: '250px' }} scope="col">{UserEntity.nicePluralName()}</th>
-              {days.map(day => {
-                var date = DateTime.fromISO(day);
-                return (
-                  <th key={day} className={classes(date.weekday >= 6 && "bg-body-tertiary")} style={{ maxWidth: '150px!important' }} scope="col">{date.toFormat("EEE dd.MM")}</th>
-                );
-              })}
-            </tr>
-          </thead>
+              <tr>
+                <th style={{ minWidth: '250px' }}>{UserEntity.nicePluralName()}</th>
+                  {days.map(day => {
+                    var date = DateTime.fromISO(day);
+                    return (
+                      <th key={day} className={classes(date.weekday >= 6 && "bg-body-tertiary")} style={{ maxWidth: '150px!important' }}>{date.toFormat("EEE dd.MM")}</th>
+                    );
+                  })}
+                </tr>
+            </thead>
           <tbody>
-            {users.map(u => {
-              return (<tr key={u.id}>
-                <td className="ps-5" >
-                  <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
-                </td>
-
-                {days.map(day => {
-                  var userAbsence = usersAbsences[liteKey(u)]?.firstOrNull(ua => ua.date == day);
-                  return (
-                    <td key={day} className="align-middle text-center" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userAbsence) }} >
-                      {is(user, user) && absences?.some(a => a.startDate <= day && a.endDate >= day) && <FontAwesomeIcon icon="envelope" />}
+              {users.map(u => {
+                return (
+                  <tr key={u.id}>
+                    <td className="ps-5" >
+                      <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
                     </td>
-                  )
-                })}
-              </tr>);
-            })
-            }
+
+                    {days.map(day => {
+                      var userAbsence = usersAbsences[liteKey(u)]?.firstOrNull(ua => ua.date == day);
+                      return (
+                        <td key={day} className="align-middle text-center" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userAbsence) }} >
+                          {is(user, user) && absences?.some(a => a.startDate <= day && a.endDate >= day) && <FontAwesomeIcon aria-hidden={true} icon="envelope" />}
+                        </td>)
+                    })}
+                </tr>);
+              })}
           </tbody>
-        </table>}
+      </AccessibleTable>}
     </div>
   );
 }

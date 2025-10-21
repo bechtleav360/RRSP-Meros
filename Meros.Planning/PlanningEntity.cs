@@ -215,7 +215,26 @@ public enum ResourcePlanMessage
     PublicHolidays0,
     [Description("These are projects that are currently being planned, such as projects that arise from winning tenders.")]
     TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders,
-    AbsenceOverview
+    AbsenceOverview,
+    ResourcePlanTableForProjects,
+    CollapseDetails,
+    ExpandDetails,
+    OptionsForProjectMember,
+    YourProjects,
+    YourRole,
+    Items,
+    NeedsAttention,
+    Progress,
+    [Description("Good morning, {0}!")]
+    GoodMorning0,
+    [Description("Good afternoon, {0}!")]
+    GoodAfternoon0,
+    [Description("Here's your work overview for today")]
+    HeresYourWorkOverviewForToday,
+    ActiveProjects,
+    TotalItems,
+    OnTrack,
+    ViewDetail,
 }
 
 

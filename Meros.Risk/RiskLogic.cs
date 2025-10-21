@@ -343,14 +343,14 @@ public static class RiskLogic
 
                     return new RiskEntity
                     {
-                        Domain = milestone.Project,
+                        Domain = milestone.Domain,
                         Date = Clock.Now.ToDateOnly(),
                         Title = desc,
-                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Domain.Is(milestone.Project)).Max(pr => pr.RiskNumber) ?? 0) + 1,
+                        RiskNumber = (Database.Query<RiskEntity>().Where(pr => pr.Domain.Is(milestone.Domain)).Max(pr => pr.RiskNumber) ?? 0) + 1,
                         Milestone = milestone.ToLite(),
                         Status = RiskStatusType.Draft,
 
-                        CurrentEscalationLevel = GetEscalationLevel(milestone.Project),
+                        CurrentEscalationLevel = GetEscalationLevel(milestone.Domain),
                     }.Save();
                 }
             }.Register();

@@ -88,7 +88,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
             buttons: 'ok'
           }).then();
         }}>
-          <FontAwesomeIcon icon="list" className="me-1" />{RequirementMessage.Summary.niceToString()}
+          <FontAwesomeIcon aria-hidden={true} icon="list" className="me-1" />{RequirementMessage.Summary.niceToString()}
         </button>,
         <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
           e.preventDefault();

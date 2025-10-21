@@ -291,6 +291,22 @@ export namespace ResourcePlanMessage {
   export const PublicHolidays0: MessageKey = new MessageKey("ResourcePlanMessage", "PublicHolidays0");
   export const TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders: MessageKey = new MessageKey("ResourcePlanMessage", "TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders");
   export const AbsenceOverview: MessageKey = new MessageKey("ResourcePlanMessage", "AbsenceOverview");
+  export const ResourcePlanTableForProjects: MessageKey = new MessageKey("ResourcePlanMessage", "ResourcePlanTableForProjects");
+  export const CollapseDetails: MessageKey = new MessageKey("ResourcePlanMessage", "CollapseDetails");
+  export const ExpandDetails: MessageKey = new MessageKey("ResourcePlanMessage", "ExpandDetails");
+  export const OptionsForProjectMember: MessageKey = new MessageKey("ResourcePlanMessage", "OptionsForProjectMember");
+  export const YourProjects: MessageKey = new MessageKey("ResourcePlanMessage", "YourProjects");
+  export const YourRole: MessageKey = new MessageKey("ResourcePlanMessage", "YourRole");
+  export const Items: MessageKey = new MessageKey("ResourcePlanMessage", "Items");
+  export const NeedsAttention: MessageKey = new MessageKey("ResourcePlanMessage", "NeedsAttention");
+  export const Progress: MessageKey = new MessageKey("ResourcePlanMessage", "Progress");
+  export const GoodMorning0: MessageKey = new MessageKey("ResourcePlanMessage", "GoodMorning0");
+  export const GoodAfternoon0: MessageKey = new MessageKey("ResourcePlanMessage", "GoodAfternoon0");
+  export const HeresYourWorkOverviewForToday: MessageKey = new MessageKey("ResourcePlanMessage", "HeresYourWorkOverviewForToday");
+  export const ActiveProjects: MessageKey = new MessageKey("ResourcePlanMessage", "ActiveProjects");
+  export const TotalItems: MessageKey = new MessageKey("ResourcePlanMessage", "TotalItems");
+  export const OnTrack: MessageKey = new MessageKey("ResourcePlanMessage", "OnTrack");
+  export const ViewDetail: MessageKey = new MessageKey("ResourcePlanMessage", "ViewDetail");
 }
 
 export const ResourcePlanModel: Type<ResourcePlanModel> = new Type<ResourcePlanModel>("ResourcePlanModel");

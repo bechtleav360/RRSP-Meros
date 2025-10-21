@@ -576,6 +576,7 @@ export namespace ProjectMessage {
   export const Parent: MessageKey = new MessageKey("ProjectMessage", "Parent");
   export const IsAdmin: MessageKey = new MessageKey("ProjectMessage", "IsAdmin");
   export const No0AssignedToYou: MessageKey = new MessageKey("ProjectMessage", "No0AssignedToYou");
+  export const Select0: MessageKey = new MessageKey("ProjectMessage", "Select0");
 }
 
 export namespace ProjectOperation {

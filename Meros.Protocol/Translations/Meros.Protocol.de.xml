@@ -51,9 +51,9 @@
   </Type>
   <Type Name="MilestoneEntity" Description="Meilenstein" PluralDescription="Meilensteine" Gender="m">
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Bestellung" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="TargetDate" Description="Zieldatum" />
   </Type>
   <Type Name="MilestoneOperation">

@@ -6,8 +6,10 @@ import {
   PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEvaluationCriteriaEntity,
   PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity,
   ProjectInitiationRequestLiteModel, InitiationRequestOperation, ProjectPrioritizationEntity, ProjectPrioritizationOperation,
-  PortfolioApprovalOperation, PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel,  
-  DomainRolePortfolioExtMixin, 
+  PortfolioApprovalOperation, PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel,
+  DomainRolePortfolioExtMixin,
+  ProgramBusinessCaseEntity,
+  ProgramCharterEntity, 
 } from './Meros.PortfolioExt'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
@@ -29,6 +31,7 @@ import { TypeContext } from '@framework/TypeContext';
 import { EntityLine } from '../../Framework/Signum/React/Lines';
 import { GoalEntity } from '../Meros.Planning/PSC/Meros.Planning.PSC';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
+import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
 
 export namespace PortfolioExtClient {
 
@@ -46,6 +49,33 @@ export namespace PortfolioExtClient {
     Navigator.addSettings(new EntitySettings(PortfolioRelationshipEntity, a => import('./Templates/PortfolioRelationship')));
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
+    Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
+    Navigator.addSettings(new EntitySettings(ProgramBusinessCaseEntity, m => import('./Templates/ProgramBusinessCase')));
+    Navigator.addSettings(new EntitySettings(ProgramCharterEntity, m => import('./Templates/ProgramCharter')));
+
+    SubsClient.registerSub(ProgramEntity, ProgramBusinessCaseEntity, prog => {
+      return Finder.fetchLites({
+        queryName: ProgramBusinessCaseEntity,
+        filterOptions: [{ token: ProgramBusinessCaseEntity.token(bc => bc.program), value: prog }]
+      }).then(list => {
+        var bc = list.singleOrNull();
+        if (bc)
+          return Navigator.API.fetchEntityPack(bc);
+        return Constructor.constructPack(ProgramBusinessCaseEntity, { program: prog });
+      });
+    });
+
+    SubsClient.registerSub(ProgramEntity, ProgramCharterEntity, prog => {
+      return Finder.fetchLites({
+        queryName: ProgramCharterEntity,
+        filterOptions: [{ token: ProgramCharterEntity.token(bc => bc.program), value: prog }]
+      }).then(list => {
+        var bc = list.singleOrNull();
+        if (bc)
+          return Navigator.API.fetchEntityPack(bc);
+        return Constructor.constructPack(ProgramCharterEntity, { program: prog });
+      });
+    });
 
     DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.composition, ProjectPrioritizationEntity.tryPropertyRoute(a => a.portfolio));
     DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.definition, PortfolioRelationshipEntity.tryPropertyRoute(a => a.source));
@@ -101,7 +131,7 @@ export namespace PortfolioExtClient {
       isApplicable: qt => qt.type.name == ProgressType.typeName,
       formatter: qt => {
         return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}>
-          <FontAwesomeIcon icon={"circle"} />
+          <FontAwesomeIcon icon={"circle"} title={cell} />
         </div> : undefined, false, "centered-cell");
       }
     });
@@ -156,7 +186,7 @@ export namespace PortfolioExtClient {
       formatters: {
         'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
-            <a href='#' title={MeetingProtocolEntity.nicePluralName()}
+            <a href='#' role="button" tabIndex={0} title={MeetingProtocolEntity.nicePluralName()}
               onClick={e => {
                 e.preventDefault();
                 Finder.explore({
@@ -164,7 +194,7 @@ export namespace PortfolioExtClient {
                   filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
                 });
               }}>
-              <FontAwesomeIcon icon='handshake' color='gray' />
+              <FontAwesomeIcon aria-hidden={true} icon='handshake' color='gray' />
             </a>
           </div>, false)
       }
@@ -231,7 +261,7 @@ export namespace PortfolioExtClient {
       formatters: {
         'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
-            <a href='#' title={MeetingProtocolEntity.nicePluralName()}
+            <a href='#' role="button" tabIndex={0} title={MeetingProtocolEntity.nicePluralName()}
               onClick={e => {
                 e.preventDefault();
                 Finder.explore({
@@ -239,7 +269,7 @@ export namespace PortfolioExtClient {
                   filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
                 });
               }}>
-              <FontAwesomeIcon icon='handshake' color='gray' />
+              <FontAwesomeIcon aria-hidden={true} icon='handshake' color='gray' />
             </a>
           </div>, false)
       }

@@ -27,7 +27,7 @@ export default function StakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }
             AppContext.navigate(`/stakeholderManagement/${ctx.value.id}`)
           }}
         >
-          <FontAwesomeIcon icon="users" color="lightblue" className='me-1' />
+          <FontAwesomeIcon aria-hidden={true} icon="users" color="lightblue" className='me-1' />
           {StakeholderEntity.nicePluralName()}
         </button>
       </div>
