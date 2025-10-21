@@ -26,7 +26,7 @@ import { Constructor } from '../../Framework/Signum/React/Constructor';
 import { ImportComponent } from '../../Framework/Signum/React/ImportComponent';
 import { ajaxGet } from '../../Framework/Signum/React/Services';
 import { PlanningRoleEntity } from '../Meros.Planning/Base/Meros.Planning.Base';
-import { PlanLevel, ProjectPlanEntity, ProjectWorkPackageEntity } from '../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
+import { PlanLevel, PlanLevelColorConfigEntity, ProjectPlanEntity, ProjectWorkPackageEntity } from '../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
 import { TypeContext } from '@framework/TypeContext';
 import { EntityLine } from '../../Framework/Signum/React/Lines';
 import { GoalEntity } from '../Meros.Planning/PSC/Meros.Planning.PSC';
@@ -49,7 +49,6 @@ export namespace PortfolioExtClient {
     Navigator.addSettings(new EntitySettings(PortfolioRelationshipEntity, a => import('./Templates/PortfolioRelationship')));
     Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
-    Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
     Navigator.addSettings(new EntitySettings(ProgramBusinessCaseEntity, m => import('./Templates/ProgramBusinessCase')));
     Navigator.addSettings(new EntitySettings(ProgramCharterEntity, m => import('./Templates/ProgramCharter')));
 
