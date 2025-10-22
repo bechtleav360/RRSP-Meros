@@ -171,6 +171,7 @@
     <Member Name="YouCanNotGenerateFileForEncryptedProtocol" Description="Sie können keine Datei für verschlüsseltes Protokoll generieren" />
     <Member Name="YouCanNotMigrateFromEncryptedProtocol" Description="Sie können nicht vom verschlüsselten Protokoll migrieren" />
     <Member Name="YouCanNotMigrateToEncryptedProject" Description="Sie können nicht zu einem verschlüsselten Projekt migrieren" />
+    <Member Name="OpenProtocolPoints" Description="Offene Punkt" />
   </Type>
   <Type Name="ProtocolModel" Description="Protokoll">
     <Member Name="ProtocolPoints" Description="Protokollpunkte" />

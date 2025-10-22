@@ -15,6 +15,8 @@ import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { ProtocolPointTable } from '../Meros.Protocol/Templates/ProtocolPointTable'
 import { DashboardClient } from '@extensions/Signum.Dashboard/DashboardClient'
+import RisksCustomMessage, { ActiveRisksCounter } from './Templates/RisksCustomMessage'
+import { BigValueClient } from '../../Framework/Extensions/Signum.UserQueries/BigValueClient'
 
 export namespace RiskClient {
   
@@ -132,6 +134,11 @@ export namespace RiskClient {
       icon: 'arrow-down',
       color: 'secondary',
     }));
+
+    BigValueClient.registerCustomBigValue(ProjectEntity, "TotalActiveRisks", {
+      customValue: p => <ActiveRisksCounter project={p.entity!} />,
+      customMessage: p => <RisksCustomMessage project={p.entity!} />
+    });
   }
   
   export namespace API {

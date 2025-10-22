@@ -36,6 +36,9 @@ import { DateTime } from 'luxon'
 
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import ChangeEncryptionPassModal from './Templates/ChangeEncryptionPassModal'
+import { BigValueClient } from '../../Framework/Extensions/Signum.UserQueries/BigValueClient'
+import ProtocolCustomMessage, { ActiveProtocolCounter } from './Templates/ProtocolCustomMessage'
+import MilestoneCustomMessage, { ActiveMilestoneCounter } from './Templates/MilestoneCustomMessage'
 
 export namespace ProtocolClient {
   
@@ -341,7 +344,14 @@ export namespace ProtocolClient {
       }
     }));
 
-  
+    BigValueClient.registerCustomBigValue(ProjectEntity, "TotalActiveProtocol", {
+      customValue: p => <ActiveProtocolCounter project={p.entity!} completed={p.value} />,
+      customMessage: p => <ProtocolCustomMessage project={p.entity!} />
+    });
+    BigValueClient.registerCustomBigValue(ProjectEntity, "TotalActiveMilestone", {
+      customValue: p => <ActiveMilestoneCounter project={p.entity!} />,
+      customMessage: p => <MilestoneCustomMessage project={p.entity!} />
+    });
     ProjectClient.Options.GetProtocolAccess = p => {
   
       if (p.isNew)
@@ -442,9 +452,7 @@ export namespace ProtocolClient {
         { token: ProjectEntity.token(a => a.entity.enableEncryption), operation: 'DistinctTo', value: true, frozen: true }
       ]
     });
-
   }  
- 
   export namespace API {
     export function getMissingMembers(request: MissingMemberRequest): Promise<MissingMembersModel> {
       return ajaxPost({ url: "/api/protocol/getMissingMembers" }, request);

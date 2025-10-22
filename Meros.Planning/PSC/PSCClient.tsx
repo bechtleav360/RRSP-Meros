@@ -20,6 +20,10 @@ import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../Framework/Signum/React/Signum.External';
 import { RiskEntity } from '../../Meros.Risk/Meros.Risk';
 import { ImportComponent } from '@framework/ImportComponent'
+import { BigValueClient } from '../../../Framework/Extensions/Signum.UserQueries/BigValueClient';
+import GoalsCustomMessage, { ActiveGoalsCounter } from './Templates/GoalsCustomMessage';
+import { Finder } from '../../../Framework/Signum/React/Finder';
+import { useAPI } from '../../../Framework/Signum/React/Hooks';
 
 export namespace PSCClient {
 
@@ -100,6 +104,11 @@ export namespace PSCClient {
       }
     });
 
+
+    BigValueClient.registerCustomBigValue(ProjectEntity, "TotalActiveGoals", {
+      customValue: p => <ActiveGoalsCounter project={p.entity!} />,
+      customMessage: p => <GoalsCustomMessage project={p.entity!} />
+    });
   }
 
   export namespace API {

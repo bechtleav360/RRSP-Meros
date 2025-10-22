@@ -242,6 +242,7 @@ public enum ProtocolMessage
     ThereIsAMeetingProtocolWithThisTypeAndCustomer,
     UsersWithProtocolAccess,
     UsersWithProtocolAccessWrite,
+    OpenProtocolPoints
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]

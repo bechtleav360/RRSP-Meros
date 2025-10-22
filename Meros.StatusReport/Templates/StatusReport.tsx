@@ -16,7 +16,8 @@ import { ColorCircle, getStatusColor, StatusReportClient} from '../StatusReportC
 import { classes } from '@framework/Globals';
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import SelectorModal from '@framework/SelectorModal';
-import { WCAGRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
+import { AccessibleTable, WCAGRow } from '../../../Framework/Signum/React/Basics/AccessibleTable';
+
 
 export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
