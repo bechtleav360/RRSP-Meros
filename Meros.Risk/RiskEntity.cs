@@ -261,6 +261,7 @@ public enum RiskMessage
     [Description("There is not any escalation to `{0}`")]
     ThereIsNotAnyEscalationTo0,
     ParentPortfolioNotFound,
+    OpenRisks,
 }
 
 public class RiskManagementEmbedded : EmbeddedEntity

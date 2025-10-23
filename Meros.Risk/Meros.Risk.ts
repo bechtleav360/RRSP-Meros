@@ -264,6 +264,7 @@ export namespace RiskMessage {
   export const OnlyEscalatedRiskCanDeescalte: MessageKey = new MessageKey("RiskMessage", "OnlyEscalatedRiskCanDeescalte");
   export const ThereIsNotAnyEscalationTo0: MessageKey = new MessageKey("RiskMessage", "ThereIsNotAnyEscalationTo0");
   export const ParentPortfolioNotFound: MessageKey = new MessageKey("RiskMessage", "ParentPortfolioNotFound");
+  export const OpenRisks: MessageKey = new MessageKey("RiskMessage", "OpenRisks");
 }
 
 export namespace RiskOperation {

@@ -3,25 +3,11 @@ import { Lite, JavascriptMessage } from "@framework/Signum.Entities";
 import { Finder } from "../../../Framework/Signum/React/Finder";
 import { useAPI } from "../../../Framework/Signum/React/Hooks";
 import { ProjectEntity } from "../../Meros.Project/Meros.Project";
-import { RiskEntity } from "../Meros.Risk";
+import { RiskEntity, RiskMessage } from "../Meros.Risk";
 
 
 export default function RisksCustomMessage(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
-  //const project = p.project;
-
-  //const risks = useAPI(() => Finder.getQueryValue(
-  //  RiskEntity,
-  //  [
-  //    { token: RiskEntity.token(g => g.domain), value: project },
-  //  ]
-  //), [project]);
-
-  //if (risks === undefined)
-  //  return <div>{JavascriptMessage.loading.niceToString()}</div>;
-
-  //const count = risks;
-
-  return <span className="text-muted">Open Risks</span>;
+  return <span className="text-muted">{RiskMessage.OpenRisks.niceToString()}</span>;
 }
 
 export function ActiveRisksCounter(p: { project: Lite<ProjectEntity> }): React.JSX.Element {

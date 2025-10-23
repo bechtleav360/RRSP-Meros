@@ -1,5 +1,5 @@
 import React from "react";
-import { GoalEntity, ProjectAssumptionEntity } from "../Meros.Planning.PSC";
+import { GoalEntity, ProjectAssumptionEntity, PSCMessage } from "../Meros.Planning.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { Finder } from "../../../../Framework/Signum/React/Finder";
@@ -7,21 +7,7 @@ import { JavascriptMessage, Lite } from "../../../../Framework/Signum/React/Sign
 import { useAPI } from "../../../../Framework/Signum/React/Hooks";
 
 export default function GoalsCustomMessage(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
-  //const project = p.project;
-
-  //const goals = useAPI (()=> Finder.getQueryValue(
-  //  GoalEntity,
-  //  [
-  //    { token: GoalEntity.token(g => g.domain), value: project },
-  //  ]
-  //), [project]);
-
-  //if (goals === undefined)
-  //  return <div>{JavascriptMessage.loading.niceToString()}</div>;
-
-  //const count = goals;
-
-  return <span className="text-muted">Goals</span>;
+  return <span className="text-muted">{PSCMessage.AccomplishedGoals.niceToString()}</span>;
 }
 export function ActiveGoalsCounter(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
   const count = useAPI(() => Finder.getQueryValue(

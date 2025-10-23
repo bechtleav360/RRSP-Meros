@@ -238,6 +238,7 @@ export namespace ProtocolMessage {
   export const UsersWithProtocolAccess: MessageKey = new MessageKey("ProtocolMessage", "UsersWithProtocolAccess");
   export const UsersWithProtocolAccessWrite: MessageKey = new MessageKey("ProtocolMessage", "UsersWithProtocolAccessWrite");
   export const OpenProtocolPoints: MessageKey = new MessageKey("ProtocolMessage", "OpenProtocolPoints");
+  export const Milestone: MessageKey = new MessageKey("ProtocolMessage", "Milestone");
 }
 
 export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");
