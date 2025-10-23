@@ -2,6 +2,7 @@ using Aspose.Pdf;
 using Meros.Planning.PSC;
 using Meros.Planning.WorkPackage;
 using Meros.Project;
+using Meros.Protocol;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Meros.PortfolioExt;
@@ -26,13 +27,14 @@ public class PortfolioExtController : ControllerBase
                 EndDate = prj.PlannedEndDate,
                 Progress = prj.Progress(),
                 Level = PlanLevel.Project,
-                ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
+                ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan,
+                Milestones = prj.Milestones().ToList()
             };
             return [node];
         }
-        else if (lite is Lite<ProgramEntity> program)
+        else if (lite is Lite<ProgramEntity> prg)
         {
-            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().Program.Is(program))
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().Program.Is(prg))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -41,18 +43,20 @@ public class PortfolioExtController : ControllerBase
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.Progress(),
                     Level = PlanLevel.Project,
-                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
-                }).ToList();
-
+                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan,
+                    Milestones = prj.Milestones().ToList()
+                }).OrderBy(p => p.StartDate).ToList();
+            var program = prg.RetrieveFromCache();
             projects.Add(new PlanOverviewInfo
             {
                 Lite = lite,
                 Parent = null,
-                StartDate = projects.Min(p => p.StartDate),
-                EndDate = projects.Max(p => p.EndDate),
-                Progress = program.RetrieveFromCache().Progress(),
+                StartDate = program.PlannedStartDate,
+                EndDate = program.PlannedEndDate,
+                Progress = program.Progress(),
                 Level = PlanLevel.Program,
-                ProjectPlan = null
+                ProjectPlan = null,
+                Milestones = program.Milestones().ToList()
             });
             return projects.OrderByDescending(p => p.Level).ToList();
         }
@@ -67,14 +71,12 @@ public class PortfolioExtController : ControllerBase
                     StartDate = prtf.StartYear.HasValue ? DateOnly.Parse($"{prtf.StartYear}/01/01") : null,
                     EndDate = prtf.EndYear.HasValue ? DateOnly.Parse($"{prtf.EndYear}/12/31") : null,
                     Progress = prtf.Progress(),
-                    Level = prtf.Type == PortfolioType.OrganizationalPortfolio ? PlanLevel.OrganizationalPortfolio : PlanLevel.Portfolio
-                }).ToList();
-
-            var portfolios = portfolioInfos.Select(prtf => prtf.Lite).ToList();
+                    Level = prtf.Type == PortfolioType.OrganizationalPortfolio ? PlanLevel.OrganizationalPortfolio : PlanLevel.Portfolio,
+                    Milestones = prtf.Milestones().ToList()
+                }).ToList().OrderBy(p => p.StartDate).ToList();
 
             var projectInfos = Database.Query<ProjectEntity>()
-                .Where(prj => portfolios.Contains(prj.Mixin<ProjectPortfolioMixin>().Portfolio!) ||
-                              portfolios.Contains(prj.Mixin<ProjectPortfolioMixin>().Program!.Entity.Portfolio!))
+                .Where(prj => prj.Mixin<ProjectPortfolioMixin>().Portfolio!.Is(portfolio))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -83,25 +85,23 @@ public class PortfolioExtController : ControllerBase
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.Progress(),
                     Level = PlanLevel.Project,
-                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan
-                }).ToList();
+                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan,
+                    Milestones = prj.Milestones().ToList()
+                }).OrderBy(p => p.StartDate).ToList();
 
             var programInfos = Database.Query<ProgramEntity>()
-                .Where(prog => prog.Portfolio != null && portfolios.Contains(prog.Portfolio!))
+                .Where(prog => prog.Portfolio != null && prog.Portfolio!.Is(portfolio))
                 .Select(prog => new PlanOverviewInfo
                 {
                     Lite = prog.ToLite(),
                     Parent = prog.Portfolio,
+                    StartDate = prog.PlannedStartDate,
+                    EndDate = prog.PlannedEndDate,
                     Progress = prog.Progress(),
                     Level = PlanLevel.Program,
-                    ProjectPlan = null
-                }).ToList();
-
-            foreach (var pi in programInfos)
-            {
-                pi.StartDate = projectInfos.Where(p => p.Parent.Is(pi.Lite)).Min(p => p.StartDate);
-                pi.EndDate = projectInfos.Where(p => p.Parent.Is(pi.Lite)).Max(p => p.EndDate);
-            }
+                    ProjectPlan = null,
+                    Milestones = prog.Milestones().ToList()
+                }).OrderBy(p => p.StartDate).ToList();
 
             var result = portfolioInfos.Concat(programInfos).Concat(projectInfos).OrderByDescending(p => p.Level).ToList();
 
@@ -120,5 +120,6 @@ public class PlanOverviewInfo
     public DateOnly? EndDate;
     public decimal Progress;
     public PlanLevel Level;
+    public List<MilestoneEntity> Milestones;
     public Lite<ProjectPlanEntity>? ProjectPlan;
 }
