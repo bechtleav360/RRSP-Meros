@@ -236,6 +236,9 @@ public enum WorkLogMessage
     YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp,
     MissingWorkLogs,
     WorkLogModuleIsOnlyEditableInProjectDomain,
+
+    Previous,
+    Next
 }
 
 [AutoInit]

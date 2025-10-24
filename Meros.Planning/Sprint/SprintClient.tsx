@@ -10,6 +10,7 @@ import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
 import { liteKey } from '@framework/Signum.Entities';
 import { QueryString } from '../../../Framework/Signum/React/QueryString';
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
 export namespace SprintClient {
   
@@ -22,7 +23,7 @@ export namespace SprintClient {
     Finder.addSettings({
       queryName: SprintEntity,
       formatters: {
-        "SprintChart": new Finder.CellFormatter((val, ctx) => val && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/sprint/${val}?${QueryString.stringify({ sprint: liteKey(ctx.row.entity!) })}`, e)}>{SprintMessage.SprintHUB.niceToString()} </a>, true)
+        "SprintChart": new Finder.CellFormatter((val, ctx) => val && <LinkButton title={undefined} onClick={e => AppContext.pushOrOpenInTab(`/sprint/${val}?${QueryString.stringify({ sprint: liteKey(ctx.row.entity!) })}`, e)}>{SprintMessage.SprintHUB.niceToString()} </LinkButton>, true)
       },
     });
   

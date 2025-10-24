@@ -11,6 +11,7 @@ import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { TypeContext } from '../../../Framework/Signum/React/Lines';
 import WorkPackageSync from './Templates/WorkPackageSyncModel';
 import * as AppContext from "@framework/AppContext"
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
 export namespace WorkPackageClient {
   
@@ -72,7 +73,7 @@ export namespace WorkPackageClient {
         "Planner": new Finder.CellFormatter((val, ctx) => {
           var project = ctx.row.columns[ctx.columns.indexOf('Project')];
           return (
-            val && project && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${liteKey(project)}/${val}`, e)}>{WorkPackageMessage.Planner.niceToString()} </a>
+            val && project && <LinkButton title={undefined} onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${liteKey(project)}/${val}`, e)}>{WorkPackageMessage.Planner.niceToString()} </LinkButton>
           );
         }, true)
       },

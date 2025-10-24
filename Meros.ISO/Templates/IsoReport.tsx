@@ -9,7 +9,7 @@ import { SearchValueLine } from '@framework/Search';
 import { ISODocumentEmbedded, ISOReportEntity, ISOReportMessage } from '../Meros.ISO';
 import { ProjectEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
-import { WCAGRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
+import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
 
 
 export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): React.JSX.Element {
@@ -155,7 +155,7 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
 function IsoDocument(p: { ctx: TypeContext<ISODocumentEmbedded> }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "None" });
   return (
-    <WCAGRow style={{ verticalAlign: "middle" }}>
+    <AccessibleRow style={{ verticalAlign: "middle" }}>
       <td>{ctx.niceName()}</td>
       <td> <div className="roundedcircle"
         style={{
@@ -170,14 +170,14 @@ function IsoDocument(p: { ctx: TypeContext<ISODocumentEmbedded> }) {
         {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} />}
       </td>
       <td> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
-    </WCAGRow>
+    </AccessibleRow>
   );
 }
 
 function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string, rawspan: number }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "None" });
   return (
-    <WCAGRow style={{ borderColor: "#dee2e6", borderTopWidth: "2px", verticalAlign: "middle" }} >
+    <AccessibleRow style={{ borderColor: "#dee2e6", borderTopWidth: "2px", verticalAlign: "middle" }} >
       <td> {p.msg} </td>
       <td rowSpan={p.rawspan} className="textcenter">
         <div className="roundedcircle" style={{
@@ -192,7 +192,7 @@ function IsoFolderGroup(p: { ctx: TypeContext<ISODocumentEmbedded>, msg: string,
         {ctx.readOnly ? <ColorCircle status={ctx.value.status} /> : <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} />}
       </td>
       <td rowSpan={p.rawspan}> <AutoLine ctx={ctx.subCtx(p => p.comment)} /> </td>
-    </WCAGRow>
+    </AccessibleRow>
   );
 }
 

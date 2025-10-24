@@ -8,7 +8,8 @@ import {
   ResourcePlanRequest,
   AbsenceOverviewModel,
   AbsenceTimeEntity,
-  AbsenceTimeState
+  AbsenceTimeState,
+  AbsenceTimeMessage
 } from '../Meros.Planning'
 import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage } from '@framework/Signum.Entities'
@@ -23,6 +24,7 @@ import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { PlanningClient, UserAbsence } from '../PlanningClient'
 import { AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 export default function AbsenceOverviewPage(): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -77,55 +79,44 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
       {showFilter && <div className="row ">
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1"
-              href="#"
-              role="button"
-              tabIndex={0}
+            <LinkButton className="me-1" title={AbsenceTimeMessage.Previous.niceToString()}
               onClick={e => {
-              e.preventDefault();
-              model.startDate = DateTime.fromISO(model.startDate).minus({ day: 1 }).toISODate()!;
-              forceUpdate();
-            }} style={arrowStyle(true)}>
+                model.startDate = DateTime.fromISO(model.startDate).minus({ day: 1 }).toISODate()!;
+                forceUpdate();
+              }} style={arrowStyle(true)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
-            </a>
+            </LinkButton>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
-            <a href="#"
-              role="button"
-              tabIndex={0}
+            <LinkButton
+              title={AbsenceTimeMessage.Next.niceToString()}
               onClick={e => {
-              e.preventDefault();
-              model.startDate = DateTime.fromISO(model.startDate).plus({ day: 1 }).toISODate()!;
-              forceUpdate();
-            }} style={arrowStyle(canDecreaseRangeStart)}>
+                model.startDate = DateTime.fromISO(model.startDate).plus({ day: 1 }).toISODate()!;
+                forceUpdate();
+              }} style={arrowStyle(canDecreaseRangeStart)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
-            </a>
+            </LinkButton>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1"
-              href="#"
-              role="button"
-              tabIndex={0}
+            <LinkButton className="me-1"
+              title={AbsenceTimeMessage.Previous.niceToString()}
               onClick={e => {
-              e.preventDefault();
               model.endDate = DateTime.fromISO(model.endDate).minus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(canDecreaseRangeEnd)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
-            </a>
+            </LinkButton>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
-            <a href="#"
-              role="button"
-              tabIndex={0}
+            <LinkButton
+              title={AbsenceTimeMessage.Next.niceToString()}
               onClick={e => {
-              e.preventDefault();
               model.endDate = DateTime.fromISO(model.endDate).plus({ day: 1 }).toISODate()!;
               forceUpdate();
             }} style={arrowStyle(true)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
-            </a>
+            </LinkButton>
           </div>
         </div>
         <div className="col-sm-4">
@@ -152,14 +143,12 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
         </div>
       </div>}
       {<div className="my-2">
-        <a style={{ float: 'right' }}
-          href="#"
-          role="button"
+        <LinkButton style={{ float: 'right' }}
           tabIndex={0}
-          onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }}
+          onClick={e => { setShowFilter(!showFilter); }}
           title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()}>
           <FontAwesomeIcon aria-hidden={true} icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"}  />
-        </a>
+        </LinkButton>
       </div>}
       {<AbsenceOverview
         model={model}

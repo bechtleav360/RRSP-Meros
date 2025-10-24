@@ -235,6 +235,8 @@ public enum ResourcePlanMessage
     TotalItems,
     OnTrack,
     ViewDetail,
+    Previous,
+    Next
 }
 
 

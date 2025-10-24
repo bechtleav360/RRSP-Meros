@@ -15,10 +15,11 @@ import * as d3 from 'd3'
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule'
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
-import { BillableDayModel, BillableDayRequestModel, WorkDayRequestModel, WorkLogEntity } from '../Meros.WorkLogs'
+import { BillableDayModel, BillableDayRequestModel, WorkDayRequestModel, WorkLogEntity, WorkLogMessage } from '../Meros.WorkLogs'
 import { getOrderPositionTypeToColor, WorkLogsClient } from '../WorkLogsClient'
 import { UserWorkLogMixin } from '../Meros.WorkLogs'
 import { HourBlock, minMaxHours } from '../Templates/WorkLog'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 function getUser(userId: string, onLoaded: () => void): Lite<UserEntity> {
   var lite = newLite(UserEntity, userId);
@@ -65,13 +66,13 @@ export default function BillableDayPage(): React.JSX.Element {
       
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <div style={{ display: "flex" }}>
-          <a href="#" role="button" tabIndex={0} onClick={e => handleDayClick(e, -1)} style={{ marginRight: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start" }} >
+          <LinkButton title={WorkLogMessage.Previous.niceToString()} onClick={e => handleDayClick(e, -1)} style={{ marginRight: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start" }} >
             <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
-          </a>
+          </LinkButton>
           <AutoLine ctx={ctx.subCtx(m => m.date)} onChange={forceUpdate} formGroupStyle="SrOnly" />
-          <a href="#" role="button" tabIndex={0} onClick={e => handleDayClick(e, +1)} style={{ marginLeft: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start"}} >
+          <LinkButton title={WorkLogMessage.Next.niceToString()} onClick={e => handleDayClick(e, +1)} style={{ marginLeft: "5px", color: WorkLogsClient.defaultGray, cursor: "pointer", justifyContent: "flex-start"}} >
             <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
-          </a>
+          </LinkButton>
    
           <EntityLine ctx={ctx.subCtx(m => m.user)} onChange={forceUpdate} formGroupHtmlAttributes={{className: "ms-4"}}/>
         </div>

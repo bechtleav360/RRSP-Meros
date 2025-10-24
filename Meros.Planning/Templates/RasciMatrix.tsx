@@ -11,6 +11,8 @@ import { EntityTableController } from '@framework/Lines/EntityTable';
 import { KeyNames } from '@framework/Components';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { PlanningClient } from '../PlanningClient';
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { PSCMessage } from '../PSC/Meros.Planning.PSC';
 
 export default function RasciMatrix(p: { ctx: TypeContext<RASCIMatrixEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -104,16 +106,15 @@ export default function RasciMatrix(p: { ctx: TypeContext<RASCIMatrixEntity> }):
               property: p => p.isHeader,
               cellHtmlAttributes: ectx => ({ style: { backgroundColor: ectx.value.isHeader ? headerBackground : undefined } }),
               template: ectx => <div className='d-flex align-items-center'>
-                <AutoLine ctx={ectx.subCtx(r => r.isHeader)} onChange={forceUpdate}/>
-                {ectx.value.isHeader && <a className='ms-2' role="button" tabIndex={0} href="#" style={{visibility: modelCtx.value.task ? 'hidden' : undefined}} onClick={e => {
-                  e.preventDefault();
+                <AutoLine ctx={ectx.subCtx(r => r.isHeader)} onChange={forceUpdate} />
+                {ectx.value.isHeader && <LinkButton className='ms-2' title={collapsedHeaders.some(c => is(c, ectx.value)) ? PSCMessage.Expand.niceToString() : PSCMessage.Collapse.niceToString()} style={{ visibility: modelCtx.value.task ? 'hidden' : undefined }} onClick={e => {
                   setTaskHasFocus(false);
                   setCollapsedHeaders(list => {
                     if (list.some(l => is(l, ectx.value)))
                       return [...list.filter(l => !is(l, ectx.value))];
                     return [...list, ectx.value];
                   });
-                }}><FontAwesomeIcon aria-hidden={true} icon={collapsedHeaders.some(c => is(c, ectx.value)) ? "chevron-right" : "chevron-down"} /></a>}
+                }}><FontAwesomeIcon aria-hidden={true} icon={collapsedHeaders.some(c => is(c, ectx.value)) ? "chevron-right" : "chevron-down"} /></LinkButton>}
               </div>,
               header: <div style={{ writingMode: 'vertical-lr' }}>
               <div><small>{RASCIMatrixTaskEntity.nicePropertyName(t => t.isHeader)}</small></div>
@@ -124,9 +125,8 @@ export default function RasciMatrix(p: { ctx: TypeContext<RASCIMatrixEntity> }):
               header: <div className='h-100 d-flex flex-column justify-content-between' >
                 <div className='d-flex justify-content-end'>
                   {RASCIMatrixTaskEntity.nicePropertyName(t => t.roles)}
-                  <a className='ms-1' role="button" tabIndex={0} href="#" title={RasciMessage.ConfigRoles.niceToString()}
+                  <LinkButton className='ms-1' tabIndex={0} title={RasciMessage.ConfigRoles.niceToString()}
                     onClick={e => {
-                      e.preventDefault();
                       MessageModal.show({
                         message: <EntityStrip vertical ctx={ctx.subCtx(s => s.roles)} onChange={forceUpdate}
                           findOptions={{
@@ -145,7 +145,7 @@ export default function RasciMatrix(p: { ctx: TypeContext<RASCIMatrixEntity> }):
                         title: <><FontAwesomeIcon aria-hidden={true} icon="users" />&nbsp;{RasciMessage.ConfigRoles.niceToString()} </>,
                         buttons: 'ok'
                       });
-                    }}> <FontAwesomeIcon aria-hidden={true} icon="gear" /></a>
+                    }}> <FontAwesomeIcon aria-hidden={true} icon="gear" /></LinkButton>
                 </div>
                 <div>{RASCIMatrixEntity.nicePropertyName(t => t.tasks)}</div>
               </div>,

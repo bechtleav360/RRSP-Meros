@@ -179,4 +179,9 @@ public enum SprintMessage
     HowIsYourMotivationToday,
     [Description("Action Tracker")]
     ActionTracker,
+    Lock,
+    UnLock,
+    Previous,
+    Next,
+    RemoveTask
 }

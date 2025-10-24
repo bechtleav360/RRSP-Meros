@@ -8,8 +8,9 @@ export interface CellContext {
 
 export function StakeholderMap(p: {
   isNegative: boolean,
-  cellContent: (cc: CellContext) => React.ReactElement<any>;
+  cellContent: (cc: CellContext) => React.ReactNode;
 }): React.JSX.Element {
+
   var influenceLevels = StakeholderDegreeOfAffectedness.values();
   var affectednessLevels = StakeholderDegreeOfAffectedness.values();
 

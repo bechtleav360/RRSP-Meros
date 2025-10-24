@@ -33,9 +33,9 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
             <div>
 
 
-                {!p.ctx.readOnly && <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}>
+                {!p.ctx.readOnly && <LinkButton onClick={e => { setIsPreview(!isPreview); }}>
                     <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
-                </a>
+                </LinkButton>
                 }
                 <AutoLine ctx={ctx.subCtx(s => s.name)}
                     helpText={<CheckboxLine ctx={ctx.subCtx(s => s.isGeneral)} inlineCheckbox />}
@@ -132,17 +132,15 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
                                             .map(c2 => <MarkDownTextAreaLine key={c2.value.practice!.id}
                                                 isPreview={isPreview}
                                                 ctx={c2.subCtx(a => a.description, { formGroupStyle: "Basic" })} label={<span style={{ color: "black" }}>
-                                                    <a href="#" className="sf-line-button sf-remove" onClick={e => {
-                                                        e.preventDefault();
+                                                    <LinkButton className="sf-line-button sf-remove" onClick={e => {
                                                         ctx.value.levelDescriptions.extract(a => a.element == c2.value);
                                                         ctx.value.modified = true;
                                                         forceUpdate();
 
-                                                    }} >{EntityBaseController.getRemoveIcon()}</a> Hint for <EntityLink lite={c2.value.practice!} /></span>} />)
+                                                    }} >{EntityBaseController.getRemoveIcon()}</LinkButton> Hint for <EntityLink lite={c2.value.practice!} /></span>} />)
                                         }
                                         {!isPreview &&
-                                            <a href="#" className="sf-line-button sf-create" onClick={e => {
-                                                e.preventDefault();
+                                            <LinkButton className="sf-line-button sf-create" onClick={e => {
                                                 Finder.find(PracticeEntity)
                                                     .then(p => {
                                                         if (!p)
@@ -154,7 +152,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
                                                     });
 
                                             }}
-                                            >{EntityBaseController.getCreateIcon()} Add Hint for Practice</a>
+                                            >{EntityBaseController.getCreateIcon()} Add Hint for Practice</LinkButton>
                                         }
                                     </div>}
 

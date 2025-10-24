@@ -93,6 +93,7 @@ export namespace BoardMessage {
   export const AllTasks: MessageKey = new MessageKey("BoardMessage", "AllTasks");
   export const BillableTasks: MessageKey = new MessageKey("BoardMessage", "BillableTasks");
   export const NotBillableTasks: MessageKey = new MessageKey("BoardMessage", "NotBillableTasks");
+  export const Close: MessageKey = new MessageKey("BoardMessage", "Close");
 }
 
 export namespace BoardOperation {

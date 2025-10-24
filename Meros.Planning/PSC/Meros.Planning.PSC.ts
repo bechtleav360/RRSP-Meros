@@ -362,6 +362,8 @@ export namespace PSCMessage {
   export const Row0DependentNodeWithId1NotFound: MessageKey = new MessageKey("PSCMessage", "Row0DependentNodeWithId1NotFound");
   export const Id0InFollowingRowsIsRepeated1: MessageKey = new MessageKey("PSCMessage", "Id0InFollowingRowsIsRepeated1");
   export const AccomplishedGoals: MessageKey = new MessageKey("PSCMessage", "AccomplishedGoals");
+  export const Expand: MessageKey = new MessageKey("PSCMessage", "Expand");
+  export const Collapse: MessageKey = new MessageKey("PSCMessage", "Collapse");
 }
 
 export const PSCMoveModel: Type<PSCMoveModel> = new Type<PSCMoveModel>("PSCMoveModel");

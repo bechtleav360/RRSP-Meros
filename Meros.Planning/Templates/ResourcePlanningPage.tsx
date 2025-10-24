@@ -33,7 +33,8 @@ import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.Work
 import { billableLeftColor } from '../../Meros.WorkLogs/WorkLogsClient'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine'
 import ProjectMember from '../../Meros.Project/Templates/Member'
-import { WCAGRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
+import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 interface PlanPack {
   lastVersion: string;
@@ -376,9 +377,10 @@ export default function ResourcePlanningPage(): React.JSX.Element {
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
+            <LinkButton className="me-1"
+              title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
-            </a>
+            </LinkButton>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={e => {
               confirmMakeChanges(e.oldValue, e.newValue).then(r => {
@@ -387,16 +389,16 @@ export default function ResourcePlanningPage(): React.JSX.Element {
                 forceUpdate();
               })
             }} />
-            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
+            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
-            </a>
+            </LinkButton>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
+            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
-            </a>
+            </LinkButton>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={e => {
               confirmMakeChanges(e.newValue, e.oldValue).then(r => {
                 if (!r)
@@ -404,9 +406,9 @@ export default function ResourcePlanningPage(): React.JSX.Element {
                 forceUpdate();
               })
             }} />
-            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
+            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
-            </a>
+            </LinkButton>
           </div>
         </div>
       </div>}
@@ -416,9 +418,9 @@ export default function ResourcePlanningPage(): React.JSX.Element {
           title={(model.viewType != "Monthly" || model.valueType == 'TypicalDay') ? ResourcePlanMessage.ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay.niceToString() : undefined}>
           <button className="btn btn-secondary mx-2" onClick={handleExportPlanToExcel} disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} >{ResourcePlanMessage.ExportToExcel.niceToString()} </button>
         </div>}
-        <a style={{ float: 'right' }} href="#" role="button" tabIndex={0} title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} aria-label={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }} >
+        <LinkButton style={{ float: 'right' }} title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} aria-label={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} onClick={e => { setShowFilter(!showFilter); }} >
           <FontAwesomeIcon aria-hidden="true" icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"} />
-        </a>
+        </LinkButton>
 
       </div>}
       {dayPlans && contracts && <ResourcePlanner
@@ -1106,10 +1108,10 @@ function ResourcePlanner(p: {
 
   function renderChevron(name: string) {
     return (
-      listHasManyUsers && <a href="#" role="button" tabIndex={0} title={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} aria-label={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} onClick={() => setShowDetail({ ...showDetail, [name]: !showDetail[name] })}
+      listHasManyUsers && <LinkButton tabIndex={0} title={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} aria-label={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} onClick={() => setShowDetail({ ...showDetail, [name]: !showDetail[name] })}
         style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }}>
         <FontAwesomeIcon aria-hidden="true" icon={showDetail[name] ? "chevron-down" : "chevron-right"} />&nbsp;
-      </a>
+      </LinkButton>
     );
   }
 
@@ -1134,7 +1136,7 @@ function ResourcePlanner(p: {
   function RenderAvailableTime() {
     return (
       <>
-        <WCAGRow>
+        <AccessibleRow>
           <td >
             <div className="d-flex justify-content-between">
               <span>
@@ -1180,11 +1182,11 @@ function ResourcePlanner(p: {
             })
           }
 
-        </WCAGRow >
+        </AccessibleRow >
 
         {
           showDetail['AvialableTime'] && listHasManyUsers && p.users.map(u =>
-            <WCAGRow key={u.id}>
+            <AccessibleRow key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1218,7 +1220,7 @@ function ResourcePlanner(p: {
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, label: null, isAbsence: null, allWorkLogs: true })}
                 </td>)
               })}
-            </WCAGRow>)
+            </AccessibleRow>)
         }
       </>
     );
@@ -1227,7 +1229,7 @@ function ResourcePlanner(p: {
   function RenderHolidayAndAbsences() {
     return (
       <>
-        <WCAGRow>
+        <AccessibleRow>
           <td  >
             <div className="d-flex justify-content-between">
               <span>
@@ -1271,11 +1273,11 @@ function ResourcePlanner(p: {
             })
           }
 
-        </WCAGRow >
+        </AccessibleRow >
 
         {
           showDetail['Holiday'] && listHasManyUsers && p.users.map(u =>
-            <WCAGRow key={u.id}>
+            <AccessibleRow key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1311,7 +1313,7 @@ function ResourcePlanner(p: {
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, label: null, isAbsence: true })}
                 </td>)
               })}
-            </WCAGRow>)
+            </AccessibleRow>)
         }
       </>
     );
@@ -1320,7 +1322,7 @@ function ResourcePlanner(p: {
   function RenderUpcomingProjects() {
     return (
       <>
-        <WCAGRow>
+        <AccessibleRow>
           <td  >
             <div className="d-flex justify-content-between">
               <span>
@@ -1351,11 +1353,11 @@ function ResourcePlanner(p: {
             })
           }
 
-        </WCAGRow >
+        </AccessibleRow >
 
         {
           showDetail['UpcomingProjects'] && listHasManyUsers && p.users.map(u =>
-            <WCAGRow key={u.id}>
+            <AccessibleRow key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1375,7 +1377,7 @@ function ResourcePlanner(p: {
                   />}
                 </td>)
               })}
-            </WCAGRow>)
+            </AccessibleRow>)
         }
       </>
     );
@@ -1437,14 +1439,13 @@ function ResourcePlanner(p: {
           var projectDefaultPlans = defaultPlans?.filter(dp => is(dp.project, projectLabel.project) && is(dp.label, projectLabel.label));
           return (
             <React.Fragment key={projectLabelCaption}>
-              <WCAGRow>
+              <AccessibleRow>
                 <td>
                   <div className="d-flex justify-content-between">
                     <span>
                       {renderChevron(projectLabelCaption)}
                       <EntityLink lite={projectLabel.project} /> {projectLabel.label && <EntityLink lite={projectLabel.label} />}
-                      {projectLabel.label == null && !ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" role="button" tabIndex={0} title={ResourcePlanMessage.OptionsForProjectMember.niceToString()} aria-label={ResourcePlanMessage.OptionsForProjectMember.niceToString()} onClick={e => {
-                        e.preventDefault();
+                      {projectLabel.label == null && !ProjectEntity.isLite(p.model.userOrGroup) && <LinkButton tabIndex={0} title={ResourcePlanMessage.OptionsForProjectMember.niceToString()} aria-label={ResourcePlanMessage.OptionsForProjectMember.niceToString()} onClick={e => {
                         removeProject(projectLabel.project).then(r => {
                           if (r) {
                             updateVersion();
@@ -1454,7 +1455,7 @@ function ResourcePlanner(p: {
                       }}
                         style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }}>
                         <FontAwesomeIcon aria-hidden="true" icon="circle-minus" />
-                      </a>}
+                      </LinkButton>}
                     </span>
                   </div>
                   {projectLabel.label == null && <small tabIndex={0} style={{ display: "block", color: "gray", marginLeft: 25 }}>{ProjectMessage.ProjectDurationIsFrom0To1.niceToString(projectLabel.startDate ?? "-", projectLabel.endDate ?? "-")}</small>}
@@ -1509,10 +1510,10 @@ function ResourcePlanner(p: {
                     {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, isAbsence: false })}
                   </td>);
                 })}
-              </WCAGRow>
+              </AccessibleRow>
               {showDetail[projectLabelCaption] && listHasManyUsers && p.users.map(u => {
                 var userDefualtPlan = projectDefaultPlans?.filter(dp => is(dp.user, u)).singleOrNull();
-                return (<WCAGRow key={u.id}>
+                return (<AccessibleRow key={u.id}>
                   <td className="ps-5" >
                     <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
                   </td>
@@ -1560,7 +1561,7 @@ function ResourcePlanner(p: {
                         {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, user: u, isAbsence: false })}
                       </td>)
                   })}
-                </WCAGRow>);
+                </AccessibleRow>);
               })
               }
             </React.Fragment>
@@ -1623,7 +1624,7 @@ function ResourcePlanner(p: {
     return (
       <>
         {
-          <WCAGRow>
+          <AccessibleRow>
             <td >
               <div className="d-flex justify-content-between">
                 <span>
@@ -1653,10 +1654,10 @@ function ResourcePlanner(p: {
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { label: null, isAbsence: false })}
                 </td>);
             })}
-          </WCAGRow>
+          </AccessibleRow>
         }
         {
-          showDetail['OtherProjects'] && listHasManyUsers && p.users.map(u => <WCAGRow key={u.id}>
+          showDetail['OtherProjects'] && listHasManyUsers && p.users.map(u => <AccessibleRow key={u.id}>
             <td className="ps-5">
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
@@ -1675,7 +1676,7 @@ function ResourcePlanner(p: {
                 </td>
               );
             })}
-          </WCAGRow>)
+          </AccessibleRow>)
         }
       </>
     );
@@ -1690,7 +1691,7 @@ function ResourcePlanner(p: {
     var defaultRemained = defaultAvailable - (defaultPlans?.sum(d => d.time ?? 0) ?? 0);
     return (
       <>
-        <WCAGRow>
+        <AccessibleRow>
           <td >
             <div className="d-flex justify-content-between">
               <span>
@@ -1729,12 +1730,12 @@ function ResourcePlanner(p: {
             </td>);
           })}
 
-        </WCAGRow>
+        </AccessibleRow>
         {showDetail['RemainingTime'] && listHasManyUsers && p.users.map(u => {
           var userDefaultAvailable = getDefaultContract(u) * 5;
           var userDefaultRemained = defaultAvailable - (defaultPlans?.filter(dp => is(dp.user, u)).sum(d => d.time) ?? 0);
 
-          return (<WCAGRow key={u.id}>
+          return (<AccessibleRow key={u.id}>
             <td className="ps-5" >
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
@@ -1765,7 +1766,7 @@ function ResourcePlanner(p: {
                   </div>
                 </td>);
             })}
-          </WCAGRow>);
+          </AccessibleRow>);
         })}
       </>
     );
@@ -1789,13 +1790,12 @@ function ResourcePlanner(p: {
           <thead className="align-middle text-center" >
             <tr>
               <th style={{ minWidth: '250px' }}>{ProjectEntity.nicePluralName()}&nbsp;
-                {!ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" role="button" tabIndex={0} onClick={e => {
-                  e.preventDefault();
+                {!ProjectEntity.isLite(p.model.userOrGroup) && <LinkButton title={ResourcePlanMessage.AddProjects.niceToString()} onClick={e => {
                   addProjects().then(r => r && updateVersion())
                 }}
                   style={{ marginLeft: "5px", color: "var(--bs-primary)" }}>
                   <FontAwesomeIcon aria-hidden="true" icon="circle-plus" />
-                </a>}
+                </LinkButton>}
               </th>
               <th>{ResourcePlanMessage.TimePerWeek.niceToString()}</th>
               {ranges.map(range => {

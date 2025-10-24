@@ -80,6 +80,8 @@ export namespace AbsenceTimeMessage {
   export const WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory: MessageKey = new MessageKey("AbsenceTimeMessage", "WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory");
   export const SelectedTaskIsNotBookableForAbsenceTime: MessageKey = new MessageKey("AbsenceTimeMessage", "SelectedTaskIsNotBookableForAbsenceTime");
   export const Present: MessageKey = new MessageKey("AbsenceTimeMessage", "Present");
+  export const Previous: MessageKey = new MessageKey("AbsenceTimeMessage", "Previous");
+  export const Next: MessageKey = new MessageKey("AbsenceTimeMessage", "Next");
 }
 
 export namespace AbsenceTimeOperation {
@@ -307,6 +309,8 @@ export namespace ResourcePlanMessage {
   export const TotalItems: MessageKey = new MessageKey("ResourcePlanMessage", "TotalItems");
   export const OnTrack: MessageKey = new MessageKey("ResourcePlanMessage", "OnTrack");
   export const ViewDetail: MessageKey = new MessageKey("ResourcePlanMessage", "ViewDetail");
+  export const Previous: MessageKey = new MessageKey("ResourcePlanMessage", "Previous");
+  export const Next: MessageKey = new MessageKey("ResourcePlanMessage", "Next");
 }
 
 export const ResourcePlanModel: Type<ResourcePlanModel> = new Type<ResourcePlanModel>("ResourcePlanModel");

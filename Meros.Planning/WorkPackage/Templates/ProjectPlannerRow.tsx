@@ -23,6 +23,7 @@ import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import './ProjectPlanner.css';
 import { ValidationMessage } from '../../../../Framework/Signum/React/Signum.Entities.Validation';
 import { filterOperations } from '../../../../Framework/Signum/React/FindOptions';
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -221,11 +222,12 @@ export function ProjectPlannerRow(p: {
         }}
       >
         <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-3' : 'col-sm-9')}>
-          <a href="#" role="button" tabIndex={0} style={{ marginLeft: (nodeInfo.level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'var(--bs-body-color)' }}
+          <LinkButton
+            title={isExpanded ? WorkPackageMessage.Collapse.niceToString() : WorkPackageMessage.Expand.niceToString()}
+            style={{ marginLeft: (nodeInfo.level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'var(--bs-body-color)' }}
             onClick={e => {
-              e.preventDefault();
               p.setExpanded(node);
-            }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
+            }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></LinkButton>
           <div style={{
             display: 'flex',
             alignItems: 'center',

@@ -116,7 +116,9 @@ public enum AbsenceTimeMessage
     [Description("When absence type is Other, Task and Comment are mandatory.")]
     WhenAbsenceTypeIsOtherTaskAndCommentAreManadatory,
     SelectedTaskIsNotBookableForAbsenceTime,
-    Present
+    Present,
+    Previous,
+    Next
 }
 
 

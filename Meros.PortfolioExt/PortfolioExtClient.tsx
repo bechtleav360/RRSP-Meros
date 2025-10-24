@@ -16,7 +16,7 @@ import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { DomainRolePortfolioMixin, PortfolioEntity, PortfolioQuery, ProgramEntity, ProgressType, ProjectEntity, ProjectPermission } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
-import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
+import { MeetingProtocolEntity, MilestoneEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
 import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
@@ -509,7 +509,6 @@ interface BudgetDTO {
   allocated: number
 }
 
-
 export interface PlanOverviewInfo {
   lite: Lite<ProjectEntity> | Lite<ProgramEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity>;
   parent: Lite<ProjectEntity> | Lite<ProgramEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity> | null;
@@ -517,6 +516,7 @@ export interface PlanOverviewInfo {
   endDate: string;
   progress: number;
   level: PlanLevel;
+  milestones: MilestoneEntity[];
   projectPlan: Lite<ProjectPlanEntity> | null;
   depth: number;
 }

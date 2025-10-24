@@ -43,6 +43,7 @@ import { StyleContext } from '@framework/TypeContext';
 import { useAPI } from '../../Framework/Signum/React/Hooks';
 import { FormGroup } from '../../Framework/Signum/React/Lines';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
+import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 
 export namespace WorkLogsClient {
 
@@ -357,7 +358,7 @@ export namespace WorkLogsClient {
 
         return new Finder.CellFormatter((cell: number, ctx) => cell == undefined ? "" :
           cell == 0 ? <span className="try-no-wrap">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
-            <a href="#" className="try-no-wrap" onClick={e => handleOnClick(e, ctx)}>{numberFormat.format(cell) + "\u00a0" + qt.unit}</a>, false, "numeric-cell");
+            <LinkButton title={undefined} className="try-no-wrap" onClick={e => handleOnClick(e, ctx)}>{numberFormat.format(cell) + "\u00a0" + qt.unit}</LinkButton>, false, "numeric-cell");
       }
     });
 
@@ -1086,12 +1087,9 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
       helpText={p.extraHelpText} >
       {inputId => result == undefined || billingScript == undefined ?
         <div className={classes(p.ctx.formControlClass, "sf-entity-line-entity")}>…</div> :
-        <a id={inputId}
-          href="#" onClick={e => {
+        <LinkButton id={inputId} onClick={e => {
 
             Finder.explore(findOptions);
-
-            e.preventDefault();
             Navigator
               .view(billingScript!, { extraProps: { test: { user: p.user, task: toLite(p.task) }, billableRule: result!.rule } })
               .then(() => p.setRefreshCount());
@@ -1099,7 +1097,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
           className={classes(p.ctx.formControlClass, "sf-entity-line-entity")}
           title={p.ctx.titleLabels ? JavascriptMessage.navigate.niceToString() : undefined}>
           {result.rule ? getToString(result.rule) : BillingRuleMessage.NoRuleFound.niceToString()}
-        </a>
+        </LinkButton>
       }
     </FormGroup>
   );
@@ -1123,9 +1121,9 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
       refreshCount={p.refreshCount}
       extraHelpText={!countUserGroup ?
         TaskMessage.ThisRuleWillApplyToNewWorkLogs.niceToString() :
-        TaskMessage.ThisRuleWillApplyToNewWorkLogsFrom01.niceToString().formatHtml(Navigator.renderLite(user), <a href="#"
+        TaskMessage.ThisRuleWillApplyToNewWorkLogsFrom01.niceToString().formatHtml(Navigator.renderLite(user), <LinkButton
+          title={undefined}
           onClick={e => {
-            e.preventDefault();
             Finder.find<UserEntity>({
               queryName: UserEntity,
               filterOptions: [{
@@ -1135,7 +1133,7 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
               }]
             }).then(u => u && setUser(u));
           }}
-        >{TaskMessage.Change.niceToString()}</a>)}
+        >{TaskMessage.Change.niceToString()}</LinkButton>)}
     />
   );
 }
