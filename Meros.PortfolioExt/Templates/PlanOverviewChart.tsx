@@ -1,11 +1,12 @@
-import { JavascriptMessage, liteKey } from '@framework/Signum.Entities';
+import { JavascriptMessage, liteKey, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import * as React from 'react';
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils';
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
-import { useAPI, useUpdatedRef } from '@framework/Hooks';
+import { useAPI, useForceUpdate, useUpdatedRef } from '@framework/Hooks';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { PlanOverviewInfo } from '../PortfolioExtClient';
+import { Navigator } from '@framework/Navigator';
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanLevelColorConfigEntity } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
 
@@ -27,6 +28,7 @@ export function PlanOverviewChart(p: {
   setStartDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
   setEndDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
 }): React.JSX.Element | string {
+  const forceUpdate = useForceUpdate();
   const [mouseIsDown, setMouseIsDown] = React.useState(false);
   const [mouseIsMoved, setMouseIsMoved] = React.useState(false);
 
@@ -336,6 +338,17 @@ export function PlanOverviewChart(p: {
               fill={wpColor}
               rx={3} />}
           </g>}
+          {(row.level == 'OrganizationalPortfolio' || row.level == 'Portfolio' || row.level == 'Program' || row.level == 'Project') && row.milestones.map(milestone => {
+            let displayMilestone = p.startDate.toISODate()! < milestone.targetDate && milestone.targetDate < p.endDate.toISODate()!;            
+            if (!displayMilestone)
+              return null;
+            let mStartX = posX(DateTime.fromISO(milestone.targetDate));
+            let mSize = 8;
+            return <g key={milestone.id} transform={translate(mStartX - (mSize / 2), (rowHeight - mSize) / 2)} cursor='pointer' onClick={e => Navigator.view(toLite(milestone), { isOperationVisible: () => false, readOnly: true })}>
+              <title>{milestone.name} {DateTime.fromISO(milestone.targetDate).toLocaleString()}</title>
+              <path d={`M ${0} ${mSize / 2} L ${mSize / 2} ${0} L ${mSize} ${mSize / 2} L ${mSize / 2} ${mSize} L ${0} ${mSize / 2} Z`} strokeWidth={1} fill={'purple'} />
+            </g>
+          })}
         </g>
         {isExpanded && children.map(child => renderRow(child))}
       </g>
