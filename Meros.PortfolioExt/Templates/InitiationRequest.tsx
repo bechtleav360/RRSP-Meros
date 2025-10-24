@@ -16,7 +16,7 @@ import { mlistItemContext } from "@framework/TypeContext";
 import { SearchControl, SearchValue, SearchValueLine } from "../../../Framework/Signum/React/Search";
 import { MeetingProtocolEntity, ProtocolPointEntity } from "../../Meros.Protocol/Meros.Protocol";
 import { FrameMessage, is, JavascriptMessage, MList, translated, getToString } from "@framework/Signum.Entities";
-import { StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
+import { StakeholderAffectednessType, StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 import './ProjectInitiationRequest.css';
 import { DomainRiskMixin } from "../../Meros.Risk/Meros.Risk";
@@ -24,6 +24,7 @@ import { PortfolioMessage } from "../../Meros.Project/Meros.Project";
 import { Operations } from "../../../Framework/Signum/React/Operations";
 import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";
 import { GoalEntity } from "../../Meros.Planning/PSC/Meros.Planning.PSC";
+import { Navigator } from "../../../Framework/Signum/React/Navigator";
 
 export default function InitiationRequest(p: { ctx: TypeContext<InitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -42,10 +43,30 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     { id: 4, label: ProjectInitiationMessage.Connections.niceToString(), title: ProjectInitiationMessage.Connections.niceToString(), description: ProjectInitiationMessage.DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems.niceToString() },
     { id: 5, label: ProjectInitiationMessage.Overview.niceToString(), title: ProjectInitiationMessage.Overview.niceToString(), description: ProjectInitiationMessage.ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation.niceToString() }
   ];
+
+
   const totalSteps = steps.length;
 
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   const ctxLbl = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns: 8 });
+
+  const [stakeholderVersion, updateStakeHolderVersion] = useVersion();
+
+  const stakeholdersDic = Finder.useResultTableTyped({
+    queryName: StakeholderEntity,
+    includeDefaultFilters: false,
+    filterOptions: [
+      { token: StakeholderEntity.token(a => a.domain), value: ctx.value },
+      { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), operation: "DistinctTo" },
+      { token: StakeholderEntity.token(a => a.degreeOfAffectedness), operation: "DistinctTo" },
+      { token: StakeholderEntity.token(a => a.typeOfAffectedness), operation: "DistinctTo" },
+    ]
+  }, {
+    degreeOfInfluence: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower),
+    degreeOfAffectedness: StakeholderEntity.token(a => a.degreeOfAffectedness),
+    typeOfAffectedness: StakeholderEntity.token(a => a.typeOfAffectedness),
+    count: StakeholderEntity.token().count(),
+  }, [stakeholderVersion])?.groupToMap(a => `${a.typeOfAffectedness}-${a.degreeOfInfluence}-${a.typeOfAffectedness}`, a => a.count);
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
@@ -77,28 +98,38 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     return Math.min(progressRatio * availableWidth, availableWidth);
   };
 
-  function renderCell(cc: CellContext, isNegative: boolean): React.ReactElement<any, string | React.JSXElementConstructor<any>> {
-    return <SearchValue findOptions={{
-      queryName: StakeholderEntity,
-      includeDefaultFilters: false,
-      filterOptions: [
-        { token: StakeholderEntity.token(a => a.domain), value: ctx.value },
-        { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
-        { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
-        { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },
-      ]
-    }}
-      isLink
-      onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={StakeholderEntity.nicePluralName()}
-        style={{
-          textAlign: "center",
-          width: "25px",
-          height: "25px",
-          marginLeft: 'auto',
-          marginRight: 'auto',
-          border: "1px solid gray",
-          backgroundColor: 'mintcream',
-        }}><small>{val} </small></div> : undefined} />;
+  function renderCell(cc: CellContext, typeOfAffectedness: StakeholderAffectednessType): React.ReactElement | undefined {
+
+    var val = stakeholdersDic?.get(`${typeOfAffectedness}-${cc.influence}-${cc.affectedness}`);
+    if (!val)
+      return undefined;
+
+    function handleClick() {
+      const explore = Finder.explore({
+        queryName: StakeholderEntity,
+        includeDefaultFilters: false,
+        filterOptions: [
+          { token: StakeholderEntity.token(a => a.domain), value: ctx.value },
+          { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
+          { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
+          { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: typeOfAffectedness },
+        ]
+      });
+
+      updateStakeHolderVersion();
+    }
+
+    return <div className="sf-pointer rounded-circle" onClick={handleClick} title={StakeholderEntity.nicePluralName()}
+      style={{
+        textAlign: "center",
+        width: "25px",
+        height: "25px",
+        marginLeft: 'auto',
+        marginRight: 'auto',
+        border: "1px solid gray",
+        backgroundColor: 'mintcream',
+      }}><small>{val} </small></div>
+ 
   }
 
   return (
@@ -344,11 +375,11 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 <div className="row">
                   <div className="col-xl-6 text-center">
                     <h3>{StakeholderMessage.PositiveStakeholders.niceToString()}</h3>
-                    <StakeholderMap isNegative={false} cellContent={cc => renderCell(cc, false)} />
+                    <StakeholderMap isNegative={false} cellContent={cc => renderCell(cc, "Positive")} />
                   </div>
                   <div className="col-xl-6 text-center">
                     <h3>{StakeholderMessage.NegativeStakeholders.niceToString()}</h3>
-                    <StakeholderMap isNegative={true} cellContent={cc => renderCell(cc, true)} />
+                    <StakeholderMap isNegative={true} cellContent={cc => renderCell(cc, "Negative")} />
                   </div>
                 </div>
               </div>}
