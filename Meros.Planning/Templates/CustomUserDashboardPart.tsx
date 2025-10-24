@@ -2,7 +2,7 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
-import { useAPI } from '@framework/Hooks'
+import { useAPI, useVersion } from '@framework/Hooks'
 import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project'
 import { TaskEntity, TaskState, TaskPriority } from '../../Meros.Tasks/Meros.Tasks'
 import { ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
@@ -18,6 +18,7 @@ import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
 import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
+import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -42,10 +43,14 @@ interface WorkPackageInfo {
   needsAttention: boolean;
 }
 
-export default function UserDashboard(): React.JSX.Element | string {
+export default function CustomUserDashboardPart(p: CustomPartProps<Entity>): React.JSX.Element | string {
   const user = AuthClient.currentUser();
-
+  const [version, updateVersion] = useVersion(); 
   const userName = getToString(user) || 'User';
+
+  React.useEffect(() => {
+    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
+  }, [p.partEmbedded]);
   const projectDashboard = Finder.useFetchLites({
     queryName: DashboardEntity,
     filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProjectEntity.typeName }]
@@ -60,7 +65,7 @@ export default function UserDashboard(): React.JSX.Element | string {
     phase: ProjectEntity.token(p => p.entity.phase),
     progress: ProjectEntity.token(p => p.entity).expression<number>("Progress"),
     role: ProjectEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
-  }), [user]);
+  }), [user, version]);
 
   const tasks = useAPI(() => user && projects && Finder.getResultTableTyped({
     queryName: TaskEntity,
@@ -82,7 +87,7 @@ export default function UserDashboard(): React.JSX.Element | string {
     dueDate: t.dueDate,
     priority: TaskPriority.niceToString(t.priority ?? 'Medium'),
     needsAttention: t.dueDate != null && t.dueDate < DateTime.now().toISO()
-  }))), [user, projects]);
+  }))), [user, projects, version]);
 
   const protocolPoints = useAPI(() => user && projects && Finder.getResultTableTyped({
     queryName: ProtocolPointEntity,
@@ -103,7 +108,7 @@ export default function UserDashboard(): React.JSX.Element | string {
     dueDate: pp.dueDate,
     title: pp.title,
     needsAttention: pp.dueDate != null && pp.dueDate < DateTime.now().toISO()
-  }))), [user, projects]);
+  }))), [user, projects, version]);
 
   const workPackages = useAPI(() => user && projects && Finder.getResultTableTyped({
     queryName: ProjectWorkPackageEntity,
@@ -122,53 +127,16 @@ export default function UserDashboard(): React.JSX.Element | string {
     projectId: wp.project!.id!,
     dueDate: wp.endDate,
     needsAttention: wp.endDate != null && wp.endDate < DateTime.now().toISO()
-  }))), [user, projects]);
+  }))), [user, projects, version]);
+
+  if (p.dashboardController.isLoading)
+    return <span>{JavascriptMessage.loading.niceToString()}...</span>;
 
   if (projects === undefined || tasks === undefined || protocolPoints === undefined || workPackages === undefined || projectDashboard === undefined)
     return JavascriptMessage.loading.niceToString();
 
   return (
-    <div className="container mt-3">
-      <div className="p-4 md-5 border-tertiary shadow-sm" style={{ backgroundColor: 'var(--bs-body-bg)' }}>
-        <div className='d-flex align-items-center'>
-          <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-primary-bg-subtle)' }}>
-            <FontAwesomeIcon icon="user" />
-          </div>
-          <div>
-            <div>
-              <strong>{DateTime.now().hour < 12 ? ResourcePlanMessage.GoodMorning0.niceToString(userName) : ResourcePlanMessage.GoodAfternoon0.niceToString(userName)}</strong>
-            </div>
-            <div className='text-secondary'>{ResourcePlanMessage.HeresYourWorkOverviewForToday.niceToString()}</div>
-          </div>
-        </div>
-        <div className="row mt-3">
-          <div className="col-sm-3">
-            <div className="alert alert-primary text-center">
-              <div><strong>{projects?.length}</strong></div>
-              <div>{ResourcePlanMessage.ActiveProjects.niceToString()}</div>
-            </div>
-          </div>
-          <div className="col-sm-3">
-            <div className="alert alert-success text-center">
-              <div><strong>{tasks?.length + (protocolPoints.length ?? 0) + (workPackages?.length ?? 0)}</strong></div>
-              <div>{ResourcePlanMessage.TotalItems.niceToString()}</div>
-            </div>
-          </div>
-          <div className="col-sm-3">
-            <div className="alert alert-danger text-center">
-              <div><strong>{tasks.filter(t => t.needsAttention).length + protocolPoints.filter(t => t.needsAttention).length + (workPackages?.filter(t => t.needsAttention).length ?? 0)}</strong></div>
-              <div>{ResourcePlanMessage.NeedsAttention.niceToString()}</div>
-            </div>
-          </div>
-          <div className="col-sm-3">
-            <div className="alert alert-info text-center">
-              <div><strong>{tasks.filter(t => !t.needsAttention).length + protocolPoints.filter(t => !t.needsAttention).length + (workPackages?.filter(t => !t.needsAttention).length ?? 0)}</strong></div>
-              <div>{ResourcePlanMessage.OnTrack.niceToString()}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <div>
       <h2 className='mt-3'>{ResourcePlanMessage.YourProjects.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >

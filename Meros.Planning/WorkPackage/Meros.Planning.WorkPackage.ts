@@ -283,6 +283,9 @@ export namespace WorkPackageMessage {
   export const TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically: MessageKey = new MessageKey("WorkPackageMessage", "TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically");
   export const PlanOverview: MessageKey = new MessageKey("WorkPackageMessage", "PlanOverview");
   export const Options: MessageKey = new MessageKey("WorkPackageMessage", "Options");
+  export const TotalItems: MessageKey = new MessageKey("WorkPackageMessage", "TotalItems");
+  export const TotalItemsNeedingAttention: MessageKey = new MessageKey("WorkPackageMessage", "TotalItemsNeedingAttention");
+  export const ItemsOnTrack: MessageKey = new MessageKey("WorkPackageMessage", "ItemsOnTrack");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

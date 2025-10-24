@@ -27,6 +27,11 @@ public static class TaskLogic
     
     public static Func<TaskEntity, bool> BudgetExceeds = null!;
 
+
+    [AutoExpressionField]
+    public static IQueryable<TaskEntity> Tasks(this UserEntity u) =>
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.Active && t.Project.Entity.State == ProjectState.Active));
+
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
 
@@ -252,6 +257,7 @@ public static class TaskLogic
           .WithUniqueIndexMList(a => a.Labels, mle => new { mle.Element, mle.Parent })
           .WithExpressionFrom((ProjectEntity p) => p.Tasks())
           .WithExpressionFrom((ColumnEntity c) => c.Tasks())
+          .WithExpressionFrom((UserEntity u) => u.Tasks())
           .WithExpressionWithParameter(TaskMessage.Label, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
           .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
           .WithQuery(() => c => new

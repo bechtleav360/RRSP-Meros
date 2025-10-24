@@ -328,7 +328,10 @@ public enum WorkPackageMessage
     [Description("These nodes will be affected: \n{0} \nDo you want to update their dates automatically?")]    
     TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically,
     PlanOverview,
-    Options
+    Options,
+    TotalItems,
+    TotalItemsNeedingAttention,
+    ItemsOnTrack
 }
 
 public class SavePlanModel : ModelEntity

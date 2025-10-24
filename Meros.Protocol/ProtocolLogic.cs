@@ -64,6 +64,13 @@ public static class ProtocolLogic
                         QueryLogic.Queries.QueryDescription(typeof(MeetingProtocolEntity)),
                         typeof(MeetingProtocolHtmlModel)));
 
+
+    [AutoExpressionField]
+    public static IQueryable<ProtocolPointEntity> ProtocolPoints(this UserEntity u) =>
+        As.Expression(() => Database.Query<ProtocolPointEntity>()
+            .Where(pp => pp.Responsible is Lite<MemberEntity> && ((Lite<MemberEntity>)pp.Responsible).Entity.User.Is(u) &&
+            (pp.State == ProtocolPointState.Open || pp.State == ProtocolPointState.InProgress)));
+
     [AutoExpressionField]
     public static bool IsWatched(this ProtocolPointEntity pp) =>
         As.Expression(() => Database.Query<WatchedProtocolPointEntity>().Any(wpp => wpp.ProtocolPoint.Is(pp) && wpp.User.Is(UserEntity.Current)));
@@ -202,6 +209,7 @@ public static class ProtocolLogic
               .WithUniqueIndex(a => new { a.MeetingProtocol, a.AgendaIndex, a.SubIndex }, a => a.Updating == false)
               .WithUniqueIndex(a => new { a.Domain, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol == null)
               .WithExpressionTo(p => p.WatchingUsers())
+              .WithExpressionFrom((UserEntity u) => u.ProtocolPoints())
               .WithExpressionFrom((ProjectEntity p) => p.ProtocolPoints())
               .WithQuery(() => DynamicQueryCore.Auto(Database.Query<ProtocolPointEntity>().Select(e => new
               {
