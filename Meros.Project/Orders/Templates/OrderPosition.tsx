@@ -12,6 +12,7 @@ import { IModalProps, openModal } from '@framework/Modals';
 import { ExternalBillableConceptEntity, OrderProjectEntity, OrderMessage, OrderPositionEntity } from '../Meros.Project.Orders';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import StackedProgressBar from '../../../Meros.Project/Templates/StackedProgressBar';
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
 export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity> }): React.JSX.Element {
   const ctx = p.ctx;
@@ -265,9 +266,8 @@ interface ShowBillableItemsProps{
 
 export function ShowBillableItems(p: ShowBillableItemsProps): React.JSX.Element {
   return (
-    <a href="#" className="sf-line-button sf-find btn input-group-text"
+    <LinkButton className="sf-line-button sf-find btn input-group-text"
       onClick={e => {
-        e.preventDefault();
 
         if (p.hasExternalBillableConcepts)
           BillableModal.show(p).then(() => p.onRefresh?.());
@@ -276,7 +276,7 @@ export function ShowBillableItems(p: ShowBillableItemsProps): React.JSX.Element 
         }
       }}
       title={EntityControlMessage.Find.niceToString()}>{EntityBaseController.getFindIcon()}
-    </a>
+    </LinkButton>
   )
 }
 

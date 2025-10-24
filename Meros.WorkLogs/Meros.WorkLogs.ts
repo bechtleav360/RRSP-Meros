@@ -328,6 +328,8 @@ export namespace WorkLogMessage {
   export const YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp: MessageKey = new MessageKey("WorkLogMessage", "YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp");
   export const MissingWorkLogs: MessageKey = new MessageKey("WorkLogMessage", "MissingWorkLogs");
   export const WorkLogModuleIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("WorkLogMessage", "WorkLogModuleIsOnlyEditableInProjectDomain");
+  export const Previous: MessageKey = new MessageKey("WorkLogMessage", "Previous");
+  export const Next: MessageKey = new MessageKey("WorkLogMessage", "Next");
 }
 
 export namespace WorkLogOperation {

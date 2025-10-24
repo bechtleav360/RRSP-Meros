@@ -30,6 +30,7 @@ import { WorkingNotificationConfigIcon } from '../Templates/WorkingNotificationC
 import { ValidationError } from '@framework/Services'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { KeyNames } from '@framework/Components'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 export function Board(p: {
   boardInfo: TasksClient.BoardInfo,
@@ -285,10 +286,10 @@ export function CreateNewTextArea(p: {
           <br />
         </>
       }
-      <a className="btn btn-success btn-sm column-create-task-button" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); createTask(); }}>{TaskMessage.Create.niceToString()}</a>
-      <a type="button" className="btn btn-sm column-create-task-cancel sf-pointer" role="button" tabIndex={0} onClick={e => p.onClose()}>
+      <LinkButton title={undefined} className="btn btn-success btn-sm column-create-task-button" onClick={e => { createTask(); }}>{TaskMessage.Create.niceToString()}</LinkButton>
+      <LinkButton className="btn btn-sm column-create-task-cancel sf-pointer" title={BoardMessage.Close.niceToString()} onClick={e => p.onClose()}>
         <FontAwesomeIcon aria-hidden={true} icon="xmark" />
-      </a>
+      </LinkButton>
     </div>
   );
 }

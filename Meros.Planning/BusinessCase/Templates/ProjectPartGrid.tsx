@@ -17,6 +17,7 @@ import ProjectDeliverables from '../../PSC/Templates/ProjectDeliverables';
 import ProjectConstraints from '../../PSC/Templates/ProjectConstraints';
 import ProjectAssumptions from '../../PSC/Templates/ProjectAssumptions';
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project';
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
 export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity , type: Type<Entity>, columns: ColumnOption[] }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -24,12 +25,10 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
   return (
     <div>
       <span>{ctx.niceName()}</span>
-      <a className="ms-2" href="#"
+      <LinkButton className="ms-2"
         title={ProjectMessage.Select0.niceToString(ctx.niceName())}
-        role="button"
         tabIndex={0}
         onClick={async e => {
-          e.preventDefault();
           var items = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
@@ -48,20 +47,18 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
         }}
         style={{ color: "gray" }}>
         <FontAwesomeIcon aria-hidden={true} icon="magnifying-glass" />
-      </a>
-      {(p.type.typeName == ProjectConstraintEntity.typeName || p.type.typeName == ProjectAssumptionEntity.typeName) && <a className="ms-2" href="#"
+      </LinkButton>
+      {(p.type.typeName == ProjectConstraintEntity.typeName || p.type.typeName == ProjectAssumptionEntity.typeName) && <LinkButton className="ms-2"
         title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
-        role="button"
         tabIndex={0}
         onClick={async e => {
-          e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
             p.type.typeName == ProjectConstraintEntity.typeName ? <ProjectConstraints project={p.parentEntity.domain} innerRef={ref} /> :
               <ProjectAssumptions project={p.parentEntity.domain} innerRef={ref} />);
         }}
         style={{ color: "gray" }}>
         <FontAwesomeIcon aria-hidden={true} icon="external-link-square" />
-      </a>}
+      </LinkButton>}
       <SearchControl
         showHeader={false}
         showFooter={false}
@@ -90,12 +87,10 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
   return (
     <div>
       <span>{ctx.niceName()}</span>
-      <a className="ms-2" href="#"
-        role="button"
+      <LinkButton className="ms-2"
         tabIndex={0}
         title={ProjectMessage.Select0.niceToString(ctx.niceName())}
         onClick={async e => {
-          e.preventDefault();
           var selectedItems = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
@@ -114,13 +109,11 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         }}
         style={{ color: "gray" }}>
         <FontAwesomeIcon aria-hidden={true} icon="magnifying-glass" />
-      </a>
-      <a className="ms-2" href="#"
+      </LinkButton>
+      <LinkButton className="ms-2"
         title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
-        role="button"
         tabIndex={0}
         onClick={async e => {
-          e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
             p.type.typeName == ProjectRequirementEntity.typeName ? <ProjectRequirements project={p.parentEntity.domain} innerRef={ref} /> :
               p.type.typeName == GoalEntity.typeName ? <Goals domain={p.parentEntity.domain} innerRef={ref} /> :
@@ -129,7 +122,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         }}
         style={{ color: "gray" }}>
         <FontAwesomeIcon aria-hidden={true} icon="external-link-square" />
-      </a>
+      </LinkButton>
       <SearchControl
         showHeader={false}
         showFooter={false}

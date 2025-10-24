@@ -17,6 +17,7 @@ import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanOverviewChart } from './PlanOverviewChart'
 import { EntityLink } from '../../../Framework/Signum/React/Search'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
@@ -189,19 +190,20 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }
   <div key={liteKey(row.lite)} className={classes('d-flex align-items-center')}
       style={{ minHeight: 50, borderBottom: `1px solid ${PLAN_LINE_COLOR}`, whiteSpace: 'nowrap' }}>
       <div className="col-sm-8" style={{ overflow: 'hidden' }} title={getToString(row.lite)}>
-        <a href="#" style={{
+        <LinkButton
+          title={isExpanded ? WorkPackageMessage.Collapse.niceToString() : WorkPackageMessage.Expand.niceToString()}
+
+          style={{
           marginLeft: row.depth * 20 + 5,
           marginRight: 5,
           visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
           color: 'black'
         }}
-          role="button"
           tabIndex={0}
           onClick={e => {
-            e.preventDefault();
             setExpanded(row);
           }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} />
-        </a>
+        </LinkButton>
         {mainRootKey == liteKey(row.lite) ? getToString(row.lite) : <EntityLink lite={row.lite} />}
       </div>
       <div className="col-sm-4 d-flex">

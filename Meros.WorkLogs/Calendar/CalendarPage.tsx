@@ -6,7 +6,7 @@ import { SearchControl, FilterOperation, OrderType, SearchControlHandler } from 
 import { useForceUpdate, useAPIWithReload, useAPI } from '@framework/Hooks'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
-import { is, toLite } from '@framework/Signum.Entities'
+import { is, SearchMessage, toLite } from '@framework/Signum.Entities'
 import { newLite, toNumberFormat } from '@framework/Reflection'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
@@ -25,6 +25,7 @@ import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { isPermissionAuthorized } from '@framework/AppContext'
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 function startDateCalendar(month: DateTime) {
   return month.startOf('month').set({ weekday: 1 /*this monday*/ });
@@ -127,19 +128,18 @@ export default function CalendarPage(): React.JSX.Element {
       <div className="row">
         <div className="col-sm-3">
           <div style={{ display: "flex", marginBottom: "15px" }}>
-            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
+            <LinkButton title={WorkLogMessage.Previous.niceToString()} onClick={e => { changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
               <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
-            </a>
+            </LinkButton>
             <DateTimeLine ctx={ctx.subCtx(m => m.currentMonth)} onChange={e => changeDate(model, DateTime.fromISO(e.newValue).startOf('month'))} format="MMMM yyyy" formGroupStyle="SrOnly" showTimeBox={false} />
-            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
+            <LinkButton title={WorkLogMessage.Next.niceToString()} onClick={e => { changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
               <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
-            </a>
+            </LinkButton>
           </div>
         </div>
         <div className="col-sm-3">
           <div style={{ display: "flex", marginBottom: "15px" }}>
-            {hasBillingAccess && <a href="#" role="button" tabIndex={0} onClick={e => {
-              e.preventDefault();
+            {hasBillingAccess && <LinkButton title={WorkLogMessage.Previous.niceToString()} onClick={e => {
 
               var user = ctx.value.user == null ? fetchUser("Descending") :
                 fetchUser("Descending", "LessThan", ctx.value.user.id).then(val => val ?? fetchUser("Descending"));
@@ -151,11 +151,10 @@ export default function CalendarPage(): React.JSX.Element {
 
             }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" size="2x" />
-            </a>
+            </LinkButton>
             }
             <EntityLine ctx={ctx.subCtx(m => m.user)} formGroupStyle="SrOnly" placeholderLabels onChange={forceUpdate} />
-            {hasBillingAccess && <a href="#" role="button" tabIndex={0} onClick={e => {
-              e.preventDefault();
+            {hasBillingAccess && <LinkButton title={WorkLogMessage.Next.niceToString()} onClick={e => {
 
               var user = ctx.value.user == null ? fetchUser("Ascending") :
                 fetchUser("Ascending", "GreaterThan", ctx.value.user.id).then(val => val ?? fetchUser("Ascending"));
@@ -167,7 +166,7 @@ export default function CalendarPage(): React.JSX.Element {
 
             }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" size="2x" />
-            </a>
+            </LinkButton>
             }
           </div>
 
@@ -406,38 +405,37 @@ function CalendarTable(p: {
                       <div style={{ display: "flex", justifyContent: "space-between", marginLeft: "5px", flexWrap: "wrap" }}>
                         <div>
                           {day.toFormat("d")} &nbsp;
-                          {(workLocation != null || !canNotSetOlderThanTwoWeek) && <a href="#"
+                          {(workLocation != null || !canNotSetOlderThanTwoWeek) && <LinkButton
                             title={workLocation == null ? undefined : WorkLocation.niceToString(workLocation)}
                             onClick={e => handleWorkLocationClick(e, day)}
-                            onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
+                            onDoubleClick={e => { e.stopPropagation() }}
                             style={{ width: "20px", display: "inline-block", textAlign: "center" }}
                             className={workLocation != null ? "" : "calendar-create-hour"}>
                             {renderWorkLocationIcon(workLocation)}
-                          </a>}
+                          </LinkButton>}
                         </div>
                         <div style={{ minWidth: 60 }}>
                           {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' && !isPermissionAuthorized(WorklogPermission.UnlockApprovedDay) ? <FontAwesomeIcon icon="lock" color="var(--bs-body-color)" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
-                            <a href="#"
-                              role="button"
+                            <LinkButton
                               tabIndex={0}
                               title={dayState?.exceedsConsecutiveTime ? DayLogWarning.niceToString('ExceedsConsecutiveTimeLimit') :
                                 dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null ? WorkLogMessage.UnlockTheDay.niceToString() :
                                   dayState?.userDayState?.locked ? WorkLogMessage.UnlockTheDay.niceToString() : WorkLogMessage.LockTheDay.niceToString()}
 
                               onClick={dayState?.exceedsConsecutiveTime ? undefined : e => handleLockDayClick(e, day)}
-                              onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
+                              onDoubleClick={e => { e.stopPropagation() }}
                               style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: dayState?.exceedsConsecutiveTime ? 'not-allowed' : undefined }}
                             >
                               <FontAwesomeIcon aria-hidden={true} icon={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
                                 color={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "var(--bs-body-color)" : "var(--bs-warning)"} />
-                            </a>}</span>}
+                            </LinkButton>}</span>}
                           <RenderWorkLogState state={p.dayStates?.[dayFormatted]?.state} />
                         </div>
                         <div>
                           <div style={{ minWidth: 26 }}>
-                            {!dayState?.userDayState?.locked && <a href="#" role="button" tabIndex={0} onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
+                            {!dayState?.userDayState?.locked && <LinkButton title={SearchMessage.CreateNew0_G.niceToString(WorkLogEntity.niceName())} onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
                               <FontAwesomeIcon icon="plus" />
-                            </a>}
+                            </LinkButton>}
                           </div>
                         </div>
                       </div>

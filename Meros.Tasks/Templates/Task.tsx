@@ -33,6 +33,7 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 import { FilterConditionOption, FilterGroupOption } from '@framework/FindOptions';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { LexicalEditor } from 'lexical'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
 export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element {
 
@@ -189,7 +190,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                   <TaskHtmlEditor ctx={new TypeContext(p.ctx, undefined, undefined, Binding.create(newCommentRef.current, t => t.text))} innerRef={commentEditorRef} readonly={ctx.readOnly} />
                 </div>
                 <div style={{ marginTop: "7px" }}>
-                  <a className="btn btn-success list-create-card-button" href="#" onClick={e => { e.preventDefault(); handleCreateComment(); }}>{TaskMessage.Comment.niceToString()}</a>
+                  <LinkButton title={undefined} className="btn btn-success list-create-card-button" onClick={e => { handleCreateComment(); }}>{TaskMessage.Comment.niceToString()}</LinkButton>
                 </div>
               </div>
               <div className="col-sm-4" style={{ paddingTop: "17px" }}>
@@ -351,11 +352,11 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
           {gr.elements.map(row => <li key={row.rel!.id} style={{ opacity: row.state == "ArchivedDiscarded" ? .5 : undefined }}>
             <input type="checkbox" disabled checked={row.state == "ArchivedDone" || row.inDoneColumn} className="form-check-input me-2" title={row.inDoneColumn ? getToString(row.column) : TaskState.niceToString(row.state)} style={{ pointerEvents: "initial" }} />
             <EntityLink className="task-link" lite={row.task} onNavigated={() => handleChanged()} />
-            {!p.ctx.readOnly && <a href="#" className={classes("sf-line-button", "sf-remove")}
-              onClick={e => { e.preventDefault(); handleRemoveRelationship(row.rel); }}
+            {!p.ctx.readOnly && <LinkButton className={classes("sf-line-button", "sf-remove")}
+              onClick={e => { handleRemoveRelationship(row.rel); }}
               title={p.ctx.titleLabels ? EntityControlMessage.Remove.niceToString() : undefined}>
               {EntityBaseController.getRemoveIcon()}
-            </a>}
+            </LinkButton>}
           </li>)}
         </ul>
       </div>

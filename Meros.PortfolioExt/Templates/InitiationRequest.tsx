@@ -55,6 +55,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
   const stakeholdersDic = Finder.useResultTableTyped({
     queryName: StakeholderEntity,
     includeDefaultFilters: false,
+    groupResults: true,
     filterOptions: [
       { token: StakeholderEntity.token(a => a.domain), value: ctx.value },
       { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), operation: "DistinctTo" },
@@ -549,23 +550,11 @@ function EvaluationDimentions(p: {
 
   return <div>
     <h5 className='mb-3 mt-4' title={translated(p.dim, a => a.description) ?? ''} >{translated(p.dim, a => a.name)}
-      {p.scoreCtx.value.score != null ? <span className='rounded-circle partial-score' style={{
+      {p.scoreCtx.value.score != null && <span className='rounded-circle partial-score' style={{
         color: color?.lerp(.6, Color.Black).toString(),
         backgroundColor: color?.lerp(.6, Color.White).toString(),
       }}>{p.scoreCtx.value.score}
-      </span> :
-        <a href="#" role="button" tabIndex={0} className="ms-2 partial-score" onClick={e => {
-          e.preventDefault();
-          p.critCtxs.forEach(a => {
-            a.value.value ??= EvaluationValue.values()[Math.floor(Math.random() * EvaluationValue.values().length)];
-            a.value.modified = true;
-          });
-
-          recalculateScore();
-        }}>
-          <FontAwesomeIcon aria-hidden={true} icon="wand-magic" />
-        </a>
-      }
+      </span>}
     </h5 >
 
     {criteriaPairs.filter(a => !a.criteria.subCategory).map(pair => <div className="row ms-2 mt-1" key={pair.criteria.id}>

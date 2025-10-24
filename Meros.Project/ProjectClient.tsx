@@ -45,6 +45,7 @@ import { isPermissionAuthorized } from '@framework/AppContext';
 import { JSX } from 'react/jsx-runtime';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
 import { getTypeInfos, Type } from '@framework/Reflection';
+import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 
 export namespace ProjectClient {
 
@@ -461,15 +462,13 @@ export function ProjectItemsComponent(p: { tab: ProjectTab, ctx: TypeContext<Pro
       <div className='col-2 px-1' style={{ overflow: 'hidden' }}>
         <nav className="nav nav-pills flex-column">
           {ProjectItems[p.tab]?.orderBy(item => item.order).map(item =>
-            <a
+            <LinkButton
               key={item.title}
               className={classes('nav-link p-1', selected == item.title ? "active" : "")}
-              role="button"
-              tabIndex={0}
-              href="#"
-              onClick={e => { e.preventDefault(); setSelected(item.title) }}>
+              title={undefined}
+              onClick={e => { setSelected(item.title) }}>
               {item.icon ? <FontAwesomeIcon aria-hidden={true} className='mx-1' icon={item.icon} /> : undefined} {item.title}
-            </a>)}
+            </LinkButton>)}
         </nav>
       </div>
       <div className='col-10 px-2' style={{ border: 0, borderLeft: 1, borderColor: "#e5e5e5", borderStyle: 'solid', minHeight: 450, maxHeight: 450, overflow: 'auto' }} key={selected as string}>

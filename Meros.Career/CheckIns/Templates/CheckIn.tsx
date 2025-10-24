@@ -44,14 +44,13 @@ export default function CheckIn(p: { ctx: TypeContext<CheckInEntity> }): React.J
 
         {globalKey === undefined ? null :
           globalKey == null ? <div className={classes("alert", "alert-warning")}>
-            <a href="#"
+            <LinkButton
               className={classes("btn btn-warning")}
               onClick={e => {
-                e.preventDefault();
                 Cryptography.askGlobalKey();
               }}>
               <FontAwesomeIcon icon={"lock"} /> Encrypted with global key
-            </a>
+            </LinkButton>
           </div> :
             globalKey == "not-allowed" ?
               <div className={classes("alert", "alert-danger")}>

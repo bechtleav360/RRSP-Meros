@@ -154,20 +154,18 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
               />
               <div className="row">
                 <div className="col-sm-6">
-                  {currentStep && user && <a className={classes('salary-range', is(careerPathRange, currentStep) && 'disabled')} href="#"
+                  {currentStep && user && <LinkButton className={classes('salary-range', is(careerPathRange, currentStep) && 'disabled')}
                     onClick={e => {
-                      e.preventDefault();
                       model.step = currentStep!;
                       forceUpdate();
-                    }}>{AgreementMessage.Current.niceToString()}</a>}
+                    }}>{AgreementMessage.Current.niceToString()}</LinkButton>}
                 </div>
                 <div className="col-sm-6 text-end">
-                  {nextStep && user && <a className={classes('salary-range', is(careerPathRange, nextStep) && 'disabled')} href="#"                    
+                  {nextStep && user && <LinkButton className={classes('salary-range', is(careerPathRange, nextStep) && 'disabled')}                    
                     onClick={e => {
-                      e.preventDefault();
                       model.step = nextStep!;
                       forceUpdate();
-                    }}>{AgreementMessage.Next.niceToString()}</a>}
+                    }}>{AgreementMessage.Next.niceToString()}</LinkButton>}
                 </div>
               </div>
             </div>

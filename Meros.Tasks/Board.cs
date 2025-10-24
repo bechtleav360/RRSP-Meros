@@ -77,4 +77,5 @@ public enum BoardMessage
     AllTasks,
     BillableTasks,
     NotBillableTasks,
+    Close
 }

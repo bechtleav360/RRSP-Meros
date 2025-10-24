@@ -279,9 +279,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
                     return (
                       <td key={skill.id} scope="col" >
                         {ski2 ?
-                          <a href="#" className="level-link-matrix" title={UserSkillEntity.nicePropertyName(a => a.skillLevel) + " " + ski2.skillLevel}
+                          <LinkButton className="level-link-matrix" title={UserSkillEntity.nicePropertyName(a => a.skillLevel) + " " + ski2.skillLevel}
                             onClick={async e => {
-                              e.preventDefault();
                               await Navigator.view(ski2);
                               refresh();
                             }}>
@@ -291,9 +290,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
                                 <FontAwesomeIcon className="me-1" opacity={ski2.interestFromTalent == null ? 0 : undefined}
                                   icon={ski2.interestFromTalent == "High" ? "arrow-circle-up" : ski2.interestFromTalent == "Low" ? "arrow-circle-down" : "circle"}
                                 />
-                          </a> :
-                          <a href="#" className={classes("level-link", edu2?.length || exp2?.length ? "text-danger" : "skill-shy")} onClick={async e => {
-                            e.preventDefault();
+                          </LinkButton> :
+                          <LinkButton className={classes("level-link", edu2?.length || exp2?.length ? "text-danger" : "skill-shy")} onClick={async e => {
 
                             await Navigator.view(UserSkillEntity.New({
                               user: u,
@@ -304,7 +302,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
                           }}>
                             <FontAwesomeIcon className="me-1" icon="plus" />
                             {EntityControlMessage.Create.niceToString()}
-                          </a>
+                          </LinkButton>
                         }
                         {cer2?.map(e => <EntityLink key={e.userCertificate.id} style={{ fontSize: "11px" }} lite={e.userCertificate} onNavigated={refresh} className="dark-transparent">{<FontAwesomeIcon icon="file-certificate" />} {Navigator.renderLite(e.userCertificate)}</EntityLink>)}
                         {edu2?.map(e => <EntityLink key={e.userTraining.id} style={{ fontSize: "11px" }} lite={e.userTraining} onNavigated={refresh} className="dark-transparent">{e.type == "Course" ? <FontAwesomeIcon icon="graduation-cap" /> : <FontAwesomeIcon icon="question-circle" />} {Navigator.renderLite(e.userTraining)}</EntityLink>)}

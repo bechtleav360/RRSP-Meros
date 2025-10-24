@@ -20,6 +20,7 @@ import './PSCEditor.css'
 import { KeyNames } from '../../../../Framework/Signum/React/Components'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import { ValidationErrors } from '../../../../Framework/Signum/React/Frames/ValidationErrors'
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -395,14 +396,12 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   return (
     <div>
       <div className='d-flex align-items-center'>
-        <a href="#"
-          role="button"
-          tabIndex={0}
+        <LinkButton
+          title={isExpanded ? PSCMessage.Collapse.niceToString() : PSCMessage.Expand.niceToString()}
           style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }}
           onClick={e => {
-          e.preventDefault();
           setExpanded(a => !a);
-          }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
+          }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} /></LinkButton>
 
         <div ref={rowDiv} className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
           style={{

@@ -56,9 +56,9 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
 
           <LinkLine ctx={ctx.subCtx(s => s.url)} />
 
-          <a href="#" onClick={e => { e.preventDefault(); setIsPreview(!isPreview); }}>
+          <LinkButton onClick={e => { setIsPreview(!isPreview); }}>
             <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
-          </a>
+          </LinkButton>
 
           {isPreview ?
             <Markdown>{ctx.value.description}</Markdown> :

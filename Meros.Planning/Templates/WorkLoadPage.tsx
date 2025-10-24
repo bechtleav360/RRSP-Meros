@@ -23,6 +23,7 @@ import { ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUni
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
 import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 interface PlanPack {
   dictionary: {
@@ -256,25 +257,25 @@ export default function WorkLoadPage(): React.JSX.Element {
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
+            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
-            </a>
+            </LinkButton>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={forceUpdate} />
-            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
+            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
-            </a>
+            </LinkButton>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
+            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
-            </a>
+            </LinkButton>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
-            <a href="#" role="button" tabIndex={0} onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
+            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
-            </a>
+            </LinkButton>
           </div>
         </div>
       </div>
@@ -370,13 +371,14 @@ function WorkLoad(p: {
       <>
         {p.users.orderBy(ui => getToString(ui.user)).map(ui => <AccessibleRow key={ui.user.id} >
           <td className="ps-5">
-            <a className="d-flex align-items-center" href="#" onClick={e => {
-              e.preventDefault();
+            <LinkButton className="d-flex align-items-center"
+              title={undefined}
+              onClick={e => {
               var model = p.model;
               model.userOrGroup = ui.user;
               AppContext.navigate("/ResourcePlanning?" + getSearchFromModel(model));
             }
-            }> <SmallProfilePhoto user={ui.user} className="me-2" /> {getToString(ui.user)}</a>
+            }> <SmallProfilePhoto user={ui.user} className="me-2" /> {getToString(ui.user)}</LinkButton>
           </td>
           {ranges.map(range => {
             var plans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(dp => is(dp.user, ui.user) && !p.holidays.contains(dp.date));

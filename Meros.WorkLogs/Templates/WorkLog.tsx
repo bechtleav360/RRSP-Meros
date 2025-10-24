@@ -41,6 +41,7 @@ import { OrderPositionEntity, OrderPositionType, OrderProjectEntity, OrderTimeCa
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { LocalStorageCall, TeamsImporterModal } from './TeamCallsImporter'
 import SelectorModal from '@framework/SelectorModal'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.JSX.Element {
 
@@ -290,11 +291,11 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
             <a href={ctx.value.eventInfo?.webUrl} target="_blank">{ctx.value.eventInfo?.subject}</a>
           </FormControlReadonly>
           {!ctx.readOnly &&
-            <a href="#" className={classes("sf-line-button", "sf-remove", "btn input-group-text")}
-              onClick={e => { e.preventDefault(); ctx.value.eventInfo = null; ctx.value.modified = true; forceUpdate(); }}
+            <LinkButton className={classes("sf-line-button", "sf-remove", "btn input-group-text")}
+              onClick={e => { ctx.value.eventInfo = null; ctx.value.modified = true; forceUpdate(); }}
               title={ctx.titleLabels ? EntityControlMessage.Remove.niceToString() : undefined}>
               {EntityBaseController.getRemoveIcon()}
-            </a>
+            </LinkButton>
           }
         </div>}
       </FormGroup>
@@ -348,13 +349,12 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
           }
           {<div className="pt-1">
             <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showTeamsCalls)}
-              label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={["fas", "users"]} style={{ color: "#4e56bd" }} />} Teams Calls <small className="text-muted">({teamCalls?.length ?? 0} calls)</small> 
-                <small className="text-muted ms-1"><a href="#" role="button" tabIndex={0} onClick={async e => {
-                  e.preventDefault();
+              label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={["fas", "users"]} style={{ color: "#4e56bd" }} />} Teams Calls <small className="text-muted">({teamCalls?.length ?? 0} calls)</small>
+                <small className="text-muted ms-1"><LinkButton title={undefined} onClick={async e => {
                   if (await TeamsImporterModal.show())
                     updateTeamsVersion();
                   forceUpdate();
-                }}>{WorkDayModelMessage.Import.niceToString()}</a></small></span>}
+                }}>{WorkDayModelMessage.Import.niceToString()}</LinkButton></small></span>}
                 onChange={async () => {
                   workDayModel.compareWithUser = null; workDayModel.showEvents = false; workDayModel.showGitCommits = false;
                   forceUpdate();
