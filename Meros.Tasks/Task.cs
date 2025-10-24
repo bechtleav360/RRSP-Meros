@@ -17,7 +17,8 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     [NotNullValidator(DisabledInModelBinder = true)]
     public Lite<UserEntity> CreatedBy { get; set; }
 
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 
     [StringLengthValidator(Max = 10), HiddenProperty]
     public string ProjectPrefix { get; set; }
@@ -58,8 +59,8 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     DueDate == null ? (DueDateState?)null :
     Column == null || Column.ArchiveTasksOlderThan != null ? (DueDateState?)null :
     (DueDate.Value - Clock.Now).TotalHours < 0 ? Tasks.DueDateState.Overdue :
-    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.Mixin<ProjectTaskMixin>().DueDateDanger ? Tasks.DueDateState.Danger :
-    (DueDate.Value - Clock.Now).TotalHours < Project.Entity.Mixin<ProjectTaskMixin>().DueDateWarning ? Tasks.DueDateState.Warning :
+    (DueDate.Value - Clock.Now).TotalHours < ((Entity)Domain.Entity).Mixin<DomainTaskMixin>().DueDateDanger ? Tasks.DueDateState.Danger :
+    (DueDate.Value - Clock.Now).TotalHours < ((Entity)Domain.Entity).Mixin<DomainTaskMixin>().DueDateWarning ? Tasks.DueDateState.Warning :
     Tasks.DueDateState.OnTime);
 
     public TaskPriority? Priority { get; set; }
@@ -111,7 +112,7 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 
         if (pi.Name == nameof(Column))
         {
-            if (Column != null && !Column.Project.Is(Project))
+            if (Column != null && !Column.Domain.Is(Domain))
                 return "Column belongs to another project";
 
             return (pi, Column).IsSetOnlyWhen(State == TaskState.Active);
@@ -122,7 +123,7 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 
         if (pi.Name == nameof(Labels))
         {
-            var errors = Labels.Where(l => !l.Project.Is(Project));
+            var errors = Labels.Where(l => !l.Domain.Is(Domain));
             if (errors.Any())
                 return $"Labels {errors.CommaAnd()} belongs to another project";
         }
@@ -490,7 +491,7 @@ public class DomainRoleTaskMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Tasks) && Tasks != AccessLevel.None)
-            return dr.CompatibleWith(pi, (TaskEntity r) => r.Project);
+            return dr.CompatibleWith(pi, (TaskEntity r) => r.Domain);
 
         return base.PropertyValidation(pi);
     }

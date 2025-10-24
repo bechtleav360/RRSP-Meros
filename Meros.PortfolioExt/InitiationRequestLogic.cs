@@ -391,8 +391,8 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                 else
                     project.Mixin<ProjectPortfolioMixin>().Portfolio = e.Portfolio;
 
-                    project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
-                project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
+                    project.Mixin<DomainTaskMixin>().Prefix = "TFS";
+                project.Mixin<DomainTaskMixin>().WorkLogCommentMandatory = true;
 
                 project.Execute(ProjectOperation.Save);
 
@@ -411,20 +411,20 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                 var column = new ColumnEntity
                 {
                     Name = "To Do",
-                    Project = project.ToLite(),
+                    Domain = project.ToLite(),
                 }.Execute(ColumnOperation.Save);
 
                 var column2 = new ColumnEntity
                 {
                     Name = "Done",
-                    Project = project.ToLite(),
+                    Domain = project.ToLite(),
                     ArchiveTasksOlderThan = 10,
                 }.Execute(ColumnOperation.Save);
 
                 new BoardEntity
                 {
                     Name = "Board",
-                    Project = project.ToLite(),
+                    Domain = project.ToLite(),
                     Columns = new List<Lite<ColumnEntity>> { column.ToLite(), column2.ToLite() }.ToMList(),
                 }.Execute(BoardOperation.Save);
 

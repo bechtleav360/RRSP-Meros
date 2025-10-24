@@ -8,7 +8,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Finder } from '@framework/Finder';
 import { getTypeInfo } from '@framework/Reflection';
 import { classes } from '@framework/Globals';
-import { NotificationConfigEntity, NotificationConfigMessage, ProjectEntity } from '../Meros.Project';
+import { IDomainEntity, NotificationConfigEntity, NotificationConfigMessage, ProjectEntity } from '../Meros.Project';
 
 export default function NotificationConfigWidget(p: { lite: Lite<ProjectEntity> }): React.JSX.Element {
 
@@ -24,7 +24,7 @@ export default function NotificationConfigWidget(p: { lite: Lite<ProjectEntity> 
   return <NotificationConfigIcon lite={p.lite} result={result} onClick={handleOnClick} />
 }
 
-export function NotificationConfigIcon(p: { lite: Lite<ProjectEntity>, result: ProjectClient.NotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }): React.JSX.Element {
+export function NotificationConfigIcon(p: { lite: Lite<IDomainEntity>, result: ProjectClient.NotificationResult | undefined, onClick: () => void, style?: React.CSSProperties }): React.JSX.Element {
 
   const res = p.result;
   if (res == null)

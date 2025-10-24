@@ -43,6 +43,10 @@ public static class DomainRoleLogic
     public static IQueryable<MemberEntity> Members(this UserEntity u) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.User.Is(u.ToLite()) && !dm.Deleted));
 
+    [AutoExpressionField]
+    public static IQueryable<UserEntity> InvolvedUsers(this IDomainEntity proj) =>
+        As.Expression(() => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(proj.ToLite()) && !pm.Deleted && pm.OnlyForAccess == false).Select(a => a.User.Entity));
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
@@ -79,6 +83,9 @@ public static class DomainRoleLogic
                 e.Deleted,
             });
         MemberGraph.Register();
+        
+        QueryLogic.Expressions.Register((IDomainEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
+
 
         sb.Include<ExternalMemberEntity>()
             .WithQuery(() => e => new

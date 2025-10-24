@@ -2,7 +2,7 @@ import * as React from 'react'
 import {
   TaskEntity, ColumnEntity, TaskMessage, TaskOperation, CommentEntity, CommentOperation, AttachmentEntity,
   AttachmentFileType, AttachmentOperation, LabelEntity, TaskRelationshipEntity, TaskRelationshipType,
-  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectTaskMixin, TaskBudgetEmbedded,
+  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, DomainTaskMixin, TaskBudgetEmbedded,
   TaskMoveOptionsModel
 } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine, EntityStrip } from '@framework/Lines'
@@ -44,11 +44,11 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
     document.dispatchEvent(new Event("refresh-notify-config"));
   }
 
-  const hidePriority = Finder.useInDB(p.ctx.value.project, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.hidePriority), [], { avoidReset: true });
+  const hidePriority = Finder.useInDB(p.ctx.value.domain, ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(p => p.hidePriority), [], { avoidReset: true });
 
   const dueDateState = Finder.useInDB(p.ctx.value.dueDate == null ? null : p.ctx.value, TaskEntity.token(a => a.entity).expression<DueDateState>("DueDateState"), [p.ctx.value.ticks], { avoidReset: true });
 
-  const columns = Finder.useFetchLites({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.project), value: p.ctx.value.project }] }, []);
+  const columns = Finder.useFetchLites({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.domain), value: p.ctx.value.domain }] }, []);
 
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Active" ? undefined : true });
 
@@ -105,8 +105,8 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
         <div className="col-sm-4 card-left">
           <Tabs id="appTabs">
             <Tab eventKey="basic" title="Basic" >
-              <EntityLine ctx={ctx4.subCtx(t => t.project)} readOnly={true} onChange={forceUpdate} />
-              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.project), value: ctx.value.project }] }}
+              <EntityLine ctx={ctx4.subCtx(t => t.domain)} readOnly={true} onChange={forceUpdate} />
+              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.domain), value: ctx.value.domain }] }}
                 extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && < a href="#" role="button" tabIndex={0} className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
                   e.preventDefault();
                   var newColumn = await SelectorModal.chooseLite(ColumnEntity, columns);
@@ -122,7 +122,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                 }}><FontAwesomeIcon aria-hidden={true} icon='arrows-left-right' /></a>]}
               />
               <AutoLine ctx={ctx4.subCtx(t => t.state)} readOnly />
-              <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }] }} />
+              <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }] }} />
               {!hidePriority && <EnumLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon aria-hidden={true} icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
               <DateTimeLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : TasksClient.dueDateStateClass(dueDateState) }}
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
@@ -221,19 +221,19 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
 export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: () => void }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx4 = p.ctx.subCtx({ formGroupStyle: "Basic" });
-  var proj = Navigator.useFetchInState(p.ctx.value.project);
-  var labelTypes = proj ? getMixin(proj, ProjectTaskMixin).labelTypes : null;
+  var proj = Navigator.useFetchInState(p.ctx.value.domain);
+  var labelTypes = proj ? getMixin(proj, DomainTaskMixin).labelTypes : null;
 
   return (
     <div className="row" style={{ minHeight: "58px" }}>
       {proj == null && <div className="col-sm-12"><small>{JavascriptMessage.loading.niceToString()}</small></div>}
       {labelTypes && labelTypes.map(lt =>
         <div className={lt.element.kind == "Iteration" ? "col-sm-4" : "col-sm-2"} key={lt.element.id} >
-          <LabelCombo ctx={ctx4.subCtx(t => t.labels)} project={ctx4.value.project} labelType={lt.element} onChange={p.onLabelsChanged} />
+          <LabelCombo ctx={ctx4.subCtx(t => t.labels)} domain={ctx4.value.domain} labelType={lt.element} onChange={p.onLabelsChanged} />
         </div>)}
       {proj && labelTypes &&
         <div className={"col-sm-" + (labelTypes.length > 3 ? 12 : 12 - labelTypes.length * 2)}>
-          <ExtraLabelsStrip ctx={ctx4.subCtx(t => t.labels)} project={ctx4.value.project} onChange={p.onLabelsChanged} />
+          <ExtraLabelsStrip ctx={ctx4.subCtx(t => t.labels)} domain={ctx4.value.domain} onChange={p.onLabelsChanged} />
         </div>
       }
     </div>
@@ -242,7 +242,7 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
 
 export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element | null {
 
-  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.trackTaskAssignedLogs));
+  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.domain.entity).mixin(DomainTaskMixin).append(p => p.trackTaskAssignedLogs));
   return trackTaskAssignedLogs ? (
     <SearchValueLine ctx={p.ctx}
       findOptions={{ queryName: TaskAssignedLogEntity, filterOptions: [{ token: TaskAssignedLogEntity.token(a => a.task), value: p.ctx.value }] }}
@@ -292,12 +292,12 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
         queryName: TaskEntity,
         filterOptions: [
           {
-            token: TaskEntity.token(a => a.entity.project), operation: "EqualTo", value: p.ctx.value.project,
+            token: TaskEntity.token(a => a.entity.domain), operation: "EqualTo", value: p.ctx.value.domain,
             frozen: type == "Child" || type == "Parent",
             pinned: type == "Child" || type == "Parent" ? undefined : {
               active: "Checkbox_Checked",
               column: 0,
-              label: TaskMessage.OnlyFrom0.niceToString(getToString(p.ctx.value.project)),
+              label: TaskMessage.OnlyFrom0.niceToString(getToString(p.ctx.value.domain)),
             }
           },
           { token: TaskEntity.token(a => a.entity), operation: "DistinctTo", value: p.ctx.value },

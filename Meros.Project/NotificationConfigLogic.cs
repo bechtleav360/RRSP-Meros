@@ -23,11 +23,11 @@ public static class NotificationConfigLogic
             });
     }
 
-    public static HashSet<Lite<UserEntity>> UsersToNotify(this Lite<ProjectEntity> project)
+    public static HashSet<Lite<UserEntity>> UsersToNotify(this Lite<IDomainEntity> domain)
     {
         using (AuthLogic.Disable())
         {
-            var result = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(project) && a.ReceiveNotifications == true).Select(a => a.User).ToHashSet();
+            var result = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is((Lite<Entity>)domain) && a.ReceiveNotifications == true).Select(a => a.User).ToHashSet();
 
             if (UserEntity.Current != null)
                 result.Remove(UserEntity.Current);

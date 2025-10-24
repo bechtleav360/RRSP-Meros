@@ -24,7 +24,7 @@ public partial class TFSSynchronizer
         {
             Query = "SELECT [State], [Title], [Tags] " +
                     "FROM WorkItems " +
-                    "WHERE [System.TeamProject] = '" + project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName + "' " +
+                    "WHERE [System.TeamProject] = '" + project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName + "' " +
                     $"AND [System.ChangedDate] >= '{minDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
                     $"AND [System.ChangedDate] <= '{maxDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
             "ORDER BY [State] Asc, [Changed Date] Desc"
@@ -61,12 +61,12 @@ public partial class TFSSynchronizer
         if (eternity != null)
             return eternity;
 
-        eternity = Database.Query<ColumnEntity>().SingleOrDefault(c => c.Name == "Eternity" && c.Project.Is(project));
+        eternity = Database.Query<ColumnEntity>().SingleOrDefault(c => c.Name == "Eternity" && c.Domain.Is(project));
 
         if (eternity == null)
         {
             using (OperationLogic.AllowSave<ColumnEntity>())
-                eternity = new ColumnEntity { Name = "Eternity", Project = project.ToLite(), TfsLegacyId = Guid.NewGuid() }.Save();
+                eternity = new ColumnEntity { Name = "Eternity", Domain = project.ToLite(), TfsLegacyId = Guid.NewGuid() }.Save();
         }
 
         return eternity;
@@ -82,7 +82,7 @@ public partial class TFSSynchronizer
         var workItems = GetAllWorkItems(minDate, maxDate);
 
         var columns = (from b in Database.Query<BoardEntity>()
-                       where b.Project.Is(project)
+                       where b.Domain.Is(project)
                        from c in b.Columns
                        select new { b.Name, col = c.Entity })
                        .AgGroupToDictionary(a =>a.Name.Before(" / "), gr => gr.GroupToDictionary(a => a.col.Name, a => a.col));
@@ -121,7 +121,7 @@ public partial class TFSSynchronizer
 
         if (errors.Any())
         {
-            var sync = this.project.Mixin<ProjectTaskMixin>().SyncIntegration!;
+            var sync = this.project.Mixin<DomainTaskMixin>().SyncIntegration!;
 
             throw new InvalidOperationException("There are some Areas associated with many Teams:\n" +
                 errors.ToString("\n") +
@@ -141,7 +141,7 @@ public partial class TFSSynchronizer
         //    return team;
         //});
 
-        var allLabels = Database.Query<LabelEntity>().Where(a => a.Project.Is(project)).ToList();
+        var allLabels = Database.Query<LabelEntity>().Where(a => a.Domain.Is(project)).ToList();
         var simpleLabels = allLabels.Where(a => a.Type is not { Kind: LabelKind.Iteration or LabelKind.TaskType or LabelKind.Team }).AgGroupToDictionary(a => a.Name, gr => gr.MinBy(a => a.State)!);
         var typeLabels = allLabels.Where(a => a.Type?.Kind != null).AgGroupToDictionary(a => a.Type!.Kind!.Value, gr => gr.AgGroupToDictionary(a => a.Name, gr => gr.MinBy(a => a.State)!));
 
@@ -239,7 +239,7 @@ public partial class TFSSynchronizer
             };
         }).ToList();
 
-        var routeInfoByTaskNumber = Database.Query<TaskEntity>().Where(a => a.Project.Is(this.project)).Select(a => new CurrentRouteInfo { Lite = a.ToLite(), TaskNumber = a.TaskNumber, Route = a.Route }).ToDictionaryEx(a => a.TaskNumber);
+        var routeInfoByTaskNumber = Database.Query<TaskEntity>().Where(a => a.Domain.Is(this.project)).Select(a => new CurrentRouteInfo { Lite = a.ToLite(), TaskNumber = a.TaskNumber, Route = a.Route }).ToDictionaryEx(a => a.TaskNumber);
         var routeInfoByRoute = routeInfoByTaskNumber.Values.ToDictionaryEx(a => a.Route);
         should.ForEach(t =>
         {
@@ -302,16 +302,16 @@ public partial class TFSSynchronizer
         }
 
         var taskIds = workItems.Select(a => a.Id!.Value).ToList();
-        var tasks = taskIds.Count > 200 ? Database.Query<TaskEntity>().Where(t => t.Project.Is(project)).ToList() :
-            Database.Query<TaskEntity>().Where(t => t.Project.Is(project) && taskIds.Contains(t.TaskNumber)).ToList();
+        var tasks = taskIds.Count > 200 ? Database.Query<TaskEntity>().Where(t => t.Domain.Is(project)).ToList() :
+            Database.Query<TaskEntity>().Where(t => t.Domain.Is(project) && taskIds.Contains(t.TaskNumber)).ToList();
 
-        var commentsDic = taskIds.Count > 200 ? Database.Query<CommentEntity>().Where(c => c.Task.Entity.Project.Is(project)).GroupToDictionary(a => a.Task) :
-            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Project.Is(project) && taskIds.Contains(c.Task.Entity.TaskNumber)).GroupToDictionary(a => a.Task);
+        var commentsDic = taskIds.Count > 200 ? Database.Query<CommentEntity>().Where(c => c.Task.Entity.Domain.Is(project)).GroupToDictionary(a => a.Task) :
+            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Domain.Is(project) && taskIds.Contains(c.Task.Entity.TaskNumber)).GroupToDictionary(a => a.Task);
 
-        var attachmentsDic = taskIds.Count > 200 ? Database.Query<AttachmentEntity>().Where(c => c.Task.Entity.Project.Is(project)).GroupToDictionary(a => a.Task) :
-            Database.Query<AttachmentEntity>().Where(c => c.Task.Entity.Project.Is(project) && taskIds.Contains(c.Task.Entity.TaskNumber)).GroupToDictionary(a => a.Task);
+        var attachmentsDic = taskIds.Count > 200 ? Database.Query<AttachmentEntity>().Where(c => c.Task.Entity.Domain.Is(project)).GroupToDictionary(a => a.Task) :
+            Database.Query<AttachmentEntity>().Where(c => c.Task.Entity.Domain.Is(project) && taskIds.Contains(c.Task.Entity.TaskNumber)).GroupToDictionary(a => a.Task);
 
-        var maxOrder = Database.Query<TaskEntity>().Where(t => t.Project.Is(project))
+        var maxOrder = Database.Query<TaskEntity>().Where(t => t.Domain.Is(project))
             .Where(a => a.Column != null)
             .GroupBy(a => a.Column!)
             .Select(gr => KeyValuePair.Create(gr.Key.ToLite(), gr.Max(a => a.Order)))
@@ -330,8 +330,8 @@ public partial class TFSSynchronizer
                 var inOtherProjects = newTasks.Chunk(200)
                     .SelectMany(ch => Database.Query<TaskEntity>()
                         .Where(t => 
-                        t.Project.Entity.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS && 
-                        t.Project.Entity.Mixin<ProjectTaskMixin>().SyncIntegration!.Url == this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.Url && 
+                        ((Entity)t.Domain.Entity).Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS && 
+                        ((Entity)t.Domain.Entity).Mixin<DomainTaskMixin>().SyncIntegration!.Url == this.project.Mixin<DomainTaskMixin>().SyncIntegration!.Url && 
                         ch.Contains(t.TaskNumber))
                         .Select(t => new { Task = t, Comments = t.Comments().ToList(), Attachments = t.Attachments().ToList() })
                         .ToList()
@@ -353,8 +353,8 @@ public partial class TFSSynchronizer
                       {
                           ArchivedOn = pn.ArchivedOn,
                           Title = pn.Title,
-                          Project = this.project.ToLite(),
-                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().Prefix,
+                          Domain = this.project.ToLite(),
+                          ProjectPrefix = this.project.Mixin<DomainTaskMixin>().Prefix,
                           TaskNumber = pn.TaskNumber,
                           CreationDate = pn.CreationDate,
                           CreatedBy = pn.CreatedBy,
@@ -386,8 +386,8 @@ public partial class TFSSynchronizer
                   },
                   merge: (k, tti, o) =>
                   {
-                      if (!o.Project.Is(this.project.ToLite()))
-                          o.Project = this.project.ToLite();
+                      if (!o.Domain.Is(this.project.ToLite()))
+                          o.Domain = this.project.ToLite();
 
                       var attachments = attachmentsDic.TryGetC(o.ToLite()).EmptyIfNull().ToDictionary(a => a.TfsLegacyId!.Value);
                       o.Title = tti.Title;
@@ -421,10 +421,10 @@ public partial class TFSSynchronizer
                   });
 
 
-            var tasksByNumber = Database.Query<TaskEntity>().Where(a => a.Project.Is(project)).Select(a => KeyValuePair.Create(a.TaskNumber, a.ToLite())).ToDictionaryEx();
+            var tasksByNumber = Database.Query<TaskEntity>().Where(a => a.Domain.Is(project)).Select(a => KeyValuePair.Create(a.TaskNumber, a.ToLite())).ToDictionaryEx();
 
             var shouldRelationships = should.Where(a => a.ParentTaskNumber != null).Select(a => new TaskRelationshipEntity { FromTask = tasksByNumber.GetOrThrow(a.TaskNumber), ToTask = tasksByNumber.GetOrThrow(a.ParentTaskNumber!.Value) });
-            var currentRelationships = Database.Query<TaskRelationshipEntity>().Where(a => a.FromTask.Entity.Project.Is(project) && (a.Type == TaskRelationshipType.Parent || a.Type == TaskRelationshipType.Next || a.Type == TaskRelationshipType.Previous))
+            var currentRelationships = Database.Query<TaskRelationshipEntity>().Where(a => a.FromTask.Entity.Domain.Is(project) && (a.Type == TaskRelationshipType.Parent || a.Type == TaskRelationshipType.Next || a.Type == TaskRelationshipType.Previous))
                 .Select(tr => new { tr, tr.FromTask.Entity.TaskNumber })
                 .ToList()
                 .Where(a => shouldDic.ContainsKey(a.TaskNumber))

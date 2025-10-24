@@ -67,13 +67,13 @@ export default function Synchronization(p: { ctx: TypeContext<SynchronizationEnt
       <EntityLine ctx={ctx.subCtx(t => t.project)} />
       {getChanges(ctx, ProjectEntity, [{ token: ProjectEntity.token(a => a.entity), value: proj }])}
       {getChanges(ctx, MemberEntity, [{ token: MemberEntity.token(a => a.domain), value: proj }])}
-      {getChanges(ctx, LabelEntity, [{ token: LabelEntity.token(l => l.entity.project), value: proj}])}
-      {getChanges(ctx, TaskEntity, [{ token: TaskEntity.token(l => l.entity.project), value: proj}])}
-      {getChanges(ctx, TaskRelationshipEntity, [{ token: TaskRelationshipEntity.token(a => a.entity.fromTask!.entity!.project), value: proj}])}
-      {getChanges(ctx, BoardEntity, [{ token: BoardEntity.token(l => l.entity.project), value: proj}])}
-      {getChanges(ctx, ColumnEntity, [{ token: BoardEntity.token(l => l.entity.project), value: proj}])}
-      {getChanges(ctx, CommentEntity, [{ token: CommentEntity.token(l => l.entity.task.entity!.project), value: proj}])}
-      {getChanges(ctx, AttachmentEntity, [{ token: AttachmentEntity.token(l => l.entity.task.entity!.project), value: proj}])}
+      {getChanges(ctx, LabelEntity, [{ token: LabelEntity.token(l => l.entity.domain), value: proj}])}
+      {getChanges(ctx, TaskEntity, [{ token: TaskEntity.token(l => l.entity.domain), value: proj}])}
+      {getChanges(ctx, TaskRelationshipEntity, [{ token: TaskRelationshipEntity.token(a => a.entity.fromTask!.entity!.domain), value: proj}])}
+      {getChanges(ctx, BoardEntity, [{ token: BoardEntity.token(l => l.entity.domain), value: proj}])}
+      {getChanges(ctx, ColumnEntity, [{ token: BoardEntity.token(l => l.entity.domain), value: proj}])}
+      {getChanges(ctx, CommentEntity, [{ token: CommentEntity.token(l => l.entity.task.entity!.domain), value: proj}])}
+      {getChanges(ctx, AttachmentEntity, [{ token: AttachmentEntity.token(l => l.entity.task.entity!.domain), value: proj}])}
      </div>
   );
 }

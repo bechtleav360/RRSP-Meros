@@ -17,6 +17,7 @@ import { Navigator } from '@framework/Navigator'
 import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
 import * as AppContext from "@framework/AppContext"
+import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -65,14 +66,14 @@ export default function UserDashboard(): React.JSX.Element | string {
     queryName: TaskEntity,
     filterOptions: [
       { token: TaskEntity.token(t => t.entity.assignedTo), value: user },
-      { token: TaskEntity.token(t => t.entity.project), operation: 'IsIn', value: projects.map(p => p.project) },
+      { token: TaskEntity.token(t => t.entity.domain), operation: 'IsIn', value: projects.map(p => p.project) },
       { token: TaskEntity.token(t => t.state), value: TaskState.value('Active') },
       //{ token: TaskEntity.token(t => t.dueDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() }
     ],
     orderOptions: [{ token: TaskEntity.token(t => t.dueDate), orderType: 'Ascending' }]
   }, {
     task: TaskEntity.token(t => t.entity),
-    project: TaskEntity.token(t => t.project),
+    project: TaskEntity.token(t => t.domain),
     dueDate: TaskEntity.token(t => t.entity.dueDate),
     priority: TaskEntity.token(t => t.entity.priority),
   }).then(tasks => tasks.map(t => softCast<TaskInfo>({
@@ -233,7 +234,7 @@ export default function UserDashboard(): React.JSX.Element | string {
                   <FontAwesomeIcon icon="file-text" color='var(--bs-primary)' /> <strong className='ms-2' style={{ color: protocolPointColor }}>{ProtocolPointEntity.nicePluralName()} </strong>
                   <span style={{ color: protocolPointColor, fontSize: '1rem' }}>({projectProtocolPoints.length ?? 0})</span>
                 </div>
-                {projectProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={stripHtml(pp.title)} dueDate={pp.dueDate} lite={pp.protocolPoint} />)}
+                {projectProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate} lite={pp.protocolPoint} />)}
 
                 <div className='mt-4'>
                   <FontAwesomeIcon icon="check-square" color='var(--bs-success)' /> <strong className='ms-2' style={{ color: taskColor }}>{TaskEntity.nicePluralName()}</strong>
@@ -275,10 +276,4 @@ function TaskItem(p: { title: string, dueDate: string | null, priority?: string,
         }}>{ResourcePlanMessage.ViewDetail.niceToString()}</a>
       </div>
     </div>);
-}
-
-function stripHtml(html: string) {
-  let tmp = document.createElement("DIV");
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || "";
 }

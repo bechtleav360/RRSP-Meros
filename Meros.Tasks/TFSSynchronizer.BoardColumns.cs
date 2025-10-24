@@ -29,14 +29,14 @@ public partial class TFSSynchronizer
                 columnChanges = Synchronize(
                       "SyncColumns",
                       newDictionary: boardColumns.SelectMany(bc => bc.columns).Distinct(c => c.Id).ToDictionaryEx(n => n.Id!.Value),
-                      oldDictionary: Database.Query<ColumnEntity>().Where(oc => oc.Project.Is(project)).Where(a => a.TfsLegacyId != null/*eternity*/) .ToDictionary(o => o.TfsLegacyId!.Value),
+                      oldDictionary: Database.Query<ColumnEntity>().Where(oc => oc.Domain.Is(project)).Where(a => a.TfsLegacyId != null/*eternity*/) .ToDictionary(o => o.TfsLegacyId!.Value),
                       createNew: (k, n) =>
                       {
                           newColumns.Add(new ColumnEntity
                           {
                               TfsLegacyId = n.Id,
                               Name = n.Name,
-                              Project = project.ToLite(),
+                              Domain = project.ToLite(),
                               LegacyWorkItemType = n.StateMappings.Keys.Distinct().OrderBy().ToString(", ")
                           });
 
@@ -67,20 +67,20 @@ public partial class TFSSynchronizer
 
             int boardChanges;
             {
-                var columns = Database.Query<ColumnEntity>().Where(c => c.Project.Is(project)).Where(a => a.TfsLegacyId != null).ToDictionary(a => a.TfsLegacyId!.Value);
+                var columns = Database.Query<ColumnEntity>().Where(c => c.Domain.Is(project)).Where(a => a.TfsLegacyId != null).ToDictionary(a => a.TfsLegacyId!.Value);
 
                 var newBoards = new List<BoardEntity>();
                 boardChanges = Synchronize(
                       "SyncBoardsColumns",
                       newDictionary: boardColumns.ToDictionaryEx(n => n.board.Id),
-                      oldDictionary: Database.Query<BoardEntity>().Where(b => b.Project.Is(project)).ToDictionaryEx(o => o.TfsLegacyId!.Value),
+                      oldDictionary: Database.Query<BoardEntity>().Where(b => b.Domain.Is(project)).ToDictionaryEx(o => o.TfsLegacyId!.Value),
                       createNew: (k, n) =>
                       {
                           newBoards.Add(new BoardEntity
                           {
                               TfsLegacyId = n.board.Id,
                               Name = n.team + " / " + n.board.Name,
-                              Project = project.ToLite(),
+                              Domain = project.ToLite(),
                               State = BoardState.Active,
                               Columns = n.columns.Select(bc => columns.GetOrThrow(bc.Id!.Value).ToLite()).ToMList(),
                           });

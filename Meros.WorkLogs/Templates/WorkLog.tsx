@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { DropdownButton, Dropdown } from 'react-bootstrap'
 import * as d3 from 'd3'
-import { StyleContext, TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, FormControlReadonly, EntityDetail, EntityCombo, DateTimeLine, EnumLine, TextBoxLine, CheckboxLine, TimeLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, FormControlReadonly, EntityDetail, EntityCombo, DateTimeLine, EnumLine, TextBoxLine, CheckboxLine } from '@framework/Lines'
 import { FindOptions, OrderOption, EntityLink } from '@framework/Search'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { toLite, getMixin, is, JavascriptMessage, Lite, SaveChangesMessage, EntityControlMessage, getToString } from '@framework/Signum.Entities';
@@ -24,20 +24,19 @@ import MessageModal from '@framework/Modals/MessageModal'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { classes, Dic, softCast } from '@framework/Globals'
 import { useDayDragAndDrop } from '../useDragAndDropDay'
-import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations'
+import { OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
-import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogState } from '../Meros.WorkLogs'
+import { OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectState } from '../../Meros.Project/Meros.Project'
-import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskState } from '../../Meros.Tasks/Meros.Tasks'
+import { DomainTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
 import { CurrentBillableRule, getOrderPositionTypeToColor, RenderWorkLogState, WorkLogsClient } from '../WorkLogsClient'
-import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts'
+import { BillingRuleEntity } from '../Scripts/Meros.WorkLogs.Scripts'
 import { UserWorkLogMixin, TypicalDayEmbedded } from '../Meros.WorkLogs'
-import { FilterGroupOption } from '@framework/FindOptions'
 import { OrderPositionInfo } from './OrderPositionInfo'
-import { OrderPositionEntity, OrderPositionType, OrderProjectEntity, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { OrderPositionEntity, OrderProjectEntity, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { LocalStorageCall, TeamsImporterModal } from './TeamCallsImporter'
 import SelectorModal from '@framework/SelectorModal'
@@ -55,8 +54,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
   const workedHours = Finder.useInDB(ctx.value.task, TaskEntity.token(t => t.entity).expression<number>("WorkedHours"), [ctx.value.task]);
 
-  const project = task?.project;
-  const workLogCommentMandatory = Finder.useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
+  const project = task?.domain;
+  const workLogCommentMandatory = Finder.useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory));
 
   const tfsProjects = useAPI(() => p.ctx.value.user == null ? Promise.resolve(null) : TasksClient.TFS_API.tfsProjects(p.ctx.value.user).then(res => res ?? null), [p.ctx.value.user?.id]);
 
@@ -154,7 +153,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
   const fo: (p: { withAlwaysOnTop: boolean }) => FindOptions = p => ({
     queryName: TaskEntity,
     filterOptions: [
-      { token: TaskEntity.token(a => a.entity.project!.entity!.state), value: ProjectState.value("Active") },
+      { token: TaskEntity.token(a => a.entity.domain!.entity).cast(ProjectEntity).append(p => p.state), value: ProjectState.value("Active") },
       { token: dateToken, operation: "DistinctTo" },      
     ],
     orderOptions: ([
@@ -195,8 +194,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         onChange={async (e) => {
 
           var info = !ctx.value.task ? null : await Finder.inDBMany(ctx.value.task, {
-            align15Mins: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.alignNewWorklogsToSlotsOf15Mins),
-            commentMandatory: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory),
+            align15Mins: TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.alignNewWorklogsToSlotsOf15Mins),
+            commentMandatory: TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory),
             title: TaskEntity.token(a => a.entity.title),
             hasCommentList: TaskEntity.token(a => a.entity.selectWorkLogCommentFromList)
           });
@@ -331,7 +330,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         />}
 
       <div ref={setContainer} style={{ minHeight: 12 * hourHeight }}>
-        {size && user && <WorkDayDiagram ctx={ctx} size={size} project={project ?? undefined} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} teamCalls={teamCalls} />}
+        {size && user && <WorkDayDiagram ctx={ctx} size={size} project={project ? project as Lite<ProjectEntity> : undefined} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} teamCalls={teamCalls} />}
       </div>
       <div className="row mt-2">
         <div className="col-sm-5 offset-sm-1 pt-1 pb-1">
@@ -755,7 +754,7 @@ export function WorkDayDiagram(p: {
     promise.then(task => {
 
       var mandatory = task == null ? Promise.resolve(true) :
-        Finder.inDB(task, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
+        Finder.inDB(task, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory));
 
       var comment = (c.comment.tryBefore("\n") ?? c.comment)?.trim();
 

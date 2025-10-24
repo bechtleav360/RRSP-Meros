@@ -7,17 +7,17 @@ public partial class GitLabSynchronizer
 {
     public int SyncLables(List<GitLabIssue> issues, ProjectEntity project)
     {
-        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Project.Is(project)).ToList();
+        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Domain.Is(project)).ToList();
         var labels = GetLabels().Result;
 
-        var shouldLabels = labels.Select(l => new LabelEntity { Name = l.Name!, Project = this.project.ToLite(), Color = l.Color }).ToList();
+        var shouldLabels = labels.Select(l => new LabelEntity { Name = l.Name!, Domain = this.project.ToLite(), Color = l.Color }).ToList();
 
         var labelTaskType = Database.Query<LabelTypeEntity>().Where(lt => lt.Kind == LabelKind.TaskType).SingleEx();
         var issueTypes = issues.Select(il => il.IssueType).NotNull().Distinct().ToList();
         shouldLabels.AddRange(issueTypes.Select(ep => new LabelEntity()
         {
             Name = ep.Trim(),
-            Project = project.ToLite(),
+            Domain = project.ToLite(),
             State = LabelState.Active,
             Type = labelTaskType,
         }));
@@ -52,7 +52,7 @@ public partial class GitLabSynchronizer
 
                   o.Name = n.Name;
                   o.Type ??= n.Type;
-                  o.Project = n.Project;
+                  o.Domain = n.Domain;
                   o.Color = n.Color;
 
                   if (GraphExplorer.IsGraphModified(o))

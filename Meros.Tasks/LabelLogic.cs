@@ -7,7 +7,7 @@ namespace Meros.Tasks;
 public static class LabelLogic
 {
     [AutoExpressionField]
-    public static IQueryable<LabelEntity> Labels(this ProjectEntity e) => As.Expression(() => Database.Query<LabelEntity>().Where(t => t.Project.Is(e)));
+    public static IQueryable<LabelEntity> Labels(this IDomainEntity e) => As.Expression(() => Database.Query<LabelEntity>().Where(t => t.Domain.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this LabelEntity e) => As.Expression(() => Database.Query<TaskEntity>().Where(a => a.Labels.Contains(e)));
@@ -34,16 +34,16 @@ public static class LabelLogic
         LabelTypesCache = sb.GlobalLazy(() => Database.Query<LabelTypeEntity>().ToFrozenSet(), new InvalidateWith(typeof(LabelTypeEntity)));
 
         sb.Include<LabelEntity>()
-          .WithUniqueIndex(l => new { l.Name, l.Project, l.Type }, l => l.State == LabelState.Active)
-          .WithUniqueIndex(l => new { l.Project,l.JiraLegacyId})
-          .WithExpressionFrom((ProjectEntity p) => p.Labels())
+          .WithUniqueIndex(l => new { l.Name, l.Domain, l.Type }, l => l.State == LabelState.Active)
+          .WithUniqueIndex(l => new { l.Domain,l.JiraLegacyId})
+          .WithExpressionFrom((IDomainEntity p) => p.Labels())
           .WithExpressionTo(l => l.Tasks())
           .WithQuery(() => t => new
           {
               Entity = t,
               t.Id,
               t.Name,
-              t.Project,
+              t.Domain,
               t.Type,
               t.State,
           });
@@ -114,7 +114,7 @@ public class LabelGraph : Graph<LabelEntity, LabelState>
             Delete = (lab, args) =>
             {
                 var alternative = args.GetArg<Lite<LabelEntity>>();
-                if (!alternative.InDB(a => a.Project).Is(lab.Project))
+                if (!alternative.InDB(a => a.Domain).Is(lab.Domain))
                     throw new InvalidOperationException("Different project");
 
 

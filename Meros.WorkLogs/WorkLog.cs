@@ -394,7 +394,7 @@ public class DomainRoleWorkLogMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(WorkLogs) && WorkLogs != AccessLevel.None)
-            return dr.CompatibleWith(pi, (WorkLogEntity wl) => wl.Task.Entity.Project);
+            return dr.CompatibleWith(pi, (WorkLogEntity wl) => wl.Task.Entity.Domain);
 
         return base.PropertyValidation(pi);
     }

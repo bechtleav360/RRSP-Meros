@@ -62,7 +62,7 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> WorkLogsRecursive(this TaskEntity task) =>
-        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => task.Project.Is(wl.Task.Entity.Project) && 
+        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => task.Domain.Is(wl.Task.Entity.Domain) && 
             (bool)wl.Task.Entity.Route.IsDescendantOf(task.Route) && !wl.IsExtension));
 
     [AutoExpressionField]
@@ -175,7 +175,7 @@ public static class WorkLogLogic
                 e.Duration,
                 e.User,
                 e.Task,
-                e.Task!.Entity.Project,
+                e.Task!.Entity.Domain,
                 e.Comment
             });
 
@@ -277,8 +277,8 @@ public static class WorkLogLogic
 
                 if (label != null)
                 {
-                    if (!label.Project.Is(task.Project))
-                        throw new InvalidOperationException($"Label {label} is not from {label.Project}");
+                    if (!label.Domain.Is(task.Domain))
+                        throw new InvalidOperationException($"Label {label} is not from {label.Domain}");
 
                     if (label.Type == null || label.Type.Kind != LabelKind.Billable)
                         throw new InvalidOperationException($"Label {label} is not of type Billable");
@@ -295,12 +295,12 @@ public static class WorkLogLogic
                 }
 
 
-                var proj = task.Project.Retrieve();
-                if (proj.Mixin<ProjectTaskMixin>().SyncIntegration != null)
+                var proj = task.Domain.RetrieveFromCache();
+                if (((Entity)proj).Mixin<DomainTaskMixin>().SyncIntegration != null)
                 {
-                    if (proj.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                    if (((Entity)proj).Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
                     {
-                        var tfsSync = new TFSSynchronizer(task.Project);
+                        var tfsSync = new TFSSynchronizer(((Lite<ProjectEntity>)task.Domain));
 
                         tfsSync.SetAndRemoveLabels(task, label, proj.Labels().Where(a => a.Type!.Kind == LabelKind.Billable).ToList());
                     }
@@ -362,7 +362,7 @@ public static class WorkLogLogic
 
         Validator.PropertyValidator((WorkLogEntity w) => w.Comment).StaticPropertyValidation = (wl, pi) =>
         {
-            if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => a.Project.Entity.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory)))
+            if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => ((Entity)a.Domain.Entity).Mixin<DomainTaskMixin>().WorkLogCommentMandatory)))
                 return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
             return null;
         };
@@ -433,8 +433,8 @@ public static class WorkLogLogic
 
         SupervisedUsersCache = sb.GlobalLazy(() => Database.Query<SupervisedUserEntity>().GroupToFrozenDictionary(a => a.Supervisor, a => a.User), new InvalidateWith(typeof(SupervisedUserEntity)));
 
-        Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => ProjectServer.NotifyOnCommit(e.Task.InDB(t => t.Project));
-        Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
+        Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => ProjectServer.NotifyOnCommit(e.Task.InDB(t => t.Domain));
+        Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Domain).ToArray()); return null; };
 
         WorkLogGraph.Register();
 
@@ -443,7 +443,7 @@ public static class WorkLogLogic
 
     public static void RegisterTypeConditions()
     {
-        DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Project, dr => dr.Mixin<DomainRoleWorkLogMixin>().WorkLogs);
+        DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Domain, dr => dr.Mixin<DomainRoleWorkLogMixin>().WorkLogs);
         DomainRoleLogic.RegisterDomains<OrderProjectEntity>(op => op.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
         DomainRoleLogic.RegisterDomains<OrderPositionEntity>(op => op.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
             getDomainsFunc: op => op.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
@@ -486,7 +486,7 @@ public static class WorkLogLogic
 
         if (rule == null)
         {
-            if (!Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Project)))
+            if (!Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Domain)))
                 return (BillableBehaviour.Workable, null);
 
             throw new InvalidOperationException("No applicable Billable Rule found");
@@ -644,7 +644,7 @@ public static class WorkLogLogic
                     if(task.OnlyAllowedUsers && !task.AllowedUsers.Contains(wl.User))
                         throw new InvalidOperationException(WorkLogMessage.OnlyAllowedUsersCanCreateWorkLogOnSelectedTask.NiceToString());
 
-                    if (task.State != TaskState.Active && !task.Project.RetrieveFromCache().Mixin<ProjectTaskMixin>().AllowCreateWorkLogOnClosedTask)
+                    if (task.State != TaskState.Active && !((Entity)task.Domain.RetrieveFromCache()).Mixin<DomainTaskMixin>().AllowCreateWorkLogOnClosedTask)
                         throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
 
                     if (task.Budget != null)
@@ -656,7 +656,7 @@ public static class WorkLogLogic
                             {
                                 using (var tr = Transaction.ForceNew())
                                 {
-                                    task.CreateAlert(TaskAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                                    task.CreateAlert(TaskAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: task.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
                                     tr.Commit();
                                 }
                                 throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
@@ -664,7 +664,7 @@ public static class WorkLogLogic
 
                             if ((consumedBudget / task.Budget.Hours) >= 0.8m)
                             {
-                                task.CreateAlert(TaskAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), task.Budget.Hours.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                                task.CreateAlert(TaskAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), task.Budget.Hours.ToString() }, recipient: task.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
                             }
                         }
                     }
@@ -956,7 +956,7 @@ Comment After: {wl.Comment}" : null,
             if (isApproving && wl.State == WorkLogState.Approved)
                 return WorkLogMessage.AlreadyApproved.NiceToString();
 
-            if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project).RetrieveFromCache().BillingUsers().Any(bu => bu.Is(UserEntity.Current)))
+            if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => (Lite<ProjectEntity>)t.Domain).RetrieveFromCache().BillingUsers().Any(bu => bu.Is(UserEntity.Current)))
                 return WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString();
 
             return null;

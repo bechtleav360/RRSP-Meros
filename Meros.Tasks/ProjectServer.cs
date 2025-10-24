@@ -19,14 +19,14 @@ public static class ProjectServer
         wsb.WebApplication.MapHub<ProjectHub>("/api/projecthub");
         ProjectHub = wsb.WebApplication.Services.GetService<IHubContext<ProjectHub, IProjectClient>>()!;
 
-        Schema.Current.EntityEvents<TaskEntity>().Saved += (e, args) => NotifyOnCommit(e.Project);
-        Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Project).ToArray()); return null; };
+        Schema.Current.EntityEvents<TaskEntity>().Saved += (e, args) => NotifyOnCommit(e.Domain);
+        Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Domain).ToArray()); return null; };
 
-        Schema.Current.EntityEvents<CommentEntity>().Saved += (e, args) => NotifyOnCommit(e.Task.InDB(t=>t.Project));
-        Schema.Current.EntityEvents<CommentEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
+        Schema.Current.EntityEvents<CommentEntity>().Saved += (e, args) => NotifyOnCommit(e.Task.InDB(t=>t.Domain));
+        Schema.Current.EntityEvents<CommentEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Task.Entity.Domain).ToArray()); return null; };
 
-        Schema.Current.EntityEvents<AttachmentEntity>().Saved += (e, args) => NotifyOnCommit(e.Task.InDB(t => t.Project));
-        Schema.Current.EntityEvents<AttachmentEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
+        Schema.Current.EntityEvents<AttachmentEntity>().Saved += (e, args) => NotifyOnCommit(e.Task.InDB(t => t.Domain));
+        Schema.Current.EntityEvents<AttachmentEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Task.Entity.Domain).ToArray()); return null; };
 
         CacheLogic.BroadcastReceivers.Add("ProjectChanged", args =>
         {
@@ -49,9 +49,9 @@ public static class ProjectServer
         }
     }
     
-    public static void NotifyOnCommit(params Lite<ProjectEntity>[] recipients)
+    public static void NotifyOnCommit(params Lite<IDomainEntity>[] recipients)
     {
-        var hs = (HashSet<Lite<ProjectEntity>>)Transaction.UserData.GetOrCreate("ChangedProjects", () => new HashSet<Lite<ProjectEntity>>());
+        var hs = (HashSet<Lite<IDomainEntity>>)Transaction.UserData.GetOrCreate("ChangedProjects", () => new HashSet<Lite<IDomainEntity>>());
         hs.AddRange(recipients);
 
         Transaction.PostRealCommit -= Transaction_PostRealCommit;

@@ -10,9 +10,9 @@ export default function Board(p: { ctx: TypeContext<BoardEntity> }): React.JSX.E
     <div>
       <AutoLine ctx={ctx.subCtx(b => b.name)} />
       <AutoLine ctx={ctx.subCtx(b => b.state)} readOnly />
-      <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly />
+      <EntityLine ctx={ctx.subCtx(b => b.domain)} readOnly />
       <EntityStrip ctx={ctx.subCtx(b => b.columns)}
-        findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.project), value: ctx.value.project }]}}
+        findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.domain), value: ctx.value.domain }]}}
       />
     </div>
   );
