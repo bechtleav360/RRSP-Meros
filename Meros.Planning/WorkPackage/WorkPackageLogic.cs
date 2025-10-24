@@ -2,9 +2,11 @@ using DocumentFormat.OpenXml;
 using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Protocol;
+using Meros.Tasks;
 using Meros.WorkLogs;
 using Meros.WorkLogs.Documents;
 using Microsoft.SqlServer.Types;
+using Signum.Authorization;
 using Signum.Files;
 using Signum.Utilities;
 using Signum.Utilities.DataStructures;
@@ -21,6 +23,28 @@ public static class WorkPackageLogic
     {
         get { return getWorkPackageReportTemplate(); }
     }
+
+    [AutoExpressionField]
+    public static int TotalItems(this UserEntity u) => 
+        As.Expression(() => u.Tasks().Count() + u.ProtocolPoints().Count() + u.WorkPackages().Count());
+
+    [AutoExpressionField]
+    public static int TotalItemsNeedingAttention(this UserEntity u) =>
+    As.Expression(() =>
+        u.Tasks().Count(t => t.DueDate != null && t.DueDate < Clock.Now) +
+        u.ProtocolPoints().Count(pp => pp.Deadline != null && pp.Deadline.Value < Clock.Today) +
+        u.WorkPackages().Count(wp => wp.EndDate != null && wp.EndDate < Clock.Now));
+
+    [AutoExpressionField]
+    public static int ItemsOnTrack(this UserEntity u) =>
+    As.Expression(() =>
+        u.Tasks().Count(t => t.DueDate == null || t.DueDate >= Clock.Now) +
+        u.ProtocolPoints().Count(pp => pp.Deadline == null || pp.Deadline.Value >= Clock.Today) +
+        u.WorkPackages().Count(wp => wp.EndDate == null || wp.EndDate >= Clock.Now));
+
+    [AutoExpressionField]
+    public static IQueryable<ProjectWorkPackageEntity> WorkPackages(this UserEntity u) =>
+        As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(a => a.AssignedTo != null && a.AssignedTo.Entity.Users.Any(usr => usr.User.Is(u))));
 
     [AutoExpressionField]
     public static ProjectWorkPackageTemplateEntity? ReportTemplate(this ProjectWorkPackageEntity e) =>
@@ -87,6 +111,7 @@ public static class WorkPackageLogic
 
         sb.Include<ProjectWorkPackageEntity>()
             .WithExpressionTo(wp => wp.Children())
+            .WithExpressionFrom((UserEntity u) => u.WorkPackages())
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -99,6 +124,9 @@ public static class WorkPackageLogic
         ProjectWorkPackageGraph.Register();
 
         QueryLogic.Expressions.Register((ProjectWorkPackageEntity wp) => wp.HasChild());
+        QueryLogic.Expressions.Register((UserEntity u) => u.TotalItems(), WorkPackageMessage.TotalItems);
+        QueryLogic.Expressions.Register((UserEntity u) => u.TotalItemsNeedingAttention(), WorkPackageMessage.TotalItemsNeedingAttention);
+        QueryLogic.Expressions.Register((UserEntity u) => u.ItemsOnTrack(), WorkPackageMessage.ItemsOnTrack);
 
         sb.Include<ProjectWorkPackageTemplateEntity>()
             .WithUniqueIndex(e => new { e.Project, e.Template })

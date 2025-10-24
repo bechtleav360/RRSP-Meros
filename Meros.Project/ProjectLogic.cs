@@ -65,6 +65,10 @@ public static class ProjectLogic
         As.Expression(() => e.Domains().Where(d => d is ProjectEntity).Select(d => (ProjectEntity)d));
 
     [AutoExpressionField]
+    public static IQueryable<ProjectEntity> ActiveProjects(this UserEntity e) =>
+        As.Expression(() => e.Domains().Where(d => d is ProjectEntity && ((ProjectEntity)d).State == ProjectState.Active).Select(d => (ProjectEntity)d));
+
+    [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
             dm.Role!.Entity.Project == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
@@ -107,6 +111,7 @@ public static class ProjectLogic
         QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
         QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
         QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActiveProjects(), ProjectMessage.ActiveProjects);
 
         FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
 
