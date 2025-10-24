@@ -22,7 +22,7 @@ import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
 import { ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
-import { WCAGRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
+import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 
 interface PlanPack {
   dictionary: {
@@ -368,7 +368,7 @@ function WorkLoad(p: {
   function RenderPlannedPercent() {
     return (
       <>
-        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <WCAGRow key={ui.user.id} >
+        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <AccessibleRow key={ui.user.id} >
           <td className="ps-5">
             <a className="d-flex align-items-center" href="#" onClick={e => {
               e.preventDefault();
@@ -397,7 +397,7 @@ function WorkLoad(p: {
                 </div>
               </td>);
           })}
-        </WCAGRow>)}
+        </AccessibleRow>)}
       </>
     );
   }

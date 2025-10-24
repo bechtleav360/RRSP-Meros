@@ -16,7 +16,7 @@ import { ColorCircle, getStatusColor, StatusReportClient} from '../StatusReportC
 import { classes } from '@framework/Globals';
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import SelectorModal from '@framework/SelectorModal';
-import { AccessibleTable, WCAGRow } from '../../../Framework/Signum/React/Basics/AccessibleTable';
+import { AccessibleTable, AccessibleRow } from '../../../Framework/Signum/React/Basics/AccessibleTable';
 
 
 export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element {
@@ -370,7 +370,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
   const [forceShow, setForceShow] = React.useState<boolean>(hasFicticious);
   return (
     <>
-      <WCAGRow>
+      <AccessibleRow>
         <th style={{ whiteSpace: "nowrap" }}>{ctx.niceName()}</th>
         <td style={{ verticalAlign: "middle" }}> {<div className="rounded-circle"
           style={{
@@ -424,8 +424,8 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
 
         }} />}/>
         </td>
-      </WCAGRow>
-      {(forceShow || hasFicticious) && <WCAGRow>
+      </AccessibleRow>
+      {(forceShow || hasFicticious) && <AccessibleRow>
         <td className="bg-tertiary py-1 ps-3 text-" >{ctx.niceName(a => a.tempReportingStatus)}</td>
         <td className="bg-tertiary" style={{ verticalAlign: "middle" }}> {ctx.value.tempReportingLastStatus && <div className="rounded-circle"
           style={{
@@ -440,7 +440,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingReason)} formGroupStyle="LabelColumns" label={ProjectStatusReportMessage.Reason.niceToString()} labelColumns={2} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
         </td>
-      </WCAGRow>}
+      </AccessibleRow>}
     </>
   );
 }

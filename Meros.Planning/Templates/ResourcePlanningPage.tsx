@@ -33,7 +33,7 @@ import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.Work
 import { billableLeftColor } from '../../Meros.WorkLogs/WorkLogsClient'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine'
 import ProjectMember from '../../Meros.Project/Templates/Member'
-import { WCAGRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
+import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 
 interface PlanPack {
   lastVersion: string;
@@ -1134,7 +1134,7 @@ function ResourcePlanner(p: {
   function RenderAvailableTime() {
     return (
       <>
-        <WCAGRow>
+        <AccessibleRow>
           <td >
             <div className="d-flex justify-content-between">
               <span>
@@ -1180,11 +1180,11 @@ function ResourcePlanner(p: {
             })
           }
 
-        </WCAGRow >
+        </AccessibleRow >
 
         {
           showDetail['AvialableTime'] && listHasManyUsers && p.users.map(u =>
-            <WCAGRow key={u.id}>
+            <AccessibleRow key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1218,7 +1218,7 @@ function ResourcePlanner(p: {
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, label: null, isAbsence: null, allWorkLogs: true })}
                 </td>)
               })}
-            </WCAGRow>)
+            </AccessibleRow>)
         }
       </>
     );
@@ -1227,7 +1227,7 @@ function ResourcePlanner(p: {
   function RenderHolidayAndAbsences() {
     return (
       <>
-        <WCAGRow>
+        <AccessibleRow>
           <td  >
             <div className="d-flex justify-content-between">
               <span>
@@ -1271,11 +1271,11 @@ function ResourcePlanner(p: {
             })
           }
 
-        </WCAGRow >
+        </AccessibleRow >
 
         {
           showDetail['Holiday'] && listHasManyUsers && p.users.map(u =>
-            <WCAGRow key={u.id}>
+            <AccessibleRow key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1311,7 +1311,7 @@ function ResourcePlanner(p: {
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, label: null, isAbsence: true })}
                 </td>)
               })}
-            </WCAGRow>)
+            </AccessibleRow>)
         }
       </>
     );
@@ -1320,7 +1320,7 @@ function ResourcePlanner(p: {
   function RenderUpcomingProjects() {
     return (
       <>
-        <WCAGRow>
+        <AccessibleRow>
           <td  >
             <div className="d-flex justify-content-between">
               <span>
@@ -1351,11 +1351,11 @@ function ResourcePlanner(p: {
             })
           }
 
-        </WCAGRow >
+        </AccessibleRow >
 
         {
           showDetail['UpcomingProjects'] && listHasManyUsers && p.users.map(u =>
-            <WCAGRow key={u.id}>
+            <AccessibleRow key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1375,7 +1375,7 @@ function ResourcePlanner(p: {
                   />}
                 </td>)
               })}
-            </WCAGRow>)
+            </AccessibleRow>)
         }
       </>
     );
@@ -1437,7 +1437,7 @@ function ResourcePlanner(p: {
           var projectDefaultPlans = defaultPlans?.filter(dp => is(dp.project, projectLabel.project) && is(dp.label, projectLabel.label));
           return (
             <React.Fragment key={projectLabelCaption}>
-              <WCAGRow>
+              <AccessibleRow>
                 <td>
                   <div className="d-flex justify-content-between">
                     <span>
@@ -1509,10 +1509,10 @@ function ResourcePlanner(p: {
                     {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, isAbsence: false })}
                   </td>);
                 })}
-              </WCAGRow>
+              </AccessibleRow>
               {showDetail[projectLabelCaption] && listHasManyUsers && p.users.map(u => {
                 var userDefualtPlan = projectDefaultPlans?.filter(dp => is(dp.user, u)).singleOrNull();
-                return (<WCAGRow key={u.id}>
+                return (<AccessibleRow key={u.id}>
                   <td className="ps-5" >
                     <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
                   </td>
@@ -1560,7 +1560,7 @@ function ResourcePlanner(p: {
                         {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, user: u, isAbsence: false })}
                       </td>)
                   })}
-                </WCAGRow>);
+                </AccessibleRow>);
               })
               }
             </React.Fragment>
@@ -1623,7 +1623,7 @@ function ResourcePlanner(p: {
     return (
       <>
         {
-          <WCAGRow>
+          <AccessibleRow>
             <td >
               <div className="d-flex justify-content-between">
                 <span>
@@ -1653,10 +1653,10 @@ function ResourcePlanner(p: {
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { label: null, isAbsence: false })}
                 </td>);
             })}
-          </WCAGRow>
+          </AccessibleRow>
         }
         {
-          showDetail['OtherProjects'] && listHasManyUsers && p.users.map(u => <WCAGRow key={u.id}>
+          showDetail['OtherProjects'] && listHasManyUsers && p.users.map(u => <AccessibleRow key={u.id}>
             <td className="ps-5">
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
@@ -1675,7 +1675,7 @@ function ResourcePlanner(p: {
                 </td>
               );
             })}
-          </WCAGRow>)
+          </AccessibleRow>)
         }
       </>
     );
@@ -1690,7 +1690,7 @@ function ResourcePlanner(p: {
     var defaultRemained = defaultAvailable - (defaultPlans?.sum(d => d.time ?? 0) ?? 0);
     return (
       <>
-        <WCAGRow>
+        <AccessibleRow>
           <td >
             <div className="d-flex justify-content-between">
               <span>
@@ -1729,12 +1729,12 @@ function ResourcePlanner(p: {
             </td>);
           })}
 
-        </WCAGRow>
+        </AccessibleRow>
         {showDetail['RemainingTime'] && listHasManyUsers && p.users.map(u => {
           var userDefaultAvailable = getDefaultContract(u) * 5;
           var userDefaultRemained = defaultAvailable - (defaultPlans?.filter(dp => is(dp.user, u)).sum(d => d.time) ?? 0);
 
-          return (<WCAGRow key={u.id}>
+          return (<AccessibleRow key={u.id}>
             <td className="ps-5" >
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
@@ -1765,7 +1765,7 @@ function ResourcePlanner(p: {
                   </div>
                 </td>);
             })}
-          </WCAGRow>);
+          </AccessibleRow>);
         })}
       </>
     );
