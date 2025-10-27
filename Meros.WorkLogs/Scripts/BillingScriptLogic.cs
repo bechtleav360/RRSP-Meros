@@ -151,7 +151,6 @@ public static class BillingScriptLogic
             .WithExpressionFrom((LabelEntity p) => p.BillingRules())
             .WithExpressionFrom((TaskEntity p) => p.BillingRules())
             .WithExpressionFrom((OrderPositionEntity p) => p.BillingRules())
-            .WithExpressionFrom((WorkLogEntity p) => p.ApplicableRule())
             .WithExpressionFrom((TaskEntity p) => p.MyApplicableRule())
             .WithQuery(() => e => new
             {
@@ -163,7 +162,7 @@ public static class BillingScriptLogic
                 e.ThenOrderPosition,
                 e.BillingScript,
             });
-
+        QueryLogic.Expressions.Register((WorkLogEntity e) => e.ApplicableRule()).ForceImplementations = Implementations.By(typeof(BillingRuleEntity));
         sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>
         {
             query.SelectMany(p => Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(p))).UnsafeDelete();
