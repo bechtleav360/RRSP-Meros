@@ -9,7 +9,7 @@ public class NotificationConfigEntity : Entity
 
     public bool ReceiveNotifications { get; set; }
 
-    [ImplementedBy(typeof(ProjectEntity))]
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
     public Lite<Entity> Target { get; set; }
 
     [AutoExpressionField]

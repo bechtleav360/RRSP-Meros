@@ -24,7 +24,7 @@ public class BoardController : ControllerBase
         var filter = GetFilter(this.HttpContext);
 
         var taskInfos = Database.Query<TaskEntity>()
-            .Where(t => t.Project.Is(boardInfo.Project) && t.Column != null && columns.Contains(t.Column.ToLite()))
+            .Where(t => t.Domain.Is(boardInfo.Domain) && t.Column != null && columns.Contains(t.Column.ToLite()))
             .Where(t => filter.Evaluate(t))
             .Select(t => new { t.Order, Column = t.Column!.ToLite(), Info = t.ToTaskInfo() })
             .ToList();
@@ -35,18 +35,6 @@ public class BoardController : ControllerBase
 
         return boardInfo;
     }
-
-    [HttpGet("api/boards")]
-    public List<Lite<BoardEntity>> GetBoards()
-    {
-        return Database.Query<BoardEntity>()
-            .Where(a => a.Project.Entity.State == ProjectState.Active && a.Project.Entity.InvolvedUsers().Contains(UserEntity.Current.Retrieve()))
-            .Where(a => a.State == BoardState.Active)
-            .OrderBy(a => a.ToString())
-            .Select(b => b.ToLite())
-            .ToList();
-    }
-
 }
 
 class AttachmentFileResolver : IEmbeddedPropertyRouteResolver

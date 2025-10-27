@@ -8,7 +8,7 @@ public partial class TFSSynchronizer
 {
     private TeamProject GetTeamProject()
     {
-        return CallService("GetProject", () => connection.GetClient<ProjectHttpClient>(this.currentSyncState.CancellationToken).GetProject(project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName));
+        return CallService("GetProject", () => connection.GetClient<ProjectHttpClient>(this.currentSyncState.CancellationToken).GetProject(project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName));
     }
 
     private int SyncLabels()
@@ -16,7 +16,7 @@ public partial class TFSSynchronizer
         this.currentSyncState.SetState("SyncLabels...");
         TeamProject projectTFS = GetTeamProject();
 
-        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Project.Is(project)).Where(a => a.TfsLegacyId != null).ToList();
+        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Domain.Is(project)).Where(a => a.TfsLegacyId != null).ToList();
 
         var shouldLabels = new List<LabelEntity>();
 
@@ -26,7 +26,7 @@ public partial class TFSSynchronizer
             {
                 TfsLegacyId = t.Id,
                 Name = t.Name.Trim(),
-                Project = project.ToLite(),
+                Domain = project.ToLite(),
                 State = LabelState.Active,
             }));
         }
@@ -41,7 +41,7 @@ public partial class TFSSynchronizer
             {
                 TfsLegacyId = r.Identifier,
                 Name = r.Path.After("\\").Replace("\\Iteration", "").Trim(),
-                Project = project.ToLite(),
+                Domain = project.ToLite(),
                 State = LabelState.Active,
                 SprintStart = ((DateTime?)r.Attributes?.TryGet("startDate"))?.ToDateOnly(),
                 SprintEnd = ((DateTime?)r.Attributes?.TryGet("finishDate"))?.ToDateOnly(),
@@ -58,7 +58,7 @@ public partial class TFSSynchronizer
             {
                 TfsLegacyId = r.Identifier,
                 Name = r.Path.After("\\").Replace("\\Area", "").Trim(),
-                Project = project.ToLite(),
+                Domain = project.ToLite(),
                 State = LabelState.Active,
                 Type = labelTeamType,
             })); ;
@@ -68,12 +68,12 @@ public partial class TFSSynchronizer
 
             var labelTaskType = Database.Query<LabelTypeEntity>().Where(lt => lt.Kind == LabelKind.TaskType).SingleEx();
             var workItemTypes = CallService("GetWorkItemTypesAsync", () => connection!.GetClient<WorkItemTrackingHttpClient>(this.currentSyncState.CancellationToken)
-                .GetWorkItemTypesAsync(project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName));
+                .GetWorkItemTypesAsync(project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName));
             shouldLabels.AddRange(workItemTypes.Select(wit => new LabelEntity()
             {
                 TfsLegacyId = prevLegacyIds.TryGetS(wit.Name.Trim()) ?? Guid.NewGuid(),
                 Name = wit.Name.Trim(),
-                Project = project.ToLite(),
+                Domain = project.ToLite(),
                 State = LabelState.Active,
                 Type = labelTaskType,
             }));
@@ -110,7 +110,7 @@ public partial class TFSSynchronizer
 
                   o.Name = n.Name;
                   o.Type ??= n.Type;
-                  o.Project = n.Project;
+                  o.Domain = n.Domain;
                   o.SprintStart = n.SprintStart;
                   o.SprintEnd = n.SprintEnd;
 
@@ -124,7 +124,7 @@ public partial class TFSSynchronizer
               });
 
         //Some labels could re-appear with a different
-        var labelsByNameAndType = Database.Query<LabelEntity>().Where(l => l.Project.Is(project)).Where(a => a.TfsLegacyId == null).ToList().ToDictionaryEx(a => new { a.Name, a.Type });
+        var labelsByNameAndType = Database.Query<LabelEntity>().Where(l => l.Domain.Is(project)).Where(a => a.TfsLegacyId == null).ToList().ToDictionaryEx(a => new { a.Name, a.Type });
         foreach (var n in newEntities.ToList())
         {
             var o = labelsByNameAndType.TryGetC(new { n.Name, n.Type }) ??
@@ -140,7 +140,7 @@ public partial class TFSSynchronizer
                 o.TfsLegacyId = n.TfsLegacyId;
                 o.Name = n.Name;
                 o.Type ??= n.Type;
-                o.Project = n.Project;
+                o.Domain = n.Domain;
                 o.SprintStart = n.SprintStart;
                 o.SprintEnd = n.SprintEnd;
 

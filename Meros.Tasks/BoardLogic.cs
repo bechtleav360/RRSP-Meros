@@ -18,21 +18,21 @@ public static class BoardLogic
     public static BoardInfo ToBoardInfo(this BoardEntity board) => As.Expression(() => new BoardInfo
     {
         Lite = board.ToLite(),
-        Project = board.Project,
+        Domain = board.Domain,
         Name = board.Name,
         Columns = board.MListElements(b => b.Columns).OrderBy(mle => mle.RowOrder).Select(c => c.Element.Entity.ToColumnInfo()).ToList(),
-        ComplexTaskCreate = board.Project.Entity.Mixin<ProjectTaskMixin>().ComplexTaskCreate,
-        HidePriority = board.Project.Entity.Mixin<ProjectTaskMixin>().HidePriority,
+        ComplexTaskCreate = ((Entity)(board.Domain.Entity)).Mixin<DomainTaskMixin>().ComplexTaskCreate,
+        HidePriority = ((Entity)(board.Domain.Entity)).Mixin<DomainTaskMixin>().HidePriority,
     });
 
 
     [AutoExpressionField]
     public static IQueryable<BoardEntity> Boards(this ProjectEntity p) =>
-        As.Expression(() => Database.Query<BoardEntity>().Where(a => a.Project.Is(p)));
+        As.Expression(() => Database.Query<BoardEntity>().Where(a => a.Domain.Is(p)));
 
     [AutoExpressionField]
     public static IQueryable<ColumnEntity> Columns(this ProjectEntity p) =>
-        As.Expression(() => Database.Query<ColumnEntity>().Where(a => a.Project.Is(p)));
+        As.Expression(() => Database.Query<ColumnEntity>().Where(a => a.Domain.Is(p)));
 
     public static void Start(SchemaBuilder sb)
     {
@@ -42,7 +42,7 @@ public static class BoardLogic
 
 
         sb.Include<BoardEntity>()
-             .WithUniqueIndex(b => new { b.Name, b.Project })
+             .WithUniqueIndex(b => new { b.Name, b.Domain })
              .WithExpressionFrom((ProjectEntity pe) => pe.Boards())
             .WithQuery(() => b => new 
             {
@@ -50,14 +50,14 @@ public static class BoardLogic
                 b.Id,
                 b.Name,
                 b.State,
-                b.Project,
+                b.Domain,
             });
 
         ProjectLogic.OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
         {
-            var alternativeBoards = Database.Query<BoardEntity>().Where(pm => pm.Project.Is(alternative)).ToDictionary(b => b.Name, b => b.ToLite());               
+            var alternativeBoards = Database.Query<BoardEntity>().Where(pm => pm.Domain.Is(alternative)).ToDictionary(b => b.Name, b => b.ToLite());               
             
-            var boardsQuery = Database.Query<BoardEntity>().Where(b => b.Project.Is(toDelete) && alternativeBoards.Keys.Contains(b.Name));
+            var boardsQuery = Database.Query<BoardEntity>().Where(b => b.Domain.Is(toDelete) && alternativeBoards.Keys.Contains(b.Name));
 
             foreach (var board in boardsQuery.ToList())
                 Administrator.MoveAllForeignKeys(board.ToLite(), alternativeBoards.GetOrThrow(board.Name));
@@ -72,7 +72,7 @@ public static class BoardLogic
                 Entity = c,
                 c.Id,
                 c.Name,
-                c.Project,
+                c.Domain,
                 c.ArchiveTasksOlderThan,
             });
 
@@ -121,7 +121,7 @@ public class BoardGraph : Graph<BoardEntity, BoardState>
             ToStates = { BoardState.Active },
             Construct = (p, args) => new BoardEntity
             {
-                Project = p.ToLite(),
+                Domain = p.ToLite(),
                 Name = args.TryGetArgC<string>() ?? p.Name
             }
         }.Register();
@@ -192,7 +192,7 @@ public class ColumnInfo
 public class BoardInfo
 {
     public Lite<BoardEntity> Lite;
-    public Lite<ProjectEntity> Project;
+    public Lite<IDomainEntity> Domain;
     public string Name;
     public List<ColumnInfo> Columns;
     public bool ComplexTaskCreate;

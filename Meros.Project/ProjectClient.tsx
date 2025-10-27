@@ -308,11 +308,11 @@ export namespace ProjectClient {
       return ajaxPost({ url: `/api/getParent` }, domain);
     }
 
-    export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
+    export function notificationConfig(target: Lite<IDomainEntity>): Promise<NotificationResult> {
       return ajaxPost({ url: `/api/notificationConfig` }, target);
     }
 
-    export function changeNotificationConfig(target: Lite<ProjectEntity>): Promise<void> {
+    export function changeNotificationConfig(target: Lite<IDomainEntity>): Promise<void> {
       return ajaxPost({ url: `/api/changeNotificationConfig` }, target);
     }
 
@@ -320,7 +320,7 @@ export namespace ProjectClient {
       return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
     }
 
-    export function getStakeholderEmailRecipients(lite: Lite<ProjectEntity>): Promise<StakeholderEmailRecipientsModel> {
+    export function getStakeholderEmailRecipients(lite: Lite<IDomainEntity>): Promise<StakeholderEmailRecipientsModel> {
       return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${lite.id}` });
     }
 

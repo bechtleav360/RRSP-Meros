@@ -475,15 +475,15 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
       queryName: LabelEntity,
       filterOptions: [
         UserEntity.isLite(userOrGroup) ?
-          { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
-          { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
+          { token: LabelEntity.token(a => a.domain).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
+          { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
         { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
         { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
         { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
       ]
     },
     {
-      project: LabelEntity.token(a => a.entity.project),
+      project: LabelEntity.token(a => a.entity.domain),
       sprintStart: LabelEntity.token(a => a.entity.sprintStart),
       sprintEnd: LabelEntity.token(a => a.entity.sprintEnd),
       label: LabelEntity.token(a => a.entity),
@@ -494,7 +494,7 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
     level: (getToString(a.label).match(/\\/g) || []).length
   }), p => p.proj.id!.toString() + "\\" + p.level )
     .map(gr => softCast<ProjectSprintInfo>({
-      project: gr.key.proj,
+      project: gr.key.proj as Lite<ProjectEntity>,
       level: gr.key.level,
       sprints: gr.elements.map(r => softCast<SprintInfo>({
         sprintStart: r.sprintStart!,

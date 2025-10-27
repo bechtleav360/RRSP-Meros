@@ -120,7 +120,7 @@ public class WorkLogController : ControllerBase
     public List<Lite<ProjectEntity>?> GetWorkingHoursProjects([FromBody, Required] List<Lite<WorkLogEntity>> workLogs)
     {
         var projects = workLogs.Chunk(1000)
-            .SelectMany(gr => Database.Query<WorkLogEntity>().Where(wl => workLogs.Contains(wl.ToLite())).Select(wl => (Lite<ProjectEntity>?)wl.Task.Entity.Project).Distinct().ToList())
+            .SelectMany(gr => Database.Query<WorkLogEntity>().Where(wl => workLogs.Contains(wl.ToLite())).Select(wl => (Lite<ProjectEntity>?)wl.Task.Entity.Domain).Distinct().ToList())
             .Distinct()
             .ToList();
 
@@ -145,7 +145,7 @@ public class WorkLogController : ControllerBase
     {
         return Database.Query<WorkLogEntity>()
             .Where(wl => wl.Date == workDayRequestModel.Date && wl.User.Is(workDayRequestModel.User))
-            .Select(wl => new WorkLogProject { WorkLog = wl, Project = wl.Task.Entity.Project, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type.Type })
+            .Select(wl => new WorkLogProject { WorkLog = wl, Project = (Lite<ProjectEntity>)wl.Task.Entity.Domain, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type.Type })
             .ToList();
     }
 

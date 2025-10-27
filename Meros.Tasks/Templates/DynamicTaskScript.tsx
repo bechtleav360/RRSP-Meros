@@ -20,7 +20,7 @@ export default function DynamicTaskScript(p: { ctx: TypeContext<DynamicTaskScrip
   var ctx = p.ctx;
   return (
     <div>
-      <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly />
+      <EntityLine ctx={ctx.subCtx(b => b.domain)} readOnly />
       <AutoLine ctx={ctx.subCtx(b => b.name)} />
       <AutoLine ctx={ctx.subCtx(b => b.order)} />
 

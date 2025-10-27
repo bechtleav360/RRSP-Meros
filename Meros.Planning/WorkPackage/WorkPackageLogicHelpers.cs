@@ -154,17 +154,17 @@ static class WorkPackageLogicHelpers
         var syncConfig = Database.Query<WPSyncConfigurationEntity>().Where(c => c.Project.Is(prj)).SingleOrDefault() ?? throw new InvalidOperationException(WorkPackageMessage.WorkPackageSyncConfigurationNotFound.NiceToString());
 
         ProjectEntity project = prj.RetrieveFromCache();
-        var projectName = project.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
+        var projectName = project.Mixin<DomainTaskMixin>().SyncIntegration?.ProjectName;
 
         if (projectName.IsNullOrEmpty())
-            throw new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => project.Mixin<ProjectTaskMixin>().SyncIntegration)));
+            throw new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => project.Mixin<DomainTaskMixin>().SyncIntegration)));
 
         var lastSync = Database.Query<WorkPackageSyncEntity>().Where(s => s.Project.Is(prj)).OrderByDescending(s => s.SyncTime).FirstOrDefault()?.SyncTime ?? Clock.Now.AddYears(-1);
 
 
         var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.ProjectPlan.Is(syncConfig.ProjectPlan)).OrderBy(wp => wp.RouteId).ToList();
 
-        var syncType = project.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType;
+        var syncType = project.Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType;
 
         var model = new WorkPackageSyncModel { StartTime = DateTime.Now.ToUniversalTime(), LastSyncTime = lastSync, SyncType = syncType };
 
@@ -433,9 +433,9 @@ static class WorkPackageLogicHelpers
 
     public static void SyncWorkPackages(ProjectEntity e, object?[]? args)
     {
-        var projectName = e.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
+        var projectName = e.Mixin<DomainTaskMixin>().SyncIntegration?.ProjectName;
 
-        var syncType = e.Mixin<ProjectTaskMixin>().SyncIntegration?.SynchronizationType;
+        var syncType = e.Mixin<DomainTaskMixin>().SyncIntegration?.SynchronizationType;
         if (syncType != ProjectSynchronizationType.JIRA && syncType != ProjectSynchronizationType.TFS && syncType != ProjectSynchronizationType.GITLAB)
             throw new ApplicationException($"Unsupported Sync Type: {syncType}");
 

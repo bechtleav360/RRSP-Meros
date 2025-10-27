@@ -21,7 +21,7 @@ import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl
 import { ProjectClient } from '../Meros.Project/ProjectClient';
 import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, SyncWorkPlanModel, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
-import { LabelEntity, LabelKind, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
+import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { ProjectEntity, MemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project';
@@ -69,7 +69,7 @@ export namespace WorkLogsClient {
 
     Navigator.addSettings(new EntitySettings(TypicalDayEmbedded, a => import('./TypicalDay')));
 
-    DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, TaskEntity.tryPropertyRoute(a => a.project));
+    DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, TaskEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.getSettings(OrderProjectEntity)!.overrideView((rep) => {
       if (rep.ctx.value.state != "Draft")
@@ -174,7 +174,7 @@ export namespace WorkLogsClient {
 
     Navigator.getSettings(TaskEntity)!.overrideView((rep) => {
       if (!rep.ctx.value.isNew) {
-        if (Finder.isFindable(BillingRuleEntity.typeName, false, rep.ctx.value.project)) {
+        if (Finder.isFindable(BillingRuleEntity.typeName, false, rep.ctx.value.domain)) {
           rep.insertAfterLine(u => u.dueDate, ctx => [
             <>
               <hr />
@@ -406,7 +406,7 @@ export namespace WorkLogsClient {
 
     Constructor.registerConstructor(WorkLogEntity, async (props) => {
       var comment = !props?.task ? null :
-        await Finder.inDB(props.task, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
+        await Finder.inDB(props.task, TaskEntity.token(t => t.domain.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
 
       return WorkLogEntity.New({
         date: DateTime.local().startOf("day").toISODate()!,
@@ -467,7 +467,7 @@ export namespace WorkLogsClient {
 
       return Finder.findMany({
         queryName: UserEntity, filterOptions: [
-          { token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: task.project },
+          { token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: task.domain },
           { token: UserEntity.token(a => a.entity), operation: "DistinctTo", value: user },
         ]
       });
@@ -649,10 +649,10 @@ export namespace WorkLogsClient {
 
       commonOnClick: async eoc => {
         var entity = await eoc.getEntity();
-        var project = await Finder.inDB(entity.task, TaskEntity.token(t => t.project));
+        var project = await Finder.inDB(entity.task, TaskEntity.token(t => t.domain));
         if (project == null)
           return;
-        var op = await OrdersClient.findProjectOrderPosition(project);
+        var op = await OrdersClient.findProjectOrderPosition(project as Lite<ProjectEntity>);
         return op && eoc.defaultClick(op);
       },
 
@@ -666,21 +666,21 @@ export namespace WorkLogsClient {
       hideOnCanExecute: true,
       icon: "tag",
       isVisible: coc => {
-        return (coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project")) ?? coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.project))) != null &&
+        return (coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project")) ?? coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))) != null &&
           coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task)) != null &&
           coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]")) != null;
       },
       onClick: coc => {
-        var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project"))?.value ?? coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.project))!;
+        var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project"))?.value ?? coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))!;
         var task = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task))!;
         var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]"));
-        var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration!.synchronizationType));
+        var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration!.synchronizationType));
 
         return Finder.getResultTable({
           queryName: LabelEntity,
           filterOptions: [
             { token: LabelEntity.token(l => l.entity.type!.kind), value: LabelKind.value("Billable") },
-            { token: LabelEntity.token(l => l.entity.project), value: project },
+            { token: LabelEntity.token(l => l.entity.domain), value: project },
           ],
           columnOptions: [{ token: LabelEntity.token(l => l.entity.color) }],
           columnOptionsMode: "ReplaceAll",
@@ -796,7 +796,7 @@ export namespace WorkLogsClient {
           pinned: { column: 1, row: 0, active: "WhenHasValue" }
         },
         {
-          token: WorkLogEntity.token(wl => wl.entity.task!.entity!.project),
+          token: WorkLogEntity.token(wl => wl.entity.task!.entity!.domain),
           pinned: { column: 2, row: 0, active: "WhenHasValue" }
         },
         {
@@ -886,7 +886,7 @@ export namespace WorkLogsClient {
       filterOptions: [{ token: WorkLogEntity.token(a => a.entity), operation: "IsIn", value: entities }],
       groupResults: true,
       columnOptions: [{
-        token: WorkLogEntity.token(a => a.entity.task.entity?.project),
+        token: WorkLogEntity.token(a => a.entity.task.entity?.domain),
       }],
       columnOptionsMode: "ReplaceAll"
     })));
@@ -1026,7 +1026,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
   var findOptions: FindOptions = {
     queryName: BillingRuleEntity,
     filterOptions: [
-      { token: BillingRuleEntity.token(a => a.billingScript.entity!.project), value: p.task.project },
+      { token: BillingRuleEntity.token(a => a.billingScript.entity!.project), value: p.task.domain },
       {
         groupOperation: "Or",
         filters: [
@@ -1078,7 +1078,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
     pagination: { mode: "Firsts", elementsPerPage: 1 }
   }, [p.refreshCount], { avoidReset: true });
 
-  var billingScript = Finder.useInDB(p.task, TaskEntity.token(t => t.project).expression<BillingScriptEntity>("BillingScript"), [p.task]);
+  var billingScript = Finder.useInDB(p.task, TaskEntity.token(t => t.domain).expression<BillingScriptEntity>("BillingScript"), [p.task]);
 
   var result = query === null ? undefined : ({ rule: query?.rows[0]?.entity ?? null, billingScript: query?.rows[0]?.columns[1] });
   return (
@@ -1108,7 +1108,7 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
 
   var countUserGroup = useAPI(() => Finder.getQueryValue(BillingRuleEntity,
     [
-      { token: BillingRuleEntity.token(br => br.billingScript.entity!.project), value: p.task.project },
+      { token: BillingRuleEntity.token(br => br.billingScript.entity!.project), value: p.task.domain },
       { token: BillingRuleEntity.token(br => br.ifUserGroup), operation: "DistinctTo", value: null },
     ]), [p.task]);
 
@@ -1128,7 +1128,7 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
               queryName: UserEntity,
               filterOptions: [{
                 token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(),
-                value: p.task.project,
+                value: p.task.domain,
                 pinned: { active: "Checkbox_Checked", label: () => MemberEntity.nicePluralName() }
               }]
             }).then(u => u && setUser(u));

@@ -74,7 +74,7 @@ public class BillingController : ControllerBase
                     return new OrderPositionInfoResponse
                     {
                         Behaviour = rule?.ThenBehaviour ??
-                        (Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Project)) ? BillableBehaviour.NotWorkable : BillableBehaviour.Workable),
+                        (Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Domain)) ? BillableBehaviour.NotWorkable : BillableBehaviour.Workable),
                     };
                 }
   

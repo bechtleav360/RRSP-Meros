@@ -538,7 +538,7 @@ function CalendarTable(p: {
                             { token: WorkLogEntity.token(a => a.entity).expression<number>("MicroMacroTime") },
                             { token: WorkLogEntity.token(a => a.entity.billable!.order.entity?.navisionOrderNumber), displayName: OrderProjectEntity.niceName() },
                             { token: WorkLogEntity.token(a => a.task) },
-                            { token: WorkLogEntity.token(a => a.task.entity!.project) },
+                            { token: WorkLogEntity.token(a => a.task.entity!.domain) },
                             { token: WorkLogEntity.token(a => a.comment) },
                           ] : [],
                           pagination: { mode: "All" },

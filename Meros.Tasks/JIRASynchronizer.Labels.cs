@@ -6,7 +6,7 @@ public partial class JIRASynchronizer
 {
     public int SyncLables(List<JiraIssue> issues, ProjectEntity project)
     {
-        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Project.Is(project) ).Where(a => a.JiraLegacyId != null).ToList();
+        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Domain.Is(project) ).Where(a => a.JiraLegacyId != null).ToList();
 
         var shouldLabels = new List<LabelEntity>();
 
@@ -17,7 +17,7 @@ public partial class JIRASynchronizer
         {
             JiraLegacyId = ep.Id,
             Name = ep.Name.Trim(),
-            Project = project.ToLite(),
+            Domain = project.ToLite(),
             State = LabelState.Active,
             Type = labelTaskType,
         }));
@@ -26,7 +26,7 @@ public partial class JIRASynchronizer
         {
             JiraLegacyId =  l,
             Name = l,
-            Project = project.ToLite(),
+            Domain = project.ToLite(),
             State = LabelState.Active,
         }));
 
@@ -61,7 +61,7 @@ public partial class JIRASynchronizer
 
                   o.Name = n.Name;
                   o.Type ??= n.Type;
-                  o.Project = n.Project;
+                  o.Domain = n.Domain;
 
                   if (GraphExplorer.IsGraphModified(o))
                   {

@@ -117,7 +117,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                     </div>
                   </div>}
                 onChange={forceUpdate}
-                findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.project), value: ctx.value.project }] }} />
+                findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value.project }] }} />
             </div>
             <div className={classes("col-sm-4")}>
               <EntityLine ctx={ectx.subCtx(c => c.user)} onChange={forceUpdate} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }] }}
@@ -178,7 +178,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                 onChange={forceUpdate}
                 findOptions={{
                   queryName: LabelEntity,
-                  filterOptions: [{ token: LabelEntity.token(a => a.project), value: project }],
+                  filterOptions: [{ token: LabelEntity.token(a => a.domain), value: project }],
                   orderOptions: [
                     {
                       token: LabelEntity.token(a => a.name),
@@ -196,7 +196,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                   helpText={<MatchMessage result={matchResults?.[row.props.index]?.match.task} />}
                   findOptions={{
                     queryName: TaskEntity,
-                    filterOptions: [{ token: TaskEntity.token(a => a.project), value: project }]
+                    filterOptions: [{ token: TaskEntity.token(a => a.domain), value: project }]
                   }} create onCreate={() => createTask(ectx.value, project!)}
                 /></AutoFocus>
                 {alwaysTrueIndex != -1 && ectx.index! > alwaysTrueIndex &&
@@ -255,7 +255,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                     queryName: WorkLogEntity,
                     includeDefaultFilters: false,
                     filterOptions: [
-                      { token: WorkLogEntity.token(a => a.entity.task!.entity!.project), value: ctx.value.project },
+                      { token: WorkLogEntity.token(a => a.entity.task!.entity!.domain), value: ctx.value.project },
                       ectx.value.ifUserGroup && { token: WorkLogEntity.token(a => a.entity.user).expression<BillableUserGroupEntity[]>("BillableUserGroups").any(), value: ectx.value.ifUserGroup },
                       ectx.value.ifTask && { token: WorkLogEntity.token(a => a.entity.task).expression<TaskEntity[]>("AncestorTasks").any(), value: ectx.value.ifTask },
                       ...WorkLogLabelsFilterOptions(ectx.value.ifLabels)

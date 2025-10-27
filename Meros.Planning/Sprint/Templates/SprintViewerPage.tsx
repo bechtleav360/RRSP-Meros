@@ -566,11 +566,11 @@ function SprintDay(p: {
                     filters: [
                       { token: "Entity.ToString", operation: "Contains" },
                       { token: "Entity.Id", operation: "EqualTo" },
-                      { token: TaskEntity.token(a => a.project.entity!.name), operation: "Contains" },
+                      { token: TaskEntity.token(a => a.domain.entity).cast(ProjectEntity).append(p => p.name), operation: "Contains" },
                     ]
                   },
 
-                  { token: TaskEntity.token(t => t.project), value: p.project, frozen: true },
+                  { token: TaskEntity.token(t => t.domain), value: p.project, frozen: true },
                   { token: TaskEntity.token(t => t.state), value: TaskState.value('Active'), frozen: true },
                   p.sprintDay ? { token: TaskEntity.token(t => t.entity).expression("SprintDays").all(), operation: 'DistinctTo', value: p.sprintDay, frozen: true } : undefined,
                 ]
@@ -594,7 +594,7 @@ function SprintDay(p: {
               title={SprintMessage.CreateNewTask.niceToString()}
               tabIndex={0}
               onClick={async e => {
-              var newTask = await Constructor.construct(TaskEntity, { project: p.project, assignedTo: p.user });
+              var newTask = await Constructor.construct(TaskEntity, { domain: p.project, assignedTo: p.user });
               if (!newTask)
                 return;
 

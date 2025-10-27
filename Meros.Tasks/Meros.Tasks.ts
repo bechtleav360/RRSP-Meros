@@ -65,7 +65,7 @@ export interface BoardEntity extends Entities.Entity {
   Type: "Board";
   name: string;
   state: BoardState;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
   columns: Entities.MList<Entities.Lite<ColumnEntity>>;
@@ -100,7 +100,7 @@ export namespace BoardOperation {
   export const Save : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Save");
   export const Discard : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Discard");
   export const Reactivate : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Reactivate");
-  export const CreateBoardFromProject : Operations.ConstructSymbol_From<BoardEntity, Project.ProjectEntity> = registerSymbol("Operation", "BoardOperation.CreateBoardFromProject");
+  export const CreateBoardFromProject : Operations.ConstructSymbol_From<BoardEntity, Project.IDomainEntity> = registerSymbol("Operation", "BoardOperation.CreateBoardFromProject");
   export const Delete : Operations.DeleteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Delete");
   export const ArchiveTasksAndDeleteAll : Operations.DeleteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.ArchiveTasksAndDeleteAll");
 }
@@ -117,7 +117,7 @@ export interface ColumnEntity extends Entities.Entity {
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
   legacyWorkItemType: string | null;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   archiveTasksOlderThan: number | null;
   assignedToMandatory: boolean;
   automaticallyAssignTo: Entities.Lite<Authorization.UserEntity> | null;
@@ -172,6 +172,26 @@ export interface DomainRoleTaskMixin extends Entities.MixinEntity {
   tasks: Project.AccessLevel;
 }
 
+export const DomainTaskMixin: Type<DomainTaskMixin> = new Type<DomainTaskMixin>("DomainTaskMixin");
+export interface DomainTaskMixin extends Entities.MixinEntity {
+  Type: "DomainTaskMixin";
+  prefix: string;
+  tfsLegacyId: string /*Guid*/ | null;
+  syncIntegration: SyncIntegrationEmbedded | null;
+  labelTypes: Entities.MList<LabelTypeEntity>;
+  workLogCommentMandatory: boolean;
+  shareWorkLogsBetweenMembers: boolean;
+  addNewUsersAutomatically: boolean;
+  hidePriority: boolean;
+  complexTaskCreate: boolean;
+  dueDateDanger: number;
+  dueDateWarning: number;
+  trackTaskAssignedLogs: boolean;
+  dontShowInMyProjectsDropDownMenu: boolean;
+  alignNewWorklogsToSlotsOf15Mins: boolean;
+  allowCreateWorkLogOnClosedTask: boolean;
+}
+
 export const DueDateState: EnumType<DueDateState> = new EnumType<DueDateState>("DueDateState");
 export type DueDateState =
   "OnTime" |
@@ -184,7 +204,7 @@ export interface DynamicTaskScriptEntity extends Entities.Entity {
   Type: "DynamicTaskScript";
   name: string;
   order: number;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   eval: DynamicTaskScriptEval;
 }
 
@@ -209,7 +229,7 @@ export interface LabelEntity extends Entities.Entity {
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
   color: string | null;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   type: LabelTypeEntity | null;
   state: LabelState;
   sprintStart: string /*DateOnly*/ | null;
@@ -279,26 +299,6 @@ export type ProjectSynchronizationType =
   "TFS" |
   "JIRA" |
   "GITLAB";
-
-export const ProjectTaskMixin: Type<ProjectTaskMixin> = new Type<ProjectTaskMixin>("ProjectTaskMixin");
-export interface ProjectTaskMixin extends Entities.MixinEntity {
-  Type: "ProjectTaskMixin";
-  prefix: string;
-  tfsLegacyId: string /*Guid*/ | null;
-  syncIntegration: SyncIntegrationEmbedded | null;
-  labelTypes: Entities.MList<LabelTypeEntity>;
-  workLogCommentMandatory: boolean;
-  shareWorkLogsBetweenMembers: boolean;
-  addNewUsersAutomatically: boolean;
-  hidePriority: boolean;
-  complexTaskCreate: boolean;
-  dueDateDanger: number;
-  dueDateWarning: number;
-  trackTaskAssignedLogs: boolean;
-  dontShowInMyProjectsDropDownMenu: boolean;
-  alignNewWorklogsToSlotsOf15Mins: boolean;
-  allowCreateWorkLogOnClosedTask: boolean;
-}
 
 export namespace ProjectWorkingOperation {
   export const Sync : Operations.ConstructSymbol_From<SynchronizationEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkingOperation.Sync");
@@ -423,7 +423,7 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Task";
   creationDate: string /*DateTime*/;
   createdBy: Entities.Lite<Authorization.UserEntity>;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   taskNumber: number;
   title: string;
   description: string | null;

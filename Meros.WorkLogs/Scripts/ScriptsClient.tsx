@@ -110,8 +110,8 @@ export namespace ScriptsClient {
     var hasBillingAccess = BillingScriptEntity.tryTypeInfo() != null;
     var billingScript = useAPI(() => !hasBillingAccess ? Promise.resolve(null) : Finder.fetchEntities({
       queryName: BillingScriptEntity,
-      filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: ctx.value.project }],
-    }), [ctx.value.project])?.firstOrNull(); // for standard user with billing: could have access to type but not in this project
+      filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: ctx.value.domain }],
+    }), [ctx.value.domain])?.firstOrNull(); // for standard user with billing: could have access to type but not in this project
   
     if (ctx.value.isNew || !hasBillingAccess)
       return null;

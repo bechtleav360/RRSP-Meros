@@ -11,7 +11,7 @@ import {
   TaskRelationshipType, LabelTypeEntity, TaskMessage, BoardOperation, ColumnOperation, SyncIntegrationEmbedded,
   LabelOperation, TaskState, CommentEntity, SynchronizationEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
   CommentAlert, LabelState, BoardState, TaskPriority, DueDateState, DynamicTaskScriptEntity, DynamicTaskScriptEval,
-  LabelLiteModel, ProjectTaskMixin, ProjectWorkingOperation,
+  LabelLiteModel, DomainTaskMixin, ProjectWorkingOperation,
   DomainRoleTaskMixin, 
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
@@ -34,7 +34,7 @@ import * as Widgets from '@framework/Frames/Widgets';
 import WorkingNotificationConfigWidget from './Templates/WorkingNotificationConfigWidget';
 import { findIconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ProjectClient, SyncTypeIcon } from '../Meros.Project/ProjectClient'
-import { AccessTokenEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
+import { AccessTokenEntity, IDomainEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { ProgressModal } from './Templates/ProgressModal';
 import { classes } from '@framework/Globals';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -48,7 +48,7 @@ export namespace TasksClient {
 
     ChangeLogClient.registerChangeLogModule("Meros.Task", () => import("./Changelog"));
 
-    ProjectClient.Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, ProjectTaskMixin).syncIntegration != null;
+    ProjectClient.Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, DomainTaskMixin).syncIntegration != null;
 
     options.routes.push({ path: "/board/:projectId/:boardId/:boardName?", element: <ImportComponent onImport={() => import("./Board/BoardPage")} /> });
     Navigator.addSettings(new EntitySettings(BoardEntity, b => import('./Templates/Board')));
@@ -90,22 +90,22 @@ export namespace TasksClient {
     Navigator.addSettings(new EntitySettings(SynchronizationEntity, t => import('./Templates/Synchronization')));
     Navigator.addSettings(new EntitySettings(DynamicTaskScriptEntity, t => import('./Templates/DynamicTaskScript')));
     Constructor.registerConstructor(DynamicTaskScriptEntity, props => DynamicTaskScriptEntity.New({
-      name: [getToString(props?.project), "Task Script"].notNull().join(" "),
+      name: [getToString(props?.domain), "Task Script"].notNull().join(" "),
       order: 0,
       ...props,
       eval: DynamicTaskScriptEval.New(),
     }));
 
-    DomainRoleOptions.registerMixin(DomainRoleTaskMixin, b => b.tasks, TaskEntity.tryPropertyRoute(a => a.project));
+    DomainRoleOptions.registerMixin(DomainRoleTaskMixin, b => b.tasks, TaskEntity.tryPropertyRoute(a => a.domain));
 
-    QuickLinkClient.registerQuickLink(BoardEntity, new QuickLinkLink("Viewboard", () => "View Board", async ctx => getBoardUrl(ctx.lite, ctx.widgetContext?.ctx.value.project ?? (await Finder.inDB(ctx.lite, BoardEntity.token(a => a.project)))!),
+    QuickLinkClient.registerQuickLink(BoardEntity, new QuickLinkLink("Viewboard", () => "View Board", async ctx => getBoardUrl(ctx.lite, ctx.widgetContext?.ctx.value.domain ?? (await Finder.inDB(ctx.lite, BoardEntity.token(a => a.domain)))!),
       { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
 
     QuickLinkClient.registerQuickLink(TaskEntity, new QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem", ctx =>
-      Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration))
+      Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration))
         .then(si => si!.url + "/" + si!.projectName + "/_workitems/edit/" + getToString(ctx.lite)?.between("-", " - ")),
       {
-        isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration)).then(si => si?.synchronizationType == 'TFS'),
+        isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration)).then(si => si?.synchronizationType == 'TFS'),
         icon: "square-up-right",
         group: null,
         iconColor: "rgba(0, 120, 212, 1)",
@@ -169,7 +169,7 @@ export namespace TasksClient {
 
       return Finder.fetchLites({
         queryName: BoardEntity,
-        filterOptions: [{ token: BoardEntity.token(a => a.project), value: ctx.lite }],
+        filterOptions: [{ token: BoardEntity.token(a => a.domain), value: ctx.lite }],
       })
         .then(boards => boards.map(b => new QuickLinkLink("Viewboard", () => getToString(b), ctx => getBoardUrl(b, ctx.lite),
           { icon: "border-all", group: boards.length == 1 ? null : boardGroup, iconColor: "ProjectClient.violet", color: "info", })));
@@ -182,8 +182,8 @@ export namespace TasksClient {
         await Finder.inDB(ctx.lite, TaskEntity.token(t => t.column));
 
       var proj = ctx.widgetContext ?
-        ctx.widgetContext.ctx.value.project :
-        await Finder.inDB(ctx.lite, TaskEntity.token(t => t.project));
+        ctx.widgetContext.ctx.value.domain :
+        await Finder.inDB(ctx.lite, TaskEntity.token(t => t.domain));
 
       if (c == null || proj == null)
         return [];
@@ -203,21 +203,21 @@ export namespace TasksClient {
         }));
     });
 
-    Constructor.registerConstructor(BoardEntity, props => (props?.project ? Promise.resolve(props.project) :
+    Constructor.registerConstructor(BoardEntity, props => (props?.domain ? Promise.resolve(props.domain) :
       Finder.find(ProjectEntity))
       .then(p => p && BoardEntity.New({
         state: "Active",
-        project: p,
+        domain: p,
         ...props
       })));
 
-    Constructor.registerConstructor(TaskEntity, props => (props?.project ? Promise.resolve(props.project) : Finder.find(ProjectEntity, {
+    Constructor.registerConstructor(TaskEntity, props => (props?.domain ? Promise.resolve(props.domain) : Finder.find(ProjectEntity, {
       title: TaskMessage.ProjectForNewTask.niceToString(),
       message: TaskMessage.PleaseSelectTheProjectForTheNewTask.niceToString(),
     }))
       .then(p => p && API.firstColumn(p).then(col => TaskEntity.New({
         state: "Active",
-        project: p,
+        domain: p,
         column: col,
         ...props
       }))));
@@ -260,12 +260,12 @@ export namespace TasksClient {
     Operations.addSettings(new EntityOperationSettings(LabelOperation.Delete, {
       group: groupDeleteLabel,
     }));
-  
-    function getAlternativeLabel(label: Lite<LabelEntity>, project: Lite<ProjectEntity>) {
+
+    function getAlternativeLabel(label: Lite<LabelEntity>, domain: Lite<IDomainEntity>) {
       return Finder.find({
         queryName: LabelEntity,
         filterOptions: [
-          { token: LabelEntity.token(a => a.project), value: project },
+          { token: LabelEntity.token(a => a.domain), value: domain },
           { token: LabelEntity.token(a => a.entity), operation: "DistinctTo", value: label },
         ]
       }, { message: `Please select an alternative for all the Tasks using the label '${getToString(label)}':` })
@@ -273,11 +273,11 @@ export namespace TasksClient {
   
     Operations.addSettings(new EntityOperationSettings(LabelOperation.DeleteWithAlternative, {
       group: groupDeleteLabel,
-      commonOnClick: eoc => eoc.getEntity().then(e => getAlternativeLabel(toLite(e), e.project))
+      commonOnClick: eoc => eoc.getEntity().then(e => getAlternativeLabel(toLite(e), e.domain))
         .then(alt => alt && eoc.defaultClick(alt)),
     }));
-  
-    function getAlternativeTask(task: Lite<TaskEntity>, project: Lite<ProjectEntity>) {
+
+    function getAlternativeTask(task: Lite<TaskEntity>, domain: Lite<IDomainEntity>) {
       return Finder.find({
         queryName: TaskEntity,
         includeDefaultFilters: false,
@@ -288,10 +288,10 @@ export namespace TasksClient {
             filters: [
               { token: "Entity.ToString", operation: "Contains" },
               { token: "Entity.Id", operation: "EqualTo" },
-              { token: TaskEntity.token(a => a.project.entity!.name), operation: "Contains" },
+              { token: TaskEntity.token(a => a.domain.entity).cast(ProjectEntity).append(p => p.name), operation: "Contains" },
             ]
           },
-          { token: TaskEntity.token(a => a.project), value: project, pinned: { active: "Checkbox_Checked", label: "Project " + getToString(project), column: 1 } },
+          { token: TaskEntity.token(a => a.domain), value: domain, pinned: { active: "Checkbox_Checked", label: "Project " + getToString(domain), column: 1 } },
           { token: TaskEntity.token(a => a.entity), operation: "DistinctTo", value: task },
         ]
       }, {
@@ -310,7 +310,7 @@ export namespace TasksClient {
   
     Operations.addSettings(new EntityOperationSettings(TaskOperation.DeleteWithAlternative, {
       group: groupDeleteLabel,
-      commonOnClick: eoc => eoc.getEntity().then(e => getAlternativeTask(toLite(e), e.project))
+      commonOnClick: eoc => eoc.getEntity().then(e => getAlternativeTask(toLite(e), e.domain))
         .then(alt => alt && eoc.defaultClick(alt)),
     }));
   
@@ -370,7 +370,7 @@ export namespace TasksClient {
         },
         {
           pinned: { active: "WhenHasValue", column: 1 },
-          token: LabelEntity.token(a => a.project),
+          token: LabelEntity.token(a => a.domain),
         },
         {
           pinned: { label: () => TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
@@ -393,7 +393,7 @@ export namespace TasksClient {
         },
         {
           pinned: { active: "WhenHasValue", column: 1 },
-          token: BoardEntity.token(a => a.project),
+          token: BoardEntity.token(a => a.domain),
         },
         {
           pinned: { label: () => TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
@@ -412,11 +412,11 @@ export namespace TasksClient {
           filters: [
             { token: "Entity.ToString", operation: "Contains" },
             { token: "Entity.Id", operation: "EqualTo" },
-            { token: TaskEntity.token(a => a.project.entity!.name), operation: "Contains" },
+            { token: TaskEntity.token(a => a.domain.entity).cast(ProjectEntity).append(p => p.name), operation: "Contains" },
           ]
         },
         {
-          token: TaskEntity.token(t => t.project),
+          token: TaskEntity.token(t => t.domain),
           pinned: { column: 1, active: "WhenHasValue" }
         },
         {
@@ -459,10 +459,10 @@ export namespace TasksClient {
     Operations.addSettings(new EntityOperationSettings(TaskOperation.Reactivate, {
       hideOnCanExecute: true,
       color: "warning",
-      commonOnClick: eoc => eoc.getEntity().then(e => findColumn(e.project))
+      commonOnClick: eoc => eoc.getEntity().then(e => findColumn(e.domain))
         .then(c => c && eoc.defaultClick(c)),
       contextualFromMany: {
-        onClick: coc => findColumn(coc.getValueFromSearchControl(TaskEntity.token(a => a.project))!)
+        onClick: coc => findColumn(coc.getValueFromSearchControl(TaskEntity.token(a => a.domain))!)
           .then(c => c && coc.defaultClick(c))
       }
     }));
@@ -525,9 +525,9 @@ export namespace TasksClient {
           }
         })
     }));
-  
-    function findColumn(project: Lite<ProjectEntity>) {
-      return Finder.find({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.project), value: project }] });
+
+    function findColumn(project: Lite<IDomainEntity>) {
+      return Finder.find({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.domain), value: project }] });
     }
   
     taskCardElements.clear();
@@ -573,7 +573,7 @@ export namespace TasksClient {
       ...fo ?? { queryName: TaskEntity },
       columnOptionsMode: "ReplaceAll",
       columnOptions: [
-        { token: TaskEntity.token(a => a.project) },
+        { token: TaskEntity.token(a => a.domain) },
         { token: TaskEntity.token(a => a.entity.alwaysOnTop) },
         { token: TaskEntity.token(a => a.entity.state) }
       ],
@@ -595,8 +595,8 @@ export namespace TasksClient {
       },
     })
   }
-  
-  export function getBoardUrl(b: Lite<BoardEntity>, p: Lite<ProjectEntity>) {
+
+  export function getBoardUrl(b: Lite<BoardEntity>, p: Lite<IDomainEntity>) {
     return `/board/${p.id}/${b.id}/${(getToString(b) || "").replace(/[^a-zA-Z0-9-_]/g, '')}`
   }
   
@@ -648,15 +648,10 @@ export namespace TasksClient {
     export function historyInfo(taskId: string): Promise<HistoryInfoUnion[]> {
       return ajaxGet({ url: "/api/historyinfo/" + taskId });
     }
-  
-    export function firstColumn(proj: Lite<ProjectEntity>): Promise<ColumnEntity> {
+
+    export function firstColumn(proj: Lite<IDomainEntity>): Promise<ColumnEntity> {
       return ajaxPost({ url: "/api/firstColumn" }, proj);
     }
-  
-    export function boards(): Promise<Array<Lite<BoardEntity>>> {
-      return ajaxGet({ url: "/api/boards" });
-    }
-  
   
     export function getWorkItemTypes(projectId: string | number): Promise<string[]> {
       return ajaxGet({ url: `/api/getWorkItemTypes?` + QueryString.stringify({ projectId }) });
@@ -770,7 +765,7 @@ export namespace TasksClient {
   
   export interface BoardInfo {
     lite: Lite<BoardEntity>;
-    project: Lite<ProjectEntity>;
+    domain: Lite<IDomainEntity>;
     name: string;
     columns: Array<ColumnInfo>;
     complexTaskCreate: boolean;

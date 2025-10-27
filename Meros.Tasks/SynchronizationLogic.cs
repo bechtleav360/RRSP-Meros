@@ -84,7 +84,7 @@ public static class SynchronizationLogic
 
         new Graph<SynchronizationEntity>.ConstructFrom<ProjectEntity>(ProjectWorkingOperation.Sync)
         {
-            CanConstruct = pro => pro.Mixin<ProjectTaskMixin>().SyncIntegration == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => pro.Mixin<ProjectTaskMixin>().SyncIntegration)) : null,
+            CanConstruct = pro => pro.Mixin<DomainTaskMixin>().SyncIntegration == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => pro.Mixin<DomainTaskMixin>().SyncIntegration)) : null,
                             
             Construct = (pro, args) =>
             {
@@ -103,17 +103,17 @@ public static class SynchronizationLogic
                         Project = pro.ToLite()
                     };
 
-                    if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                    if (pro.Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
                     {
                         TFSSynchronizer importer = new TFSSynchronizer(pro.ToLite());
                         sync.NumChanges = importer.SyncTFS(minDate, sync.MaxDate);
                     }
-                    else if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.JIRA)
+                    else if (pro.Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.JIRA)
                     {
                         JIRASynchronizer importer = new JIRASynchronizer(pro.ToLite());
                         sync.NumChanges = importer.SyncJIRA(minDate, sync.MaxDate);
                     }
-                    else if (pro.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.GITLAB)
+                    else if (pro.Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.GITLAB)
                     {
                         GitLabSynchronizer importer = new GitLabSynchronizer(pro.ToLite());
                         sync.NumChanges = importer.SyncGitLab(minDate, sync.MaxDate);
@@ -127,7 +127,7 @@ public static class SynchronizationLogic
         SimpleTaskLogic.Register(DevelopmentTask.SyncProjects, stc =>
         {
             var toUpdate = (from t in Database.Query<ProjectEntity>()
-                            where t.State == ProjectState.Active && t.Mixin<ProjectTaskMixin>().SyncIntegration != null
+                            where t.State == ProjectState.Active && t.Mixin<DomainTaskMixin>().SyncIntegration != null
                             select t);
 
             if (toUpdate.IsEmpty())

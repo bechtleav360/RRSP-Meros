@@ -35,7 +35,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
             onChange={forceUpdate}
             findOptions={{
               queryName: LabelEntity,
-              filterOptions: [{ token: LabelEntity.token(a => a.project), value: project }],
+              filterOptions: [{ token: LabelEntity.token(a => a.domain), value: project }],
               orderOptions: [{
                 token: LabelEntity.token(a => a.name),
                 orderType: "Ascending"
@@ -49,7 +49,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
             onChange={forceUpdate}
             findOptions={{
               queryName: TaskEntity,
-              filterOptions: [{ token: TaskEntity.token(a => a.project), value: project }]
+              filterOptions: [{ token: TaskEntity.token(a => a.domain), value: project }]
               }} create onCreate={() => createTask(ctx.value, project!)} />
             </AutoFocus>
         </div>
@@ -106,7 +106,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
                 queryName: WorkLogEntity,
                 includeDefaultFilters: false,
                 filterOptions: [
-                  { token: WorkLogEntity.token(a => a.entity.task!.entity!.project), value: project },
+                  { token: WorkLogEntity.token(a => a.entity.task!.entity!.domain), value: project },
                   ctx.value.ifUserGroup && { token: WorkLogEntity.token(a => a.entity.user).expression<BillableUserGroupEntity[]>("BillableUserGroups").any(), value: ctx.value.ifUserGroup },
                   ctx.value.ifTask && { token: WorkLogEntity.token(a => a.entity.task).expression<TaskEntity[]>("AncestorTasks").any(), value: ctx.value.ifTask },
                   ...WorkLogLabelsFilterOptions(ctx.value.ifLabels),
@@ -126,7 +126,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
 export async function createTask(br: BillingRuleEntity, proj: Lite<ProjectEntity>): Promise<TaskEntity | undefined> {
   if (br.thenOrderPosition == null)
     return Constructor.construct(TaskEntity, {
-      project: proj,
+      domain: proj,
       title: ""
     });
 
@@ -135,7 +135,7 @@ export async function createTask(br: BillingRuleEntity, proj: Lite<ProjectEntity
   var order = await Navigator.API.fetch(op.order);
 
   return Constructor.construct(TaskEntity, {
-    project: proj,
+    domain: proj,
     title: `${order.navisionOrderNumber} - ${op.role} - ${op.orderReference}`
   });
 }

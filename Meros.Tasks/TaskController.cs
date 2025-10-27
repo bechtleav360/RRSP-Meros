@@ -23,14 +23,14 @@ public class TaskController : ControllerBase
     }
 
     [HttpPost("api/firstColumn")]
-    public ColumnEntity? GetFirstColumn([FromBody, Required] Lite<ProjectEntity> proj)
+    public ColumnEntity? GetFirstColumn([FromBody, Required] Lite<IDomainEntity> proj)
     {
-        return Database.Query<BoardEntity>().Where(b => b.Project.Is(proj))
+        return Database.Query<BoardEntity>().Where(b => b.Domain.Is(proj))
             .OrderBy(a => a.State == BoardState.Active ? 0 : 1)
             .SelectMany(a => a.Columns)
             .Select(c => c.Entity)
             .FirstOrDefault() ??
-            Database.Query<ColumnEntity>().Where(c => c.Project.Is(proj)).FirstOrDefault();
+            Database.Query<ColumnEntity>().Where(c => c.Domain.Is(proj)).FirstOrDefault();
     }
 
     [HttpGet("api/syncState")]
@@ -66,9 +66,9 @@ public class TaskController : ControllerBase
 
         if (target is Lite<ColumnEntity> col)
         {
-            var c = col.InDB(a => a.Project);
+            var c = col.InDB(a => a.Domain);
 
-            var config = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(c) && a.User.Is(UserEntity.Current)).SingleOrDefault();
+            var config = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is((Lite<Entity>)c) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
             if (config != null)
                 return new WorkingNotificationResult { ReceiveNotifications = config.ReceiveNotifications };
@@ -76,7 +76,7 @@ public class TaskController : ControllerBase
 
         if (target is Lite<TaskEntity> t)
         {
-            var p = t.InDB(a => new { a.Project, a.Column });
+            var p = t.InDB(a => new { a.Domain, a.Column });
 
             if (p.Column != null)
             {
@@ -87,7 +87,7 @@ public class TaskController : ControllerBase
             }
 
 
-            var configProj = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(p.Project) && a.User.Is(UserEntity.Current)).SingleOrDefault();
+            var configProj = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is((Lite<Entity>)p.Domain) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
             if (configProj != null)
                 return new WorkingNotificationResult { ReceiveNotifications = configProj.ReceiveNotifications };
@@ -101,7 +101,7 @@ public class TaskController : ControllerBase
     {
         var board = boardLite.Retrieve();
 
-        var projConfig = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is(board.Project) && a.User.Is(UserEntity.Current)).SingleOrDefault();
+        var projConfig = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is((Lite<Entity>)board.Domain) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
         var columnConfigs = Database.Query<NotificationConfigEntity>()
             .Where(a => board.Columns.Contains(a.Target) && a.User.Is(UserEntity.Current))
@@ -125,8 +125,8 @@ public class TaskController : ControllerBase
         {
             var current = target switch
             {
-                Lite<ColumnEntity> c => c.InDB(a => a.Project) is var p && (Database.Query<NotificationConfigEntity>().SingleOrDefault(a => a.Target.Is(p) && a.User.Is(UserEntity.Current))?.ReceiveNotifications ?? false),
-                Lite<TaskEntity> t => t.InDB(a => a.Project) is var p && (Database.Query<NotificationConfigEntity>().SingleOrDefault(a => a.Target.Is(p) && a.User.Is(UserEntity.Current))?.ReceiveNotifications ?? false),
+                Lite<ColumnEntity> c => c.InDB(a => a.Domain) is var p && (Database.Query<NotificationConfigEntity>().SingleOrDefault(a => a.Target.Is((Lite<Entity>)p) && a.User.Is(UserEntity.Current))?.ReceiveNotifications ?? false),
+                Lite<TaskEntity> t => t.InDB(a => a.Domain) is var p && (Database.Query<NotificationConfigEntity>().SingleOrDefault(a => a.Target.Is((Lite<Entity>)p) && a.User.Is(UserEntity.Current))?.ReceiveNotifications ?? false),
                 _ => throw new UnexpectedValueException(target)
             };
 

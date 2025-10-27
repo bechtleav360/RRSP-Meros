@@ -1026,8 +1026,8 @@ function ResourcePlanner(p: {
                 value: f.isAbsence
               } : undefined,
               f.allWorkLogs || f.isAbsence ? undefined :
-                f.project ? { token: WorkLogEntity.token(a => a.task.entity?.project), value: f.project } :
-                  { token: WorkLogEntity.token(a => a.task.entity?.project), operation: 'IsNotIn', value: projects! },
+                f.project ? { token: WorkLogEntity.token(a => a.task.entity?.domain), value: f.project } :
+                  { token: WorkLogEntity.token(a => a.task.entity?.domain), operation: 'IsNotIn', value: projects! },
               { token: WorkLogEntity.token(a => a.date), operation: "GreaterThanOrEqual", value: range.start },
               { token: WorkLogEntity.token(a => a.date), operation: "LessThanOrEqual", value: range.end },
               (!f.label && f.project) ? { token: WorkLogEntity.token(a => a.task.entity!.labels).all().append(l => l.forPlanning), value: false } : undefined,
@@ -1073,8 +1073,8 @@ function ResourcePlanner(p: {
                 value: f.isAbsence
               } : undefined,
               f.allWorkLogs || f.isAbsence ? undefined :
-                f.project ? { token: WorkLogEntity.token(a => a.task.entity?.project), value: f.project } :
-                  { token: WorkLogEntity.token(a => a.task.entity?.project), operation: 'IsNotIn', value: projects! },
+                f.project ? { token: WorkLogEntity.token(a => a.task.entity?.domain), value: f.project } :
+                  { token: WorkLogEntity.token(a => a.task.entity?.domain), operation: 'IsNotIn', value: projects! },
               { token: WorkLogEntity.token(a => a.date), operation: "GreaterThanOrEqual", value: range.start },
               { token: WorkLogEntity.token(a => a.date), operation: "LessThanOrEqual", value: range.end },
               (!f.label && f.project) ? { token: WorkLogEntity.token(a => a.task.entity!.labels).all().append(l => l.forPlanning), value: false } : undefined,
@@ -1861,16 +1861,16 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
       queryName: LabelEntity,
       filterOptions: [
         UserEntity.isLite(userOrGroup) ?
-          { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
-          ProjectEntity.isLite(userOrGroup) ? { token: LabelEntity.token(a => a.project), value: userOrGroup } :
-            { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
+          { token: LabelEntity.token(a => a.domain).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
+          ProjectEntity.isLite(userOrGroup) ? { token: LabelEntity.token(a => a.domain), value: userOrGroup } :
+            { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
         { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
         { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
         { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
       ]
     },
     {
-      project: LabelEntity.token(a => a.entity.project),
+      project: LabelEntity.token(a => a.entity.domain),
       sprintStart: LabelEntity.token(a => a.entity.sprintStart),
       sprintEnd: LabelEntity.token(a => a.entity.sprintEnd),
       label: LabelEntity.token(a => a.entity)
@@ -1881,7 +1881,7 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
     level: (getToString(a.label).match(/\\/g) || []).length
   }), p => p.proj.id!.toString() + "\\" + p.level)
     .map(gr => softCast<ProjectSprintInfo>({
-      project: gr.key.proj,
+      project: gr.key.proj as Lite<ProjectEntity>,
       level: gr.key.level,
       sprints: gr.elements.map(r => softCast<SprintInfo>({
         sprintStart: r.sprintStart!,
@@ -1928,19 +1928,19 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       {
         queryName: LabelEntity,
         filterOptions: [
-          { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
+          { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
           { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
           { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
         ]
       },
       {
         label: LabelEntity.token(a => a.entity),
-        project: LabelEntity.token(a => a.entity.project),
-        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) : undefined
+        project: LabelEntity.token(a => a.entity.domain),
+        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.domain.entity?.averageDailyRate) : undefined
       });
 
     var projectsInfo = (await projects).map<ProjectLabelInfo>(row => ({ project: row.project, startDate: row.plannedStartDate, endDate: row.plannedEndDate, averageDailyRate: row.averageDailyRate ?? 0, label: null }));
-    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
+    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project as Lite<ProjectEntity>, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
 
     return [...projectsInfo, ...projectLabel].orderBy(a => getToString(a.label)).orderBy(a => getToString(a.project));
   }
@@ -1964,19 +1964,19 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       {
         queryName: LabelEntity,
         filterOptions: [
-          { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: users.first() },
+          { token: LabelEntity.token(a => a.domain).expression<UserEntity[]>("InvolvedUsers").any(), value: users.first() },
           { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
           { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
         ]
       },
       {
         label: LabelEntity.token(a => a.entity),
-        project: LabelEntity.token(a => a.entity.project),
-        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) : undefined
+        project: LabelEntity.token(a => a.entity.domain),
+        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.domain.entity?.averageDailyRate) : undefined
       });
 
     var projectsInfo = (await projects).map<ProjectLabelInfo>(row => ({ project: row.project, startDate: row.plannedStartDate, endDate: row.plannedEndDate, averageDailyRate: row.averageDailyRate ?? 0, label: null }));
-    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
+    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project as Lite<ProjectEntity>, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
 
     return [...projectsInfo, ...projectLabel].orderBy(a => getToString(a.label)).orderBy(a => getToString(a.project));
   }
@@ -2012,7 +2012,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
     columnOptions: [
       { token: WorkLogEntity.token(a => a.date) },
       { token: WorkLogEntity.token(a => a.user) },
-      { token: WorkLogEntity.token(a => a.task.entity!.project) },
+      { token: WorkLogEntity.token(a => a.task.entity!.domain) },
       { token: WorkLogEntity.token(a => a.task.entity!.avoidConsecutiveWorkLimit) },
       { token: WorkLogEntity.token(a => a.duration).sum() },
       getCost ? { token: WorkLogEntity.token(a => a.entity).expression("Cost").sum() } : undefined,
@@ -2037,7 +2037,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
     columnOptions: [
       { token: WorkLogEntity.token(a => a.date) },
       { token: WorkLogEntity.token(a => a.user) },
-      { token: WorkLogEntity.token(a => a.task.entity!.project) },
+      { token: WorkLogEntity.token(a => a.task.entity!.domain) },
       { token: WorkLogEntity.token(a => a.task.entity!.labels).element() },
       { token: WorkLogEntity.token(a => a.duration).sum() },
       getCost ? { token: WorkLogEntity.token(a => a.entity).expression("Cost").sum() } : undefined,
