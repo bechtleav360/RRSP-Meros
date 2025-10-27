@@ -8,7 +8,7 @@ import {
   InitiationRequestOperation
 } from "../Meros.PortfolioExt";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
-import { useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
+import { useAPI, useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
 import { DateTime } from 'luxon';
 import { Finder } from "../../../Framework/Signum/React/Finder";
 import { Color, Gradient } from "../../../Framework/Signum/React/Basics/Color";
@@ -52,7 +52,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
   const [stakeholderVersion, updateStakeHolderVersion] = useVersion();
 
-  const stakeholdersDic = Finder.useResultTableTyped({
+  const stakeholdersDic = useAPI(() => ctx.value.isNew ? Promise.resolve(null) : Finder.getResultTableTyped({
     queryName: StakeholderEntity,
     includeDefaultFilters: false,
     groupResults: true,
@@ -67,7 +67,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     degreeOfAffectedness: StakeholderEntity.token(a => a.degreeOfAffectedness),
     typeOfAffectedness: StakeholderEntity.token(a => a.typeOfAffectedness),
     count: StakeholderEntity.token().count(),
-  }, [stakeholderVersion])?.groupToMap(a => `${a.typeOfAffectedness}-${a.degreeOfInfluence}-${a.typeOfAffectedness}`, a => a.count);
+  }).then(list => list.groupToMap(a => `${a.typeOfAffectedness}-${a.degreeOfInfluence}-${a.typeOfAffectedness}`, a => a.count)), [ctx.value.isNew, stakeholderVersion]);
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
