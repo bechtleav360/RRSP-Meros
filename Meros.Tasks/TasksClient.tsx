@@ -15,7 +15,7 @@ import {
   DomainRoleTaskMixin, 
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
-import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin } from '@framework/Signum.Entities';
+import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin, liteKey } from '@framework/Signum.Entities';
 import { FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { QuickLink, QuickLinkClient, QuickLinkContext, QuickLinkLink, QuickLinkGroup } from '@framework/QuickLinkClient';
@@ -50,7 +50,7 @@ export namespace TasksClient {
 
     ProjectClient.Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, DomainTaskMixin).syncIntegration != null;
 
-    options.routes.push({ path: "/board/:projectId/:boardId/:boardName?", element: <ImportComponent onImport={() => import("./Board/BoardPage")} /> });
+    options.routes.push({ path: "/board/:domainKey/:boardId/:boardName?", element: <ImportComponent onImport={() => import("./Board/BoardPage")} /> });
     Navigator.addSettings(new EntitySettings(BoardEntity, b => import('./Templates/Board')));
     Navigator.addSettings(new EntitySettings(TaskEntity, t => import('./Templates/Task'), {
       modalSize: "xl",
@@ -102,10 +102,10 @@ export namespace TasksClient {
       { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
 
     QuickLinkClient.registerQuickLink(TaskEntity, new QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem", ctx =>
-      Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration))
+      Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).cast(ProjectEntity).mixin(DomainTaskMixin).append(p => p.syncIntegration))
         .then(si => si!.url + "/" + si!.projectName + "/_workitems/edit/" + getToString(ctx.lite)?.between("-", " - ")),
       {
-        isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration)).then(si => si?.synchronizationType == 'TFS'),
+        isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).cast(ProjectEntity).mixin(DomainTaskMixin).append(p => p.syncIntegration)).then(si => si?.synchronizationType == 'TFS'),
         icon: "square-up-right",
         group: null,
         iconColor: "rgba(0, 120, 212, 1)",
@@ -597,7 +597,7 @@ export namespace TasksClient {
   }
 
   export function getBoardUrl(b: Lite<BoardEntity>, p: Lite<IDomainEntity>) {
-    return `/board/${p.id}/${b.id}/${(getToString(b) || "").replace(/[^a-zA-Z0-9-_]/g, '')}`
+    return `/board/${liteKey(p)}/${b.id}/${(getToString(b) || "").replace(/[^a-zA-Z0-9-_]/g, '')}`
   }
   
   export function dueDateStateClass(dds: DueDateState | null | undefined): string | undefined {

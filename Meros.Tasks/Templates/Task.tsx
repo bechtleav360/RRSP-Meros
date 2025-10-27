@@ -242,7 +242,7 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
 
 export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element | null {
 
-  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.domain.entity).mixin(DomainTaskMixin).append(p => p.trackTaskAssignedLogs));
+  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.domain.entity).cast(ProjectEntity).mixin(DomainTaskMixin).append(p => p.trackTaskAssignedLogs));
   return trackTaskAssignedLogs ? (
     <SearchValueLine ctx={p.ctx}
       findOptions={{ queryName: TaskAssignedLogEntity, filterOptions: [{ token: TaskAssignedLogEntity.token(a => a.task), value: p.ctx.value }] }}

@@ -173,7 +173,7 @@ export namespace WorkLogsClient {
     }).then(() => p.onRefresh?.());
 
     Navigator.getSettings(TaskEntity)!.overrideView((rep) => {
-      if (!rep.ctx.value.isNew) {
+      if (!rep.ctx.value.isNew && ProjectEntity.isLite(rep.ctx.value.domain)) {
         if (Finder.isFindable(BillingRuleEntity.typeName, false, rep.ctx.value.domain)) {
           rep.insertAfterLine(u => u.dueDate, ctx => [
             <>

@@ -6,7 +6,7 @@ import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchValue, EntityLink, FindOptions } from '@framework/Search'
 import { useAPIWithReload } from '@framework/Hooks'
 import { TasksClient } from '../TasksClient'
-import { getMixin, getToString, JavascriptMessage, SearchMessage } from '@framework/Signum.Entities'
+import { getMixin, getToString, JavascriptMessage, liteKey, SearchMessage } from '@framework/Signum.Entities'
 import { Board } from './Board'
 import { BoardFilterModel } from '../Meros.Tasks'
 import { LabelCombo, ExtraLabelsStrip } from '../Templates/LabelBuilder'
@@ -26,7 +26,7 @@ import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
 
 export default function BoardPage(): React.JSX.Element {
-  const params = useParams() as { projectId: string, boardId: string, boardName: string | undefined };
+  const params = useParams() as { domainKey: string, boardId: string, boardName: string | undefined };
   const url = params;
 
   const [onlyBillable, setOnlyBillable] = React.useState<boolean | undefined>(undefined);
@@ -42,15 +42,15 @@ export default function BoardPage(): React.JSX.Element {
     reloadNotificationConfig();
   }
 
-  const conn = useSignalRConnection("/api/projecthub");
+  const conn = useSignalRConnection("/api/domainhub");
 
   useSignalRGroup(conn, {
-    enterGroup: co => boardInfo == null ? Promise.resolve(undefined) : co.send("EnterProject", boardInfo.domain.id!.toString()),
-    exitGroup: co => boardInfo == null ? Promise.resolve(undefined) : co.send("ExitProject", boardInfo.domain.id!.toString()),
+    enterGroup: co => boardInfo == null ? Promise.resolve(undefined) : co.send("EnterDomain", liteKey(boardInfo.domain)),
+    exitGroup: co => boardInfo == null ? Promise.resolve(undefined) : co.send("ExitDomain", liteKey(boardInfo.domain)),
     deps: [boardInfo?.domain]
   })
 
-  useSignalRCallback(conn, "ProjectChanged", () => {
+  useSignalRCallback(conn, "DomainChanged", () => {
     reloadBoardInfo();
   }, []);
 

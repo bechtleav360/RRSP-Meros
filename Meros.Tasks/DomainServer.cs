@@ -7,17 +7,17 @@ using Signum.Cache;
 
 namespace Meros.Tasks;
 
-public static class ProjectServer
+public static class DomainServer
 {
-    public static IHubContext<ProjectHub, IProjectClient> ProjectHub { get; private set; } = null!;
+    public static IHubContext<DomainHub, IDomainClient> DomainHub { get; private set; } = null!;
 
     public static void Start(WebServerBuilder wsb)
     {
         if (wsb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
-        wsb.WebApplication.MapHub<ProjectHub>("/api/projecthub");
-        ProjectHub = wsb.WebApplication.Services.GetService<IHubContext<ProjectHub, IProjectClient>>()!;
+        wsb.WebApplication.MapHub<DomainHub>("/api/domainhub");
+        DomainHub = wsb.WebApplication.Services.GetService<IHubContext<DomainHub, IDomainClient>>()!;
 
         Schema.Current.EntityEvents<TaskEntity>().Saved += (e, args) => NotifyOnCommit(e.Domain);
         Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Domain).ToArray()); return null; };
@@ -28,30 +28,30 @@ public static class ProjectServer
         Schema.Current.EntityEvents<AttachmentEntity>().Saved += (e, args) => NotifyOnCommit(e.Task.InDB(t => t.Domain));
         Schema.Current.EntityEvents<AttachmentEntity>().PreUnsafeDelete += query => { NotifyOnCommit(query.Select(a => a.Task.Entity.Domain).ToArray()); return null; };
 
-        CacheLogic.BroadcastReceivers.Add("ProjectChanged", args =>
+        CacheLogic.BroadcastReceivers.Add("DomainChanged", args =>
         {
-            var users = args.Split("/").Select(a => Lite.ParsePrimaryKey<ProjectEntity>(a)).ToHashSet();
+            var users = args.Split("/").Select(a => Lite.Parse<IDomainEntity>(a)).ToHashSet();
 
             NotifySignalRClients(users);
         });
     }
 
-    public static void BroadcastToServers(HashSet<Lite<ProjectEntity>> users)
+    public static void BroadcastToServers(HashSet<Lite<IDomainEntity>> users)
     {
         if (CacheLogic.ServerBroadcast != null)
         {
             users.Chunk(100).ToList().ForEach(list =>
             {
-                var ids = list.ToString(a => a.Id.ToString(), "/");
+                var ids = list.ToString(a => a.Key(), "/");
 
-                CacheLogic.ServerBroadcast!.Send("ProjectChanged", ids);
+                CacheLogic.ServerBroadcast!.Send("DomainChanged", ids);
             });
         }
     }
     
     public static void NotifyOnCommit(params Lite<IDomainEntity>[] recipients)
     {
-        var hs = (HashSet<Lite<IDomainEntity>>)Transaction.UserData.GetOrCreate("ChangedProjects", () => new HashSet<Lite<IDomainEntity>>());
+        var hs = (HashSet<Lite<IDomainEntity>>)Transaction.UserData.GetOrCreate("ChangedDomains", () => new HashSet<Lite<IDomainEntity>>());
         hs.AddRange(recipients);
 
         Transaction.PostRealCommit -= Transaction_PostRealCommit;
@@ -60,21 +60,21 @@ public static class ProjectServer
 
     private static void Transaction_PostRealCommit(Dictionary<string, object> dic)
     {
-        var hashSet = (HashSet<Lite<ProjectEntity>>)dic["ChangedProjects"];
+        var hashSet = (HashSet<Lite<IDomainEntity>>)dic["ChangedDomains"];
 
         BroadcastToServers(hashSet);
         NotifySignalRClients(hashSet);
     }
 
-    private static void NotifySignalRClients(HashSet<Lite<ProjectEntity>> hashSet)
+    private static void NotifySignalRClients(HashSet<Lite<IDomainEntity>> hashSet)
     {
-        if (ProjectHub != null)
+        if (DomainHub != null)
         {
-            foreach (var proj in hashSet)
+            foreach (var domain in hashSet)
             {
                 try
                 {
-                    ProjectHub.Clients.Group(proj.Id.ToString()).ProjectChanged();
+                    DomainHub.Clients.Group(domain.Key()).DomainChanged();
                 }
                 catch (Exception ex)
                 {

@@ -414,7 +414,7 @@ public static class TaskLogic
         TaskGraph.Register();
 
         if (sb.WebServerBuilder != null)
-            ProjectServer.Start(sb.WebServerBuilder);
+            DomainServer.Start(sb.WebServerBuilder);
     }
 
     public static void RegisterTypeConditions()

@@ -433,8 +433,8 @@ public static class WorkLogLogic
 
         SupervisedUsersCache = sb.GlobalLazy(() => Database.Query<SupervisedUserEntity>().GroupToFrozenDictionary(a => a.Supervisor, a => a.User), new InvalidateWith(typeof(SupervisedUserEntity)));
 
-        Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => ProjectServer.NotifyOnCommit(e.Task.InDB(t => t.Domain));
-        Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Domain).ToArray()); return null; };
+        Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => DomainServer.NotifyOnCommit(e.Task.InDB(t => t.Domain));
+        Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { DomainServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Domain).ToArray()); return null; };
 
         WorkLogGraph.Register();
 
