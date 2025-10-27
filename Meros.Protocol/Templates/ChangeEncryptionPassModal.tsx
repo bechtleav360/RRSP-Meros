@@ -9,8 +9,8 @@ import { Finder } from '@framework/Finder';
 import { ProjectEntity, ProjectMessage } from '../../../Meros/Meros.Project/Meros.Project';
 import { decryptData, encode, encryptData, getWebCryptoKey, numToUint8Array, pack, setProjectPassword } from '../../../Meros/Meros.Project/Cryptography';
 import { ProjectClient } from '../../../Meros/Meros.Project/ProjectClient';
-import { MeetingProtocolEntity, MilestoneEntity, ProtocolMessage, ProtocolPointEntity } from '../../../Meros/Meros.Protocol/Meros.Protocol';
 import { ProtocolClient } from '../ProtocolClient';
+import { MeetingProtocolEntity, ProtocolPointEntity } from '../Meros.Protocol';
 
 interface ChangeEncryptionPassModalProps extends IModalProps<EntityPack<ProjectEntity> | null> {
     project: Lite<ProjectEntity>;

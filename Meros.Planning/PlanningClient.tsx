@@ -54,9 +54,7 @@ export namespace PlanningClient {
     Navigator.addSettings(new EntitySettings(RASCIMatrixEntity, m => import('./Templates/RasciMatrix'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(RASCIRoleEntity, m => import('./Templates/RASCIRole')));
 
-    DashboardClient.Options.registerCustomPartRenderer(PortfolioEntity, "UserDashboard", () => import('./Templates/CustomUserDashboardPart').then(m => ({ default: m.default })), { withPanel: true });
-    DashboardClient.Options.registerCustomPartRenderer(ProgramEntity, "UserDashboard", () => import('./Templates/CustomUserDashboardPart').then(m => ({ default: m.default })), { withPanel: true });
-    DashboardClient.Options.registerCustomPartRenderer(ProjectEntity, "UserDashboard", () => import('./Templates/CustomUserDashboardPart').then(m => ({ default: m.default })), { withPanel: true });
+    DashboardClient.Options.registerCustomPartRenderer(null, "MyProjects", () => import('./Templates/MyProjects'), { withPanel: true });
 
     SubsClient.registerSub(ProjectEntity, RASCIMatrixEntity, proj => {
       return Finder.fetchLites({

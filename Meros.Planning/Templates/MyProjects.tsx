@@ -43,7 +43,7 @@ interface WorkPackageInfo {
   needsAttention: boolean;
 }
 
-export default function CustomUserDashboardPart(p: CustomPartProps<Entity>): React.JSX.Element | string {
+export default function MyProjects(p: CustomPartProps<Entity>): React.JSX.Element | string {
   const user = AuthClient.currentUser();
   const [version, updateVersion] = useVersion(); 
   const userName = getToString(user) || 'User';
@@ -158,7 +158,7 @@ export default function CustomUserDashboardPart(p: CustomPartProps<Entity>): Rea
               <Accordion.Header>
                 <div className='d-flex align-items-center justify-content-between w-100 pe-1'>
                   <div className='d-flex'>
-                    <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-bg-subtle)' }}>
+                    <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
                       <FontAwesomeIcon icon="leaf" />
                     </div>
                     <div><a href='#' onClick={e => {
