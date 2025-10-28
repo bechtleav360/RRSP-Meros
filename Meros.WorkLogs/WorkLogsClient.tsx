@@ -24,7 +24,7 @@ import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } fr
 import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { ProjectEntity, MemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project';
+import { ProjectEntity, MemberEntity, ProjectMessage, IDomainEntity } from '../Meros.Project/Meros.Project';
 import CalendarModal from './MultiCalendar';
 import AutoLineModal from '@framework/AutoLineModal';
 import { Color } from '@framework/Basics/Color';
@@ -1078,7 +1078,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
     pagination: { mode: "Firsts", elementsPerPage: 1 }
   }, [p.refreshCount], { avoidReset: true });
 
-  var billingScript = Finder.useInDB(p.task, TaskEntity.token(t => t.domain).expression<BillingScriptEntity>("BillingScript"), [p.task]);
+  var billingScript = Finder.useInDB(p.task, TaskEntity.token(t => t.domain).cast(ProjectEntity).expression<BillingScriptEntity>("BillingScript"), [p.task]);
 
   var result = query === null ? undefined : ({ rule: query?.rows[0]?.entity ?? null, billingScript: query?.rows[0]?.columns[1] });
   return (
@@ -1127,7 +1127,7 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
             Finder.find<UserEntity>({
               queryName: UserEntity,
               filterOptions: [{
-                token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(),
+                token: UserEntity.token(a => a.entity).expression<IDomainEntity[]>("Domains").any(),
                 value: p.task.domain,
                 pinned: { active: "Checkbox_Checked", label: () => MemberEntity.nicePluralName() }
               }]
