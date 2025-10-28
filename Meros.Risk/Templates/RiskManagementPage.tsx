@@ -18,7 +18,7 @@ import Risk from './Risk';
 import { JavascriptMessage, Lite, liteKey, parseLite, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import { RiskEntity, RiskMeasureEmbedded, RiskMessage, DomainRiskMixin, RiskOperation, RiskCategoryTableEntity, RiskLibraryEntity, RiskStatusType, EscalationLevel } from '../Meros.Risk';
-import { IDomainEntity, ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { Constructor } from '../../../Framework/Signum/React/Constructor';
@@ -131,7 +131,7 @@ export default function RiskManagementPage(): React.JSX.Element {
 
                       return saveFile(response);
                     })
-                  }} >{RiskMessage.ExportToPdf.niceToString()} </Button>
+                  }} >{RiskMessage.Export.niceToString()} </Button>
               },
               {
                 order: 11, button: <Button variant="outline-secondary" disabled={percentWordTemplate == null} style={{ opacity: percentWordTemplate == null ? 0.3 : undefined }}
@@ -142,7 +142,7 @@ export default function RiskManagementPage(): React.JSX.Element {
 
                       return saveFile(response);
                     })
-                  }} >{RiskMessage.ExportOnlyPercentToPdf.niceToString()} </Button>
+                  }} >{RiskMessage.ExportOnlyPercent.niceToString()} </Button>
               },
               {
                 order: 12, button: <Button variant="outline-secondary" onClick={async () => {

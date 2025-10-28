@@ -332,7 +332,9 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                     Manager = e.Manager,
                     Portfolio = e.Portfolio,
                     AverageDailyRate = 1,
-                }.Execute(ProgramOperation.Save);
+                }
+                .SetMixin((DomainTaskMixin t) => t.Prefix, "PRG")
+                .Execute(ProgramOperation.Save);
 
                 new ProgramBusinessCaseEntity
                 {
