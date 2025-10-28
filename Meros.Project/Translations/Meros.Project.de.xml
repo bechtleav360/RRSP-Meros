@@ -634,7 +634,7 @@
     <Member Name="Closing" Description="Schließen" />
     <Member Name="Executing" Description="Durchführung" />
     <Member Name="Initiating" Description="Initiierung" />
-    <Member Name="Planing" Description="Planung" />
+    <Member Name="Planning" Description="Planung" />
   </Type>
   <Type Name="ProjectPortfolioMixin">
     <Member Name="Portfolio" Description="Portfolio" />

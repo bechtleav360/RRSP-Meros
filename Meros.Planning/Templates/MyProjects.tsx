@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
 import { useAPI, useVersion } from '@framework/Hooks'
-import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, MemberEntity, ProjectPhase } from '../../Meros.Project/Meros.Project'
 import { TaskEntity, TaskState, TaskPriority } from '../../Meros.Tasks/Meros.Tasks'
 import { ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
 import { ProjectWorkPackageEntity } from '../WorkPackage/Meros.Planning.WorkPackage'
@@ -175,7 +175,7 @@ export default function MyProjects(p: CustomPartProps<Entity>): React.JSX.Elemen
                     }}>
                       <strong>{prj.name}</strong>
                     </a>
-                      <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase}</span>
+                      <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase && ProjectPhase.niceToString(prj.phase)}</span>
                       <div>
                         <div style={{ fontSize: '0.8rem' }}>
                           <span className='text-secondary'>{ResourcePlanMessage.YourRole.niceToString()}: </span><strong>{getToString(prj.role)}</strong>

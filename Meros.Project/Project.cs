@@ -104,7 +104,7 @@ public enum ProjectState
 public enum ProjectPhase
 {
     Initiating, 
-    Planing, 
+    Planning, 
     Executing, 
     Closing,
 }

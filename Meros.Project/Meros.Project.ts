@@ -595,7 +595,7 @@ export namespace ProjectPermission {
 export const ProjectPhase: EnumType<ProjectPhase> = new EnumType<ProjectPhase>("ProjectPhase");
 export type ProjectPhase =
   "Initiating" |
-  "Planing" |
+  "Planning" |
   "Executing" |
   "Closing";
 
