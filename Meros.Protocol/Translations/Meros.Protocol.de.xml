@@ -140,8 +140,10 @@
     <Member Name="MeetingProtocolEmailRecipients" Description="E-Mail-Empfänger des Besprechungsprotokolls" />
     <Member Name="MeetingProtocolTemplateNotFound" Description="Vorlage für Besprechungsprotokoll nicht gefunden" />
     <Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
+    <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
     <Member Name="OpenLink" Description="Link öffnen" />
+    <Member Name="OpenProtocolPoints" Description="Offene Punkt" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
     <Member Name="PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists" Description="Bitte wählen Sie die E-Mail-Empfänger aus den Teilnehmer- und Stakeholder-Listen aus." />
@@ -171,7 +173,6 @@
     <Member Name="YouCanNotGenerateFileForEncryptedProtocol" Description="Sie können keine Datei für verschlüsseltes Protokoll generieren" />
     <Member Name="YouCanNotMigrateFromEncryptedProtocol" Description="Sie können nicht vom verschlüsselten Protokoll migrieren" />
     <Member Name="YouCanNotMigrateToEncryptedProject" Description="Sie können nicht zu einem verschlüsselten Projekt migrieren" />
-    <Member Name="OpenProtocolPoints" Description="Offene Punkt" />
   </Type>
   <Type Name="ProtocolModel" Description="Protokoll">
     <Member Name="ProtocolPoints" Description="Protokollpunkte" />

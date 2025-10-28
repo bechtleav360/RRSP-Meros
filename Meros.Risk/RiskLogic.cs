@@ -318,7 +318,7 @@ public static class RiskLogic
             {
                 Construct = (protocol, args) =>
                 {
-                    var desc = $"Risk from protocol point: {protocol}";
+                    var desc = RiskMessage.RiskFromProtocolPoint0.NiceToString(protocol.ToString());
                     var customer = protocol.MeetingProtocol?.InDB(mp => mp.Customer);
                     return new RiskEntity
                     {

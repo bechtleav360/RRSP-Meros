@@ -51,7 +51,9 @@
     <Member Name="IllnessIsNotChecked" Description="Krankheit wird nicht kontrolliert" />
     <Member Name="InNormalCasesDoesntRequireToWriteAnyThingHereOnlyUseIfYouWantToGiveAdditionalDescription" Description="Im Normalfall ist es nicht erforderlich, hier etwas zu schreiben. Verwenden Sie es nur, wenn Sie eine zusätzliche Beschreibung geben wollen." />
     <Member Name="IsOverlappingWithOtherAbsenceTime" Description="Überschneidet sich mit anderen Abwesenheitszeiten" />
+    <Member Name="Next" Description="Nächster" />
     <Member Name="Present" Description="Anwesend" />
+    <Member Name="Previous" Description="Vorherige" />
     <Member Name="SelectedTaskIsNotBookableForAbsenceTime" Description="Ausgewählte Aufgabe ist nicht für Abwesenheitszeit buchbar" />
     <Member Name="ThisEmailWillNotSavedInDatabaseButYouWillGetACopyAsCC" Description="Diese E-Mail wird nicht in der Datenbank gespeichert, aber Sie erhalten eine Kopie als CC." />
     <Member Name="Today" Description="Heute" />
@@ -128,7 +130,6 @@
     <Member Name="RiskAssessment" Description="Risikobewertung" />
     <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
     <Member Name="Schedules" Description="Zeitpläne" />
-    <Member Name="Select0" Description="Wählen Sie {0}" />
     <Member Name="ShowAdvancedFields" Description="Erweiterte Felder anzeigen" />
     <Member Name="StakeholdersAndGovernance" Description="Stakeholder und Governance" />
     <Member Name="Summary" Description="Zusammenfassung" />
@@ -262,6 +263,7 @@
   </Type>
   <Type Name="GoalMessage">
     <Member Name="CompletedGoals" Description="Erreichte Ziele" />
+    <Member Name="Progress" Description="Fortschritt" />
     <Member Name="UpdatingByGoals" Description="Aktualisieren nach Zielen" />
   </Type>
   <Type Name="GoalOperation">
@@ -297,6 +299,23 @@
   <Type Name="PlanBaselineOperation">
     <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PlanLevel" Description="Plan-Ebene">
+    <Member Name="Epic" Description="Epic" />
+    <Member Name="OrganizationalPortfolio" Description="Organisatorisches Portfolio" />
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="SubTask" Description="Untergeordnete Aufgabe" />
+    <Member Name="Task" Description="Aufgabe" />
+    <Member Name="UseCase" Description="Anwendungsfall" />
+  </Type>
+  <Type Name="PlanLevelColorConfigEntity" Description="Farbkonfiguration auf Planebene" PluralDescription="Farbkonfigurationen auf Planebene">
+    <Member Name="ColorHex" Description="Farbe hex" />
+    <Member Name="Level" Description="Ebene" />
+  </Type>
+  <Type Name="PlanLevelColorConfigOperation">
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PlannerView" Description="Planer-Ansicht">
@@ -415,7 +434,6 @@
     <Member Name="RiskAssessment" Description="Risikobewertung" />
     <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
     <Member Name="Scope" Description="Umfang" />
-    <Member Name="Select0" Description="Wählen Sie {0}" />
     <Member Name="Summary" Description="Zusammenfassung" />
     <Member Name="ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in Chartas verwendet, wenn Sie ihn ändern, wird er überall geändert." />
     <Member Name="TimeFrame" Description="Zeitlicher Rahmen" />
@@ -638,14 +656,17 @@
     <Member Name="_0RowsAlreadyExistAndAreNotImported" Description="{0} Zeilen sind bereits vorhanden und werden nicht importiert." />
     <Member Name="_0RowsAreImported" Description="{0} Zeilen werden importiert." />
     <Member Name="_0RowsHaveErrorAndAreNotImported" Description="{0} Zeilen sind fehlerhaft und werden nicht importiert." />
+    <Member Name="AccomplishedGoals" Description="Erreichte Ziele" />
     <Member Name="AddChild" Description="Kind hinzufügen" />
     <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
     <Member Name="Chart" Description="Diagramm" />
     <Member Name="Child" Description="Kind" />
     <Member Name="ChildOf0" Description="Kind von {0}" />
+    <Member Name="Collapse" Description="Ausblenden" />
     <Member Name="CollapseLevel0" Description="Ebene {0} ausblenden" />
     <Member Name="DownloadTemplate" Description="Vorlage herunterladen" />
     <Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
+    <Member Name="Expand" Description="Expandieren" />
     <Member Name="ExpandLevel0" Description="Ebene {0} erweitern " />
     <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
     <Member Name="Hide" Description="Verstecken" />
@@ -807,6 +828,7 @@
   </Type>
   <Type Name="ResourcePlanMessage">
     <Member Name="AbsenceOverview" Description="Abwesenheitsübersicht" />
+    <Member Name="ActiveProjects" Description="Aktive Projekte" />
     <Member Name="AddProjects" Description="Projekte hinzufügen" />
     <Member Name="ApplyFilters" Description="Filter anwenden" />
     <Member Name="AreYouSureYouWantToRemove0ProjectFrom1Group" Description="Sind Sie sicher, dass Sie das Projekt {0} aus der Gruppe {1} entfernen möchten?" />
@@ -818,15 +840,24 @@
     <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
     <Member Name="From0To1" Description="Von {0} bis {1}" />
     <Member Name="GetDefault" Description="Default übernehmen" />
+    <Member Name="GoodAfternoon0" Description="Guten Tag, {0}!" />
+    <Member Name="GoodMorning0" Description="Guten Morgen, {0}!" />
+    <Member Name="HeresYourWorkOverviewForToday" Description="Hier ist Ihre Arbeitsübersicht für heute" />
     <Member Name="HideFilter" Description="Filter ausblenden" />
     <Member Name="HideUsers" Description="Benutzer ausblenden" />
     <Member Name="HolidayAndAbsences" Description="Urlaub und Abwesenheiten" />
+    <Member Name="Items" Description="Artikel" />
     <Member Name="LoseChangesAndContinue" Description="Änderungen verlieren und fortfahren" />
+    <Member Name="NeedsAttention" Description="Benötigt Aufmerksamkeit" />
+    <Member Name="Next" Description="Nächster" />
+    <Member Name="OnTrack" Description="Artikel auf der Spur" />
     <Member Name="OptionsForProjectMember" Description="Optionen für Projekt-Eigenschaft" />
     <Member Name="OtherAbsenceTimeCanNotSetOnHolidays" Description="Andere Abwesenheitszeiten können an Feiertagen nicht eingestellt werden" />
     <Member Name="OtherProjects" Description="Andere Projekte" />
     <Member Name="OutlookVacationsAreSyncedWithYourPlan" Description="Outlook-Ferien werden mit Ihrem Plan synchronisiert" />
     <Member Name="PDInDays" Description="PT in Tagen" />
+    <Member Name="Previous" Description="Vorherige" />
+    <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ProjectsCanNotHavePlannedTimeOnHolidays" Description="Projekte können keine geplante Zeit an Feiertagen haben" />
     <Member Name="PublicHolidays0" Description="Gesetzliche Feiertage {0}" />
     <Member Name="RemoveProject" Description="Projekt entfernen" />
@@ -842,8 +873,12 @@
     <Member Name="ThereAreSomeUnsavedPlansContinueAnyway" Description="Es gibt einige nicht gespeicherte Pläne, fahren Sie trotzdem fort?" />
     <Member Name="TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders" Description="Hierbei handelt es sich um Projekte, die derzeit in Planung sind, z. B. Projekte, die sich aus gewonnenen Ausschreibungen ergeben." />
     <Member Name="TimePerWeek" Description="Zeit pro Woche" />
+    <Member Name="TotalItems" Description="Artikel insgesamt" />
     <Member Name="UnsavedPlans" Description="Nicht gespeicherte Pläne" />
+    <Member Name="ViewDetail" Description="Detail ansehen" />
     <Member Name="WorkLoads" Description="Arbeitsbelastung" />
+    <Member Name="YourProjects" Description="Ihre Projekte" />
+    <Member Name="YourRole" Description="Ihre Rolle" />
   </Type>
   <Type Name="ResourcePlanModel" Description="Ressourcenplan">
     <Member Name="EndDate" Description="Enddatum" />
@@ -946,12 +981,17 @@
     <Member Name="ActionTracker" Description="Action Tracker" />
     <Member Name="CreateNewTask" Description="Neue Aufgabe erstellen" />
     <Member Name="HowIsYourMotivationToday" Description="Wie ist deine Motivation am heutigen Tag?" />
+    <Member Name="Lock" Description="Sperren" />
+    <Member Name="Next" Description="Nächster" />
     <Member Name="OnlyWorkingDaysOfTheWeekCanBeSelected" Description="Es können nur Werktage der Woche ausgewählt werden" />
     <Member Name="Person" Description="Person" />
+    <Member Name="Previous" Description="Vorherige" />
     <Member Name="ProjectSprintConfigurationIsEmpty" Description="Projekt-Sprint-Konfiguration ist leer" />
+    <Member Name="RemoveTask" Description="Aufgabe entfernen" />
     <Member Name="SelectParentTask" Description="Übergeordnete Aufgabe auswählen" />
     <Member Name="SelectTask" Description="Aufgabe auswählen ..." />
     <Member Name="SprintHUB" Description="Sprint HUB" />
+    <Member Name="UnLock" Description="Entsperren" />
     <Member Name="Week0" Description="Woche {0}" />
     <Member Name="WeeklyTarget" Description="Wöchentliches Ziel" />
     <Member Name="WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture" Description="Von welchen Probleme bist du aktuell betroffen oder siehst du in der Zukunft?" />
@@ -1044,6 +1084,7 @@
     <Member Name="Generate" Description="Generieren" />
     <Member Name="In0HeirarchyLevelCanNotBeMoreThan1Levels2" Description="In {0} kann die Hierarchieebene nicht mehr als {1} Ebenen umfassen.&#xA; {2}" />
     <Member Name="Info" Description="Info" />
+    <Member Name="ItemsOnTrack" Description="Artikel auf der Spur" />
     <Member Name="JiraIssuesAreChangedAfterSyncStart" Description="Jira-Issues werden nach dem Sync-Start geändert" />
     <Member Name="JiraProjectSettingsErrorCustomField0InIssueType1NotFound" Description="JIRA Projekt Einstellungen Fehler: Benutzerdefiniertes Feld {0} in Issue-Typ {1} nicht gefunden." />
     <Member Name="JiraSettingInSyncConfigIsEmpty" Description="Jira-Einstellung in der Sync-Konfiguration ist leer" />
@@ -1081,6 +1122,8 @@
     <Member Name="TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource" Description="Diese Arbeitspakete werden sowohl in Agile360 als auch in {0} aktualisiert, bitte wählen Sie die Sync-Quelle:" />
     <Member Name="TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList" Description="Das Arbeitspaket {0} wird als Voraussetzung verwendet, bitte bestätigen Sie, dass Sie es mit all seinen Kindern löschen und aus der Liste der Voraussetzungen entfernen möchten!" />
     <Member Name="ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet" Description="Um eine Zusammenfassung zu erhalten, sollten Startdatum, Enddatum und geplanter Aufwand für alle Knoten festgelegt werden." />
+    <Member Name="TotalItems" Description="Artikel insgesamt" />
+    <Member Name="TotalItemsNeedingAttention" Description="Benötigt Aufmerksamkeit" />
     <Member Name="TypeCanNotSetToEpic0" Description="Typ kann nicht auf Epic gesetzt werden.&#xA; {0}" />
     <Member Name="TypeMustSetToEpic0" Description="Typ muss auf Epic eingestellt sein.&#xA; {0}" />
     <Member Name="TypeMustSetToTask0" Description="Der Typ muss auf Task festgelegt sein. &#xA; {0} " />
