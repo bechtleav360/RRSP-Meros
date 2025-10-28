@@ -232,6 +232,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
     {
         new ConstructFrom<IDomainEntity>(StatusReportOperation.NewStatusReport)
         {
+            CanConstruct = e => PropertyRoute.Construct((StatusReportEntity r) => r.Domain).GetImplementations().Types.Contains(e.GetType()) ? null : DomainRoleMessage.NotSupportedFor0.NiceToString(e.GetType().NiceName()),
             Construct = (domain, args) =>
             {
                 var customer = args.TryGetArgC<Lite<CustomerEntity>>();
