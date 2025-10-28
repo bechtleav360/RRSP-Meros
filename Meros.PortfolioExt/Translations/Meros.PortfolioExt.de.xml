@@ -79,23 +79,6 @@
     <Member Name="ProjectInsideProgram" Description="Projekt im Programm" />
     <Member Name="StandaloneProject" Description="Eigenständiges Projekt" />
   </Type>
-  <Type Name="PlanLevel" Description="Plan-Ebene">
-    <Member Name="Epic" Description="Epic" />
-    <Member Name="OrganizationalPortfolio" Description="Organisatorisches Portfolio" />
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Program" Description="Programm" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="SubTask" Description="Teilaufgabe" />
-    <Member Name="Task" Description="Aufgabe" />
-    <Member Name="UseCase" Description="Anwendungsfall" />
-  </Type>
-  <Type Name="PlanLevelColorConfigEntity" Description="Farbkonfiguration auf Planebene" PluralDescription="Farbkonfigurationen auf Planebene">
-    <Member Name="ColorHex" Description="Farbe hex" />
-    <Member Name="Level" Description="Niveau" />
-  </Type>
-  <Type Name="PlanLevelColorConfigOperation">
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="PlannedBudgetEntity" Description="geplante Budget" PluralDescription="Geplante Budgets" Gender="n">
     <Member Name="BudgetAmount" Description="Betrag des Budgets" />
     <Member Name="EndDate" Description="Enddatum" />
@@ -268,24 +251,47 @@
   <Type Name="ProjectInitiationMessage">
     <Member Name="ApprovingAuthorityPlaceholder" Description="Der zuständige Entscheidungsträger, wie durch die Führungsstruktur vorgegeben." />
     <Member Name="AssumptionsPlaceholder" Description="In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;" />
+    <Member Name="Back" Description="Zurück" />
     <Member Name="BusinessNeedProblemOpportunity" Description="Geschäftsbedarf /Problem / Möglichkeit" />
+    <Member Name="Connections" Description="Verbindungen" />
     <Member Name="ConstraintsPlaceholder" Description="Beschreiben Sie alle wichtigen Restriktionen in Bezug auf Zeitplan, Budget, Ressourcen oder zu verwendende bzw. zu beschaffende Produkte. Sie können entscheidungs- und compliancebezogene Restriktionen darstellen, sowie solche, die sich aus der Organisation und dem externen Umfeld ergeben." />
+    <Member Name="Context" Description="Kontext" />
     <Member Name="ContextSituationPlaceholder" Description="Beschreiben Sie den Grund, aus dem das Projekt initiiert werden sollte. Beschreiben Sie die Situation, die durch das Projekt angegangen wird, z. B. in dem es auf einen geschäftlichen Bedarf reagiert, eine Antwort auf ein Problem liefert oder eine Möglichkeit nutzt. Der Kontext des Projekts kann durch eine Kombination der oben genannten Szenarien beschrieben werden." />
     <Member Name="DateOfRequestPlaceholder" Description="Datum, an dem der Projektinitiierungsantrag ausgefüllt wird." />
+    <Member Name="DefineTheBasicPropertiesOfTheProject" Description="Definieren der grundlegenden Eigenschaften des Projekts" />
+    <Member Name="DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems" Description="Definieren Sie die Abhängigkeiten und Verbindungen zu anderen Projekten oder Systemen." />
+    <Member Name="DefineTheFinancialAndHumanResourcesForTheProject" Description="Definieren Sie die finanziellen und personellen Ressourcen für das Projekt." />
+    <Member Name="DeliveryDate" Description="Liefertermin" />
+    <Member Name="DescribeTheProjectSpecificContextAndFrameworkConditions" Description="Beschreiben Sie den projektspezifischen Kontext und die Rahmenbedingungen." />
+    <Member Name="Effort" Description="Aufwand" />
+    <Member Name="EnterTheBasicProjectInformationAccordingToThePMFlexMethodology" Description="Geben Sie die grundlegenden Projektinformationen gemäß der PMFlex-Methodik ein." />
     <Member Name="EstimatedEffortPlaceholder" Description="Grobe Schätzungen in Personentagen. Falls bekannt, sollten alle anderen Kosten angegeben werden." />
     <Member Name="HighLevel" Description="High level" />
     <Member Name="ImpactPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
     <Member Name="InitiatorPlaceholder" Description="Die Organisation, die das Projekt finanziert und der Hauptnutzenträger der Ergebnisse des Projekts ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des Projekts, die Projekteignerin bzw. den Projekteigner (PO)." />
     <Member Name="LegalBasisPlaceholder" Description="Benennen Sie, falls vorhanden, die Rechtsgrundlage für den Projektinitiierungsantrag. Stellen Sie die Verbindung zu den strategischen Zielen der Organisation dar. Kann in Form einer Weisung durch die Behörden- oder Geschäftsleitung der Organisation vorliegen." />
+    <Member Name="Manager" Description="Manager" />
+    <Member Name="MasterData" Description="Stammdaten" />
+    <Member Name="Next" Description="Nächster" />
     <Member Name="OrganizationUnitPlaceholder" Description="Organisationseinheit (z. B. Referat, Abteilung), die das Projekt anfordert." />
     <Member Name="OutcomesPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
+    <Member Name="Overview" Description="Überblick" />
     <Member Name="PleaseProvideTheReasonForDecliningTheRequest" Description="Bitte geben Sie den Grund für die Ablehnung der Anfrage an:" />
+    <Member Name="PMFlexRolesAndResponsibilities" Description="PMFlex-Rollen und Verantwortlichkeiten" />
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="ProjectBasics" Description="Grundlagen des Projekts" />
+    <Member Name="ProjectOverview" Description="Projektübersicht" />
     <Member Name="ProjectOwnerPlaceholder" Description="Die Organisation, die das Projekt finanziert und der Hauptnutzenträger der Ergebnisse des Projekts ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des Projekts, die Projekteignerin bzw. den Projekteigner (PO)." />
     <Member Name="ProjectTitlePlaceholder" Description="Vorschlag für einen Titel des Projekts" />
+    <Member Name="Responibilities" Description="Zuständigkeiten" />
+    <Member Name="ResscourceAndBudget" Description="Ressourcen und Budget" />
+    <Member Name="ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation" Description="Überprüfen Sie alle Einträge und vervollständigen Sie die PMFlex-Projektdokumentation." />
     <Member Name="RisksPlaceholder" Description="Fügen Sie alle anfänglich identifizierten Risiken hinzu. Konzentrieren Sie sich auf geschäftliche Risiken." />
     <Member Name="SolutionProviderPlaceholder" Description="Die das Projekt durchführende und für die von der Projekteignerin bzw.  dem Projekteigner (PO) angeforderten Liefergegenstände verantwortliche Organisationseinheit benennt eine Person, die als Lieferantin bzw. Lieferant fungiert, nämlich die Lösungsanbieterin bzw. den Lösungsanbieter (SP)." />
     <Member Name="SuccessCriteriaPlaceholder" Description="In diesem Abschnitt sollten die übergeordneten Erfolgskriterien der geplanten Lösung beschrieben werden. Zumindest einige dieser Erfolgskriterien sollten mit den erwarteten Ergebnissen in Verbindung stehen. Betrachten Sie Erfolgskriterien als die Kriterien, anhand derer die geplante Lösung als Erfolg oder Misserfolg bewertet werden kann." />
     <Member Name="TargetDeliveryDatePlaceholder" Description="Datum, an dem die Projektlieferung benötigt wird." />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="ProjectInitiationRequestLiteModel" Description="Projektinitiierungsanfrage lite">
     <Member Name="Portfolio" Description="Portfolio" />

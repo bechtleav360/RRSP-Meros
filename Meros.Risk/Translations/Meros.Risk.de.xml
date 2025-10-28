@@ -181,6 +181,7 @@
     <Member Name="MeasureEvaluation" Description="Maßnahmen Bewertung" />
     <Member Name="MeasureIsNotDefined" Description="Maßnahme ist nicht definiert" />
     <Member Name="OnlyEscalatedRiskCanDeescalte" Description="Nur ein eskaliertes Risiko kann deeskalieren" />
+    <Member Name="OpenRisks" Description="Offene Risiken" />
     <Member Name="ParentPortfolioNotFound" Description="Übergeordnetes Portfolio nicht gefunden" />
     <Member Name="PlanningOfMeasures" Description="Planung von Maßnahmen" />
     <Member Name="PreventiveMeasureCost" Description="Kosten für Präventivmaßnahmen" />
@@ -189,6 +190,7 @@
     <Member Name="ReducedRiskPercent" Description="Reduziertes Risiko Prozent" />
     <Member Name="ReducedRiskValue" Description="Reduzierter Risikowert" />
     <Member Name="RiskAssessment" Description="Risikobewertung" />
+    <Member Name="RiskFromProtocolPoint0" Description="Risiko aus Protokollpunkt: {0}" />
     <Member Name="RiskIdentification" Description="Risikoidentifikation" />
     <Member Name="RiskManagement" Description="RISIKO-Management" />
     <Member Name="RiskManagementSettingsIsEmpty" Description="Die Risikomanagement-Einstellungen sind leer, bitte vervollständigen Sie die Risikomanagement-Einstellungen im Projekt." />

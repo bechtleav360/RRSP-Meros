@@ -262,6 +262,8 @@ public enum RiskMessage
     ThereIsNotAnyEscalationTo0,
     ParentPortfolioNotFound,
     OpenRisks,
+    [Description("Risk from protocol point: {0}")]
+    RiskFromProtocolPoint0
 }
 
 public class RiskManagementEmbedded : EmbeddedEntity
