@@ -60,7 +60,7 @@ public class StakeholderEntity : Entity
     public StakeholderContactGroup ContactGroup { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Member}");
+    public override string ToString() => As.Expression(() => $"{Name}");
 
     protected override void PreSaving(PreSavingContext ctx)
     {
