@@ -18,6 +18,8 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import SelectorModal from '@framework/SelectorModal';
 import { AccessibleTable, AccessibleRow } from '../../../Framework/Signum/React/Basics/AccessibleTable';
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import OrderPosition from '../../Meros.Project/Orders/Templates/OrderPosition';
+import { queryAllowedInContext, queryContexts } from '@framework/Reflection';
 
 
 export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element {
@@ -72,7 +74,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
         </div>}
         {isFull && <div className="col-sm-3">
           <FileLine ctx={ctx.subCtx(p => p.generatedFile)} readOnly hideIfNull />
-          {ProjectEntity.isLite(ctx.value.domain) && <div>
+          {ProjectEntity.isLite(ctx.value.domain) && queryAllowedInContext(OrderPositionEntity.typeName, ctx.value.domain) && <div>
             <SearchValueLine ctx={ctx}
               findOptions={{
                 queryName: OrderPositionEntity,
