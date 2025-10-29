@@ -16,14 +16,14 @@ public static class PlannedCapacityLogic
         MixinDeclarations.AssertDeclared(typeof(PlanningRoleEntity), typeof(PlanningRolePlannedCapacityMixin));
 
         sb.Include<PlannedCapacityEntity>()
-            .WithUniqueIndex(c => new { c.Source, c.Role })
-            .WithLiteModel(c => new PlannedCapacityLiteModel { Source = c.Source, Role = c.Role })
+            .WithUniqueIndex(c => new { c.Domain, c.Role })
+            .WithLiteModel(c => new PlannedCapacityLiteModel { Source = c.Domain, Role = c.Role })
             .WithQuery(() => e => new
             {
                 Entity = e,
                 e.Id,
                 e.Role,
-                e.Source,
+                e.Domain,
                 e.StartDate,
                 e.EndDate,
                 e.CapacityAmount

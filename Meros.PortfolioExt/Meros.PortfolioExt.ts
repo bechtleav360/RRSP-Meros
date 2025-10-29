@@ -45,15 +45,14 @@ export type EvaluationValue =
   "High";
 
 export const InitiationRequestEntity: Type<InitiationRequestEntity> = new Type<InitiationRequestEntity>("InitiationRequest");
-export interface InitiationRequestEntity extends Entities.Entity, Project.IDomainEntity {
+export interface InitiationRequestEntity extends Entities.Entity {
   Type: "InitiationRequest";
+  creationDate: string /*DateTime*/;
   state: ProjectInitiationRequestState;
-  type: InitiationRequestType;
   priority: number | null;
-  portfolio: Entities.Lite<Project.PortfolioEntity> | null;
-  parentProgramInitiationRequest: Entities.Lite<InitiationRequestEntity> | null;
-  assignedProject: Entities.Lite<Project.ProjectEntity> | null;
-  assignedProgram: Entities.Lite<Project.ProgramEntity> | null;
+  parentDomain: Entities.Lite<Project.IDomainEntity> | null;
+  fromDomain: Entities.Lite<Project.IDomainEntity>;
+  isLast: boolean;
   manager: Entities.Lite<Authorization.UserEntity> | null;
   title: string;
   initiator: string | null;
@@ -84,6 +83,8 @@ export interface InitiationRequestEntity extends Entities.Entity, Project.IDomai
 }
 
 export namespace InitiationRequestOperation {
+  export const CreateInitRequestFromProject : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProjectEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitRequestFromProject");
+  export const CreateInitRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitRequestFromProgram");
   export const Save : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Request");
   export const StartEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.StartEvaluation");
@@ -92,22 +93,13 @@ export namespace InitiationRequestOperation {
   export const Decline : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Decline");
   export const Suspend : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Suspend");
   export const Retry : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Retry");
-  export const CreateProgram : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateProgram");
-  export const CreateProject : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateProject");
-  export const SelectProject : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.SelectProject");
   export const Delete : Operations.DeleteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Delete");
 }
-
-export const InitiationRequestType: EnumType<InitiationRequestType> = new EnumType<InitiationRequestType>("InitiationRequestType");
-export type InitiationRequestType =
-  "StandaloneProject" |
-  "Program" |
-  "ProjectInsideProgram";
 
 export const PlannedBudgetEntity: Type<PlannedBudgetEntity> = new Type<PlannedBudgetEntity>("PlannedBudget");
 export interface PlannedBudgetEntity extends Entities.Entity {
   Type: "PlannedBudget";
-  source: Entities.Lite<Project.IDomainEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
   budgetAmount: number;
@@ -128,7 +120,7 @@ export const PlannedCapacityEntity: Type<PlannedCapacityEntity> = new Type<Plann
 export interface PlannedCapacityEntity extends Entities.Entity {
   Type: "PlannedCapacity";
   role: Entities.Lite<CapacityRoleEntity>;
-  source: Entities.Lite<Project.IDomainEntity> | null;
+  domain: Entities.Lite<Project.IDomainEntity> | null;
   parent: Entities.Lite<PlannedCapacityEntity> | null;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
@@ -157,39 +149,6 @@ export interface PlanningRolePlannedCapacityMixin extends Entities.MixinEntity {
   Type: "PlanningRolePlannedCapacityMixin";
   capacity: Entities.Lite<PlannedCapacityEntity> | null;
 }
-
-export const PortfolioApprovalDetailEmbedded: Type<PortfolioApprovalDetailEmbedded> = new Type<PortfolioApprovalDetailEmbedded>("PortfolioApprovalDetailEmbedded");
-export interface PortfolioApprovalDetailEmbedded extends Entities.EmbeddedEntity {
-  Type: "PortfolioApprovalDetailEmbedded";
-  initiationRequest: Entities.Lite<InitiationRequestEntity>;
-  portfolio: Entities.Lite<Project.PortfolioEntity>;
-}
-
-export const PortfolioApprovalEntity: Type<PortfolioApprovalEntity> = new Type<PortfolioApprovalEntity>("PortfolioApproval");
-export interface PortfolioApprovalEntity extends Entities.Entity {
-  Type: "PortfolioApproval";
-  date: string /*DateTime*/;
-  state: PortfolioApprovalState;
-  participants: Entities.MList<Authorization.UserEntity>;
-  initiationRequests: Entities.MList<PortfolioApprovalDetailEmbedded>;
-  description: string | null;
-}
-
-export namespace PortfolioApprovalMessage {
-  export const AllInitiationRequestsShouldBeApprovedDeclinedOrSuspended: MessageKey = new MessageKey("PortfolioApprovalMessage", "AllInitiationRequestsShouldBeApprovedDeclinedOrSuspended");
-  export const InitiationRequestsListIsEmpty: MessageKey = new MessageKey("PortfolioApprovalMessage", "InitiationRequestsListIsEmpty");
-}
-
-export namespace PortfolioApprovalOperation {
-  export const Save : Operations.ExecuteSymbol<PortfolioApprovalEntity> = registerSymbol("Operation", "PortfolioApprovalOperation.Save");
-  export const FinishApproval : Operations.ExecuteSymbol<PortfolioApprovalEntity> = registerSymbol("Operation", "PortfolioApprovalOperation.FinishApproval");
-  export const Delete : Operations.DeleteSymbol<PortfolioApprovalEntity> = registerSymbol("Operation", "PortfolioApprovalOperation.Delete");
-}
-
-export const PortfolioApprovalState: EnumType<PortfolioApprovalState> = new EnumType<PortfolioApprovalState>("PortfolioApprovalState");
-export type PortfolioApprovalState =
-  "Open" |
-  "Finished";
 
 export const PortfolioDimensionScoreEmbedded: Type<PortfolioDimensionScoreEmbedded> = new Type<PortfolioDimensionScoreEmbedded>("PortfolioDimensionScoreEmbedded");
 export interface PortfolioDimensionScoreEmbedded extends Entities.EmbeddedEntity {
@@ -379,17 +338,8 @@ export namespace ProjectInitiationMessage {
   export const Portfolio: MessageKey = new MessageKey("ProjectInitiationMessage", "Portfolio");
   export const Type: MessageKey = new MessageKey("ProjectInitiationMessage", "Type");
   export const Title: MessageKey = new MessageKey("ProjectInitiationMessage", "Title");
-}
-
-export const ProjectInitiationRequestLiteModel: Type<ProjectInitiationRequestLiteModel> = new Type<ProjectInitiationRequestLiteModel>("ProjectInitiationRequestLiteModel");
-export interface ProjectInitiationRequestLiteModel extends Entities.ModelEntity {
-  Type: "ProjectInitiationRequestLiteModel";
-  state: ProjectInitiationRequestState;
-  portfolio: Entities.Lite<Project.PortfolioEntity> | null;
-  project: Entities.Lite<Project.ProjectEntity> | null;
-  type: InitiationRequestType;
-  title: string;
-  totalScore: number | null;
+  export const Parent0: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent0");
+  export const From0: MessageKey = new MessageKey("ProjectInitiationMessage", "From0");
 }
 
 export const ProjectInitiationRequestState: EnumType<ProjectInitiationRequestState> = new EnumType<ProjectInitiationRequestState>("ProjectInitiationRequestState");
@@ -400,8 +350,7 @@ export type ProjectInitiationRequestState =
   "EvaluationFinished" |
   "Suspended" |
   "Approved" |
-  "Declined" |
-  "Created";
+  "Declined";
 
 export namespace ProjectInitRequestMessage {
   export const Criteria: MessageKey = new MessageKey("ProjectInitRequestMessage", "Criteria");

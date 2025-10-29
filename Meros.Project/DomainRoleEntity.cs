@@ -68,6 +68,7 @@ public class MemberEntity : Entity, IDomainMember
     public Lite<DomainRoleEntity>? Role { get; set; }
     public bool Deleted { get; set; }
 
+    /*TODO DELETE BEING*/
     public ProtocolAccess ProtocolAccess { get; set; }
 
     public bool HasBillingAccess { get; set; }
@@ -75,6 +76,7 @@ public class MemberEntity : Entity, IDomainMember
     public bool OnlySamePractice { get; set; }
 
     public ProjectAccessType ProjectAccess { get; set; }
+    /*TODO DELETE END*/
 
     [StringLengthValidator(Max = 100)]
     public string? Abbreviation { get; set; }
@@ -89,6 +91,7 @@ public class MemberEntity : Entity, IDomainMember
 
     [Description("Don't delete on Sync")]
     public bool DontDeleteOnSync { get; set; }
+
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {

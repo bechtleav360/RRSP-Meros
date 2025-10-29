@@ -4,23 +4,22 @@ using Signum.Authorization;
 namespace Meros.PortfolioExt;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class InitiationRequestEntity : Entity, IDomainEntity
+public class InitiationRequestEntity : Entity
 {
-    public ProjectInitiationRequestState State { get; set; }
 
-    public InitiationRequestType Type { get; set; }
+    public DateTime CreationDate { get; private set; } = Clock.Now;
+
+    public ProjectInitiationRequestState State { get; set; }
     
     public int? Priority { get; set; }
 
-    public Lite<PortfolioEntity>? Portfolio  { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity>? ParentDomain  { get; set; }
 
-    public Lite<InitiationRequestEntity>? ParentProgramInitiationRequest { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity> FromDomain { get; set; }
 
-    [UniqueIndex]
-    public Lite<ProjectEntity>? AssignedProject { get; set; }
-
-    [UniqueIndex]
-    public Lite<ProgramEntity>? AssignedProgram { get; set; }
+    public bool IsLast { get; set; }
 
     public Lite<UserEntity>? Manager { get; set; }
     
@@ -106,7 +105,7 @@ public class InitiationRequestEntity : Entity, IDomainEntity
         if (pi.Name == nameof(EvaluationCriteriaValues) || pi.Name == nameof(EvaluationDimensionScores) || pi.Name == nameof(TotalScore))
             return !(State == ProjectInitiationRequestState.InEvaluation);
 
-        if (pi.Name == nameof(Portfolio))
+        if (pi.Name == nameof(ParentDomain))
             return !(State == ProjectInitiationRequestState.EvaluationFinished);
 
         return !(State == ProjectInitiationRequestState.Draft);
@@ -114,22 +113,18 @@ public class InitiationRequestEntity : Entity, IDomainEntity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if(pi.Name == nameof(Portfolio))
+        if(pi.Name == nameof(ParentDomain))
         {
-            if (Type is InitiationRequestType.Program or InitiationRequestType.StandaloneProject)
+            if (State is ProjectInitiationRequestState.Approved)
             {
-                if (State == ProjectInitiationRequestState.EvaluationFinished && Validator.InModelBinder)
-                    return null;
-
-                return (pi, Portfolio).IsSetOnlyWhen(State is ProjectInitiationRequestState.Approved or ProjectInitiationRequestState.Created);
-            }
-            else if (Type is InitiationRequestType.ProjectInsideProgram)
-            {
-                if (Portfolio != null)
+                if (ParentDomain == null)
                     return ValidationMessage._0IsEmpty.NiceToString(pi.NiceName());
             }
-            else 
-                throw new UnexpectedValueException(Type);
+
+            if(ParentDomain is Lite<ProgramEntity> && FromDomain is Lite<ProgramEntity>)
+            {
+                return ValidationMessage._0ShouldBe1.NiceToString(pi.NiceName(), typeof(PortfolioEntity).NicePluralName());
+            }
         }
 
         return base.PropertyValidation(pi);
@@ -167,6 +162,8 @@ public enum EvaluationValue
 [AutoInit]
 public static class InitiationRequestOperation
 {
+    public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProjectEntity> CreateInitRequestFromProject;
+    public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProgramEntity> CreateInitRequestFromProgram;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Save;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Request;
     public static readonly ExecuteSymbol<InitiationRequestEntity> StartEvaluation;
@@ -175,9 +172,6 @@ public static class InitiationRequestOperation
     public static readonly ExecuteSymbol<InitiationRequestEntity> Decline;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Suspend;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Retry;
-    public static readonly ExecuteSymbol<InitiationRequestEntity> CreateProgram;
-    public static readonly ExecuteSymbol<InitiationRequestEntity> CreateProject;
-    public static readonly ExecuteSymbol<InitiationRequestEntity> SelectProject;
     public static readonly DeleteSymbol<InitiationRequestEntity> Delete;
 }
 
@@ -216,7 +210,6 @@ public enum ProjectInitiationRequestState
     Suspended,
     Approved,
     Declined,
-    Created,
 }
 
 public enum DocumentSensitivity
@@ -299,26 +292,8 @@ public enum ProjectInitiationMessage
     Portfolio,
     Type, 
     Title,
-}
-
-public class ProjectInitiationRequestLiteModel : ModelEntity
-{
-    public ProjectInitiationRequestState State { get; set; }
-    public Lite<PortfolioEntity>? Portfolio { get; set; }
-    public Lite<ProjectEntity>? Project { get; set; }
-    public InitiationRequestType Type { get; set; }
-    [StringLengthValidator(Max = 200)]
-    public string Title { get; set; }
-    [NumberBetweenValidator(0, 100)]
-    public int? TotalScore { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Title);
-}
-
-public enum InitiationRequestType
-{
-    StandaloneProject,
-    Program,
-    ProjectInsideProgram
+    [Description("Parent {0}")]
+    Parent0,
+    [Description("From {0}")]
+    From0
 }
