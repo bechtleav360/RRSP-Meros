@@ -20,10 +20,10 @@ export default function ProjectPrioritization(p: { ctx: TypeContext<ProjectPrior
 
   var projects = useAPI(() => dimensions && Finder.getResultTable({
     queryName: InitiationRequestEntity,
-    filterOptions: [{ token: InitiationRequestEntity.token(a => a.portfolio), value: p.ctx.value.portfolio, frozen: true }],
+    filterOptions: [{ token: InitiationRequestEntity.token(a => a.parentDomain), value: p.ctx.value.portfolio, frozen: true }],
     columnOptionsMode: "ReplaceAll",
-      columnOptions: [
-          InitiationRequestEntity.token(a => a.entity.priority),
+    columnOptions: [
+      InitiationRequestEntity.token(a => a.entity.priority),
       ...dimensions.map(dim => softCast<ColumnOption>({
         token: InitiationRequestEntity.token(a => a.entity).indexer(ProjectInitRequestMessage.Dimension.name, getToString(dim))
       }))
@@ -49,8 +49,9 @@ export default function ProjectPrioritization(p: { ctx: TypeContext<ProjectPrior
 
   const forceUpdate = useForceUpdate();
 
-    const ctx = p.ctx.subCtx({
-        formGroupStyle: 'Basic'   });
+  const ctx = p.ctx.subCtx({
+    formGroupStyle: 'Basic'
+  });
   return (
     <div>
       <div className="row">
@@ -60,45 +61,40 @@ export default function ProjectPrioritization(p: { ctx: TypeContext<ProjectPrior
         <div className="col-sm-4">
           <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />
         </div>
-          </div>
+      </div>
 
-          <div className="row">
-              <div className="col-sm-6">
-                  <EntityStrip ctx={ctx.subCtx(a => a.projects)} vertical remove={false} create={false} onChange={() => {
-                      var currentOrder = projects?.rows.orderBy(a => a.columns[0]).map(a => a.entity?.id).join(", ");
-                      var newORder = ctx.value.projects.map(a => a.element.id).join(", ");
+      <div className="row">
+        <div className="col-sm-6">
+          <EntityStrip ctx={ctx.subCtx(a => a.projects)} vertical remove={false} create={false} onChange={() => {
+            var currentOrder = projects?.rows.orderBy(a => a.columns[0]).map(a => a.entity?.id).join(", ");
+            var newORder = ctx.value.projects.map(a => a.element.id).join(", ");
 
-                      ctx.value.hasChanges = currentOrder != newORder;
-                      ctx.value.modified = true;
-                      forceUpdate();
+            ctx.value.hasChanges = currentOrder != newORder;
+            ctx.value.modified = true;
+            forceUpdate();
 
-                  }}
-                      findOptions={{
-                          queryName: InitiationRequestEntity,
-                          filterOptions: [
-                              { token: InitiationRequestEntity.token(p => p.portfolio), value: ctx.value.portfolio, frozen: true },
-                          ]
-                      }}
+          }}
+            findOptions={{
+              queryName: InitiationRequestEntity,
+              filterOptions: [
+                { token: InitiationRequestEntity.token(p => p.parentDomain), value: ctx.value.portfolio, frozen: true },
+              ]
+            }}
 
-                      onItemContainerHtmlAttributes={pir => ({
-                          onMouseEnter: () => setHover(pir),
-                          onMouseLeave: () => setHover(null)
-                      })}
-                  />
-                  {dimensions && projects && <RadarChart dimension={dimensions} w={400} h={400}
-                      projects={projectsPacks?.orderByDescending(a => a.dimensions.sum(a => a.score ?? 0)) ?? []} />
-                  }
-              </div>
-              <div className="col-sm-6">
-                  <AutoLine ctx={ctx.subCtx(a => a.comment)} mandatory={p.ctx.value.hasChanges}  />
-                  <AutoLine ctx={ctx.subCtx(a => a.declineComment)} hideIfNull />
-              </div>
-          </div>
-
-     
-
-    
-
+            onItemContainerHtmlAttributes={pir => ({
+              onMouseEnter: () => setHover(pir),
+              onMouseLeave: () => setHover(null)
+            })}
+          />
+          {dimensions && projects && <RadarChart dimension={dimensions} w={400} h={400}
+            projects={projectsPacks?.orderByDescending(a => a.dimensions.sum(a => a.score ?? 0)) ?? []} />
+          }
+        </div>
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(a => a.comment)} mandatory={p.ctx.value.hasChanges} />
+          <AutoLine ctx={ctx.subCtx(a => a.declineComment)} hideIfNull />
+        </div>
+      </div>
     </div>
   );
 }

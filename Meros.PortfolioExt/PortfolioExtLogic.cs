@@ -11,16 +11,8 @@ namespace Meros.PortfolioExt;
 public static class PortfolioExtLogic
 {
     [AutoExpressionField]
-    public static decimal Budget(this PortfolioEntity portafoli) =>
-        As.Expression(() => Database.Query<PlannedBudgetEntity>().Where(a => a.Source.Is(portafoli)).Sum(b => b.BudgetAmount));
-
-    [AutoExpressionField]
-    public static IQueryable<InitiationRequestEntity> InitiationRequests(this PortfolioEntity e) =>
-        As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.Portfolio.Is(e)));
-
-    [AutoExpressionField]
-    public static InitiationRequestEntity? InitiationRequest(this IDomainEntity e) =>
-        As.Expression(() => Database.Query<InitiationRequestEntity>().SingleOrDefault(a => a.AssignedProgram.Is(e) || a.AssignedProject.Is(e)));
+    public static decimal Budget(this IDomainEntity domain) =>
+        As.Expression(() => Database.Query<PlannedBudgetEntity>().Where(a => a.Domain.Is(domain)).Sum(b => b.BudgetAmount));
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> SubPortfolios(this PortfolioEntity p) =>
@@ -33,7 +25,7 @@ public static class PortfolioExtLogic
 
     [AutoExpressionField]
     public static decimal AllocatedBudget(this PortfolioEntity e) =>
-        As.Expression(() => e.SubPortfolios().Sum(a => a.Budget()) + e.InitiationRequests().Sum(b => b.Budget()));
+        As.Expression(() => e.SubPortfolios().Sum(a => a.Budget()) + e.Programs().Sum(b => b.Budget()) + e.Projects().Sum(b => b.Budget()));
 
     [AutoExpressionField]
     public static decimal Consumed(this PortfolioEntity e) =>
@@ -88,7 +80,9 @@ public static class PortfolioExtLogic
 
 
 
-        QueryLogic.Expressions.Register((IDomainEntity e) => e.InitiationRequest());
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.IncomingInitiationRequests()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyLastInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
         QueryLogic.Expressions.Register((PortfolioEntity e) => e.Status());
         QueryLogic.Expressions.Register((PortfolioEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
         QueryLogic.Expressions.Register((PortfolioEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
@@ -103,7 +97,7 @@ public static class PortfolioExtLogic
           {
               Entity = e,
               e.Id,
-              e.Source,
+              e.Domain,
               e.StartDate,
               e.EndDate,
               e.BudgetAmount
@@ -125,7 +119,6 @@ public static class PortfolioExtLogic
 
         PortfolioGlobalConfigurationLogic.Start(sb);
         InitiationRequestLogic.Start(sb);
-        PortfolioApprovalLogic.Start(sb);
         ProjectPrioritizationLogic.Start(sb);
         PlannedCapacityLogic.Start(sb);
         PlanLevelColorConfigLogic.Start(sb);
@@ -135,19 +128,15 @@ public static class PortfolioExtLogic
 
     public static void RegisterTypeConditions()
     {
-        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
+        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.ParentDomain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
         DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition);
-
-        TypeConditionLogic.Register(DomainCondition.Domain_Read, (PortfolioApprovalEntity pa) => UserEntity.Current.Members().Any(m => m.Role!.Entity.Mixin<DomainRolePortfolioExtMixin>().Composition == AccessLevel.Read));
-        TypeConditionLogic.Register(DomainCondition.Domain_Write, (PortfolioApprovalEntity pa) => UserEntity.Current.Members().Any(m => m.Role!.Entity.Mixin<DomainRolePortfolioExtMixin>().Composition == AccessLevel.Write));
-        TypeConditionLogic.Register(DomainCondition.Domain_Admin, (PortfolioApprovalEntity pa) => UserEntity.Current.Members().Any(m => m.Role!.Entity.Mixin<DomainRolePortfolioExtMixin>().Composition == AccessLevel.Admin));
 
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Read) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Write) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Admin) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Admin));
 
-        DomainRoleLogic.RegisterDomain<PlannedBudgetEntity>(ir => ir.Source, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Realisation);
-        DomainRoleLogic.RegisterDomain<PlannedCapacityEntity>(ir => ir.Source!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Realisation);
+        DomainRoleLogic.RegisterDomain<PlannedBudgetEntity>(ir => ir.Domain, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Realisation);
+        DomainRoleLogic.RegisterDomain<PlannedCapacityEntity>(ir => ir.Domain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Realisation);
     }
 
     [AutoExpressionField]

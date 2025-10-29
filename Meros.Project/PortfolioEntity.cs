@@ -1,3 +1,4 @@
+using Microsoft.Graph.Drives.Item.Items.Item.Workbook.Functions.True;
 using Signum.Authorization;
 
 namespace Meros.Project;
@@ -126,6 +127,14 @@ public class ProgramEntity : Entity, IDomainEntity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
+
+    protected override bool IsPropertyReadonly(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Portfolio))
+            return true;
+
+        return base.IsPropertyReadonly(pi);
+    }
 }
 
 [AutoInit]
@@ -190,6 +199,14 @@ public class ProjectPortfolioMixin : MixinEntity
 
     public Lite<PortfolioEntity>? Portfolio { get; set; }
     public Lite<ProgramEntity>? Program { get; set; }
+
+    protected override bool IsPropertyReadonly(PropertyInfo pi)
+    {
+        if(pi.Name is nameof(Portfolio) or nameof(Program))
+                return true;
+
+        return base.IsPropertyReadonly(pi);
+    }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {

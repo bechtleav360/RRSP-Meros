@@ -8,7 +8,7 @@ export default function PlannedBudget(p: { ctx: TypeContext<PlannedBudgetEntity>
     <div>
       <div className="row">
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.source)} />
+          <AutoLine ctx={ctx.subCtx(a => a.domain)} />
         </div>
       </div>
       <div className="row">
