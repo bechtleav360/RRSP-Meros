@@ -144,12 +144,6 @@ public static class ProgramOperation
     public static readonly DeleteSymbol<ProgramEntity> Delete;
 }
 
-[AutoInit]
-public static class ProjectProgramOperation
-{
-    public static readonly ExecuteSymbol<ProjectEntity> MoveToProgram;
-}
-
 public enum PortfolioType
 {
     Portfolio,
@@ -197,29 +191,15 @@ public class ProjectPortfolioMixin : MixinEntity
     {
     }
 
-    public Lite<PortfolioEntity>? Portfolio { get; set; }
-    public Lite<ProgramEntity>? Program { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity>? ParentDomain { get; set; }
 
     protected override bool IsPropertyReadonly(PropertyInfo pi)
     {
-        if(pi.Name is nameof(Portfolio) or nameof(Program))
+        if(pi.Name is nameof(ParentDomain))
                 return true;
 
         return base.IsPropertyReadonly(pi);
-    }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name is nameof(Portfolio) or nameof(Program))
-        {
-            if (Portfolio == null && Program == null)
-                return ValidationMessage._0Or1ShouldBeSet.NiceToString(NicePropertyName(() => Portfolio), NicePropertyName(() => Program));
-
-            if (Portfolio != null && Program != null)
-                return ValidationMessage._0And1CanNotBeSetAtTheSameTime.NiceToString(NicePropertyName(() => Portfolio), NicePropertyName(() => Program));
-        }
-
-        return base.PropertyValidation(pi);
     }
 }
 

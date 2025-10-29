@@ -95,12 +95,7 @@ export namespace PortfolioExtClient {
         parent = await Finder.inDB(domain, ProgramEntity.token(p => p.entity.portfolio));
       }
       else if (ProjectEntity.isLite(domain)) {
-        var pair = await Finder.inDBMany(domain, {
-          program: ProjectEntity.token(p => p.entity).mixin(ProjectPortfolioMixin).append(a => a.program),
-          portfolio: ProjectEntity.token(p => p.entity).mixin(ProjectPortfolioMixin).append(a => a.portfolio),
-        });
-
-        parent = pair.portfolio ?? pair.program;
+        parent = await Finder.inDB(domain, ProjectEntity.token(p => p.entity).mixin(ProjectPortfolioMixin).append(a => a.parentDomain));
       }
       else
         throw `Unsupported source type ${typeof domain}`;

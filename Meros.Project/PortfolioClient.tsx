@@ -8,7 +8,6 @@ import {
   PortfolioEntity,
   ProgramEntity,
   MemberEntity, ProjectMessage, ProjectPermission, 
-  ProjectProgramOperation
 } from './Meros.Project';
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
@@ -52,19 +51,6 @@ export namespace PortfolioClient {
           showType: showType,
           notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(PortfolioEntity.nicePluralName())
         })
-      }
-    }));
-
-    Operations.addSettings(new EntityOperationSettings(ProjectProgramOperation.MoveToProgram, {
-      hideOnCanExecute: true,
-      isVisible: e => false,
-      icon: 'arrow-turn-down-right',
-      color: 'warning',
-      onClick: async eoc => {
-        var program = await Finder.find({
-          queryName: ProgramEntity,
-        });
-        return program && eoc.defaultClick(program);
       }
     }));
   }

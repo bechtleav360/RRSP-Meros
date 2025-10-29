@@ -602,8 +602,7 @@ export type ProjectPhase =
 export const ProjectPortfolioMixin: Type<ProjectPortfolioMixin> = new Type<ProjectPortfolioMixin>("ProjectPortfolioMixin");
 export interface ProjectPortfolioMixin extends Entities.MixinEntity {
   Type: "ProjectPortfolioMixin";
-  portfolio: Entities.Lite<PortfolioEntity> | null;
-  program: Entities.Lite<ProgramEntity> | null;
+  parentDomain: Entities.Lite<IDomainEntity> | null;
 }
 
 export const ProjectPositionEntity: Type<ProjectPositionEntity> = new Type<ProjectPositionEntity>("ProjectPosition");
@@ -615,10 +614,6 @@ export interface ProjectPositionEntity extends Entities.Entity {
 export namespace ProjectPositionOperation {
   export const Save : Operations.ExecuteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
-}
-
-export namespace ProjectProgramOperation {
-  export const MoveToProgram : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectProgramOperation.MoveToProgram");
 }
 
 export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("ProjectState");

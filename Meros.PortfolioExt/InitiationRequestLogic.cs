@@ -252,8 +252,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                 }
                 else if(from is ProjectEntity pj)
                 {
-                    pj.Mixin<ProjectPortfolioMixin>().Program = e.ParentDomain as Lite<ProgramEntity>;   
-                    pj.Mixin<ProjectPortfolioMixin>().Portfolio = e.ParentDomain as Lite<PortfolioEntity>;
+                    pj.Mixin<ProjectPortfolioMixin>().ParentDomain = e.ParentDomain;   
                     pj.Execute(ProjectOperation.Save);
                 }
 
