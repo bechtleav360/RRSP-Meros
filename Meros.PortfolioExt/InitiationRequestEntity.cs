@@ -9,7 +9,7 @@ public class InitiationRequestEntity : Entity
 
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
-    public ProjectInitiationRequestState State { get; set; }
+    public InitiationRequestState State { get; set; }
     
     public int? Priority { get; set; }
 
@@ -103,19 +103,19 @@ public class InitiationRequestEntity : Entity
             return true;
 
         if (pi.Name == nameof(EvaluationCriteriaValues) || pi.Name == nameof(EvaluationDimensionScores) || pi.Name == nameof(TotalScore))
-            return !(State == ProjectInitiationRequestState.InEvaluation);
+            return !(State == InitiationRequestState.InEvaluation);
 
         if (pi.Name == nameof(ParentDomain))
-            return !(State == ProjectInitiationRequestState.EvaluationFinished);
+            return !(State == InitiationRequestState.EvaluationFinished);
 
-        return !(State == ProjectInitiationRequestState.Draft);
+        return !(State == InitiationRequestState.Draft);
     }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if(pi.Name == nameof(ParentDomain))
         {
-            if (State is ProjectInitiationRequestState.Approved)
+            if (State is InitiationRequestState.Approved)
             {
                 if (ParentDomain == null)
                     return ValidationMessage._0IsEmpty.NiceToString(pi.NiceName());
@@ -201,7 +201,7 @@ public enum ProjectDeliveryType
     NotKnown
 }
 
-public enum ProjectInitiationRequestState
+public enum InitiationRequestState
 {
     Draft,
     Requested,

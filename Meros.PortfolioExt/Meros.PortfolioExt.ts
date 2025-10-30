@@ -48,7 +48,7 @@ export const InitiationRequestEntity: Type<InitiationRequestEntity> = new Type<I
 export interface InitiationRequestEntity extends Entities.Entity {
   Type: "InitiationRequest";
   creationDate: string /*DateTime*/;
-  state: ProjectInitiationRequestState;
+  state: InitiationRequestState;
   priority: number | null;
   parentDomain: Entities.Lite<Project.IDomainEntity> | null;
   fromDomain: Entities.Lite<Project.IDomainEntity>;
@@ -95,6 +95,16 @@ export namespace InitiationRequestOperation {
   export const Retry : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Retry");
   export const Delete : Operations.DeleteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Delete");
 }
+
+export const InitiationRequestState: EnumType<InitiationRequestState> = new EnumType<InitiationRequestState>("InitiationRequestState");
+export type InitiationRequestState =
+  "Draft" |
+  "Requested" |
+  "InEvaluation" |
+  "EvaluationFinished" |
+  "Suspended" |
+  "Approved" |
+  "Declined";
 
 export const PlannedBudgetEntity: Type<PlannedBudgetEntity> = new Type<PlannedBudgetEntity>("PlannedBudget");
 export interface PlannedBudgetEntity extends Entities.Entity {
@@ -341,16 +351,6 @@ export namespace ProjectInitiationMessage {
   export const Parent0: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent0");
   export const From0: MessageKey = new MessageKey("ProjectInitiationMessage", "From0");
 }
-
-export const ProjectInitiationRequestState: EnumType<ProjectInitiationRequestState> = new EnumType<ProjectInitiationRequestState>("ProjectInitiationRequestState");
-export type ProjectInitiationRequestState =
-  "Draft" |
-  "Requested" |
-  "InEvaluation" |
-  "EvaluationFinished" |
-  "Suspended" |
-  "Approved" |
-  "Declined";
 
 export namespace ProjectInitRequestMessage {
   export const Criteria: MessageKey = new MessageKey("ProjectInitRequestMessage", "Criteria");

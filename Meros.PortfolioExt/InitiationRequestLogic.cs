@@ -149,7 +149,7 @@ public class ProjectInitiationRequestWordModel : WordModel<InitiationRequestEnti
     }
 }
 
-public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, ProjectInitiationRequestState>
+public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, InitiationRequestState>
 {
     public static void Register()
     {
@@ -157,35 +157,35 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
 
         new ConstructFrom<ProjectEntity>(InitiationRequestOperation.CreateInitRequestFromProject)
         {
-            ToStates = { ProjectInitiationRequestState.Draft },
+            ToStates = { InitiationRequestState.Draft },
             Construct = (e, _) => new InitiationRequestEntity
             {
                 FromDomain = e.ToLite(),
                 Title = e.Name,
                 Manager = e.Manager,
                 AverageDailyRate = e.AverageDailyRate,
-                State = ProjectInitiationRequestState.Draft,
+                State = InitiationRequestState.Draft,
             },
         }.Register();
 
         new ConstructFrom<ProgramEntity>(InitiationRequestOperation.CreateInitRequestFromProgram)
         {
-            ToStates = { ProjectInitiationRequestState.Draft },
+            ToStates = { InitiationRequestState.Draft },
             Construct = (e, _) => new InitiationRequestEntity
             {
                 FromDomain = e.ToLite(),
                 Title = e.Name,
                 Manager = e.Manager,
                 AverageDailyRate = e.AverageDailyRate,
-                State = ProjectInitiationRequestState.Draft,
+                State = InitiationRequestState.Draft,
             },
         }.Register();
 
         new Execute(InitiationRequestOperation.Save)
         {
             FromToStates = { 
-                (from: ProjectInitiationRequestState.Draft, to: ProjectInitiationRequestState.Draft),
-                (from: ProjectInitiationRequestState.InEvaluation, to: ProjectInitiationRequestState.InEvaluation)
+                (from: InitiationRequestState.Draft, to: InitiationRequestState.Draft),
+                (from: InitiationRequestState.InEvaluation, to: InitiationRequestState.InEvaluation)
             },
             CanBeNew = true,
             CanBeModified = true,
@@ -202,28 +202,28 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                     e.Save();
                 }
 
-                if (e.State == ProjectInitiationRequestState.InEvaluation)
+                if (e.State == InitiationRequestState.InEvaluation)
                     e.SyncEvaluations();
             },
         }.Register();
 
         new Execute(InitiationRequestOperation.Request)
         {
-            FromStates = { ProjectInitiationRequestState.Draft },
-            ToStates = { ProjectInitiationRequestState.Requested},
+            FromStates = { InitiationRequestState.Draft },
+            ToStates = { InitiationRequestState.Requested},
             Execute = (e, _) =>
             {
-                e.State = ProjectInitiationRequestState.Requested;
+                e.State = InitiationRequestState.Requested;
             },
         }.Register();
 
         new Execute(InitiationRequestOperation.StartEvaluation)
         {
-            FromStates = { ProjectInitiationRequestState.Requested, ProjectInitiationRequestState.Suspended},
-            ToStates = { ProjectInitiationRequestState.InEvaluation },
+            FromStates = { InitiationRequestState.Requested, InitiationRequestState.Suspended},
+            ToStates = { InitiationRequestState.InEvaluation },
             Execute = (e, _) =>
             {
-                e.State = ProjectInitiationRequestState.InEvaluation;
+                e.State = InitiationRequestState.InEvaluation;
                 e.SyncEvaluations();
             },
         }.Register();
@@ -232,19 +232,19 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
 
         new Execute(InitiationRequestOperation.FinishEvaluation)
         {
-            FromStates = { ProjectInitiationRequestState.InEvaluation },
-            ToStates = { ProjectInitiationRequestState.EvaluationFinished},
+            FromStates = { InitiationRequestState.InEvaluation },
+            ToStates = { InitiationRequestState.EvaluationFinished},
             CanBeModified = true,
             Execute = (e, _) =>
             {
-                e.State = ProjectInitiationRequestState.EvaluationFinished;
+                e.State = InitiationRequestState.EvaluationFinished;
             },
         }.Register();
 
         new Execute(InitiationRequestOperation.Approve)
         {
-            FromStates = { ProjectInitiationRequestState.EvaluationFinished},
-            ToStates = { ProjectInitiationRequestState.Approved},
+            FromStates = { InitiationRequestState.EvaluationFinished},
+            ToStates = { InitiationRequestState.Approved},
             CanBeModified = true,
             Execute = (e, args) =>
             {
@@ -260,44 +260,44 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
                     pj.Execute(ProjectOperation.Save);
                 }
 
-                e.State = ProjectInitiationRequestState.Approved;
+                e.State = InitiationRequestState.Approved;
             },
         }.Register();
 
         new Execute(InitiationRequestOperation.Suspend)
         {
-            FromStates = { ProjectInitiationRequestState.EvaluationFinished},
-            ToStates = { ProjectInitiationRequestState.Suspended },
+            FromStates = { InitiationRequestState.EvaluationFinished},
+            ToStates = { InitiationRequestState.Suspended },
             Execute = (e, _) =>
             {
-                e.State = ProjectInitiationRequestState.Suspended;
+                e.State = InitiationRequestState.Suspended;
             },
         }.Register();
         
         new Execute(InitiationRequestOperation.Decline)
         {
-            FromStates = { ProjectInitiationRequestState.EvaluationFinished},
-            ToStates = { ProjectInitiationRequestState.Declined},
+            FromStates = { InitiationRequestState.EvaluationFinished},
+            ToStates = { InitiationRequestState.Declined},
             Execute = (e, args) =>
             {
                 var rejectCause = args.GetArg<string>();
                 e.DeclineReason = rejectCause;
-                e.State = ProjectInitiationRequestState.Declined;
+                e.State = InitiationRequestState.Declined;
             },
         }.Register();
 
         new Execute(InitiationRequestOperation.Retry)
         {
-            FromStates = { ProjectInitiationRequestState.Declined },
-            ToStates = { ProjectInitiationRequestState.Draft },
+            FromStates = { InitiationRequestState.Declined },
+            ToStates = { InitiationRequestState.Draft },
             Execute = (e, _) =>
             {
-                e.State = ProjectInitiationRequestState.Draft;
+                e.State = InitiationRequestState.Draft;
             },
         }.Register();
         new Delete(InitiationRequestOperation.Delete)
         {
-            FromStates = { ProjectInitiationRequestState.Draft },
+            FromStates = { InitiationRequestState.Draft },
             Delete = (e, _) => 
             {   
                 e.Delete();
