@@ -157,23 +157,27 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Proj
 
         new ConstructFrom<ProjectEntity>(InitiationRequestOperation.CreateInitRequestFromProject)
         {
+            ToStates = { ProjectInitiationRequestState.Draft },
             Construct = (e, _) => new InitiationRequestEntity
             {
                 FromDomain = e.ToLite(),
                 Title = e.Name,
                 Manager = e.Manager,
                 AverageDailyRate = e.AverageDailyRate,
+                State = ProjectInitiationRequestState.Draft,
             },
         }.Register();
 
         new ConstructFrom<ProgramEntity>(InitiationRequestOperation.CreateInitRequestFromProgram)
         {
+            ToStates = { ProjectInitiationRequestState.Draft },
             Construct = (e, _) => new InitiationRequestEntity
             {
                 FromDomain = e.ToLite(),
                 Title = e.Name,
                 Manager = e.Manager,
                 AverageDailyRate = e.AverageDailyRate,
+                State = ProjectInitiationRequestState.Draft,
             },
         }.Register();
 
