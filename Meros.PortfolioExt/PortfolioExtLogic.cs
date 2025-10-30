@@ -83,8 +83,8 @@ public static class PortfolioExtLogic
         QueryLogic.Expressions.Register((IDomainEntity e) => e.IncomingInitiationRequests()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
         QueryLogic.Expressions.Register((IDomainEntity e) => e.MyLastInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
         QueryLogic.Expressions.Register((IDomainEntity e) => e.MyInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
         QueryLogic.Expressions.Register((PortfolioEntity e) => e.Status());
-        QueryLogic.Expressions.Register((PortfolioEntity e) => e.Budget()).Do(p => p.ForceUnit = "€");
         QueryLogic.Expressions.Register((PortfolioEntity e) => e.AllocatedBudget()).Do(p => p.ForceUnit = "€");
         QueryLogic.Expressions.Register((PortfolioEntity e) => e.Consumed());
         QueryLogic.Expressions.Register((PortfolioEntity e) => e.BudgetProgress()).Do(p => { p.ForceFormat = "p"; p.ForceUnit = ""; });
