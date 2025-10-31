@@ -19,6 +19,7 @@ import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
 import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -161,12 +162,11 @@ export default function MyProjects(p: CustomPartProps<Entity>): React.JSX.Elemen
                     <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
                       <FontAwesomeIcon icon="leaf" />
                     </div>
-                    <div><a href='#' onClick={e => {
-                      e.preventDefault();
+                    <div><LinkButton title={ResourcePlanMessage.ShowDashboard.niceToString()} onClick={e => {
                       if (!projectDashboard) {
                         MessageModal.show({
-                          title: 'Dashboard not found',
-                          message: 'Project dashboard not found!',
+                          title: ResourcePlanMessage.DashboardNotFound.niceToString(),
+                          message: ResourcePlanMessage.ProjectDashboardNotFound.niceToString(),
                           buttons: 'ok'
                         });
                       } else {
@@ -174,7 +174,7 @@ export default function MyProjects(p: CustomPartProps<Entity>): React.JSX.Elemen
                       }
                     }}>
                       <strong>{prj.name}</strong>
-                    </a>
+                    </LinkButton>
                       <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase && ProjectPhase.niceToString(prj.phase)}</span>
                       <div>
                         <div style={{ fontSize: '0.8rem' }}>
@@ -238,10 +238,9 @@ function TaskItem(p: { title: string, dueDate: string | null, priority?: string,
       </div>
       <div className="d-flex p-2 justify-content-between ">
         <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")} ><small>{p.priority ?? TaskPriority.niceToString('Medium')}</small></span>
-        <a href='#' onClick={e => {
-          e.preventDefault();
+        <LinkButton title={undefined} onClick={e => {
           Navigator.view(p.lite);
-        }}>{ResourcePlanMessage.ViewDetail.niceToString()}</a>
+        }}>{ResourcePlanMessage.ViewDetail.niceToString()}</LinkButton>
       </div>
     </div>);
 }

@@ -28,11 +28,11 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): R
     <div className="col-sm-6">                  
         <fieldset>
           <legend>{PSCMessage.ScopeCatalogue.niceToString()}</legend>
-          {Navigator.isCreable(ServiceTemplateEntity, { customComponent: true, isEmbedded: true }) && <button className='btn btn-sm btn-outline-secondary' onClick={e => {
+          {Navigator.isCreable(ServiceTemplateEntity, { customComponent: true, isEmbedded: true }) && <button type="button" className='btn btn-sm btn-outline-secondary' onClick={e => {
             e.preventDefault();
             PSCModal.show(ServiceTemplateEntity.nicePluralName(), ref => <ServiceTemplates innerRef={ref} />)
           }}>{ServiceTemplateEntity.nicePluralName()}</button>}
-          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+          <button type="button" className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
             e.preventDefault();
             PSCClient.API.exportPSCToExcel(toLite(p.ctx.value));
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>

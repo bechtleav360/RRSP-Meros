@@ -6,6 +6,7 @@ import { useAPI, useInterval } from "@framework/Hooks";
 import { TasksClient } from "../TasksClient";
 import { Modal } from 'react-bootstrap'
 import ProgressBar from '@framework/Components/ProgressBar';
+import { TaskMessage } from "../Meros.Tasks";
 
 interface ProgressModalProps extends IModalProps<boolean | undefined> {
   project: Lite<ProjectEntity>;
@@ -42,7 +43,7 @@ export function ProgressModal(p: ProgressModalProps): React.JSX.Element {
   return (
     <Modal show={show} className="message-modal" onExited={handleOnExited}>
       <div className="modal-header">
-        <h5 className="modal-title">Synchronizing {getToString(p.project)} with TFS</h5>
+        <h5 className="modal-title">{TaskMessage.Synchronizing0WithTFS.niceToString(getToString(p.project))}</h5>
       </div>
       <div className="modal-body">
         {state && <ProgressBar value={state.taskCount <= 0 ? null : state.taskPos! / state.taskCount!}
@@ -54,7 +55,7 @@ export function ProgressModal(p: ProgressModalProps): React.JSX.Element {
         {state && <div style={{ textAlign: "center" }}>{state.lastAction}</div>}
       </div>
       <div className="modal-footer">
-        <button className="btn btn-warning sf-close-button" onClick={handleCancelClick}>
+        <button type="button" className="btn btn-warning sf-close-button" onClick={handleCancelClick}>
           {JavascriptMessage.cancel.niceToString()}
         </button>
       </div>

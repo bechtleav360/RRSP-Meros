@@ -272,13 +272,13 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       {task?.selectWorkLogCommentFromList ? <EnumLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
         optionItems={task?.commentList?.split('\n').map(l => l)}
         extraButtons={() =>
-          <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
+          <button type="button" onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
             <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
         helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
       /> : <TextBoxLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
         extraButtons={() =>
-          <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
+          <button type="button" onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
             <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
         helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}

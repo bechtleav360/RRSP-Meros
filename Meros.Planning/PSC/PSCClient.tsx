@@ -148,30 +148,88 @@ export function renderFocusableItem(child: React.ReactElement, isActive: boolean
 }
 
 export function renderBorderedText(ctx: TypeContext<any | null>, onClick?: (s: string) => void, text?: string, extraStyle?: React.CSSProperties): React.JSX.Element {
+  const clickable = Boolean(onClick);
 
-  return <div className='form-group form-group-sm' onClick={e => onClick?.(ctx.niceName())}>
-    <label className="label-sm">{ctx.niceName()}</label>
-    <div className='form-control form-control-sm' style={{
-      backgroundColor: ctx.readOnly ? 'var(--bs-secondary-bg)' : undefined, paddingTop: 4, paddingBottom: 4,
-      whiteSpace: 'pre-wrap', ...extraStyle
-    }}>
-      {text ?? ctx.value}
+  return (
+    <div className="form-group form-group-sm">
+      <label className="label-sm" htmlFor={ctx.niceName()}>{ctx.niceName()}</label>
+      {clickable ? (
+        <button
+          type="button"
+          id={ctx.niceName()}
+          className="form-control form-control-sm text-start"
+          onClick={() => onClick?.(ctx.niceName())}
+          style={{
+            backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : undefined,
+            paddingTop: 4,
+            paddingBottom: 4,
+            whiteSpace: "pre-wrap",
+            ...extraStyle,
+          }}>
+          {text ?? ctx.value}
+        </button>
+      ) : (
+        <div
+          id={ctx.niceName()}
+          className="form-control form-control-sm"
+          style={{
+            backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : undefined,
+            paddingTop: 4,
+            paddingBottom: 4,
+            whiteSpace: "pre-wrap",
+            ...extraStyle,
+          }}>
+          {text ?? ctx.value}
+        </div>
+      )}
     </div>
-  </div>
+  );
 }
 
 export function renderBorderedHtml(ctx: TypeContext<any | null>, onClick: (s: string) => void, extraStyle?: React.CSSProperties): React.JSX.Element {
+  const clickable = Boolean(onClick);
 
-  return <div className='form-group form-group-sm'  onClick={e => onClick(ctx.niceName())}>
-    <label className="label-sm">{ctx.niceName()}</label>
-    <div className='form-control form-control-sm' style={{
-      backgroundColor: ctx.readOnly ? 'var(--bs-secondary-bg)' : undefined, paddingLeft: 10, paddingRight: 10, paddingTop: 0, paddingBottom: 0,
-      whiteSpace: 'pre-wrap', ...extraStyle
-    }} >
-      <HtmlViewer text={ctx.value} />
+  return (
+    <div className="form-group form-group-sm">
+      <label className="label-sm" htmlFor={ctx.niceName()}>
+        {ctx.niceName()}
+      </label>
+
+      {clickable ? (
+        <button
+          type="button"
+          id={ctx.niceName()}
+          className="form-control form-control-sm text-start p-0"
+          onClick={() => onClick(ctx.niceName())}
+          style={{
+            backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : undefined,
+            paddingLeft: 10,
+            paddingRight: 10,
+            whiteSpace: "pre-wrap",
+            ...extraStyle,
+          }}>
+          <HtmlViewer text={ctx.value} />
+        </button>
+      ) : (
+        <div
+          id={ctx.niceName()}
+          className="form-control form-control-sm"
+          style={{
+            backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : undefined,
+            paddingLeft: 10,
+            paddingRight: 10,
+            paddingTop: 0,
+            paddingBottom: 0,
+            whiteSpace: "pre-wrap",
+            ...extraStyle,
+          }}>
+          <HtmlViewer text={ctx.value} />
+        </div>
+      )}
     </div>
-  </div>
+  );
 }
+
 
 export function renderControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined, groupExtraStyle?: React.CSSProperties): React.JSX.Element {
   return <div className='form-group form-group-sm' style={{ ...groupExtraStyle }}>

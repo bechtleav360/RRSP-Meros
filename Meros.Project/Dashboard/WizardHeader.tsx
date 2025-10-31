@@ -52,27 +52,26 @@ export function WizardHeader(p: {
             ></div>
 
             {p.values.map((step, index) => (
-                <div
-                    key={String(step)}
-                    tabIndex={0}
-                    aria-label={`${index + 1} ${step}`}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        p.onStepClick?.(index);
-                      }
-                    }}
-                    className={classes("pmflex-step",
-                        p.currentIndex === index ? "active" :
-                            p.currentIndex > index ? "completed" : null,
-                        p.onStepClick ? "sf-pointer" : undefined)}
-                    onClick={() => p.onStepClick?.(index)}
-                >
-                    <span>
-                        {p.currentIndex > index ? <FontAwesomeIcon aria-hidden={true} icon="check" /> : (index + 1)}
-                    </span>
-                    <div className="pmflex-step-label">{step}</div>
-                </div>
+              <button
+                key={String(step)}
+                type="button"
+                className={classes(
+                  "pmflex-step",
+                  p.currentIndex === index ? "active" :
+                    p.currentIndex > index ? "completed" : null
+                )}
+                aria-current={p.currentIndex === index ? "step" : undefined}
+                aria-label={`${index + 1} ${step}`}
+                onClick={() => p.onStepClick?.(index)}>
+                <span>
+                  {p.currentIndex > index ? (
+                    <FontAwesomeIcon aria-hidden={true} icon="check" />
+                  ) : (
+                    index + 1
+                  )}
+                </span>
+                <div className="pmflex-step-label">{step}</div>
+              </button>
             ))}
         </div>
     );

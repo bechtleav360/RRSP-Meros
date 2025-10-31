@@ -413,7 +413,10 @@ public enum TaskMessage
 
     Label, 
     InheritedLabel,
-    TasksModuleIsOnlyEditableInProjectDomain
+    TasksModuleIsOnlyEditableInProjectDomain,
+
+    [Description("Synchronizing {0} With TFS")]
+    Synchronizing0WithTFS,
 }
 
 public enum NotificationType

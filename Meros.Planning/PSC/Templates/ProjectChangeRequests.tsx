@@ -78,7 +78,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
       detailView={ctx => {
         return (
           <div>
-            <button className='btn btn-sm btn-outline-warning mt-1' title={ChangeRequestMessage.Generate.niceToString()} onClick={e => {
+            <button type="button" className='btn btn-sm btn-outline-warning mt-1' title={ChangeRequestMessage.Generate.niceToString()} onClick={e => {
               e.preventDefault();
               Operations.API.executeLite(toLite(ctx.value), ProjectChangeRequestOperation.Generate).then(g => reloadNodes());
             }}><FontAwesomeIcon aria-hidden={true} icon={"gear"} className='me-1' />{ChangeRequestMessage.Generate.niceToString()}</button>

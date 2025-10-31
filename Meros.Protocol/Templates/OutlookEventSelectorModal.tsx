@@ -7,7 +7,7 @@ import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/
 import { IModalProps, openModal } from '@framework/Modals'
 import { Modal } from 'react-bootstrap'
 import { BsSize } from '@framework/Components'
-import { JavascriptMessage } from '@framework/Signum.Entities'
+import { EntityControlMessage, JavascriptMessage } from '@framework/Signum.Entities'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { ProtocolClient } from '../ProtocolClient'
 import { OutlookEventSelectorMessage } from '../../Meros.Project/Meros.Project'
@@ -33,7 +33,6 @@ function OutlookEventSelectorModal(p: OutlookEventSelectorModalProps): React.JSX
   }
 
   function handleOnExited() {
-    debugger;
     p.onExited!(selected);
   }
 
@@ -55,7 +54,7 @@ function OutlookEventSelectorModal(p: OutlookEventSelectorModalProps): React.JSX
             {p.title}
           </h4>
         }
-        <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCancelClicked} />
+        <button type="button" className="btn-close" data-dismiss="modal" aria-label={EntityControlMessage.Close.niceToString()} onClick={handleCancelClicked} />
       </div>
 
       <div className="modal-body">

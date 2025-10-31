@@ -107,7 +107,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
             <Tab eventKey="basic" title="Basic" >
               <EntityLine ctx={ctx4.subCtx(t => t.domain)} readOnly={true} onChange={forceUpdate} />
               <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.domain), value: ctx.value.domain }] }}
-                extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && < a href="#" role="button" tabIndex={0} className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
+                extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && <LinkButton className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
                   e.preventDefault();
                   var newColumn = await SelectorModal.chooseLite(ColumnEntity, columns);
                   if (newColumn) {
@@ -119,7 +119,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                     Operations.API.executeLite(toLite(ctx.value), TaskOperation.Move, model)
                       .then(pack => pack && ctx.frame?.onReload(pack));
                   }
-                }}><FontAwesomeIcon aria-hidden={true} icon='arrows-left-right' /></a>]}
+                }}><FontAwesomeIcon aria-hidden={true} icon='arrows-left-right' /></LinkButton>]}
               />
               <AutoLine ctx={ctx4.subCtx(t => t.state)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }] }} />
@@ -338,10 +338,10 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
       {
         !p.ctx.readOnly &&
         <div className="btn-toolbar">
-          {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button className="btn btn-tertiary btn-sm" onClick={handleCreateRelatedTask}>
+          {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelatedTask}>
             <FontAwesomeIcon aria-hidden={true} icon="plus" /> {TaskEntity.nicePluralName()}
           </button>}
-          {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button className="btn btn-tertiary btn-sm" onClick={handleCreateRelationship}>
+            {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelationship}>
             <FontAwesomeIcon aria-hidden={true} icon="link" /> {TaskRelationshipEntity.nicePluralName()}
           </button>}
         </div>

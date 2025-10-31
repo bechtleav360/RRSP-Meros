@@ -19,6 +19,7 @@ import { IHasChanges } from '@framework/TypeContext';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
 import { getToString, JavascriptMessage } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
 interface PSCItem {
   type: PSCType;
@@ -53,20 +54,19 @@ export default function ProjectPSCPage(): React.JSX.Element | null | string {
   return (
     <div>
       <div>
-        <a href='#'
-          role="button"
-          tabIndex={0}
+        <LinkButton
+          title={undefined}
           onClick={e => {
           e.preventDefault();
           AppContext.navigate(Navigator.navigateRoute(project))
-        }}>{projectName}</a>
+        }}>{projectName}</LinkButton>
         <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         PSC
       </div>
       <div className='d-flex' style={{ overflowX: 'hidden' }}>
         <div>
           <div className='d-flex'>
-            <button className='btn btn-sm border-0' title={hideNavbar ? PSCMessage.Show.niceToString() : PSCMessage.Hide.niceToString()}
+            <button type="button" className='btn btn-sm border-0' title={hideNavbar ? PSCMessage.Show.niceToString() : PSCMessage.Hide.niceToString()}
               onClick={e => {
                 e.preventDefault();
                 setHideNavbar(a => !a);

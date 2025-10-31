@@ -8,6 +8,7 @@ import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
 import { GoalEntity } from '../Meros.Planning.PSC';
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
 export default function DomainGoalPage(): React.JSX.Element | string {
   const params = useParams() as { key: string | undefined };
@@ -23,13 +24,12 @@ export default function DomainGoalPage(): React.JSX.Element | string {
   return (
     <div>
       <div>
-        <a href='#'
-          role="button"
-          tabIndex={0}
+        <LinkButton
+          title={undefined}
           onClick={e => {
           e.preventDefault();
           AppContext.navigate(Navigator.navigateRoute(domain!))
-        }}>{getToString(domain)}</a>
+        }}>{getToString(domain)}</LinkButton>
         <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         {GoalEntity.nicePluralName()}
       </div>

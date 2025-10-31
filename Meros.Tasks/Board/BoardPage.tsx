@@ -82,6 +82,7 @@ export default function BoardPage(): React.JSX.Element {
         <div className="col-sm-2">
           <div style={{ display: "flex", alignItems: "flex-end" }}>
             <button
+              type="button"
               title={onlyBillable == null ? BoardMessage.AllTasks.niceToString() :
                 onlyBillable == true ? BoardMessage.BillableTasks.niceToString() :
                                   BoardMessage.NotBillableTasks.niceToString()}

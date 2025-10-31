@@ -207,9 +207,9 @@ export function Column(p: {
                 <CreateNewTextArea columnInfo={p.columnInfo} filter={p.filter} forMe={p.forMe} reload={p.reloadBoardInfo} onClose={() => p.setCreateOpen(null)} />
               }
               {!isTextAreaOpen && !snapshot.isDraggingOver &&
-                <a className="column-add-task sf-pointer" onClick={handleOnCreateClick}>
+                <LinkButton title={undefined} className="column-add-task sf-pointer" onClick={handleOnCreateClick}>
                   {TaskMessage.CreateTask.niceToString()}
-                </a>
+                </LinkButton>
               }
             </div>
 

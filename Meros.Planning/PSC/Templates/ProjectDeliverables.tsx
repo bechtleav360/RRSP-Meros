@@ -65,7 +65,7 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
       moveOperationKey={ProjectDeliverableOperation.Move.key}
       createSiblingOperationKey={ProjectDeliverableOperation.CreateSibling.key}
       extraButtons={[
-        <button className="btn btn-sm btn-outline-secondary " onClick={e => {
+        <button type="button" className="btn btn-sm btn-outline-secondary " onClick={e => {
           e.preventDefault();
           PSCModal.show(ProjectDeliverableEntity.nicePluralName(), ref => <ProjectDeliverablesChart project={p.project} innerRef={ref} />)
         }}>

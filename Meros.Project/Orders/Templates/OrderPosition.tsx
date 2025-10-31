@@ -304,7 +304,7 @@ function BillableModal(p: BillableModalProps) {
   return (<Modal onHide={handleCloseClicked} show={show} className="message-modal" size="sm" onExited={handleOnExited}>
     <div className="modal-header">
       <h5 className="modal-title">{p.caption}</h5>
-      <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCloseClicked} />
+      <button type="button" className="btn-close" data-dismiss="modal" aria-label={EntityControlMessage.Close.niceToString()} onClick={handleCloseClicked} />
     </div>
     <div className="modal-body">
       <div>

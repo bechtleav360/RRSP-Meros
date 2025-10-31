@@ -80,7 +80,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
       moveOperationKey={ProjectRequirementOperation.Move.key}
       createSiblingOperationKey={ProjectRequirementOperation.CreateSibling.key}
       extraButtons={[
-        <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => {
+        <button type="button" className="btn btn-sm btn-outline-secondary me-3" onClick={e => {
           e.preventDefault();
           MessageModal.show({
             title: RequirementMessage.Summary.niceToString(),
@@ -90,7 +90,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
         }}>
           <FontAwesomeIcon aria-hidden={true} icon="list" className="me-1" />{RequirementMessage.Summary.niceToString()}
         </button>,
-        <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
+        <button type="button" className='btn btn-sm btn-outline-secondary ' onClick={async e => {
           e.preventDefault();
           var model = await Navigator.view(PSCImportModel.New({ project: p.project, updateExistingRecords: true }));
 

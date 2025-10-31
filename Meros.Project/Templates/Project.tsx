@@ -25,7 +25,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
       <div className="row">
         <div className="col-sm-6">
           <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
-            <button className='btn btn-sm btn-outline-secondary ms-5' disabled={info?.isAdmin ? undefined : true}
+            <button type="button" className='btn btn-sm btn-outline-secondary ms-5' disabled={info?.isAdmin ? undefined : true} aria-disabled={info?.isAdmin ? undefined : true}
               onClick={e => {
                 e.preventDefault();
                 ProjectClassificationModal.show(toLite(ctx.value));

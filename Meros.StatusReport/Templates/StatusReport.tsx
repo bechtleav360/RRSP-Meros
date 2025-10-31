@@ -303,7 +303,7 @@ function ConsumedCost(p: { ctx: TypeContext<ConsumedCostStatisticsEmbedded> }) {
 }
 
 function AggegateButton(p: { onClick: () => void }) {
-  return <LinkButton aria-disabled={p.onClick == null}
+  return <LinkButton
     className={classes("sf-line-button", "sf-view", "input-group-text")}
     title={ProjectStatusReportMessage.AggregateChildrens.niceToString()}
     onClick={e => {

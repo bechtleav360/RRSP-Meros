@@ -49,6 +49,7 @@ export default function ProgramCharter(p: { ctx: TypeContext<ProgramCharterEntit
             extraButtons={sc => [{
               button: <button className="btn btn-tertiary"
                 title={ProgramBusinessCaseMessage.EditGoals.niceToString()}
+                type="button"
                 onClick={async e => {
                   e.preventDefault();
                   PSCModal.show(GoalEntity.nicePluralName(), ref => <Goals domain={ctx.value.program} innerRef={ref} />)

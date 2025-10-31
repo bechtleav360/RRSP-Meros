@@ -236,7 +236,10 @@ public enum ResourcePlanMessage
     OnTrack,
     ViewDetail,
     Previous,
-    Next
+    Next,
+    ShowDashboard,
+    DashboardNotFound,
+    ProjectDashboardNotFound
 }
 
 

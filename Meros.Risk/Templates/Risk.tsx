@@ -142,7 +142,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
       </div>
       <br />
       <div className="d-flex justify-content-end">
-        <button className="btn btn-sm btn-warning" onClick={e => {
+        <button type="button" className="btn btn-sm btn-warning" onClick={e => {
               e.preventDefault();
               getFromLibrary().then(r => r && forceUpdate());
         }} >

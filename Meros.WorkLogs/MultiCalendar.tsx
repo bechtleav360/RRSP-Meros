@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { DateTime } from 'luxon'
 import { Calendar } from 'react-widgets-up'
-import { JavascriptMessage, MList, newMListElement } from '@framework/Signum.Entities';
+import { EntityControlMessage, JavascriptMessage, MList, newMListElement } from '@framework/Signum.Entities';
 import { classes } from '@framework/Globals';
 import { IModalProps, openModal } from '@framework/Modals';
 import { useForceUpdate } from '@framework/Hooks';
@@ -40,16 +40,16 @@ function CalendarModal(p: CalendarModalProps,): React.JSX.Element {
     <Modal onHide={handleCancelClicked} show={show} className="kalendar-modal" onExited={handleOnExited}>
       <div className="modal-header">
         <h5 className="modal-title">{WorkLogEntity.operationInfo(WorkLogOperation.CloneForDates).niceName}</h5>
-        <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCancelClicked}/>
+        <button type="button" className="btn-close" data-dismiss="modal" aria-label={EntityControlMessage.Close.niceToString()} onClick={handleCancelClicked}/>
       </div>
       <div className="modal-body">
         <MultiCalendar dates={dates} onChange={() => forceUpdate()} />
       </div>
       <div className="modal-footer">
-        <button className="btn btn-primary sf-entity-button sf-ok-button" onClick={handleOkClicked} disabled={dates.length == 0}>
+        <button type="button" className="btn btn-primary sf-entity-button sf-ok-button" onClick={handleOkClicked} disabled={dates.length == 0} aria-disabled={dates.length == 0}>
           {JavascriptMessage.ok.niceToString()}
         </button>
-        <button className="btn btn-tertiary sf-entity-button sf-close-button" onClick={handleCancelClicked}>
+        <button type="button" className="btn btn-tertiary sf-entity-button sf-close-button" onClick={handleCancelClicked}>
           {JavascriptMessage.cancel.niceToString()}
         </button>
       </div>

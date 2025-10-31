@@ -32,6 +32,7 @@ import { EntityLine } from '../../Framework/Signum/React/Lines';
 import { GoalEntity } from '../Meros.Planning/PSC/Meros.Planning.PSC';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
 import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
+import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 
 export namespace PortfolioExtClient {
 
@@ -166,15 +167,28 @@ export namespace PortfolioExtClient {
           }
 
           const formattedProgress = formatter.format(progress);
-
-          return <div className='d-flex' onClick={handleClick} style={{ cursor: 'pointer' }}>
-            <div className="progress" style={{ width: 80, height: 13 }} title={formattedProgress} onClick={handleClick} >
-              <div className="progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} onClick={handleClick} style={{
-                width: `${width}%`,
-                backgroundColor: progress < 0 ? 'red' : progress > 1 ? 'var(--bs-info)' : 'var(--bs-success)'
-              }} >{formattedProgress}</div>
-            </div>
-          </div>;
+          return (
+            <button
+              type="button"
+              className="d-flex border-0 bg-transparent p-0"
+              onClick={handleClick}
+              aria-label={`Progress: ${formattedProgress}`}>
+              <div className="progress" style={{ width: 80, height: 13 }}>
+                <div
+                  className="progress-bar"
+                  role="progressbar"
+                  aria-valuenow={progress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  style={{
+                    width: `${width}%`,
+                    backgroundColor: progress < 0 ? 'red' : progress > 1 ? 'var(--bs-info)' : 'var(--bs-success)',
+                  }}>
+                  {formattedProgress}
+                </div>
+              </div>
+            </button>
+          );
         }
           , false, "centered-cell");
       }
@@ -185,16 +199,15 @@ export namespace PortfolioExtClient {
       formatters: {
         'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
-            <a href='#' role="button" tabIndex={0} title={MeetingProtocolEntity.nicePluralName()}
+            <LinkButton title={MeetingProtocolEntity.nicePluralName()}
               onClick={e => {
-                e.preventDefault();
                 Finder.explore({
                   queryName: MeetingProtocolEntity,
                   filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
                 });
               }}>
               <FontAwesomeIcon aria-hidden={true} icon='handshake' color='gray' />
-            </a>
+            </LinkButton>
           </div>, false)
       }
     });
@@ -260,16 +273,15 @@ export namespace PortfolioExtClient {
       formatters: {
         'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
           <div style={{ textAlign: 'center' }}>
-            <a href='#' role="button" tabIndex={0} title={MeetingProtocolEntity.nicePluralName()}
+            <LinkButton title={MeetingProtocolEntity.nicePluralName()}
               onClick={e => {
-                e.preventDefault();
                 Finder.explore({
                   queryName: MeetingProtocolEntity,
                   filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
                 });
               }}>
               <FontAwesomeIcon aria-hidden={true} icon='handshake' color='gray' />
-            </a>
+            </LinkButton>
           </div>, false)
       }
     });

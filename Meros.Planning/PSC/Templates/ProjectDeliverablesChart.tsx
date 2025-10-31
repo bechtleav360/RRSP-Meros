@@ -28,6 +28,7 @@ import { TypeHelpEntity } from '@extensions/Signum.Help/Signum.Help'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine'
 import { ListExtension } from '../../../../Framework/Extensions/Signum.HtmlEditor/Extensions/ListExtension'
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
 
 export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
@@ -145,7 +146,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
           <CollaboratedUsers connections={connections} />
         </div>
         <div className="col-sm-6 text-end">
-          <button className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
+          <button type="button" className="btn btn-sm btn-outline-primary ms-2" onClick={e => {
             if (!svgRef.current)
               return;
 
@@ -208,18 +209,15 @@ function NodeDetail(p: {
   return (
     <div>
       {!ctx.readOnly && <div>
-        <a className='btn btn-sm btn-primary my-4'
-          role="button"
-          tabIndex={0}
+        <LinkButton className='btn btn-sm btn-primary my-4'
+          title={undefined}
           onClick={e => {
-          e.preventDefault();
           p.onSave(p.entity);
-        }}><FontAwesomeIcon aria-hidden={true} icon="floppy-disk" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Save, ProjectDeliverableEntity).niceName}</a>
-        <a className='btn btn-sm btn-danger ms-2'
-          role="button"
-          tabIndex={0}
+        }}><FontAwesomeIcon aria-hidden={true} icon="floppy-disk" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Save, ProjectDeliverableEntity).niceName}</LinkButton>
+        <LinkButton className='btn btn-sm btn-danger ms-2'
+          title={undefined}
           onClick={e => handleDelete(e, p.entity, ProjectDeliverableOperation.Delete.key, p.onDelete, p.connections, p.nodes)}>
-          <FontAwesomeIcon aria-hidden={true} icon="trash-can" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Delete, ProjectDeliverableEntity).niceName}</a>
+          <FontAwesomeIcon aria-hidden={true} icon="trash-can" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Delete, ProjectDeliverableEntity).niceName}</LinkButton>
       </div>}
 
       <AutoLine ctx={ctx.subCtx(n => n.routeId)} readOnly />
