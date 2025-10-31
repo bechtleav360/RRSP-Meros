@@ -11,7 +11,7 @@ export default function PlannedCapacity(p: { ctx: TypeContext<PlannedCapacityEnt
           <AutoLine ctx={ctx.subCtx(a => a.role)} readOnly={ctx.value.parent ? true : undefined} />
         </div>
         <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.source)} readOnly />
+          <AutoLine ctx={ctx.subCtx(a => a.domain)} readOnly />
         </div>
       </div>
       <div className="row">

@@ -631,7 +631,7 @@
     <Member Name="CanCreateProject" Description="Kann Projekt erstellen" />
   </Type>
   <Type Name="ProjectPhase" Description="Projektphase">
-    <Member Name="Closing" Description="Schließen" />
+    <Member Name="Closing" Description="Abschluss" />
     <Member Name="Executing" Description="Durchführung" />
     <Member Name="Initiating" Description="Initiierung" />
     <Member Name="Planning" Description="Planung" />

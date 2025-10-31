@@ -14,6 +14,11 @@ public class DomainTaskMixin : MixinEntity
     [StringLengthValidator(Min = 1, Max = 10)]
     public string Prefix { get; set; }
 
+    public static string CalculatePrefix(string title)
+    {
+        return title.Where(char.IsUpper).Take(3).ToString("").RemoveDiacritics();
+    }
+
     [UniqueIndex]
     public Guid? TfsLegacyId { get; set; }
 

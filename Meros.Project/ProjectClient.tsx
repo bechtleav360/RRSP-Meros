@@ -18,11 +18,7 @@ import {
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
   ProjectState, ProjectTab, StakeholderEmailRecipientsModel,
-  DomainLevel,
-  DomainRolePortfolioMixin,
-  ProjectProgramOperation,
-  ProgramEntity,
-  PortfolioEntity
+  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'

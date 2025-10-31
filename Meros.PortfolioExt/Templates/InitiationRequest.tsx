@@ -1,30 +1,24 @@
 import React, { useEffect, useState } from "react";
-import { AutoLine, CheckboxLine, EntityDetail, EntityLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
+import { AutoLine, EntityLine, EnumLine, FontAwesomeIcon, TextBoxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
 import {
   EvaluationValue, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity,
   PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, InitiationRequestEntity,
-  PortfolioRelationshipEntity, ProjectInitRequestMessage,
-  InitiationRequestType,  
-  InitiationRequestOperation
+  PortfolioRelationshipEntity, ProjectInitRequestMessage, InitiationRequestOperation
 } from "../Meros.PortfolioExt";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useAPI, useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
-import { DateTime } from 'luxon';
 import { Finder } from "../../../Framework/Signum/React/Finder";
 import { Color, Gradient } from "../../../Framework/Signum/React/Basics/Color";
 import { mlistItemContext } from "@framework/TypeContext";
-import { SearchControl, SearchValue, SearchValueLine } from "../../../Framework/Signum/React/Search";
+import { SearchControl, SearchValueLine } from "../../../Framework/Signum/React/Search";
 import { MeetingProtocolEntity, ProtocolPointEntity } from "../../Meros.Protocol/Meros.Protocol";
-import { FrameMessage, is, JavascriptMessage, MList, translated, getToString } from "@framework/Signum.Entities";
+import { is, JavascriptMessage, MList, translated, getToString } from "@framework/Signum.Entities";
 import { StakeholderAffectednessType, StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 import './ProjectInitiationRequest.css';
-import { DomainRiskMixin } from "../../Meros.Risk/Meros.Risk";
-import { PortfolioMessage } from "../../Meros.Project/Meros.Project";
 import { Operations } from "../../../Framework/Signum/React/Operations";
 import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";
 import { GoalEntity } from "../../Meros.Planning/PSC/Meros.Planning.PSC";
-import { Navigator } from "../../../Framework/Signum/React/Navigator";
 
 export default function InitiationRequest(p: { ctx: TypeContext<InitiationRequestEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -170,28 +164,11 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               <TextBoxLine ctx={ctx.subCtx(r => r.title)}
                 valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectTitlePlaceholder.niceToString() }} />
             </div>
-            <div className="pmflex-form-group">
-              <AutoLine ctx={ctx.subCtx(a => a.type)}
-                valueHtmlAttributes={{ className: "pmflex-select" }}
-                onChange={e => {
-                  if (ctx.value.type != 'ProjectInsideProgram') {
-                    ctx.value.parentProgramInitiationRequest = null;
-                    ctx.value.modified = true;
-                  }
-                  forceUpdate();
-                }}
-              />
-            </div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              {ctx.value.type == 'ProjectInsideProgram' ? <EntityLine ctx={ctx.subCtx(a => a.parentProgramInitiationRequest)}
-                findOptions={{
-                  queryName: InitiationRequestEntity,
-                  filterOptions: [{ token: InitiationRequestEntity.token(a => a.type), value: InitiationRequestType.value('Program'), frozen: true }]
-                }}
-              /> : <EntityLine ctx={ctx.subCtx(a => a.portfolio)} readOnly />}
+              <EntityLine ctx={ctx.subCtx(a => a.parentDomain)} />
             </div>
             <div className="pmflex-form-group">
               <AutoLine ctx={ctx.subCtx(a => a.version)} />
@@ -313,7 +290,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               <div className="col-sm-6">
                 <SearchControl showTitle="h4" findOptions={{
                   queryName: PlannedBudgetEntity,
-                  filterOptions: [{ token: PlannedBudgetEntity.token(a => a.source), value: ctx.value, frozen: true }],
+                  filterOptions: [{ token: PlannedBudgetEntity.token(a => a.domain), value: ctx.value.fromDomain, frozen: true }],
                   columnOptionsMode: 'ReplaceAll',
                   columnOptions: [
                     { token: PlannedBudgetEntity.token(a => a.startDate) },
@@ -325,7 +302,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               <div className="col-sm-6">
                 <SearchControl showTitle="h4" findOptions={{
                   queryName: PlannedCapacityEntity,
-                  filterOptions: [{ token: PlannedCapacityEntity.token(a => a.source), value: ctx.value, frozen: true }],
+                  filterOptions: [{ token: PlannedCapacityEntity.token(a => a.domain), value: ctx.value.fromDomain, frozen: true }],
                   columnOptionsMode: 'ReplaceAll',
                   columnOptions: [
                     { token: PlannedCapacityEntity.token(a => a.role) },
@@ -402,12 +379,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 <div className="pmflex-summary-value">{ctx.value.title || '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">{ProjectInitiationMessage.Type.niceToString()}</div>
-                <div className="pmflex-summary-value">{ctx.value.type || '-'}</div>
-              </div>
-              <div className="pmflex-summary-item">
                 <div className="pmflex-summary-label">{ProjectInitiationMessage.Portfolio.niceToString()}</div>
-                <div className="pmflex-summary-value">{getToString(ctx.value.portfolio) || '-'}</div>
+                <div className="pmflex-summary-value">{getToString(ctx.value.parentDomain) || '-'}</div>
               </div>
               <div className="pmflex-summary-item">
                 <div className="pmflex-summary-label">{ProjectInitiationMessage.Manager.niceToString()}</div>
@@ -446,18 +419,6 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 
               </div>}
             </div>
-          )}
-
-          {!ctx.value.isNew && ctx.value.type == 'Program' && (
-            <SearchControl findOptions={{
-              queryName: InitiationRequestEntity,
-              filterOptions: [{ token: InitiationRequestEntity.token(a => a.entity.parentProgramInitiationRequest), value: ctx.value, frozen: true }],
-              columnOptionsMode: "Remove",
-              columnOptions: [
-                { token: InitiationRequestEntity.token(a => a.portfolio) },
-                { token: InitiationRequestEntity.token(a => a.assignedProject) },
-              ]
-            }} />
           )}
         </div>
 
