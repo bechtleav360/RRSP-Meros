@@ -4,7 +4,7 @@ import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
-import { PlanningGroupEntity, ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
+import { IDomainEntity, PlanningGroupEntity, ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { EstimationSizeEntity, PSCImportModel, PSCMessage, GoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
@@ -16,7 +16,7 @@ import { softCast } from '../../../../Framework/Signum/React/Globals'
 import { DateTime } from 'luxon'
 
 
-export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function Requirements(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ProjectRequirementEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
@@ -26,7 +26,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectRequirementEntity>[]) => Finder.fetchEntities({
     queryName: ProjectRequirementEntity,
     filterOptions: [
-      { token: ProjectRequirementEntity.token(p => p.entity.domain), value: p.project },
+      { token: ProjectRequirementEntity.token(p => p.entity.domain), value: p.domain },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -57,10 +57,10 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
       }
     });
 
-    var newNode = ProjectRequirementEntity.New({ domain: p.project, creationDate: DateTime.now().toISO(), inOut: 'IN', source: 'Internal', type: 'Funcitonal' });
+    var newNode = ProjectRequirementEntity.New({ domain: p.domain, creationDate: DateTime.now().toISO(), inOut: 'IN', source: 'Internal', type: 'Funcitonal' });
 
     return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, newNode);
-  }), [p.project], { avoidReset: true });
+  }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
     entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
@@ -74,7 +74,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
       type={ProjectRequirementEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      domain={p.project}
+      domain={p.domain}
       saveOperationKey={ProjectRequirementOperation.Save.key}
       deleteOperationKey={ProjectRequirementOperation.Delete.key}
       moveOperationKey={ProjectRequirementOperation.Move.key}
@@ -84,7 +84,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
           e.preventDefault();
           MessageModal.show({
             title: RequirementMessage.Summary.niceToString(),
-            message: <RequirementSummary project={p.project} />,
+            message: <RequirementSummary domain={p.domain} />,
             buttons: 'ok'
           }).then();
         }}>
@@ -92,7 +92,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
         </button>,
         <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
           e.preventDefault();
-          var model = await Navigator.view(PSCImportModel.New({ project: p.project, updateExistingRecords: true }));
+          var model = await Navigator.view(PSCImportModel.New({ project: p.domain, updateExistingRecords: true }));
 
           if (!model)
             return;
@@ -157,11 +157,11 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
           </div>
           <EntityStrip ctx={ctx.subCtx(r => r.targetGoals)} findOptions={{
             queryName: GoalEntity,
-            filterOptions: [{ token: GoalEntity.token(pg => pg.domain), value: p.project, frozen: true }]
+            filterOptions: [{ token: GoalEntity.token(pg => pg.domain), value: p.domain, frozen: true }]
           }} />
           <EntityStrip ctx={ctx.subCtx(r => r.dependencies)} findOptions={{
             queryName: ProjectRequirementEntity,
-            filterOptions: [{ token: ProjectRequirementEntity.token(pg => pg.domain), value: p.project, frozen: true }]
+            filterOptions: [{ token: ProjectRequirementEntity.token(pg => pg.domain), value: p.domain, frozen: true }]
           }} />
           <HtmlEditorLine ctx={ctx.subCtx(r => r.description)}
             readOnly={ctx.readOnly}
@@ -179,7 +179,7 @@ export default function ProjectRequirements(p: { project: Lite<ProjectEntity>, i
   );
 }
 
-function RequirementSummary(p: { project: Lite<ProjectEntity> }) {
+function RequirementSummary(p: { domain: Lite<IDomainEntity> }) {
   const forceUpdate = useForceUpdate();
   const model = React.useMemo(() => RequirementFilterModel.New(), []);
   const planRef = React.useRef<HTMLInputElement | null>(null);
@@ -189,7 +189,7 @@ function RequirementSummary(p: { project: Lite<ProjectEntity> }) {
   var result = useAPI(() => Finder.getResultTableTyped({
     queryName: ProjectRequirementEntity,
     filterOptions: [
-      { token: ProjectRequirementEntity.token(pr => pr.entity.domain), value: p.project },
+      { token: ProjectRequirementEntity.token(pr => pr.entity.domain), value: p.domain },
       model.scope ? { token: ProjectRequirementEntity.token(pr => pr.entity.inOut), value: model.scope } : undefined
     ],
     groupResults: true,

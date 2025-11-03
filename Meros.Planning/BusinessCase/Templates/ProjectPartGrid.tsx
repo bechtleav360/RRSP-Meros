@@ -11,11 +11,11 @@ import PSCModal from '../../PSC/Templates/PSCModal';
 import Goals from '../../PSC/Templates/Goals';
 import './BusinessCase.css'
 import { HtmlViewer } from '../../../../Framework/Extensions/Signum.Dashboard/Admin/TextPart';
-import ProjectRequirements from '../../PSC/Templates/ProjectRequirements';
+import Requirements from '../../PSC/Templates/Requirements';
 import { getQueryKey, PseudoType, Type } from '@framework/Reflection';
-import ProjectDeliverables from '../../PSC/Templates/ProjectDeliverables';
-import ProjectConstraints from '../../PSC/Templates/ProjectConstraints';
-import ProjectAssumptions from '../../PSC/Templates/ProjectAssumptions';
+import Deliverables from '../../PSC/Templates/Deliverables';
+import ProjectConstraints from '../../PSC/Templates/Constrains';
+import Assumptions from '../../PSC/Templates/Assumptions';
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project';
 import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
@@ -53,8 +53,8 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
         tabIndex={0}
         onClick={async e => {
           PSCModal.show(p.type.nicePluralName(), ref =>
-            p.type.typeName == ProjectConstraintEntity.typeName ? <ProjectConstraints project={p.parentEntity.domain} innerRef={ref} /> :
-              <ProjectAssumptions project={p.parentEntity.domain} innerRef={ref} />);
+            p.type.typeName == ProjectConstraintEntity.typeName ? <ProjectConstraints domain={p.parentEntity.domain} innerRef={ref} /> :
+              <Assumptions domain={p.parentEntity.domain} innerRef={ref} />);
         }}
         style={{ color: "gray" }}>
         <FontAwesomeIcon aria-hidden={true} icon="external-link-square" />
@@ -115,9 +115,9 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         tabIndex={0}
         onClick={async e => {
           PSCModal.show(p.type.nicePluralName(), ref =>
-            p.type.typeName == ProjectRequirementEntity.typeName ? <ProjectRequirements project={p.parentEntity.domain} innerRef={ref} /> :
+            p.type.typeName == ProjectRequirementEntity.typeName ? <Requirements domain={p.parentEntity.domain} innerRef={ref} /> :
               p.type.typeName == GoalEntity.typeName ? <Goals domain={p.parentEntity.domain} innerRef={ref} /> :
-                p.type.typeName == ProjectDeliverableEntity.typeName ? <ProjectDeliverables project={p.parentEntity.domain} innerRef={ref} /> :
+                p.type.typeName == ProjectDeliverableEntity.typeName ? <Deliverables domain={p.parentEntity.domain} innerRef={ref} /> :
                   <div>{p.type.typeName} is not Implemented in PSCGrid!</div>);
         }}
         style={{ color: "gray" }}>

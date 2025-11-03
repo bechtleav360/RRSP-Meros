@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite, is } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
 import { Navigator } from '@framework/Navigator'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { ProjectServiceEntity, ProjectServiceOperation, ServiceEstimationModel } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
@@ -14,7 +14,7 @@ import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 
-export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function Services(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
   var hasWriteAccess = React.useMemo(() => ProjectServiceEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
@@ -23,7 +23,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectServiceEntity>[]) => Finder.fetchEntities({
     queryName: ProjectServiceEntity,
     filterOptions: [
-      { token: ProjectServiceEntity.token(p => p.entity.domain), value: p.project },
+      { token: ProjectServiceEntity.token(p => p.entity.domain), value: p.domain },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -45,8 +45,8 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
       }
     });
 
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectServiceEntity.New({ domain: p.project }));
-  }), [p.project], { avoidReset: true });
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectServiceEntity.New({ domain: p.domain }));
+  }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
     entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
@@ -57,7 +57,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
 
   function handleImport(e: React.MouseEvent) {
     e.preventDefault();
-    Operations.API.executeLite(p.project, ProjectServiceOperation.ImportServiceTemplate).then(r => {
+    Operations.API.executeLite(p.domain, ProjectServiceOperation.ImportServiceTemplate).then(r => {
       Operations.notifySuccess();
       reloadNodes();
     });
@@ -68,7 +68,7 @@ export function ProjectServices(p: { project: Lite<ProjectEntity>, innerRef: Rea
       type={ProjectServiceEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      domain={p.project}
+      domain={p.domain}
       saveOperationKey={ProjectServiceOperation.Save.key}
       deleteOperationKey={ProjectServiceOperation.Delete.key}
       moveOperationKey={ProjectServiceOperation.Move.key}

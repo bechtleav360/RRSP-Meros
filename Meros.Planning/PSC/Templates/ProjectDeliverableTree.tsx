@@ -25,7 +25,7 @@ export function DeliverablesTree(p: {
   onReload: () => void;
   div: HTMLDivElement;
   nodes: ProjectDeliverableEntity[];
-  project: Lite<ProjectEntity>;
+  project: Lite<IDomainEntity>;
   selected: ProjectDeliverableEntity | undefined;
   onSelected: (e: ProjectDeliverableEntity | undefined) => void;
   connections: PSCClient.PSCConnection[];

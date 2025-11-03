@@ -29,8 +29,15 @@ export namespace PSCClient {
 
 
   export function start(options: { routes: RouteObject[] }): void {
-    options.routes.push({ path: "/PSCPage/:projectId", element: <ImportComponent onImport={() => import("./Templates/ProjectPSCPage")} /> });
-    options.routes.push({ path: "/goalPage/:key", element: <ImportComponent onImport={() => import("./Templates/DomainGoalPage")} /> });
+    options.routes.push({ path: "/goals/:key", element: <ImportComponent onImport={() => import("./Templates/GoalPage")} /> });
+    options.routes.push({ path: "/requirements/:key", element: <ImportComponent onImport={() => import("./Templates/RequirementsPage")} /> });
+    options.routes.push({ path: "/assumptions/:key", element: <ImportComponent onImport={() => import("./Templates/AssumptionsPage")} /> });
+    options.routes.push({ path: "/constraints/:key", element: <ImportComponent onImport={() => import("./Templates/ConstrainsPage")} /> });
+    options.routes.push({ path: "/deliverables/:key", element: <ImportComponent onImport={() => import("./Templates/DeliverablesPage")} /> });
+    options.routes.push({ path: "/services/:key", element: <ImportComponent onImport={() => import("./Templates/ServicesPage")} /> });
+    options.routes.push({ path: "/changerequest/:key", element: <ImportComponent onImport={() => import("./Templates/ChangeRequestPage")} /> });
+    options.routes.push({ path: "/projecthandbook/:key", element: <ImportComponent onImport={() => import("./Templates/HandbookPage")} />});
+   
 
     Navigator.addSettings(new EntitySettings(GoalEntity, m => import('./Templates/Goal')));
     Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./Templates/ProjectRequirement')));

@@ -1,20 +1,21 @@
 import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { Navigator } from '@framework/Navigator';
-import { IDomainEntity } from '../../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import Goals from './Goals';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
-import { GoalEntity } from '../Meros.Planning.PSC';
+import { ProjectDeliverableEntity } from '../Meros.Planning.PSC';
+import { EntityLink } from '../../../../Framework/Signum/React/Search';
+import Deliverables from './Deliverables';
 
-export default function DomainGoalPage(): React.JSX.Element | string {
+export default function DeliverablesPage(): React.JSX.Element | string {
   const params = useParams() as { key: string | undefined };
 
   var ref = React.useRef<IHasChanges>(null);
   var domain = React.useMemo(() => params.key ? parseLite(params.key) : null, [params.key]);  
-
   Navigator.useFillToString(domain);
 
   if (domain == null)
@@ -22,22 +23,12 @@ export default function DomainGoalPage(): React.JSX.Element | string {
 
   return (
     <div>
-      <div>
-        <a href='#'
-          role="button"
-          tabIndex={0}
-          onClick={e => {
-          e.preventDefault();
-          AppContext.navigate(Navigator.navigateRoute(domain!))
-        }}>{getToString(domain)}</a>
+      <h4 className="mb-3 mt-2">
+        <EntityLink lite={domain} inPlaceNavigation  />
         <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
-        {GoalEntity.nicePluralName()}
-      </div>
-      <div className='d-flex' style={{ overflowX: 'hidden' }}>
-        <div style={{ paddingTop: 4, marginLeft: 5, flexGrow: 1 }}>
-          <Goals domain={domain as Lite<IDomainEntity>} innerRef={ref} />
-        </div>
-      </div>
+        {ProjectDeliverableEntity.nicePluralName()}
+      </h4>
+      <Deliverables domain={domain as Lite<IDomainEntity>} />
     </div>
   );
 }

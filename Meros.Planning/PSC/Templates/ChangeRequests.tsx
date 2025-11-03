@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { AutoLine, EntityCombo } from '@framework/Lines'
 import { useAPIWithReload } from '@framework/Hooks'
-import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities'
+import { JavascriptMessage, Lite, parseLite, toLite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
-import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
+import { IDomainEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { ChangeRequestMessage, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation } from '../Meros.Planning.PSC'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
@@ -15,7 +15,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { SearchValueLine } from '../../../../Framework/Signum/React/Search'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 
-export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function ChangeRequests(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => ProjectChangeRequestEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
@@ -23,7 +23,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectChangeRequestEntity>[]) => Finder.fetchEntities({
     queryName: ProjectChangeRequestEntity,
     filterOptions: [
-      { token: ProjectChangeRequestEntity.token(p => p.entity.domain), value: p.project },
+      { token: ProjectChangeRequestEntity.token(p => p.entity.domain), value: p.domain },
     ],
   }).then(async list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -52,9 +52,9 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
         newItem.modified = true;
       }
     });
-    var node = await Constructor.construct(ProjectChangeRequestEntity, { domain: p.project });
+    var node = await Constructor.construct(ProjectChangeRequestEntity, { domain: p.domain });
     return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, node!);
-  }), [p.project], { avoidReset: true });
+  }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
     entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
@@ -68,7 +68,7 @@ export default function ProjectChangeRequests(p: { project: Lite<ProjectEntity>,
       type={ProjectChangeRequestEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      domain={p.project}
+      domain={p.domain}
       saveOperationKey={ProjectChangeRequestOperation.Save.key}
       deleteOperationKey={ProjectChangeRequestOperation.Delete.key}
       moveOperationKey={ProjectChangeRequestOperation.Move.key}

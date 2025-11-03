@@ -311,7 +311,7 @@ export namespace ProjectServiceOperation {
 export const PSCImportModel: Type<PSCImportModel> = new Type<PSCImportModel>("PSCImportModel");
 export interface PSCImportModel extends Entities.ModelEntity {
   Type: "PSCImportModel";
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Project.IDomainEntity>;
   file: Files.FileEmbedded;
   updateExistingRecords: boolean;
 }

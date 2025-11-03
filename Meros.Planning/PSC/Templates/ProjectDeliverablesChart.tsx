@@ -3,7 +3,7 @@ import { useAPI, useAPIWithReload, useForceUpdate, useSize } from '@framework/Ho
 import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toLite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
@@ -29,14 +29,14 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine'
 import { ListExtension } from '../../../../Framework/Extensions/Signum.HtmlEditor/Extensions/ListExtension'
 
-export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
   const svgRef = React.useRef<SVGSVGElement>(null);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
 
-  const projectId = p.project.id!.toString();
+  const projectId = p.domain.id!.toString();
   const hubKey = `${ProjectDeliverableEntity.typeName}${projectId}`;
   var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
   const { size, setContainer, element: div } = useSize({ initialTimeout: 100, resizeTimeout: 200, autoResetOnHide: true});
@@ -48,7 +48,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectDeliverableEntity[]) => Finder.fetchEntities({
     queryName: ProjectDeliverableEntity,
     filterOptions: [
-      { token: ProjectDeliverableEntity.token(p => p.entity.domain), value: p.project },
+      { token: ProjectDeliverableEntity.token(p => p.entity.domain), value: p.domain },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -69,11 +69,11 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
     });
 
     var prevNewDeliverable = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newDeliverable = prevNewDeliverable && prevNewDeliverable.saving != 'saved' ? prevNewDeliverable : ProjectDeliverableEntity.New({ domain: p.project });
+    var newDeliverable = prevNewDeliverable && prevNewDeliverable.saving != 'saved' ? prevNewDeliverable : ProjectDeliverableEntity.New({ domain: p.domain });
     if (hasWriteAccess)
       list.push(newDeliverable);
     return list;
-  }), [p.project], { avoidReset: true });
+  }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
     entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
@@ -149,7 +149,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
             if (!svgRef.current)
               return;
 
-            downloadSVG(svgRef.current, `${getToString(p.project)} ${ProjectDeliverableEntity.nicePluralName()}`);
+            downloadSVG(svgRef.current, `${getToString(p.domain)} ${ProjectDeliverableEntity.nicePluralName()}`);
           }}>
             <FontAwesomeIcon aria-hidden={true} icon="download" className="me-1" />{FileMessage.DownloadFile.niceToString()}
           </button>
@@ -178,7 +178,7 @@ export default function ProjectDeliverablesChart(p: { project: Lite<ProjectEntit
           {nodes && div && <DeliverablesTree
             onReload={reloadNodes}
             nodes={nodes.filter(n => !n.isNew)}
-            project={p.project}
+            project={p.domain}
             selected={selectedItem}
             onSelected={e => setSelectedItem(e)}
             div={div}
