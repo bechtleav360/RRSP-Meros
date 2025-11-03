@@ -181,6 +181,7 @@
     <Member Name="ConfigurationAndChangeManagement" Description="03_Konfigurations-_und_Änderungsmanagement" />
     <Member Name="Contracts" Description="012_Vertragswesen" />
     <Member Name="Documentation" Description="042_Dokumentationen" />
+    <Member Name="DownloadExel" Description="Exel herunterladen" />
     <Member Name="ISODocuments" Description="ISO-Dokumente" />
     <Member Name="ISOMandatoryFolders" Description="ISO-Pflichtordner" />
     <Member Name="LogisticsElements" Description="04_Logistikelemente" />
