@@ -98,7 +98,9 @@ public static class ServiceTemplateOperation
 
 public class ServiceEstimationModel : ModelEntity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProgramEntity), typeof(ProjectEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
+
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public decimal NumberOfWeeks { get; set; }

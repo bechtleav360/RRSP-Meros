@@ -57,14 +57,14 @@ public static class PSCServer
     }
 
     public static void AddSingleId(IProjectScope scope) => AddIds(scope, [scope.Parent?.Id]);
-    public static void AddIds(IProjectScope scope, List<PrimaryKey?> parentIds) => AddIds(scope.GetType(), scope.Domain!, parentIds);
-    public static void AddIds(Type type, Lite<IDomainEntity> domain, List<PrimaryKey?> parentIds) => AddIdsPrivate($"{TypeLogic.GetCleanName(type)}{domain!.Key()}", parentIds);
+    public static void AddIds(IProjectScope scope, List<PrimaryKey?> parentIds) => AddIds(scope.GetType(), scope.Domain, parentIds);
+    public static void AddIds(Type type, Lite<IDomainEntity>? domain, List<PrimaryKey?> parentIds) => AddIdsPrivate($"{TypeLogic.GetCleanName(type)}{domain?.Key() ?? "Null"}", parentIds);
     public static void AddProjectPlan(Lite<ProjectPlanEntity> pp) => AddIdsPrivate($"ProjectPlan{pp.Id}", []);
 
-    static void AddIdsPrivate(string key, List<PrimaryKey?> parentIds)
+    static void AddIdsPrivate(string hubKey, List<PrimaryKey?> parentIds)
     {
         var pd = (Dictionary<string, HashSet<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, HashSet<string>>());
-        pd.GetOrCreate(key).AddRange(parentIds.Select(a => a?.ToString() ?? "Null"));
+        pd.GetOrCreate(hubKey).AddRange(parentIds.Select(a => a?.ToString() ?? "Null"));
     }
 
     private static void Transaction_PostRealCommit(Dictionary<string, object> dic)

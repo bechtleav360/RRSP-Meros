@@ -111,7 +111,7 @@ export default function ServicesPSC(p: { domain: Lite<IDomainEntity>, innerRef?:
                   readOnly={nodes.some(n => is(n.node.parent, ctx.value)) ? true : undefined}
                   extraButtons={() => hasWriteAccess && !nodes.some(n => is(n.node.parent, ctx.value)) && <button onClick={async e => {
                     e.preventDefault();
-                    var model = ServiceEstimationModel.New({ project: ctx.value.domain });
+                    var model = ServiceEstimationModel.New({ domain: ctx.value.domain });
                     Navigator.view(model).then(m => {
                       if (!m)
                         return;

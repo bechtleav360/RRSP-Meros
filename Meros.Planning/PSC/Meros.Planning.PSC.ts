@@ -258,7 +258,7 @@ export type NewNodePosition =
 export const PSCImportModel: Type<PSCImportModel> = new Type<PSCImportModel>("PSCImportModel");
 export interface PSCImportModel extends Entities.ModelEntity {
   Type: "PSCImportModel";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   file: Files.FileEmbedded;
   updateExistingRecords: boolean;
 }
@@ -425,7 +425,7 @@ export interface ServiceEntity extends Entities.Entity, IProjectScope {
 export const ServiceEstimationModel: Type<ServiceEstimationModel> = new Type<ServiceEstimationModel>("ServiceEstimationModel");
 export interface ServiceEstimationModel extends Entities.ModelEntity {
   Type: "ServiceEstimationModel";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
   numberOfWeeks: number;
@@ -439,7 +439,7 @@ export namespace ServiceMessage {
 
 export namespace ServiceOperation {
   export const Save : Operations.ExecuteSymbol<ServiceEntity> = registerSymbol("Operation", "ServiceOperation.Save");
-  export const ImportServiceTemplate : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ServiceOperation.ImportServiceTemplate");
+  export const ImportServiceTemplate : Operations.ExecuteSymbol<Project.IDomainEntity> = registerSymbol("Operation", "ServiceOperation.ImportServiceTemplate");
   export const CreateSibling : Operations.ExecuteSymbol<ServiceEntity> = registerSymbol("Operation", "ServiceOperation.CreateSibling");
   export const Move : Operations.ExecuteSymbol<ServiceEntity> = registerSymbol("Operation", "ServiceOperation.Move");
   export const Delete : Operations.DeleteSymbol<ServiceEntity> = registerSymbol("Operation", "ServiceOperation.Delete");

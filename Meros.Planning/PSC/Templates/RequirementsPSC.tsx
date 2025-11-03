@@ -92,7 +92,7 @@ export default function RequirementsPSC(p: { domain: Lite<IDomainEntity>, innerR
         </button>,
         <button className='btn btn-sm btn-outline-secondary ' onClick={async e => {
           e.preventDefault();
-          var model = await Navigator.view(PSCImportModel.New({ project: p.domain, updateExistingRecords: true }));
+          var model = await Navigator.view(PSCImportModel.New({ domain: p.domain, updateExistingRecords: true }));
 
           if (!model)
             return;
