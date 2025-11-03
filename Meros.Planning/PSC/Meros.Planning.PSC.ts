@@ -437,7 +437,7 @@ export interface RiskAssumptionMixin extends Entities.MixinEntity {
 export const ServiceEstimationModel: Type<ServiceEstimationModel> = new Type<ServiceEstimationModel>("ServiceEstimationModel");
 export interface ServiceEstimationModel extends Entities.ModelEntity {
   Type: "ServiceEstimationModel";
-  project: Entities.Lite<Project.ProjectEntity>;
+  project: Entities.Lite<Project.IDomainEntity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
   numberOfWeeks: number;

@@ -67,7 +67,7 @@ export default function Deliverables(p: { domain: Lite<IDomainEntity>, innerRef?
       extraButtons={[
         <button className="btn btn-sm btn-outline-secondary " onClick={e => {
           e.preventDefault();
-          PSCModal.show(ProjectDeliverableEntity.nicePluralName(), ref => <ProjectDeliverablesChart domain={p.domain as Lite<ProjectEntity>} innerRef={ref} />)
+          PSCModal.show(ProjectDeliverableEntity.nicePluralName(), ref => <ProjectDeliverablesChart domain={p.domain} innerRef={ref} />)
         }}>
           <FontAwesomeIcon aria-hidden={true} icon='chart-gantt' className='me-1' />{PSCMessage.Chart.niceToString()}
         </button>

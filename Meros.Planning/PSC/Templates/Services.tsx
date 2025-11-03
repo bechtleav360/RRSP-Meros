@@ -111,7 +111,7 @@ export default function Services(p: { domain: Lite<IDomainEntity>, innerRef?: Re
                   readOnly={nodes.some(n => is(n.node.parent, ctx.value)) ? true : undefined}
                   extraButtons={() => hasWriteAccess && !nodes.some(n => is(n.node.parent, ctx.value)) && <button onClick={async e => {
                     e.preventDefault();
-                    var model = ServiceEstimationModel.New({ project: ctx.value.domain as Lite<ProjectEntity> });
+                    var model = ServiceEstimationModel.New({ project: ctx.value.domain });
                     Navigator.view(model).then(m => {
                       if (!m)
                         return;
