@@ -368,10 +368,8 @@ static class WorkPackageLogicHelpers
 
                 if (result.ImportedCount > 0)
                 {
-                    var hubKey = $"ProjectPlan{model.ProjectPlan.Id}";
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    if (!pd.ContainsKey(hubKey))
-                        pd.Add(hubKey, []);
+
+                    PSCServer.AddProjectPlan(model.ProjectPlan);
                 }
 
                 tr.Commit();

@@ -111,7 +111,7 @@ public static class RequirementLogic
 
         var estimations = Database.Query<EstimationSizeEntity>().ToDictionary(s => s.ToString());
         
-        var goals = Database.Query<GoalEntity>().Where(g => g.Domain.Is(model.Project)).ToDictionary(g => g.RouteId!);
+        var goals = Database.Query<GoalEntity>().Where(g => g.Domain.Is(model.Domain)).ToDictionary(g => g.RouteId!);
 
         using (var ms = new MemoryStream(model.File.BinaryFile))
         using (var document = SpreadsheetDocument.Open(ms, false))
@@ -129,7 +129,7 @@ public static class RequirementLogic
                 result.ErrorCount = 0;
                 return result;
             }
-            var requirements = Database.Query<RequirementEntity>().Where(r => r.Domain.Is(model.Project)).ToDictionary(r => r.RouteId!);
+            var requirements = Database.Query<RequirementEntity>().Where(r => r.Domain.Is(model.Domain)).ToDictionary(r => r.RouteId!);
 
             List<RequirementImportDto> importedList = [];
 
@@ -286,7 +286,7 @@ public static class RequirementLogic
 
                         node = new RequirementEntity
                         {
-                            Domain = model.Project,
+                            Domain = model.Domain,
                             Parent = parent,
                             CreationDate = dto.CreationDate ?? Clock.Now,
                             Type = dto.Type,
@@ -324,8 +324,7 @@ public static class RequirementLogic
 
                 if (result.ImportedCount > 0)
                 {
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());                    
-                    pd.Add($"{TypeLogic.GetCleanName(typeof(RequirementEntity))}{model.Project.Id}", ["Null"]);
+                    PSCServer.AddIds(typeof(RequirementEntity), model.Domain, [null]);
                 }
 
                 tr.Commit();

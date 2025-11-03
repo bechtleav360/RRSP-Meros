@@ -59,13 +59,12 @@ public static class PSCLogic
 
     public static void HandleSave<T>(this T node) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}";
-        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        List<PrimaryKey?> parentIds = [node.Parent?.Id];
         if (node.IsNew)
         {
             node.SetRoute();
             if(node.Parent != null)
-                parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+                parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id);
         }
         else
         {
@@ -80,18 +79,15 @@ public static class PSCLogic
                     EntityCache.Add(node);
                     RouteFixer.FixRoutes<T>(node.Domain);
                 }
-                parentIds.Add(oldParent?.Id.ToString() ?? "Null");
+                parentIds.Add(oldParent?.Id);
             }
         }
-        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-        if(!pd.ContainsKey(hubKey))
-            pd.Add(hubKey, parentIds);
+        PSCServer.AddIds(node, parentIds);
     }
 
     public static void HandleCreateSibling<T>(this T node, T sibling) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}";
-        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        List<PrimaryKey?> parentIds = [node.Parent?.Id];
         
         var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
         var nextRoute = Database.Query<T>().Where(w => w.Domain.Is(node.Domain) && w.Parent.Is(node.Parent) &&
@@ -111,16 +107,14 @@ public static class PSCLogic
         }
 
         if (node.Parent != null)
-            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id);
 
-        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-        pd.Add(hubKey, parentIds);
+        PSCServer.AddIds(node, parentIds);
     }
 
     public static void HandleMove<T>(this T node, PSCMoveModel model) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}";
-        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        List<PrimaryKey?> parentIds = [node.Parent?.Id];
         
         if(model.Sibling.IsNew)
         {
@@ -149,10 +143,9 @@ public static class PSCLogic
         }
 
         if (node.Parent != null)
-            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id);
 
-        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-        pd.Add(hubKey, parentIds);
+        PSCServer.AddIds(node, parentIds);
     }
 
     public static void HandleDelete<T>(this T node) where T : Entity, IProjectScope
@@ -167,12 +160,11 @@ public static class PSCLogic
             RouteFixer.FixRoutes<T>(node.Domain);
         }
 
-        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        List<PrimaryKey?> parentIds = [node.Parent?.Id];
         if (node.Parent != null)
-            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id);
 
-        pd.Add($"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}", parentIds);
+        PSCServer.AddIds(node, parentIds);
     }
 
 

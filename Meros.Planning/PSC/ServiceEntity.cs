@@ -46,7 +46,7 @@ public class ServiceEntity : Entity, IProjectScope
 public static class ServiceOperation
 {
     public static readonly ExecuteSymbol<ServiceEntity> Save;
-    public static readonly ExecuteSymbol<ProjectEntity> ImportServiceTemplate;
+    public static readonly ExecuteSymbol<IDomainEntity> ImportServiceTemplate;
     public static readonly ExecuteSymbol<ServiceEntity> CreateSibling;
     public static readonly ExecuteSymbol<ServiceEntity> Move;
     public static readonly DeleteSymbol<ServiceEntity> Delete;

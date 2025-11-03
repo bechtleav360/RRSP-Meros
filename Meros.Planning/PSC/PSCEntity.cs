@@ -90,7 +90,7 @@ public class PSCConnection
 
 public class PSCImportModel : ModelEntity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public FileEmbedded File { get; set; }
 

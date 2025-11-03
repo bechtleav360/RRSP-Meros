@@ -34,14 +34,14 @@ public static class ServiceLogic
         ServiceTemplateGraph.Register();
 
 
-        new Graph<ProjectEntity>.Execute(ServiceOperation.ImportServiceTemplate)
+        new Graph<IDomainEntity>.Execute(ServiceOperation.ImportServiceTemplate)
         {
+            CanExecuteExpression = a => a is PortfolioEntity ? ValidationMessage.Type0NotAllowed.NiceToString(typeof(PortfolioEntity))  : null,
             Execute = (e, _) => 
             {
                 var template = Database.Query<ServiceTemplateEntity>().OrderBy(t => t.Route).ToList();
                 if(template.Count > 0)
                 {
-
                     var currentServices = Database.Query<ServiceEntity>().Where(s => s.Domain.Is(e)).OrderBy(t => t.Route).ToDictionary(t => t.RouteId!);
 
                     using (OperationLogic.AllowSave<ServiceEntity>())
@@ -65,8 +65,7 @@ public static class ServiceLogic
                             ps.Save();
                         }
                     }
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    pd.Add($"{TypeLogic.GetCleanName(typeof(ServiceEntity))}{e.Id}", ["Null"]);
+                    PSCServer.AddIds(typeof(ServiceEntity), e.ToLite(), [null]);
                 }
             },
         }.Register();

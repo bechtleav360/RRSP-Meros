@@ -132,10 +132,7 @@ public static class ChangeRequestLogic
                     e.GeneratedFile = new FilePathEmbedded(ChangeRequestFileType.ReportFile, file.FileName, file.Bytes);
                     e.Save();
 
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    var hubKey = $"{TypeLogic.GetCleanName(e.GetType())}{e.Domain?.Id}";
-                    List<string> parentIds = [e.Parent?.Id.ToString() ?? "Null"];
-                    pd.Add(hubKey, parentIds);
+                    PSCServer.AddSingleId(e);
                 },
             }.Register();
 

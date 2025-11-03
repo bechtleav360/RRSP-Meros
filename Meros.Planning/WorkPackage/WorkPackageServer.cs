@@ -31,7 +31,7 @@ public static class WorkPackageServer
 
     private static void Transaction_PostRealCommit(Dictionary<string, object> dic)
     {
-        var pd = (Dictionary<string, List<string>>)dic["ParentDic"];
+        var pd = (Dictionary<string, HashSet<string>>)dic["ParentDic"];
         foreach (var key in pd.Keys)
         {
             NotifySignalRClientsReloadParents(key);

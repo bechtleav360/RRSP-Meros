@@ -258,7 +258,7 @@ export type NewNodePosition =
 export const PSCImportModel: Type<PSCImportModel> = new Type<PSCImportModel>("PSCImportModel");
 export interface PSCImportModel extends Entities.ModelEntity {
   Type: "PSCImportModel";
-  project: Entities.Lite<Project.IDomainEntity>;
+  project: Entities.Lite<Project.ProjectEntity>;
   file: Files.FileEmbedded;
   updateExistingRecords: boolean;
 }
@@ -425,7 +425,7 @@ export interface ServiceEntity extends Entities.Entity, IProjectScope {
 export const ServiceEstimationModel: Type<ServiceEstimationModel> = new Type<ServiceEstimationModel>("ServiceEstimationModel");
 export interface ServiceEstimationModel extends Entities.ModelEntity {
   Type: "ServiceEstimationModel";
-  project: Entities.Lite<Project.IDomainEntity>;
+  project: Entities.Lite<Project.ProjectEntity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
   numberOfWeeks: number;
