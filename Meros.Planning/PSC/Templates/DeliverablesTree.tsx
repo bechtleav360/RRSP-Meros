@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Lite, getToString, is, toLite } from '@framework/Signum.Entities';
 import { Operations } from '@framework/Operations';
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { NewNodePosition, PSCMessage, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC';
+import { NewNodePosition, PSCMessage, DeliverableEntity, DeliverableOperation } from '../Meros.Planning.PSC';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { PSCClient, isReadOnly } from '../PSCClient';
@@ -24,13 +24,13 @@ const CURSOR = "pointer";
 export function DeliverablesTree(p: {
   onReload: () => void;
   div: HTMLDivElement;
-  nodes: ProjectDeliverableEntity[];
+  nodes: DeliverableEntity[];
   project: Lite<IDomainEntity>;
-  selected: ProjectDeliverableEntity | undefined;
-  onSelected: (e: ProjectDeliverableEntity | undefined) => void;
+  selected: DeliverableEntity | undefined;
+  onSelected: (e: DeliverableEntity | undefined) => void;
   connections: PSCClient.PSCConnection[];
-  onFocus: (n: ProjectDeliverableEntity) => void;
-  onSaveAndRemoveLock: (n: ProjectDeliverableEntity, s?: ProjectDeliverableEntity) => void;
+  onFocus: (n: DeliverableEntity) => void;
+  onSaveAndRemoveLock: (n: DeliverableEntity, s?: DeliverableEntity) => void;
   svgRef: React.RefObject<SVGSVGElement | null>;
 }) : React.JSX.Element {
 
@@ -46,7 +46,7 @@ export function DeliverablesTree(p: {
     nodeMargin: 15,
   });
 
-  const handleClick = (e: React.MouseEvent<SVGElement, MouseEvent>, node: ProjectDeliverableEntity) => {
+  const handleClick = (e: React.MouseEvent<SVGElement, MouseEvent>, node: DeliverableEntity) => {
     e.preventDefault();
     e.stopPropagation();
     p.onFocus(node);
@@ -160,7 +160,7 @@ export function DeliverablesTree(p: {
     </>
   );  
 
-  function getNodeAndChildrenLevel(node: ProjectDeliverableEntity): number {
+  function getNodeAndChildrenLevel(node: DeliverableEntity): number {
     var level = node.routeId!.match(/\./g)?.length ?? 1;
     var children = p.nodes.filter(n => is(n.parent, toLite(node)));
     children.forEach(childNode => {
@@ -172,16 +172,16 @@ export function DeliverablesTree(p: {
 }
 
 interface TreeItemProps {
-  node: ProjectDeliverableEntity;
-  nodes: ProjectDeliverableEntity[];
+  node: DeliverableEntity;
+  nodes: DeliverableEntity[];
   x: number;
   y: number;
   level: number;
   minHeight: number;
   verticalMargin: number;
-  selected: ProjectDeliverableEntity | undefined;
+  selected: DeliverableEntity | undefined;
   connections: PSCClient.PSCConnection[] | null;
-  handleClick: (e: React.MouseEvent<SVGElement, MouseEvent>, node: ProjectDeliverableEntity) => void;
+  handleClick: (e: React.MouseEvent<SVGElement, MouseEvent>, node: DeliverableEntity) => void;
   measureText: (text: string) => number;
   onRefresh: () => void;
 }
@@ -348,15 +348,15 @@ function calculateNodeHeight(lines: string[], minHeight: number, margin: number)
   return Math.max(lines.length * TEXT_LINE_HEIGHT + margin, minHeight);
 }
 
-function AddNewChild(p: { node: ProjectDeliverableEntity | null, project: Lite<IDomainEntity>, x: number, y: number, width: number, height: number, parentIsHovering: boolean, onRefresh: () => void }) {
+function AddNewChild(p: { node: DeliverableEntity | null, project: Lite<IDomainEntity>, x: number, y: number, width: number, height: number, parentIsHovering: boolean, onRefresh: () => void }) {
   const [hovering, setHovering] = React.useState(false);
   
   return <svg x={p.x} y={p.y} width={p.width} height={p.height} cursor={CURSOR}
     onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}
     onClick={e => {
       e.preventDefault();
-      var child = ProjectDeliverableEntity.New({ domain: p.project, parent: p.node ? toLite(p.node) : null, title: p.node ? PSCMessage.ChildOf0.niceToString(p.node.routeId) : PSCMessage.RootNode.niceToString() });
-      Operations.API.executeEntity(child, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
+      var child = DeliverableEntity.New({ domain: p.project, parent: p.node ? toLite(p.node) : null, title: p.node ? PSCMessage.ChildOf0.niceToString(p.node.routeId) : PSCMessage.RootNode.niceToString() });
+      Operations.API.executeEntity(child, DeliverableOperation.Save).then(g => p.onRefresh());
     }}>
     <title>{PSCMessage.AddChild.niceToString()}</title>
     {<rect x={0} y={0} width={p.width} height={p.height} fill={'white'} opacity={hovering || p.parentIsHovering ? 0.1 : 0} />}
@@ -368,14 +368,14 @@ function AddNewChild(p: { node: ProjectDeliverableEntity | null, project: Lite<I
   </svg>;
 }
 
-function AddNewSibling(p: { node: ProjectDeliverableEntity, x: number, y: number, width: number, height: number, parentIsHovering: boolean, onRefresh: () => void}) {
+function AddNewSibling(p: { node: DeliverableEntity, x: number, y: number, width: number, height: number, parentIsHovering: boolean, onRefresh: () => void}) {
   const [hovering, setHovering] = React.useState(false);
   return <svg x={p.x} y={p.y} width={p.width} height={p.height} cursor={CURSOR}
     onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}
     onClick={e => {
       e.preventDefault();
-      var sibling = ProjectDeliverableEntity.New({ domain: p.node.domain, parent: p.node.parent, title: PSCMessage.SiblingOf0.niceToString(p.node.routeId) });
-      Operations.API.executeEntity(sibling, ProjectDeliverableOperation.Save).then(g => p.onRefresh());
+      var sibling = DeliverableEntity.New({ domain: p.node.domain, parent: p.node.parent, title: PSCMessage.SiblingOf0.niceToString(p.node.routeId) });
+      Operations.API.executeEntity(sibling, DeliverableOperation.Save).then(g => p.onRefresh());
     }}>
     <title>{PSCMessage.InsertSibling.niceToString()}</title>
     {<rect x={0} y={0} width={p.width} height={p.height} fill={'white'} opacity={hovering || p.parentIsHovering ? 0.1 : 0} />}

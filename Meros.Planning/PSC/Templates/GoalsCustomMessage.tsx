@@ -1,5 +1,5 @@
 import React from "react";
-import { GoalEntity, ProjectAssumptionEntity, PSCMessage } from "../Meros.Planning.PSC";
+import { GoalEntity, AssumptionEntity, PSCMessage } from "../Meros.Planning.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { Finder } from "../../../../Framework/Signum/React/Finder";

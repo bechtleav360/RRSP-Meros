@@ -4,29 +4,29 @@ import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCMessage, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
+import { PSCMessage, DeliverableEntity, DeliverableOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import PSCModal from './PSCModal'
-import ProjectDeliverablesChart from './ProjectDeliverablesChart'
+import DeliverablesChart from './DeliverablesChart'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 
 
-export default function Deliverables(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
-  var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
+export default function DeliverablesPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
+  var hasWriteAccess = React.useMemo(() => DeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectDeliverableEntity>[]) => Finder.fetchEntities({
-    queryName: ProjectDeliverableEntity,
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<DeliverableEntity>[]) => Finder.fetchEntities({
+    queryName: DeliverableEntity,
     filterOptions: [
-      { token: ProjectDeliverableEntity.token(p => p.entity.domain), value: p.domain },
+      { token: DeliverableEntity.token(p => p.entity.domain), value: p.domain },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectDeliverableEntity>>({ node: n }));
+    var nodeInfoList = list.map(n => softCast<NodeInfo<DeliverableEntity>>({ node: n }));
 
     var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
@@ -44,7 +44,7 @@ export default function Deliverables(p: { domain: Lite<IDomainEntity>, innerRef?
       }
     });
 
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectDeliverableEntity.New({ domain: p.domain }));
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, DeliverableEntity.New({ domain: p.domain }));
   }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
@@ -56,18 +56,18 @@ export default function Deliverables(p: { domain: Lite<IDomainEntity>, innerRef?
 
   return (
     <PSCEditor
-      type={ProjectDeliverableEntity}
+      type={DeliverableEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
       domain={p.domain}
-      saveOperationKey={ProjectDeliverableOperation.Save.key}
-      deleteOperationKey={ProjectDeliverableOperation.Delete.key}
-      moveOperationKey={ProjectDeliverableOperation.Move.key}
-      createSiblingOperationKey={ProjectDeliverableOperation.CreateSibling.key}
+      saveOperationKey={DeliverableOperation.Save.key}
+      deleteOperationKey={DeliverableOperation.Delete.key}
+      moveOperationKey={DeliverableOperation.Move.key}
+      createSiblingOperationKey={DeliverableOperation.CreateSibling.key}
       extraButtons={[
         <button className="btn btn-sm btn-outline-secondary " onClick={e => {
           e.preventDefault();
-          PSCModal.show(ProjectDeliverableEntity.nicePluralName(), ref => <ProjectDeliverablesChart domain={p.domain} innerRef={ref} />)
+          PSCModal.show(DeliverableEntity.nicePluralName(), ref => <DeliverablesChart domain={p.domain} innerRef={ref} />)
         }}>
           <FontAwesomeIcon aria-hidden={true} icon='chart-gantt' className='me-1' />{PSCMessage.Chart.niceToString()}
         </button>
@@ -76,7 +76,7 @@ export default function Deliverables(p: { domain: Lite<IDomainEntity>, innerRef?
       detailView={ctx => <div>
         <div className="row">
           <div className="col-sm-2">
-            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectDeliverableEntity.nicePropertyName(r => r.id)} readOnly />
+            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={DeliverableEntity.nicePropertyName(r => r.id)} readOnly />
           </div>
           <div className="col-sm-10">
             <AutoLine ctx={ctx.subCtx(r => r.title)} />
@@ -87,12 +87,12 @@ export default function Deliverables(p: { domain: Lite<IDomainEntity>, innerRef?
             <EntityLine ctx={ctx.subCtx(g => g.parent)}
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
-                queryName: ProjectDeliverableEntity,
-                orderOptions: [{ token: ProjectDeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
+                queryName: DeliverableEntity,
+                orderOptions: [{ token: DeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
                 filterOptions: [
-                  { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ProjectDeliverableEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
-                  { token: ProjectDeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                  { token: DeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                  { token: DeliverableEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
+                  { token: DeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
           </div>

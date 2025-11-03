@@ -15,7 +15,7 @@ public static class RequirementLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        sb.Include<ProjectRequirementEntity>()
+        sb.Include<RequirementEntity>()
             .WithIndex(e => e.RouteId)
             .WithQuery(() => e => new
             {
@@ -26,7 +26,7 @@ public static class RequirementLogic
                 e.Title,
                 e.Domain,
             });
-        ProjectRequirementGraph.Register();
+        RequirementGraph.Register();
 
         sb.Include<EstimationSizeEntity>()
               .WithSave(SizeOperation.Save)
@@ -41,11 +41,11 @@ public static class RequirementLogic
               });
     }
 
-    public class ProjectRequirementGraph : Graph<ProjectRequirementEntity>
+    public class RequirementGraph : Graph<RequirementEntity>
     {
         public static void Register()
         {
-            new Execute(ProjectRequirementOperation.Save)
+            new Execute(RequirementOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -55,18 +55,18 @@ public static class RequirementLogic
                 },
             }.Register();
 
-            new Execute(ProjectRequirementOperation.CreateSibling)
+            new Execute(RequirementOperation.CreateSibling)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, args) =>
                 {
-                    var sibling = args.GetArg<Lite<ProjectRequirementEntity>>().Retrieve();
+                    var sibling = args.GetArg<Lite<RequirementEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
                 },
             }.Register();
 
-            new Execute(ProjectRequirementOperation.Move)
+            new Execute(RequirementOperation.Move)
             {
                 Execute = (e, args) =>
                 {
@@ -75,7 +75,7 @@ public static class RequirementLogic
                 },
             }.Register();
 
-            new Delete(ProjectRequirementOperation.Delete)
+            new Delete(RequirementOperation.Delete)
             {
                 Delete = (e, _) =>
                 {
@@ -118,7 +118,7 @@ public static class RequirementLogic
         {
             WorkbookPart workbookPart = document.WorkbookPart!;
 
-            WorksheetPart wsPart = document.GetWorksheetPartBySheetName(typeof(ProjectRequirementEntity).NicePluralName());
+            WorksheetPart wsPart = document.GetWorksheetPartBySheetName(typeof(RequirementEntity).NicePluralName());
 
             var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 
@@ -129,7 +129,7 @@ public static class RequirementLogic
                 result.ErrorCount = 0;
                 return result;
             }
-            var requirements = Database.Query<ProjectRequirementEntity>().Where(r => r.Domain.Is(model.Project)).ToDictionary(r => r.RouteId!);
+            var requirements = Database.Query<RequirementEntity>().Where(r => r.Domain.Is(model.Project)).ToDictionary(r => r.RouteId!);
 
             List<RequirementImportDto> importedList = [];
 
@@ -194,7 +194,7 @@ public static class RequirementLogic
                 if (!item.RouteId.IsNullOrEmpty())
                     importedList.Add(item);
                 else
-                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(item.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.RouteId).NiceName()));
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(item.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.RouteId).NiceName()));
             }
 
             var duplicatedIds = importedList.GroupBy(d => d.RouteId!.Trim('.')).Where(gr => gr.Count() > 1).ToList();
@@ -208,7 +208,7 @@ public static class RequirementLogic
             foreach (var dto in importedList)
             {
                 if (!dto.InOut.HasValue)
-                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.InOut).NiceName()));
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.InOut).NiceName()));
 
                 if (dto.RouteId!.Contains('.'))
                 {
@@ -229,10 +229,10 @@ public static class RequirementLogic
                 }
 
                 if (!dto.InOut.HasValue)
-                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.InOut).NiceName()));
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.InOut).NiceName()));
 
                 if (dto.Title.IsNullOrEmpty())
-                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.Title).NiceName()));
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.Title).NiceName()));
 
                 if (dto.Goals.Count > 0)
                 {
@@ -282,9 +282,9 @@ public static class RequirementLogic
                     }
                     else
                     {
-                        Lite<ProjectRequirementEntity>? parent = dto.RouteId!.Contains('.') ? requirements.GetValueOrDefault(dto.RouteId.BeforeLast(".") + ".")?.ToLite() : null;
+                        Lite<RequirementEntity>? parent = dto.RouteId!.Contains('.') ? requirements.GetValueOrDefault(dto.RouteId.BeforeLast(".") + ".")?.ToLite() : null;
 
-                        node = new ProjectRequirementEntity
+                        node = new RequirementEntity
                         {
                             Domain = model.Project,
                             Parent = parent,
@@ -305,7 +305,7 @@ public static class RequirementLogic
                         isNew = true;
                     }
 
-                    using (OperationLogic.AllowSave<ProjectRequirementEntity>())
+                    using (OperationLogic.AllowSave<RequirementEntity>())
                         node.Save();
                     if (isNew)
                         requirements.Add(node.RouteId!, node);
@@ -318,14 +318,14 @@ public static class RequirementLogic
                     var node = requirements.GetOrThrow(dto.RouteId + ".");
                     node.Dependencies = dto.Dependencies.Select(r => requirements.GetOrThrow(r.Trim('.') + '.').ToLite()).ToMList();
 
-                    using (OperationLogic.AllowSave<ProjectRequirementEntity>())
+                    using (OperationLogic.AllowSave<RequirementEntity>())
                         node.Save();
                 }
 
                 if (result.ImportedCount > 0)
                 {
                     var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());                    
-                    pd.Add($"{TypeLogic.GetCleanName(typeof(ProjectRequirementEntity))}{model.Project.Id}", ["Null"]);
+                    pd.Add($"{TypeLogic.GetCleanName(typeof(RequirementEntity))}{model.Project.Id}", ["Null"]);
                 }
 
                 tr.Commit();

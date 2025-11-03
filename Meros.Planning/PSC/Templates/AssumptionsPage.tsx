@@ -6,9 +6,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
-import { ProjectAssumptionEntity } from '../Meros.Planning.PSC';
+import { AssumptionEntity } from '../Meros.Planning.PSC';
 import { EntityLink } from '../../../../Framework/Signum/React/Search';
-import Assumptions from './Assumptions';
+import AssumptionsPSC from './AssumptionsPSC';
 
 export default function AssumptionsPage(): React.JSX.Element | string {
   const params = useParams() as { key: string | undefined };
@@ -24,9 +24,9 @@ export default function AssumptionsPage(): React.JSX.Element | string {
       <h4 className="mb-3 mt-2">
         <EntityLink lite={domain} inPlaceNavigation  />
         <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
-        {ProjectAssumptionEntity.nicePluralName()}
+        {AssumptionEntity.nicePluralName()}
       </h4>
-      <Assumptions domain={domain as Lite<IDomainEntity>} />
+      <AssumptionsPSC domain={domain as Lite<IDomainEntity>} />
     </div>
   );
 }

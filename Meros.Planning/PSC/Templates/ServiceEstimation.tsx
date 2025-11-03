@@ -4,14 +4,13 @@ import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { ServiceEstimationModel } from '../Meros.Planning.PSC';
 import { DateTime } from 'luxon';
-import { JavascriptMessage } from '@framework/Signum.Entities';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-
+import { Lite } from '@framework/Signum.Entities';
 
 export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimationModel>; }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
-  var project = Navigator.useFetchInState(ctx.value.project);
+  var project = Navigator.useFetchInState(ctx.value.project as Lite<ProjectEntity>);
 
   React.useEffect(() => {
     ctx.value.startDate = project?.plannedStartDate!;

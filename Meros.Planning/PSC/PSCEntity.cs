@@ -111,8 +111,8 @@ public class PSCImportResultModel : ModelEntity
 public class PSCMoveModel : ModelEntity
 {
     public PSCMoveTo MoveTo { get; set; }
-    [ImplementedBy(typeof(ProjectDeliverableEntity), typeof(GoalEntity), typeof(ProjectRequirementEntity), 
-        typeof(ProjectServiceEntity), typeof(ServiceTemplateEntity), typeof(ProjectWorkPackageEntity), typeof(ProjectAssumptionEntity), typeof(ProjectConstraintEntity))]
+    [ImplementedBy(typeof(DeliverableEntity), typeof(GoalEntity), typeof(RequirementEntity), 
+        typeof(ServiceEntity), typeof(ServiceTemplateEntity), typeof(ProjectWorkPackageEntity), typeof(AssumptionEntity), typeof(ConstraintEntity))]
     public Lite<IProjectScope> Sibling { get; set; }
 }
 

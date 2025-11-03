@@ -8,9 +8,9 @@ import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { GoalEntity } from '../../Meros.Planning/PSC/Meros.Planning.PSC';
 import { SearchControl } from '../../../Framework/Signum/React/Search';
 import PSCModal from '../../Meros.Planning/PSC/Templates/PSCModal';
-import Goals from '../../Meros.Planning/PSC/Templates/Goals';
 import HtmlEditorLine from '../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { StakeholderEntity } from '../../Meros.Stakeholder/Meros.Stakeholder';
+import GoalsPSC from '../../Meros.Planning/PSC/Templates/GoalsPSC';
 
 export default function ProgramCharter(p: { ctx: TypeContext<ProgramCharterEntity> }): React.JSX.Element | string {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
@@ -51,7 +51,7 @@ export default function ProgramCharter(p: { ctx: TypeContext<ProgramCharterEntit
                 title={ProgramBusinessCaseMessage.EditGoals.niceToString()}
                 onClick={async e => {
                   e.preventDefault();
-                  PSCModal.show(GoalEntity.nicePluralName(), ref => <Goals domain={ctx.value.program} innerRef={ref} />)
+                  PSCModal.show(GoalEntity.nicePluralName(), ref => <GoalsPSC domain={ctx.value.program} innerRef={ref} />)
                     .then(r => sc.doSearch({ force: true }));
                 }}
                 style={{ color: "gray" }}>

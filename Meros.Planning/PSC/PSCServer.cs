@@ -24,26 +24,26 @@ public static class PSCServer
         Schema.Current.EntityEvents<GoalEntity>().Saved += (e, args) => { NotifyOnCommit(); };
         Schema.Current.EntityEvents<GoalEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
-        Schema.Current.EntityEvents<ProjectRequirementEntity>().Saved += (e, args) => { NotifyOnCommit(); };
-        Schema.Current.EntityEvents<ProjectRequirementEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+        Schema.Current.EntityEvents<RequirementEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<RequirementEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
-        Schema.Current.EntityEvents<ProjectServiceEntity>().Saved += (e, args) => { NotifyOnCommit(); };
-        Schema.Current.EntityEvents<ProjectServiceEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+        Schema.Current.EntityEvents<ServiceEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ServiceEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
-        Schema.Current.EntityEvents<ProjectDeliverableEntity>().Saved += (e, args) => { NotifyOnCommit(); };
-        Schema.Current.EntityEvents<ProjectDeliverableEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+        Schema.Current.EntityEvents<DeliverableEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<DeliverableEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
-        Schema.Current.EntityEvents<ProjectAssumptionEntity>().Saved += (e, args) => { NotifyOnCommit(); };
-        Schema.Current.EntityEvents<ProjectAssumptionEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+        Schema.Current.EntityEvents<AssumptionEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<AssumptionEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
-        Schema.Current.EntityEvents<ProjectConstraintEntity>().Saved += (e, args) => { NotifyOnCommit(); };
-        Schema.Current.EntityEvents<ProjectConstraintEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+        Schema.Current.EntityEvents<ConstraintEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ConstraintEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
         Schema.Current.EntityEvents<ServiceTemplateEntity>().Saved += (e, args) => { NotifyOnCommit(); };
         Schema.Current.EntityEvents<ServiceTemplateEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
-        Schema.Current.EntityEvents<ProjectChangeRequestEntity>().Saved += (e, args) => { NotifyOnCommit(); };
-        Schema.Current.EntityEvents<ProjectChangeRequestEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
+        Schema.Current.EntityEvents<ChangeRequestEntity>().Saved += (e, args) => { NotifyOnCommit(); };
+        Schema.Current.EntityEvents<ChangeRequestEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };
 
         Schema.Current.EntityEvents<ProjectWorkPackageEntity>().Saved += (e, args) => { NotifyOnCommit(); };
         Schema.Current.EntityEvents<ProjectWorkPackageEntity>().PreUnsafeDelete += query => { NotifyOnCommit(); return null; };

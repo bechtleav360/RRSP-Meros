@@ -4,7 +4,7 @@ import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toL
 import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
+import { DeliverableEntity, DeliverableOperation } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
 import { GraphExplorer, MemberInfo, getOperationInfo } from '@framework/Reflection'
@@ -22,14 +22,14 @@ import { DomUtils } from '../../../../Framework/Signum/React/Globals'
 import { IHasChanges, TypeContext } from '../../../../Framework/Signum/React/TypeContext'
 import { FileMessage } from '../../../../Framework/Extensions/Signum.Files/Signum.Files'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
-import { DeliverablesTree } from './ProjectDeliverableTree'
 import { AutoLine, CheckboxLine, EntityLine, TextAreaLine, TextBoxLine } from "@framework/Lines"
 import { TypeHelpEntity } from '@extensions/Signum.Help/Signum.Help'
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine'
 import { ListExtension } from '../../../../Framework/Extensions/Signum.HtmlEditor/Extensions/ListExtension'
+import { DeliverablesTree } from './DeliverablesTree'
 
-export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function DeliverablesChart(p: { domain: Lite<IDomainEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 
   const forceUpdate = useForceUpdate();
   const svgRef = React.useRef<SVGSVGElement>(null);
@@ -37,18 +37,18 @@ export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity
   const user = toLite(AppContext.currentUser! as UserEntity);
 
   const projectId = p.domain.id!.toString();
-  const hubKey = `${ProjectDeliverableEntity.typeName}${projectId}`;
-  var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
+  const hubKey = `${DeliverableEntity.typeName}${projectId}`;
+  var hasWriteAccess = React.useMemo(() => DeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
   const { size, setContainer, element: div } = useSize({ initialTimeout: 100, resizeTimeout: 200, autoResetOnHide: true});
 
   const conn = useSignalRConnection("/api/pschub");
   const [connections, reloadConnections] = useAPIWithReload(() => conn && conn.state == HubConnectionState.Connected ?
     conn?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [conn?.state, hubKey], { avoidReset: true });
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: ProjectDeliverableEntity[]) => Finder.fetchEntities({
-    queryName: ProjectDeliverableEntity,
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: DeliverableEntity[]) => Finder.fetchEntities({
+    queryName: DeliverableEntity,
     filterOptions: [
-      { token: ProjectDeliverableEntity.token(p => p.entity.domain), value: p.domain },
+      { token: DeliverableEntity.token(p => p.entity.domain), value: p.domain },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
@@ -69,7 +69,7 @@ export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity
     });
 
     var prevNewDeliverable = oldData?.singleOrNull(g => Boolean(g.isNew));
-    var newDeliverable = prevNewDeliverable && prevNewDeliverable.saving != 'saved' ? prevNewDeliverable : ProjectDeliverableEntity.New({ domain: p.domain });
+    var newDeliverable = prevNewDeliverable && prevNewDeliverable.saving != 'saved' ? prevNewDeliverable : DeliverableEntity.New({ domain: p.domain });
     if (hasWriteAccess)
       list.push(newDeliverable);
     return list;
@@ -79,7 +79,7 @@ export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity
     entityHasChanges: () => nodes?.some(a => (a.saving == "error" || a.saving instanceof Promise)) ? true : undefined
   }), [p.innerRef, nodes]);
 
-  const [selectedItem, setSelectedItem] = React.useState<ProjectDeliverableEntity | undefined>(undefined);
+  const [selectedItem, setSelectedItem] = React.useState<DeliverableEntity | undefined>(undefined);
 
   useSignalRGroup(conn, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
@@ -91,12 +91,12 @@ export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity
 
   useSignalRCallback(conn, "UsersChanged", () => reloadConnections(), []);
 
-  var typeHelp = useAPI(() => HelpClient.API.type(ProjectDeliverableEntity.typeName), []);
+  var typeHelp = useAPI(() => HelpClient.API.type(DeliverableEntity.typeName), []);
 
   if (nodes === undefined || connections === undefined || typeHelp === undefined)
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
-  function handleFocus(node: ProjectDeliverableEntity) {
+  function handleFocus(node: DeliverableEntity) {
     if (!hasWriteAccess)
       return;
 
@@ -112,12 +112,12 @@ export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity
     }
   }
 
-  function handleSave(node: ProjectDeliverableEntity) {
+  function handleSave(node: DeliverableEntity) {
     var lite = toLite(node, node.isNew);
 
     var { saving, ...cloned } = node;
     if (node.isNew || (GraphExplorer.hasChanges(cloned))) {
-      node.saving = Operations.API.executeEntity(cloned, ProjectDeliverableOperation.Save).then(g => {
+      node.saving = Operations.API.executeEntity(cloned, DeliverableOperation.Save).then(g => {
         node.saving = "saved"
         forceUpdate();
         if (lite.id) {
@@ -149,7 +149,7 @@ export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity
             if (!svgRef.current)
               return;
 
-            downloadSVG(svgRef.current, `${getToString(p.domain)} ${ProjectDeliverableEntity.nicePluralName()}`);
+            downloadSVG(svgRef.current, `${getToString(p.domain)} ${DeliverableEntity.nicePluralName()}`);
           }}>
             <FontAwesomeIcon aria-hidden={true} icon="download" className="me-1" />{FileMessage.DownloadFile.niceToString()}
           </button>
@@ -159,7 +159,7 @@ export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity
       <div className="row mt-1">
         <div className="col-2" >
           <div className="me-1 p-2 h-100" style={{ maxHeight: (window.visualViewport?.height ?? 600) - 200, overflow: 'auto', border: "1px solid gray" }}>
-            <h5>{ProjectDeliverableEntity.niceName()}</h5>
+            <h5>{DeliverableEntity.niceName()}</h5>
             {selectedItem && <NodeDetail
               hasWriteAccess={hasWriteAccess}
               entity={nodes.single(s => is(s, selectedItem))}
@@ -195,11 +195,11 @@ export default function ProjectDeliverablesChart(p: { domain: Lite<IDomainEntity
 
 function NodeDetail(p: {
   hasWriteAccess: boolean;
-  entity: ProjectDeliverableEntity;
-  onSave: (e: ProjectDeliverableEntity) => void;
+  entity: DeliverableEntity;
+  onSave: (e: DeliverableEntity) => void;
   onDelete: () => void;
   connections: PSCClient.PSCConnection[];
-  nodes: ProjectDeliverableEntity[];
+  nodes: DeliverableEntity[];
   typeHelp?: TypeHelpEntity;
 
 }): React.JSX.Element {
@@ -214,12 +214,12 @@ function NodeDetail(p: {
           onClick={e => {
           e.preventDefault();
           p.onSave(p.entity);
-        }}><FontAwesomeIcon aria-hidden={true} icon="floppy-disk" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Save, ProjectDeliverableEntity).niceName}</a>
+        }}><FontAwesomeIcon aria-hidden={true} icon="floppy-disk" className='me-2' />{getOperationInfo(DeliverableOperation.Save, DeliverableEntity).niceName}</a>
         <a className='btn btn-sm btn-danger ms-2'
           role="button"
           tabIndex={0}
-          onClick={e => handleDelete(e, p.entity, ProjectDeliverableOperation.Delete.key, p.onDelete, p.connections, p.nodes)}>
-          <FontAwesomeIcon aria-hidden={true} icon="trash-can" className='me-2' />{getOperationInfo(ProjectDeliverableOperation.Delete, ProjectDeliverableEntity).niceName}</a>
+          onClick={e => handleDelete(e, p.entity, DeliverableOperation.Delete.key, p.onDelete, p.connections, p.nodes)}>
+          <FontAwesomeIcon aria-hidden={true} icon="trash-can" className='me-2' />{getOperationInfo(DeliverableOperation.Delete, DeliverableEntity).niceName}</a>
       </div>}
 
       <AutoLine ctx={ctx.subCtx(n => n.routeId)} readOnly />
@@ -227,12 +227,12 @@ function NodeDetail(p: {
       <EntityLine ctx={ctx.subCtx(n => n.parent)}
         itemHtmlAttributes={{ style: { maxWidth: 110, whiteSpace: 'nowrap', overflow: 'clip' } }}
         findOptions={{
-          queryName: ProjectDeliverableEntity,
-          orderOptions: [{ token: ProjectDeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
+          queryName: DeliverableEntity,
+          orderOptions: [{ token: DeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
           filterOptions: [
-            { token: ProjectDeliverableEntity.token(n => n.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-            { token: ProjectDeliverableEntity.token(n => n.domain), value: p.entity.domain, frozen: true },
-            { token: ProjectDeliverableEntity.token(n => n.routeId), operation: 'NotStartsWith', value: p.entity.routeId, frozen: true },
+            { token: DeliverableEntity.token(n => n.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+            { token: DeliverableEntity.token(n => n.domain), value: p.entity.domain, frozen: true },
+            { token: DeliverableEntity.token(n => n.routeId), operation: 'NotStartsWith', value: p.entity.routeId, frozen: true },
           ]
         }} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.parent))} />
       <MemberLine ctx={ctx.subCtx(n => n.owner)} project={p.entity.domain} helpText={errorMsg(p.entity, ctx.memberInfo(n => n.owner))} />

@@ -4,24 +4,24 @@ import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { ProjectConstraintEntity, ProjectConstraintOperation } from '../Meros.Planning.PSC'
+import { ConstraintEntity, ConstraintOperation } from '../Meros.Planning.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 
-export default function Constrains(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function ConstrainstPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
-  var hasWriteAccess = React.useMemo(() => ProjectConstraintEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
+  var hasWriteAccess = React.useMemo(() => ConstraintEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectConstraintEntity>[]) => Finder.fetchEntities({
-    queryName: ProjectConstraintEntity,
-    filterOptions: [{ token: ProjectConstraintEntity.token(p => p.entity.domain), value: p.domain }]
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ConstraintEntity>[]) => Finder.fetchEntities({
+    queryName: ConstraintEntity,
+    filterOptions: [{ token: ConstraintEntity.token(p => p.entity.domain), value: p.domain }]
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectConstraintEntity>>({ node: n }));
+    var nodeInfoList = list.map(n => softCast<NodeInfo<ConstraintEntity>>({ node: n }));
 
     var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
@@ -40,7 +40,7 @@ export default function Constrains(p: { domain: Lite<IDomainEntity>, innerRef?: 
       }
     });
 
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectConstraintEntity.New({ domain: p.domain }));
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ConstraintEntity.New({ domain: p.domain }));
   }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
@@ -52,20 +52,20 @@ export default function Constrains(p: { domain: Lite<IDomainEntity>, innerRef?: 
 
   return (
     <PSCEditor
-      type={ProjectConstraintEntity}
+      type={ConstraintEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
       domain={p.domain}
-      saveOperationKey={ProjectConstraintOperation.Save.key}
-      deleteOperationKey={ProjectConstraintOperation.Delete.key}
-      moveOperationKey={ProjectConstraintOperation.Move.key}
-      createSiblingOperationKey={ProjectConstraintOperation.CreateSibling.key}
+      saveOperationKey={ConstraintOperation.Save.key}
+      deleteOperationKey={ConstraintOperation.Delete.key}
+      moveOperationKey={ConstraintOperation.Move.key}
+      createSiblingOperationKey={ConstraintOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>
         <div className="row">
           <div className="col-sm-2">
-            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectConstraintEntity.nicePropertyName(r => r.id)} readOnly />
+            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ConstraintEntity.nicePropertyName(r => r.id)} readOnly />
           </div>
           <div className="col-sm-10">
             <AutoLine ctx={ctx.subCtx(r => r.title)} />
@@ -76,12 +76,12 @@ export default function Constrains(p: { domain: Lite<IDomainEntity>, innerRef?: 
             <EntityLine ctx={ctx.subCtx(g => g.parent)}
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
-                queryName: ProjectConstraintEntity,
-                orderOptions: [{ token: ProjectConstraintEntity.token(g => g.routeId), orderType: 'Ascending' }],
+                queryName: ConstraintEntity,
+                orderOptions: [{ token: ConstraintEntity.token(g => g.routeId), orderType: 'Ascending' }],
                 filterOptions: [
-                  { token: ProjectConstraintEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ProjectConstraintEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
-                  { token: ProjectConstraintEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                  { token: ConstraintEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                  { token: ConstraintEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
+                  { token: ConstraintEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
           </div>

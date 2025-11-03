@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { IDomainEntity, PlanningGroupEntity, ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
-import { EstimationSizeEntity, PSCImportModel, PSCMessage, GoalEntity, ProjectRequirementEntity, ProjectRequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
+import { EstimationSizeEntity, PSCImportModel, PSCMessage, GoalEntity, RequirementEntity, RequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { PSCClient } from '../PSCClient'
@@ -16,21 +16,21 @@ import { softCast } from '../../../../Framework/Signum/React/Globals'
 import { DateTime } from 'luxon'
 
 
-export default function Requirements(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function RequirementsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
-  var hasWriteAccess = React.useMemo(() => ProjectRequirementEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
+  var hasWriteAccess = React.useMemo(() => RequirementEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const estimationSizes = Finder.useFetchAllLite(EstimationSizeEntity, []);
 
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectRequirementEntity>[]) => Finder.fetchEntities({
-    queryName: ProjectRequirementEntity,
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<RequirementEntity>[]) => Finder.fetchEntities({
+    queryName: RequirementEntity,
     filterOptions: [
-      { token: ProjectRequirementEntity.token(p => p.entity.domain), value: p.domain },
+      { token: RequirementEntity.token(p => p.entity.domain), value: p.domain },
     ],
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectRequirementEntity>>({ node: n }));
+    var nodeInfoList = list.map(n => softCast<NodeInfo<RequirementEntity>>({ node: n }));
 
     var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
@@ -57,7 +57,7 @@ export default function Requirements(p: { domain: Lite<IDomainEntity>, innerRef?
       }
     });
 
-    var newNode = ProjectRequirementEntity.New({ domain: p.domain, creationDate: DateTime.now().toISO(), inOut: 'IN', source: 'Internal', type: 'Funcitonal' });
+    var newNode = RequirementEntity.New({ domain: p.domain, creationDate: DateTime.now().toISO(), inOut: 'IN', source: 'Internal', type: 'Funcitonal' });
 
     return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, newNode);
   }), [p.domain], { avoidReset: true });
@@ -71,14 +71,14 @@ export default function Requirements(p: { domain: Lite<IDomainEntity>, innerRef?
 
   return (
     <PSCEditor
-      type={ProjectRequirementEntity}
+      type={RequirementEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
       domain={p.domain}
-      saveOperationKey={ProjectRequirementOperation.Save.key}
-      deleteOperationKey={ProjectRequirementOperation.Delete.key}
-      moveOperationKey={ProjectRequirementOperation.Move.key}
-      createSiblingOperationKey={ProjectRequirementOperation.CreateSibling.key}
+      saveOperationKey={RequirementOperation.Save.key}
+      deleteOperationKey={RequirementOperation.Delete.key}
+      moveOperationKey={RequirementOperation.Move.key}
+      createSiblingOperationKey={RequirementOperation.CreateSibling.key}
       extraButtons={[
         <button className="btn btn-sm btn-outline-secondary me-3" onClick={e => {
           e.preventDefault();
@@ -120,7 +120,7 @@ export default function Requirements(p: { domain: Lite<IDomainEntity>, innerRef?
 
           <div className="row">
             <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectRequirementEntity.nicePropertyName(r => r.id)} readOnly />
+              <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={RequirementEntity.nicePropertyName(r => r.id)} readOnly />
             </div>
             <div className="col-sm-10">
               <AutoLine ctx={ctx.subCtx(r => r.title)} />
@@ -132,12 +132,12 @@ export default function Requirements(p: { domain: Lite<IDomainEntity>, innerRef?
               <EntityLine ctx={ctx.subCtx(r => r.parent)}
                 itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
                 findOptions={{
-                  queryName: ProjectRequirementEntity,
-                  orderOptions: [{ token: ProjectRequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
+                  queryName: RequirementEntity,
+                  orderOptions: [{ token: RequirementEntity.token(g => g.routeId), orderType: 'Ascending' }],
                   filterOptions: [
-                    { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                    { token: ProjectRequirementEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
-                    { token: ProjectRequirementEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                    { token: RequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                    { token: RequirementEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
+                    { token: RequirementEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                   ]
                 }} />
               <AutoLine ctx={ctx.subCtx(r => r.inOut)} />
@@ -160,8 +160,8 @@ export default function Requirements(p: { domain: Lite<IDomainEntity>, innerRef?
             filterOptions: [{ token: GoalEntity.token(pg => pg.domain), value: p.domain, frozen: true }]
           }} />
           <EntityStrip ctx={ctx.subCtx(r => r.dependencies)} findOptions={{
-            queryName: ProjectRequirementEntity,
-            filterOptions: [{ token: ProjectRequirementEntity.token(pg => pg.domain), value: p.domain, frozen: true }]
+            queryName: RequirementEntity,
+            filterOptions: [{ token: RequirementEntity.token(pg => pg.domain), value: p.domain, frozen: true }]
           }} />
           <HtmlEditorLine ctx={ctx.subCtx(r => r.description)}
             readOnly={ctx.readOnly}
@@ -187,15 +187,15 @@ function RequirementSummary(p: { domain: Lite<IDomainEntity> }) {
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'LabelColumns' });
 
   var result = useAPI(() => Finder.getResultTableTyped({
-    queryName: ProjectRequirementEntity,
+    queryName: RequirementEntity,
     filterOptions: [
-      { token: ProjectRequirementEntity.token(pr => pr.entity.domain), value: p.domain },
-      model.scope ? { token: ProjectRequirementEntity.token(pr => pr.entity.inOut), value: model.scope } : undefined
+      { token: RequirementEntity.token(pr => pr.entity.domain), value: p.domain },
+      model.scope ? { token: RequirementEntity.token(pr => pr.entity.inOut), value: model.scope } : undefined
     ],
     groupResults: true,
   }, {
-    minimum: ProjectRequirementEntity.token(pr => pr.entity.estimation?.min).sum(),
-    maximum: ProjectRequirementEntity.token(pr => pr.entity.estimation?.max).sum(),
+    minimum: RequirementEntity.token(pr => pr.entity.estimation?.min).sum(),
+    maximum: RequirementEntity.token(pr => pr.entity.estimation?.max).sum(),
   }), [model.scope], { avoidReset: true });
 
   if (result === undefined)

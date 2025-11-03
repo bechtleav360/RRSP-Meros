@@ -1,10 +1,10 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, GoalEntity } from "../Meros.Planning.PSC";
+import { ChangeRequestCommentEntity, ChangeRequestEntity, GoalEntity } from "../Meros.Planning.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 import { SearchControl } from "../../../../Framework/Signum/React/Search";
 
-export default function ProjectChangeRequest(p: { ctx: TypeContext<ProjectChangeRequestEntity> }): React.JSX.Element {
+export default function ChangeRequest(p: { ctx: TypeContext<ChangeRequestEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
 
   return (
@@ -32,8 +32,8 @@ export default function ProjectChangeRequest(p: { ctx: TypeContext<ProjectChange
       {renderBorderedHtml(ctx.subCtx(cr => cr.nonImplementationRisks), () => null, { minHeight: 52 })}
       <SearchControl
         findOptions={{
-          queryName: ProjectChangeRequestCommentEntity,
-          filterOptions: [{ token: ProjectChangeRequestCommentEntity.token(cr => cr.changeRequest), value: ctx.value, frozen: true }]
+          queryName: ChangeRequestCommentEntity,
+          filterOptions: [{ token: ChangeRequestCommentEntity.token(cr => cr.changeRequest), value: ctx.value, frozen: true }]
         }}
       />
     </div>

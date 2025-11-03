@@ -6,9 +6,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
-import { ProjectChangeRequestEntity } from '../Meros.Planning.PSC';
+import { ChangeRequestEntity } from '../Meros.Planning.PSC';
 import { EntityLink } from '../../../../Framework/Signum/React/Search';
-import ChangeRequests from './ChangeRequests';
+import ChangeRequestsPSC from './ChangeRequestsPSC';
 
 
 export default function ChangeRequestPage(): React.JSX.Element | string {
@@ -25,9 +25,9 @@ export default function ChangeRequestPage(): React.JSX.Element | string {
       <h4 className="mb-3 mt-2">
         <EntityLink lite={domain} inPlaceNavigation  />
         <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
-        {ProjectChangeRequestEntity.nicePluralName()}
+        {ChangeRequestEntity.nicePluralName()}
       </h4>
-      <ChangeRequests domain={domain as Lite<IDomainEntity>} />
+      <ChangeRequestsPSC domain={domain as Lite<IDomainEntity>} />
     </div>
   );
 }

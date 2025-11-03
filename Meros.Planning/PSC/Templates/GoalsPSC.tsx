@@ -13,7 +13,7 @@ import { softCast } from '../../../../Framework/Signum/React/Globals'
 import { SearchValueLine } from '../../../../Framework/Signum/React/Search'
 import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 
-export default function Goals(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => GoalEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 

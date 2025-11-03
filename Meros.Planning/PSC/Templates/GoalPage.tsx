@@ -2,7 +2,7 @@ import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { Navigator } from '@framework/Navigator';
 import { IDomainEntity } from '../../../Meros.Project/Meros.Project';
-import Goals from './Goals';
+import GoalsPSC from './GoalsPSC';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
@@ -26,7 +26,7 @@ export default function GoalPage(): React.JSX.Element | string {
         <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         {GoalEntity.nicePluralName()}
       </h4>
-      <Goals domain={domain as Lite<IDomainEntity>} />
+      <GoalsPSC domain={domain as Lite<IDomainEntity>} />
     </div>
   );
 }

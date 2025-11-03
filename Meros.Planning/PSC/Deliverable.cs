@@ -4,12 +4,12 @@ using Microsoft.SqlServer.Types;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectDeliverableEntity : Entity, IProjectScope
+public class DeliverableEntity : Entity, IProjectScope
 {
     [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<ProjectDeliverableEntity>? Parent { get; set; }
+    public Lite<DeliverableEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
@@ -39,10 +39,10 @@ public class ProjectDeliverableEntity : Entity, IProjectScope
 }
 
 [AutoInit]
-public static class ProjectDeliverableOperation
+public static class DeliverableOperation
 {
-    public static readonly ExecuteSymbol<ProjectDeliverableEntity> Save;
-    public static readonly ExecuteSymbol<ProjectDeliverableEntity> CreateSibling;
-    public static readonly ExecuteSymbol<ProjectDeliverableEntity> Move;
-    public static readonly DeleteSymbol<ProjectDeliverableEntity> Delete;
+    public static readonly ExecuteSymbol<DeliverableEntity> Save;
+    public static readonly ExecuteSymbol<DeliverableEntity> CreateSibling;
+    public static readonly ExecuteSymbol<DeliverableEntity> Move;
+    public static readonly DeleteSymbol<DeliverableEntity> Delete;
 }
