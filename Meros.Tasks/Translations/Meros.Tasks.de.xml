@@ -383,6 +383,7 @@
     <Member Name="RecalculateBillableForAllSelectedWorkLogs" Description="Neuberechnung der abrechenbaren Kosten für alle ausgewählten Arbeitsprotokolle" />
     <Member Name="Relationships" Description="Links" />
     <Member Name="SelectNewBillableLabel" Description="Neues Billable Label auswählen" />
+    <Member Name="Synchronizing0WithTFS" Description="Synchronisiert {0} mit TFS" />
     <Member Name="TasksModuleIsOnlyEditableInProjectDomain" Description="Das Aufgabenmodul kann nur in der Projektdomäne bearbeitet werden" />
     <Member Name="TheWorkLogsBelongToDifferentTasks0" Description="Die Arbeitsprotokolle gehören zu verschiedenen Aufgaben: {0}" />
     <Member Name="ThisRuleWillApplyToNewWorkLogs" Description="Diese Regel gilt für neue WorkLogs" />

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Modal } from 'react-bootstrap';
-import { EntityPack, Lite, ModelState } from '@framework/Signum.Entities';
+import { EntityControlMessage, EntityPack, Lite, ModelState } from '@framework/Signum.Entities';
 import { useStateWithPromise } from '@framework/Hooks';
 import { IModalProps, openModal } from '@framework/Modals';
 import { LoginAuthMessage } from '@extensions/Signum.Authorization/Signum.Authorization';
@@ -134,7 +134,7 @@ function ChangeEncryptionPassModal(p: ChangeEncryptionPassModalProps): React.JSX
     <Modal show={show} className="message-modal" onExited={handleOnExited}>
       <div className="modal-header">
         <h5 className="modal-title">{ProjectMessage.ChangeEncryptionPassword.niceToString()}</h5>
-        <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCloseClicked} />
+        <button type="button" className="btn-close" data-dismiss="modal" aria-label={EntityControlMessage.Close.niceToString()} onClick={handleCloseClicked} />
       </div>
       <div className="modal-body">
         <div className={classes("form-group form-group-sm", error("oldPassword") && "has-error")}>
@@ -160,7 +160,7 @@ function ChangeEncryptionPassModal(p: ChangeEncryptionPassModalProps): React.JSX
         </div>
       </div>
       <div className="modal-footer">
-        <button className="btn btn-primary sf-close-button" onClick={e => handleChangePasswordClicked(e)}>
+        <button type="button" className="btn btn-primary sf-close-button" onClick={e => handleChangePasswordClicked(e)}>
           {LoginAuthMessage.ChangePassword.niceToString()}
         </button>
       </div>

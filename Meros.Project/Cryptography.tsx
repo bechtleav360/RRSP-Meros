@@ -201,12 +201,14 @@ export function LockedContent(p: { project: Lite<ProjectEntity>, unlocked: boole
   if (p.unlocked)
     return (<button
       className="btn btn-xs btn-outline-secondary mx-2"
+      type="button"
       onClick={() => { clearPassword(p.project); }}>
       <FontAwesomeIcon aria-hidden={true} icon="lock-open" title={ProjectMessage.RemovePasswordAndLockAgain.niceToString()} />
     </button>);
 
   return <button
     className="btn btn-sm btn-secondary"
+    type="button"
     onClick={() => { setPassword(p.project); }}>
     <FontAwesomeIcon aria-hidden={true} icon="lock" title={ProjectMessage.UnlockEncryptedContent.niceToString()} />
   </button>;

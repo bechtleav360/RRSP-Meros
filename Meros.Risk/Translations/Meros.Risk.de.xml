@@ -166,7 +166,7 @@
     <Member Name="Escalated" Description="Eskaliert" />
     <Member Name="EvaluationBeforeMeasurments" Description="Bewertung vor Maßnahmen" />
     <Member Name="EvaluationByMeasuers" Description="Bewertung nach Maßnahmen" />
-    <Member Name="Export" Description="Exportieren" />
+    <Member Name="Export" Description="Export" />
     <Member Name="ExportOnlyPercent" Description="Nur Prozent exportieren" />
     <Member Name="GetRiskFromLibrary" Description="Risiko aus der Bibliothek holen" />
     <Member Name="ImpactValue" Description="Auswirkungen" />

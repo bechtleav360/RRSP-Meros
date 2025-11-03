@@ -269,7 +269,7 @@ export default function SprintViewerPage(): React.JSX.Element {
         {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectRules), notes!.projectRules!)}
         <ProjectTopic projectId={projectId} field={'Topic'} />
         <ProjectTopic projectId={projectId} field={'Fines'} />
-        <button className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
+        <button type="button" className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
           e.preventDefault();
           MessageModal.show({
             title: SprintMessage.ActionTracker.niceToString(),
@@ -715,7 +715,7 @@ function getSearchFromSprintModel(model: SprintFilterModel): string {
 
 function showProjectNote(title: string, body: string) {
   return (
-    <button className='btn btn-sm btn-outline-secondary me-2' disabled={!body} onClick={e => {
+    <button type="button" className='btn btn-sm btn-outline-secondary me-2' disabled={!body} aria-disabled={!body} onClick={e => {
       e.preventDefault();
       MessageModal.show({
         title: title,
@@ -765,12 +765,25 @@ function ActionTracker(p: { projectId: string }) {
         }}><FontAwesomeIcon aria-hidden={true} icon="plus-circle" /></LinkButton></div>
 
       {groups.map(g => <div className='mb-2' key={g.key} style={{ color: gradient.getColor(g.key / maxPrio).toString() }}><strong >{ProtocolPointEntity.nicePropertyName(pp => pp.priority)}: {g.key}</strong>
-        {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }} onClick={e => {
-          Navigator.view(pp).then(() => setRefreshCount(i => i + 1));
-
-        }} title={ProjectClient.stripHtml(pp.description)}>
-          <small >{ProjectClient.stripHtml(pp.description.contains("\n") ? pp.description.before("\n") : pp.description)}</small>
-        </div>)}
+        {g.elements.map(pp =>
+          <button
+            type="button"
+            key={pp.id}
+            className="card m-1 p-1 text-start"
+            onClick={() => {
+              Navigator.view(pp).then(() => setRefreshCount(i => i + 1));
+            }}
+            title={ProjectClient.stripHtml(pp.description)}
+            aria-label={ProjectClient.stripHtml(pp.description)}
+            style={{
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              background: "none",
+              border: "none",
+              width: "100%",
+            }}>
+          <small>{ProjectClient.stripHtml(pp.description.contains("\n") ? pp.description.before("\n") : pp.description)}</small>
+        </button>)}
       </div>)}
     </div>
   );
@@ -786,7 +799,7 @@ function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
 
   var ctx = p.field == 'Topic' ? TypeContext.root(topic).subCtx(pt => pt.topicStorage, { formGroupStyle: 'Basic' }) : TypeContext.root(topic).subCtx(pt => pt.fines, { formGroupStyle: 'Basic' });
   return (
-    <button className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
+    <button type="button" className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
       e.preventDefault();
       var oldValue = ctx.value;
       MessageModal.show({

@@ -425,15 +425,19 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         {/* Navigation */}
         <div className="pmflex-wizard-navigation">
           <button 
+            type="button"
             className="pmflex-btn pmflex-btn-secondary" 
             onClick={previousStep} 
+            aria-disabled={currentStep === 1}
             disabled={currentStep === 1}
           >
             ← {ProjectInitiationMessage.Back.niceToString()}
           </button>
           <button 
+            type="button"
             className="pmflex-btn pmflex-btn-primary" 
             onClick={nextStep}
+            aria-disabled={currentStep === totalSteps}
             disabled={currentStep === totalSteps}
           >
             {ProjectInitiationMessage.Next.niceToString()} →

@@ -266,6 +266,7 @@ export namespace ISOReportMessage {
   export const NoComment: MessageKey = new MessageKey("ISOReportMessage", "NoComment");
   export const Previous: MessageKey = new MessageKey("ISOReportMessage", "Previous");
   export const Next: MessageKey = new MessageKey("ISOReportMessage", "Next");
+  export const DownloadExel: MessageKey = new MessageKey("ISOReportMessage", "DownloadExel");
 }
 
 export namespace ISOReportOperation {

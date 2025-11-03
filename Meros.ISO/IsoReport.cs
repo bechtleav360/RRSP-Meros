@@ -174,7 +174,8 @@ public enum ISOReportMessage
 
     NoComment,
     Previous,
-    Next
+    Next,
+    DownloadExel,
 }
 
 [Description("ISO 9001 Settings")]

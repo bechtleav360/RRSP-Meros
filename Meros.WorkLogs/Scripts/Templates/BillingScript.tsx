@@ -133,12 +133,12 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
         <div>
           <h5 style={{ fontFamily: 'monospace' }}><span className="text-primary">function</span> getBillableResult(wl: WorkLog) {`{`}</h5>
         </div>
-        <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-auto", !tableMode && "active")} onClick={() => {
+        <button type="button" className={classes("btn btn-xs btn-outline-primary mb-2 ms-auto", !tableMode && "active")} onClick={() => {
           window.localStorage.setItem("BS_TableMode", "");
           setTableMode(false);
         }
         }><FontAwesomeIcon aria-hidden={true} icon="code-branch" rotation={180} flip="vertical" /> {BillingScriptMessage.ScriptMode.niceToString()}</button>
-        <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", tableMode && "active")} onClick={() => {
+        <button type="button" className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", tableMode && "active")} onClick={() => {
           window.localStorage.setItem("BS_TableMode", "true");
           setTableMode(true);
         }

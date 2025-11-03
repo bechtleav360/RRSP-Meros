@@ -33,16 +33,21 @@ export function WorkingNotificationConfigIcon(p: { lite: Lite<TaskEntity | Colum
     );
 
   return (
-    <div
-      className={classes("sf-pointer", res.overriden ? undefined : "not-overriden")} onClick={p.onClick}
-      title={getTypeInfo(p.lite.EntityType).niceName + " " + NotificationConfigEntity.nicePropertyName(a => a.receiveNotifications) + ": " +
-        (res.receiveNotifications ? NotificationConfigMessage.Activated.niceToString() : NotificationConfigMessage.Deactivated.niceToString()) +
-        (res.overriden && ` (${NotificationConfigMessage.Overriden.niceToString()})`)}
-
-      style={{ color: "gray" /*res.receiveNotifications ? "#F5B041": "gray"*/, ...p.style }}
-    >
+    <button
+      type="button"
+      className={classes("sf-pointer", res.overriden ? undefined : "not-overriden")}
+      onClick={p.onClick}
+      title={
+        getTypeInfo(p.lite.EntityType).niceName + " " +
+        NotificationConfigEntity.nicePropertyName(a => a.receiveNotifications) + ": " +
+        (res.receiveNotifications
+          ? NotificationConfigMessage.Activated.niceToString()
+          : NotificationConfigMessage.Deactivated.niceToString()) +
+        (res.overriden ? ` (${NotificationConfigMessage.Overriden.niceToString()})` : "")
+      }
+      style={{ color: "gray", background: "none", border: "none", ...p.style }}>
       <FontAwesomeIcon aria-hidden={true} icon={res.receiveNotifications ? "bell" : "bell-slash"} />
-    </div>
+    </button>
   );
 }
 

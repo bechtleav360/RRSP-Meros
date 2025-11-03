@@ -55,16 +55,25 @@ export default function RiskPart(p: CustomPartProps<IDomainEntity>): React.JSX.E
                 r.impact != null && r.impact >= cc.impact.minValue && r.impact <= cc.impact.maxValue).length ?? 0}
               isLink
               onExplored={() => setRefreshCount(a => a + 1)}
-              onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={RiskEntity.nicePluralName()}
-                style={{
-                  textAlign: "center",
-                  width: "25px",
-                  height: "25px",
-                  marginLeft: auto,
-                  marginRight: auto,
-                  border: "1px solid gray",
-                  backgroundColor: 'mintcream',
-                }}><small>{val} </small></div> : undefined}
+              onRender={(val, controller) => val > 0 ? (
+                  <button
+                    type="button"
+                    className="rounded-circle"
+                    onClick={controller.handleClick}
+                    title={RiskEntity.nicePluralName()}
+                    style={{
+                      textAlign: "center",
+                      width: "25px",
+                      height: "25px",
+                      marginLeft: "auto",
+                      marginRight: "auto",
+                      border: "1px solid gray",
+                      backgroundColor: "mintcream",
+                    }}>
+                    <small>{val}</small>
+                  </button>
+                ) : undefined
+              }
             />
           }
         />

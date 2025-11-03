@@ -177,11 +177,11 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
     <div>
       <div className="row mb-1">
         <div className="col-sm-3 d-flex">
-          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel >= maxLevel} onClick={e => {
+          <button type="button" className="btn btn-sm btn-outline-secondary me-3" aria-disabled={expandedLevel >= maxLevel} disabled={expandedLevel >= maxLevel} onClick={e => {
             e.preventDefault();
             setExpandedLevel(a => a + 1);
           }}>{PSCMessage.ExpandLevel0.niceToString(expandedLevel)}</button>
-          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel == 1} onClick={e => {
+          <button type="button" className="btn btn-sm btn-outline-secondary me-3" aria-disabled={expandedLevel == 1} disabled={expandedLevel == 1} onClick={e => {
             e.preventDefault();
             setExpandedLevel(a => a - 1);
           }}>{PSCMessage.CollapseLevel0.niceToString(expandedLevel)}</button>
@@ -189,7 +189,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         <div className="col-sm-9 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
           {p.extraButtons?.map((b, i) => <span key={i}>{b}</span>)}
-          {ProjectEntity.isLite(p.domain) && <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+          {ProjectEntity.isLite(p.domain) && <button type="button" className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
             e.preventDefault();
             PSCClient.API.exportPSCToExcel(newLite(ProjectEntity, projectId));
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
@@ -221,7 +221,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         </div>
         <div className='ms-1 border' style={{ width: hideDetail ? 50 : '50%', maxHeight: '88vh', overflowY: 'auto', overflowX: 'hidden' }}>
           <div className='d-flex justify-content-end'>
-            <button className='btn btn-sm border-0' title={hideDetail ? PSCMessage.ShowDetail.niceToString() : PSCMessage.HideDetail.niceToString()}
+            <button type="button" className='btn btn-sm border-0' title={hideDetail ? PSCMessage.ShowDetail.niceToString() : PSCMessage.HideDetail.niceToString()}
               onClick={e => {
                 e.preventDefault();
                 setHideDetail(a => !a);
@@ -232,6 +232,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
           {ctx && <ValidationErrors ref={validationErrors} entity={ctx.value} prefix="pscEditor" />}
           {!hideDetail && focusedNode?.modified && <div className='alert alert-warning'>{PSCMessage.SelectAnotherRowToSaveTheChanges.niceToString()}</div>}
           <div className='psc-detail' ref={detailDiv}
+            tabIndex={0}
             onMouseDown={e => setMouseIsInDetail(Boolean(detailDiv.current?.contains(e.target as Node)))}
             onMouseLeave={(e => setMouseIsInDetail(false))}
             onBlur={e => {
@@ -404,6 +405,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
           }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} /></LinkButton>
 
         <div ref={rowDiv} className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
+          tabIndex={0}
           style={{
             flexGrow: 1,
             position: 'relative',
@@ -497,7 +499,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                 ><FontAwesomeIcon icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
               </div>
               <div className='ms-1 text-center'>
-                <a href='#' role="button" tabIndex={0} className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                   e.preventDefault();
                   if (!expanded)
                     setExpanded(true);
@@ -507,31 +509,27 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                   nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
                   p.onFocus(child);
                 }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-subtask"} />
-                </a>
+                </LinkButton>
               </div>
               <div className='ms-1 text-center'>
-                <a href='#'
+                <LinkButton
                   className=''
                   title={PSCMessage.InsertSibling.niceToString()}
-                  role="button"
-                  tabIndex={0}
                   onClick={e => {
                   e.preventDefault();                 
                   var newSibling = p.parentProps.type.New({ domain: node.domain, parent: node.parent } as T);
                   nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
                   p.onFocus(newSibling);
                 }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-next"} />
-                </a>
+                </LinkButton>
               </div>
               <div className='mx-1 text-center'>
-                <a href='#'
+                <LinkButton
                   className=''
-                  role="button"
-                  tabIndex={0}
                   title={EntityControlMessage.Remove.niceToString()}
                   onClick={e => handleDelete(e, node, p.parentProps.deleteOperationKey, p.parentProps.reloadNodes, p.connections, p.parentProps.nodes.map(n => n.node))}>
                   <FontAwesomeIcon aria-hidden={true} icon={"trash-can"} />
-                </a>
+                </LinkButton>
               </div>
             </div>}
           </div>

@@ -65,7 +65,7 @@ export default function DeliverablesPSC(p: { domain: Lite<IDomainEntity>, innerR
       moveOperationKey={DeliverableOperation.Move.key}
       createSiblingOperationKey={DeliverableOperation.CreateSibling.key}
       extraButtons={[
-        <button className="btn btn-sm btn-outline-secondary " onClick={e => {
+        <button type="button" className="btn btn-sm btn-outline-secondary " onClick={e => {
           e.preventDefault();
           PSCModal.show(DeliverableEntity.nicePluralName(), ref => <DeliverablesChart domain={p.domain} innerRef={ref} />)
         }}>

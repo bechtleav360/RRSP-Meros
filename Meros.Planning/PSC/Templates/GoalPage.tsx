@@ -9,6 +9,7 @@ import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
 import { GoalEntity } from '../Meros.Planning.PSC';
 import { EntityLink } from '../../../../Framework/Signum/React/Search';
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
 export default function GoalPage(): React.JSX.Element | string {
   const params = useParams() as { key: string | undefined };

@@ -208,7 +208,7 @@ function AbsenceOverview(p: {
   function getAbsenceDayBackground(userAbsence: UserAbsence | null) {
     if (!userAbsence)
       return undefined;
-    debugger;
+
     return userAbsence.isFullDay ? '#ffb6c180' : '#ffa50091';
   }
 

@@ -50,8 +50,8 @@ export default function StakeholderEmailRecipients(p: { ctx: TypeContext<Stakeho
             <p>{ProjectMessage.PleaseSelectTheEmailRecipientsFromStakeholdersList.niceToString()}</p>
             {ctx.value.stakeholders.length > 0 &&
               <div>
-                <button className="btn btn-sm btn-outline-primary" onClick={() => ctx.value.stakeholders.forEach(s => { s.element.selected = true; forceUpdate(); })}>{ProjectMessage.SelectAll.niceToString()}</button>
-                <button className="btn btn-sm ms-2 btn-outline-primary" onClick={() => ctx.value.stakeholders.forEach(s => { s.element.selected = false; forceUpdate(); })}>{ProjectMessage.UnSelectAll.niceToString()}</button>
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => ctx.value.stakeholders.forEach(s => { s.element.selected = true; forceUpdate(); })}>{ProjectMessage.SelectAll.niceToString()}</button>
+                <button type="button" className="btn btn-sm ms-2 btn-outline-primary" onClick={() => ctx.value.stakeholders.forEach(s => { s.element.selected = false; forceUpdate(); })}>{ProjectMessage.UnSelectAll.niceToString()}</button>
                 <fieldset>
                   <legend>{ProjectMessage.Stakeholders.niceToString()}</legend>
                   {ctx.value.stakeholders.map((r, i) => <div className="form-check" key={i}>

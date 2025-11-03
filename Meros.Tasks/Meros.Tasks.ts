@@ -490,6 +490,7 @@ export namespace TaskMessage {
   export const Label: MessageKey = new MessageKey("TaskMessage", "Label");
   export const InheritedLabel: MessageKey = new MessageKey("TaskMessage", "InheritedLabel");
   export const TasksModuleIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("TaskMessage", "TasksModuleIsOnlyEditableInProjectDomain");
+  export const Synchronizing0WithTFS: MessageKey = new MessageKey("TaskMessage", "Synchronizing0WithTFS");
 }
 
 export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");

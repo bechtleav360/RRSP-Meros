@@ -31,6 +31,7 @@ import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { NavDropdown } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { Constructor } from '../../../../Framework/Signum/React/Constructor'
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
 
 
 export interface NodeInfo {
@@ -557,13 +558,11 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   return (
     <div>
       {projectPlan && <div>
-        <a href='#'
-          role="button"
-          tabIndex={0}
+        <LinkButton
+          title={undefined}
           onClick={e => {
-          e.preventDefault();
           Navigator.view(projectPlan).then(plan => reloadProjectPlan());
-        }}>{projectPlan?.name}</a>
+          }}>{projectPlan?.name}</LinkButton>
         <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         {ProjectWorkPackageEntity.nicePluralName()}
       </div>}
@@ -666,7 +665,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             </NavDropdown.Item>
           </NavDropdown >
 
-          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button className="btn btn-sm btn-outline-secondary mx-2 py-0" style={{ height: 31 }} onClick={async e => {
+          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button type="button" className="btn btn-sm btn-outline-secondary mx-2 py-0" style={{ height: 31 }} onClick={async e => {
             e.preventDefault();
             var res = await MessageModal.show({
               title: WorkPackageMessage.Summary.niceToString(),
@@ -685,7 +684,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             });
           }}><FontAwesomeIcon aria-hidden={true} className='mx-1' icon='arrows-retweet' /> {WorkPackageMessage.UpdateManualByEffort.niceToString()}</button>}
 
-          {projectPlan && wpInfos && model.selectedView == 'Baseline' && <button className="btn btn-sm btn-outline-secondary me-2 py-0" style={{ height: 31 }} onClick={async e => {
+          {projectPlan && wpInfos && model.selectedView == 'Baseline' && <button type="button" className="btn btn-sm btn-outline-secondary me-2 py-0" style={{ height: 31 }} onClick={async e => {
             e.preventDefault();
             var baseline = await Operations.API.constructFromEntity(projectPlan, PlanBaselineOperation.Create);
             if (!baseline)
@@ -714,7 +713,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
                       undefined}
                 />
               </div>
-              {!isMobile && <button className='btn btn-sm border-0 p-0' onClick={e => {
+              {!isMobile && <button type="button" className='btn btn-sm border-0 p-0' onClick={e => {
                 e.preventDefault();
                 setIsInfoExpanded(a => !a);
               }}><FontAwesomeIcon aria-hidden={true} fontSize='10' icon={isInfoExpanded ? 'chevron-double-left' : 'chevron-double-right'} /></button>}

@@ -42,7 +42,7 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
 
         (ctx.value.participants.length == 0 && ctx.value.stakeholders.length == 0) ? <div>{ProtocolMessage.ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol.niceToString()} </div> :
           <div>
-            <AutoLine ctx={ctx.subCtx(m => m.emailTemplateType)} labelColumns={4} onChange={forceUpdate} helpText={ctx.value.emailTemplateType && <button className='btn btn-sm btn-primary mt-1' onClick={async () => {
+            <AutoLine ctx={ctx.subCtx(m => m.emailTemplateType)} labelColumns={4} onChange={forceUpdate} helpText={ctx.value.emailTemplateType && <button type="button" className='btn btn-sm btn-primary mt-1' onClick={async () => {
               var text = ctx.value.text ?? await ProtocolClient.API.getProtocolEmailBody(ProtocolEmailRecipientsModel.New({ protocol: ctx.value.protocol, emailTemplateType: ctx.value.emailTemplateType }));
               if (text) {
                 ctx.value.text = text;
@@ -62,12 +62,12 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
             <p>{ProtocolMessage.PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists.niceToString()}</p>
             {ctx.value.participants.length > 0 &&
               <div>
-                <button className="btn btn-sm btn-outline-primary" onClick={() => {
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => {
                   ctx.value.participants.forEach(s => s.element.selected = true);
                   forceUpdate();
                 }
                 }>{ProjectMessage.SelectAll.niceToString()}</button>
-                <button className="btn btn-sm ms-2 btn-outline-primary" onClick={() => {
+                <button type="button" className="btn btn-sm ms-2 btn-outline-primary" onClick={() => {
                   ctx.value.participants.forEach(s => s.element.selected = false);
                   forceUpdate();
                 }
@@ -87,12 +87,12 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
               </div>}
             {ctx.value.stakeholders.length > 0 &&
               <div>
-                <button className="btn btn-sm btn-outline-primary" onClick={() => {
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => {
                   ctx.value.stakeholders.forEach(s => s.element.selected = true);
                   forceUpdate();
                 }
                 }>{ProjectMessage.SelectAll.niceToString()}</button>
-                <button className="btn btn-sm ms-2 btn-outline-primary" onClick={() => {
+                <button type="button" className="btn btn-sm ms-2 btn-outline-primary" onClick={() => {
                   ctx.value.stakeholders.forEach(s => s.element.selected = false);
                   forceUpdate();
                 }

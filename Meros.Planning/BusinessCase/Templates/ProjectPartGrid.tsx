@@ -151,9 +151,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
 
 
 function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, onRefresh: () => void): Finder.CellFormatter {
-  return (new Finder.CellFormatter((cell, cfc) => <a href='#'
-    role="button"
-    tabIndex={0}
+  return (new Finder.CellFormatter((cell, cfc) => <LinkButton title={undefined}
     onClick={e => {
       e.preventDefault();
       var item = ctx.value.single(i => is(cfc.row.entity, i.element));
@@ -162,6 +160,6 @@ function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, onRefresh: (
       onRefresh();
     }}>
     <FontAwesomeIcon aria-hidden={true} icon="x" fontSize="12" color="red" />
-  </a>, false)
+  </LinkButton>, false)
   );
 }
