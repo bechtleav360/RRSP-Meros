@@ -180,6 +180,7 @@ export function ProjectPlannerRow(p: {
         </div>
       </div>}
       <div ref={rowDiv} className={classes('row wp-row m-0', editMode ? 'editing' : undefined)}
+        tabIndex={0}
         style={{
           minHeight: 50,
           borderBottom: `1px solid ${PLAN_LINE_COLOR}`,
@@ -449,20 +450,18 @@ export function ProjectPlannerRow(p: {
                   ><FontAwesomeIcon fontSize={'small'} icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
                 </div>
                 <div className='ms-1 text-center'>
-                  <a href='#' className='' title={WorkPackageMessage.OpenDetailView.niceToString()}
+                  <LinkButton className='' title={WorkPackageMessage.OpenDetailView.niceToString()}
                     onClick={e => {
-                      e.preventDefault();
                       setDisableAutoFocus(true);
                       Navigator.view(node).then(a => {
                         setDisableAutoFocus(false);
                       });
                     }}>
                     <FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"arrow-up-right-from-square"} color='var(--bs-body-color)' />
-                  </a>
+                  </LinkButton>
                 </div>
                 {node.milestone == null && <div className='ms-1 text-center'>
-                  <a href='#' role="button" tabIndex={0} className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
-                    e.preventDefault();
+                  <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                     if (!isExpanded)
                       p.setExpanded(node);
                     var child = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: toLite(node) } as any);
@@ -471,22 +470,21 @@ export function ProjectPlannerRow(p: {
                     p.nodes.insertAt(newChildIndex, { node: child, source: toLite(node), level: nodeInfo.level + 1, newMode: 'child' });
                     p.onFocus(child);
                   }}><FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"diagram-subtask"} color='var(--bs-body-color)' />
-                  </a>
+                  </LinkButton>
                 </div>}
                 <div className='ms-1 text-center'>
-                  <a href='#' role="button" tabIndex={0} className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
-                    e.preventDefault();
+                  <LinkButton className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
                     var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
                     p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node), level: nodeInfo.level, newMode: 'sibling' });
                     p.onFocus(newSibling);
                   }}><FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"diagram-next"} color='var(--bs-body-color)' />
-                  </a>
+                  </LinkButton>
                 </div>
                 <div className='ms-1 text-center'>
-                  <a href='#' role="button" tabIndex={0} className='' title={EntityControlMessage.Remove.niceToString()}
+                  <LinkButton className='' title={EntityControlMessage.Remove.niceToString()}
                     onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.connections, p.nodes.map(n => n.node))}>
                     <FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"trash-can"} color='var(--bs-body-color)' />
-                  </a>
+                  </LinkButton>
                 </div>
               </div>}
             </div>

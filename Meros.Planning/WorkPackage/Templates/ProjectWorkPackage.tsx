@@ -7,7 +7,7 @@ import { Finder } from "../../../../Framework/Signum/React/Finder";
 import { useAPI, useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
 import { RiskEntity } from "../../../Meros.Risk/Meros.Risk";
 import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
-import { ProjectRequirementEntity, ProjectDeliverableEntity } from "../../PSC/Meros.Planning.PSC";
+import { RequirementEntity, DeliverableEntity } from "../../PSC/Meros.Planning.PSC";
 import { DateTime } from 'luxon'
 import { Navigator } from '@framework/Navigator'
 
@@ -127,11 +127,11 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
             onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
             onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
             findOptions={{
-              queryName: ProjectRequirementEntity,
-              orderOptions: [{ token: ProjectRequirementEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
+              queryName: RequirementEntity,
+              orderOptions: [{ token: RequirementEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
               filterOptions: [
-                { token: ProjectRequirementEntity.token(wp => wp.domain), value: project, frozen: true },
-                { token: ProjectRequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                { token: RequirementEntity.token(wp => wp.domain), value: project, frozen: true },
+                { token: RequirementEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               ]
             }}
           />
@@ -140,11 +140,11 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
             onItemContainerHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
             onItemHtmlAttributes={a => ({ style: { whiteSpace: 'nowrap', overflow: 'clip' } })}
             findOptions={{
-              queryName: ProjectDeliverableEntity,
-              orderOptions: [{ token: ProjectDeliverableEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
+              queryName: DeliverableEntity,
+              orderOptions: [{ token: DeliverableEntity.token(wp => wp.routeId), orderType: 'Ascending' }],
               filterOptions: [
-                { token: ProjectDeliverableEntity.token(wp => wp.domain), value: project, frozen: true },
-                { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                { token: DeliverableEntity.token(wp => wp.domain), value: project, frozen: true },
+                { token: DeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
               ]
             }}
           />

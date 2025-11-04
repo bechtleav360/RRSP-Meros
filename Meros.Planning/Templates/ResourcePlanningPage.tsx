@@ -413,10 +413,10 @@ export default function ResourcePlanningPage(): React.JSX.Element {
         </div>
       </div>}
       {dayPlans && <div className="my-2">
-        <button className="btn btn-primary me-2" onClick={handleSavePlan}> {ResourcePlanMessage.SavePlans.niceToString()} </button>
+        <button type="button" className="btn btn-primary me-2" onClick={handleSavePlan}> {ResourcePlanMessage.SavePlans.niceToString()} </button>
         {canSeeOrders && <div className="d-inline-block"
           title={(model.viewType != "Monthly" || model.valueType == 'TypicalDay') ? ResourcePlanMessage.ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay.niceToString() : undefined}>
-          <button className="btn btn-secondary mx-2" onClick={handleExportPlanToExcel} disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} >{ResourcePlanMessage.ExportToExcel.niceToString()} </button>
+          <button type="button" className="btn btn-secondary mx-2" onClick={handleExportPlanToExcel} aria-disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} >{ResourcePlanMessage.ExportToExcel.niceToString()} </button>
         </div>}
         <LinkButton style={{ float: 'right' }} title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} aria-label={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} onClick={e => { setShowFilter(!showFilter); }} >
           <FontAwesomeIcon aria-hidden="true" icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"} />
@@ -1044,16 +1044,21 @@ function ResourcePlanner(p: {
             valueToken={WorkLogEntity.token(a => a.entity).expression("Cost").sum()}
             isLink
             initialValue={worklogCost}
-            onRender={(val, controller) => <span className="sf-pointer me-1" onClick={controller.handleClick} title={WorkLogEntity.nicePluralName()}
-              style={{
-                color: billableLeftColor,
-                padding: "0px 5px",
-                whiteSpace: "nowrap",
-                border: "1px solid var(--bs-border-color)",
-                backgroundColor: 'var(--bs-body-bg)'
-              }}>
+            onRender={(val, controller) =>
+              <button
+                type="button"
+                className="px-1 bg-transparent"
+                onClick={controller.handleClick}
+                title={WorkLogEntity.nicePluralName()}
+                style={{
+                  color: billableLeftColor,
+                  padding: "0px 5px",
+                  whiteSpace: "nowrap",
+                  border: "1px solid var(--bs-border-color)",
+                  backgroundColor: 'var(--bs-body-bg)'
+                }}>
               <small>{val == null ? "…" : format.format(val)} €</small>
-            </span>}
+            </button>}
           />}
 
           <SearchValue findOptions={{
@@ -1091,14 +1096,19 @@ function ResourcePlanner(p: {
             valueToken={WorkLogEntity.token(a => a.duration).sum()}
             isLink
             initialValue={worklogDuration}
-            onRender={(val, controller) => <span className="sf-pointer" onClick={controller.handleClick} title={WorkLogEntity.nicePluralName()}
-              style={{
-                backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
-                padding: "0px 5px",
-                border: "1px solid var(--bs-border-color)"
-              }}>
+            onRender={(val, controller) =>
+              <button
+                type="button"
+                className="px-1 bg-transparent"
+                onClick={controller.handleClick}
+                title={WorkLogEntity.nicePluralName()}
+                style={{
+                  backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
+                  padding: "0px 5px",
+                  border: "1px solid var(--bs-border-color)"
+                }}>
               <small>{val == null ? "…" : format.format(toValueType(val, f.user ? 1 : p.users.length, range.workingDays))}</small>
-            </span>}
+            </button>}
           />
 
         </div >
@@ -1605,14 +1615,16 @@ function ResourcePlanner(p: {
         badgeColor="light"
         initialValue={planTime}
         onRender={(val, controller) =>
-          <div className="px-1 sf-pointer" onClick={controller.handleClick}
+          <button
+            type="button"
+            className="px-1 border border-gray bg-transparent"
+            onClick={controller.handleClick}
             style={{
-              color: val < 0 ? 'red' : "gray",
+              color: val < 0 ? "red" : "gray",
               backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
-              border: "1px solid gray"
             }}>
             <small>{val == null ? "…" : format.format(toValueType(val, user ? 1 : p.users.length, range.workingDays))}</small>
-          </div>}
+          </button>}
       />
     );
   }

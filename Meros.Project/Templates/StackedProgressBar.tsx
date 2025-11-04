@@ -37,6 +37,7 @@ function RenderValue(p: {value: ProgressValue, maxValue: number, sumValues: numb
   return (
     <>
       {v.forgroundValue != null && <div
+        tabIndex={0}
         className={classes("progress-bar", v.forgroundOnClick != null ? "sf-pointer" : "")}
         role="progressbar"
         style={{ backgroundColor: color, width: `${v.forgroundValue! * 100 / p.maxValue}%`, opacity: 1 }}
@@ -44,6 +45,7 @@ function RenderValue(p: {value: ProgressValue, maxValue: number, sumValues: numb
         onClick={v.forgroundOnClick}
       ></div>}
       {v.backgroundValue > 0 && <div
+        tabIndex={0}
         className={classes("progress-bar", v.backgroundOnClick != null ? "sf-pointer" : "")}
         role="progressbar"
         style={{ backgroundColor: color, width: `${(v.backgroundValue - (v.forgroundValue ?? 0)) * 100 / p.maxValue}%`, opacity: .5 }}

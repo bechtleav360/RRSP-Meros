@@ -96,7 +96,7 @@ public class ProjectWorkPackageEntity : Entity
     public string? Purpose { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<ProjectRequirementEntity> Requirements { get; set; } = [];
+    public MList<RequirementEntity> Requirements { get; set; } = [];
 
     [Unit("PD")]
     public decimal? MinimumEffort { get; set; }
@@ -110,7 +110,7 @@ public class ProjectWorkPackageEntity : Entity
     public Lite<PlanningRoleEntity>? AssignedTo { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<ProjectDeliverableEntity> Deliverables { get; set; } = [];
+    public MList<DeliverableEntity> Deliverables { get; set; } = [];
 
     public WorkPackageType? Type { get; set; }
 

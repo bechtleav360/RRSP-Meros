@@ -169,7 +169,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         border: "1px solid gray",
         backgroundColor: 'mintcream',
       }}><small>{val} </small></div>
-
+ 
   }
 
   return (
@@ -177,11 +177,11 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       {/* Progress Indicator */}
       <div className="pmflex-progress-container">
         <WizardHeader currentIndex={currentStep - 1} values={steps.values().map(a => a.title).toArray()} onStepClick={(index) => goToStep(index + 1)} />
-      </div>
+            </div>
 
       {/* Wizard Content */}
       <div className="pmflex-wizard-content">
-        {/* Step1: Stammdaten */}
+        {/* Step 1: Stammdaten */}
         <WizardStep steps={steps} currentStep={currentStep} index={1}>
           <div className="pmflex-section-header">
             <div className="pmflex-section-title">{ProjectInitiationMessage.ProjectBasics.niceToString()}</div>
@@ -289,34 +289,34 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           }} />}
         </WizardStep>
 
-        {/* Step2: Kontext */}
+        {/* Step 2: Kontext */}
         <WizardStep steps={steps} currentStep={currentStep} index={2}>
           <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.contextSituation)}
             labelIcon={`(${ProjectInitiationMessage.BusinessNeedProblemOpportunity.niceToString()})`}
             placeholder={ProjectInitiationMessage.ContextSituationPlaceholder.niceToString()} />
-
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.legalBasis)}
+          
+          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.legalBasis)} 
             placeholder={ProjectInitiationMessage.LegalBasisPlaceholder.niceToString()} />
-
+          
           <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.outcomes)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.OutcomesPlaceholder.niceToString()} />
-
+          
           <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.impact)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.ImpactPlaceholder.niceToString()} />
-
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.successCriteria)}
+          
+          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.successCriteria)} 
             placeholder={ProjectInitiationMessage.SuccessCriteriaPlaceholder.niceToString()} />
-
+          
           <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.assumptions)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.AssumptionsPlaceholder.niceToString()} />
-
+          
           <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.constraints)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.ConstraintsPlaceholder.niceToString()} />
-
+          
           <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.risks)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.RisksPlaceholder.niceToString()} />
@@ -362,7 +362,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
             parentDomain == null ?
               <div className="pmflex-section-header">
                 <div className="pmflex-section-title text-danger">{ProjectInitiationMessage.ParentNotSet.niceToString()}</div>
-              </div>
+        </div>
               :
               properties == undefined ?
                 <div className="pmflex-section-header">
@@ -440,7 +440,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         <WizardStep steps={steps} currentStep={currentStep} index={6}>
           {/* Project Summary */}
           <div className="pmflex-summary-card">
-            <div className="pmflex-summary-header"><FontAwesomeIcon aria-hidden="true" icon="file-pen" /> {ProjectInitiationMessage.ProjectOverview.niceToString()}</div>
+            <div className="pmflex-summary-header"><FontAwesomeIcon aria-hidden="true" icon="file-pen"/> {ProjectInitiationMessage.ProjectOverview.niceToString()}</div>
             <div className="pmflex-summary-grid">
               <div className="pmflex-summary-item">
                 <div className="pmflex-summary-label">{ProjectInitiationMessage.Title.niceToString()}</div>
@@ -470,21 +470,21 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               <div className="col-6">
                 <ProjectEvaluationCriteria ctx={ctx} />
               </div>
-              <div className="col-3" />
+              <div className="col-3"/>
               {!ctx.value.isNew && <div className="col-3">
-
-                <SearchValueLine ctx={ctxLbl} create findOptions={{
-                  queryName: MeetingProtocolEntity,
-                  filterOptions: [{ token: MeetingProtocolEntity.token(m => m.domain), value: ctx.value }]
-                }} />
-                <SearchValueLine ctx={ctxLbl} create findOptions={{
-                  queryName: ProtocolPointEntity,
-                  filterOptions: [
-                    { token: ProtocolPointEntity.token(m => m.domain), value: ctx.value },
-                    { token: ProtocolPointEntity.token(m => m.meetingProtocol).hasValue(), operation: 'DistinctTo', value: true },
-                  ]
-                }} />
-
+                
+                      <SearchValueLine ctx={ctxLbl} create findOptions={{
+                        queryName: MeetingProtocolEntity,
+                        filterOptions: [{ token: MeetingProtocolEntity.token(m => m.domain), value: ctx.value }]
+                      }} />
+                      <SearchValueLine ctx={ctxLbl} create findOptions={{
+                        queryName: ProtocolPointEntity,
+                        filterOptions: [
+                          { token: ProtocolPointEntity.token(m => m.domain), value: ctx.value },
+                          { token: ProtocolPointEntity.token(m => m.meetingProtocol).hasValue(), operation: 'DistinctTo', value: true },
+                        ]
+                      }} />
+                
               </div>}
             </div>
           )}
@@ -492,16 +492,20 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
         {/* Navigation */}
         <div className="pmflex-wizard-navigation">
-          <button
-            className="pmflex-btn pmflex-btn-secondary"
-            onClick={previousStep}
+          <button 
+            type="button"
+            className="pmflex-btn pmflex-btn-secondary" 
+            onClick={previousStep} 
+            aria-disabled={currentStep === 1}
             disabled={currentStep === 1}
           >
             {ProjectInitiationMessage.Back.niceToString()}
           </button>
-          <button
-            className="pmflex-btn pmflex-btn-primary"
+          <button 
+            type="button"
+            className="pmflex-btn pmflex-btn-primary" 
             onClick={nextStep}
+            aria-disabled={currentStep === totalSteps}
             disabled={currentStep === totalSteps}
           >
             {ProjectInitiationMessage.Next.niceToString()} →

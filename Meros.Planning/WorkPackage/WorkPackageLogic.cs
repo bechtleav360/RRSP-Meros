@@ -408,7 +408,6 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                 WorkPackageLogic.SetPlannedEffort(e);
 
-                var hubKey = $"ProjectPlan{e.ProjectPlan.Id}";
 
                 if (isNew)
                 {
@@ -471,9 +470,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     }
                 }
 
-                var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                if (!pd.ContainsKey(hubKey))
-                    pd.Add(hubKey, []);
+                PSCServer.AddProjectPlan(e.ProjectPlan);
             },
         }.Register();
 
@@ -484,7 +481,6 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
             Execute = (e, args) =>
             {
                 var sibling = args.GetArg<Lite<ProjectWorkPackageEntity>>().Retrieve();
-                var hubKey = $"ProjectPlan{e.ProjectPlan.Id}";
 
                 var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
                 var nextRoute = Database.Query<ProjectWorkPackageEntity>().Where(w => w.ProjectPlan.Is(e.ProjectPlan) && w.Parent.Is(e.Parent) &&
@@ -516,9 +512,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     }
                 }
 
-                var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                if (!pd.ContainsKey(hubKey))
-                    pd.Add(hubKey, []);
+                PSCServer.AddProjectPlan(e.ProjectPlan);
             },
         }.Register();
 
@@ -569,9 +563,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     UpdateParentsData(e, e.Parent, newRootParent);
                 }
 
-                var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                if (!pd.ContainsKey(hubKey))
-                    pd.Add(hubKey, []);
+                PSCServer.AddProjectPlan(e.ProjectPlan);
             },
         }.Register();
 
@@ -585,10 +577,8 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                 e.GeneratedFile = new FilePathEmbedded(WorkPackageFileType.ReportFile, file.FileName, file.Bytes);
                 e.Save();
 
-                var hubKey = $"ProjectPlan{e.ProjectPlan.Id}";
-                var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                if (!pd.ContainsKey(hubKey))
-                    pd.Add(hubKey, []);
+
+                PSCServer.AddProjectPlan(e.ProjectPlan);
             },
         }.Register();
 
@@ -618,10 +608,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     UpdateParentsData(e, e.Parent, rootParent);
                 }
 
-                var hubKey = $"ProjectPlan{e.ProjectPlan.Id}";
-                var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                if (!pd.ContainsKey(hubKey))
-                    pd.Add(hubKey, []);
+                PSCServer.AddProjectPlan(e.ProjectPlan);
             },
 
         }.Register();

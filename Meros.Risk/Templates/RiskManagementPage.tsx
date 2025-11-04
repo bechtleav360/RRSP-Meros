@@ -123,7 +123,7 @@ export default function RiskManagementPage(): React.JSX.Element {
             onSearch={(fo, dataChanged) => dataChanged && setRefreshCount(a => a + 1)}
             extraButtons={sc => [
               {
-                order: 10, button: <Button variant="outline-success" disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
+                order: 10, button: <Button variant="outline-success" aria-disabled={wordTemplate == null} disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
                   onClick={() => {
                     WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: domain }).then(response => {
                       if (!response)
@@ -134,7 +134,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                   }} >{RiskMessage.Export.niceToString()} </Button>
               },
               {
-                order: 11, button: <Button variant="outline-secondary" disabled={percentWordTemplate == null} style={{ opacity: percentWordTemplate == null ? 0.3 : undefined }}
+                order: 11, button: <Button variant="outline-secondary" disabled={percentWordTemplate == null} aria-disabled={percentWordTemplate == null} style={{ opacity: percentWordTemplate == null ? 0.3 : undefined }}
                   onClick={() => {
                     WordClient.API.createAndDownloadReport({ template: percentWordTemplate!, lite: domain }).then(response => {
                       if (!response)
@@ -145,7 +145,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                   }} >{RiskMessage.ExportOnlyPercent.niceToString()} </Button>
               },
               {
-                order: 12, button: <Button variant="outline-secondary" onClick={async () => {
+                order: 12, button: <Button type="button" variant="outline-secondary" onClick={async () => {
                   var libraryLites = await Finder.findMany<RiskLibraryEntity>({
                     queryName: RiskLibraryEntity,
                     filterOptions: [{ token: RiskLibraryEntity.token(r => r.entity).expression("Domains").notAny(), value: domain, frozen: true }]
@@ -181,7 +181,7 @@ export default function RiskManagementPage(): React.JSX.Element {
                 }} >{RiskMessage.ImportFromLibrary.niceToString()} </Button>
               },
               {
-                order: 13, button: <Button variant="outline-secondary" onClick={async () => {
+                order: 13, button: <Button type="button" variant="outline-secondary" onClick={async () => {
                   var protocolPoints = await Finder.findMany<ProtocolPointEntity>({
                     queryName: ProtocolPointEntity,
                     includeDefaultFilters: false,
@@ -236,16 +236,25 @@ export default function RiskManagementPage(): React.JSX.Element {
                         r.impact != null && r.impact >= cc.impact.minValue && r.impact <= cc.impact.maxValue).length ?? 0}
                       isLink
                       onExplored={() => setRefreshCount(a => a + 1)}
-                      onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={RiskEntity.nicePluralName()}
-                        style={{
-                          textAlign: "center",
-                          width: "25px",
-                          height: "25px",
-                          marginLeft: auto,
-                          marginRight: auto,
-                          border: "1px solid gray",
-                          backgroundColor: 'mintcream',
-                        }}><small>{val} </small></div> : undefined}
+                      onRender={(val, controller) => val > 0 ? (
+                          <button
+                            type="button"
+                            className="rounded-circle"
+                            onClick={controller.handleClick}
+                            title={RiskEntity.nicePluralName()}
+                            style={{
+                              textAlign: "center",
+                              width: "25px",
+                              height: "25px",
+                              marginLeft: "auto",
+                              marginRight: "auto",
+                              border: "1px solid gray",
+                              backgroundColor: "mintcream",
+                            }}>
+                            <small>{val}</small>
+                          </button>
+                        ) : undefined
+                      }
                     />
                   }
                 />
@@ -278,16 +287,25 @@ export default function RiskManagementPage(): React.JSX.Element {
                         r.impact != null && r.impact >= cc.impact.minValue && r.impact <= cc.impact.maxValue).length ?? 0}
                       isLink
                       onExplored={() => setRefreshCount(a => a + 1)}
-                      onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={RiskEntity.nicePluralName()}
-                        style={{
-                          textAlign: "center",
-                          width: "25px",
-                          height: "25px",
-                          marginLeft: auto,
-                          marginRight: auto,
-                          border: "1px solid gray",
-                          backgroundColor: 'mintcream',
-                        }}><small>{val} </small></div> : undefined}
+                      onRender={(val, controller) => val > 0 ? (
+                          <button
+                            type="button"
+                            className="rounded-circle"
+                            onClick={controller.handleClick}
+                            title={RiskEntity.nicePluralName()}
+                            style={{
+                              textAlign: "center",
+                              width: "25px",
+                              height: "25px",
+                              marginLeft: "auto",
+                              marginRight: "auto",
+                              border: "1px solid gray",
+                              backgroundColor: "mintcream",
+                            }}>
+                            <small>{val}</small>
+                          </button>
+                        ) : undefined
+                      }
                     />
                   }
                 />

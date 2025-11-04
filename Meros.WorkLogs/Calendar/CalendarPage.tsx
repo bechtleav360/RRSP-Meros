@@ -172,12 +172,12 @@ export default function CalendarPage(): React.JSX.Element {
 
         </div>
         <div className="col-sm-6 text-end pt-4">
-          <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-auto", !progressbarMode && "active")} onClick={() => {
+          <button type="button" className={classes("btn btn-xs btn-outline-primary mb-2 ms-auto", !progressbarMode && "active")} onClick={() => {
             window.localStorage.setItem("CP_Progressbar", "");
             setProgressbarMode(false);
           }
           }><FontAwesomeIcon aria-hidden={true} icon="stopwatch" /> {WorkLogMessage.Hours.niceToString()}</button>
-          <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", progressbarMode && "active")} onClick={() => {
+          <button type="button" className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", progressbarMode && "active")} onClick={() => {
             window.localStorage.setItem("CP_Progressbar", "true");
             setProgressbarMode(true);
           }
@@ -408,6 +408,7 @@ function CalendarTable(p: {
                           {(workLocation != null || !canNotSetOlderThanTwoWeek) && <LinkButton
                             title={workLocation == null ? undefined : WorkLocation.niceToString(workLocation)}
                             onClick={e => handleWorkLocationClick(e, day)}
+                            tabIndex={0}
                             onDoubleClick={e => { e.stopPropagation() }}
                             style={{ width: "20px", display: "inline-block", textAlign: "center" }}
                             className={workLocation != null ? "" : "calendar-create-hour"}>
@@ -444,24 +445,35 @@ function CalendarTable(p: {
                           {p.workingLogs && hoursToDuration(p.workingLogs![dayFormatted])}
                         </div>
                         {
-                          !p.showProgressbar && <div className="d-flex justify-content-between ">
-                            <div className="billing-hour-day ms-1" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Billable.niceToString()} >
-                              {
-                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['Billable'])
-                              }
+                          !p.showProgressbar && (
+                            <div className="d-flex justify-content-between">
+                              <button
+                                type="button"
+                                className="billing-hour-day ms-1"
+                                onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
+                                title={WorkLogMessage.Billable.niceToString()}>
+                                {p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['Billable'])}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="ibof-hour-day"
+                                onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
+                                title={WorkLogMessage.IBOF.niceToString()}>
+                                {p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['IBOF'])}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="micromacro-hour-day me-1"
+                                onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
+                                title={WorkLogMessage.MicroMacro.niceToString()}>
+                                {p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['MicroMacro'])}
+                              </button>
                             </div>
-                            <div className="ibof-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.IBOF.niceToString()} >
-                              {
-                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['IBOF'])
-                              }
-                            </div>
-                            <div className="micromacro-hour-day me-1" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.MicroMacro.niceToString()} >
-                              {
-                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['MicroMacro'])
-                              }
-                            </div>
-                          </div>
+                          )
                         }
+
                         {
                           p.showProgressbar && p.workingLogs && p.typeHours && p.workingLogs![dayFormatted] > 0 &&
                           <MultiColorProgress
@@ -566,12 +578,17 @@ function MultiColorProgress(p: { billable: number, IBOF: number, microMacro: num
   }
 
   return (
-    <div className={classes("progress mt-3 mx-2 worklog-progress", p.onClick && "sf-pointer")} onClick={p.onClick} >
+      <button
+        type="button"
+        className={classes("progress mt-3 mx-2 worklog-progress", p.onClick && "sf-pointer")}
+        onClick={p.onClick}
+        style={{ width: "100%", padding: 0, border: "none", background: "none" }}
+      >
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.billable) + "%", backgroundColor: getOrderPositionTypeToColor("Billable") }} aria-valuenow={percent(p.billable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.Billable.niceToString() + ": " + hoursToDuration(p.billable)}  ></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.IBOF) + "%", backgroundColor: getOrderPositionTypeToColor("IBOF") }} aria-valuenow={percent(p.IBOF)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.IBOF.niceToString() + ": " + hoursToDuration(p.IBOF)}  ></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.microMacro) + "%", backgroundColor: getOrderPositionTypeToColor("MicroMacro") }} aria-valuenow={percent(p.microMacro)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.MicroMacro.niceToString() + ": " + hoursToDuration(p.microMacro)}></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(nonBillable) + "%", backgroundColor: getOrderPositionTypeToColor("NotBillable") }} aria-valuenow={percent(nonBillable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.NotBillable.niceToString() + ": " + hoursToDuration(nonBillable)}></div>
-    </div>
+    </button>
   );
 }
 

@@ -3,22 +3,22 @@ import { TypeContext } from "../../../../Framework/Signum/React/Lines";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import {
-  PSCMessage, ProjectAssumptionEntity, ProjectChangeRequestEntity, ProjectConstraintEntity, ProjectDeliverableEntity, GoalEntity, ProjectRequirementEntity,
-  ProjectServiceEntity, ServiceTemplateEntity
+  PSCMessage, AssumptionEntity, ChangeRequestEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity,
+  ServiceEntity, ServiceTemplateEntity
 } from "../Meros.Planning.PSC";
-import Goals from "./Goals";
+import GoalsPSC from "./GoalsPSC";
 import { toLite } from "@framework/Signum.Entities";
 import { Navigator } from "@framework/Navigator";
 import PSCModal from "./PSCModal";
-import ProjectRequirements from "./ProjectRequirements";
-import ProjectAssumptions from "./ProjectAssumptions";
-import ProjectConstrains from "./ProjectConstraints";
-import { ProjectServices } from "./ProjectServices";
+import RequirementsPSC from "./RequirementsPSC";
+import Assumptions from "./AssumptionsPSC";
+import Constrains from "./ConstrainsPSC";
 import { ServiceTemplates } from "./ServiceTemplates";
 import { PSCClient } from "../PSCClient";
-import ProjectDeliverables from "./ProjectDeliverables";
-import ProjectChangeRequests from "./ProjectChangeRequests";
+import DeliverablesPSC from "./DeliverablesPSC";
+import ChangeRequestsPSC from "./ChangeRequestsPSC";
 import { TypeHelpIcon } from "@extensions/Signum.Help/HelpWidget";
+import ServicesPSC from "./ServicesPSC";
 
 export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns:6 })
@@ -28,11 +28,11 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): R
     <div className="col-sm-6">                  
         <fieldset>
           <legend>{PSCMessage.ScopeCatalogue.niceToString()}</legend>
-          {Navigator.isCreable(ServiceTemplateEntity, { customComponent: true, isEmbedded: true }) && <button className='btn btn-sm btn-outline-secondary' onClick={e => {
+          {Navigator.isCreable(ServiceTemplateEntity, { customComponent: true, isEmbedded: true }) && <button type="button" className='btn btn-sm btn-outline-secondary' onClick={e => {
             e.preventDefault();
             PSCModal.show(ServiceTemplateEntity.nicePluralName(), ref => <ServiceTemplates innerRef={ref} />)
           }}>{ServiceTemplateEntity.nicePluralName()}</button>}
-          <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+          <button type="button" className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
             e.preventDefault();
             PSCClient.API.exportPSCToExcel(toLite(p.ctx.value));
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>
@@ -41,49 +41,49 @@ export function ProjectScopeCatalogue(p: { ctx: TypeContext<ProjectEntity> }): R
             label={() => <span>{GoalEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={GoalEntity.typeName} /></span>}
             findOptions={{ queryName: GoalEntity, filterOptions: [{ token: GoalEntity.token(g => g.domain), value: p.ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(GoalEntity.nicePluralName(), ref => <Goals domain={toLite(p.ctx.value)} innerRef={ref} />)
+            onExplore={svc => PSCModal.show(GoalEntity.nicePluralName(), ref => <GoalsPSC domain={toLite(p.ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
-          {Navigator.isViewable(ProjectRequirementEntity) && <SearchValueLine ctx={ctx}
-            label={() => <span>{ProjectRequirementEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectRequirementEntity.typeName} /></span>}
-            findOptions={{ queryName: ProjectRequirementEntity, filterOptions: [{ token: ProjectRequirementEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
+          {Navigator.isViewable(RequirementEntity) && <SearchValueLine ctx={ctx}
+            label={() => <span>{RequirementEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={RequirementEntity.typeName} /></span>}
+            findOptions={{ queryName: RequirementEntity, filterOptions: [{ token: RequirementEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(ProjectRequirementEntity.nicePluralName(), ref => <ProjectRequirements project={toLite(ctx.value)} innerRef={ref} />)
+            onExplore={svc => PSCModal.show(RequirementEntity.nicePluralName(), ref => <RequirementsPSC domain={toLite(ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
-          {Navigator.isViewable(ProjectAssumptionEntity) && <SearchValueLine ctx={ctx}
-            label={() => <span>{ProjectAssumptionEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectAssumptionEntity.typeName} /></span>}
-            findOptions={{ queryName: ProjectAssumptionEntity, filterOptions: [{ token: ProjectAssumptionEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
+          {Navigator.isViewable(AssumptionEntity) && <SearchValueLine ctx={ctx}
+            label={() => <span>{AssumptionEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={AssumptionEntity.typeName} /></span>}
+            findOptions={{ queryName: AssumptionEntity, filterOptions: [{ token: AssumptionEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(ProjectAssumptionEntity.nicePluralName(), ref => <ProjectAssumptions project={toLite(ctx.value)} innerRef={ref} />)
+            onExplore={svc => PSCModal.show(AssumptionEntity.nicePluralName(), ref => <Assumptions domain={toLite(ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
-          {Navigator.isViewable(ProjectConstraintEntity) && <SearchValueLine ctx={ctx}
-            label={() => <span>{ProjectConstraintEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectConstraintEntity.typeName} /></span>}
-            findOptions={{ queryName: ProjectConstraintEntity, filterOptions: [{ token: ProjectConstraintEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
+          {Navigator.isViewable(ConstraintEntity) && <SearchValueLine ctx={ctx}
+            label={() => <span>{ConstraintEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ConstraintEntity.typeName} /></span>}
+            findOptions={{ queryName: ConstraintEntity, filterOptions: [{ token: ConstraintEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(ProjectConstraintEntity.nicePluralName(), ref => <ProjectConstrains project={toLite(ctx.value)} innerRef={ref} />)
+            onExplore={svc => PSCModal.show(ConstraintEntity.nicePluralName(), ref => <Constrains domain={toLite(ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
-          {Navigator.isViewable(ProjectServiceEntity) && <SearchValueLine ctx={ctx}
-            label={() => <span>{ProjectServiceEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectServiceEntity.typeName} /></span>}
-            findOptions={{ queryName: ProjectServiceEntity, filterOptions: [{ token: ProjectServiceEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
+          {Navigator.isViewable(ServiceEntity) && <SearchValueLine ctx={ctx}
+            label={() => <span>{ServiceEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ServiceEntity.typeName} /></span>}
+            findOptions={{ queryName: ServiceEntity, filterOptions: [{ token: ServiceEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(ProjectServiceEntity.nicePluralName(), ref => <ProjectServices project={toLite(ctx.value)} innerRef={ref} />)
+            onExplore={svc => PSCModal.show(ServiceEntity.nicePluralName(), ref => <ServicesPSC domain={toLite(ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
-          {Navigator.isViewable(ProjectDeliverableEntity) && <SearchValueLine ctx={ctx}
-            label={() => <span>{ProjectDeliverableEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectDeliverableEntity.typeName} /></span>}
-            findOptions={{ queryName: ProjectDeliverableEntity, filterOptions: [{ token: ProjectDeliverableEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
+          {Navigator.isViewable(DeliverableEntity) && <SearchValueLine ctx={ctx}
+            label={() => <span>{DeliverableEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={DeliverableEntity.typeName} /></span>}
+            findOptions={{ queryName: DeliverableEntity, filterOptions: [{ token: DeliverableEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(ProjectDeliverableEntity.nicePluralName(), ref => <ProjectDeliverables project={toLite(ctx.value)} innerRef={ref} />)
+            onExplore={svc => PSCModal.show(DeliverableEntity.nicePluralName(), ref => <DeliverablesPSC domain={toLite(ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
-          {Navigator.isViewable(ProjectChangeRequestEntity) && <SearchValueLine ctx={ctx}
-            label={() => <span>{ProjectChangeRequestEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ProjectChangeRequestEntity.typeName} /></span>}
-            findOptions={{ queryName: ProjectChangeRequestEntity, filterOptions: [{ token: ProjectChangeRequestEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
+          {Navigator.isViewable(ChangeRequestEntity) && <SearchValueLine ctx={ctx}
+            label={() => <span>{ChangeRequestEntity.nicePluralName()} <TypeHelpIcon className="ms-1" type={ChangeRequestEntity.typeName} /></span>}
+            findOptions={{ queryName: ChangeRequestEntity, filterOptions: [{ token: ChangeRequestEntity.token(g => g.domain), value: ctx.value, frozen: true }] }}
             isLink
-            onExplore={svc => PSCModal.show(ProjectChangeRequestEntity.nicePluralName(), ref => <ProjectChangeRequests project={toLite(ctx.value)} innerRef={ref} />)
+            onExplore={svc => PSCModal.show(ChangeRequestEntity.nicePluralName(), ref => <ChangeRequestsPSC domain={toLite(ctx.value)} innerRef={ref} />)
               .then(() => Promise.resolve(true))}
           />}
         </fieldset>

@@ -7,7 +7,7 @@ export default function PSCImport(p: { ctx: TypeContext<PSCImportModel> }): Reac
 
   return (
     <div>
-      <AutoLine ctx={ctx.subCtx(s => s.project)} readOnly />
+      <AutoLine ctx={ctx.subCtx(s => s.domain)} readOnly />
       <AutoLine ctx={ctx.subCtx(s => s.updateExistingRecords)} />
       <AutoLine ctx={ctx.subCtx(s => s.file)} />
     </div>

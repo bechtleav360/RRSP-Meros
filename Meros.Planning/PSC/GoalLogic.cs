@@ -46,13 +46,13 @@ public static class GoalLogic
                 e.Title,
                 e.Domain,
             });
-        ProjectGoalGraph.Register();
+        GoalGraph.Register();
         QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoals(), GoalMessage.CompletedGoals);
         QueryLogic.Expressions.Register((IDomainEntity g) => g.Progress(), GoalMessage.Progress);
         QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
     }
 
-    public class ProjectGoalGraph : Graph<GoalEntity>
+    public class GoalGraph : Graph<GoalEntity>
     {
         public static void Register()
         {

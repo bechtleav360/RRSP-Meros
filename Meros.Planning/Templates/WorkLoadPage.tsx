@@ -281,7 +281,7 @@ export default function WorkLoadPage(): React.JSX.Element {
       </div>
       <div className="row align-items-end">
         <div className="col-sm-2">
-          <button className="btn btn-sm btn-primary" onClick={forceUpdate}>{SearchMessage.Refresh.niceToString()}</button>
+          <button type="button" className="btn btn-sm btn-primary" onClick={forceUpdate}>{SearchMessage.Refresh.niceToString()}</button>
         </div>
         
       </div>

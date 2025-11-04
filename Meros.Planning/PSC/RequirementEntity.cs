@@ -4,12 +4,12 @@ using Microsoft.SqlServer.Types;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectRequirementEntity : Entity, IProjectScope
+public class RequirementEntity : Entity, IProjectScope
 {
     [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<ProjectRequirementEntity>? Parent { get; set; }
+    public Lite<RequirementEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
@@ -50,7 +50,7 @@ public class ProjectRequirementEntity : Entity, IProjectScope
     public string? AcceptanceCriteria { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectRequirementEntity>> Dependencies { get; set; } = [];
+    public MList<Lite<RequirementEntity>> Dependencies { get; set; } = [];
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"R.{RouteId}");
@@ -60,12 +60,12 @@ public class ProjectRequirementEntity : Entity, IProjectScope
 }
 
 [AutoInit]
-public static class ProjectRequirementOperation
+public static class RequirementOperation
 {
-    public static readonly ExecuteSymbol<ProjectRequirementEntity> Save;
-    public static readonly ExecuteSymbol<ProjectRequirementEntity> CreateSibling;
-    public static readonly ExecuteSymbol<ProjectRequirementEntity> Move;
-    public static readonly DeleteSymbol<ProjectRequirementEntity> Delete;
+    public static readonly ExecuteSymbol<RequirementEntity> Save;
+    public static readonly ExecuteSymbol<RequirementEntity> CreateSibling;
+    public static readonly ExecuteSymbol<RequirementEntity> Move;
+    public static readonly DeleteSymbol<RequirementEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master)]

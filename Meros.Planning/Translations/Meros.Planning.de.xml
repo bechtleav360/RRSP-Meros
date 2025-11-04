@@ -835,6 +835,7 @@
     <Member Name="AverageDailyRateIs0" Description="Durchschnittlicher Tagessatz beträgt {0} €" />
     <Member Name="AverageDailyRateIsNotDefined" Description="Durchschnittlicher Tagessatz ist nicht definiert" />
     <Member Name="CollapseDetails" Description="Details einklappen" />
+    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
     <Member Name="ExpandDetails" Description="Details erweitern" />
     <Member Name="ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay" Description="Der Export ist nur möglich, wenn der Ansichtstyp monatlich ist und der Werttyp kein typischer Tag ist" />
     <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
@@ -858,6 +859,7 @@
     <Member Name="PDInDays" Description="PT in Tagen" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ProjectDashboardNotFound" Description="Projekt-Dashboard nicht gefunden" />
     <Member Name="ProjectsCanNotHavePlannedTimeOnHolidays" Description="Projekte können keine geplante Zeit an Feiertagen haben" />
     <Member Name="PublicHolidays0" Description="Gesetzliche Feiertage {0}" />
     <Member Name="RemoveProject" Description="Projekt entfernen" />
@@ -865,6 +867,7 @@
     <Member Name="ResourcePlanning" Description="Ressourcenplanung" />
     <Member Name="ResourcePlanTableForProjects" Description="Ressourcenplantabelle für Projekte" />
     <Member Name="SavePlans" Description="Pläne speichern" />
+    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
     <Member Name="ShowFilter" Description="Filter anzeigen" />
     <Member Name="ShowUsers" Description="Benutzer anzeigen" />
     <Member Name="SumInDays" Description="Summe in Tagen" />

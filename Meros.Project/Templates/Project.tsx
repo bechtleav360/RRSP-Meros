@@ -35,42 +35,42 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
             </div>
             <div className="col-sm-4">
               <EnumLine ctx={ctxBasic.subCtx(a => a.classificationType)} readOnly extraButtons={c => [
-                <button className='btn btn-sm btn-outline-secondary' disabled={info?.isAdmin ? undefined : true}
-                  onClick={e => {
-                    e.preventDefault();
-                    ProjectClassificationModal.show(toLite(ctx.value));
-                  }}>
-                  {ProjectClassificationEntity.niceName()}
-                </button>
+                <button className='btn btn-sm btn-outline-secondary' type="button" disabled={info?.isAdmin ? undefined : true}
+              onClick={e => {
+                e.preventDefault();
+                ProjectClassificationModal.show(toLite(ctx.value));
+              }}>
+              {ProjectClassificationEntity.niceName()}
+            </button>
               ]}>
               </EnumLine>
-            </div>
+        </div>
           </div>
 
-        </div>
+      </div>
         <div className="col-sm-6">
 
-          <div className="row">
-            <div className="col-sm-6">
+            <div className="row">
+              <div className="col-sm-6">
               <AutoLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
-            </div>
-            <div className="col-sm-6">
+        </div>
+        <div className="col-sm-6">
               <AutoLine ctx={ctxBasic.subCtx(p => p.phase)} mandatory={ctx.value.state == 'Active' ? true : undefined} />
-            </div>
-          </div>
+        </div>
+      </div>
 
 
           <div className="row">
             <div className="col-sm-4">
-              <AutoLine ctx={ctxBasic.subCtx(p => p.plannedStartDate)} />
-            </div>
+          <AutoLine ctx={ctxBasic.subCtx(p => p.plannedStartDate)} />
+        </div>
             <div className="col-sm-4">
-             <AutoLine ctx={ctxBasic.subCtx(p => p.plannedEndDate)} />
-            </div>
+          <AutoLine ctx={ctxBasic.subCtx(p => p.plannedEndDate)} />
+        </div>
             <div className="col-sm-4">
-              {ProjectEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />}
-            </div>
-          </div>
+          {ProjectEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />}
+        </div>
+      </div>
       </div>
       </div>
 

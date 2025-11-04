@@ -9,12 +9,12 @@ using Signum.Utilities.Reflection;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectConstraintEntity : Entity, IProjectScope
+public class ConstraintEntity : Entity, IProjectScope
 {
     [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<ProjectConstraintEntity>? Parent { get; set; }
+    public Lite<ConstraintEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
@@ -51,18 +51,18 @@ public class ProjectConstraintEntity : Entity, IProjectScope
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(EventDate) && IsEvent && EventDate == null)
-            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pc) => pc.IsEvent).NiceName());
+            return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.Name, ReflectionTools.GetPropertyInfo((ConstraintEntity pc) => pc.IsEvent).NiceName());
 
         return base.PropertyValidation(pi);
     }
 }
 
 [AutoInit]
-public static class ProjectConstraintOperation
+public static class ConstraintOperation
 {
-    public static readonly ExecuteSymbol<ProjectConstraintEntity> Save;
-    public static readonly ExecuteSymbol<ProjectConstraintEntity> CreateSibling;
-    public static readonly ExecuteSymbol<ProjectConstraintEntity> Move;
-    public static readonly DeleteSymbol<ProjectConstraintEntity> Delete;
+    public static readonly ExecuteSymbol<ConstraintEntity> Save;
+    public static readonly ExecuteSymbol<ConstraintEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ConstraintEntity> Move;
+    public static readonly DeleteSymbol<ConstraintEntity> Delete;
 }
 

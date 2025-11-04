@@ -21,7 +21,7 @@ export default function StakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }
   return (
     <div style={{ overflowX: 'hidden' }}>
       <div>
-        <button className='btn btn-sm btn-outline-secondary'
+        <button type="button" className='btn btn-sm btn-outline-secondary'
           onClick={e => {
             e.preventDefault();
             AppContext.navigate(`/stakeholderManagement/${ctx.value.id}`)
@@ -58,16 +58,25 @@ export default function StakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }
       initialValue={stakeholders?.filter(s => s.degreeOfAffectedness == cc.affectedness && s.degreeOfInfluenceOrPower == cc.influence && s.typeOfAffectedness == (isNegative ? "Negative" : "Positive")).length ?? 0}
       isLink
       onExplored={() => setRefreshCount(a => a + 1)}
-      onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={StakeholderEntity.nicePluralName()}
-        style={{
-          textAlign: "center",
-          width: "25px",
-          height: "25px",
-          marginLeft: auto,
-          marginRight: auto,
-          border: "1px solid gray",
-          backgroundColor: 'mintcream',
-        }}><small>{val} </small></div> : undefined} />;
+      onRender={(val, controller) => val > 0 ? (
+          <button
+            type="button"
+            className="rounded-circle"
+            onClick={controller.handleClick}
+            title={StakeholderEntity.nicePluralName()}
+            style={{
+              textAlign: "center",
+              width: "25px",
+              height: "25px",
+              marginLeft: "auto",
+              marginRight: "auto",
+              border: "1px solid gray",
+              backgroundColor: "mintcream",
+            }}>
+            <small>{val}</small>
+          </button>
+        ) : undefined
+      } />;
   }
 }
 

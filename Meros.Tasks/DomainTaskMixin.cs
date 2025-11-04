@@ -16,7 +16,7 @@ public class DomainTaskMixin : MixinEntity
 
     public static string CalculatePrefix(string title)
     {
-        return title.Where(char.IsUpper).Take(3).ToString("").RemoveDiacritics();
+        return title.RemoveDiacritics().Where(char.IsUpper).Take(3).ToString("");
     }
 
     [UniqueIndex]

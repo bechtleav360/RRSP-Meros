@@ -2,7 +2,7 @@ import React from "react";
 import { IModalProps, openModal } from "../../../../Framework/Signum/React/Modals";
 import { Modal } from 'react-bootstrap';
 import MessageModal from "../../../../Framework/Signum/React/Modals/MessageModal";
-import { JavascriptMessage } from "@framework/Signum.Entities";
+import { EntityControlMessage, JavascriptMessage } from "@framework/Signum.Entities";
 import { IHasChanges } from "../../../../Framework/Signum/React/TypeContext";
 
 interface PSCModalProps extends IModalProps<undefined> {
@@ -42,7 +42,7 @@ function PSCModal(p: PSCModalProps): React.JSX.Element {
         <h4 className="modal-title">
           {p.title}
         </h4>
-        <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCancelClicked} />
+        <button type="button" className="btn-close" data-dismiss="modal" aria-label={EntityControlMessage.Close.niceToString()} onClick={handleCancelClicked} />
       </div>
       <div className="modal-body">
         {p.message(ref)}

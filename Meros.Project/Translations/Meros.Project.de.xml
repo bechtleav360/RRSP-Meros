@@ -637,8 +637,7 @@
     <Member Name="Planning" Description="Planung" />
   </Type>
   <Type Name="ProjectPortfolioMixin">
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Program" Description="Programm" />
+    <Member Name="ParentDomain" Description="Übergeordnete Domäne" />
   </Type>
   <Type Name="ProjectPositionEntity" Description="Projektposition">
     <Member Name="Name" Description="Name" />
@@ -646,9 +645,6 @@
   <Type Name="ProjectPositionOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectProgramOperation">
-    <Member Name="MoveToProgram" Description="Zum Programm verschieben" />
   </Type>
   <Type Name="ProjectState" Description="Projektstatus">
     <Member Name="Active" Description="Aktiv" />

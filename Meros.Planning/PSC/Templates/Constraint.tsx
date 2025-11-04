@@ -1,9 +1,9 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { ProjectConstraintEntity, GoalEntity } from "../Meros.Planning.PSC";
+import { ConstraintEntity, GoalEntity } from "../Meros.Planning.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 
-export default function ProjectConstrain(p: { ctx: TypeContext<ProjectConstraintEntity> }): React.JSX.Element {
+export default function Constraint(p: { ctx: TypeContext<ConstraintEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
 
   return (

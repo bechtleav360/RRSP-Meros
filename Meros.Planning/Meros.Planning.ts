@@ -311,6 +311,9 @@ export namespace ResourcePlanMessage {
   export const ViewDetail: MessageKey = new MessageKey("ResourcePlanMessage", "ViewDetail");
   export const Previous: MessageKey = new MessageKey("ResourcePlanMessage", "Previous");
   export const Next: MessageKey = new MessageKey("ResourcePlanMessage", "Next");
+  export const ShowDashboard: MessageKey = new MessageKey("ResourcePlanMessage", "ShowDashboard");
+  export const DashboardNotFound: MessageKey = new MessageKey("ResourcePlanMessage", "DashboardNotFound");
+  export const ProjectDashboardNotFound: MessageKey = new MessageKey("ResourcePlanMessage", "ProjectDashboardNotFound");
 }
 
 export const ResourcePlanModel: Type<ResourcePlanModel> = new Type<ResourcePlanModel>("ResourcePlanModel");

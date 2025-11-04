@@ -4,7 +4,7 @@ import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/S
 import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getMixin, getToString, is, toLite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, ProjectAssumptionEntity, ProjectAssumptionOperation, ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, ProjectChangeRequestOperation,  ProjectChangeRequestTemplateEntity,  ProjectConstraintEntity,  ProjectConstraintOperation, ProjectDeliverableEntity, ProjectDeliverableOperation, GoalEntity, GoalOperation, ProjectRequirementEntity, ProjectRequirementOperation, ProjectServiceEntity, ProjectServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
+import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, AssumptionEntity, AssumptionOperation, ChangeRequestCommentEntity, ChangeRequestEntity, ChangeRequestOperation,  ChangeRequestTemplateEntity,  ConstraintEntity,  ConstraintOperation, DeliverableEntity, DeliverableOperation, GoalEntity, GoalOperation, RequirementEntity, RequirementOperation, ServiceEntity, ServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EntityLink, FindOptions } from '../../../Framework/Signum/React/Search';
@@ -29,58 +29,65 @@ export namespace PSCClient {
 
 
   export function start(options: { routes: RouteObject[] }): void {
-    options.routes.push({ path: "/PSCPage/:projectId", element: <ImportComponent onImport={() => import("./Templates/ProjectPSCPage")} /> });
-    options.routes.push({ path: "/goalPage/:key", element: <ImportComponent onImport={() => import("./Templates/DomainGoalPage")} /> });
+    options.routes.push({ path: "/goals/:key", element: <ImportComponent onImport={() => import("./Templates/GoalPage")} /> });
+    options.routes.push({ path: "/requirements/:key", element: <ImportComponent onImport={() => import("./Templates/RequirementsPage")} /> });
+    options.routes.push({ path: "/assumptions/:key", element: <ImportComponent onImport={() => import("./Templates/AssumptionsPage")} /> });
+    options.routes.push({ path: "/constraints/:key", element: <ImportComponent onImport={() => import("./Templates/ConstrainstPage")} /> });
+    options.routes.push({ path: "/deliverables/:key", element: <ImportComponent onImport={() => import("./Templates/DeliverablesPage")} /> });
+    options.routes.push({ path: "/services/:key", element: <ImportComponent onImport={() => import("./Templates/ServicesPage")} /> });
+    options.routes.push({ path: "/changerequest/:key", element: <ImportComponent onImport={() => import("./Templates/ChangeRequestPage")} /> });
+    options.routes.push({ path: "/projecthandbook/:key", element: <ImportComponent onImport={() => import("./Templates/HandbookPage")} />});
+   
 
     Navigator.addSettings(new EntitySettings(GoalEntity, m => import('./Templates/Goal')));
-    Navigator.addSettings(new EntitySettings(ProjectRequirementEntity, m => import('./Templates/ProjectRequirement')));
-    Navigator.addSettings(new EntitySettings(ProjectConstraintEntity, m => import('./Templates/ProjectConstraint')));
-    Navigator.addSettings(new EntitySettings(ProjectAssumptionEntity, m => import('./Templates/ProjectAssumption')));
-    Navigator.addSettings(new EntitySettings(ProjectServiceEntity, m => import('./Templates/ProjectService')));
-    Navigator.addSettings(new EntitySettings(ProjectDeliverableEntity, m => import('./Templates/ProjectDeliverable')));
-    Navigator.addSettings(new EntitySettings(ProjectChangeRequestEntity, m => import('./Templates/ProjectChangeRequest')));
+    Navigator.addSettings(new EntitySettings(RequirementEntity, m => import('./Templates/Requirement')));
+    Navigator.addSettings(new EntitySettings(ConstraintEntity, m => import('./Templates/Constraint')));
+    Navigator.addSettings(new EntitySettings(AssumptionEntity, m => import('./Templates/Assumption')));
+    Navigator.addSettings(new EntitySettings(ServiceEntity, m => import('./Templates/Service')));
+    Navigator.addSettings(new EntitySettings(DeliverableEntity, m => import('./Templates/Deliverable')));
+    Navigator.addSettings(new EntitySettings(ChangeRequestEntity, m => import('./Templates/ChangeRequest')));
     Navigator.addSettings(new EntitySettings(ServiceTemplateEntity, m => import('./Templates/ServiceTemplate')));
     Navigator.addSettings(new EntitySettings(ServiceEstimationModel, m => import('./Templates/ServiceEstimation'), { modalSize: 'sm' }));
     Navigator.addSettings(new EntitySettings(PSCImportModel, m => import('./Templates/PSCImportModel'), { modalSize: 'md' }));
-    Navigator.addSettings(new EntitySettings(ProjectChangeRequestTemplateEntity, m => import('./Templates/ProjectChangeRequestTemplate'), { modalSize: 'md' }));
-    Navigator.addSettings(new EntitySettings(ProjectChangeRequestCommentEntity, m => import('./Templates/ProjectChangeRequestComment')));
+    Navigator.addSettings(new EntitySettings(ChangeRequestTemplateEntity, m => import('./Templates/ChangeRequestTemplate'), { modalSize: 'md' }));
+    Navigator.addSettings(new EntitySettings(ChangeRequestCommentEntity, m => import('./Templates/ChangeRequestComment')));
 
     Operations.addSettings(new EntityOperationSettings(GoalOperation.CreateSibling, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(GoalOperation.Move, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(GoalOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(GoalOperation.Delete, { isVisible: e => false }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.CreateSibling, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.Move, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.Save, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectRequirementOperation.Delete, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(RequirementOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(RequirementOperation.Move, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(RequirementOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(RequirementOperation.Delete, { isVisible: e => false }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectConstraintOperation.Save, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectConstraintOperation.Delete, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ConstraintOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ConstraintOperation.Delete, { isVisible: e => false }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectAssumptionOperation.Save, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectAssumptionOperation.Delete, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(AssumptionOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(AssumptionOperation.Delete, { isVisible: e => false }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.CreateSibling, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.Move, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.Save, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.Delete, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectServiceOperation.ImportServiceTemplate, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ServiceOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ServiceOperation.Move, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ServiceOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ServiceOperation.Delete, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ServiceOperation.ImportServiceTemplate, { isVisible: e => false }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.CreateSibling, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.Move, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.Save, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectDeliverableOperation.Delete, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(DeliverableOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(DeliverableOperation.Move, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(DeliverableOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(DeliverableOperation.Delete, { isVisible: e => false }));
 
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.CreateSibling, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Move, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ServiceTemplateOperation.Delete, { isVisible: e => false }));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.CreateSibling, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.Move, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.Save, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectChangeRequestOperation.Delete, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ChangeRequestOperation.CreateSibling, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ChangeRequestOperation.Move, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ChangeRequestOperation.Save, { isVisible: e => false }));
+    Operations.addSettings(new EntityOperationSettings(ChangeRequestOperation.Delete, { isVisible: e => false }));
 
     Navigator.getSettings(RiskEntity)!.overrideView((rep) => {
       var ar = getMixin(rep.ctx.value, RiskAssumptionMixin);
@@ -148,30 +155,88 @@ export function renderFocusableItem(child: React.ReactElement, isActive: boolean
 }
 
 export function renderBorderedText(ctx: TypeContext<any | null>, onClick?: (s: string) => void, text?: string, extraStyle?: React.CSSProperties): React.JSX.Element {
+  const clickable = Boolean(onClick);
 
-  return <div className='form-group form-group-sm' onClick={e => onClick?.(ctx.niceName())}>
-    <label className="label-sm">{ctx.niceName()}</label>
-    <div className='form-control form-control-sm' style={{
-      backgroundColor: ctx.readOnly ? 'var(--bs-secondary-bg)' : undefined, paddingTop: 4, paddingBottom: 4,
-      whiteSpace: 'pre-wrap', ...extraStyle
-    }}>
-      {text ?? ctx.value}
+  return (
+    <div className="form-group form-group-sm">
+      <label className="label-sm" htmlFor={ctx.niceName()}>{ctx.niceName()}</label>
+      {clickable ? (
+        <button
+          type="button"
+          id={ctx.niceName()}
+          className="form-control form-control-sm text-start"
+          onClick={() => onClick?.(ctx.niceName())}
+          style={{
+            backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : undefined,
+            paddingTop: 4,
+            paddingBottom: 4,
+            whiteSpace: "pre-wrap",
+            ...extraStyle,
+          }}>
+          {text ?? ctx.value}
+        </button>
+      ) : (
+        <div
+          id={ctx.niceName()}
+          className="form-control form-control-sm"
+          style={{
+            backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : undefined,
+            paddingTop: 4,
+            paddingBottom: 4,
+            whiteSpace: "pre-wrap",
+            ...extraStyle,
+          }}>
+          {text ?? ctx.value}
+        </div>
+      )}
     </div>
-  </div>
+  );
 }
 
 export function renderBorderedHtml(ctx: TypeContext<any | null>, onClick: (s: string) => void, extraStyle?: React.CSSProperties): React.JSX.Element {
+  const clickable = Boolean(onClick);
 
-  return <div className='form-group form-group-sm'  onClick={e => onClick(ctx.niceName())}>
-    <label className="label-sm">{ctx.niceName()}</label>
-    <div className='form-control form-control-sm' style={{
-      backgroundColor: ctx.readOnly ? 'var(--bs-secondary-bg)' : undefined, paddingLeft: 10, paddingRight: 10, paddingTop: 0, paddingBottom: 0,
-      whiteSpace: 'pre-wrap', ...extraStyle
-    }} >
-      <HtmlViewer text={ctx.value} />
+  return (
+    <div className="form-group form-group-sm">
+      <label className="label-sm" htmlFor={ctx.niceName()}>
+        {ctx.niceName()}
+      </label>
+
+      {clickable ? (
+        <button
+          type="button"
+          id={ctx.niceName()}
+          className="form-control form-control-sm text-start p-0"
+          onClick={() => onClick(ctx.niceName())}
+          style={{
+            backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : undefined,
+            paddingLeft: 10,
+            paddingRight: 10,
+            whiteSpace: "pre-wrap",
+            ...extraStyle,
+          }}>
+          <HtmlViewer text={ctx.value} />
+        </button>
+      ) : (
+        <div
+          id={ctx.niceName()}
+          className="form-control form-control-sm"
+          style={{
+            backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : undefined,
+            paddingLeft: 10,
+            paddingRight: 10,
+            paddingTop: 0,
+            paddingBottom: 0,
+            whiteSpace: "pre-wrap",
+            ...extraStyle,
+          }}>
+          <HtmlViewer text={ctx.value} />
+        </div>
+      )}
     </div>
-  </div>
+  );
 }
+
 
 export function renderControlWithHelp(node: Entity, ctx: TypeContext<any>, child: React.ReactNode, connections: PSCClient.PSCConnection[] | null, typeHelp: TypeHelpEntity | null | undefined, groupExtraStyle?: React.CSSProperties): React.JSX.Element {
   return <div className='form-group form-group-sm' style={{ ...groupExtraStyle }}>
