@@ -13,7 +13,9 @@ import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
 
 export namespace PortfolioClient {
+
   export function start(options: { routes: RouteObject[] }): void {
+
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       modalMaxWidth: true,
@@ -36,7 +38,7 @@ export namespace PortfolioClient {
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
-      modalMaxWidth: true,
+      modalSize: "xl",
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: PortfolioEntity,

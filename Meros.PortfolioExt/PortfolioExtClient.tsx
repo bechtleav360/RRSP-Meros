@@ -9,19 +9,20 @@ import {
   PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel,
   DomainRolePortfolioExtMixin,
   ProgramBusinessCaseEntity,
-  ProgramCharterEntity, 
+  ProgramCharterEntity,
+  InitiationRequestPropertyEntity, 
 } from './Meros.PortfolioExt'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { DomainRolePortfolioMixin, PortfolioEntity, PortfolioQuery, ProgramEntity, ProgressType, ProjectEntity, ProjectPermission, ProjectPortfolioMixin } from '../Meros.Project/Meros.Project';
+import { DomainRolePortfolioMixin, IDomainEntity, PortfolioEntity, PortfolioQuery, ProgramEntity, ProgressType, ProjectEntity, ProjectPermission, ProjectPortfolioMixin } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 import { MeetingProtocolEntity, MilestoneEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
 import { toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
-import { Entity, getMixin, getToString, Lite } from '@framework/Signum.Entities';
+import { Entity, getMixin, getToString, Lite, liteKey } from '@framework/Signum.Entities';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
 import { ImportComponent } from '../../Framework/Signum/React/ImportComponent';
 import { ajaxGet } from '../../Framework/Signum/React/Services';
@@ -42,7 +43,8 @@ export namespace PortfolioExtClient {
     options.routes.push({ path: "/planOverview/:liteKey", element: <ImportComponent onImport={() => import("./Templates/PlanOverviewPage")} /> });
 
     Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { isCreable: 'Never', modalSize: 'xl' }));
-    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl', isCreable: 'Never'}));
+    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl', isCreable: 'Never' }));
+    Navigator.addSettings(new EntitySettings(InitiationRequestPropertyEntity, a => import('./Templates/InitiationRequestProperty')));
     Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
     Navigator.addSettings(new EntitySettings(PlannedCapacityEntity, a => import('./Templates/PlannedCapacity')));
     Navigator.addSettings(new EntitySettings(PlannedBudgetEntity, a => import('./Templates/PlannedBudget')));
@@ -279,6 +281,13 @@ export namespace PortfolioExtClient {
       allowCreate: false,
     });
 
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateInitiationRequestFromProgram, {
+      isVisible: ()=> false,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateInitiationRequestFromProject, {
+      isVisible: () => false,
+    }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.PrioritzeProjects, {
       group: null,
@@ -363,6 +372,10 @@ export namespace PortfolioExtClient {
   export namespace API {
     export function getPlanOverviewInfo(litekey: string): Promise<PlanOverviewInfo[]> {
       return ajaxGet({ url: `/api/wp/getPlanOverviewInfo/${litekey}` });
+    }
+
+    export function getCustomProperties(lite: Lite<IDomainEntity>): Promise<InitiationRequestPropertyEntity[]> {
+      return ajaxGet({ url: `/api/domain/customProperties/${liteKey(lite)}` });
     }
   }
 

@@ -6,7 +6,6 @@ namespace Meros.PortfolioExt;
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class InitiationRequestEntity : Entity
 {
-
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
     public InitiationRequestState State { get; set; }
@@ -79,6 +78,9 @@ public class InitiationRequestEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string? Risks { get; set; }
 
+    [PreserveOrder, NoRepeatValidator, BindParent]
+    public MList<InitiationRequestCustomPropertyEmbedded> CustomProperties { get; set; } = new MList<InitiationRequestCustomPropertyEmbedded>();
+
     [StringLengthValidator(MultiLine = true)]
     public string? DeclineReason { get; set; }
 
@@ -106,7 +108,7 @@ public class InitiationRequestEntity : Entity
             return !(State == InitiationRequestState.InEvaluation);
 
         if (pi.Name == nameof(ParentDomain))
-            return !(State == InitiationRequestState.EvaluationFinished);
+            return State != InitiationRequestState.Draft;
 
         return !(State == InitiationRequestState.Draft);
     }
@@ -127,28 +129,50 @@ public class InitiationRequestEntity : Entity
             }
         }
 
+        if(pi.Name == nameof(CustomProperties) && ParentDomain != null && State == InitiationRequestState.Draft)
+        {
+            var properties = ParentDomain.RetrieveFromCache().Mixin<DomainInitMixin>().CustomProperties;
+
+            var errors = properties.ToDictionaryEx(a => a.ToLite())
+                .OuterJoinDictionaryCC(CustomProperties.ToDictionaryEx(a => a.Property.ToLite()), (lite, prop, cp) =>
+                {
+                    if (prop == null)
+                        return InitiationRequestMessage.ExtraProperty0.NiceToString(cp!.Property);
+
+                    if (cp == null)
+                        return prop!.IsMandatory ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
+
+                    return null;
+                }).Values.Where(a => a.HasText()).ToArray();
+
+            if (errors.Any())
+                return errors.ToString(", ");
+
+            return null;
+
+        }
+
         return base.PropertyValidation(pi);
     }
+
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Title);
 }
 
-public enum ProjectInitRequestMessage
+public enum InitiationRequestMessage
 {
     Criteria, 
     Dimension,
-    Relationships,
     Incoming,
     Outgoing,
-    ParentProgramIsNotCreated,
-    [Description("Parent of selected project is different from {0}")]
-    ParentOfSelectedProjectIsDifferentFrom0,
-    UseCreateProgram,
-    UseCreateProject,
+    [Description("Extra property '{0}'")]
+    ExtraProperty0,
+    [Description("Missing mandatory property '{0}'")]
+    MissingMandatoryProperty0,
+    [Description("Invalid value '{0}' in property '{1}'")]
+    InvalidValue0InProperty1
 }
-
-
 
 public enum EvaluationValue
 {
@@ -162,8 +186,8 @@ public enum EvaluationValue
 [AutoInit]
 public static class InitiationRequestOperation
 {
-    public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProjectEntity> CreateInitRequestFromProject;
-    public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProgramEntity> CreateInitRequestFromProgram;
+    public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProjectEntity> CreateInitiationRequestFromProject;
+    public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProgramEntity> CreateInitiationRequestFromProgram;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Save;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Request;
     public static readonly ExecuteSymbol<InitiationRequestEntity> StartEvaluation;
@@ -263,20 +287,29 @@ public enum ProjectInitiationMessage
     [Description("Please provide the reason for declining the request:")]
     PleaseProvideTheReasonForDecliningTheRequest,
 
-    MasterData,
+    Basic,
     [Description("Enter the basic project information according to the PMFlex methodology.")]
     EnterTheBasicProjectInformationAccordingToThePMFlexMethodology,
+
     Context,
     [Description("Describe the project-specific context and framework conditions.")]
     DescribeTheProjectSpecificContextAndFrameworkConditions,
+
     ResscourceAndBudget,
     [Description("Define the financial and human resources for the project.")]
     DefineTheFinancialAndHumanResourcesForTheProject,
+
+    CustomProperties,
+    [Description("Complete the custom properties required by the parent program or portfolio.")]
+    CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio,
+
     Connections,
     [Description("Define the dependencies and connections to other projects or systems.")]
     DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems,
+
     Overview,
     [Description("Review all entries and complete the PMFlex project documentation.")]
+
     ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation,
     ProjectBasics,
     DefineTheBasicPropertiesOfTheProject,
@@ -295,5 +328,52 @@ public enum ProjectInitiationMessage
     [Description("Parent {0}")]
     Parent0,
     [Description("From {0}")]
-    From0
+    From0,
+    CustomPropertiesRemoved, 
+    TheFollowingPropertiesWereRemovedBecauseTheyAreNotDefinedInTheParentProgramOrPortfolio,
+    [Description("Parent ")]
+    Parent01DefinesNoCustomProperties,
+    ParentNotSet,
+    CleanExtraProperties,
+}
+
+public class InitiationRequestCustomPropertyEmbedded : EmbeddedEntity
+{
+    public InitiationRequestPropertyEntity Property { get; set; }
+
+    [StringLengthValidator(Max = 300)]
+    public string Value { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(Value) && Property != null && this.TryGetParentEntity<InitiationRequestEntity>()?.State == InitiationRequestState.Draft)
+        {
+            switch (Property.Type)
+            {
+                case InitiationRequestPropertyType.Text: return null;
+                case InitiationRequestPropertyType.Select:
+                    if(!Property.Options.Any(o => o.Key == Value))
+                        return InitiationRequestMessage.InvalidValue0InProperty1.NiceToString(Property, Value);
+
+                    return null;
+                case InitiationRequestPropertyType.MultiSelect:
+
+                    var invalidValues = Value.SplitNoEmpty(',').Select(s => s.Trim()).Where(v => !Property.Options.Any(o => o.Key == v)).ToList();
+                    if (invalidValues.Any())
+                        return InitiationRequestMessage.InvalidValue0InProperty1.NiceToString(invalidValues.ToString(", "), Property);
+
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return base.PropertyValidation(pi);
+    }
+}
+
+
+public enum InitiationRequestQuery
+{
+    InitRequestParents
 }

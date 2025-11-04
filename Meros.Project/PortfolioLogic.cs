@@ -138,8 +138,8 @@ public static class PortfolioLogic
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
                 Parent = p.Portfolio,
                 Name = p.Name,
-                StartDate = p.Projects().Min(a => a.PlannedStartDate),
-                EndDate = p.Projects().Max(a => a.PlannedStartDate),
+                StartDate = p.PlannedStartDate,
+                EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
             }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
 
@@ -159,19 +159,21 @@ public static class PortfolioLogic
 
         })
          .ColumnProperyRoutes(a => a.Parent,
-        PropertyRoute.Construct((PortfolioEntity comp) => comp.ParentPortfolio),
-        PropertyRoute.Construct((ProgramEntity pro) => pro.Portfolio),
-        PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().ParentDomain))
+        PropertyRoute.Construct((PortfolioEntity p) => p.ParentPortfolio),
+        PropertyRoute.Construct((ProgramEntity prg) => prg.Portfolio),
+        PropertyRoute.Construct((ProjectEntity prj) => prj.Mixin<ProjectPortfolioMixin>().ParentDomain))
           .ColumnProperyRoutes(a => a.Name,
-        PropertyRoute.Construct((PortfolioEntity comp) => comp.Name),
+        PropertyRoute.Construct((PortfolioEntity p) => p.Name),
         PropertyRoute.Construct((ProjectEntity prj) => prj.Name),
         PropertyRoute.Construct((ProgramEntity prg) => prg.Name))
          .ColumnProperyRoutes(a => a.StartDate,
         PropertyRoute.Construct((PortfolioEntity p) => p.StartYear),
+        PropertyRoute.Construct((ProgramEntity prg) => prg.PlannedStartDate),
         PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedStartDate))
          .ColumnDisplayName(a=>a.StartDate, PortfolioMessage.StartDate)
          .ColumnProperyRoutes(a => a.EndDate,
         PropertyRoute.Construct((PortfolioEntity p) => p.EndYear),
+        PropertyRoute.Construct((ProgramEntity prg) => prg.PlannedEndDate),
         PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedEndDate))
          .ColumnDisplayName(a => a.EndDate, PortfolioMessage.EndDate)
          .ColumnProperyRoutes(a => a.Responsible,
@@ -179,6 +181,7 @@ public static class PortfolioLogic
         PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
         PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
            , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
+
     }
 
     public static void RegisterTypeConditions()

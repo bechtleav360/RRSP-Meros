@@ -15,21 +15,21 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
       <Tabs id="appTabs" mountOnEnter unmountOnExit>
         <Tab eventKey="overview" title={PortfolioMessage.Overview.niceToString()} >
           <div className="row">
-              <div className="col-sm-3">
-                <AutoLine ctx={ctx.subCtx(a => a.name)} />
+            <div className="col-sm-3">
+              <AutoLine ctx={ctx.subCtx(a => a.name)} />
+            </div>
+            <div className="col-sm-3">
+              <div className="row">
+                <div className="col-sm-6">
+                  <AutoLine ctx={ctx.subCtx(a => a.startYear)} />
+                </div>
+                <div className="col-sm-6">
+                  <AutoLine ctx={ctx.subCtx(a => a.endYear)} />
+                </div>
               </div>
-              <div className="col-sm-3">
-                 <div className="row">
-                    <div className="col-sm-6">
-                      <AutoLine ctx={ctx.subCtx(a => a.startYear)} />
-                    </div>
-                    <div className="col-sm-6">
-                      <AutoLine ctx={ctx.subCtx(a => a.endYear)} />
-                    </div>
-                  </div>
-              </div>
+            </div>
             <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(a => a.type)} 
+              <AutoLine ctx={ctx.subCtx(a => a.type)}
                 onChange={e => {
                   if (ctx.value.type == 'OrganizationalPortfolio') {
                     ctx.value.parentPortfolio = null;

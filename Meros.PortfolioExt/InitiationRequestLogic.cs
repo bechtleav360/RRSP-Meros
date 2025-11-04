@@ -1,5 +1,9 @@
+using Meros.Planning.PSC;
 using Meros.Project;
+using Microsoft.Azure.Amqp.Framing;
+using Signum.Authorization;
 using Signum.Engine.Sync;
+using Signum.Utilities.ExpressionTrees;
 using Signum.Word;
 using System.Collections.Frozen;
 
@@ -29,10 +33,11 @@ public static class InitiationRequestLogic
 
         sb.Include<InitiationRequestEntity>()
             .WithUniqueIndex(a => new { a.FromDomain }, where: a => a.IsLast)
+            .WithUniqueIndexMList(a=>a.CustomProperties, mle => new { mle.Parent, mle.Element.Property })
             .WithIndexMList(a => a.EvaluationCriteriaValues, mle => new { mle.Parent, mle.Element.Criteria })
             .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
-            .WithExpressionWithParameter(ProjectInitRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
-            .WithExpressionWithParameter(ProjectInitRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
+            .WithExpressionWithParameter(InitiationRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
+            .WithExpressionWithParameter(InitiationRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -48,6 +53,66 @@ public static class InitiationRequestLogic
             });
 
 
+        sb.Include<InitiationRequestPropertyEntity>()
+            .WithSave(InitiationRequestPropertyOperation.Save)
+            .WithDelete(InitiationRequestPropertyOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Key,
+                e.DisplayName,
+                e.Type,
+                e.HelpText,
+            });
+
+        QueryLogic.Queries.Register(InitiationRequestQuery.InitRequestParents, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
+        {
+            var tooDeep = request.AllTokens().Where(a => a.Parent != null );
+
+            if (tooDeep.Any())
+                throw new UnauthorizedAccessException(tooDeep.ToString(", "));
+
+            var portfolios = Database.Query<PortfolioEntity>().DisableQueryFilter().Select(p => new InitParentInfo
+            {
+                Entity = (Lite<IDomainEntity>)p.ToLite(),
+                Name = p.Name,
+                StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
+                EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
+                Goals = p.Goals().DisableQueryFilter().Select(a=>a.Title).ToString("\n"),
+                Responsible = p.Responsible,
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, includeOrdersInSelect: true);
+
+            var programs = Database.Query<ProgramEntity>().DisableQueryFilter().Select(p => new InitParentInfo
+            {
+                Entity = (Lite<IDomainEntity>)p.ToLite(),
+                Name = p.Name,
+                StartDate = p.PlannedStartDate,
+                EndDate = p.PlannedEndDate,
+                Goals = p.Goals().Select(a => a.Title).ToString("\n"),
+                Responsible = p.Manager,
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, includeOrdersInSelect: true);
+         
+            return (await portfolios).Concat(await programs)
+                .OrderBy(request.Orders)
+                .Select(request.Columns)
+                .TryPaginate(request.Pagination);
+        })
+        .ColumnProperyRoutes(a => a.Name,
+            PropertyRoute.Construct((PortfolioEntity comp) => comp.Name),
+            PropertyRoute.Construct((ProgramEntity prg) => prg.Name))
+        .ColumnProperyRoutes(a => a.StartDate,
+            PropertyRoute.Construct((PortfolioEntity p) => p.StartYear))
+        .ColumnDisplayName(a => a.StartDate, PortfolioMessage.StartDate)
+        .ColumnProperyRoutes(a => a.EndDate,
+            PropertyRoute.Construct((PortfolioEntity p) => p.EndYear))
+         .ColumnProperyRoutes(a => a.Goals,
+            PropertyRoute.Construct((GoalEntity p) => p.Title))
+        .ColumnDisplayName(a => a.EndDate, PortfolioMessage.EndDate)
+        .ColumnProperyRoutes(a => a.Responsible,
+            PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
+            PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
+      , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity)));
 
         InitiationRequestCache = sb.GlobalLazy(() => Database.Query<InitiationRequestEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(InitiationRequestEntity)));
         
@@ -155,7 +220,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
     {
         GetState = f => f.State;
 
-        new ConstructFrom<ProjectEntity>(InitiationRequestOperation.CreateInitRequestFromProject)
+        new ConstructFrom<ProjectEntity>(InitiationRequestOperation.CreateInitiationRequestFromProject)
         {
             ToStates = { InitiationRequestState.Draft },
             Construct = (e, _) => new InitiationRequestEntity
@@ -168,7 +233,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
             },
         }.Register();
 
-        new ConstructFrom<ProgramEntity>(InitiationRequestOperation.CreateInitRequestFromProgram)
+        new ConstructFrom<ProgramEntity>(InitiationRequestOperation.CreateInitiationRequestFromProgram)
         {
             ToStates = { InitiationRequestState.Draft },
             Construct = (e, _) => new InitiationRequestEntity
@@ -329,4 +394,14 @@ public class BudgetDTO
 public class GoalProgresDTO
 {
     public decimal? Progress;
+}
+
+public class InitParentInfo
+{
+    public Lite<IDomainEntity> Entity;
+    public string Name;
+    public DateOnly? StartDate;
+    public DateOnly? EndDate;
+    public string Goals;
+    public Lite<UserEntity>? Responsible;
 }
