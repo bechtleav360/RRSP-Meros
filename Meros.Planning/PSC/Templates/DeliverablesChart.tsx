@@ -216,7 +216,7 @@ function NodeDetail(p: {
         }}><FontAwesomeIcon aria-hidden={true} icon="floppy-disk" className='me-2' />{getOperationInfo(DeliverableOperation.Save, DeliverableEntity).niceName}</LinkButton>
         <LinkButton className='btn btn-sm btn-danger ms-2'
           title={undefined}
-          onClick={e => handleDelete(e, p.entity, ProjectDeliverableOperation.Delete.key, p.onDelete, p.connections, p.nodes)}>
+          onClick={e => handleDelete(e, p.entity, DeliverableOperation.Delete.key, p.onDelete, p.connections, p.nodes)}>
           <FontAwesomeIcon aria-hidden={true} icon="trash-can" className='me-2' />{getOperationInfo(DeliverableOperation.Delete, DeliverableEntity).niceName}</LinkButton>
       </div>}
 

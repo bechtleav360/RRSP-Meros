@@ -79,7 +79,6 @@ public static class InitiationRequestLogic
                 Name = p.Name,
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
-                Goals = p.Goals().DisableQueryFilter().Select(a=>a.Title).ToString("\n"),
                 Responsible = p.Responsible,
             }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, includeOrdersInSelect: true);
 
@@ -89,7 +88,6 @@ public static class InitiationRequestLogic
                 Name = p.Name,
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
-                Goals = p.Goals().Select(a => a.Title).ToString("\n"),
                 Responsible = p.Manager,
             }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, includeOrdersInSelect: true);
          
@@ -106,8 +104,7 @@ public static class InitiationRequestLogic
         .ColumnDisplayName(a => a.StartDate, PortfolioMessage.StartDate)
         .ColumnProperyRoutes(a => a.EndDate,
             PropertyRoute.Construct((PortfolioEntity p) => p.EndYear))
-         .ColumnProperyRoutes(a => a.Goals,
-            PropertyRoute.Construct((GoalEntity p) => p.Title))
+        
         .ColumnDisplayName(a => a.EndDate, PortfolioMessage.EndDate)
         .ColumnProperyRoutes(a => a.Responsible,
             PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
@@ -276,9 +273,37 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
         {
             FromStates = { InitiationRequestState.Draft },
             ToStates = { InitiationRequestState.Requested},
+            CanBeModified = true,
             Execute = (e, _) =>
             {
                 e.State = InitiationRequestState.Requested;
+            },
+        }.Register();
+
+        new Execute(InitiationRequestOperation.Rollback)
+        {
+            FromToStates =
+            {
+                (from: InitiationRequestState.Requested, to: InitiationRequestState.Draft),
+                (from: InitiationRequestState.InEvaluation, to: InitiationRequestState.Requested),
+                (from: InitiationRequestState.EvaluationFinished, to: InitiationRequestState.InEvaluation),
+                (from: InitiationRequestState.Approved, to: InitiationRequestState.EvaluationFinished),
+                (from: InitiationRequestState.Declined, to: InitiationRequestState.EvaluationFinished),
+                (from: InitiationRequestState.Suspended, to: InitiationRequestState.EvaluationFinished),
+            },
+            CanBeModified = true,
+            Execute = (e, _) =>
+            {
+                e.State = e.State switch
+                {
+                    InitiationRequestState.Requested => InitiationRequestState.Draft,
+                    InitiationRequestState.InEvaluation => InitiationRequestState.Requested,
+                    InitiationRequestState.EvaluationFinished => InitiationRequestState.InEvaluation,
+                    InitiationRequestState.Approved => InitiationRequestState.EvaluationFinished,
+                    InitiationRequestState.Declined => InitiationRequestState.EvaluationFinished,
+                    InitiationRequestState.Suspended => InitiationRequestState.EvaluationFinished,
+                    _ => throw new UnexpectedValueException(e.State)
+                };
             },
         }.Register();
 
@@ -402,6 +427,5 @@ public class InitParentInfo
     public string Name;
     public DateOnly? StartDate;
     public DateOnly? EndDate;
-    public string Goals;
     public Lite<UserEntity>? Responsible;
 }

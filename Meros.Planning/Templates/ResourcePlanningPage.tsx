@@ -1788,7 +1788,7 @@ function ResourcePlanner(p: {
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
       {ranges && ranges.length > 0 &&
         <AccessibleTable
-          caption={ResourcePlanMessage.ResourcePlanTableForProjects.niceToString()}
+          aria-label={ResourcePlanMessage.ResourcePlanTableForProjects.niceToString()}
           className="table table-hover-soft fix-header-first-column"
           style={{ width: "initial" }}
           mapCustomComponents={new Map([

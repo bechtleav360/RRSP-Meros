@@ -131,7 +131,7 @@ public class InitiationRequestEntity : Entity
 
         if(pi.Name == nameof(CustomProperties) && ParentDomain != null && State == InitiationRequestState.Draft)
         {
-            var properties = ParentDomain.RetrieveFromCache().Mixin<DomainInitMixin>().CustomProperties;
+            var properties = ParentDomain.RetrieveFromCache().Mixin<DomainInitMixin>().InitiationRequestProperties;
 
             var errors = properties.ToDictionaryEx(a => a.ToLite())
                 .OuterJoinDictionaryCC(CustomProperties.ToDictionaryEx(a => a.Property.ToLite()), (lite, prop, cp) =>
@@ -190,6 +190,7 @@ public static class InitiationRequestOperation
     public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProgramEntity> CreateInitiationRequestFromProgram;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Save;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Request;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> Rollback;
     public static readonly ExecuteSymbol<InitiationRequestEntity> StartEvaluation;
     public static readonly ExecuteSymbol<InitiationRequestEntity> FinishEvaluation;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Approve;

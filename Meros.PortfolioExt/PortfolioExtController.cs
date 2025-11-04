@@ -117,10 +117,10 @@ public class PortfolioExtController : ControllerBase
         var lite = Lite.Parse<IDomainEntity>(liteKey);
 
         if (lite is Lite<ProgramEntity> prog)
-            return Database.MListQuery((ProgramEntity p) => p.Mixin<DomainInitMixin>().CustomProperties).Where(a => a.Parent.Is(prog)).OrderBy(a => a.RowOrder).Select(a => a.Element).ToList();
+            return Database.MListQuery((ProgramEntity p) => p.Mixin<DomainInitMixin>().InitiationRequestProperties).Where(a => a.Parent.Is(prog)).OrderBy(a => a.RowOrder).Select(a => a.Element).ToList();
 
         if (lite is Lite<PortfolioEntity> port)
-            return Database.MListQuery((PortfolioEntity p) => p.Mixin<DomainInitMixin>().CustomProperties).Where(a => a.Parent.Is(port)).OrderBy(a => a.RowOrder).Select(a => a.Element).ToList();
+            return Database.MListQuery((PortfolioEntity p) => p.Mixin<DomainInitMixin>().InitiationRequestProperties).Where(a => a.Parent.Is(port)).OrderBy(a => a.RowOrder).Select(a => a.Element).ToList();
 
         throw new UnexpectedValueException(lite);
     }

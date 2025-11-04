@@ -62,5 +62,5 @@ public class DomainInitMixin : MixinEntity
     }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<InitiationRequestPropertyEntity> CustomProperties { get; set; } = new MList<InitiationRequestPropertyEntity>();
+    public MList<InitiationRequestPropertyEntity> InitiationRequestProperties { get; set; } = new MList<InitiationRequestPropertyEntity>();
 }

@@ -8,28 +8,29 @@ export default function Program(p: { ctx: TypeContext<ProgramEntity> }): React.J
 
   return (
     <div>
+
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(p => p.name)} />
-        </div>
-        <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.portfolio)} readOnly />
         </div>
-      </div>
-      <div className="row mb-2">
-        <div className="col-sm-3">
+        <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(p => p.manager)} />
-        </div>
-        <div className="col-sm-3">
+
+          <div className="row">
+            <div className="col-sm-4">
           <AutoLine ctx={ctx.subCtx(p => p.plannedStartDate)} />
-        </div>
-        <div className="col-sm-3">
+            </div>
+            <div className="col-sm-4">
           <AutoLine ctx={ctx.subCtx(p => p.plannedEndDate)} />
-        </div>
-        <div className="col-sm-3">
+            </div>
+            <div className="col-sm-4">
           {ProgramEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctx.subCtx(p => p.averageDailyRate)} />}
+            </div>
+          </div>
         </div>
       </div>
+
       <Tabs id="appTabs" >
       </Tabs>
     </div>

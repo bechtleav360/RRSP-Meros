@@ -408,7 +408,7 @@ function WorkLoad(p: {
     <div className={classes("mt-3")} style={{ maxHeight: '75vh', overflow: 'auto' }} >
       {ranges && ranges.length > 0 &&
         <AccessibleTable
-          caption={UserWorkLoadModel.niceName()}
+          aria-label={UserWorkLoadModel.niceName()}
           className="table table-hover-soft"
           style={{ width: "initial" }}
           mapCustomComponents={new Map([[RenderPlannedPercent, "tr"]])}

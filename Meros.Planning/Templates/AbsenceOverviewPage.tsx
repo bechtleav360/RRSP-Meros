@@ -215,7 +215,7 @@ function AbsenceOverview(p: {
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
       {usersAbsences && users && days && days.length > 0 &&
         <AccessibleTable
-          caption={ResourcePlanMessage.AbsenceOverview.niceToString()}
+          aria-label={ResourcePlanMessage.AbsenceOverview.niceToString()}
           className="table fix-header-first-column"
           style={{ width: "initial" }}
           multiselectable={false}>

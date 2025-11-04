@@ -37,7 +37,7 @@ export default function InitiationRequestProperty(p: { ctx: TypeContext<Initiati
             <div className="col-sm-6">
               <SearchValueLine ctx={ctx2} findOptions={{
                 queryName: PortfolioEntity,
-                filterOptions: [{ token: PortfolioEntity.token(a => a.entity).mixin(DomainInitMixin).append(a => a.customProperties).any(), value: ctx.value }]
+                filterOptions: [{ token: PortfolioEntity.token(a => a.entity).mixin(DomainInitMixin).append(a => a.initiationRequestProperties).any(), value: ctx.value }]
               }} />
               <SearchValueLine ctx={ctx2} findOptions={{
                 queryName: InitiationRequestEntity,
@@ -50,7 +50,7 @@ export default function InitiationRequestProperty(p: { ctx: TypeContext<Initiati
             <div className="col-sm-6">
               <SearchValueLine ctx={ctx2} findOptions={{
                 queryName: ProgramEntity,
-                filterOptions: [{ token: ProgramEntity.token(a => a.entity).mixin(DomainInitMixin).append(a => a.customProperties).any(), value: ctx.value }]
+                filterOptions: [{ token: ProgramEntity.token(a => a.entity).mixin(DomainInitMixin).append(a => a.initiationRequestProperties).any(), value: ctx.value }]
               }} />
               <SearchValueLine ctx={ctx2} findOptions={{
                 queryName: InitiationRequestEntity,

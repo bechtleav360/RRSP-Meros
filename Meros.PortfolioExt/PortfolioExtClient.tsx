@@ -293,9 +293,12 @@ export namespace PortfolioExtClient {
       allowCreate: false,
     });
 
+
+
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateInitiationRequestFromProgram, {
       isVisible: ()=> false,
     }));
+
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateInitiationRequestFromProject, {
       isVisible: () => false,
@@ -303,6 +306,13 @@ export namespace PortfolioExtClient {
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.PrioritzeProjects, {
       group: null,
+    }));
+
+
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Rollback, {
+      hideOnCanExecute: true,
+      icon: 'undo',
+      color: 'warning',
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.Approve, {
@@ -330,7 +340,8 @@ export namespace PortfolioExtClient {
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Request, {
       hideOnCanExecute: true,
       icon: 'paper-plane',
-      color: 'primary',
+      color: 'info',
+      outline: false,
     }));
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.StartEvaluation, {

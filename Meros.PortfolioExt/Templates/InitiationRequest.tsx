@@ -20,12 +20,7 @@ import './ProjectInitiationRequest.css';
 import { Operations } from "../../../Framework/Signum/React/Operations";
 import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";
 import { GoalEntity } from "../../Meros.Planning/PSC/Meros.Planning.PSC";
-import { Navigator } from "@framework/Navigator";
-import { ProjectEntity } from "../../Meros.Project/Meros.Project";
 import { PortfolioExtClient } from "../PortfolioExtClient";
-import { CustomerProjectEntity } from "../../Meros.Project/Customers/Meros.Project.Customers";
-import MessageModal from "@framework/Modals/MessageModal";
-import { getNiceTypeName } from "@framework/Operations/MultiPropertySetter";
 import { getTypeInfo } from "@framework/Reflection";
 import { InitiationRequestCustomProperties } from "./InitiationRequestCustomProperties";
 import { LinkButton } from "@framework/Basics/LinkButton";
@@ -36,8 +31,11 @@ export interface WizardStepInfo {
   description: React.ReactNode;
 }
 
-export function WizardStep({ steps, index, currentStep, children }: { steps: Map<number, WizardStepInfo>, index: number, currentStep: number, children: React.ReactNode }): React.ReactElement {
+export function WizardStep({ steps, index, currentStep, children }: { steps: Map<number, WizardStepInfo>, index: number, currentStep: number, children: React.ReactNode }): React.ReactNode {
   const step = steps.get(index)!;
+
+  if (step == null)
+    return null;
 
   return (
     <div className={`pmflex-step-content${index == currentStep ? ' active' : ''}`}>
@@ -63,11 +61,14 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       return;
 
     if (properties === null) {
-      p.ctx.value.customProperties.clear();
-      p.ctx.value.modified = true;
+      if (p.ctx.value.customProperties.length) {
+        p.ctx.value.customProperties.clear();
+        p.ctx.value.modified = true;
+      }
     } else {
-      p.ctx.value.customProperties.extract(cp => !properties.some(p => is(p, cp.element.property)));
-      p.ctx.value.modified = true;
+      var removed = p.ctx.value.customProperties.extract(cp => !properties.some(p => is(p, cp.element.property)));
+      if (removed.length)
+        p.ctx.value.modified = true;
     }
     forceUpdate();
   }
@@ -84,6 +85,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       setCurrentStep(1);
   }, [p.ctx.value.temporalId]);
 
+
+
   const steps: Map<number, WizardStepInfo> = [
     { id: 1, title: ProjectInitiationMessage.Basic.niceToString(), description: ProjectInitiationMessage.EnterTheBasicProjectInformationAccordingToThePMFlexMethodology.niceToString() },
     { id: 2, title: ProjectInitiationMessage.Context.niceToString(), description: ProjectInitiationMessage.DescribeTheProjectSpecificContextAndFrameworkConditions.niceToString() },
@@ -91,12 +94,16 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     { id: 4, title: ProjectInitiationMessage.CustomProperties.niceToString(), description: ProjectInitiationMessage.CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio.niceToString() },
     { id: 5, title: ProjectInitiationMessage.Connections.niceToString(), description: ProjectInitiationMessage.DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems.niceToString() },
     { id: 6, title: ProjectInitiationMessage.Overview.niceToString(), description: ProjectInitiationMessage.ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation.niceToString() }
-  ].toMap(a => a.id);
+  ].filter(a => a.id < 5 || p.ctx.value.state != "Draft").toMap(a => a.id);
 
   const totalSteps = steps.size;
 
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   const ctxLbl = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns: 8 });
+
+  const ctxD = ctx.subCtx({
+    readOnly: ctx.value.state != "Draft" ? true : undefined
+  })
 
   const [stakeholderVersion, updateStakeHolderVersion] = useVersion();
 
@@ -119,10 +126,14 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
-      Operations.API.executeEntity(ctx.value, InitiationRequestOperation.Save).then(pack => {
-        ctx.frame?.onReload(pack);
+      if (ctx.value.state == "Draft") {
+        Operations.API.executeEntity(ctx.value, InitiationRequestOperation.Save).then(pack => {
+          ctx.frame?.onReload(pack);
+          setCurrentStep(currentStep + 1);
+        });
+      } else {
         setCurrentStep(currentStep + 1);
-      })
+      }
     }
   };
 
@@ -169,7 +180,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         border: "1px solid gray",
         backgroundColor: 'mintcream',
       }}><small>{val} </small></div>
- 
+
   }
 
   return (
@@ -177,7 +188,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       {/* Progress Indicator */}
       <div className="pmflex-progress-container">
         <WizardHeader currentIndex={currentStep - 1} values={steps.values().map(a => a.title).toArray()} onStepClick={(index) => goToStep(index + 1)} />
-            </div>
+      </div>
 
       {/* Wizard Content */}
       <div className="pmflex-wizard-content">
@@ -190,14 +201,20 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              <TextBoxLine ctx={ctx.subCtx(r => r.title)}
+              <TextBoxLine ctx={ctxD.subCtx(r => r.title)}
                 valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectTitlePlaceholder.niceToString() }} />
+            </div>
+            <div className="pmflex-form-group">
+              <EntityLine ctx={ctxD.subCtx(r => r.fromDomain)} readOnly />
             </div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              <EntityLine ctx={ctx.subCtx(a => a.parentDomain)} onChange={forceUpdate} findOptions={{
+              <AutoLine ctx={ctx.subCtx(a => a.version)} />
+            </div>
+            <div className="pmflex-form-group">
+              <EntityLine ctx={ctxD.subCtx(a => a.parentDomain)} onChange={forceUpdate} findOptions={{
                 queryName: InitiationRequestQuery.InitRequestParents,
                 includeDefaultFilters: false,
                 filterOptions: [
@@ -215,9 +232,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 ]
               }} />
             </div>
-            <div className="pmflex-form-group">
-              <AutoLine ctx={ctx.subCtx(a => a.version)} />
-            </div>
+          
           </div>
 
           <div className="pmflex-section-header">
@@ -227,59 +242,59 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              <AutoLine ctx={ctx.subCtx(a => a.manager)} />
+              <AutoLine ctx={ctxD.subCtx(a => a.manager)} />
             </div>
             <div className="pmflex-form-group">
-              <TextBoxLine ctx={ctx.subCtx(r => r.initiator)}
+              <TextBoxLine ctx={ctxD.subCtx(r => r.initiator)}
                 valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.InitiatorPlaceholder.niceToString() }} />
             </div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              <TextBoxLine ctx={ctx.subCtx(r => r.organizationUnit)}
+              <TextBoxLine ctx={ctxD.subCtx(r => r.organizationUnit)}
                 valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.OrganizationUnitPlaceholder.niceToString() }} />
             </div>
             <div className="pmflex-form-group">
-              <TextBoxLine ctx={ctx.subCtx(r => r.owner)}
+              <TextBoxLine ctx={ctxD.subCtx(r => r.owner)}
                 valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectOwnerPlaceholder.niceToString() }} />
             </div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              <AutoLine ctx={ctx.subCtx(r => r.dateOfRequest)}
+              <AutoLine ctx={ctxD.subCtx(r => r.dateOfRequest)}
                 helpText={<small>{ProjectInitiationMessage.DateOfRequestPlaceholder.niceToString()}</small>} />
             </div>
             <div className="pmflex-form-group">
-              <TextBoxLine ctx={ctx.subCtx(r => r.solutionProvider)}
+              <TextBoxLine ctx={ctxD.subCtx(r => r.solutionProvider)}
                 valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.SolutionProviderPlaceholder.niceToString() }} />
             </div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              <TextBoxLine ctx={ctx.subCtx(r => r.approvingAuthority)}
+              <TextBoxLine ctx={ctxD.subCtx(r => r.approvingAuthority)}
                 valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ApprovingAuthorityPlaceholder.niceToString() }} />
             </div>
             <div className="pmflex-form-group">
-              <AutoLine ctx={ctx.subCtx(r => r.estimatedEffort)}
+              <AutoLine ctx={ctxD.subCtx(r => r.estimatedEffort)}
                 helpText={<small>{ProjectInitiationMessage.EstimatedEffortPlaceholder.niceToString()}</small>} />
             </div>
           </div>
 
           <div className="pmflex-form-group">
-            <TextBoxLine ctx={ctx.subCtx(r => r.estimatedEffortComment)}
+            <TextBoxLine ctx={ctxD.subCtx(r => r.estimatedEffortComment)}
               valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.EstimatedEffortPlaceholder.niceToString(), className: "pmflex-textarea" }} />
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              <AutoLine ctx={ctx.subCtx(r => r.targetDeliveryDate)}
+              <AutoLine ctx={ctxD.subCtx(r => r.targetDeliveryDate)}
                 helpText={<small>{ProjectInitiationMessage.TargetDeliveryDatePlaceholder.niceToString()}</small>} />
             </div>
             <div className="pmflex-form-group">
-              <AutoLine ctx={ctx.subCtx(r => r.typeOfDelivery)} valueHtmlAttributes={{ className: "pmflex-select" }} />
+              <AutoLine ctx={ctxD.subCtx(r => r.typeOfDelivery)} valueHtmlAttributes={{ className: "pmflex-select" }} />
             </div>
           </div>
 
@@ -291,33 +306,33 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
         {/* Step 2: Kontext */}
         <WizardStep steps={steps} currentStep={currentStep} index={2}>
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.contextSituation)}
+          <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.contextSituation)}
             labelIcon={`(${ProjectInitiationMessage.BusinessNeedProblemOpportunity.niceToString()})`}
             placeholder={ProjectInitiationMessage.ContextSituationPlaceholder.niceToString()} />
-          
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.legalBasis)} 
+
+          <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.legalBasis)}
             placeholder={ProjectInitiationMessage.LegalBasisPlaceholder.niceToString()} />
-          
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.outcomes)}
+
+          <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.outcomes)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.OutcomesPlaceholder.niceToString()} />
-          
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.impact)}
+
+          <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.impact)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.ImpactPlaceholder.niceToString()} />
-          
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.successCriteria)} 
+
+          <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.successCriteria)}
             placeholder={ProjectInitiationMessage.SuccessCriteriaPlaceholder.niceToString()} />
-          
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.assumptions)}
+
+          <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.assumptions)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.AssumptionsPlaceholder.niceToString()} />
-          
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.constraints)}
+
+          <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.constraints)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.ConstraintsPlaceholder.niceToString()} />
-          
-          <PortfolioHtmlEditor ctx={ctx.subCtx(r => r.risks)}
+
+          <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.risks)}
             labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
             placeholder={ProjectInitiationMessage.RisksPlaceholder.niceToString()} />
         </WizardStep>
@@ -362,7 +377,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
             parentDomain == null ?
               <div className="pmflex-section-header">
                 <div className="pmflex-section-title text-danger">{ProjectInitiationMessage.ParentNotSet.niceToString()}</div>
-        </div>
+              </div>
               :
               properties == undefined ?
                 <div className="pmflex-section-header">
@@ -384,9 +399,9 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                       </LinkButton>
                     </div>
                     }
-                    <InitiationRequestCustomProperties ctx={ctx} properties={properties} />
+                    <InitiationRequestCustomProperties ctx={ctxD} properties={properties} />
                   </div>
-           
+
           }
         </WizardStep>
 
@@ -405,7 +420,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 create={false}
                 findOptions={{
                   queryName: PortfolioRelationshipEntity,
-                  filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.target), value: ctx.value, frozen: true }],
+                  filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.target), value: ctx.value.fromDomain, frozen: true }],
                 }}
               />
 
@@ -416,7 +431,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                   create
                   findOptions={{
                     queryName: StakeholderEntity,
-                    filterOptions: [{ token: StakeholderEntity.token(a => a.domain), value: ctx.value, frozen: true },]
+                    filterOptions: [{ token: StakeholderEntity.token(a => a.domain), value: ctx.value.fromDomain, frozen: true },]
                   }}
                   onSearch={() => updateVersion()}
                 />
@@ -440,7 +455,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         <WizardStep steps={steps} currentStep={currentStep} index={6}>
           {/* Project Summary */}
           <div className="pmflex-summary-card">
-            <div className="pmflex-summary-header"><FontAwesomeIcon aria-hidden="true" icon="file-pen"/> {ProjectInitiationMessage.ProjectOverview.niceToString()}</div>
+            <div className="pmflex-summary-header"><FontAwesomeIcon aria-hidden="true" icon="file-pen" /> {ProjectInitiationMessage.ProjectOverview.niceToString()}</div>
             <div className="pmflex-summary-grid">
               <div className="pmflex-summary-item">
                 <div className="pmflex-summary-label">{ProjectInitiationMessage.Title.niceToString()}</div>
@@ -470,21 +485,21 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               <div className="col-6">
                 <ProjectEvaluationCriteria ctx={ctx} />
               </div>
-              <div className="col-3"/>
+              <div className="col-3" />
               {!ctx.value.isNew && <div className="col-3">
-                
-                      <SearchValueLine ctx={ctxLbl} create findOptions={{
-                        queryName: MeetingProtocolEntity,
-                        filterOptions: [{ token: MeetingProtocolEntity.token(m => m.domain), value: ctx.value }]
-                      }} />
-                      <SearchValueLine ctx={ctxLbl} create findOptions={{
-                        queryName: ProtocolPointEntity,
-                        filterOptions: [
-                          { token: ProtocolPointEntity.token(m => m.domain), value: ctx.value },
-                          { token: ProtocolPointEntity.token(m => m.meetingProtocol).hasValue(), operation: 'DistinctTo', value: true },
-                        ]
-                      }} />
-                
+
+                <SearchValueLine ctx={ctxLbl} create findOptions={{
+                  queryName: MeetingProtocolEntity,
+                  filterOptions: [{ token: MeetingProtocolEntity.token(m => m.domain), value: ctx.value.fromDomain }]
+                }} />
+                <SearchValueLine ctx={ctxLbl} create findOptions={{
+                  queryName: ProtocolPointEntity,
+                  filterOptions: [
+                    { token: ProtocolPointEntity.token(m => m.domain), value: ctx.value.fromDomain },
+                    { token: ProtocolPointEntity.token(m => m.meetingProtocol).hasValue(), operation: 'DistinctTo', value: true },
+                  ]
+                }} />
+
               </div>}
             </div>
           )}
@@ -492,24 +507,22 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
         {/* Navigation */}
         <div className="pmflex-wizard-navigation">
-          <button 
+          <div>{currentStep > 1 && <button
             type="button"
-            className="pmflex-btn pmflex-btn-secondary" 
-            onClick={previousStep} 
-            aria-disabled={currentStep === 1}
-            disabled={currentStep === 1}
-          >
-            {ProjectInitiationMessage.Back.niceToString()}
+            className="pmflex-btn pmflex-btn-secondary"
+            onClick={previousStep}>
+            <FontAwesomeIcon icon="arrow-left" /> {ProjectInitiationMessage.Back.niceToString()}
           </button>
-          <button 
+          }</div>
+          <div>
+          {currentStep < totalSteps && <button
             type="button"
-            className="pmflex-btn pmflex-btn-primary" 
-            onClick={nextStep}
-            aria-disabled={currentStep === totalSteps}
-            disabled={currentStep === totalSteps}
-          >
-            {ProjectInitiationMessage.Next.niceToString()} →
+            className="pmflex-btn pmflex-btn-primary"
+              onClick={nextStep}>
+              {ProjectInitiationMessage.Next.niceToString()} <FontAwesomeIcon icon={"arrow-right"} />
           </button>
+            }
+          </div>
         </div>
       </div>
     </div>

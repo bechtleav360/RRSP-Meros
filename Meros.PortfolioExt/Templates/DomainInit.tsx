@@ -6,7 +6,7 @@ export default function DomainInit(p: { ctx: TypeContext<DomainInitMixin> }): Re
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   return (
     <div>
-      <EntityTable ctx={ctx.subCtx(a => a.customProperties)}
+      <EntityTable ctx={ctx.subCtx(a => a.initiationRequestProperties)}
         rowSubContext={ctx => ctx.subCtx({ readOnly: true })}
         avoidFieldSet="h4" viewOnCreate view  
         columns={[

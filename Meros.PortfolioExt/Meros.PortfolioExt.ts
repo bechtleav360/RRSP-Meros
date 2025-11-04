@@ -31,7 +31,7 @@ export type DocumentSensitivity =
 export const DomainInitMixin: Type<DomainInitMixin> = new Type<DomainInitMixin>("DomainInitMixin");
 export interface DomainInitMixin extends Entities.MixinEntity {
   Type: "DomainInitMixin";
-  customProperties: Entities.MList<InitiationRequestPropertyEntity>;
+  initiationRequestProperties: Entities.MList<InitiationRequestPropertyEntity>;
 }
 
 export const DomainRolePortfolioExtMixin: Type<DomainRolePortfolioExtMixin> = new Type<DomainRolePortfolioExtMixin>("DomainRolePortfolioExtMixin");
@@ -111,6 +111,7 @@ export namespace InitiationRequestOperation {
   export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
   export const Save : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Request");
+  export const Rollback : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Rollback");
   export const StartEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.StartEvaluation");
   export const FinishEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.FinishEvaluation");
   export const Approve : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Approve");
