@@ -450,6 +450,10 @@ function CalendarTable(p: {
                               <button
                                 type="button"
                                 className="billing-hour-day ms-1"
+                                style={{
+                                  background: "inherit",
+                                  border: "inherit"
+                                }}
                                 onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
                                 title={WorkLogMessage.Billable.niceToString()}>
                                 {p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['Billable'])}
@@ -458,6 +462,10 @@ function CalendarTable(p: {
                               <button
                                 type="button"
                                 className="ibof-hour-day"
+                                style={{
+                                  background: "inherit",
+                                  border: "inherit"
+                                }}
                                 onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
                                 title={WorkLogMessage.IBOF.niceToString()}>
                                 {p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['IBOF'])}
@@ -466,6 +474,10 @@ function CalendarTable(p: {
                               <button
                                 type="button"
                                 className="micromacro-hour-day me-1"
+                                style={{
+                                  background: "inherit",
+                                  border: "inherit"
+                                }}
                                 onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
                                 title={WorkLogMessage.MicroMacro.niceToString()}>
                                 {p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['MicroMacro'])}
