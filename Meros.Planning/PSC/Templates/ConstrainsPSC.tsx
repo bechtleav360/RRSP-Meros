@@ -1,42 +1,38 @@
 import * as React from 'react'
-import { EntityLine, AutoLine } from '@framework/Lines'
+import { AutoLine, CheckboxLine, EntityLine } from '@framework/Lines'
 import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { PSCMessage, ProjectDeliverableEntity, ProjectDeliverableOperation } from '../Meros.Planning.PSC'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { ConstraintEntity, ConstraintOperation } from '../Meros.Planning.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
-import PSCModal from './PSCModal'
-import ProjectDeliverablesChart from './ProjectDeliverablesChart'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 
+export default function ConstrainstPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
-export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
-  var hasWriteAccess = React.useMemo(() => ProjectDeliverableEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
+  var hasWriteAccess = React.useMemo(() => ConstraintEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectDeliverableEntity>[]) => Finder.fetchEntities({
-    queryName: ProjectDeliverableEntity,
-    filterOptions: [
-      { token: ProjectDeliverableEntity.token(p => p.entity.domain), value: p.project },
-    ],
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ConstraintEntity>[]) => Finder.fetchEntities({
+    queryName: ConstraintEntity,
+    filterOptions: [{ token: ConstraintEntity.token(p => p.entity.domain), value: p.domain }]
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectDeliverableEntity>>({ node: n }));
+    var nodeInfoList = list.map(n => softCast<NodeInfo<ConstraintEntity>>({ node: n }));
 
     var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
       var newItem = nodeInfoList.singleOrNull(d => d.node.id == oldItem?.node.id)?.node;
       if (newItem) {
         newItem.title = oldItem.node.title;
-        newItem.parent = oldItem.node.parent;
         newItem.description = oldItem.node.description;
         newItem.owner = oldItem.node.owner;
         newItem.otherInformation = oldItem.node.otherInformation;
+        newItem.isEvent = oldItem.node.isEvent;
+        newItem.eventDate = oldItem.node.eventDate;
         newItem.mixins = structuredClone(oldItem.node.mixins);
         newItem.error = structuredClone(oldItem.node.error);
         newItem.saving = oldItem.node.saving;
@@ -44,8 +40,8 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
       }
     });
 
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectDeliverableEntity.New({ domain: p.project }));
-  }), [p.project], { avoidReset: true });
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ConstraintEntity.New({ domain: p.domain }));
+  }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
     entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
@@ -56,48 +52,45 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
 
   return (
     <PSCEditor
-      type={ProjectDeliverableEntity}
+      type={ConstraintEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      domain={p.project}
-      saveOperationKey={ProjectDeliverableOperation.Save.key}
-      deleteOperationKey={ProjectDeliverableOperation.Delete.key}
-      moveOperationKey={ProjectDeliverableOperation.Move.key}
-      createSiblingOperationKey={ProjectDeliverableOperation.CreateSibling.key}
-      extraButtons={[
-        <button type="button" className="btn btn-sm btn-outline-secondary " onClick={e => {
-          e.preventDefault();
-          PSCModal.show(ProjectDeliverableEntity.nicePluralName(), ref => <ProjectDeliverablesChart project={p.project} innerRef={ref} />)
-        }}>
-          <FontAwesomeIcon aria-hidden={true} icon='chart-gantt' className='me-1' />{PSCMessage.Chart.niceToString()}
-        </button>
-      ]}
+      domain={p.domain}
+      saveOperationKey={ConstraintOperation.Save.key}
+      deleteOperationKey={ConstraintOperation.Delete.key}
+      moveOperationKey={ConstraintOperation.Move.key}
+      createSiblingOperationKey={ConstraintOperation.CreateSibling.key}
+      extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>
         <div className="row">
           <div className="col-sm-2">
-            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectDeliverableEntity.nicePropertyName(r => r.id)} readOnly />
+            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ConstraintEntity.nicePropertyName(r => r.id)} readOnly />
           </div>
           <div className="col-sm-10">
             <AutoLine ctx={ctx.subCtx(r => r.title)} />
           </div>
         </div>
         <div className="row">
-          <div className="col-sm-6">
+          <div className="col-sm-4">
             <EntityLine ctx={ctx.subCtx(g => g.parent)}
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
-                queryName: ProjectDeliverableEntity,
-                orderOptions: [{ token: ProjectDeliverableEntity.token(g => g.routeId), orderType: 'Ascending' }],
+                queryName: ConstraintEntity,
+                orderOptions: [{ token: ConstraintEntity.token(g => g.routeId), orderType: 'Ascending' }],
                 filterOptions: [
-                  { token: ProjectDeliverableEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ProjectDeliverableEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
-                  { token: ProjectDeliverableEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                  { token: ConstraintEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                  { token: ConstraintEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
+                  { token: ConstraintEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
           </div>
-          <div className="col-sm-6">
+          <div className="col-sm-4">
             <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.domain} />
+          </div>
+          <div className="col-sm-4">
+            <AutoLine ctx={ctx.subCtx(g => g.eventDate)} />
+            <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} readOnly={ctx.value.eventDate == null ? true : undefined} inlineCheckbox='block' />
           </div>
         </div>
         <HtmlEditorLine ctx={ctx.subCtx(g => g.description)}
@@ -105,13 +98,11 @@ export default function ProjectDeliverables(p: { project: Lite<ProjectEntity>, i
           toolbarButtons={() => null}
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
-
         <HtmlEditorLine ctx={ctx.subCtx(g => g.otherInformation)}
           small
           toolbarButtons={() => null}
           htmlAttributes={{ style: { minHeight: 140 } }}
         />
-
       </div>}
     />
   );

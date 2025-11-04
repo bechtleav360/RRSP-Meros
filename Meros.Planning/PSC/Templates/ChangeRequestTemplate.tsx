@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { EntityLine, EntityCombo, TypeContext } from '@framework/Lines'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
-import { ProjectChangeRequestEntity, ProjectChangeRequestTemplateEntity } from '../Meros.Planning.PSC';
+import { ChangeRequestEntity, ChangeRequestTemplateEntity } from '../Meros.Planning.PSC';
 
-export default function ProjectChangeRequestTemplate(p: { ctx: TypeContext<ProjectChangeRequestTemplateEntity> }): React.JSX.Element {
+export default function ChangeRequestTemplate(p: { ctx: TypeContext<ChangeRequestTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
 
   return (
@@ -12,7 +12,7 @@ export default function ProjectChangeRequestTemplate(p: { ctx: TypeContext<Proje
       <EntityLine ctx={ctx.subCtx(w => w.template)}
         findOptions={{
           queryName: WordTemplateEntity,
-          filterOptions: [{ token: WordTemplateEntity.token(a => a.query).getToString(), value: ProjectChangeRequestEntity.typeName, frozen: true }]
+          filterOptions: [{ token: WordTemplateEntity.token(a => a.query).getToString(), value: ChangeRequestEntity.typeName, frozen: true }]
         }}
       />
     </div>

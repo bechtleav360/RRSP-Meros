@@ -111,7 +111,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
           <fieldset>
             <legend>{ProjectStatusReportMessage.KeyProjectIndicators.niceToString()} (KPI)</legend>
             <AccessibleTable
-              caption={ProjectStatusReportMessage.KeyProjectIndicators.niceToString()}
+              aria-label={ProjectStatusReportMessage.KeyProjectIndicators.niceToString()}
               className="table "
               mapCustomComponents={new Map([[KeyIndicator, "tr"]])}
               multiselectable={false}>

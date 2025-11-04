@@ -10,7 +10,7 @@ public static class ServiceLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        sb.Include<ProjectServiceEntity>()
+        sb.Include<ServiceEntity>()
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -20,7 +20,7 @@ public static class ServiceLogic
                 e.Title,
                 e.Domain,
             });
-        ProjectServiceGraph.Register();
+        ServiceGraph.Register();
 
         sb.Include<ServiceTemplateEntity>()
             .WithQuery(() => e => new
@@ -34,24 +34,24 @@ public static class ServiceLogic
         ServiceTemplateGraph.Register();
 
 
-        new Graph<ProjectEntity>.Execute(ProjectServiceOperation.ImportServiceTemplate)
+        new Graph<IDomainEntity>.Execute(ServiceOperation.ImportServiceTemplate)
         {
+            CanExecuteExpression = a => a is PortfolioEntity ? ValidationMessage.Type0NotAllowed.NiceToString(typeof(PortfolioEntity))  : null,
             Execute = (e, _) => 
             {
                 var template = Database.Query<ServiceTemplateEntity>().OrderBy(t => t.Route).ToList();
                 if(template.Count > 0)
                 {
+                    var currentServices = Database.Query<ServiceEntity>().Where(s => s.Domain.Is(e)).OrderBy(t => t.Route).ToDictionary(t => t.RouteId!);
 
-                    var currentServices = Database.Query<ProjectServiceEntity>().Where(s => s.Domain.Is(e)).OrderBy(t => t.Route).ToDictionary(t => t.RouteId!);
-
-                    using (OperationLogic.AllowSave<ProjectServiceEntity>())
+                    using (OperationLogic.AllowSave<ServiceEntity>())
                     {
 
                         foreach (var service in template)
                         {
                             var ps = currentServices.GetOrCreate(service.RouteId!, () =>
                             {
-                                return new ProjectServiceEntity
+                                return new ServiceEntity
                                 {
                                     Domain = e.ToLite(),
                                     Title = service.Title,
@@ -65,18 +65,17 @@ public static class ServiceLogic
                             ps.Save();
                         }
                     }
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    pd.Add($"{TypeLogic.GetCleanName(typeof(ProjectServiceEntity))}{e.Id}", ["Null"]);
+                    PSCServer.AddIds(typeof(ServiceEntity), e.ToLite(), [null]);
                 }
             },
         }.Register();
     }
 
-    public class ProjectServiceGraph : Graph<ProjectServiceEntity>
+    public class ServiceGraph : Graph<ServiceEntity>
     {
         public static void Register()
         {
-            new Execute(ProjectServiceOperation.Save)
+            new Execute(ServiceOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -91,7 +90,7 @@ public static class ServiceLogic
                         if (e.Parent != null)
                         {
                             e.Save();
-                            var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                            var parents = Database.Query<ServiceEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
@@ -104,7 +103,7 @@ public static class ServiceLogic
                         if (oldData!.Parent != null && !oldData!.Parent.Is(e.Parent))
                         {
                             e.Save();
-                            var parents = Database.Query<ProjectServiceEntity>().Where(s => s.Domain.Is(e.Domain) && oldData.Parent!.InDB(p => p.RouteId)!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                            var parents = Database.Query<ServiceEntity>().Where(s => s.Domain.Is(e.Domain) && oldData.Parent!.InDB(p => p.RouteId)!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
@@ -115,7 +114,7 @@ public static class ServiceLogic
                         if (e.Parent != null && (oldData.Estimation != e.Estimation || !e.Parent.Is(oldData.Parent)))
                         {
                             e.Save();
-                            var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                            var parents = Database.Query<ServiceEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                             foreach (var item in parents)
                             {
@@ -126,18 +125,18 @@ public static class ServiceLogic
                 },
             }.Register();
 
-            new Execute(ProjectServiceOperation.CreateSibling)
+            new Execute(ServiceOperation.CreateSibling)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, args) =>
                 {
-                    var sibling = args.GetArg<Lite<ProjectServiceEntity>>().Retrieve();
+                    var sibling = args.GetArg<Lite<ServiceEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
                 },
             }.Register();
 
-            new Execute(ProjectServiceOperation.Move)
+            new Execute(ServiceOperation.Move)
             {
                 Execute = (e, args) =>
                 {
@@ -146,7 +145,7 @@ public static class ServiceLogic
                 },
             }.Register();
 
-            new Delete(ProjectServiceOperation.Delete)
+            new Delete(ServiceOperation.Delete)
             {
                 Delete = (e, _) =>
                 {
@@ -154,7 +153,7 @@ public static class ServiceLogic
 
                     if (e.Parent != null)
                     {
-                        var parents = Database.Query<ProjectServiceEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
+                        var parents = Database.Query<ServiceEntity>().Where(s => !s.Is(e) && s.Domain.Is(e.Domain) && e.RouteId!.StartsWith(s.RouteId!)).OrderByDescending(s => s.Route.GetLevel()).ToList();
 
                         foreach (var item in parents)
                         {
@@ -165,9 +164,9 @@ public static class ServiceLogic
             }.Register();
         }
 
-        private static void UpdateEstimation(ProjectServiceEntity item)
+        private static void UpdateEstimation(ServiceEntity item)
         {
-            var val = Database.Query<ProjectServiceEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation) ?? 0;
+            var val = Database.Query<ServiceEntity>().Where(s => s.Parent.Is(item)).Sum(s => s.Estimation) ?? 0;
             if (val != item.Estimation)
                 item.InDB().UnsafeUpdate(s => s.Estimation, s => val);
         }

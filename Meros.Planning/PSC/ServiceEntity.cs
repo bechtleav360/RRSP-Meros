@@ -6,12 +6,12 @@ using Signum.Authorization;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectServiceEntity : Entity, IProjectScope
+public class ServiceEntity : Entity, IProjectScope
 {
     [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<ProjectServiceEntity>? Parent { get; set; }
+    public Lite<ServiceEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
@@ -43,13 +43,13 @@ public class ProjectServiceEntity : Entity, IProjectScope
 }
 
 [AutoInit]
-public static class ProjectServiceOperation
+public static class ServiceOperation
 {
-    public static readonly ExecuteSymbol<ProjectServiceEntity> Save;
-    public static readonly ExecuteSymbol<ProjectEntity> ImportServiceTemplate;
-    public static readonly ExecuteSymbol<ProjectServiceEntity> CreateSibling;
-    public static readonly ExecuteSymbol<ProjectServiceEntity> Move;
-    public static readonly DeleteSymbol<ProjectServiceEntity> Delete;
+    public static readonly ExecuteSymbol<ServiceEntity> Save;
+    public static readonly ExecuteSymbol<IDomainEntity> ImportServiceTemplate;
+    public static readonly ExecuteSymbol<ServiceEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ServiceEntity> Move;
+    public static readonly DeleteSymbol<ServiceEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -98,7 +98,9 @@ public static class ServiceTemplateOperation
 
 public class ServiceEstimationModel : ModelEntity
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProgramEntity), typeof(ProjectEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
+
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public decimal NumberOfWeeks { get; set; }
@@ -108,7 +110,7 @@ public class ServiceEstimationModel : ModelEntity
     public int TotalValue{ get; set; }
 }
 
-public enum ProjectServiceMessage
+public enum ServiceMessage
 {
     CalculateEstimation
 }

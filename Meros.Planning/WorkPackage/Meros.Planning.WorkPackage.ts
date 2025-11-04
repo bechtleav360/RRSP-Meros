@@ -120,12 +120,12 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
   title: string;
   description: string | null;
   purpose: string | null;
-  requirements: Entities.MList<PSC.ProjectRequirementEntity>;
+  requirements: Entities.MList<PSC.RequirementEntity>;
   minimumEffort: number | null;
   riskDrivenEffort: number | null;
   plannedEffort: number | null;
   assignedTo: Entities.Lite<Base.PlanningRoleEntity> | null;
-  deliverables: Entities.MList<PSC.ProjectDeliverableEntity>;
+  deliverables: Entities.MList<PSC.DeliverableEntity>;
   type: WorkPackageType | null;
   sprintNumber: number | null;
   weekNumber: number | null;

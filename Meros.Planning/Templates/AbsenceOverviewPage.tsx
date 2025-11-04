@@ -208,7 +208,6 @@ function AbsenceOverview(p: {
   function getAbsenceDayBackground(userAbsence: UserAbsence | null) {
     if (!userAbsence)
       return undefined;
-
     return userAbsence.isFullDay ? '#ffb6c180' : '#ffa50091';
   }
 
@@ -216,7 +215,7 @@ function AbsenceOverview(p: {
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
       {usersAbsences && users && days && days.length > 0 &&
         <AccessibleTable
-          caption={ResourcePlanMessage.AbsenceOverview.niceToString()}
+          aria-label={ResourcePlanMessage.AbsenceOverview.niceToString()}
           className="table fix-header-first-column"
           style={{ width: "initial" }}
           multiselectable={false}>

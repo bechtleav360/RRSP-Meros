@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityStrip, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { PortfolioEvaluationDimensionEntity, InitiationRequestEntity, ProjectInitRequestMessage, ProjectPrioritizationEntity } from "../Meros.PortfolioExt";
+import { PortfolioEvaluationDimensionEntity, InitiationRequestEntity, InitiationRequestMessage, ProjectPrioritizationEntity } from "../Meros.PortfolioExt";
 import { Finder } from "@framework/Finder";
 import { ColumnOption } from "@framework/FindOptions";
 import { getToString, is, Lite } from "@framework/Signum.Entities";
@@ -25,7 +25,7 @@ export default function ProjectPrioritization(p: { ctx: TypeContext<ProjectPrior
     columnOptions: [
       InitiationRequestEntity.token(a => a.entity.priority),
       ...dimensions.map(dim => softCast<ColumnOption>({
-        token: InitiationRequestEntity.token(a => a.entity).indexer(ProjectInitRequestMessage.Dimension.name, getToString(dim))
+        token: InitiationRequestEntity.token(a => a.entity).indexer(InitiationRequestMessage.Dimension.name, getToString(dim))
       }))
     ],
     pagination: { mode: "All" }

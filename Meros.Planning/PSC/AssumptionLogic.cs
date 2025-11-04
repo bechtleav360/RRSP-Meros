@@ -7,7 +7,7 @@ namespace Meros.Planning.PSC;
 public static class AssumptionLogic
 {
     [AutoExpressionField]
-    public static RiskEntity? AssumptionRisk(this ProjectAssumptionEntity e) => As.Expression(() =>
+    public static RiskEntity? AssumptionRisk(this AssumptionEntity e) => As.Expression(() =>
         Database.Query<RiskEntity>().Where(r => r.Mixin<RiskAssumptionMixin>().Assumption.Is(e)).SingleOrDefault());
 
     public static void Start(SchemaBuilder sb)
@@ -17,7 +17,7 @@ public static class AssumptionLogic
 
         MixinDeclarations.AssertDeclared(typeof(RiskEntity), typeof(RiskAssumptionMixin));
 
-        sb.Include<ProjectAssumptionEntity>()
+        sb.Include<AssumptionEntity>()
             .WithExpressionTo(e => e.AssumptionRisk())
             .WithQuery(() => e => new
             {
@@ -35,14 +35,14 @@ public static class AssumptionLogic
             return null;
         };
 
-        ProjectAssumptionGraph.Register();
+        AssumptionGraph.Register();
     }
 
-    public class ProjectAssumptionGraph : Graph<ProjectAssumptionEntity>
+    public class AssumptionGraph : Graph<AssumptionEntity>
     {
         public static void Register()
         {
-            new Execute(ProjectAssumptionOperation.Save)
+            new Execute(AssumptionOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -70,18 +70,18 @@ public static class AssumptionLogic
                 },
             }.Register();
 
-            new Execute(ProjectAssumptionOperation.CreateSibling)
+            new Execute(AssumptionOperation.CreateSibling)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, args) =>
                 {
-                    var sibling = args.GetArg<Lite<ProjectAssumptionEntity>>().Retrieve();
+                    var sibling = args.GetArg<Lite<AssumptionEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
                 },
             }.Register();
 
-            new Execute(ProjectAssumptionOperation.Move)
+            new Execute(AssumptionOperation.Move)
             {
                 Execute = (e, args) =>
                 {
@@ -90,7 +90,7 @@ public static class AssumptionLogic
                 },
             }.Register();
 
-            new Delete(ProjectAssumptionOperation.Delete)
+            new Delete(AssumptionOperation.Delete)
             {
                 Delete = (e, _) =>
                 {

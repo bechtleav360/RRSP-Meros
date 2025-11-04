@@ -10,7 +10,7 @@ public static class DeliverableLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        sb.Include<ProjectDeliverableEntity>()
+        sb.Include<DeliverableEntity>()
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -20,14 +20,14 @@ public static class DeliverableLogic
                 e.Title,
                 e.Domain,
             });
-        ProjectDeliverableGraph.Register();
+        DeliverableGraph.Register();
     }
 
-    public class ProjectDeliverableGraph : Graph<ProjectDeliverableEntity>
+    public class DeliverableGraph : Graph<DeliverableEntity>
     {
         public static void Register()
         {
-            new Execute(ProjectDeliverableOperation.Save)
+            new Execute(DeliverableOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -37,18 +37,18 @@ public static class DeliverableLogic
                 },
             }.Register();
 
-            new Execute(ProjectDeliverableOperation.CreateSibling)
+            new Execute(DeliverableOperation.CreateSibling)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, args) =>
                 {
-                    var sibling = args.GetArg<Lite<ProjectDeliverableEntity>>().Retrieve();
+                    var sibling = args.GetArg<Lite<DeliverableEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
                 },
             }.Register();
 
-            new Execute(ProjectDeliverableOperation.Move)
+            new Execute(DeliverableOperation.Move)
             {
                 Execute = (e, args) =>
                 {
@@ -57,7 +57,7 @@ public static class DeliverableLogic
                 },
             }.Register();
 
-            new Delete(ProjectDeliverableOperation.Delete)
+            new Delete(DeliverableOperation.Delete)
             {
                 Delete = (e, _) =>
                 {

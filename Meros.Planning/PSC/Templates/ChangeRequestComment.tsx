@@ -1,9 +1,9 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { ProjectChangeRequestCommentEntity, ProjectChangeRequestEntity, GoalEntity } from "../Meros.Planning.PSC";
+import { ChangeRequestCommentEntity, ChangeRequestEntity, GoalEntity } from "../Meros.Planning.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 
-export default function ProjectChangeRequest(p: { ctx: TypeContext<ProjectChangeRequestCommentEntity> }): React.JSX.Element {
+export default function ChangeRequest(p: { ctx: TypeContext<ChangeRequestCommentEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, });
 
   return (

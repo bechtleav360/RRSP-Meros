@@ -2,7 +2,7 @@ import * as React from 'react'
 import { useBlocker } from "react-router-dom"
 import { TypeContext, AutoLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { EntityControlMessage, JavascriptMessage, Lite, is, toLite, toLiteFat } from '@framework/Signum.Entities'
+import { EntityControlMessage, JavascriptMessage, Lite, is, liteKey, toLite, toLiteFat } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
@@ -81,7 +81,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   }, [newNode.temporalId]);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
-  const projectId = p.domain?.id!.toString() ?? "Null";
+  const projectId = p.domain ? liteKey(p.domain) : "Null";
   const hubKey = `${p.type.typeName}${projectId}`;
 
   const signalRConnection = useSignalRConnection("/api/pschub");

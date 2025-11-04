@@ -6,12 +6,12 @@ using Microsoft.SqlServer.Types;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectAssumptionEntity : Entity, IProjectScope
+public class AssumptionEntity : Entity, IProjectScope
 {
     [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<ProjectAssumptionEntity>? Parent { get; set; }
+    public Lite<AssumptionEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
@@ -47,13 +47,13 @@ public class ProjectAssumptionEntity : Entity, IProjectScope
 }
 
 [AutoInit]
-public static class ProjectAssumptionOperation
+public static class AssumptionOperation
 {
-    public static readonly ConstructSymbol<RiskEntity>.From<ProjectAssumptionEntity> CreateRiskFromAssumption;
-    public static readonly ExecuteSymbol<ProjectAssumptionEntity> Save;
-    public static readonly ExecuteSymbol<ProjectAssumptionEntity> CreateSibling;
-    public static readonly ExecuteSymbol<ProjectAssumptionEntity> Move;
-    public static readonly DeleteSymbol<ProjectAssumptionEntity> Delete;
+    public static readonly ConstructSymbol<RiskEntity>.From<AssumptionEntity> CreateRiskFromAssumption;
+    public static readonly ExecuteSymbol<AssumptionEntity> Save;
+    public static readonly ExecuteSymbol<AssumptionEntity> CreateSibling;
+    public static readonly ExecuteSymbol<AssumptionEntity> Move;
+    public static readonly DeleteSymbol<AssumptionEntity> Delete;
 }
 
 public enum AssumptionStatus
@@ -72,7 +72,7 @@ public class RiskAssumptionMixin : MixinEntity
     {
     }
 
-    public Lite<ProjectAssumptionEntity>? Assumption { get; set; }
+    public Lite<AssumptionEntity>? Assumption { get; set; }
 }
 
 public enum AssumptionMessage

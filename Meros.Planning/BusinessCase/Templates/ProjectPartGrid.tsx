@@ -4,18 +4,18 @@ import { ColumnOption, FilterOption, FindOptions, SearchControl } from '../../..
 import { BusinessCaseEntity, CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, GoalEntity, ProjectRequirementEntity } from '../../PSC/Meros.Planning.PSC';
+import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity } from '../../PSC/Meros.Planning.PSC';
 import { Entity, is, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import PSCModal from '../../PSC/Templates/PSCModal';
-import Goals from '../../PSC/Templates/Goals';
+import GoalsPSC from '../../PSC/Templates/GoalsPSC';
 import './BusinessCase.css'
 import { HtmlViewer } from '../../../../Framework/Extensions/Signum.Dashboard/Admin/TextPart';
-import ProjectRequirements from '../../PSC/Templates/ProjectRequirements';
+import RequirementsPSC from '../../PSC/Templates/RequirementsPSC';
 import { getQueryKey, PseudoType, Type } from '@framework/Reflection';
-import ProjectDeliverables from '../../PSC/Templates/ProjectDeliverables';
-import ProjectConstraints from '../../PSC/Templates/ProjectConstraints';
-import ProjectAssumptions from '../../PSC/Templates/ProjectAssumptions';
+import DeliverablesPSC from '../../PSC/Templates/DeliverablesPSC';
+import Constraints from '../../PSC/Templates/ConstrainsPSC';
+import Assumptions from '../../PSC/Templates/AssumptionsPSC';
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project';
 import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
@@ -48,13 +48,13 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
         style={{ color: "gray" }}>
         <FontAwesomeIcon aria-hidden={true} icon="magnifying-glass" />
       </LinkButton>
-      {(p.type.typeName == ProjectConstraintEntity.typeName || p.type.typeName == ProjectAssumptionEntity.typeName) && <LinkButton className="ms-2"
+      {(p.type.typeName == ConstraintEntity.typeName || p.type.typeName == AssumptionEntity.typeName) && <LinkButton className="ms-2"
         title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
         tabIndex={0}
         onClick={async e => {
           PSCModal.show(p.type.nicePluralName(), ref =>
-            p.type.typeName == ProjectConstraintEntity.typeName ? <ProjectConstraints project={p.parentEntity.domain} innerRef={ref} /> :
-              <ProjectAssumptions project={p.parentEntity.domain} innerRef={ref} />);
+            p.type.typeName == ConstraintEntity.typeName ? <Constraints domain={p.parentEntity.domain} innerRef={ref} /> :
+              <Assumptions domain={p.parentEntity.domain} innerRef={ref} />);
         }}
         style={{ color: "gray" }}>
         <FontAwesomeIcon aria-hidden={true} icon="external-link-square" />
@@ -115,9 +115,9 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         tabIndex={0}
         onClick={async e => {
           PSCModal.show(p.type.nicePluralName(), ref =>
-            p.type.typeName == ProjectRequirementEntity.typeName ? <ProjectRequirements project={p.parentEntity.domain} innerRef={ref} /> :
-              p.type.typeName == GoalEntity.typeName ? <Goals domain={p.parentEntity.domain} innerRef={ref} /> :
-                p.type.typeName == ProjectDeliverableEntity.typeName ? <ProjectDeliverables project={p.parentEntity.domain} innerRef={ref} /> :
+            p.type.typeName == RequirementEntity.typeName ? <RequirementsPSC domain={p.parentEntity.domain} innerRef={ref} /> :
+              p.type.typeName == GoalEntity.typeName ? <GoalsPSC domain={p.parentEntity.domain} innerRef={ref} /> :
+                p.type.typeName == DeliverableEntity.typeName ? <DeliverablesPSC domain={p.parentEntity.domain} innerRef={ref} /> :
                   <div>{p.type.typeName} is not Implemented in PSCGrid!</div>);
         }}
         style={{ color: "gray" }}>

@@ -110,6 +110,20 @@ public class PortfolioExtController : ControllerBase
         else 
             throw new UnexpectedValueException(lite);
     }
+
+    [HttpGet("api/domain/customProperties/{liteKey}")]
+    public List<InitiationRequestPropertyEntity> GetCustomProperties(string liteKey)
+    {
+        var lite = Lite.Parse<IDomainEntity>(liteKey);
+
+        if (lite is Lite<ProgramEntity> prog)
+            return Database.MListQuery((ProgramEntity p) => p.Mixin<DomainInitMixin>().InitiationRequestProperties).Where(a => a.Parent.Is(prog)).OrderBy(a => a.RowOrder).Select(a => a.Element).ToList();
+
+        if (lite is Lite<PortfolioEntity> port)
+            return Database.MListQuery((PortfolioEntity p) => p.Mixin<DomainInitMixin>().InitiationRequestProperties).Where(a => a.Parent.Is(port)).OrderBy(a => a.RowOrder).Select(a => a.Element).ToList();
+
+        throw new UnexpectedValueException(lite);
+    }
 }
 
 public class PlanOverviewInfo

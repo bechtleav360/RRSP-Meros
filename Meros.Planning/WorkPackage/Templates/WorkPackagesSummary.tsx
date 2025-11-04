@@ -8,7 +8,7 @@ import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
 import { toNumberFormat } from '@framework/Reflection';
 import { AggregateFunction } from '../../../../Framework/Signum/React/Signum.DynamicQuery.Tokens';
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals';
-import { ProjectServiceEntity } from '../../PSC/Meros.Planning.PSC';
+import { ServiceEntity } from '../../PSC/Meros.Planning.PSC';
 import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project';
 
 export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[]; projectPlan: ProjectPlanEntity | null | undefined; }): React.JSX.Element {
@@ -20,10 +20,10 @@ export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[
   }).then(list => list.toMap(l => l.id!)), [p.projectPlan], { avoidReset: true });
 
   var services = useAPI(() => Finder.fetchEntities({
-    queryName: ProjectServiceEntity,
+    queryName: ServiceEntity,
     filterOptions: [
-      { token: ProjectServiceEntity.token(s => s.domain), value: p.projectPlan?.project },
-      { token: ProjectServiceEntity.token(s => s.entity.parent), value: null},
+      { token: ServiceEntity.token(s => s.domain), value: p.projectPlan?.project },
+      { token: ServiceEntity.token(s => s.entity.parent), value: null},
     ],
   }), [p.projectPlan], { avoidReset: true });
 
@@ -75,7 +75,7 @@ export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[
             <tr>
               <th>{WorkPackageMessage.Duration.niceToString()}</th>
               <td className=""><strong>{decimalFormat.format(duration)}</strong></td>
-              <th>{`${ProjectServiceEntity.nicePluralName()} (${ProjectMessage.PD.niceToString()})`}</th>
+              <th>{`${ServiceEntity.nicePluralName()} (${ProjectMessage.PD.niceToString()})`}</th>
               <td className=""><strong>{sumOfServicesEstimation}</strong></td>
             </tr>
             <tr>
@@ -132,7 +132,7 @@ export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[
 
     {services.length > 0 && <div className="row">
       <div className="col-sm-12">
-        <h5 className='mt-2'>{ProjectServiceEntity.nicePluralName()}</h5>
+        <h5 className='mt-2'>{ServiceEntity.nicePluralName()}</h5>
         <table className="table table-bordered table-striped my-2">
           <thead className="text-center align-middle">
             <tr>

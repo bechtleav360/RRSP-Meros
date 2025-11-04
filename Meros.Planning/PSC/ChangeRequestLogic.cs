@@ -18,8 +18,8 @@ public static class ChangeRequestLogic
     }
 
     [AutoExpressionField]
-    public static ProjectChangeRequestTemplateEntity? ReportTemplate(this ProjectChangeRequestEntity e) =>
-    As.Expression(() => Database.Query<ProjectChangeRequestTemplateEntity>()
+    public static ChangeRequestTemplateEntity? ReportTemplate(this ChangeRequestEntity e) =>
+    As.Expression(() => Database.Query<ChangeRequestTemplateEntity>()
         .Where(pt => pt.Project.Is(e.Domain))
         .FirstOrDefault());
 
@@ -33,7 +33,7 @@ public static class ChangeRequestLogic
 
         getChangeRequestReportTemplate = getChangeRequestReportTemplateConfig;
 
-        sb.Include<ProjectChangeRequestEntity>()
+        sb.Include<ChangeRequestEntity>()
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -45,11 +45,11 @@ public static class ChangeRequestLogic
                 e.ExactCost,
                 e.Domain,
             });
-        ProjectChangeRequestGraph.Register();
+        ChangeRequestGraph.Register();
 
-        sb.Include<ProjectChangeRequestTemplateEntity>()
-            .WithSave(ProjectChangeRequestTemplateOperation.Save)
-            .WithDelete(ProjectChangeRequestTemplateOperation.Delete)
+        sb.Include<ChangeRequestTemplateEntity>()
+            .WithSave(ChangeRequestTemplateOperation.Save)
+            .WithDelete(ChangeRequestTemplateOperation.Delete)
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -58,14 +58,14 @@ public static class ChangeRequestLogic
                 e.Template
             });
 
-        QueryLogic.Expressions.Register((ProjectChangeRequestEntity e) => e.ReportTemplate());
+        QueryLogic.Expressions.Register((ChangeRequestEntity e) => e.ReportTemplate());
 
         FileTypeLogic.Register(ChangeRequestFileType.ReportFile, changeRequestReportFileFolder);
         FileTypeLogic.Register(ChangeRequestFileType.Attachment, changeRequestAttachmentFileFolder);
 
-        sb.Include<ProjectChangeRequestCommentEntity>()
-              .WithSave(ProjectChangeRequestCommentOperation.Save)
-              .WithDelete(ProjectChangeRequestCommentOperation.Delete)
+        sb.Include<ChangeRequestCommentEntity>()
+              .WithSave(ChangeRequestCommentOperation.Save)
+              .WithDelete(ChangeRequestCommentOperation.Delete)
               .WithQuery(() => e => new
               {
                   Entity = e,
@@ -77,13 +77,13 @@ public static class ChangeRequestLogic
               });
     }
 
-    public class ProjectChangeRequestGraph : Graph<ProjectChangeRequestEntity>
+    public class ChangeRequestGraph : Graph<ChangeRequestEntity>
     {
         public static void Register()
         {
-            new Construct(ProjectChangeRequestOperation.Create)
+            new Construct(ChangeRequestOperation.Create)
             {
-                Construct = (_) => new ProjectChangeRequestEntity
+                Construct = (_) => new ChangeRequestEntity
                 {
                     RequestDate = Clock.Now.ToDateOnly(),
                     Status = ChangeRequestStatus.Draft,
@@ -92,7 +92,7 @@ public static class ChangeRequestLogic
                 }
             }.Register();
 
-            new Execute(ProjectChangeRequestOperation.Save)
+            new Execute(ChangeRequestOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -102,18 +102,18 @@ public static class ChangeRequestLogic
                 },
             }.Register();
 
-            new Execute(ProjectChangeRequestOperation.CreateSibling)
+            new Execute(ChangeRequestOperation.CreateSibling)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, args) =>
                 {
-                    var sibling = args.GetArg<Lite<ProjectChangeRequestEntity>>().Retrieve();
+                    var sibling = args.GetArg<Lite<ChangeRequestEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
                 },
             }.Register();
 
-            new Execute(ProjectChangeRequestOperation.Move)
+            new Execute(ChangeRequestOperation.Move)
             {
                 Execute = (e, args) =>
                 {
@@ -122,7 +122,7 @@ public static class ChangeRequestLogic
                 },
             }.Register();
 
-            new Execute(ProjectChangeRequestOperation.Generate)
+            new Execute(ChangeRequestOperation.Generate)
             {
                 Execute = (e, _) =>
                 {
@@ -132,14 +132,11 @@ public static class ChangeRequestLogic
                     e.GeneratedFile = new FilePathEmbedded(ChangeRequestFileType.ReportFile, file.FileName, file.Bytes);
                     e.Save();
 
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    var hubKey = $"{TypeLogic.GetCleanName(e.GetType())}{e.Domain?.Id}";
-                    List<string> parentIds = [e.Parent?.Id.ToString() ?? "Null"];
-                    pd.Add(hubKey, parentIds);
+                    PSCServer.AddSingleId(e);
                 },
             }.Register();
 
-            new Delete(ProjectChangeRequestOperation.Delete)
+            new Delete(ChangeRequestOperation.Delete)
             {
                 Delete = (e, _) =>
                 {
@@ -150,9 +147,9 @@ public static class ChangeRequestLogic
     }
 }
 
-public class ChangeRequestWordModel : WordModel<ProjectChangeRequestEntity>
+public class ChangeRequestWordModel : WordModel<ChangeRequestEntity>
 {
-    public ChangeRequestWordModel(ProjectChangeRequestEntity e) : base(e)
+    public ChangeRequestWordModel(ChangeRequestEntity e) : base(e)
     {
     }
 

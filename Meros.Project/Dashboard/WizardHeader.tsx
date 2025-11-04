@@ -53,7 +53,7 @@ export function WizardHeader(p: {
 
             {p.values.map((step, index) => (
               <button
-                key={String(step)}
+                    key={String(step)}
                 type="button"
                 className={classes(
                   "pmflex-step",
@@ -61,16 +61,16 @@ export function WizardHeader(p: {
                     p.currentIndex > index ? "completed" : null
                 )}
                 aria-current={p.currentIndex === index ? "step" : undefined}
-                aria-label={`${index + 1} ${step}`}
+                    aria-label={`${index + 1} ${step}`}
                 onClick={() => p.onStepClick?.(index)}>
-                <span>
+                    <span>
                   {p.currentIndex > index ? (
                     <FontAwesomeIcon aria-hidden={true} icon="check" />
                   ) : (
                     index + 1
                   )}
-                </span>
-                <div className="pmflex-step-label">{step}</div>
+                    </span>
+                    <div className="pmflex-step-label">{step}</div>
               </button>
             ))}
         </div>

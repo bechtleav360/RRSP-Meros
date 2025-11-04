@@ -3,27 +3,27 @@ import { AutoLine, CheckboxLine, EntityLine } from '@framework/Lines'
 import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { ProjectAssumptionEntity, ProjectAssumptionOperation } from '../Meros.Planning.PSC'
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { AssumptionEntity, AssumptionOperation } from '../Meros.Planning.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 
-export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
+export default function Assumptions(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
-  var hasWriteAccess = React.useMemo(() => ProjectAssumptionEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
+  var hasWriteAccess = React.useMemo(() => AssumptionEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<ProjectAssumptionEntity>[]) => Finder.fetchEntities({
-    queryName: ProjectAssumptionEntity,
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<AssumptionEntity>[]) => Finder.fetchEntities({
+    queryName: AssumptionEntity,
     filterOptions: [
-      { token: ProjectAssumptionEntity.token(p => p.entity.domain), value: p.project }
+      { token: AssumptionEntity.token(p => p.entity.domain), value: p.domain }
     ]
   }).then(list => {
     list.sort((a, b) => collator.compare(a.routeId!, b.routeId!));
-    var nodeInfoList = list.map(n => softCast<NodeInfo<ProjectAssumptionEntity>>({ node: n }));
+    var nodeInfoList = list.map(n => softCast<NodeInfo<AssumptionEntity>>({ node: n }));
 
     var modifiedNodes = oldData?.filter(c => !c.node.isNew && (c.node.modified || (c.node.mixins && Object.values(c.node.mixins).some(m => m.modified))) && c.node.saving != 'saved');
     modifiedNodes?.forEach(oldItem => {
@@ -43,8 +43,8 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
       }
     });
 
-    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, ProjectAssumptionEntity.New({ domain: p.project }));
-  }), [p.project], { avoidReset: true });
+    return applyOldData(nodeInfoList, list, oldData, hasWriteAccess, AssumptionEntity.New({ domain: p.domain }));
+  }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
     entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
@@ -55,20 +55,20 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
 
   return (
     <PSCEditor
-      type={ProjectAssumptionEntity}
+      type={AssumptionEntity}
       nodes={nodes}
       reloadNodes={reloadNodes}
-      domain={p.project}
-      saveOperationKey={ProjectAssumptionOperation.Save.key}
-      deleteOperationKey={ProjectAssumptionOperation.Delete.key}
-      moveOperationKey={ProjectAssumptionOperation.Move.key}
-      createSiblingOperationKey={ProjectAssumptionOperation.CreateSibling.key}
+      domain={p.domain}
+      saveOperationKey={AssumptionOperation.Save.key}
+      deleteOperationKey={AssumptionOperation.Delete.key}
+      moveOperationKey={AssumptionOperation.Move.key}
+      createSiblingOperationKey={AssumptionOperation.CreateSibling.key}
       extraButtons={[]}
       hasWriteAccess={hasWriteAccess}
       detailView={ctx => <div>
         <div className="row">
           <div className="col-sm-2">
-            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectAssumptionEntity.nicePropertyName(r => r.id)} readOnly />
+            <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={AssumptionEntity.nicePropertyName(r => r.id)} readOnly />
           </div>
           <div className="col-sm-10">
             <AutoLine ctx={ctx.subCtx(r => r.title)} />
@@ -79,12 +79,12 @@ export default function ProjectAssumptions(p: { project: Lite<ProjectEntity>, in
             <EntityLine ctx={ctx.subCtx(g => g.parent)}
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
-                queryName: ProjectAssumptionEntity,
-                orderOptions: [{ token: ProjectAssumptionEntity.token(g => g.routeId), orderType: 'Ascending' }],
+                queryName: AssumptionEntity,
+                orderOptions: [{ token: AssumptionEntity.token(g => g.routeId), orderType: 'Ascending' }],
                 filterOptions: [
-                  { token: ProjectAssumptionEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
-                  { token: ProjectAssumptionEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
-                  { token: ProjectAssumptionEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                  { token: AssumptionEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
+                  { token: AssumptionEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
+                  { token: AssumptionEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
                 ]
               }} />
             <AutoLine ctx={ctx.subCtx(g => g.deadline)} />

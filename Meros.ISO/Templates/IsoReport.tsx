@@ -49,7 +49,7 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
         </div>
         <div className="colsm9">
           <AccessibleTable
-            caption={ISOReportMessage.ISOMandatoryFolders.niceToString()}
+            aria-label={ISOReportMessage.ISOMandatoryFolders.niceToString()}
             className="table tablebordered"
             mapCustomComponents={new Map([[IsoFolderGroup, "tr"]])}
             multiselectable={false}>
@@ -123,7 +123,7 @@ export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): Rea
           </AccessibleTable>
 
           <AccessibleTable
-            caption={ISOReportMessage.ISODocuments.niceToString()}
+            aria-label={ISOReportMessage.ISODocuments.niceToString()}
             className="table tablebordered"
             mapCustomComponents={new Map([[IsoDocument, "tr"]])}
             multiselectable={false}>

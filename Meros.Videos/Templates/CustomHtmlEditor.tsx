@@ -12,7 +12,7 @@ import { toFileEntity } from '@extensions/Signum.Files/Components/FileUploader';
 import { LexicalEditor } from "lexical";
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
-import { ImageConverter } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageConverter';
+import { ImageConverter, ImageInfo } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageConverter';
 import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
 
 export function CustomHtmlEditor(p: {
@@ -48,14 +48,11 @@ export function CustomHtmlViewer(p: { text: string; imagePr: PropertyRoute }): R
   );
 }
 
-export interface ImageInfo {
-  inlineImageId?: string;
-  binaryFile?: string;
-  fileName?: string;
-}
 
-export class InlineImageConverter implements ImageConverter<ImageInfo>{
 
+export class InlineImageConverter implements ImageConverter{
+
+  dataImageIdAttribute = "data-attachment-id";
   pr: PropertyRoute;
   constructor(imagePr: PropertyRoute) {
     this.pr = imagePr;
@@ -69,8 +66,8 @@ export class InlineImageConverter implements ImageConverter<ImageInfo>{
       return img;
     }
 
-    if (val.inlineImageId) {
-      img.setAttribute("data-attachment-id", val.inlineImageId);
+    if (val.imageId) {
+      img.setAttribute("data-attachment-id", val.imageId);
       return img;
     }
   }
@@ -92,7 +89,7 @@ export class InlineImageConverter implements ImageConverter<ImageInfo>{
   renderImage(info: ImageInfo): React.ReactElement<any, string | ((props: any) => React.ReactElement<any, string | any | (new (props: any) => React.Component<any, any, any>)> | null) | (new (props: any) => React.Component<any, any, any>)> {
     var fp = FilePathEmbedded.New({
       binaryFile: info.binaryFile,
-      entityId: info.inlineImageId,
+      entityId: info.imageId,
       mListRowId: null,
       fileType: getSymbol(FileTypeSymbol, this.pr.member!.defaultFileTypeInfo!.key),
       rootType: this.pr.findRootType().name,
@@ -109,8 +106,8 @@ export class InlineImageConverter implements ImageConverter<ImageInfo>{
     if (val.binaryFile)
       return `<img data-binary-file="${val.binaryFile}" data-file-name="${val.fileName}" />`;
 
-    if (val.inlineImageId)
-      return `<img data-inlineimage-id="${val.inlineImageId}" />`;
+    if (val.imageId)
+      return `<img data-inlineimage-id="${val.imageId}" />`;
 
     return undefined;
   }
@@ -120,7 +117,7 @@ export class InlineImageConverter implements ImageConverter<ImageInfo>{
       return {
         binaryFile: element.dataset["binaryFile"],
         fileName: element.dataset["fileName"],
-        inlineImageId: element.dataset["inlineimageId"],
+        imageId: element.dataset["inlineimageId"],
       };
     }
 

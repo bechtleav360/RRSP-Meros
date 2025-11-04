@@ -28,6 +28,12 @@ export type DocumentSensitivity =
   "Basic" |
   "High";
 
+export const DomainInitMixin: Type<DomainInitMixin> = new Type<DomainInitMixin>("DomainInitMixin");
+export interface DomainInitMixin extends Entities.MixinEntity {
+  Type: "DomainInitMixin";
+  initiationRequestProperties: Entities.MList<InitiationRequestPropertyEntity>;
+}
+
 export const DomainRolePortfolioExtMixin: Type<DomainRolePortfolioExtMixin> = new Type<DomainRolePortfolioExtMixin>("DomainRolePortfolioExtMixin");
 export interface DomainRolePortfolioExtMixin extends Entities.MixinEntity {
   Type: "DomainRolePortfolioExtMixin";
@@ -43,6 +49,13 @@ export type EvaluationValue =
   "Medium" |
   "MediumHigh" |
   "High";
+
+export const InitiationRequestCustomPropertyEmbedded: Type<InitiationRequestCustomPropertyEmbedded> = new Type<InitiationRequestCustomPropertyEmbedded>("InitiationRequestCustomPropertyEmbedded");
+export interface InitiationRequestCustomPropertyEmbedded extends Entities.EmbeddedEntity {
+  Type: "InitiationRequestCustomPropertyEmbedded";
+  property: InitiationRequestPropertyEntity;
+  value: string;
+}
 
 export const InitiationRequestEntity: Type<InitiationRequestEntity> = new Type<InitiationRequestEntity>("InitiationRequest");
 export interface InitiationRequestEntity extends Entities.Entity {
@@ -73,6 +86,7 @@ export interface InitiationRequestEntity extends Entities.Entity {
   assumptions: string | null;
   constraints: string | null;
   risks: string | null;
+  customProperties: Entities.MList<InitiationRequestCustomPropertyEmbedded>;
   declineReason: string | null;
   sensitivity: DocumentSensitivity | null;
   version: string;
@@ -82,11 +96,22 @@ export interface InitiationRequestEntity extends Entities.Entity {
   averageDailyRate: number;
 }
 
+export namespace InitiationRequestMessage {
+  export const Criteria: MessageKey = new MessageKey("InitiationRequestMessage", "Criteria");
+  export const Dimension: MessageKey = new MessageKey("InitiationRequestMessage", "Dimension");
+  export const Incoming: MessageKey = new MessageKey("InitiationRequestMessage", "Incoming");
+  export const Outgoing: MessageKey = new MessageKey("InitiationRequestMessage", "Outgoing");
+  export const ExtraProperty0: MessageKey = new MessageKey("InitiationRequestMessage", "ExtraProperty0");
+  export const MissingMandatoryProperty0: MessageKey = new MessageKey("InitiationRequestMessage", "MissingMandatoryProperty0");
+  export const InvalidValue0InProperty1: MessageKey = new MessageKey("InitiationRequestMessage", "InvalidValue0InProperty1");
+}
+
 export namespace InitiationRequestOperation {
-  export const CreateInitRequestFromProject : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProjectEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitRequestFromProject");
-  export const CreateInitRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitRequestFromProgram");
+  export const CreateInitiationRequestFromProject : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProjectEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProject");
+  export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
   export const Save : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Request");
+  export const Rollback : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Rollback");
   export const StartEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.StartEvaluation");
   export const FinishEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.FinishEvaluation");
   export const Approve : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Approve");
@@ -94,6 +119,33 @@ export namespace InitiationRequestOperation {
   export const Suspend : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Suspend");
   export const Retry : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Retry");
   export const Delete : Operations.DeleteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Delete");
+}
+
+export const InitiationRequestPropertyEntity: Type<InitiationRequestPropertyEntity> = new Type<InitiationRequestPropertyEntity>("InitiationRequestProperty");
+export interface InitiationRequestPropertyEntity extends Entities.Entity {
+  Type: "InitiationRequestProperty";
+  key: string;
+  displayName: string;
+  helpText: string | null;
+  placeholder: string | null;
+  isMandatory: boolean;
+  type: InitiationRequestPropertyType;
+  options: Entities.MList<InitRequestPropertyOptionEmbedded>;
+}
+
+export namespace InitiationRequestPropertyOperation {
+  export const Save : Operations.ExecuteSymbol<InitiationRequestPropertyEntity> = registerSymbol("Operation", "InitiationRequestPropertyOperation.Save");
+  export const Delete : Operations.DeleteSymbol<InitiationRequestPropertyEntity> = registerSymbol("Operation", "InitiationRequestPropertyOperation.Delete");
+}
+
+export const InitiationRequestPropertyType: EnumType<InitiationRequestPropertyType> = new EnumType<InitiationRequestPropertyType>("InitiationRequestPropertyType");
+export type InitiationRequestPropertyType =
+  "Text" |
+  "Select" |
+  "MultiSelect";
+
+export namespace InitiationRequestQuery {
+  export const InitRequestParents: QueryKey = new QueryKey("InitiationRequestQuery", "InitRequestParents");
 }
 
 export const InitiationRequestState: EnumType<InitiationRequestState> = new EnumType<InitiationRequestState>("InitiationRequestState");
@@ -105,6 +157,13 @@ export type InitiationRequestState =
   "Suspended" |
   "Approved" |
   "Declined";
+
+export const InitRequestPropertyOptionEmbedded: Type<InitRequestPropertyOptionEmbedded> = new Type<InitRequestPropertyOptionEmbedded>("InitRequestPropertyOptionEmbedded");
+export interface InitRequestPropertyOptionEmbedded extends Entities.EmbeddedEntity {
+  Type: "InitRequestPropertyOptionEmbedded";
+  key: string;
+  displayName: string;
+}
 
 export const PlannedBudgetEntity: Type<PlannedBudgetEntity> = new Type<PlannedBudgetEntity>("PlannedBudget");
 export interface PlannedBudgetEntity extends Entities.Entity {
@@ -325,12 +384,14 @@ export namespace ProjectInitiationMessage {
   export const HighLevel: MessageKey = new MessageKey("ProjectInitiationMessage", "HighLevel");
   export const BusinessNeedProblemOpportunity: MessageKey = new MessageKey("ProjectInitiationMessage", "BusinessNeedProblemOpportunity");
   export const PleaseProvideTheReasonForDecliningTheRequest: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseProvideTheReasonForDecliningTheRequest");
-  export const MasterData: MessageKey = new MessageKey("ProjectInitiationMessage", "MasterData");
+  export const Basic: MessageKey = new MessageKey("ProjectInitiationMessage", "Basic");
   export const EnterTheBasicProjectInformationAccordingToThePMFlexMethodology: MessageKey = new MessageKey("ProjectInitiationMessage", "EnterTheBasicProjectInformationAccordingToThePMFlexMethodology");
   export const Context: MessageKey = new MessageKey("ProjectInitiationMessage", "Context");
   export const DescribeTheProjectSpecificContextAndFrameworkConditions: MessageKey = new MessageKey("ProjectInitiationMessage", "DescribeTheProjectSpecificContextAndFrameworkConditions");
   export const ResscourceAndBudget: MessageKey = new MessageKey("ProjectInitiationMessage", "ResscourceAndBudget");
   export const DefineTheFinancialAndHumanResourcesForTheProject: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheFinancialAndHumanResourcesForTheProject");
+  export const CustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "CustomProperties");
+  export const CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio: MessageKey = new MessageKey("ProjectInitiationMessage", "CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio");
   export const Connections: MessageKey = new MessageKey("ProjectInitiationMessage", "Connections");
   export const DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems");
   export const Overview: MessageKey = new MessageKey("ProjectInitiationMessage", "Overview");
@@ -350,18 +411,11 @@ export namespace ProjectInitiationMessage {
   export const Title: MessageKey = new MessageKey("ProjectInitiationMessage", "Title");
   export const Parent0: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent0");
   export const From0: MessageKey = new MessageKey("ProjectInitiationMessage", "From0");
-}
-
-export namespace ProjectInitRequestMessage {
-  export const Criteria: MessageKey = new MessageKey("ProjectInitRequestMessage", "Criteria");
-  export const Dimension: MessageKey = new MessageKey("ProjectInitRequestMessage", "Dimension");
-  export const Relationships: MessageKey = new MessageKey("ProjectInitRequestMessage", "Relationships");
-  export const Incoming: MessageKey = new MessageKey("ProjectInitRequestMessage", "Incoming");
-  export const Outgoing: MessageKey = new MessageKey("ProjectInitRequestMessage", "Outgoing");
-  export const ParentProgramIsNotCreated: MessageKey = new MessageKey("ProjectInitRequestMessage", "ParentProgramIsNotCreated");
-  export const ParentOfSelectedProjectIsDifferentFrom0: MessageKey = new MessageKey("ProjectInitRequestMessage", "ParentOfSelectedProjectIsDifferentFrom0");
-  export const UseCreateProgram: MessageKey = new MessageKey("ProjectInitRequestMessage", "UseCreateProgram");
-  export const UseCreateProject: MessageKey = new MessageKey("ProjectInitRequestMessage", "UseCreateProject");
+  export const CustomPropertiesRemoved: MessageKey = new MessageKey("ProjectInitiationMessage", "CustomPropertiesRemoved");
+  export const TheFollowingPropertiesWereRemovedBecauseTheyAreNotDefinedInTheParentProgramOrPortfolio: MessageKey = new MessageKey("ProjectInitiationMessage", "TheFollowingPropertiesWereRemovedBecauseTheyAreNotDefinedInTheParentProgramOrPortfolio");
+  export const Parent01DefinesNoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent01DefinesNoCustomProperties");
+  export const ParentNotSet: MessageKey = new MessageKey("ProjectInitiationMessage", "ParentNotSet");
+  export const CleanExtraProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "CleanExtraProperties");
 }
 
 export const ProjectPrioritizationEntity: Type<ProjectPrioritizationEntity> = new Type<ProjectPrioritizationEntity>("ProjectPrioritization");
