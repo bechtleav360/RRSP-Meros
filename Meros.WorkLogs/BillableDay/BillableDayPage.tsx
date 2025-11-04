@@ -199,7 +199,7 @@ function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEn
   var orderWidth = billableLogsGroups ? xRule.size('billingHours') / billableLogsGroups.length : 0;
   return (
     <div>
-      <svg width={xRule.totalSize} height={yRule.totalSize} >
+      <svg width={xRule.totalSize} height={yRule.totalSize} role="img">
         <rect
           x={xRule.start('workLogs')} width={xRule.size('workLogs') + xRule.size("billingHours")}
           y={yRule.start('hours')} height={yTime(typicalDay.startWorkTime)}

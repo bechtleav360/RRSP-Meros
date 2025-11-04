@@ -842,7 +842,8 @@ export function WorkDayDiagram(p: {
       onPointerDown={dd.handlePointerDown}
       onPointerMove={dd.handlePointerMove}
       onPointerUp={dd.handlePointerUp}
-      onClick={doubleTap.onClick}>
+      onClick={doubleTap.onClick}
+      role="img">
 
       <TypicalDay x={xRule.start('content')} width={xRule.size('content')} baseY={yRule.start('content')} maxY={y(maxHour)} typicalDay={typicalDay} yTime={yTime} />
 
@@ -1322,8 +1323,22 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
     width -= 5;
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onClick;
+    }
+  };
+
+  const handleButtonKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onButtonClick;
+    }
+  };
+
   return (
-    <g className={className} onClick={onClick}>
+    <g className={className} role="button" tabIndex={0} cursor="pointer" onClick={onClick} onKeyDown={handleKeyDown}>
       <rect x={x} width={width} y={y} height={height} stroke-dasharray={isExtension ? "10 5" : undefined} style={{ stroke: overlaps ? "red" : undefined }} />
       {leftColor && <rect x={x - 2} width={2} y={y} height={height} fill={leftColor} stroke={leftColor} className="billable" />}
       {height > 12 && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - 40} style={{ fontSize: "12px" }}>{title}</TextEllipsis>}
@@ -1334,8 +1349,8 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
       {comment && height > 31 && <TextEllipsis style={{ fill: "black", fontSize: "12px" }} transform={translate(x, y - 4)} x={textXMargin} y={31} maxWidth={width - textXMargin}>{comment}</TextEllipsis>}
       {button && <>
         <path transform={translate(x + xOffset + 1, y) + scale(.05, .05)} enableBackground="true"
-          d={iconButton as string} onClick={onButtonClick} />
-        <rect className="copy" x={x + xOffset + 1} width={24} y={y} height={24} onClick={onButtonClick} />
+          d={iconButton as string} onClick={onButtonClick} role="button" tabIndex={0} cursor="pointer" onKeyDown={handleButtonKeyDown} />
+        <rect className="copy" x={x + xOffset + 1} width={24} y={y} height={24} onClick={onButtonClick} role="button" tabIndex={0} cursor="pointer" onKeyDown={handleButtonKeyDown} />
       </>}
       <title>{title + (comment ? "\n" + comment : "")}</title>
       {showCircleButtons ?
