@@ -361,13 +361,13 @@ export namespace ProjectClient {
 
 
   export function addProjectItem(phase: ProjectTab, item: ProjectItem): void {
-    if (ProjectItems[phase] && ProjectItems[phase]!.some(pi => pi.title == item.title))
+    if (projectItems[phase] && projectItems[phase]!.some(pi => pi.title == item.title))
       return;
-    var a = ProjectItems[phase];
+    var a = projectItems[phase];
     if (a)
       a.push(item);
     else
-      ProjectItems[phase] = [item];
+      projectItems[phase] = [item];
   }
 
   export namespace Options {
@@ -445,19 +445,19 @@ export function SyncTypeIcon(p: { syncType: string }): React.JSX.Element {
   }
 }
 
-const ProjectItems: { [P in ProjectTab]?: ProjectClient.ProjectItem[] } = {};
+const projectItems: { [P in ProjectTab]?: ProjectClient.ProjectItem[] } = {};
 
 export function ProjectItemsComponent(p: { tab: ProjectTab, ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
-  const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.tab]?.orderBy(i => i.order).firstOrNull()?.title);
+  const [selected, setSelected] = React.useState<string | undefined>(projectItems[p.tab]?.orderBy(i => i.order).firstOrNull()?.title);
 
-  var selectedItem = ProjectItems[p.tab]?.single(item => item.title == selected);
+  var selectedItem = projectItems[p.tab]?.single(item => item.title == selected);
 
   return (<div>
     <div className='row'>
       <div className='col-2 px-1' style={{ overflow: 'hidden' }}>
         <nav className="nav nav-pills flex-column">
-          {ProjectItems[p.tab]?.orderBy(item => item.order).map(item =>
+          {projectItems[p.tab]?.orderBy(item => item.order).map(item =>
             <LinkButton
               key={item.title}
               className={classes('nav-link p-1', selected == item.title ? "active" : "")}
