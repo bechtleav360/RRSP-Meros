@@ -1,4 +1,5 @@
 using Meros.Risk;
+using System.Text.RegularExpressions;
 
 namespace Meros.PortfolioExt;
 
@@ -6,8 +7,8 @@ namespace Meros.PortfolioExt;
 public class InitiationRequestPropertyEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100), IdentifierValidator(IdentifierType.Ascii)]
-    public string Key { get; set; }
+    [StringLengthValidator(Max = 100)]
+    public string ShortName { get; set; }
 
     [StringLengthValidator(Max = 300)]
     public string DisplayName { get; set; }
@@ -26,7 +27,7 @@ public class InitiationRequestPropertyEntity : Entity
     public MList<InitRequestPropertyOptionEmbedded> Options { get; set; } = new MList<InitRequestPropertyOptionEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Key);
+    public override string ToString() => As.Expression(() => ShortName);
 }
 
 public enum InitiationRequestPropertyType
@@ -46,11 +47,20 @@ public static class InitiationRequestPropertyOperation
 
 public class InitRequestPropertyOptionEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Max = 100), IdentifierValidator(IdentifierType.Ascii)]
+    [StringLengthValidator(Max = 100), NotNullValidator(DisabledInModelBinder = true)]
     public string Key { get; set; }
 
     [StringLengthValidator(Max = 300)]
     public string DisplayName { get; set; }
+
+    static Regex regex = new Regex("[^a-zA-Z0-9]");
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        if (DisplayName.HasText() && Key.IsNullOrEmpty())
+            Key = regex.Replace(DisplayName, "").ToLower().Trim().TryStart(100);
+
+        base.PreSaving(ctx);
+    }
 }
 
 

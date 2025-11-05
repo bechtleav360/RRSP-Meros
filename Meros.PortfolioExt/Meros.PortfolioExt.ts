@@ -125,7 +125,7 @@ export namespace InitiationRequestOperation {
 export const InitiationRequestPropertyEntity: Type<InitiationRequestPropertyEntity> = new Type<InitiationRequestPropertyEntity>("InitiationRequestProperty");
 export interface InitiationRequestPropertyEntity extends Entities.Entity {
   Type: "InitiationRequestProperty";
-  key: string;
+  shortName: string;
   displayName: string;
   helpText: string | null;
   placeholder: string | null;

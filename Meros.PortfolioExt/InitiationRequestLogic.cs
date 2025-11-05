@@ -61,7 +61,7 @@ public static class InitiationRequestLogic
             {
                 Entity = e,
                 e.Id,
-                e.Key,
+                e.ShortName,
                 e.DisplayName,
                 e.Type,
                 e.HelpText,

@@ -132,7 +132,7 @@ public class InitiationRequestEntity : Entity
             }
         }
 
-        if(pi.Name == nameof(CustomProperties) && ParentDomain != null && State == InitiationRequestState.Draft)
+        if(pi.Name == nameof(CustomProperties) && ParentDomain != null && State is InitiationRequestState.Draft or InitiationRequestState.Requested)
         {
             var properties = ParentDomain.RetrieveFromCache().Mixin<DomainInitMixin>().InitiationRequestProperties;
 
@@ -143,7 +143,7 @@ public class InitiationRequestEntity : Entity
                         return InitiationRequestMessage.ExtraProperty0.NiceToString(cp!.Property);
 
                     if (cp == null)
-                        return prop!.IsMandatory ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
+                        return prop!.IsMandatory && State == InitiationRequestState.Requested ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
 
                     return null;
                 }).Values.Where(a => a.HasText()).ToArray();
