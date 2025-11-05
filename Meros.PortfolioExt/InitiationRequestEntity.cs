@@ -9,6 +9,9 @@ public class InitiationRequestEntity : Entity
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
     public InitiationRequestState State { get; set; }
+
+    [AutoExpressionField]
+    public bool IsActive => As.Expression(() => State != InitiationRequestState.Approved && State != InitiationRequestState.Declined);
     
     public int? Priority { get; set; }
 

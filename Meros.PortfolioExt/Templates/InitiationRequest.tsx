@@ -220,11 +220,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 filterOptions: [
                   {
                     pinned: { column: 0, label: SearchMessage.Search.niceToString(), active: "WhenHasValue", splitValue: true },
-                    groupOperation: "Or",
-                    filters: [
-                      { token: "Name", operation: "Contains" },
-                      { token: "Goals", operation: "Contains" },
-                    ],
+                    token: "Name",
+                    operation: "Contains"
                   }
                 ],
                 orderOptions: [ /*For AutoComplete*/

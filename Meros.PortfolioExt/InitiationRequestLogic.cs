@@ -33,6 +33,7 @@ public static class InitiationRequestLogic
 
         sb.Include<InitiationRequestEntity>()
             .WithUniqueIndex(a => new { a.FromDomain }, where: a => a.IsLast)
+            .WithUniqueIndex(a => new { a.FromDomain }, where: a => a.IsActive)
             .WithUniqueIndexMList(a=>a.CustomProperties, mle => new { mle.Parent, mle.Element.Property })
             .WithIndexMList(a => a.EvaluationCriteriaValues, mle => new { mle.Parent, mle.Element.Criteria })
             .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
@@ -49,6 +50,7 @@ public static class InitiationRequestLogic
                 e.ParentDomain,
                 e.FromDomain,
                 e.TotalScore,
+                e.IsLast,
                 Shortcuts = e.Id,
             });
 
