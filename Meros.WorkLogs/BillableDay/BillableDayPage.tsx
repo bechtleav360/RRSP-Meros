@@ -103,12 +103,12 @@ const hourHeight = 30;
 
 function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEntity> }) {
 
-  function handleWorkClick(event: React.MouseEvent, wh: WorkLogEntity) {
+  function handleWorkClick(event: React.MouseEvent | React.KeyboardEvent, wh: WorkLogEntity) {
     Navigator.view(toLite(wh))
       .then(() => reload());
   }
 
-  function handleBillableClick(event: React.MouseEvent, bh: WorkLogEntity) {
+  function handleBillableClick(event: React.MouseEvent | React.KeyboardEvent, bh: WorkLogEntity) {
     Navigator.view(toLite(bh))
       .then(() => reload());
   }
