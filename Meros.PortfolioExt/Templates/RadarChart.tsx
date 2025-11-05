@@ -86,6 +86,7 @@ export function RadarChart({ projects, ...props }: RadarChartProps): React.JSX.E
       width={p.w + p.margin.left + p.margin.right}
       height={p.h + p.margin.top + p.margin.bottom}
       className={`radar`}
+      role="img"
     >
       <g transform={`translate(${p.w / 2 + p.margin.left}, ${p.h / 2 + p.margin.top})`}>
         <defs>

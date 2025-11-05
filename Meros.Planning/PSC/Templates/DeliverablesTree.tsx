@@ -91,7 +91,7 @@ export function DeliverablesTree(p: {
         width={chartWidth}
         height={chartHeight}
         shapeRendering={'crispEdges'}
-      >
+        role="img">
         <g key={"project" + p.project.id} transform={translate(projectStartX, yRule.end('margin'))} className="animated-rect">
           <rect className="animated-rect"
             rx={7}
@@ -233,6 +233,20 @@ function TreeItem(p: TreeItemProps) {
         fontSize={FONT_SIZE}
         fill={Color.parse(rectColor).opositePole().toString()}
         cursor={CURSOR}
+        role="button"
+        tabIndex={0}
+        onKeyDown={e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            p.handleClick(
+              {
+                ...e,
+                type: "click"
+              } as unknown as React.MouseEvent<SVGElement, MouseEvent>,
+              p.node
+            );
+          }
+        }}
         onClick={e => p.handleClick(e, p.node)}
       >
         {line}
@@ -283,7 +297,7 @@ function getProfilePhotoSVG(user: Lite<UserEntity>, size?: number) {
 
   if (!url) {
     var color = Options.getUserColor(user);
-    return <svg width={size} height={size} x={-size / 2} y={-size / 2}>
+    return <svg width={size} height={size} x={-size / 2} y={-size / 2} role="img" aria-label={user.toString()} >
       <circle cx={size / 2} cy={size / 2} r={size / 2} fill={color} strokeWidth={1} stroke="gray" />
 
       <text transform={translate(size / 5, size / 4 * 3)} fontSize={12}>{getUserInitials(user)}</text>
@@ -292,7 +306,7 @@ function getProfilePhotoSVG(user: Lite<UserEntity>, size?: number) {
 
   else if (isPromise(url)) {
     url.then(val => {
-      return <svg width={size} height={size}>
+      return <svg width={size} height={size} aria-hidden={true}>
         <defs>
           <clipPath id="circleView">
             <circle cx={size! / 2} cy={size! / 2} r={size! / 2} fill="#FFFFFF" />
@@ -307,7 +321,7 @@ function getProfilePhotoSVG(user: Lite<UserEntity>, size?: number) {
       </svg>;
     });
   } else {
-    return <svg width={size} height={size} x={-size} y={-size}>
+    return <svg width={size} height={size} x={-size} y={-size} aria-hidden={true}>
       <defs>
         <clipPath id="circleView">
           <circle cx={size / 2} cy={size / 2} r={size / 2} fill="#FFFFFF" />
@@ -388,7 +402,18 @@ function AddNewSibling(p: { node: DeliverableEntity, x: number, y: number, width
 
 function CollapseExpand(p:{x: number, y: number, width: number, height: number, isCollapsed: boolean, onClick: () => void}) {
 
-  return <svg x={p.x} y={p.y} width={p.width} height={p.height} cursor={CURSOR} onClick={e => p.onClick()} >
+  const handleKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      p.onClick();
+    }
+  };
+
+  return <svg x={p.x} y={p.y} width={p.width} height={p.height} cursor={CURSOR}
+    onClick={e => p.onClick()}
+    role="button"
+    tabIndex={0}
+    onKeyDown={handleKeyDown}>
     <rect x={2} y={2} width={p.width - 4} height={p.height - 4} fill={'white'} />
     <FontAwesomeIcon icon={p.isCollapsed ? "plus-square" : "minus-square"} width={16} height={16} x={0} y={0} fill={'blue'} />
   </svg>;
