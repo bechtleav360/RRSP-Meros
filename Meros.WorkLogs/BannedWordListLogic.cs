@@ -15,7 +15,7 @@ public static class BannedWordListLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        MixinDeclarations.AssertDeclared(typeof(CustomerEntity), typeof(CustomerMixin));
+        MixinDeclarations.AssertDeclared(typeof(CustomerEntity), typeof(WorkLogCustomerMixin));
 
         sb.Include<BannedWordListEntity>()
             .WithSave(BannedWordListOperation.Save)
