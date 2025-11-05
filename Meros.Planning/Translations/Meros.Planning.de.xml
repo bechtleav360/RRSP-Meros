@@ -76,8 +76,29 @@
     <Member Name="Other" Description="Andere" />
     <Member Name="Vacation" Description="Urlaub" />
   </Type>
+  <Type Name="AssumptionEntity" Description="Annahme">
+    <Member Name="Deadline" Description="Stichtag" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="IsRisk" Description="Ist das Risiko" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+    <Member Name="ValidatedBy" Description="Validiert von" />
+    <Member Name="ValidationStatus" Description="Status der Validierung" />
+  </Type>
   <Type Name="AssumptionMessage">
     <Member Name="RiskFromAssumption0" Description="Risiko aus der Annahme: {0}" />
+  </Type>
+  <Type Name="AssumptionOperation">
+    <Member Name="CreateRiskFromAssumption" Description="Risiko aus Annahme schaffen" />
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="AssumptionStatus" Description="Status der Annahme">
     <Member Name="Done" Description="Erledigt" />
@@ -138,6 +159,38 @@
     <Member Name="CreateBaseline" Description="Erstellen einer Baseline" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="ChangeRequestCommentEntity" Description="Kommentar zum Änderungsantrag" PluralDescription="Kommentare zum Änderungsantrag" Gender="m">
+    <Member Name="ChangeRequest" Description="Änderungsantrag" />
+    <Member Name="Comment" Description="Kommentar" />
+    <Member Name="Date" Description="Datum" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="ChangeRequestCommentOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ChangeRequestEntity" Description="Änderungsantrag" PluralDescription="Änderungsanträge" Gender="m">
+    <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
+    <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
+    <Member Name="Attachments" Description="Anhänge" />
+    <Member Name="Cost" Description="Kosten" />
+    <Member Name="CostEstimate" Description="Kostenschätzung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="ExactCost" Description="Genaue Kosten" />
+    <Member Name="GeneratedFile" Description="Generierte Datei" />
+    <Member Name="ImplementationRisks" Description="Risiken bei der Umsetzung" />
+    <Member Name="NonImplementationRisks" Description="Risiken bei Nichtumsetzung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="PlannedReleaseDate" Description="Geplantes Veröffentlichungsdatum" />
+    <Member Name="Priority" Description="Priorität" />
+    <Member Name="RequestDate" Description="Datum der Anfrage" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Status" Description="Status" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
   <Type Name="ChangeRequestFileType">
     <Member Name="Attachment" Description="Anhang" />
     <Member Name="ReportFile" Description="Berichtsdatei" />
@@ -146,6 +199,14 @@
     <Member Name="ChangeRequestTemplateNotFound" Description="Vorlage für Change Request nicht gefunden" />
     <Member Name="Comments" Description="Kommentare" />
     <Member Name="Generate" Description="Generieren" />
+  </Type>
+  <Type Name="ChangeRequestOperation">
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Generate" Description="Generieren" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ChangeRequestPriority" Description="Priorität des Change Request">
     <Member Name="High" Description="Hoch" />
@@ -157,6 +218,14 @@
     <Member Name="Declined" Description="Abgelehnt" />
     <Member Name="Draft" Description="Entwurf " />
     <Member Name="HandedOverToCustomer" Description="Übergabe an den Kunden" />
+  </Type>
+  <Type Name="ChangeRequestTemplateEntity" Description="Vorlage für Änderungsanträge" PluralDescription="Vorlagen für Änderungsanträge">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ChangeRequestTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="CharterEntity" Description="Auftrag" PluralDescription="Aufträge" Gender="m">
     <Member Name="Assumption" Description="Annahme" />
@@ -199,6 +268,26 @@
     <Member Name="Property" Description="Eigenschaft" />
     <Member Name="Text" Description="Text" />
   </Type>
+  <Type Name="ConstraintEntity" Description="Einschränkung" PluralDescription="Beschränkungen">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Event" Description="Veranstaltung" />
+    <Member Name="EventDate" Description="Datum der Veranstaltung" />
+    <Member Name="IsEvent" Description="Ist Ereignis" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ConstraintOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="DayPlanEntity" Description="Tagesplan" PluralDescription="Tagespläne" Gender="m">
     <Member Name="AvailableTime" Description="Verfügbare Zeit" />
     <Member Name="CalculateReminingTime" Description="Berechnung der Remanenzzeit" />
@@ -225,6 +314,23 @@
   </Type>
   <Type Name="DefaultWeeklyProjectPlanOperation">
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DeliverableEntity" Description="Ergebnis" PluralDescription="Ergebnise" Gender="n">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="DeliverableOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="DomainRolePlanningMixin">
@@ -340,80 +446,11 @@
     <Member Name="Save" Description="Speichern" />
     <Member Name="UpdateDefaultWeeklyPlan" Description="Standard-Wochenplan aktualisieren" />
   </Type>
-  <Type Name="ProjectAssumptionEntity" Description="Projektannahme" PluralDescription="Annahmen zum Projekt">
-    <Member Name="Deadline" Description="Deadline" />
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Domain" Description="Domäne" />
-    <Member Name="IsRisk" Description="Ist ein Risiko" />
-    <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Route" Description="Route" />
-    <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="UniqID" Description="Uniq-ID" />
-    <Member Name="ValidatedBy" Description="Prüfung durch" />
-    <Member Name="ValidationStatus" Description="Prüfungsstatus" />
-  </Type>
-  <Type Name="ProjectAssumptionOperation">
-    <Member Name="CreateRiskFromAssumption" Description="Risiko aus Annahme schaffen" />
-    <Member Name="CreateSibling" Description="Geschwister erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Move" Description="Bewegen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="ProjectBusinessCaseTemplateEntity" Description="Business Case-Vorlage für Projekte" PluralDescription="Business Case-Vorlagen für Projekte">
     <Member Name="Project" Description="Projekt" />
     <Member Name="Template" Description="Vorlage" />
   </Type>
   <Type Name="ProjectBusinessCaseTemplateOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectChangeRequestCommentEntity" Description="Kommentar zum Projektänderungsantrag" PluralDescription="Kommentare zum Projektänderungsantrag" Gender="m">
-    <Member Name="ChangeRequest" Description="Change request" />
-    <Member Name="Comment" Description="Kommentar" />
-    <Member Name="Date" Description="Datum" />
-    <Member Name="User" Description="Benutzer" />
-  </Type>
-  <Type Name="ProjectChangeRequestCommentOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectChangeRequestEntity" Description="Projekt change request" PluralDescription="Projekt change requests" Gender="n">
-    <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
-    <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
-    <Member Name="Attachments" Description="Anhänge" />
-    <Member Name="Cost" Description="Kosten" />
-    <Member Name="CostEstimate" Description="Kostenschätzung" />
-    <Member Name="Domain" Description="Domäne" />
-    <Member Name="ExactCost" Description="Genaue Kosten" />
-    <Member Name="GeneratedFile" Description="Generierte Datei" />
-    <Member Name="ImplementationRisks" Description="Risiken bei der Implementierung" />
-    <Member Name="NonImplementationRisks" Description="Risiken bei Nichtumsetzung" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="PlannedReleaseDate" Description="Geplantes Veröffentlichungsdatum" />
-    <Member Name="Priority" Description="Priorität" />
-    <Member Name="RequestDate" Description="Datum der Anfrage" />
-    <Member Name="Route" Description="Route" />
-    <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Status" Description="Status" />
-    <Member Name="Summary" Description="Zusammenfassung" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="UniqID" Description="Uniq-ID" />
-  </Type>
-  <Type Name="ProjectChangeRequestOperation">
-    <Member Name="Create" Description="Erstellen" />
-    <Member Name="CreateSibling" Description="Geschwister erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Generate" Description="Generieren" />
-    <Member Name="Move" Description="Bewegen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectChangeRequestTemplateEntity" Description="Vorlage für Projektänderungsanträge" PluralDescription="Vorlagen für Projektänderungsanträge">
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Template" Description="Vorlage" />
-  </Type>
-  <Type Name="ProjectChangeRequestTemplateOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -450,43 +487,6 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ProjectConstraintEntity" Description="Projektbeschränkung">
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Domain" Description="Domäne" />
-    <Member Name="Event" Description="Veranstaltung" />
-    <Member Name="EventDate" Description="Datum der Veranstaltung" />
-    <Member Name="IsEvent" Description="Ist Ereignis" />
-    <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="Owner" Description="Eigentümer" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Route" Description="Route" />
-    <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="UniqID" Description="Uniq-ID" />
-  </Type>
-  <Type Name="ProjectConstraintOperation">
-    <Member Name="CreateSibling" Description="Geschwister erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Move" Description="Bewegen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectDeliverableEntity" Description="Liefergegenstand" PluralDescription="Liefergegenstände" Gender="m">
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Domain" Description="Domäne" />
-    <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="Owner" Description="Eigentümer" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Route" Description="Route" />
-    <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="UniqID" Description="Uniq-ID" />
-  </Type>
-  <Type Name="ProjectDeliverableOperation">
-    <Member Name="CreateSibling" Description="Geschwister erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Move" Description="Bewegen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="ProjectPlanEmbedded" Description="Projektplan">
     <Member Name="Label" Description="Label" />
     <Member Name="Project" Description="Projekt" />
@@ -515,54 +515,6 @@
   <Type Name="ProjectPlanOperation">
     <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectRequirementEntity" Description="Projektanforderung" PluralDescription="Anforderungen an das Projekt">
-    <Member Name="AcceptanceCriteria" Description="Akzeptanzkriterien" />
-    <Member Name="CreationDate" Description="Erstellungsdatum" />
-    <Member Name="Dependencies" Description="Abhängigkeiten" />
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Domain" Description="Domäne" />
-    <Member Name="Estimation" Description="Schätzung" />
-    <Member Name="InOut" Description="IN / OUT" />
-    <Member Name="Order" Description="Reihenfolge" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Priority" Description="Priorität" />
-    <Member Name="Route" Description="Route" />
-    <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Source" Description="Quelle" />
-    <Member Name="Status" Description="Status" />
-    <Member Name="TargetGoals" Description="Zielvorgaben" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="Type" Description="Typ" />
-    <Member Name="UniqID" Description="Uniq-ID" />
-  </Type>
-  <Type Name="ProjectRequirementOperation">
-    <Member Name="CreateSibling" Description="Geschwister erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Move" Description="Bewegen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectServiceEntity" Description="Projektdienstleistung">
-    <Member Name="AssignedTo" Description="Zugewiesen an" />
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Domain" Description="Domäne" />
-    <Member Name="Estimation" Description="Schätzung" />
-    <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Route" Description="Route" />
-    <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
-    <Member Name="UniqID" Description="Uniq-ID" />
-  </Type>
-  <Type Name="ProjectServiceMessage">
-    <Member Name="CalculateEstimation" Description="Schätzung berechnen" />
-  </Type>
-  <Type Name="ProjectServiceOperation">
-    <Member Name="CreateSibling" Description="Geschwister erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="ImportServiceTemplate" Description="Service-Vorlage importieren" />
-    <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectSprintMixin">
@@ -642,8 +594,8 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PSCImportModel" Description="PSC-Import">
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="File" Description="Datei" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="UpdateExistingRecords" Description="Aktualisieren vorhandener Datensätze" />
   </Type>
   <Type Name="PSCImportResultModel" Description="Ergebnis des PSC-Imports">
@@ -794,6 +746,26 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="RequirementEntity" Description="Anforderung">
+    <Member Name="AcceptanceCriteria" Description="Akzeptanzkriterien" />
+    <Member Name="CreationDate" Description="Erstellungsdatum" />
+    <Member Name="Dependencies" Description="Abhängigkeiten" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="InOut" Description="EIN / AUS" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Priority" Description="Priorität" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Source" Description="Quelle" />
+    <Member Name="Status" Description="Status" />
+    <Member Name="TargetGoals" Description="Zielvorgaben" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Type" Description="Art" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
   <Type Name="RequirementFilterModel" Description="Anforderungsfilter">
     <Member Name="Scope" Description="Umfang" />
   </Type>
@@ -803,6 +775,12 @@
     <Member Name="PlanValue" Description="Planwert" />
     <Member Name="RiskFactor" Description="Risikofaktor" />
     <Member Name="Summary" Description="Zusammenfassung" />
+  </Type>
+  <Type Name="RequirementOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="RequirementPriority" Description="Priorität der Anforderung">
     <Member Name="CouldHave" Description="Could have" />
@@ -921,13 +899,35 @@
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="WorkPackage" Description="Arbeitspaket" />
   </Type>
+  <Type Name="ServiceEntity" Description="Dienstleistung">
+    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
   <Type Name="ServiceEstimationModel" Description="Service-Schätzung">
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="HoursPerWeek" Description="Stunden pro Woche" />
     <Member Name="NumberOfWeeks" Description="Anzahl der Wochen" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="TotalValue" Description="Gesamtwert" />
+  </Type>
+  <Type Name="ServiceMessage">
+    <Member Name="CalculateEstimation" Description="Schätzung berechnen" />
+  </Type>
+  <Type Name="ServiceOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="ImportServiceTemplate" Description="Servicevorlage importieren" />
+    <Member Name="Move" Description="Bewegen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ServiceTemplateEntity" Description="Service-Vorlage">
     <Member Name="Description" Description="Beschreibung" />

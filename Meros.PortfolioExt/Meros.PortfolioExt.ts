@@ -411,8 +411,6 @@ export namespace ProjectInitiationMessage {
   export const Title: MessageKey = new MessageKey("ProjectInitiationMessage", "Title");
   export const Parent0: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent0");
   export const From0: MessageKey = new MessageKey("ProjectInitiationMessage", "From0");
-  export const CustomPropertiesRemoved: MessageKey = new MessageKey("ProjectInitiationMessage", "CustomPropertiesRemoved");
-  export const TheFollowingPropertiesWereRemovedBecauseTheyAreNotDefinedInTheParentProgramOrPortfolio: MessageKey = new MessageKey("ProjectInitiationMessage", "TheFollowingPropertiesWereRemovedBecauseTheyAreNotDefinedInTheParentProgramOrPortfolio");
   export const Parent01DefinesNoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent01DefinesNoCustomProperties");
   export const ParentNotSet: MessageKey = new MessageKey("ProjectInitiationMessage", "ParentNotSet");
   export const CleanExtraProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "CleanExtraProperties");

@@ -330,8 +330,6 @@ public enum ProjectInitiationMessage
     Parent0,
     [Description("From {0}")]
     From0,
-    CustomPropertiesRemoved, 
-    TheFollowingPropertiesWereRemovedBecauseTheyAreNotDefinedInTheParentProgramOrPortfolio,
     [Description("Parent ")]
     Parent01DefinesNoCustomProperties,
     ParentNotSet,
