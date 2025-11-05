@@ -221,26 +221,38 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
         new ConstructFrom<ProjectEntity>(InitiationRequestOperation.CreateInitiationRequestFromProject)
         {
             ToStates = { InitiationRequestState.Draft },
-            Construct = (e, _) => new InitiationRequestEntity
+            Construct = (e, _) =>
             {
-                FromDomain = e.ToLite(),
-                Title = e.Name,
-                Manager = e.Manager,
-                AverageDailyRate = e.AverageDailyRate,
-                State = InitiationRequestState.Draft,
+                if (Database.Query<InitiationRequestEntity>().Where(a => a.FromDomain.Is(e) && a.IsActive).Any())
+                    throw new ApplicationException(InitiationRequestMessage._0AlreadyHasActiveInitiationRequest.NiceToString(e));
+
+                return new InitiationRequestEntity
+                {
+                    FromDomain = e.ToLite(),
+                    Title = e.Name,
+                    Manager = e.Manager,
+                    AverageDailyRate = e.AverageDailyRate,
+                    State = InitiationRequestState.Draft,
+                };
             },
         }.Register();
 
         new ConstructFrom<ProgramEntity>(InitiationRequestOperation.CreateInitiationRequestFromProgram)
         {
             ToStates = { InitiationRequestState.Draft },
-            Construct = (e, _) => new InitiationRequestEntity
+            Construct = (e, _) =>
             {
-                FromDomain = e.ToLite(),
-                Title = e.Name,
-                Manager = e.Manager,
-                AverageDailyRate = e.AverageDailyRate,
-                State = InitiationRequestState.Draft,
+                if (Database.Query<InitiationRequestEntity>().Where(a => a.FromDomain.Is(e) && a.IsActive).Any())
+                    throw new InvalidOperationException(InitiationRequestMessage._0AlreadyHasActiveInitiationRequest.NiceToString(e));
+
+                return new InitiationRequestEntity
+                {
+                    FromDomain = e.ToLite(),
+                    Title = e.Name,
+                    Manager = e.Manager,
+                    AverageDailyRate = e.AverageDailyRate,
+                    State = InitiationRequestState.Draft,
+                };
             },
         }.Register();
 
@@ -257,7 +269,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
                 if (e.IsNew)
                 {
                     Database.Query<InitiationRequestEntity>()
-                        .Where(a => a.FromDomain.Is(e.FromDomain) & a.IsLast)
+                        .Where(a => a.FromDomain.Is(e.FromDomain) && a.IsLast)
                         .UnsafeUpdate()
                         .Set(a => a.IsLast, a => false)
                         .Execute();
@@ -396,7 +408,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
                 if (e.IsLast)
                 {
                     Database.Query<InitiationRequestEntity>()
-                        .Where(a => a.FromDomain.Is(e.FromDomain) & a.IsLast)
+                        .Where(a => a.FromDomain.Is(e.FromDomain))
                         .OrderByDescending(a => a.CreationDate)
                         .Take(1)
                         .UnsafeUpdate()

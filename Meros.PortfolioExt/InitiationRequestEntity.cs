@@ -174,7 +174,9 @@ public enum InitiationRequestMessage
     [Description("Missing mandatory property '{0}'")]
     MissingMandatoryProperty0,
     [Description("Invalid value '{0}' in property '{1}'")]
-    InvalidValue0InProperty1
+    InvalidValue0InProperty1,
+    [Description("'{0}' already has active initiation requests")]
+    _0AlreadyHasActiveInitiationRequest,
 }
 
 public enum EvaluationValue

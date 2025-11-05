@@ -104,6 +104,7 @@ export namespace InitiationRequestMessage {
   export const ExtraProperty0: MessageKey = new MessageKey("InitiationRequestMessage", "ExtraProperty0");
   export const MissingMandatoryProperty0: MessageKey = new MessageKey("InitiationRequestMessage", "MissingMandatoryProperty0");
   export const InvalidValue0InProperty1: MessageKey = new MessageKey("InitiationRequestMessage", "InvalidValue0InProperty1");
+  export const _0AlreadyHasActiveInitiationRequest: MessageKey = new MessageKey("InitiationRequestMessage", "_0AlreadyHasActiveInitiationRequest");
 }
 
 export namespace InitiationRequestOperation {
