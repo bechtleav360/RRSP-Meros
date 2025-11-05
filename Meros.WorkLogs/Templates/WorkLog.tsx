@@ -477,9 +477,9 @@ export function WorkDayDiagram(p: {
 
   const doubleTap = useDoubleTap<SVGElement>(handleDoubleClick)
 
-  function handleOtherWorkClick(event: React.MouseEvent, wh: WorkLogEntity) {
+  function handleOtherWorkClick(event: React.MouseEvent | React.KeyboardEvent, wh: WorkLogEntity) {
 
-    if (event.ctrlKey || event.button == 1) {
+    if (event.ctrlKey || (event as React.MouseEvent).button == 1) {
       Navigator.view(toLite(wh))
         .then(() => reload());
     }
@@ -509,7 +509,7 @@ export function WorkDayDiagram(p: {
     }
   }
 
-  function handleOnClickClone(e: React.MouseEvent<SVGGElement>, workLog: WorkLogEntity) {
+  function handleOnClickClone(e: React.MouseEvent | React.KeyboardEvent, workLog: WorkLogEntity) {
 
     if (log.isNew) {
       log.startTime = workLog.startTime;
@@ -1304,11 +1304,11 @@ function getUserLite(dityOid: string): Promise<Lite<UserEntity> | string> {
 export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isExtension }: {
   className: string, title: string, project?: Lite<ProjectEntity>, comment?: string,
   x: number, y: number, width: number, height: number,
-  onClick?: (e: React.MouseEvent<SVGGElement>) => void;
+  onClick?: (e: React.MouseEvent | React.KeyboardEvent) => void;
   overlaps?: boolean,
   button?: "regular" | "solid",
   buttonAlignment?: "right" | "left" | undefined,
-  onButtonClick?: (e: React.MouseEvent<SVGGElement>) => void;
+  onButtonClick?: (e: React.MouseEvent | React.KeyboardEvent) => void;
   showCircleButtons?: boolean;
   leftColor?: string;
   isExtension?: boolean;
@@ -1326,14 +1326,14 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
   const handleKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      onClick;
+      onClick?.(e);
     }
   };
 
-  const handleButtonKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+  const handleButtonKeyDown = (e: React.KeyboardEvent<SVGPathElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      onButtonClick;
+      onButtonClick?.(e);
     }
   };
 
