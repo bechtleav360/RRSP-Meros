@@ -6,73 +6,68 @@ import { classes } from "@framework/Globals";
 import { FontAwesomeIcon } from "@framework/Lines";
 
 export function WizardHeaderEnum<TEnum extends string>(p: {
-    enumType: EnumType<TEnum>;
-    currentValue: TEnum;
-    onStepClick?: (step: TEnum) => void;
+  enumType: EnumType<TEnum>;
+  currentValue: TEnum;
+  onStepClick?: (step: TEnum) => void;
 }): React.ReactElement {
 
-    const values = p.enumType.values();
+  const values = p.enumType.values();
 
-    const currentIndex = values.indexOf(p.currentValue);
-    return <WizardHeader values={values} currentIndex={currentIndex}
-        onStepClick={p.onStepClick ? ((index) => p.onStepClick!(values[index])) : undefined} />
+  const currentIndex = values.indexOf(p.currentValue);
+  return <WizardHeader values={values} currentIndex={currentIndex}
+    onStepClick={p.onStepClick ? ((index) => p.onStepClick!(values[index])) : undefined} />
 }
 
 export function WizardHeader(p: {
-    values: React.ReactNode[];
-    currentIndex: number;
-    onStepClick?: (step: number) => void;
+  values: React.ReactNode[];
+  currentIndex: number;
+  onStepClick?: (step: number) => void;
 }): React.ReactElement {
 
 
-    const { size, setContainer } = useSize();
+  const { size, setContainer } = useSize();
 
-    //   const getProgressPercentage = () => {
-    //     const progressRatio = (p.currentIndex) / (p.values.length - 1);
-    //     var width = size?.width ?? 0;
-    //     return Math.min(progressRatio * width, width);
-    //   };
-    const circleDiameter = 35; // px, match your CSS
+  //   const getProgressPercentage = () => {
+  //     const progressRatio = (p.currentIndex) / (p.values.length - 1);
+  //     var width = size?.width ?? 0;
+  //     return Math.min(progressRatio * width, width);
+  //   };
+  const circleDiameter = 35; // px, match your CSS
 
-    const getProgressPercentage = () => {
-      if (!size?.width || p.values.length <= 1) return 0;
-    
-      const containerWidth = size.width;
-      const stepSpacing = (containerWidth - circleDiameter) / (p.values.length - 1);
-    
-      const progressPx = p.currentIndex * stepSpacing;
-      return (progressPx / containerWidth) * 100;
-    };
-    return (
-        <div className="pmflex-progress-bar" ref={setContainer}>
-            <div className="pmflex-progress-line"
-                 style={{
-                    width: `${getProgressPercentage()}%`,
-                  }}
-            ></div>
+  const getProgressPercentage = () => {
+    if (!size?.width || p.values.length <= 1) return 0;
 
-            {p.values.map((step, index) => (
-              <button
-                    key={String(step)}
-                type="button"
-                className={classes(
-                  "pmflex-step",
-                  p.currentIndex === index ? "active" :
-                    p.currentIndex > index ? "completed" : null
-                )}
-                aria-current={p.currentIndex === index ? "step" : undefined}
-                    aria-label={`${index + 1} ${step}`}
-                onClick={() => p.onStepClick?.(index)}>
-                    <span>
-                  {p.currentIndex > index ? (
-                    <FontAwesomeIcon aria-hidden={true} icon="check" />
-                  ) : (
-                    index + 1
-                  )}
-                    </span>
-                    <div className="pmflex-step-label">{step}</div>
-              </button>
-            ))}
-        </div>
-    );
+    const containerWidth = size.width;
+    const stepSpacing = (containerWidth - circleDiameter) / (p.values.length - 1);
+
+    const progressPx = p.currentIndex * stepSpacing;
+    return (progressPx / containerWidth) * 100;
+  };
+  return (
+    <div className="pmflex-progress-bar" ref={setContainer}>
+      <div className="pmflex-progress-line"
+        style={{
+          width: `${getProgressPercentage()}%`,
+        }}
+      ></div>
+
+      {p.values.map((step, index) => (
+        <button key={String(step)}
+          type="button"
+          className={classes(
+            "pmflex-step",
+            p.currentIndex === index ? "active" :
+              p.currentIndex > index ? "completed" : null
+          )}
+          aria-current={p.currentIndex === index ? "step" : undefined}
+          aria-label={`${index + 1} ${step}`}
+          onClick={() => p.onStepClick?.(index)}>
+          <span>
+            {p.currentIndex > index ? <FontAwesomeIcon aria-hidden={true} icon="check" /> : (index + 1)}
+          </span>
+          <div className="pmflex-step-label">{step}</div>
+        </button>
+      ))}
+    </div>
+  );
 }

@@ -193,23 +193,7 @@ export namespace PortfolioExtClient {
       }
     });
 
-    Finder.addSettings({
-      queryName: GoalEntity,
-      formatters: {
-        'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
-          <div style={{ textAlign: 'center' }}>
-            <LinkButton title={MeetingProtocolEntity.nicePluralName()}
-              onClick={e => {
-                Finder.explore({
-                  queryName: MeetingProtocolEntity,
-                  filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
-                });
-              }}>
-              <FontAwesomeIcon aria-hidden={true} icon='handshake' color='gray' />
-            </LinkButton>
-          </div>, false)
-      }
-    });
+
 
     Finder.formatRules.push({
       name: "OKRProgress",
@@ -267,23 +251,7 @@ export namespace PortfolioExtClient {
     });
 
 
-    Finder.addSettings({
-      queryName: InitiationRequestEntity,
-      formatters: {
-        'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
-          <div style={{ textAlign: 'center' }}>
-            <LinkButton title={MeetingProtocolEntity.nicePluralName()}
-              onClick={e => {
-                Finder.explore({
-                  queryName: MeetingProtocolEntity,
-                  filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
-                });
-              }}>
-              <FontAwesomeIcon aria-hidden={true} icon='handshake' color='gray' />
-            </LinkButton>
-          </div>, false)
-      }
-    });
+
 
     Finder.addSettings({
       queryName: PortfolioQuery.Domains,

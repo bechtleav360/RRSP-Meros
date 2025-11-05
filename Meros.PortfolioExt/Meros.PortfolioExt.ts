@@ -279,8 +279,8 @@ export namespace PortfolioGlobalConfigurationOperation {
 export const PortfolioRelationshipEntity: Type<PortfolioRelationshipEntity> = new Type<PortfolioRelationshipEntity>("PortfolioRelationship");
 export interface PortfolioRelationshipEntity extends Entities.Entity {
   Type: "PortfolioRelationship";
-  source: Entities.Lite<Entities.Entity>;
-  target: Entities.Lite<Entities.Entity>;
+  source: Entities.Lite<Project.IDomainEntity>;
+  target: Entities.Lite<Project.IDomainEntity>;
   type: PortfolioRelationshipType;
   description: string | null;
 }
@@ -412,8 +412,9 @@ export namespace ProjectInitiationMessage {
   export const Parent0: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent0");
   export const From0: MessageKey = new MessageKey("ProjectInitiationMessage", "From0");
   export const Parent01DefinesNoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent01DefinesNoCustomProperties");
-  export const ParentNotSet: MessageKey = new MessageKey("ProjectInitiationMessage", "ParentNotSet");
-  export const CleanExtraProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "CleanExtraProperties");
+  export const NoParentDomainSelected: MessageKey = new MessageKey("ProjectInitiationMessage", "NoParentDomainSelected");
+  export const NoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "NoCustomProperties");
+  export const PleaseSelectTheParentDomainToRevealTheCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseSelectTheParentDomainToRevealTheCustomProperties");
 }
 
 export const ProjectPrioritizationEntity: Type<ProjectPrioritizationEntity> = new Type<ProjectPrioritizationEntity>("ProjectPrioritization");

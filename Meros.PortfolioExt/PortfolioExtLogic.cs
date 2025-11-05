@@ -140,12 +140,11 @@ public static class PortfolioExtLogic
     }
 
     [AutoExpressionField]
-    public static bool PolyInCondition(this Entity entity, TypeConditionSymbol typeConditions) =>
+    public static bool PolyInCondition(this IDomainEntity entity, TypeConditionSymbol typeConditions) =>
     As.Expression(() =>
     entity is PortfolioEntity ? ((PortfolioEntity)entity).InCondition(typeConditions) :
     entity is ProgramEntity ? ((ProgramEntity)entity).InCondition(typeConditions) :
     entity is ProjectEntity ? ((ProjectEntity)entity).InCondition(typeConditions) :
-    entity is InitiationRequestEntity ? ((InitiationRequestEntity)entity).InCondition(typeConditions) :
     false
     );
 

@@ -6,11 +6,11 @@ namespace Meros.PortfolioExt;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PortfolioRelationshipEntity : Entity
 {
-    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
-    public Lite<Entity> Source { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity))]
+    public Lite<IDomainEntity> Source { get; set; }
 
-    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
-    public Lite<Entity> Target { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity))]
+    public Lite<IDomainEntity> Target { get; set; }
     
     public PortfolioRelationshipType Type { get; set; }
 

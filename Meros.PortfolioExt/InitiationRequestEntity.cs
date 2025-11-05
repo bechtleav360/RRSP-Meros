@@ -120,10 +120,10 @@ public class InitiationRequestEntity : Entity
     {
         if(pi.Name == nameof(ParentDomain))
         {
-            if (State is InitiationRequestState.Approved)
+            if (State != InitiationRequestState.Draft)
             {
                 if (ParentDomain == null)
-                    return ValidationMessage._0IsEmpty.NiceToString(pi.NiceName());
+                    return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
             }
 
             if(ParentDomain is Lite<ProgramEntity> && FromDomain is Lite<ProgramEntity>)
@@ -333,10 +333,11 @@ public enum ProjectInitiationMessage
     Parent0,
     [Description("From {0}")]
     From0,
-    [Description("Parent ")]
+    [Description("Parent {0} {1} defines no custom properties.")]
     Parent01DefinesNoCustomProperties,
-    ParentNotSet,
-    CleanExtraProperties,
+    NoParentDomainSelected,
+    NoCustomProperties,
+    PleaseSelectTheParentDomainToRevealTheCustomProperties,
 }
 
 public class InitiationRequestCustomPropertyEmbedded : EmbeddedEntity

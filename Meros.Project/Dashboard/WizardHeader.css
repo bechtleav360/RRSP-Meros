@@ -73,7 +73,7 @@
     white-space: nowrap;
     color: var(--bs-gray-600, #6c757d);
     font-weight: 500;
-    width: 120px;
+    /*width: 120px;*/
 }
 
 .pmflex-step.active .pmflex-step-label {

@@ -51,7 +51,6 @@ public static class InitiationRequestLogic
                 e.FromDomain,
                 e.TotalScore,
                 e.IsLast,
-                Shortcuts = e.Id,
             });
 
 

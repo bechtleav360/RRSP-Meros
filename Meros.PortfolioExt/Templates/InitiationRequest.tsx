@@ -4,7 +4,8 @@ import {
   EvaluationValue, PlannedBudgetEntity, PlannedCapacityEntity, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity,
   PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage, InitiationRequestEntity,
   PortfolioRelationshipEntity, InitiationRequestMessage, InitiationRequestOperation, InitiationRequestPropertyEntity,
-  InitiationRequestQuery
+  InitiationRequestQuery,
+  InitiationRequestState
 } from "../Meros.PortfolioExt";
 import PortfolioHtmlEditor from "./PortfolioHtmlEditor";
 import { useAPI, useForceUpdate, useVersion } from "../../../Framework/Signum/React/Hooks";
@@ -24,6 +25,7 @@ import { PortfolioExtClient } from "../PortfolioExtClient";
 import { getTypeInfo } from "@framework/Reflection";
 import { InitiationRequestCustomProperties } from "./InitiationRequestCustomProperties";
 import { LinkButton } from "@framework/Basics/LinkButton";
+import { classes } from "@framework/Globals";
 
 export interface WizardStepInfo {
   id: number;
@@ -186,8 +188,13 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
   return (
     <div className="pmflex-wizard">
       {/* Progress Indicator */}
-      <div className="pmflex-progress-container">
+      <div className="pmflex-progress-container" style={{ marginRight: "10%" }}>
         <WizardHeader currentIndex={currentStep - 1} values={steps.values().map(a => a.title).toArray()} onStepClick={(index) => goToStep(index + 1)} />
+      </div>
+      <div className={classes("pmflex-status",
+        ctx.value.state == "EvaluationFinished" || ctx.value.state == "InEvaluation" ? "text-info": 
+        ctx.value.state == "Approved" ? "text-success" : ctx.value.state == "Declined" ? "text-danger" : undefined)}>
+        {InitiationRequestState.niceToString(ctx.value.state)}
       </div>
 
       {/* Wizard Content */}
@@ -373,8 +380,9 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           {
             parentDomain == null ?
               <div className="pmflex-section-header">
-                <div className="pmflex-section-title text-danger">{ProjectInitiationMessage.ParentNotSet.niceToString()}</div>
-              </div>
+                <div className="pmflex-section-title text-warning"><FontAwesomeIcon icon="hand" /> {ProjectInitiationMessage.NoParentDomainSelected.niceToString()}</div>
+            <div className="pmflex-section-description">{ProjectInitiationMessage.PleaseSelectTheParentDomainToRevealTheCustomProperties.niceToString()}</div>
+          </div>
               :
               properties == undefined ?
                 <div className="pmflex-section-header">
@@ -382,20 +390,16 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 </div>
                 :
                 properties.length == 0 ?
-                  <div className="pmflex-section-header">
-                    <div className="pmflex-section-title text-success">{ProjectInitiationMessage.Parent01DefinesNoCustomProperties.niceToString(
+                 <div className="pmflex-section-header">
+                    <div className="pmflex-section-title text-success"><FontAwesomeIcon icon="check" /> {ProjectInitiationMessage.NoCustomProperties.niceToString()}</div>
+                    <div className="pmflex-section-description">{
+                      ProjectInitiationMessage.Parent01DefinesNoCustomProperties.niceToString().formatHtml(
                       getTypeInfo(ctx.value.parentDomain!.EntityType).niceName,
-                      getToString(ctx.value.parentDomain)
+                    <strong>{getToString(ctx.value.parentDomain)}</strong>
                     )}</div>
-                  </div> :
+                </div> :
 
                   <div>
-                    {ctx.value.customProperties.some(a => !properties.some(p => is(p, a.element.property))) && <div>
-                      <LinkButton title={undefined} onClick={cleanProperties} className="text-danger">
-                        <FontAwesomeIcon icon="recycle" className="me-2" />{ProjectInitiationMessage.CleanExtraProperties.niceToString()}
-                      </LinkButton>
-                    </div>
-                    }
                     <InitiationRequestCustomProperties ctx={ctxD} properties={properties} />
                   </div>
 
@@ -410,7 +414,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               <SearchControl showTitle="h4" title={InitiationRequestMessage.Outgoing.niceToString()}
                 findOptions={{
                   queryName: PortfolioRelationshipEntity,
-                  filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value, frozen: true }],
+                  filterOptions: [{ token: PortfolioRelationshipEntity.token(a => a.source), value: ctx.value.fromDomain, frozen: true }],
                 }}
               />
               <SearchControl showTitle="h4" title={InitiationRequestMessage.Incoming.niceToString()}
