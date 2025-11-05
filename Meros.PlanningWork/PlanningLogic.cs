@@ -150,46 +150,16 @@ public static class PlanningLogic
         CharterLogic.Start(sb, getProjectCharterReportTemplateConfig);
     }
 
+  
+
     public static void RegisterTypeConditions()
     {
         DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.ProjectPlans.Select(a => a.Project), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.ProjectPlans[0].Project));
         DomainRoleLogic.RegisterDomain<EventEntity>(e => e.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<RASCIMatrixEntity>(r => r.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<RASCIMatrixTaskEntity>(rt => rt.Parent!.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<GoalEntity>(pg => pg.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterParentsDomain<GoalEntity>(DomainCondition.ByParentDomain, sr => sr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning, compile: true);
-        DomainRoleLogic.RegisterChildrenDomain<GoalEntity>(DomainCondition.ByChildrenDomain, sr => sr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning, compile: true);
-        DomainRoleLogic.RegisterDomain<RequirementEntity>(pr => pr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<AssumptionEntity>(pa => pa.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ServiceEntity>(ps => ps.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-
-        TypeConditionLogic.Register(DomainCondition.Domain_Read, (ServiceTemplateEntity st) => st.Domain != null &&
-            st.Domain.Entity.MyMember()!.Role!.Entity.Mixin<DomainRolePlanningMixin>().Planning != AccessLevel.None);
-        TypeConditionLogic.Register(DomainCondition.Domain_Write, (ServiceTemplateEntity st) => st.Domain != null &&
-            st.Domain.Entity.MyMember()!.Role!.Entity.Mixin<DomainRolePlanningMixin>().Planning >= AccessLevel.Write);
-        TypeConditionLogic.Register(DomainCondition.Domain_Admin, (ServiceTemplateEntity st) => st.Domain != null &&
-            st.Domain.Entity.MyMember()!.Role!.Entity.Mixin<DomainRolePlanningMixin>().Planning >= AccessLevel.Admin);
-
-        DomainRoleLogic.RegisterDomain<DeliverableEntity>(pd => pd.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ConstraintEntity>(pc => pc.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ChangeRequestEntity>(pcr => pcr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ChangeRequestCommentEntity>(pcrc => pcrc.ChangeRequest.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ChangeRequestTemplateEntity>(pcrt => pcrt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<SprintWeekEntity>(sw => sw.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<SprintDayEntity>(sd => sd.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<ProjectTopicEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectTeamEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<PlanningRoleEntity>(pr => pr.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectPlanEntity>(pp => pp.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<PlanBaselineEntity>(pb => pb.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectWorkPackageEntity>(wp => wp.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectWorkPackageTemplateEntity>(wpt => wpt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<BusinessCaseEntity>(bc => bc.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectBusinessCaseTemplateEntity>(bct => bct.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<CharterEntity>(c => c.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectCharterTemplateEntity>(ct => ct.Source, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<CharterTextBlockEntity>(c => c.Charter!.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
     }
 
 

@@ -9,8 +9,6 @@ using Meros.Project;
 using Meros.Tasks;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
 using System.Globalization;
-using Aspose.Pdf.Forms;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace Meros.Planning.WorkPackage;
 

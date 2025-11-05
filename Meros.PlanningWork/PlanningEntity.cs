@@ -1,4 +1,3 @@
-using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Tasks;
 using Signum.Authorization;
@@ -117,28 +116,7 @@ public class ResourcePlanRequest : ModelEntity
     public DateOnly EndDate { get; set; }
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class DefaultWeeklyProjectPlanEntity : Entity
-{
-    public Lite<UserEntity> User { get; set; }
 
-    public Lite<ProjectEntity> Project { get; set; }
-
-    public Lite<LabelEntity>? Label { get; set; }
-
-    [Unit("Hours"), NumberIsValidator(ComparisonType.GreaterThan, 0)]
-    public decimal Time { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User} - {Project} {(Label != null ? Label.ToString()! : "")}: {Time} hours");
-}
-
-[AutoInit]
-public static class DefaultWeeklyProjectPlanOperation
-{
-    public static readonly ExecuteSymbol<DefaultWeeklyProjectPlanEntity> Save;
-    public static readonly DeleteSymbol<DefaultWeeklyProjectPlanEntity> Delete;
-}
 
 public class UserWorkLoadModel : ModelEntity
 {
@@ -277,23 +255,3 @@ public static class PublicHolidayTask
 }
 
 
-public class DomainRolePlanningMixin : MixinEntity
-{
-    DomainRolePlanningMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel Planning { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Planning) && Planning != AccessLevel.None)
-            return dr.CompatibleWith(pi, (GoalEntity g) => g.Domain);
-
-        return base.PropertyValidation(pi);
-    }
-
-}

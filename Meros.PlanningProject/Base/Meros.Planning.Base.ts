@@ -7,7 +7,22 @@ import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 
+
+export const DefaultWeeklyProjectPlanEntity: Type<DefaultWeeklyProjectPlanEntity> = new Type<DefaultWeeklyProjectPlanEntity>("DefaultWeeklyProjectPlan");
+export interface DefaultWeeklyProjectPlanEntity extends Entities.Entity {
+  Type: "DefaultWeeklyProjectPlan";
+  user: Entities.Lite<Authorization.UserEntity>;
+  project: Entities.Lite<Project.ProjectEntity>;
+  label: Entities.Lite<Tasks.LabelEntity> | null;
+  time: number;
+}
+
+export namespace DefaultWeeklyProjectPlanOperation {
+  export const Save : Operations.ExecuteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Save");
+  export const Delete : Operations.DeleteSymbol<DefaultWeeklyProjectPlanEntity> = registerSymbol("Operation", "DefaultWeeklyProjectPlanOperation.Delete");
+}
 
 export const PlanningRoleEntity: Type<PlanningRoleEntity> = new Type<PlanningRoleEntity>("PlanningRole");
 export interface PlanningRoleEntity extends Entities.Entity {

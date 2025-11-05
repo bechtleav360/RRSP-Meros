@@ -3,13 +3,9 @@ using Meros.Planning.PSC;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Tasks;
-using Meros.WorkLogs;
-using Meros.WorkLogs.Documents;
 using Microsoft.SqlServer.Types;
 using Signum.Authorization;
 using Signum.Files;
-using Signum.Utilities;
-using Signum.Utilities.DataStructures;
 using Signum.Word;
 using System.Collections.ObjectModel;
 

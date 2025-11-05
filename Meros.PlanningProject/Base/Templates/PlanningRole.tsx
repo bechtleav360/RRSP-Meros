@@ -3,10 +3,9 @@ import { TypeContext, AutoLine, EntityStrip, EntityTable, EntityLine } from '@fr
 import { SearchControl } from '../../../../Framework/Signum/React/Search';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
-import { PlanningRoleEntity, PlanningRoleMessage, UserWeeklyPlanModel } from '../Meros.Planning.Base';
+import { DefaultWeeklyProjectPlanEntity, PlanningRoleEntity, PlanningRoleMessage, UserWeeklyPlanModel } from '../Meros.Planning.Base';
 import { useAPI, useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
-import { DefaultWeeklyProjectPlanEntity } from '../../Meros.Planning';
 import { UserContractEntity, UserWorkLogMixin } from '../../../Meros.WorkLogs/Meros.WorkLogs';
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { JavascriptMessage, Lite, getToString, is, liteKey } from '@framework/Signum.Entities';

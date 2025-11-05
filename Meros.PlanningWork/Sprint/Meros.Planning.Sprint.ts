@@ -8,8 +8,8 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
-import * as Base from '../Base/Meros.Planning.Base'
-import * as Planning from '../Meros.Planning'
+import * as Base from '../../Meros.PlanningProject/Base/Meros.Planning.Base'
+import * as Planning from '../../Meros.PlanningProject/Meros.Planning'
 
 import { FilterOption } from '@framework/Search';
 

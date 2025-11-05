@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Tasks;
 using Signum.Authorization;
 
 namespace Meros.Planning.Base;
@@ -74,4 +75,27 @@ public enum PlanningRoleMessage
     [Description("Requires at least {0} persons")]
     RequiresAtLeast0Persons,
     AllocatedCapacityOverwritesCapacityPerWeek,
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class DefaultWeeklyProjectPlanEntity : Entity
+{
+    public Lite<UserEntity> User { get; set; }
+
+    public Lite<ProjectEntity> Project { get; set; }
+
+    public Lite<LabelEntity>? Label { get; set; }
+
+    [Unit("Hours"), NumberIsValidator(ComparisonType.GreaterThan, 0)]
+    public decimal Time { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{User} - {Project} {(Label != null ? Label.ToString()! : "")}: {Time} hours");
+}
+
+[AutoInit]
+public static class DefaultWeeklyProjectPlanOperation
+{
+    public static readonly ExecuteSymbol<DefaultWeeklyProjectPlanEntity> Save;
+    public static readonly DeleteSymbol<DefaultWeeklyProjectPlanEntity> Delete;
 }
