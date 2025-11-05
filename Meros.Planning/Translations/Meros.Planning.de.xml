@@ -268,7 +268,7 @@
     <Member Name="Property" Description="Eigenschaft" />
     <Member Name="Text" Description="Text" />
   </Type>
-  <Type Name="ConstraintEntity" Description="Einschränkung" PluralDescription="Beschränkungen">
+  <Type Name="ConstraintEntity" Description="Einschränkung" PluralDescription="Einschränkungen">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Event" Description="Veranstaltung" />
@@ -316,7 +316,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DeliverableEntity" Description="Ergebnis" PluralDescription="Ergebnise" Gender="n">
+  <Type Name="DeliverableEntity" Description="Liefergegenstände" PluralDescription="Liefergegenstände" Gender="n">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
@@ -659,7 +659,7 @@
     <Member Name="Deliverables" Description="Lieferumfang" />
     <Member Name="Goals" Description="Ziele" />
     <Member Name="Requirements" Description="Anforderungen" />
-    <Member Name="Services" Description="Dienste" />
+    <Member Name="Services" Description="Leistungen" />
   </Type>
   <Type Name="PublicHolidays">
     <Member Name="_2ndDayOfChristmas" Description="2. Weihnachtstag" />
@@ -899,7 +899,7 @@
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="WorkPackage" Description="Arbeitspaket" />
   </Type>
-  <Type Name="ServiceEntity" Description="Dienstleistung">
+  <Type Name="ServiceEntity" Description="Leistung">
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />

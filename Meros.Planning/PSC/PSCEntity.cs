@@ -130,15 +130,3 @@ public enum PSCMoveTo
     Before,
     After,
 }
-
-[InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
-public enum PSCType
-{
-    Goals,
-    Requirements,
-    Assumptions,
-    Constraints,
-    Deliverables,
-    Services,
-    ChangeRequests,
-}

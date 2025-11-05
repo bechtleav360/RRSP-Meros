@@ -417,6 +417,13 @@ public enum TaskMessage
 
     [Description("Synchronizing {0} With TFS")]
     Synchronizing0WithTFS,
+
+    LabelInUse,
+
+    [Description("This label is used in {0} task(s)")]
+    ThisLabelIsUsedIn0Tasks,
+    [Description("Do you still want to remove the label?")]
+    DoYouStillWantToRemoveTheLabel
 }
 
 public enum NotificationType

@@ -325,16 +325,6 @@ export type PSCMoveTo =
   "Before" |
   "After";
 
-export const PSCType: EnumType<PSCType> = new EnumType<PSCType>("PSCType");
-export type PSCType =
-  "Goals" |
-  "Requirements" |
-  "Assumptions" |
-  "Constraints" |
-  "Deliverables" |
-  "Services" |
-  "ChangeRequests";
-
 export const RequirementEntity: Type<RequirementEntity> = new Type<RequirementEntity>("Requirement");
 export interface RequirementEntity extends Entities.Entity, IProjectScope {
   Type: "Requirement";

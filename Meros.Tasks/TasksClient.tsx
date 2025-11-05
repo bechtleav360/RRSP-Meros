@@ -27,7 +27,7 @@ import { ITaskOperation } from '@extensions/Signum.Scheduler/Signum.Scheduler';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
-import { FindOptions } from '@framework/Search';
+import { FindOptions, SearchValue } from '@framework/Search';
 import { Color } from '@framework/Basics/Color';
 import { TaskHtmlViewer } from './Templates/TaskHtmlEditor';
 import * as Widgets from '@framework/Frames/Widgets';
@@ -259,6 +259,36 @@ export namespace TasksClient {
   
     Operations.addSettings(new EntityOperationSettings(LabelOperation.Delete, {
       group: groupDeleteLabel,
+      commonOnClick: async oc => {
+        const fo: FindOptions = {
+          queryName: TaskEntity,
+          includeDefaultFilters: false,
+          filterOptions: [
+            { token: TaskEntity.token(a => a.entity.labels).any(), value: oc.getLite() }
+          ]
+        };
+
+        var value = await Finder.getQueryValue(fo.queryName, fo.filterOptions!.notNull());
+
+        if (value > 0) {
+          var btn = await MessageModal.show({
+            title: TaskMessage.LabelInUse.niceToString(),
+            message:
+              <div>
+                <p>{TaskMessage.ThisLabelIsUsedIn0Tasks.niceToString().formatHtml(<SearchValue findOptions={fo} initialValue={value} badgeColor="danger" />)}
+                </p>
+                <p>{TaskMessage.DoYouStillWantToRemoveTheLabel.niceToString()}
+                </p>
+              </div>,
+            buttons: "yes_no"
+          });
+
+          if (btn != "yes")
+            return;
+        }
+
+        return oc.defaultClick();
+      }
     }));
 
     function getAlternativeLabel(label: Lite<LabelEntity>, domain: Lite<IDomainEntity>) {
@@ -276,6 +306,7 @@ export namespace TasksClient {
       commonOnClick: eoc => eoc.getEntity().then(e => getAlternativeLabel(toLite(e), e.domain))
         .then(alt => alt && eoc.defaultClick(alt)),
     }));
+
 
     function getAlternativeTask(task: Lite<TaskEntity>, domain: Lite<IDomainEntity>) {
       return Finder.find({
