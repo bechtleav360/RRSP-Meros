@@ -86,6 +86,8 @@ export interface InitiationRequestEntity extends Entities.Entity {
   assumptions: string | null;
   constraints: string | null;
   risks: string | null;
+  messageForManager: string | null;
+  messageForManagerFrom: Entities.Lite<Authorization.UserEntity> | null;
   customProperties: Entities.MList<InitiationRequestCustomPropertyEmbedded>;
   declineReason: string | null;
   sensitivity: DocumentSensitivity | null;
@@ -112,6 +114,7 @@ export namespace InitiationRequestOperation {
   export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
   export const Save : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Request");
+  export const BackToManager : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.BackToManager");
   export const Rollback : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Rollback");
   export const StartEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.StartEvaluation");
   export const FinishEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.FinishEvaluation");
@@ -125,7 +128,7 @@ export namespace InitiationRequestOperation {
 export const InitiationRequestPropertyEntity: Type<InitiationRequestPropertyEntity> = new Type<InitiationRequestPropertyEntity>("InitiationRequestProperty");
 export interface InitiationRequestPropertyEntity extends Entities.Entity {
   Type: "InitiationRequestProperty";
-  key: string;
+  shortName: string;
   displayName: string;
   helpText: string | null;
   placeholder: string | null;
@@ -412,10 +415,11 @@ export namespace ProjectInitiationMessage {
   export const Title: MessageKey = new MessageKey("ProjectInitiationMessage", "Title");
   export const Parent0: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent0");
   export const From0: MessageKey = new MessageKey("ProjectInitiationMessage", "From0");
-  export const Parent01DefinesNoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent01DefinesNoCustomProperties");
+  export const TheParent01DefinesNoCustomProperties_G: MessageKey = new MessageKey("ProjectInitiationMessage", "TheParent01DefinesNoCustomProperties_G");
   export const NoParentDomainSelected: MessageKey = new MessageKey("ProjectInitiationMessage", "NoParentDomainSelected");
   export const NoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "NoCustomProperties");
   export const PleaseSelectTheParentDomainToRevealTheCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseSelectTheParentDomainToRevealTheCustomProperties");
+  export const IsThereAnyInformationYouWouldLikeToShareWithTheManager: MessageKey = new MessageKey("ProjectInitiationMessage", "IsThereAnyInformationYouWouldLikeToShareWithTheManager");
 }
 
 export const ProjectPrioritizationEntity: Type<ProjectPrioritizationEntity> = new Type<ProjectPrioritizationEntity>("ProjectPrioritization");

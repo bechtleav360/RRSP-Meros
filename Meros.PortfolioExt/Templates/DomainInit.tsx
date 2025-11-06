@@ -10,7 +10,7 @@ export default function DomainInit(p: { ctx: TypeContext<DomainInitMixin> }): Re
         rowSubContext={ctx => ctx.subCtx({ readOnly: true })}
         avoidFieldSet="h4" viewOnCreate view  
         columns={[
-          { property: a => a.key },
+          { property: a => a.shortName },
           { property: a => a.displayName, headerHtmlAttributes: { style: { width: "60%" } } },
           { property: a => a.type },
         ]} />

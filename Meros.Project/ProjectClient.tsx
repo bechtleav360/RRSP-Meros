@@ -215,11 +215,6 @@ export namespace ProjectClient {
           pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
           token: ProjectEntity.token(a => a.state),
           value: ProjectState.value("Active"),
-        },
-        {
-          pinned: { active: "Checkbox_Unchecked", column: 2 },
-          token: ProjectEntity.token(a => a.entity.isInternal),
-          value: true
         }
       ]
     });

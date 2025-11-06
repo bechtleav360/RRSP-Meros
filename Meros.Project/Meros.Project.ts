@@ -488,7 +488,6 @@ export interface ProjectEntity extends Entities.Entity, IDomainEntity {
   averageDailyRate: number;
   enableEncryption: boolean;
   encryptedSecret: string | null;
-  isInternal: boolean;
   organizationChart: Files.FilePathEmbedded | null;
 }
 

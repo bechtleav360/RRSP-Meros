@@ -35,8 +35,6 @@ public class ProjectEntity : Entity, IDomainEntity
     [StringLengthValidator(Max = 100)]
     public string? EncryptedSecret { get; set; }
     
-    public bool IsInternal { get; set; }
-
     [DefaultFileType(nameof(ProjectFileType.ChartFile), nameof(ProjectFileType))]
     public FilePathEmbedded? OrganizationChart { get; set; }
 

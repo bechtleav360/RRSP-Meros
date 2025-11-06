@@ -10,7 +10,9 @@ import {
   DomainRolePortfolioExtMixin,
   ProgramBusinessCaseEntity,
   ProgramCharterEntity,
-  InitiationRequestPropertyEntity, 
+  InitiationRequestPropertyEntity,
+  InitiationRequestQuery,
+  InitiationRequestMessage, 
 } from './Meros.PortfolioExt'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
@@ -19,7 +21,7 @@ import { DomainRolePortfolioMixin, IDomainEntity, PortfolioEntity, PortfolioQuer
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 import { MeetingProtocolEntity, MilestoneEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
-import { toNumberFormat } from '@framework/Reflection';
+import { getTypeInfo, toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
 import { Entity, getMixin, getToString, Lite, liteKey } from '@framework/Signum.Entities';
@@ -34,6 +36,7 @@ import { GoalEntity } from '../Meros.Planning/PSC/Meros.Planning.PSC';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
 import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
+import SelectorModal from '@framework/SelectorModal';
 
 export namespace PortfolioExtClient {
 
@@ -44,7 +47,7 @@ export namespace PortfolioExtClient {
     options.routes.push({ path: "/planOverview/:liteKey", element: <ImportComponent onImport={() => import("./Templates/PlanOverviewPage")} /> });
 
     Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { isCreable: 'Never', modalSize: 'xl' }));
-    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl', isCreable: 'Never' }));
+    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(InitiationRequestPropertyEntity, a => import('./Templates/InitiationRequestProperty')));
     Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
     Navigator.addSettings(new EntitySettings(PlannedCapacityEntity, a => import('./Templates/PlannedCapacity')));
@@ -53,6 +56,32 @@ export namespace PortfolioExtClient {
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
     Navigator.addSettings(new EntitySettings(ProgramBusinessCaseEntity, m => import('./Templates/ProgramBusinessCase')));
     Navigator.addSettings(new EntitySettings(ProgramCharterEntity, m => import('./Templates/ProgramCharter')));
+
+    Constructor.registerConstructor(InitiationRequestEntity, async props => {
+      var from = props?.fromDomain;
+
+      if (from == null) {
+        const type = await SelectorModal.chooseType([
+          getTypeInfo(ProgramEntity),
+          getTypeInfo(ProjectEntity)
+        ], { title: InitiationRequestEntity.nicePropertyName(a => a.fromDomain) });
+
+        if (type == null)
+          return undefined;
+
+        from = await Finder.find<IDomainEntity>({ queryName: type }, { title: InitiationRequestEntity.nicePropertyName(a => a.fromDomain) });
+
+        if (from == null)
+          return undefined;
+      }
+
+      if (ProgramEntity.isLite(from))
+        return Operations.API.constructFromLite(from, InitiationRequestOperation.CreateInitiationRequestFromProgram);
+      else if (ProjectEntity.isLite(from))
+        return Operations.API.constructFromLite(from, InitiationRequestOperation.CreateInitiationRequestFromProject);
+      else
+        throw new Error("Unexpected " + from.EntityType);
+    });
 
     SubsClient.registerSub(ProgramEntity, ProgramBusinessCaseEntity, prog => {
       return Finder.fetchLites({
@@ -261,6 +290,10 @@ export namespace PortfolioExtClient {
       allowCreate: false,
     });
 
+    Finder.addSettings({
+      queryName: InitiationRequestQuery.InitRequestParents,
+      defaultFilters: [],
+    })
 
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateInitiationRequestFromProgram, {
@@ -281,6 +314,7 @@ export namespace PortfolioExtClient {
       hideOnCanExecute: true,
       icon: 'undo',
       color: 'warning',
+     
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.Approve, {
@@ -303,6 +337,20 @@ export namespace PortfolioExtClient {
         });
         return reason && oc.defaultClick(reason)
       },
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.BackToManager, {
+      hideOnCanExecute: true,
+      icon: <FontAwesomeIcon icon='paper-plane' flip={"horizontal"} className="fa-fw icon" />,
+      color: 'warning',
+      outline: false,
+      commonOnClick: async oc => {
+        var message = await AutoLineModal.show({
+          message: ProjectInitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheManager.niceToString(),
+          propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.messageForManager),
+        });
+        return oc.defaultClick(message);
+      }
     }));
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Request, {

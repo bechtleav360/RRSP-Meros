@@ -25,10 +25,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
 
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.name)} helpText={
-                <CheckboxLine formGroupHtmlAttributes={{ className: "ms-2" }} ctx={ctxBasic.subCtx(p => p.isInternal)} inlineCheckbox />} />
-
-
+          <AutoLine ctx={ctxBasic.subCtx(p => p.name)} />
           <div className="row">
             <div className="col-sm-8">
               <EntityLine ctx={ctxBasic.subCtx(p => p.manager)} />

@@ -444,31 +444,14 @@ public static class WorkLogLogic
     public static void RegisterTypeConditions()
     {
         DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Domain, dr => dr.Mixin<DomainRoleWorkLogMixin>().WorkLogs);
-        DomainRoleLogic.RegisterDomains<OrderProjectEntity>(op => op.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
-        DomainRoleLogic.RegisterDomains<OrderPositionEntity>(op => op.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
-            getDomainsFunc: op => op.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
-        DomainRoleLogic.RegisterDomains<OrderTimeCategoryEntity>(otc => otc.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
-            getDomainsFunc: otc => otc.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
         DomainRoleLogic.RegisterDomain<BillingScriptEntity>(bs => bs.Project, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
         DomainRoleLogic.RegisterDomain<BillingRuleEntity>(br => br.BillingScript.Entity.Project, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
             getDomainFunc: br => br.BillingScript.RetrieveFromCache().Project);
+
         DomainRoleLogic.RegisterDomains<BillingDocumentEntity>(bd => bd.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
         DomainRoleLogic.RegisterDomains<BillingDocumentFileEntity>(bd => bd.BillingDocument.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
-        DomainRoleLogic.RegisterDomains<ExternalBillableConceptEntity>(eb => eb.OrderPosition.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
         DomainRoleLogic.RegisterDomains<ResourceLedgerEntity>(rl => rl.BillingDocument!.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
 
-        TypeConditionLogic.Register(DomainCondition.Domain_Read,
-            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Read) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Read))
-            );
-        TypeConditionLogic.Register(DomainCondition.Domain_Write,
-            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Write) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Write))
-            );
-        TypeConditionLogic.Register(DomainCondition.Domain_Admin,
-            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Admin) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Admin))
-            );
     }
 
     [AutoExpressionField]
@@ -726,7 +709,7 @@ Comment After: {wl.Comment}" : null,
 
                         if (position != null)
                         {
-                            var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments }));
+                            var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<WorkLogCustomerMixin>().BannedWordsInComments }));
 
                             if (p.BannedWordsInComments != null)
                             {
@@ -751,7 +734,7 @@ Comment After: {wl.Comment}" : null,
                     {
                         using (AuthLogic.Disable())
                         {
-                            var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments);
+                            var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.Mixin<WorkLogCustomerMixin>().BannedWordsInComments);
 
                             if (bw != null)
                                 BannedWordListLogic.AssertWords(bw, wl.Comment);
