@@ -314,18 +314,7 @@ export namespace PortfolioExtClient {
       hideOnCanExecute: true,
       icon: 'undo',
       color: 'warning',
-      commonOnClick: async oc => {
-        var entity = await oc.getEntity();
-        if (entity.state == "Requested") {
-          var message = await AutoLineModal.show({
-            message: ProjectInitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheManager.niceToString(), 
-            propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.messageForManager),
-          });
-          return oc.defaultClick(message);
-        }
-        else
-          oc.defaultClick();
-      }
+     
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.Approve, {
@@ -348,6 +337,20 @@ export namespace PortfolioExtClient {
         });
         return reason && oc.defaultClick(reason)
       },
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.BackToManager, {
+      hideOnCanExecute: true,
+      icon: <FontAwesomeIcon icon='paper-plane' flip={"horizontal"} className="fa-fw icon" />,
+      color: 'warning',
+      outline: false,
+      commonOnClick: async oc => {
+        var message = await AutoLineModal.show({
+          message: ProjectInitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheManager.niceToString(),
+          propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.messageForManager),
+        });
+        return oc.defaultClick(message);
+      }
     }));
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Request, {

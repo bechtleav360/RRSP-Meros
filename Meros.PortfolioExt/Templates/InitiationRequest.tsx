@@ -188,7 +188,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
   return (
     <div className="pmflex-wizard">
       {/* Progress Indicator */}
-      <div className="pmflex-progress-container" style={{ marginRight: "10%" }}>
+      <div className="pmflex-progress-container" style={{ marginRight: ctx.value.state == "Draft" ? "10%" : undefined }}>
         <WizardHeader currentIndex={currentStep - 1} values={steps.values().map(a => a.title).toArray()} onStepClick={(index) => goToStep(index + 1)} />
       </div>
       {ctx.value.state == "Draft" && ctx.value.messageForManager && <div className="alert alert-warning mb-5">

@@ -295,11 +295,28 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
             },
         }.Register();
 
-        new Execute(InitiationRequestOperation.Rollback)
+        new Execute(InitiationRequestOperation.BackToManager)
         {
             FromToStates =
             {
                 (from: InitiationRequestState.Requested, to: InitiationRequestState.Draft),
+          
+            },
+            CanBeModified = true,
+            Execute = (e, args) =>
+            {
+                e.MessageForManager = args.TryGetArgC<string>();
+                if (e.MessageForManager != null)
+                    e.MessageForManagerFrom = UserEntity.Current;
+
+                e.State = InitiationRequestState.Draft;
+            },
+        }.Register();
+
+        new Execute(InitiationRequestOperation.Rollback)
+        {
+            FromToStates =
+            {
                 (from: InitiationRequestState.InEvaluation, to: InitiationRequestState.Requested),
                 (from: InitiationRequestState.EvaluationFinished, to: InitiationRequestState.InEvaluation),
                 //(from: InitiationRequestState.Approved, to: InitiationRequestState.EvaluationFinished),
@@ -309,13 +326,8 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
             CanBeModified = true,
             Execute = (e, args) =>
             {
-                e.MessageForManager = args.TryGetArgC<string>();
-                if(e.MessageForManager != null)
-                    e.MessageForManagerFrom = UserEntity.Current;
-
                 e.State = e.State switch
                 {
-                    InitiationRequestState.Requested => InitiationRequestState.Draft,
                     InitiationRequestState.InEvaluation => InitiationRequestState.Requested,
                     InitiationRequestState.EvaluationFinished => InitiationRequestState.InEvaluation,
                     //InitiationRequestState.Approved => InitiationRequestState.EvaluationFinished,
