@@ -93,12 +93,6 @@ export interface CalendarModelEntiy extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
 }
 
-export const CustomerMixin: Type<CustomerMixin> = new Type<CustomerMixin>("CustomerMixin");
-export interface CustomerMixin extends Entities.MixinEntity {
-  Type: "CustomerMixin";
-  bannedWordsInComments: Entities.Lite<BannedWordListEntity> | null;
-}
-
 export const DayLogWarning: EnumType<DayLogWarning> = new EnumType<DayLogWarning>("DayLogWarning");
 export type DayLogWarning =
   "Overlapping" |
@@ -255,6 +249,12 @@ export const WorkLogBillingType: EnumType<WorkLogBillingType> = new EnumType<Wor
 export type WorkLogBillingType =
   "Billable" |
   "NotBillable";
+
+export const WorkLogCustomerMixin: Type<WorkLogCustomerMixin> = new Type<WorkLogCustomerMixin>("WorkLogCustomerMixin");
+export interface WorkLogCustomerMixin extends Entities.MixinEntity {
+  Type: "WorkLogCustomerMixin";
+  bannedWordsInComments: Entities.Lite<BannedWordListEntity> | null;
+}
 
 export const WorkLogEntity: Type<WorkLogEntity> = new Type<WorkLogEntity>("WorkLog");
 export interface WorkLogEntity extends Entities.Entity {

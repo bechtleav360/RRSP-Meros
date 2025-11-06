@@ -169,9 +169,6 @@
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="User" Description="Benutzer" />
   </Type>
-  <Type Name="CustomerMixin">
-    <Member Name="BannedWordsInComments" Description="Verbotene Wörter in Kommentaren" />
-  </Type>
   <Type Name="DayLogWarning" Description="Tagesprotokoll Warnung">
     <Member Name="ExceedsConsecutiveTimeLimit" Description="Überschreitung des Konsekutivarbeitsgrenze" />
     <Member Name="ExceedsCustomerLimitPerDay" Description="Überschreitet das Kundenlimit pro Tag" />
@@ -326,6 +323,9 @@
   <Type Name="WorkLogBillingType">
     <Member Name="Billable" Description="Fakturierbar" />
     <Member Name="NotBillable" Description="Nicht fakturierbar" />
+  </Type>
+  <Type Name="WorkLogCustomerMixin">
+    <Member Name="BannedWordsInComments" Description="Verbotene Wörter in Kommentaren" />
   </Type>
   <Type Name="WorkLogEntity" Description="Arbeitsprotokoll" PluralDescription="Arbeitsprotokolle" Gender="n">
     <Member Name="Align15Mins" Description="Ausrichten 15 Minuten" />
