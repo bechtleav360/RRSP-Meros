@@ -18,7 +18,7 @@ import { is, JavascriptMessage, MList, translated, getToString, SearchMessage } 
 import { StakeholderAffectednessType, StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 import './ProjectInitiationRequest.css';
-import { Operations } from "../../../Framework/Signum/React/Operations";
+import { EntityOperationContext, Operations } from "../../../Framework/Signum/React/Operations";
 import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";
 import { GoalEntity } from "../../Meros.Planning/PSC/Meros.Planning.PSC";
 import { PortfolioExtClient } from "../PortfolioExtClient";
@@ -126,13 +126,11 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     count: StakeholderEntity.token().count(),
   }).then(list => list.groupToMap(a => `${a.typeOfAffectedness}-${a.degreeOfInfluence}-${a.typeOfAffectedness}`, a => a.count)), [ctx.value.isNew, stakeholderVersion]);
 
-  const nextStep = () => {
+  const nextStep = async  () => {
     if (currentStep < totalSteps) {
       if (ctx.value.state == "Draft") {
-        Operations.API.executeEntity(ctx.value, InitiationRequestOperation.Save).then(pack => {
-          ctx.frame?.onReload(pack);
-          setCurrentStep(currentStep + 1);
-        });
+        await EntityOperationContext.fromTypeContext(ctx, InitiationRequestOperation.Save)?.defaultClick();
+        setCurrentStep(currentStep + 1);
       } else {
         setCurrentStep(currentStep + 1);
       }
