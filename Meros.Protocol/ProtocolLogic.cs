@@ -88,7 +88,7 @@ public static class ProtocolLogic
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(domain.ToLite()) && !dm.Deleted && dm.Role!.Entity.Mixin<DomainRoleProtocolMixin>().Protocol == AccessLevel.Write).Select(a => a.User));
 
     [AutoExpressionField]
-    public static IQueryable<MeetingProtocolEntity> MeetingProtocols(this ProjectEntity pr) =>
+    public static IQueryable<MeetingProtocolEntity> MeetingProtocols(this IDomainEntity pr) =>
         As.Expression(() => Database.Query<MeetingProtocolEntity>().Where(a => a.Domain.Is(pr)));
 
     [AutoExpressionField]
@@ -147,7 +147,7 @@ public static class ProtocolLogic
             .WithUniqueIndex(a => new { a.Domain, a.Type, a.Index })
             .WithUniqueIndexMList(a => a.Agenda, mle => new { mle.Parent, mle.Element.Index }, a => a.Element.Updating == false) //Makes problems when updating
             .WithUniqueIndexMList(a => a.Participants, mle => new { mle.Parent, mle.Element.Member })
-            .WithExpressionFrom((ProjectEntity pr) => pr.MeetingProtocols())
+            .WithExpressionFrom((IDomainEntity pr) => pr.MeetingProtocols())
             .WithExpressionTo(pr => pr.ProtocolPoints())
             .WithQuery(() => e => new
             {

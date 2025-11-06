@@ -162,7 +162,7 @@
     <Member Name="Domain" Description="Domain" />
     <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
     <Member Name="HasBillingAccess" Description="Verfügt über Abrechnungszugriff" />
-    <Member Name="HideInMyProject" Description="In meinem Projekt verstecken" />
+    <Member Name="HideInMyWork" Description="In meiner Arbeit verstecken" />
     <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
     <Member Name="OnlySamePractice" Description="Nur gleiche Praxis" />
     <Member Name="Position" Description="Position" />
