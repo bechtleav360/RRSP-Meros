@@ -2,6 +2,7 @@ using Meros.Planning.PSC;
 using Meros.Project;
 using Microsoft.Azure.Amqp.Framing;
 using Signum.Authorization;
+using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
 using Signum.Utilities.ExpressionTrees;
 using Signum.Word;
@@ -111,6 +112,7 @@ public static class InitiationRequestLogic
             PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
             PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
       , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity)));
+        QueryAuthLogic.SetMaxAutomaticUpgrade(InitiationRequestQuery.InitRequestParents, QueryAllowed.EmbeddedOnly);
 
         InitiationRequestCache = sb.GlobalLazy(() => Database.Query<InitiationRequestEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(InitiationRequestEntity)));
         
@@ -300,20 +302,24 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
                 (from: InitiationRequestState.Requested, to: InitiationRequestState.Draft),
                 (from: InitiationRequestState.InEvaluation, to: InitiationRequestState.Requested),
                 (from: InitiationRequestState.EvaluationFinished, to: InitiationRequestState.InEvaluation),
-                (from: InitiationRequestState.Approved, to: InitiationRequestState.EvaluationFinished),
-                (from: InitiationRequestState.Declined, to: InitiationRequestState.EvaluationFinished),
+                //(from: InitiationRequestState.Approved, to: InitiationRequestState.EvaluationFinished),
+                //(from: InitiationRequestState.Declined, to: InitiationRequestState.EvaluationFinished),
                 (from: InitiationRequestState.Suspended, to: InitiationRequestState.EvaluationFinished),
             },
             CanBeModified = true,
-            Execute = (e, _) =>
+            Execute = (e, args) =>
             {
+                e.MessageForManager = args.TryGetArgC<string>();
+                if(e.MessageForManager != null)
+                    e.MessageForManagerFrom = UserEntity.Current;
+
                 e.State = e.State switch
                 {
                     InitiationRequestState.Requested => InitiationRequestState.Draft,
                     InitiationRequestState.InEvaluation => InitiationRequestState.Requested,
                     InitiationRequestState.EvaluationFinished => InitiationRequestState.InEvaluation,
-                    InitiationRequestState.Approved => InitiationRequestState.EvaluationFinished,
-                    InitiationRequestState.Declined => InitiationRequestState.EvaluationFinished,
+                    //InitiationRequestState.Approved => InitiationRequestState.EvaluationFinished,
+                    //InitiationRequestState.Declined => InitiationRequestState.EvaluationFinished,
                     InitiationRequestState.Suspended => InitiationRequestState.EvaluationFinished,
                     _ => throw new UnexpectedValueException(e.State)
                 };

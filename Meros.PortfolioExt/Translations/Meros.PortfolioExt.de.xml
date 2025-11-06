@@ -48,9 +48,12 @@
     <Member Name="FromDomain" Description="Von Domäne" />
     <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="Initiator" Description="Initiator" />
+    <Member Name="IsActive" Description="Ist aktiv" />
     <Member Name="IsLast" Description="Ist letzte" />
     <Member Name="LegalBasis" Description="Rechtsgrundlage" />
     <Member Name="Manager" Description="Manager" />
+    <Member Name="MessageForManager" Description="Nachricht an Manager/in" />
+    <Member Name="MessageForManagerFrom" Description="Nachricht an Manager/in von" />
     <Member Name="OrganizationUnit" Description="Organisation / Einheit" />
     <Member Name="Outcomes" Description="Ergebnisse" />
     <Member Name="Owner" Description="Eigentümer" />
@@ -68,6 +71,7 @@
     <Member Name="Version" Description="Version" />
   </Type>
   <Type Name="InitiationRequestMessage">
+    <Member Name="_0AlreadyHasActiveInitiationRequest" Description="'{0}' hat bereits aktive Einleitungsanforderungen" />
     <Member Name="Criteria" Description="Kriterien" />
     <Member Name="Dimension" Description="Dimension" />
     <Member Name="ExtraProperty0" Description="Zusätzliche Eigenschaft '{0}'" />
@@ -94,9 +98,9 @@
     <Member Name="DisplayName" Description="Anzeigename" />
     <Member Name="HelpText" Description="Hilfetext" />
     <Member Name="IsMandatory" Description="Ist obligatorisch" />
-    <Member Name="Key" Description="Schlüssel" />
     <Member Name="Options" Description="Optionen" />
     <Member Name="Placeholder" Description="Platzhalter" />
+    <Member Name="ShortName" Description="Kurzname" />
     <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="InitiationRequestPropertyOperation">
@@ -275,14 +279,12 @@
     <Member Name="Back" Description="Zurück" />
     <Member Name="Basic" Description="Grundlegend" />
     <Member Name="BusinessNeedProblemOpportunity" Description="Geschäftsbedarf /Problem / Möglichkeit" />
-    <Member Name="CleanExtraProperties" Description="Zusätzliche Eigenschaften reinigen" />
     <Member Name="CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio" Description="Vervollständigen Sie die benutzerdefinierten Eigenschaften, die für das übergeordnete Programm oder Portfolio erforderlich sind." />
     <Member Name="Connections" Description="Verbindungen" />
     <Member Name="ConstraintsPlaceholder" Description="Beschreiben Sie alle wichtigen Restriktionen in Bezug auf Zeitplan, Budget, Ressourcen oder zu verwendende bzw. zu beschaffende Produkte. Sie können entscheidungs- und compliancebezogene Restriktionen darstellen, sowie solche, die sich aus der Organisation und dem externen Umfeld ergeben." />
     <Member Name="Context" Description="Kontext" />
     <Member Name="ContextSituationPlaceholder" Description="Beschreiben Sie den Grund, aus dem das Projekt initiiert werden sollte. Beschreiben Sie die Situation, die durch das Projekt angegangen wird, z. B. in dem es auf einen geschäftlichen Bedarf reagiert, eine Antwort auf ein Problem liefert oder eine Möglichkeit nutzt. Der Kontext des Projekts kann durch eine Kombination der oben genannten Szenarien beschrieben werden." />
     <Member Name="CustomProperties" Description="Benutzerdefinierte Eigenschaften" />
-    <Member Name="CustomPropertiesRemoved" Description="Benutzerdefinierte Eigenschaften entfernt" />
     <Member Name="DateOfRequestPlaceholder" Description="Datum, an dem der Projektinitiierungsantrag ausgefüllt wird." />
     <Member Name="DefineTheBasicPropertiesOfTheProject" Description="Definieren der grundlegenden Eigenschaften des Projekts" />
     <Member Name="DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems" Description="Definieren Sie die Abhängigkeiten und Verbindungen zu anderen Projekten oder Systemen." />
@@ -296,15 +298,19 @@
     <Member Name="HighLevel" Description="High level" />
     <Member Name="ImpactPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
     <Member Name="InitiatorPlaceholder" Description="Die Organisation, die das Projekt finanziert und der Hauptnutzenträger der Ergebnisse des Projekts ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des Projekts, die Projekteignerin bzw. den Projekteigner (PO)." />
+    <Member Name="IsThereAnyInformationYouWouldLikeToShareWithTheManager" Description="Gibt es Informationen, die Sie mit dem Manager teilen möchten?" />
     <Member Name="LegalBasisPlaceholder" Description="Benennen Sie, falls vorhanden, die Rechtsgrundlage für den Projektinitiierungsantrag. Stellen Sie die Verbindung zu den strategischen Zielen der Organisation dar. Kann in Form einer Weisung durch die Behörden- oder Geschäftsleitung der Organisation vorliegen." />
     <Member Name="Manager" Description="Manager" />
     <Member Name="Next" Description="Weiter" />
+    <Member Name="NoCustomProperties" Description="Keine benutzerdefinierten Eigenschaften" />
+    <Member Name="NoParentDomainSelected" Description="Keine übergeordnete Domäne ausgewählt" />
     <Member Name="OrganizationUnitPlaceholder" Description="Organisationseinheit (z. B. Referat, Abteilung), die das Projekt anfordert." />
     <Member Name="OutcomesPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
     <Member Name="Overview" Description="Überblick" />
     <Member Name="Parent0" Description="Übergeordnet {0}" />
-    <Member Name="ParentNotSet" Description="Elternteil nicht gesetzt" />
+    <Member Name="Parent01DefinesNoCustomProperties" Description="Die übergeordnete {0} {1} definiert keine benutzerdefinierten Eigenschaften." />
     <Member Name="PleaseProvideTheReasonForDecliningTheRequest" Description="Bitte geben Sie den Grund für die Ablehnung der Anfrage an:" />
+    <Member Name="PleaseSelectTheParentDomainToRevealTheCustomProperties" Description="Bitte wählen Sie die übergeordnete Domain aus, um die benutzerdefinierten Eigenschaften anzuzeigen" />
     <Member Name="PMFlexRolesAndResponsibilities" Description="PMFlex-Rollen und Verantwortlichkeiten" />
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="ProjectBasics" Description="Grundlagen des Projekts" />
@@ -318,7 +324,6 @@
     <Member Name="SolutionProviderPlaceholder" Description="Die das Projekt durchführende und für die von der Projekteignerin bzw.  dem Projekteigner (PO) angeforderten Liefergegenstände verantwortliche Organisationseinheit benennt eine Person, die als Lieferantin bzw. Lieferant fungiert, nämlich die Lösungsanbieterin bzw. den Lösungsanbieter (SP)." />
     <Member Name="SuccessCriteriaPlaceholder" Description="In diesem Abschnitt sollten die übergeordneten Erfolgskriterien der geplanten Lösung beschrieben werden. Zumindest einige dieser Erfolgskriterien sollten mit den erwarteten Ergebnissen in Verbindung stehen. Betrachten Sie Erfolgskriterien als die Kriterien, anhand derer die geplante Lösung als Erfolg oder Misserfolg bewertet werden kann." />
     <Member Name="TargetDeliveryDatePlaceholder" Description="Datum, an dem die Projektlieferung benötigt wird." />
-    <Member Name="TheFollowingPropertiesWereRemovedBecauseTheyAreNotDefinedInTheParentProgramOrPortfolio" Description="Die folgenden Eigenschaften wurden entfernt, da sie nicht im übergeordneten Programm oder Portfolio definiert sind" />
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
   </Type>

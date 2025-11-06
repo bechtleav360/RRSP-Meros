@@ -26,6 +26,8 @@ import { getTypeInfo } from "@framework/Reflection";
 import { InitiationRequestCustomProperties } from "./InitiationRequestCustomProperties";
 import { LinkButton } from "@framework/Basics/LinkButton";
 import { classes } from "@framework/Globals";
+import renderLine from "@extensions/Signum.Chart/D3Scripts/Line";
+import { Navigator } from "@framework/Navigator";
 
 export interface WizardStepInfo {
   id: number;
@@ -189,11 +191,19 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       <div className="pmflex-progress-container" style={{ marginRight: "10%" }}>
         <WizardHeader currentIndex={currentStep - 1} values={steps.values().map(a => a.title).toArray()} onStepClick={(index) => goToStep(index + 1)} />
       </div>
+      {ctx.value.state == "Draft" && ctx.value.messageForManager && <div className="alert alert-warning mb-5">
+        <div className="pmflex-section-title text-warning">{ctx.niceName(a => a.messageForManager)}</div>
+        <div className="pmflex-section-description"><strong>{Navigator.renderLite(ctx.value.messageForManagerFrom!)}:</strong> {ctx.value.messageForManager}</div>
+      </div>
+      }
+
+
       <div className={classes("pmflex-status",
         ctx.value.state == "EvaluationFinished" || ctx.value.state == "InEvaluation" ? "text-info": 
         ctx.value.state == "Approved" ? "text-success" : ctx.value.state == "Declined" ? "text-danger" : undefined)}>
         {InitiationRequestState.niceToString(ctx.value.state)}
       </div>
+
 
       {/* Wizard Content */}
       <div className="pmflex-wizard-content">

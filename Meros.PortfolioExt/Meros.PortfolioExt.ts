@@ -86,6 +86,8 @@ export interface InitiationRequestEntity extends Entities.Entity {
   assumptions: string | null;
   constraints: string | null;
   risks: string | null;
+  messageForManager: string | null;
+  messageForManagerFrom: Entities.Lite<Authorization.UserEntity> | null;
   customProperties: Entities.MList<InitiationRequestCustomPropertyEmbedded>;
   declineReason: string | null;
   sensitivity: DocumentSensitivity | null;
@@ -416,6 +418,7 @@ export namespace ProjectInitiationMessage {
   export const NoParentDomainSelected: MessageKey = new MessageKey("ProjectInitiationMessage", "NoParentDomainSelected");
   export const NoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "NoCustomProperties");
   export const PleaseSelectTheParentDomainToRevealTheCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseSelectTheParentDomainToRevealTheCustomProperties");
+  export const IsThereAnyInformationYouWouldLikeToShareWithTheManager: MessageKey = new MessageKey("ProjectInitiationMessage", "IsThereAnyInformationYouWouldLikeToShareWithTheManager");
 }
 
 export const ProjectPrioritizationEntity: Type<ProjectPrioritizationEntity> = new Type<ProjectPrioritizationEntity>("ProjectPrioritization");

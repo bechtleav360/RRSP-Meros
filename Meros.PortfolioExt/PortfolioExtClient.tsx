@@ -10,7 +10,9 @@ import {
   DomainRolePortfolioExtMixin,
   ProgramBusinessCaseEntity,
   ProgramCharterEntity,
-  InitiationRequestPropertyEntity, 
+  InitiationRequestPropertyEntity,
+  InitiationRequestQuery,
+  InitiationRequestMessage, 
 } from './Meros.PortfolioExt'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
@@ -288,6 +290,10 @@ export namespace PortfolioExtClient {
       allowCreate: false,
     });
 
+    Finder.addSettings({
+      queryName: InitiationRequestQuery.InitRequestParents,
+      defaultFilters: [],
+    })
 
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateInitiationRequestFromProgram, {
@@ -308,6 +314,18 @@ export namespace PortfolioExtClient {
       hideOnCanExecute: true,
       icon: 'undo',
       color: 'warning',
+      commonOnClick: async oc => {
+        var entity = await oc.getEntity();
+        if (entity.state == "Requested") {
+          var message = await AutoLineModal.show({
+            message: ProjectInitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheManager.niceToString(), 
+            propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.messageForManager),
+          });
+          return oc.defaultClick(message);
+        }
+        else
+          oc.defaultClick();
+      }
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.Approve, {
