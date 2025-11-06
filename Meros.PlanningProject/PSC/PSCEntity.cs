@@ -130,7 +130,6 @@ public enum PSCMoveTo
     Before,
     After,
 }
-
 public class DomainRolePlanningMixin : MixinEntity
 {
     DomainRolePlanningMixin(ModifiableEntity mainEntity, MixinEntity? next)

@@ -16,6 +16,6 @@ export function ActiveMilestoneCounter(p: { project: Lite<ProjectEntity> }): Rea
     ],
   ), [p.project]);
 
-  return <>{`${totalMilestones ?? 0}`}</>;
+  return <>{totalMilestones ?? "…"}</>;
 }
 

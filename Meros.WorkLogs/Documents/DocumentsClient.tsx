@@ -14,7 +14,7 @@ import {
 } from './Meros.WorkLogs.Documents';
 import { Lite, Entity, SearchMessage, toLite } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { BillingQuery, CustomerMixin, WorkLogEntity } from '../Meros.WorkLogs';
+import { BillingQuery, WorkLogCustomerMixin, WorkLogEntity } from '../Meros.WorkLogs';
 import { ajaxPostRaw, saveFile } from '@framework/Services';
 import AutoLineModal from '@framework/AutoLineModal';
 import { ExternalBillableConceptEntity, OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
@@ -30,7 +30,7 @@ export namespace DocumentsClient {
     Navigator.addSettings(new EntitySettings(ResourceLedgerMoveHourModel, t => import('./Templates/ResourceLedgerMoveHour'),));
   
     Navigator.getSettings(CustomerEntity)?.overrideView(rep => {
-      rep.insertAfterLine(c => c.fromSystemHouse, ctx => [<EntityLine ctx={ctx.subCtx(CustomerMixin).subCtx(w => w.bannedWordsInComments)} />]);
+      rep.insertAfterLine(c => c.fromSystemHouse, ctx => [<EntityLine ctx={ctx.subCtx(WorkLogCustomerMixin).subCtx(w => w.bannedWordsInComments)} />]);
     });
   
     Navigator.getSettings(OrderProjectEntity)?.overrideView(rep => {

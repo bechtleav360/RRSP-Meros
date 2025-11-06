@@ -81,6 +81,11 @@ public class InitiationRequestEntity : Entity
     [StringLengthValidator(MultiLine = true)]
     public string? Risks { get; set; }
 
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? MessageForManager { get; set; }
+    public Lite<UserEntity>? MessageForManagerFrom { get; set; }
+
     [PreserveOrder, NoRepeatValidator, BindParent]
     public MList<InitiationRequestCustomPropertyEmbedded> CustomProperties { get; set; } = new MList<InitiationRequestCustomPropertyEmbedded>();
 
@@ -132,7 +137,7 @@ public class InitiationRequestEntity : Entity
             }
         }
 
-        if(pi.Name == nameof(CustomProperties) && ParentDomain != null && State == InitiationRequestState.Draft)
+        if(pi.Name == nameof(CustomProperties) && ParentDomain != null && State is InitiationRequestState.Draft or InitiationRequestState.Requested)
         {
             var properties = ParentDomain.RetrieveFromCache().Mixin<DomainInitMixin>().InitiationRequestProperties;
 
@@ -143,7 +148,7 @@ public class InitiationRequestEntity : Entity
                         return InitiationRequestMessage.ExtraProperty0.NiceToString(cp!.Property);
 
                     if (cp == null)
-                        return prop!.IsMandatory ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
+                        return prop!.IsMandatory && State == InitiationRequestState.Requested ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
 
                     return null;
                 }).Values.Where(a => a.HasText()).ToArray();
@@ -195,6 +200,7 @@ public static class InitiationRequestOperation
     public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProgramEntity> CreateInitiationRequestFromProgram;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Save;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Request;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> BackToManager;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Rollback;
     public static readonly ExecuteSymbol<InitiationRequestEntity> StartEvaluation;
     public static readonly ExecuteSymbol<InitiationRequestEntity> FinishEvaluation;
@@ -335,11 +341,13 @@ public enum ProjectInitiationMessage
     Parent0,
     [Description("From {0}")]
     From0,
-    [Description("Parent {0} {1} defines no custom properties.")]
-    Parent01DefinesNoCustomProperties,
+    [Description("The parent {0} {1} defines no custom properties.")]
+    TheParent01DefinesNoCustomProperties_G,
     NoParentDomainSelected,
     NoCustomProperties,
     PleaseSelectTheParentDomainToRevealTheCustomProperties,
+    [Description("Is there any information you would like to share with the manager?")]  
+    IsThereAnyInformationYouWouldLikeToShareWithTheManager,
 }
 
 public class InitiationRequestCustomPropertyEmbedded : EmbeddedEntity

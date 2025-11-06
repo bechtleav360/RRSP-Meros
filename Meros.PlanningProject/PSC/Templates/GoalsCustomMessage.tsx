@@ -25,5 +25,5 @@ export function ActiveGoalsCounter(p: { project: Lite<ProjectEntity> }): React.J
     ],
   ), [p.project]);
 
-  return <>{`${completeGoals}/${count ?? 0}`}</>;
+  return <>{completeGoals ?? "…"}/{count ?? "…"}</>;
 }

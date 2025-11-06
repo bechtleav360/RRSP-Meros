@@ -18,7 +18,7 @@ import { is, JavascriptMessage, MList, translated, getToString, SearchMessage } 
 import { StakeholderAffectednessType, StakeholderEntity, StakeholderMessage } from "../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/StakeholderMap";
 import './ProjectInitiationRequest.css';
-import { Operations } from "../../../Framework/Signum/React/Operations";
+import { EntityOperationContext, Operations } from "../../../Framework/Signum/React/Operations";
 import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";
 import { GoalEntity } from "../../Meros.Planning/PSC/Meros.Planning.PSC";
 import { PortfolioExtClient } from "../PortfolioExtClient";
@@ -26,6 +26,8 @@ import { getTypeInfo } from "@framework/Reflection";
 import { InitiationRequestCustomProperties } from "./InitiationRequestCustomProperties";
 import { LinkButton } from "@framework/Basics/LinkButton";
 import { classes } from "@framework/Globals";
+import renderLine from "@extensions/Signum.Chart/D3Scripts/Line";
+import { Navigator } from "@framework/Navigator";
 
 export interface WizardStepInfo {
   id: number;
@@ -126,13 +128,11 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     count: StakeholderEntity.token().count(),
   }).then(list => list.groupToMap(a => `${a.typeOfAffectedness}-${a.degreeOfInfluence}-${a.typeOfAffectedness}`, a => a.count)), [ctx.value.isNew, stakeholderVersion]);
 
-  const nextStep = () => {
+  const nextStep = async  () => {
     if (currentStep < totalSteps) {
       if (ctx.value.state == "Draft") {
-        Operations.API.executeEntity(ctx.value, InitiationRequestOperation.Save).then(pack => {
-          ctx.frame?.onReload(pack);
-          setCurrentStep(currentStep + 1);
-        });
+        await EntityOperationContext.fromTypeContext(ctx, InitiationRequestOperation.Save)?.defaultClick();
+        setCurrentStep(currentStep + 1);
       } else {
         setCurrentStep(currentStep + 1);
       }
@@ -185,17 +185,27 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
   }
 
+  const pdti = getTypeInfo(ctx.value.parentDomain!.EntityType);
+
   return (
     <div className="pmflex-wizard">
       {/* Progress Indicator */}
-      <div className="pmflex-progress-container" style={{ marginRight: "10%" }}>
+      <div className="pmflex-progress-container" style={{ marginRight: ctx.value.state == "Draft" ? "10%" : undefined }}>
         <WizardHeader currentIndex={currentStep - 1} values={steps.values().map(a => a.title).toArray()} onStepClick={(index) => goToStep(index + 1)} />
       </div>
+      {ctx.value.state == "Draft" && ctx.value.messageForManager && <div className="alert alert-warning mb-5">
+        <div className="pmflex-section-title text-warning">{ctx.niceName(a => a.messageForManager)}</div>
+        <div className="pmflex-section-description"><strong>{Navigator.renderLite(ctx.value.messageForManagerFrom!)}:</strong> {ctx.value.messageForManager}</div>
+      </div>
+      }
+
+
       <div className={classes("pmflex-status",
         ctx.value.state == "EvaluationFinished" || ctx.value.state == "InEvaluation" ? "text-info": 
         ctx.value.state == "Approved" ? "text-success" : ctx.value.state == "Declined" ? "text-danger" : undefined)}>
         {InitiationRequestState.niceToString(ctx.value.state)}
       </div>
+
 
       {/* Wizard Content */}
       <div className="pmflex-wizard-content">
@@ -392,11 +402,13 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 properties.length == 0 ?
                  <div className="pmflex-section-header">
                     <div className="pmflex-section-title text-success"><FontAwesomeIcon icon="check" /> {ProjectInitiationMessage.NoCustomProperties.niceToString()}</div>
-                    <div className="pmflex-section-description">{
-                      ProjectInitiationMessage.Parent01DefinesNoCustomProperties.niceToString().formatHtml(
-                      getTypeInfo(ctx.value.parentDomain!.EntityType).niceName,
-                    <strong>{getToString(ctx.value.parentDomain)}</strong>
-                    )}</div>
+                    <div className="pmflex-section-description">
+                      {
+                        ProjectInitiationMessage.TheParent01DefinesNoCustomProperties_G.niceToString()
+                          .forGenderAndNumber(pdti.gender)
+                          .formatHtml(pdti.niceName, <strong>{getToString(ctx.value.parentDomain)}</strong>)
+                      }
+                    </div>
                 </div> :
 
                   <div>

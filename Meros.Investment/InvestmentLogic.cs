@@ -486,7 +486,6 @@ public static class InvestmentLogic
                         Name = e.ProjectName ?? e.Title,
                         Description = e.Description,
                         Manager = e.ProjectManager,
-                        IsInternal = true,
                         PlannedStartDate = e.PlannedStartDate,
                         PlannedEndDate = e.PlannedEndDate,
                     };
