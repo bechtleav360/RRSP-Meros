@@ -26,5 +26,5 @@ export function ActiveRisksCounter(p: { project: Lite<ProjectEntity> }): React.J
     ],
   ), [p.project]);
 
-  return <>{`${completeRisks}/${totalRisks ?? 0}`}</>;
+  return <>{completeRisks ?? "…"}/{totalRisks ?? "…"}</>;
 }

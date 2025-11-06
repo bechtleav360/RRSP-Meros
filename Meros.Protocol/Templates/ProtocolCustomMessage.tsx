@@ -16,5 +16,5 @@ export function ActiveProtocolCounter(p: { project: Lite<ProjectEntity>, complet
     ],
   ), [p.project]);
 
-  return <>{`${p.completed}/${count ?? 0}`}</>;
+  return <>{p.completed ?? "…"}/{count ?? "…"}</>;
 }
