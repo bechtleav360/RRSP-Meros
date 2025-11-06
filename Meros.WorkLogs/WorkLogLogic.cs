@@ -709,7 +709,7 @@ Comment After: {wl.Comment}" : null,
 
                         if (position != null)
                         {
-                            var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments }));
+                            var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<WorkLogCustomerMixin>().BannedWordsInComments }));
 
                             if (p.BannedWordsInComments != null)
                             {
@@ -734,7 +734,7 @@ Comment After: {wl.Comment}" : null,
                     {
                         using (AuthLogic.Disable())
                         {
-                            var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments);
+                            var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.Mixin<WorkLogCustomerMixin>().BannedWordsInComments);
 
                             if (bw != null)
                                 BannedWordListLogic.AssertWords(bw, wl.Comment);
