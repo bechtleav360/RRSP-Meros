@@ -341,8 +341,8 @@ public enum ProjectInitiationMessage
     Parent0,
     [Description("From {0}")]
     From0,
-    [Description("Parent {0} {1} defines no custom properties.")]
-    Parent01DefinesNoCustomProperties,
+    [Description("The parent {0} {1} defines no custom properties.")]
+    TheParent01DefinesNoCustomProperties_G,
     NoParentDomainSelected,
     NoCustomProperties,
     PleaseSelectTheParentDomainToRevealTheCustomProperties,

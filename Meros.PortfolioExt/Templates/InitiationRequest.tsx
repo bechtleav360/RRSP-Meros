@@ -185,6 +185,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
   }
 
+  const pdti = getTypeInfo(ctx.value.parentDomain!.EntityType);
+
   return (
     <div className="pmflex-wizard">
       {/* Progress Indicator */}
@@ -400,11 +402,13 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 properties.length == 0 ?
                  <div className="pmflex-section-header">
                     <div className="pmflex-section-title text-success"><FontAwesomeIcon icon="check" /> {ProjectInitiationMessage.NoCustomProperties.niceToString()}</div>
-                    <div className="pmflex-section-description">{
-                      ProjectInitiationMessage.Parent01DefinesNoCustomProperties.niceToString().formatHtml(
-                      getTypeInfo(ctx.value.parentDomain!.EntityType).niceName,
-                    <strong>{getToString(ctx.value.parentDomain)}</strong>
-                    )}</div>
+                    <div className="pmflex-section-description">
+                      {
+                        ProjectInitiationMessage.TheParent01DefinesNoCustomProperties_G.niceToString()
+                          .forGenderAndNumber(pdti.gender)
+                          .formatHtml(pdti.niceName, <strong>{getToString(ctx.value.parentDomain)}</strong>)
+                      }
+                    </div>
                 </div> :
 
                   <div>

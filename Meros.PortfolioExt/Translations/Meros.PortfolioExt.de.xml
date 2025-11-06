@@ -309,7 +309,6 @@
     <Member Name="OutcomesPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
     <Member Name="Overview" Description="Überblick" />
     <Member Name="Parent0" Description="Übergeordnet {0}" />
-    <Member Name="Parent01DefinesNoCustomProperties" Description="Die übergeordnete {0} {1} definiert keine benutzerdefinierten Eigenschaften." />
     <Member Name="PleaseProvideTheReasonForDecliningTheRequest" Description="Bitte geben Sie den Grund für die Ablehnung der Anfrage an:" />
     <Member Name="PleaseSelectTheParentDomainToRevealTheCustomProperties" Description="Bitte wählen Sie die übergeordnete Domain aus, um die benutzerdefinierten Eigenschaften anzuzeigen" />
     <Member Name="PMFlexRolesAndResponsibilities" Description="PMFlex-Rollen und Verantwortlichkeiten" />
@@ -325,6 +324,7 @@
     <Member Name="SolutionProviderPlaceholder" Description="Die das Projekt durchführende und für die von der Projekteignerin bzw.  dem Projekteigner (PO) angeforderten Liefergegenstände verantwortliche Organisationseinheit benennt eine Person, die als Lieferantin bzw. Lieferant fungiert, nämlich die Lösungsanbieterin bzw. den Lösungsanbieter (SP)." />
     <Member Name="SuccessCriteriaPlaceholder" Description="In diesem Abschnitt sollten die übergeordneten Erfolgskriterien der geplanten Lösung beschrieben werden. Zumindest einige dieser Erfolgskriterien sollten mit den erwarteten Ergebnissen in Verbindung stehen. Betrachten Sie Erfolgskriterien als die Kriterien, anhand derer die geplante Lösung als Erfolg oder Misserfolg bewertet werden kann." />
     <Member Name="TargetDeliveryDatePlaceholder" Description="Datum, an dem die Projektlieferung benötigt wird." />
+    <Member Name="TheParent01DefinesNoCustomProperties_G" Description="[m:Der|f:Die|n:Das] übergeordnete {0} {1} definiert keine benutzerdefinierten Eigenschaften." />
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
   </Type>

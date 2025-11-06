@@ -415,7 +415,7 @@ export namespace ProjectInitiationMessage {
   export const Title: MessageKey = new MessageKey("ProjectInitiationMessage", "Title");
   export const Parent0: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent0");
   export const From0: MessageKey = new MessageKey("ProjectInitiationMessage", "From0");
-  export const Parent01DefinesNoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent01DefinesNoCustomProperties");
+  export const TheParent01DefinesNoCustomProperties_G: MessageKey = new MessageKey("ProjectInitiationMessage", "TheParent01DefinesNoCustomProperties_G");
   export const NoParentDomainSelected: MessageKey = new MessageKey("ProjectInitiationMessage", "NoParentDomainSelected");
   export const NoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "NoCustomProperties");
   export const PleaseSelectTheParentDomainToRevealTheCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseSelectTheParentDomainToRevealTheCustomProperties");
