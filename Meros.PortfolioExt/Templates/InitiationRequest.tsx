@@ -185,7 +185,6 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
   }
 
-  const pdti = getTypeInfo(ctx.value.parentDomain!.EntityType);
 
   return (
     <div className="pmflex-wizard">
@@ -405,8 +404,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                     <div className="pmflex-section-description">
                       {
                         ProjectInitiationMessage.TheParent01DefinesNoCustomProperties_G.niceToString()
-                          .forGenderAndNumber(pdti.gender)
-                          .formatHtml(pdti.niceName, <strong>{getToString(ctx.value.parentDomain)}</strong>)
+                          .forGenderAndNumber(getTypeInfo(ctx.value.parentDomain!.EntityType).gender)
+                          .formatHtml(getTypeInfo(ctx.value.parentDomain!.EntityType).niceName, <strong>{getToString(ctx.value.parentDomain)}</strong>)
                       }
                     </div>
                 </div> :
