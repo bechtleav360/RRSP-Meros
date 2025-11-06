@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { EntityLine, EntityCombo, TypeContext } from '@framework/Lines'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
-import { ChangeRequestEntity, ChangeRequestTemplateEntity } from '../Meros.Planning.PSC';
+import { ChangeRequestEntity, ChangeRequestTemplateEntity } from '../Meros.PlanningProject.PSC';
 
 export default function ChangeRequestTemplate(p: { ctx: TypeContext<ChangeRequestTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;

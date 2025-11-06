@@ -1,10 +1,10 @@
-using Meros.Planning.WorkPackage;
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.Authorization;
 using Signum.Files;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public interface IProjectScope : IEntity
 {

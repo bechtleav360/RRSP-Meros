@@ -4,7 +4,7 @@ import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/S
 import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getMixin, getToString, is, toLite } from '@framework/Signum.Entities';
 import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, AssumptionEntity, AssumptionOperation, ChangeRequestCommentEntity, ChangeRequestEntity, ChangeRequestOperation,  ChangeRequestTemplateEntity,  ConstraintEntity,  ConstraintOperation, DeliverableEntity, DeliverableOperation, GoalEntity, GoalOperation, RequirementEntity, RequirementOperation, ServiceEntity, ServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation } from './Meros.Planning.PSC';
+import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, AssumptionEntity, AssumptionOperation, ChangeRequestCommentEntity, ChangeRequestEntity, ChangeRequestOperation,  ChangeRequestTemplateEntity,  ConstraintEntity,  ConstraintOperation, DeliverableEntity, DeliverableOperation, GoalEntity, GoalOperation, RequirementEntity, RequirementOperation, ServiceEntity, ServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation, DomainRolePlanningMixin } from './Meros.PlanningProject.PSC';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EntityLink, FindOptions } from '../../../Framework/Signum/React/Search';
@@ -24,6 +24,7 @@ import { BigValueClient } from '../../../Framework/Extensions/Signum.UserQueries
 import GoalsCustomMessage, { ActiveGoalsCounter } from './Templates/GoalsCustomMessage';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { useAPI } from '../../../Framework/Signum/React/Hooks';
+import { DomainRoleOptions } from '../../Meros.Project/ProjectClient';
 
 export namespace PSCClient {
 
@@ -36,8 +37,8 @@ export namespace PSCClient {
     options.routes.push({ path: "/deliverables/:key", element: <ImportComponent onImport={() => import("./Templates/DeliverablesPage")} /> });
     options.routes.push({ path: "/services/:key", element: <ImportComponent onImport={() => import("./Templates/ServicesPage")} /> });
     options.routes.push({ path: "/changerequest/:key", element: <ImportComponent onImport={() => import("./Templates/ChangeRequestPage")} /> });
-    options.routes.push({ path: "/projecthandbook/:key", element: <ImportComponent onImport={() => import("./Templates/HandbookPage")} />});
-   
+
+    DomainRoleOptions.registerMixin(DomainRolePlanningMixin, b => b.planning, GoalEntity.propertyRouteAssert(a => a.domain));
 
     Navigator.addSettings(new EntitySettings(GoalEntity, m => import('./Templates/Goal')));
     Navigator.addSettings(new EntitySettings(RequirementEntity, m => import('./Templates/Requirement')));

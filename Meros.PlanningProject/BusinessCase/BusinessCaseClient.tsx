@@ -1,13 +1,14 @@
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { EntityOperationSettings, Operations } from '@framework/Operations'
-import { BusinessCaseEntity, BusinessCaseMessage, BusinessCaseOperation, CharterEntity, ProjectCharterMessage, CharterOperation, CharterTextBlockEntity } from './Meros.Planning.BusinessCase';
+import { BusinessCaseEntity, BusinessCaseMessage, BusinessCaseOperation, CharterEntity, ProjectCharterMessage, CharterOperation, CharterTextBlockEntity } from './Meros.PlanningProject.BusinessCase';
 import AutoLineModal from '../../../Framework/Signum/React/AutoLineModal';
 import { PropertyRouteEntity } from '../../../Framework/Signum/React/Signum.Basics';
 import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { Constructor } from '../../../Framework/Signum/React/Constructor';
+import { ajaxGet } from '../../../Framework/Signum/React/Services';
 
 export namespace BusinessCaseClient {
   
@@ -77,4 +78,10 @@ export namespace BusinessCaseClient {
       }
     }));
   }
+
+  export namespace API {
+    export function getProjectCharterPropertyRoutes(): Promise<PropertyRouteEntity[] | null> {
+      return ajaxGet({ url: "/api/planning/getProjectCharterPropertyRoutes" });
+    }
+  } 
 }

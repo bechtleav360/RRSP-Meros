@@ -4,7 +4,7 @@ import { useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { ConstraintEntity, ConstraintOperation } from '../Meros.Planning.PSC'
+import { ConstraintEntity, ConstraintOperation } from '../Meros.PlanningProject.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'

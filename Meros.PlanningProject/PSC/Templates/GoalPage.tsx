@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
-import { GoalEntity } from '../Meros.Planning.PSC';
+import { GoalEntity } from '../Meros.PlanningProject.PSC';
 import { EntityLink } from '../../../../Framework/Signum/React/Search';
 import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 

@@ -1,7 +1,6 @@
 using Meros.Project;
-using Meros.Protocol;
 
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 public static class EventLogic
 {
 
@@ -11,7 +10,7 @@ public static class EventLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         sb.Include<EventEntity>()

@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { IDomainEntity, PlanningGroupEntity, ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
-import { EstimationSizeEntity, PSCImportModel, PSCMessage, GoalEntity, RequirementEntity, RequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.Planning.PSC'
+import { EstimationSizeEntity, PSCImportModel, PSCMessage, GoalEntity, RequirementEntity, RequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.PlanningProject.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
 import { PSCClient } from '../PSCClient'

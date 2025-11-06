@@ -1,6 +1,6 @@
 using Meros.Project;
 
-namespace Meros.Planning.Base;
+namespace Meros.PlanningProject.Base;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectTeamEntity : Entity

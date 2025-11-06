@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { TypeContext, EntityLine } from '@framework/Lines'
-import { BusinessCaseEntity, BusinessCaseMessage } from '../Meros.Planning.BusinessCase';
+import { BusinessCaseEntity, BusinessCaseMessage } from '../Meros.PlanningProject.BusinessCase';
 import * as Services from '@framework/Services'
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { GoalEntity } from '../../PSC/Meros.Planning.PSC';
+import { GoalEntity } from '../../PSC/Meros.PlanningProject.PSC';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
 import MarkdownLine from '../../Base/Templates/MarkdownLine';

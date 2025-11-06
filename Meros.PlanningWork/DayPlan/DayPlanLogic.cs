@@ -1,11 +1,11 @@
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
-using Meros.Planning.Base;
-using Meros.Planning.BusinessCase;
-using Meros.Planning.PSC;
-using Meros.Planning.Sprint;
-using Meros.Planning.WorkPackage;
+using Meros.PlanningProject.Base;
+using Meros.PlanningProject.BusinessCase;
+using Meros.PlanningProject.PSC;
+using Meros.PlanningProject.WorkPackage;
+using Meros.PlanningWork.Sprint;
 using Meros.Project;
 using Meros.Tasks;
 using Meros.WorkLogs;
@@ -21,8 +21,9 @@ using System.Globalization;
 using System.IO;
 using Spreadsheet = DocumentFormat.OpenXml.Spreadsheet;
 
-namespace Meros.Planning;
-public static class PlanningLogic
+namespace Meros.PlanningWork.DayPlan;
+
+public static class DayPlanLogic
 {
     static Func<Lite<TaskEntity>?> getHolidayTask = null!;
     public static Lite<TaskEntity>? HolidayTask
@@ -45,7 +46,7 @@ public static class PlanningLogic
         Func<Lite<WordTemplateEntity>?> getBusinessCaseReportTemplateConfig,
         Func<Lite<WordTemplateEntity>?> getProjectCharterReportTemplateConfig)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePlanningMixin));

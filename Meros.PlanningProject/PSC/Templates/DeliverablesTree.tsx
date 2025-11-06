@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Lite, getToString, is, toLite } from '@framework/Signum.Entities';
 import { Operations } from '@framework/Operations';
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { NewNodePosition, PSCMessage, DeliverableEntity, DeliverableOperation } from '../Meros.Planning.PSC';
+import { NewNodePosition, PSCMessage, DeliverableEntity, DeliverableOperation } from '../Meros.PlanningProject.PSC';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { PSCClient, isReadOnly } from '../PSCClient';

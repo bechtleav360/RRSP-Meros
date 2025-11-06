@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, EntityTable, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { WorkPackageMessage, WorkPackageSyncModel } from "../Meros.Planning.WorkPackage";
+import { WorkPackageMessage, WorkPackageSyncModel } from "../Meros.PlanningProject.WorkPackage";
 
 export default function WorkPackageSync(p: { ctx: TypeContext<WorkPackageSyncModel> }): React.JSX.Element {
   return (

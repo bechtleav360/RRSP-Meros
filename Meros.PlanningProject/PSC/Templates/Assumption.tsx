@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { AssumptionEntity, GoalEntity } from "../Meros.Planning.PSC";
+import { AssumptionEntity, GoalEntity } from "../Meros.PlanningProject.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 
 export default function Assumption(p: { ctx: TypeContext<AssumptionEntity> }): React.JSX.Element {

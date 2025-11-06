@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
-import {  ConstraintEntity } from '../Meros.Planning.PSC';
+import {  ConstraintEntity } from '../Meros.PlanningProject.PSC';
 import { EntityLink } from '../../../../Framework/Signum/React/Search';
 import ConstrainstPSC from './ConstrainsPSC';
 

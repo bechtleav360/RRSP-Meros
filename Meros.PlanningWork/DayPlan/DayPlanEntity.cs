@@ -3,7 +3,7 @@ using Meros.Tasks;
 using Signum.Authorization;
 using Signum.Scheduler;
 
-namespace Meros.Planning;
+namespace Meros.PlanningWork.DayPlan;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional), PluralDescription("Day Plans")]
 public class DayPlanEntity : Entity
@@ -37,7 +37,7 @@ public class DayPlanEntity : Entity
 
     protected override void PreSaving(PreSavingContext ctx)
     {
-        if(IsHolidayFromCalendar || (OutlookAbsenceTime + OtherAbsenceTime) >= AvailableTime)
+        if(IsHolidayFromCalendar || OutlookAbsenceTime + OtherAbsenceTime >= AvailableTime)
             ProjectPlans.Clear();
 
         if(IsHolidayFromCalendar)
@@ -150,6 +150,8 @@ public enum ResourcePlanValueType
     TypicalDay,
 }
 
+
+
 public enum ResourcePlanMessage
 {
     ApplyFilters,
@@ -198,26 +200,12 @@ public enum ResourcePlanMessage
     CollapseDetails,
     ExpandDetails,
     OptionsForProjectMember,
-    YourProjects,
-    YourRole,
-    Items,
-    NeedsAttention,
-    Progress,
-    [Description("Good morning, {0}!")]
-    GoodMorning0,
-    [Description("Good afternoon, {0}!")]
-    GoodAfternoon0,
-    [Description("Here's your work overview for today")]
-    HeresYourWorkOverviewForToday,
+
     ActiveProjects,
     TotalItems,
     OnTrack,
-    ViewDetail,
     Previous,
     Next,
-    ShowDashboard,
-    DashboardNotFound,
-    ProjectDashboardNotFound
 }
 
 

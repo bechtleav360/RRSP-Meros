@@ -1,3 +1,4 @@
+using Meros.PlanningWork.DayPlan;
 using Meros.Project;
 using Meros.Project.Orders;
 using Meros.Tasks;
@@ -13,7 +14,7 @@ using Signum.UserAssets.Queries;
 using System.Globalization;
 using static Signum.Alerts.AlertLogic;
 
-namespace Meros.Planning;
+namespace Meros.PlanningWork.Absence;
 
 public static class AbsenceTimeLogic
 {
@@ -49,7 +50,7 @@ public static class AbsenceTimeLogic
         Func<Lite<TaskEntity>?> getAbsenceTimeTaskConfig, 
         Func<string?> getAbsenceEmailAddressConfig)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskAbsenceMixin));
@@ -76,9 +77,9 @@ public static class AbsenceTimeLogic
         QueryLogic.Expressions.Register((AbsenceTimeEntity e) => e.AbsenceDuration());
         QueryLogic.Expressions.Register((MemberEntity e) => e.AbsenceTime());
 
-        AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeCreated, AbsenceTimeAlertMessage._0IsAbsenceFrom1To2);
+        RegisterAlertType(AbsenceTimeAlert.AbsenceTimeCreated, AbsenceTimeAlertMessage._0IsAbsenceFrom1To2);
 
-        AlertLogic.RegisterAlertType(AbsenceTimeAlert.AbsenceTimeDeleted, AbsenceTimeAlertMessage._0DeletedTheAbsenceFrom1To2);
+        RegisterAlertType(AbsenceTimeAlert.AbsenceTimeDeleted, AbsenceTimeAlertMessage._0DeletedTheAbsenceFrom1To2);
 
         EmailModelLogic.RegisterEmailModel<AbsenceEmailModel>(() => new EmailTemplateEntity
         {

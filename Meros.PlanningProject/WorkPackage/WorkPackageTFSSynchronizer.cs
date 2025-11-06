@@ -10,7 +10,7 @@ using Meros.Tasks;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
 using System.Globalization;
 
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 
 
 
@@ -30,7 +30,7 @@ public partial class WorkPackageTFSSynchronizer
 
     public WorkPackageTFSSynchronizer(Lite<ProjectEntity> proj, WPSyncConfigurationEntity syncConfig)
     {
-        this.project = proj.Retrieve();
+        project = proj.Retrieve();
 
         if (project.Mixin<DomainTaskMixin>().SyncIntegration == null)
             throw new ApplicationException($"Project {project} has not {ModifiableEntity.NicePropertyName(() => project.Mixin<DomainTaskMixin>().SyncIntegration)} set");
@@ -210,7 +210,7 @@ public partial class WorkPackageTFSSynchronizer
         {
             if (relation.Rel == "System.LinkTypes.Hierarchy-Reverse")
             {
-                patchDocument.Add(new Microsoft.VisualStudio.Services.WebApi.Patch.Json.JsonPatchOperation
+                patchDocument.Add(new JsonPatchOperation
                 {
                     Operation = Microsoft.VisualStudio.Services.WebApi.Patch.Operation.Remove,
                     Path = $"/relations/{workItem.Relations.IndexOf(relation)}"

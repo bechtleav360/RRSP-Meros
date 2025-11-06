@@ -1,10 +1,10 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
 import { ColumnOption, FilterOption, FindOptions, SearchControl } from '../../../../Framework/Signum/React/Search';
-import { BusinessCaseEntity, CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
+import { BusinessCaseEntity, CharterEntity, ProjectCharterMessage } from '../Meros.PlanningProject.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity } from '../../PSC/Meros.Planning.PSC';
+import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity } from '../../PSC/Meros.PlanningProject.PSC';
 import { Entity, is, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import PSCModal from '../../PSC/Templates/PSCModal';

@@ -1,13 +1,13 @@
 import React from "react";
 import { AutoLine, ColorLine, EntityLine, EntityStrip, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from "../Meros.Planning.WorkPackage";
+import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from "../Meros.PlanningProject.WorkPackage";
 import { MultiFileLine, FileLine } from "../../../../Framework/Extensions/Signum.Files/Files";
 import HtmlEditorLine from "../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine";
 import { Finder } from "../../../../Framework/Signum/React/Finder";
 import { useAPI, useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
 import { RiskEntity } from "../../../Meros.Risk/Meros.Risk";
-import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
-import { RequirementEntity, DeliverableEntity } from "../../PSC/Meros.Planning.PSC";
+import { PlanningRoleEntity } from "../../Base/Meros.PlanningProject.Base";
+import { RequirementEntity, DeliverableEntity } from "../../PSC/Meros.PlanningProject.PSC";
 import { DateTime } from 'luxon'
 import { Navigator } from '@framework/Navigator'
 

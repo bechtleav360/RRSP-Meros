@@ -1,15 +1,9 @@
-using Meros.Planning.PSC;
 using Meros.Project;
-using Meros.Protocol;
-using Meros.Risk;
-using Meros.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Signum.API;
-using Signum.Authorization;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 
 public class WorkPackageController : ControllerBase
 {

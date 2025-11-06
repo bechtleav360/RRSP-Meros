@@ -1,8 +1,7 @@
-using DocumentFormat.OpenXml.Wordprocessing;
 using Meros.Project;
 using Signum.Authorization;
 
-namespace Meros.Planning;
+namespace Meros.PlanningProject.RASCI;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class RASCIMatrixTemplateEntity : Entity

@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
-import { ChangeRequestEntity } from '../Meros.Planning.PSC';
+import { ChangeRequestEntity } from '../Meros.PlanningProject.PSC';
 import { EntityLink } from '../../../../Framework/Signum/React/Search';
 import ChangeRequestsPSC from './ChangeRequestsPSC';
 

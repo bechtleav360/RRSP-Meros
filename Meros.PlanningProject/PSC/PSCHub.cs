@@ -1,11 +1,8 @@
-using Meros.Protocol;
 using Microsoft.AspNetCore.SignalR;
 using Signum.Authorization;
-using Signum.Utilities;
 using System.Collections.Concurrent;
-using System.Linq;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public interface IPSCClient
 {

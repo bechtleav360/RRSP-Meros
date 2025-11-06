@@ -4,7 +4,7 @@ import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, is } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
-import { ServiceTemplateEntity, ServiceTemplateOperation, ServiceEstimationModel } from '../Meros.Planning.PSC'
+import { ServiceTemplateEntity, ServiceTemplateOperation, ServiceEstimationModel } from '../Meros.PlanningProject.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'

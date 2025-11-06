@@ -1,13 +1,12 @@
-using Signum.Authorization;
 using Signum.Engine.Sync;
 
-namespace Meros.Planning.Base;
+namespace Meros.PlanningProject.Base;
 
 public static class BaseLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         sb.Include<ProjectTeamEntity>()
@@ -58,7 +57,7 @@ public static class BaseLogic
                         var should = e.Users.Select(u => new DefaultWeeklyProjectPlanEntity { User = u.User, Project = e.Project, Time = roles.SelectMany(r => r.Users).Where(r => r.User.Is(u.User)).Sum(r => r.AllocatedCapacity) * 8 }).ToList();
                         var current = Database.Query<DefaultWeeklyProjectPlanEntity>().Where(pr => users.Contains(pr.User) && pr.Project.Is(e.Project)).ToList();
                         var newEntities = new List<DefaultWeeklyProjectPlanEntity>();
-                        Synchronizer.Synchronize<Lite<UserEntity>, DefaultWeeklyProjectPlanEntity, DefaultWeeklyProjectPlanEntity>(
+                        Synchronizer.Synchronize(
                               newDictionary: should.ToDictionaryEx(n => n.User),
                               oldDictionary: current.ToDictionaryEx(o => o.User),
                               createNew: (k, n) =>
@@ -76,7 +75,7 @@ public static class BaseLogic
                                   }
                               });
 
-                        BulkInserter.BulkInsert(newEntities);
+                        newEntities.BulkInsert();
                     }
                 },
             }.Register();

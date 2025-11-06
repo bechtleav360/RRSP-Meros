@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { WorkPackageImportModel } from "../Meros.Planning.WorkPackage";
+import { WorkPackageImportModel } from "../Meros.PlanningProject.WorkPackage";
 
 export default function WorkPackageImport(p: { ctx: TypeContext<WorkPackageImportModel> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });

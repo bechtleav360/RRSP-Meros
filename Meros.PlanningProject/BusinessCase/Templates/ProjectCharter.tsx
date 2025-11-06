@@ -1,12 +1,12 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, ReadonlyBinding } from '@framework/Lines'
 import { SearchValueLine } from '../../../../Framework/Signum/React/Search';
-import { CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
+import { CharterEntity, ProjectCharterMessage } from '../Meros.PlanningProject.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import * as Services from '@framework/Services'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity, RequirementScope } from '../../PSC/Meros.Planning.PSC';
+import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity, RequirementScope } from '../../PSC/Meros.PlanningProject.PSC';
 import { getToString, JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
@@ -17,10 +17,10 @@ import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project
 import { NavDropdown } from 'react-bootstrap';
 import './BusinessCase.css'
 import { downloadFile } from '../../../../Framework/Extensions/Signum.Files/Components/FileDownloader';
-import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
+import { PlanningRoleEntity } from '../../Base/Meros.PlanningProject.Base';
 import { PSCGrid, ProjectPartGrid } from './ProjectPartGrid'
 import { ProjectCharterTextBlockLine } from './ProjectCharterTextBlock';
-import { EventEntity } from '../../WorkPackage/Meros.Planning.WorkPackage';
+import { EventEntity } from '../../WorkPackage/Meros.PlanningProject.WorkPackage';
 
 export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();

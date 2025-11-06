@@ -1,10 +1,11 @@
-using Meros.Planning.Base;
+using Meros.PlanningProject.Base;
+using Meros.PlanningProject.RASCI;
 using Meros.Project;
 using Meros.Tasks;
 using Signum.Authorization;
 using Signum.Utilities.Reflection;
 
-namespace Meros.Planning.Sprint;
+namespace Meros.PlanningWork.Sprint;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class SprintEntity : Entity

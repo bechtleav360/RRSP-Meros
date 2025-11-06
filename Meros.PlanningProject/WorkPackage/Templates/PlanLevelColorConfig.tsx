@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, ColorLine } from '@framework/Lines'
-import { PlanLevelColorConfigEntity } from '../Meros.Planning.WorkPackage';
+import { PlanLevelColorConfigEntity } from '../Meros.PlanningProject.WorkPackage';
 
 export default function PlanLevelColorConfig(p: { ctx: TypeContext<PlanLevelColorConfigEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });

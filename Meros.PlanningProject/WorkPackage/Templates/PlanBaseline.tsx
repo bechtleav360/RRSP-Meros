@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, AutoLine } from '@framework/Lines'
-import { PlanBaselineEntity } from '../Meros.Planning.WorkPackage';
+import { PlanBaselineEntity } from '../Meros.PlanningProject.WorkPackage';
 
 export default function ProjectPlan(p: { ctx: TypeContext<PlanBaselineEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

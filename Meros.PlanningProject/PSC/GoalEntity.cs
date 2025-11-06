@@ -1,7 +1,7 @@
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class GoalEntity : Entity, IProjectScope

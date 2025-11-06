@@ -1,18 +1,17 @@
 using DocumentFormat.OpenXml.Packaging;
-using Meros.Planning.WorkPackage;
-using Microsoft.AspNetCore.Http.Metadata;
+using Meros.PlanningProject.WorkPackage;
 using Signum.Excel;
 using Signum.Utilities.Reflection;
 using System.IO;
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public static class RequirementLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         sb.Include<RequirementEntity>()

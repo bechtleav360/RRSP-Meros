@@ -38,5 +38,9 @@
 		<ProjectReference Include="..\Meros.WorkLogs\Meros.WorkLogs.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="Templates\" />
+	</ItemGroup>
+
     
 </Project>

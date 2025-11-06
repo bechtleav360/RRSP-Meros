@@ -4,7 +4,7 @@ using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
 
-namespace Meros.Planning;
+namespace Meros.PlanningWork.Absence;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class AbsenceTimeEntity : Entity

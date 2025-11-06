@@ -1,13 +1,13 @@
-using Meros.Planning.WorkPackage;
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public static class ConstraintLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         sb.Include<ConstraintEntity>()
@@ -41,7 +41,7 @@ public static class ConstraintLogic
                         {
                             var prjEvent = new EventEntity
                             {
-                                Project = ((Lite<ProjectEntity>)e.Domain),
+                                Project = (Lite<ProjectEntity>)e.Domain,
                                 Date = e.EventDate!.Value,
                                 Name = e.Title.Trim(),
                                 Description = e.Description,

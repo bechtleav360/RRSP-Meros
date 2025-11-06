@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { RequirementEntity } from "../Meros.Planning.PSC";
+import { RequirementEntity } from "../Meros.PlanningProject.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 
 export default function Requirement(p: { ctx: TypeContext<RequirementEntity> }): React.JSX.Element {

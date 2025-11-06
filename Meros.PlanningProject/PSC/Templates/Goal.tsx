@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { GoalEntity } from "../Meros.Planning.PSC";
+import { GoalEntity } from "../Meros.PlanningProject.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 
 export default function Goal(p: { ctx: TypeContext<GoalEntity> }): React.JSX.Element {

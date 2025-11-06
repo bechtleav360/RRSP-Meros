@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { DeliverableEntity } from "../Meros.Planning.PSC";
+import { DeliverableEntity } from "../Meros.PlanningProject.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 
 export default function Deliverable(p: { ctx: TypeContext<DeliverableEntity> }): React.JSX.Element {

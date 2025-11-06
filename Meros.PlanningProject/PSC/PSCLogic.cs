@@ -2,9 +2,10 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using HtmlAgilityPack;
-using Meros.Planning.Base;
-using Meros.Planning.BusinessCase;
-using Meros.Planning.WorkPackage;
+using Meros.PlanningProject.Base;
+using Meros.PlanningProject.BusinessCase;
+using Meros.PlanningProject.RASCI;
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.API;
@@ -16,7 +17,7 @@ using Signum.Word;
 using System.Collections.ObjectModel;
 using System.IO;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public static class PSCLogic
 {
@@ -25,7 +26,7 @@ public static class PSCLogic
         IFileTypeAlgorithm changeRequestAttachmentFileFolder,
         Func<Lite<WordTemplateEntity>?> getChangeRequestReportTemplateConfig)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         if (sb.WebServerBuilder != null)
@@ -217,7 +218,7 @@ public static class PSCLogic
 
         using (MemoryStream stream = new MemoryStream())
         {
-            using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook))
+            using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
             {
                 WorkbookPart workbookPart = document.AddWorkbookPart();
                 workbookPart.Workbook = new Workbook();
@@ -794,7 +795,7 @@ public static class RouteFixer
 
         var tree = TreeHelper.ToTreeC(list, i => i.Parent != null ? parentDic.GetOrThrow(i.Parent!) : null);
 
-        SetHierarhyId<T>(tree, SqlHierarchyId.GetRoot());
+        SetHierarhyId(tree, SqlHierarchyId.GetRoot());
 
         var changed = new List<ProjectScopeNodeInfo<T>>();
 

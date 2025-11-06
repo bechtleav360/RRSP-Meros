@@ -5,7 +5,7 @@ import { SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import {
   PSCMessage, AssumptionEntity, ChangeRequestEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity,
   ServiceEntity, ServiceTemplateEntity
-} from "../Meros.Planning.PSC";
+} from "../Meros.PlanningProject.PSC";
 import GoalsPSC from "./GoalsPSC";
 import { toLite } from "@framework/Signum.Entities";
 import { Navigator } from "@framework/Navigator";

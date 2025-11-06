@@ -10,15 +10,15 @@ import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { FontAwesomeIcon, AutoLine, EntityCombo, DateTimeLine, EntityStrip } from '../../../../Framework/Signum/React/Lines';
 import { Navigator } from '../../../../Framework/Signum/React/Navigator';
 import { Operations } from '../../../../Framework/Signum/React/Operations';
-import { PSCMoveTo, PSCMessage } from '../../PSC/Meros.Planning.PSC';
+import { PSCMoveTo, PSCMessage } from '../../PSC/Meros.PlanningProject.PSC';
 import { PSCClient, isLockedByUser, isReadOnly, errorMsg } from '../../PSC/PSCClient';
-import { ProjectWorkPackageEntity, PlannerView, WPMoveModel, ProjectWorkPackageOperation, WorkPackageMessage } from '../Meros.Planning.WorkPackage';
+import { ProjectWorkPackageEntity, PlannerView, WPMoveModel, ProjectWorkPackageOperation, WorkPackageMessage } from '../Meros.PlanningProject.WorkPackage';
 import { NodeInfo, WPInfo, ManualDateError, roundUpToNearestHalf } from './ProjectPlannerPage';
 import { DateTime } from 'luxon'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../../Framework/Signum/React/Signum.External';
 import { PLAN_LINE_COLOR, PLAN_ROW_EDITING, PLAN_ROW_READONLY, PLAN_TEXT_READONLY } from './ProjectPlannerChart';
-import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
+import { PlanningRoleEntity } from '../../Base/Meros.PlanningProject.Base';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import './ProjectPlanner.css';
 import { ValidationMessage } from '../../../../Framework/Signum/React/Signum.Entities.Validation';

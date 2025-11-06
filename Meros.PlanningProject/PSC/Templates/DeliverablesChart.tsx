@@ -4,7 +4,7 @@ import { Entity, JavascriptMessage, Lite, OperationMessage, getToString, is, toL
 import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { DeliverableEntity, DeliverableOperation } from '../Meros.Planning.PSC'
+import { DeliverableEntity, DeliverableOperation } from '../Meros.PlanningProject.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
 import { GraphExplorer, MemberInfo, getOperationInfo } from '@framework/Reflection'

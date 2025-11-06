@@ -1,11 +1,11 @@
-using Meros.Planning.PSC;
+using Meros.PlanningProject.PSC;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Risk;
 using Signum.Files;
 using Signum.Word;
 
-namespace Meros.Planning.BusinessCase;
+namespace Meros.PlanningProject.BusinessCase;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class BusinessCaseEntity : Entity

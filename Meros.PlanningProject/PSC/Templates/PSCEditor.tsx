@@ -5,7 +5,7 @@ import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { EntityControlMessage, JavascriptMessage, Lite, is, liteKey, toLite, toLiteFat } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
+import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.PlanningProject.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
 import { GraphExplorer, newLite, Type } from '@framework/Reflection'

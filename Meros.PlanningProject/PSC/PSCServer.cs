@@ -1,11 +1,11 @@
-using Meros.Planning.WorkPackage;
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Signum.API;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public static class PSCServer
 {

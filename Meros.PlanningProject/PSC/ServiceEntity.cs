@@ -1,9 +1,8 @@
-using Meros.Planning.Base;
+using Meros.PlanningProject.Base;
 using Meros.Project;
 using Microsoft.SqlServer.Types;
-using Signum.Authorization;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ServiceEntity : Entity, IProjectScope

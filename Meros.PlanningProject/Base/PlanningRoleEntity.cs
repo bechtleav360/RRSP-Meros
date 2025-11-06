@@ -2,7 +2,7 @@ using Meros.Project;
 using Meros.Tasks;
 using Signum.Authorization;
 
-namespace Meros.Planning.Base;
+namespace Meros.PlanningProject.Base;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlanningRoleEntity : Entity

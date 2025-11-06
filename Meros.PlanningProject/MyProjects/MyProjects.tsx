@@ -6,11 +6,9 @@ import { useAPI, useVersion } from '@framework/Hooks'
 import { ProjectEntity, MemberEntity, ProjectPhase } from '../../Meros.Project/Meros.Project'
 import { TaskEntity, TaskState, TaskPriority } from '../../Meros.Tasks/Meros.Tasks'
 import { ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
-import { ProjectWorkPackageEntity } from '../WorkPackage/Meros.Planning.WorkPackage'
 import { Entity, getToString, JavascriptMessage, Lite, liteKey, toLite } from '@framework/Signum.Entities'
 import { DateTime } from 'luxon'
 import { Accordion, ProgressBar } from 'react-bootstrap'
-import { ResourcePlanMessage } from '../Meros.Planning'
 import { classes, softCast } from '../../../Framework/Signum/React/Globals'
 import { toNumberFormat } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
@@ -20,6 +18,8 @@ import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { ProjectWorkPackageEntity } from '../WorkPackage/Meros.PlanningProject.WorkPackage'
+import { MyWorkMessage } from './Meros.PlanningProject.MyProjects'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -138,7 +138,7 @@ export default function MyProjects(p: CustomPartProps<Entity>): React.JSX.Elemen
 
   return (
     <div>
-      <h2 className='mt-3'>{ResourcePlanMessage.YourProjects.niceToString()}</h2>
+      <h2 className='mt-3'>{MyWorkMessage.YourProjects.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >
           {projects?.map(prj => {
@@ -162,11 +162,11 @@ export default function MyProjects(p: CustomPartProps<Entity>): React.JSX.Elemen
                     <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
                       <FontAwesomeIcon icon="leaf" />
                     </div>
-                    <div><LinkButton title={ResourcePlanMessage.ShowDashboard.niceToString()} onClick={e => {
+                    <div><LinkButton title={MyWorkMessage.ShowDashboard.niceToString()} onClick={e => {
                       if (!projectDashboard) {
                         MessageModal.show({
-                          title: ResourcePlanMessage.DashboardNotFound.niceToString(),
-                          message: ResourcePlanMessage.ProjectDashboardNotFound.niceToString(),
+                          title: MyWorkMessage.DashboardNotFound.niceToString(),
+                          message: MyWorkMessage.ProjectDashboardNotFound.niceToString(),
                           buttons: 'ok'
                         });
                       } else {
@@ -178,19 +178,19 @@ export default function MyProjects(p: CustomPartProps<Entity>): React.JSX.Elemen
                       <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase && ProjectPhase.niceToString(prj.phase)}</span>
                       <div>
                         <div style={{ fontSize: '0.8rem' }}>
-                          <span className='text-secondary'>{ResourcePlanMessage.YourRole.niceToString()}: </span><strong>{getToString(prj.role)}</strong>
+                          <span className='text-secondary'>{MyWorkMessage.YourRole.niceToString()}: </span><strong>{getToString(prj.role)}</strong>
                           <span className='mx-5' >•</span>
-                          <span className='text-secondary'>{items} {ResourcePlanMessage.Items.niceToString()}</span>
+                          <span className='text-secondary'>{items} {MyWorkMessage.Items.niceToString()}</span>
                           {needAttentions > 0 && <>
                             <span className='mx-5' >•</span>
-                            <strong className='text-danger'>{needAttentions} {ResourcePlanMessage.NeedsAttention.niceToString()}</strong>
+                            <strong className='text-danger'>{needAttentions} {MyWorkMessage.NeedsAttention.niceToString()}</strong>
                           </>}
                         </div>
                       </div>
                     </div>
                   </div>
                   <div style={{ fontSize: '1rem' }}>
-                    <div><small>{ResourcePlanMessage.Progress.niceToString()}: {progress}</small></div>
+                    <div><small>{MyWorkMessage.Progress.niceToString()}: {progress}</small></div>
                     <div className='mt-1'>
                       <ProgressBar min={0} max={1} now={prj.progress} variant={'success'} style={{ height: 8 }}>{ }</ProgressBar>
                     </div>
@@ -240,7 +240,7 @@ function TaskItem(p: { title: string, dueDate: string | null, priority?: string,
         <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")} ><small>{p.priority ?? TaskPriority.niceToString('Medium')}</small></span>
         <LinkButton title={undefined} onClick={e => {
           Navigator.view(p.lite);
-        }}>{ResourcePlanMessage.ViewDetail.niceToString()}</LinkButton>
+        }}>{MyWorkMessage.ViewDetail.niceToString()}</LinkButton>
       </div>
     </div>);
 }

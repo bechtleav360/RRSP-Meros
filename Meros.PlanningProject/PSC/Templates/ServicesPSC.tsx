@@ -6,11 +6,11 @@ import { Finder } from '@framework/Finder'
 import { Operations } from '@framework/Operations'
 import { Navigator } from '@framework/Navigator'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { ServiceEntity, ServiceOperation, ServiceEstimationModel } from '../Meros.Planning.PSC'
+import { ServiceEntity, ServiceOperation, ServiceEstimationModel } from '../Meros.PlanningProject.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base'
+import { PlanningRoleEntity } from '../../Base/Meros.PlanningProject.Base'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 

@@ -4,7 +4,7 @@ using Signum.Authorization;
 using Signum.Files;
 using Signum.Word;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ChangeRequestEntity : Entity, IProjectScope

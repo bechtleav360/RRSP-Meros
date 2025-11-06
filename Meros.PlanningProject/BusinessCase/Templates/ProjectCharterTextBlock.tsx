@@ -8,18 +8,17 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { SearchValueLine } from '@framework/Search';
 import { ValueBaseProps } from '@framework/Lines/ValueBase';
-import { CharterEntity, ProjectCharterMessage, CharterTextBlockEntity } from '../Meros.Planning.BusinessCase';
+import { CharterEntity, ProjectCharterMessage, CharterTextBlockEntity } from '../Meros.PlanningProject.BusinessCase';
 import { ProjectClient } from '../../../Meros.Project/ProjectClient';
 import MarkdownLine from '../../Base/Templates/MarkdownLine';
-import { PlanningClient } from '../../PlanningClient';
-import { ShowCount } from '../../../../Framework/Extensions/Signum.Toolbar/Signum.Toolbar';
+import { BusinessCaseClient } from '../BusinessCaseClient';
 
 export default function CharterTextBlock(p: { ctx: TypeContext<CharterTextBlockEntity> }): React.JSX.Element | string{
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
 
   var filterOption = !ctx.value.property ? undefined : CharterEntity.isLite(p.ctx.value.charter) ? undefined : { token: "Entity." + ctx.value.property.path, value: ctx.value };
 
-  var propertyRoutes = useAPI(() => ctx.value.charter ? Promise.resolve(null) : PlanningClient.API.getProjectCharterPropertyRoutes(), []);
+  var propertyRoutes = useAPI(() => ctx.value.charter ? Promise.resolve(null) : BusinessCaseClient.API.getProjectCharterPropertyRoutes(), []);
 
   var sowCount = useAPI(signal => ctx.value.isNew || filterOption == undefined ? Promise.resolve(null) : Finder.getResultTable({
     queryName: CharterEntity,

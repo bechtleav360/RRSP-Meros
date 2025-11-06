@@ -1,4 +1,4 @@
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 
 public static class PlanLevelColorConfigLogic
 {

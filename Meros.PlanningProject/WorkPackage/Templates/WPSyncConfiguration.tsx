@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { WPSyncConfigurationEntity } from "../Meros.Planning.WorkPackage";
+import { WPSyncConfigurationEntity } from "../Meros.PlanningProject.WorkPackage";
 
 export default function WPSyncConfiguration(p: { ctx: TypeContext<WPSyncConfigurationEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: 'LabelColumns', labelColumns:4 });

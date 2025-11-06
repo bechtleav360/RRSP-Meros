@@ -1,13 +1,11 @@
 using DocumentFormat.OpenXml;
-using Meros.Planning.WorkPackage;
-using Meros.Project;
 using Signum.Files;
 using Signum.Word;
 using Markdig;
 using Meros.Project.Orders;
 
 
-namespace Meros.Planning.BusinessCase;
+namespace Meros.PlanningProject.BusinessCase;
 
 public static class BusinessCaseLogic
 {
@@ -30,7 +28,7 @@ public static class BusinessCaseLogic
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm businessCaseBaseLineFileFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         getDefaultReportTemplate = getDefaultReportTemplateConfig;

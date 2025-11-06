@@ -1,18 +1,13 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import * as AppContext from "@framework/AppContext";
 import { Finder } from '@framework/Finder';
 import { useAPI } from '@framework/Hooks';
-import { TypeContext } from '@framework/Lines';
 import { SearchValue } from '@framework/Search';
-import { JavascriptMessage, Lite, liteKey, parseLite } from '@framework/Signum.Entities';
-import { auto } from '@popperjs/core';
+import { JavascriptMessage, liteKey } from '@framework/Signum.Entities';
 import * as React from 'react';
-import { IDomainEntity, ProjectEntity } from '../../../Meros/Meros.Project/Meros.Project';
-import { RiskMessage, RiskCategoryTableEntity, RiskEntity } from '../../../Meros/Meros.Risk/Meros.Risk';
-import { RiskCategoryTableViewer } from '../../../Meros/Meros.Risk/Templates/RiskCategoryTable';
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { RiskClient } from '../../../Meros/Meros.Risk/RiskClient';
+import { RiskClient } from '../RiskClient';
+import { IDomainEntity } from '../../Meros.Project/Meros.Project';
+import { RiskEntity } from '../Meros.Risk';
+import { RiskCategoryTableViewer } from '../Templates/RiskCategoryTable';
 
 export default function RiskPart(p: CustomPartProps<IDomainEntity>): React.JSX.Element {
   const domain = p.entity;

@@ -1,12 +1,6 @@
-using DocumentFormat.OpenXml.EMMA;
-using Meros.Planning.WorkPackage;
 using Meros.Project;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.SqlServer.Types;
-using Signum.API;
-using Signum.Utilities;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public static class GoalLogic
 {
@@ -31,7 +25,7 @@ public static class GoalLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         sb.Include<GoalEntity>()
@@ -69,7 +63,7 @@ public static class GoalLogic
 
                     List<GoalParentInfo> parents = [];
                     if(isNew || 
-                    (oldData != null && (e.Progress != oldData.Progress || !oldData.Parent.Is(e.Parent) || !oldData.AppliesTo.Is(e.AppliesTo))))
+                    oldData != null && (e.Progress != oldData.Progress || !oldData.Parent.Is(e.Parent) || !oldData.AppliesTo.Is(e.AppliesTo)))
                     {
                         if(e.Parent != null)
                             parents.Add(new GoalParentInfo { parent = e.Parent, isParentDomainGoal = false });
@@ -158,8 +152,8 @@ public static class GoalLogic
             var parents = parentInfos.Select(i => i.parent).ToList();
             var goals = Database.Query<GoalEntity>().Where(g => 
                 parents.Contains(g.ToLite()) ||
-                (g.Parent != null && parents.Contains(g.Parent)) ||
-                (g.AppliesTo != null && parents.Contains(g.AppliesTo))).ToList();
+                g.Parent != null && parents.Contains(g.Parent) ||
+                g.AppliesTo != null && parents.Contains(g.AppliesTo)).ToList();
             var dic = goals.ToDictionary(g => g.ToLite());
 
             List<GoalParentInfo> list = [];

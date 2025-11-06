@@ -2,7 +2,7 @@ import * as React from 'react';
 import { TypeContext, AutoLine } from '@framework/Lines';
 import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
-import { ServiceEstimationModel } from '../Meros.Planning.PSC';
+import { ServiceEstimationModel } from '../Meros.PlanningProject.PSC';
 import { DateTime } from 'luxon';
 import { ProgramEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { Lite } from '@framework/Signum.Entities';

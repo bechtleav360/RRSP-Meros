@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, AutoLine, TextBoxLine, TextAreaLine } from '@framework/Lines'
-import { EventEntity } from '../Meros.Planning.WorkPackage';
+import { EventEntity } from '../Meros.PlanningProject.WorkPackage';
 
 export default function Event(p: { ctx: TypeContext<EventEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

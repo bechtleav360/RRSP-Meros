@@ -1,5 +1,5 @@
 using DocumentFormat.OpenXml;
-using Meros.Planning.PSC;
+using Meros.PlanningProject.PSC;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Tasks;
@@ -10,7 +10,7 @@ using Signum.Word;
 using System.Collections.ObjectModel;
 
 
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 
 public static class WorkPackageLogic
 {
@@ -69,7 +69,7 @@ public static class WorkPackageLogic
 
         getWorkPackageReportTemplate = getWorkPackageReportTemplateConfig;
 
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         if (sb.WebServerBuilder != null)
@@ -693,7 +693,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
             foreach (var child in children)
             {
                 var affected = false;
-                if (child.StartDate < workPackage.StartDate || (child.StartDate == minDate && child.StartDate != workPackage.StartDate))
+                if (child.StartDate < workPackage.StartDate || child.StartDate == minDate && child.StartDate != workPackage.StartDate)
                 {
                     child.StartDate = workPackage.StartDate;
                     child.EndDate = WorkPackageLogic.PlusWorkingDays(workPackage.StartDate.Value, child.EffectiveDuration);

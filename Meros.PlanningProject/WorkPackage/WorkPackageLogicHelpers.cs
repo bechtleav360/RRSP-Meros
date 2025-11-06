@@ -2,13 +2,11 @@
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
-using Meros.Planning.PSC;
+using Meros.PlanningProject.PSC;
 using Meros.Project;
 using Meros.Tasks;
-using Microsoft.VisualStudio.Services.WebApi;
 using Newtonsoft.Json.Linq;
 using Signum.Excel;
-using Signum.Utilities.DataStructures;
 using Signum.Utilities.Reflection;
 using Signum.Utilities.Synchronization;
 using Signum.Word;
@@ -17,7 +15,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 
 static class WorkPackageLogicHelpers
 {
@@ -27,10 +25,10 @@ static class WorkPackageLogicHelpers
 
         using (MemoryStream stream = new MemoryStream())
         {
-            using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook))
+            using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
             {
                 WorkbookPart workbookPart = document.AddWorkbookPart();
-                workbookPart.Workbook = new SpreadSheet.Workbook();
+                workbookPart.Workbook = new Workbook();
                 Sheets sheets = workbookPart.Workbook.AppendChild(new Sheets());
 
                 // Adding style
@@ -64,8 +62,8 @@ static class WorkPackageLogicHelpers
                 SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
 
                 // header
-                var hRow = new DocumentFormat.OpenXml.Spreadsheet.Row();
-                List<DocumentFormat.OpenXml.Spreadsheet.Cell> cells =
+                var hRow = new Row();
+                List<Cell> cells =
                 [
                     PSCLogic.ConstructCell("Id", CellValues.String, 2),
                     PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Title).NiceName(), CellValues.String, 2),
@@ -91,8 +89,8 @@ static class WorkPackageLogicHelpers
                 var nodes = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.ProjectPlan.Is(projectPlan)).OrderBy(wp => wp.Route).ToList();
                 foreach (var node in nodes)
                 {
-                    var row = new DocumentFormat.OpenXml.Spreadsheet.Row();
-                    List<DocumentFormat.OpenXml.Spreadsheet.Cell> rowCells =
+                    var row = new Row();
+                    List<Cell> rowCells =
                         [
                             PSCLogic.ConstructCell(node.RouteId!, CellValues.String, 6),
                             PSCLogic.ConstructCell(node.Title, CellValues.String, 5),
@@ -236,9 +234,9 @@ static class WorkPackageLogicHelpers
 
             WorksheetPart wsPart = document.GetWorksheetPartBySheetName(typeof(ProjectWorkPackageEntity).NicePluralName());
 
-            var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            var data = wsPart.Worksheet.Descendants<SheetData>().Single();
 
-            var rows = data.Descendants<SpreadSheet.Row>().ToList();
+            var rows = data.Descendants<Row>().ToList();
             if (rows.Count < 2)
             {
                 result.ImportedCount = 0;
@@ -297,7 +295,7 @@ static class WorkPackageLogicHelpers
                         AddError(result, WorkPackageMessage.Row0ParentWorkPackageOfId1NotFound.NiceToString(dto.RowNumber, dto.RouteId));
                 }
 
-                var prevRouteId = WorkPackageLogicHelpers.PreviousRoutId(dto.RouteId);
+                var prevRouteId = PreviousRoutId(dto.RouteId);
                 if (prevRouteId != null)
                 {
                     var inDB = workPackages.ContainsKey(prevRouteId + ".");
@@ -418,11 +416,11 @@ static class WorkPackageLogicHelpers
 
     private static void SetColumnWidths(Worksheet worksheet, Dictionary<int, double> columnWidths)
     {
-        DocumentFormat.OpenXml.Spreadsheet.Columns columns = new DocumentFormat.OpenXml.Spreadsheet.Columns();
+        Columns columns = new Columns();
 
         foreach (var columnWidth in columnWidths)
         {
-            DocumentFormat.OpenXml.Spreadsheet.Column column = new DocumentFormat.OpenXml.Spreadsheet.Column() { Min = (uint)columnWidth.Key, Max = (uint)columnWidth.Key, Width = columnWidth.Value, CustomWidth = true };
+            SpreadSheet.Column column = new SpreadSheet.Column() { Min = (uint)columnWidth.Key, Max = (uint)columnWidth.Key, Width = columnWidth.Value, CustomWidth = true };
             columns.Append(column);
         }
 
@@ -650,7 +648,7 @@ static class WorkPackageLogicHelpers
                         Title = createdWorkItem.Fields["System.Title"].ToString()!,
                         Description = createdWorkItem.Fields["System.Description"].ToString(),
                         Purpose = createdWorkItem.Fields.TryGetValue(config.PurposeField, out var purpose) ? (string)purpose : null,
-                        Progress = createdWorkItem.Fields.TryGetValue(config.ProgressField, out var progress) ? (Int64)progress / 100 : 0,
+                        Progress = createdWorkItem.Fields.TryGetValue(config.ProgressField, out var progress) ? (long)progress / 100 : 0,
                     }.Execute(ProjectWorkPackageOperation.Save);
                     wpByIssue.Add(createdWorkItem.Id.ToString()!, wp);
                     createdWorkItem.Fields[config.WorkPackageIDField] = wp.Id.ToString();
@@ -666,7 +664,7 @@ static class WorkPackageLogicHelpers
                         wp.Title = updatedWorkItems.Fields["System.Title"].ToString()!;
                         wp.Description = updatedWorkItems.Fields["System.Description"].ToString();
                         wp.Purpose = updatedWorkItems.Fields.TryGetValue(config.PurposeField, out var purpose) ? (string)purpose : null;
-                        wp.Progress = updatedWorkItems.Fields.TryGetValue(config.ProgressField, out var progress) ? (Int64)progress / 100 : 0;
+                        wp.Progress = updatedWorkItems.Fields.TryGetValue(config.ProgressField, out var progress) ? (long)progress / 100 : 0;
                         wp.Execute(ProjectWorkPackageOperation.Save);
                     }
                 }

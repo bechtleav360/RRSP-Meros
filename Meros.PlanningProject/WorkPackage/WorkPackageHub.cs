@@ -1,11 +1,9 @@
-using Meros.Planning.PSC;
+using Meros.PlanningProject.PSC;
 using Microsoft.AspNetCore.SignalR;
 using Signum.Authorization;
-using Signum.Utilities;
 using System.Collections.Concurrent;
-using System.Linq;
 
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 
 public interface IWPClient
 {

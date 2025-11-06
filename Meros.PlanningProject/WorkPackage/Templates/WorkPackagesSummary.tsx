@@ -1,14 +1,14 @@
 import * as React from 'react';
 import { JavascriptMessage, Lite, getToString, is } from '@framework/Signum.Entities';
-import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from '../Meros.Planning.WorkPackage';
+import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from '../Meros.PlanningProject.WorkPackage';
 import { DateTime } from 'luxon';
 import { useAPI, useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
-import { PlanningRoleEntity } from '../../Base/Meros.Planning.Base';
+import { PlanningRoleEntity } from '../../Base/Meros.PlanningProject.Base';
 import { toNumberFormat } from '@framework/Reflection';
 import { AggregateFunction } from '../../../../Framework/Signum/React/Signum.DynamicQuery.Tokens';
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals';
-import { ServiceEntity } from '../../PSC/Meros.Planning.PSC';
+import { ServiceEntity } from '../../PSC/Meros.PlanningProject.PSC';
 import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project';
 
 export function WorkPackagesSummary(p: { workPackages: ProjectWorkPackageEntity[]; projectPlan: ProjectPlanEntity | null | undefined; }): React.JSX.Element {

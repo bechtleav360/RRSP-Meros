@@ -9,7 +9,7 @@ import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
 import { EntityLink } from '../../../../Framework/Signum/React/Search';
 import RequirementsPSC from './RequirementsPSC';
-import { RequirementEntity } from '../Meros.Planning.PSC';
+import { RequirementEntity } from '../Meros.PlanningProject.PSC';
 
 export default function RequirementsPage(): React.JSX.Element | string {
   const params = useParams() as { key: string | undefined };

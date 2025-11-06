@@ -1,4 +1,4 @@
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class PlanLevelColorConfigEntity : Entity

@@ -1,13 +1,8 @@
 using DocumentFormat.OpenXml;
-using Meros.Project;
-using Meros.Protocol;
-using Microsoft.SqlServer.Types;
-using Signum.API;
-using Signum.Authorization;
 using Signum.Files;
 using Signum.Word;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public static class ChangeRequestLogic
 {
@@ -28,7 +23,7 @@ public static class ChangeRequestLogic
         IFileTypeAlgorithm changeRequestAttachmentFileFolder, 
         Func<Lite<WordTemplateEntity>?> getChangeRequestReportTemplateConfig)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         getChangeRequestReportTemplate = getChangeRequestReportTemplateConfig;

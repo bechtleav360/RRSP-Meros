@@ -1,13 +1,10 @@
-using DocumentFormat.OpenXml.EMMA;
-using Meros.Project;
-
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public static class DeliverableLogic
 {
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         sb.Include<DeliverableEntity>()

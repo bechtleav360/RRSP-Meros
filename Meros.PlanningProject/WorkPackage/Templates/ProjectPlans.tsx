@@ -3,8 +3,8 @@ import { AutoLine, EntityCombo, EntityLine, TypeContext } from "../../../../Fram
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
 import { SearchControl, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import { Navigator } from "@framework/Navigator";
-import { EventEntity, ProjectPlanEntity, ProjectPlanMixin, WorkPackageMessage } from "../Meros.Planning.WorkPackage";
-import { PlanningRoleEntity } from "../../Base/Meros.Planning.Base";
+import { EventEntity, ProjectPlanEntity, ProjectPlanMixin, WorkPackageMessage } from "../Meros.PlanningProject.WorkPackage";
+import { PlanningRoleEntity } from "../../Base/Meros.PlanningProject.Base";
 import { getMixin, liteKey, toLite } from "@framework/Signum.Entities";
 import { useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'

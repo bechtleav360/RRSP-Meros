@@ -1,11 +1,9 @@
 using Meros.Project;
-using Meros.Protocol;
 using Microsoft.AspNetCore.Mvc;
-using Signum.Authorization;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public class PSCController : ControllerBase
 {

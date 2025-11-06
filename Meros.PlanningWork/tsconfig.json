@@ -14,6 +14,7 @@
     { "path": "../../Framework/Extensions/Signum.Chart" },
     { "path": "../../Framework/Extensions/Signum.Help" },
     { "path": "../Meros.Project" },
+    { "path": "../Meros.PlanningProject" },
     { "path": "../Meros.Tasks" },
     { "path": "../Meros.Risk" },
     { "path": "../Meros.Stakeholder" },

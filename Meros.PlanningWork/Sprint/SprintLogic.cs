@@ -2,7 +2,7 @@ using Meros.Project;
 using Meros.Tasks;
 using Microsoft.AspNetCore.Http;
 
-namespace Meros.Planning.Sprint;
+namespace Meros.PlanningWork.Sprint;
 
 public static class SprintLogic
 {
@@ -18,7 +18,7 @@ public static class SprintLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectSprintMixin));

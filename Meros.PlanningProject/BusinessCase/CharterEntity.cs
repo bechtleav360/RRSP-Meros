@@ -1,14 +1,12 @@
-using Meros.Planning.Base;
-using Meros.Planning.PSC;
-using Meros.Planning.WorkPackage;
+using Meros.PlanningProject.Base;
+using Meros.PlanningProject.PSC;
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Risk;
-using Meros.Stakeholder;
-using Signum.Files;
 using Signum.Word;
 
-namespace Meros.Planning.BusinessCase;
+namespace Meros.PlanningProject.BusinessCase;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class CharterEntity : Entity

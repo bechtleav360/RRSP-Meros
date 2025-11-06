@@ -2,10 +2,10 @@
 //Auto-generated. Do NOT modify!//
 //////////////////////////////////
 
-import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
-import * as Entities from '../../Framework/Signum/React/Signum.Entities'
-import * as Operations from '../../Framework/Signum/React/Signum.Operations'
-import * as Project from '../Meros.Project/Meros.Project'
+import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
+import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
+import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
+import * as Project from '../../Meros.Project/Meros.Project'
 
 
 export const RasciFilterModel: Type<RasciFilterModel> = new Type<RasciFilterModel>("RasciFilterModel");

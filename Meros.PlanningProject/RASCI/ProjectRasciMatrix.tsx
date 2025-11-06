@@ -4,8 +4,8 @@ import { Constructor } from '@framework/Constructor'
 import { Navigator } from '@framework/Navigator'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { RASCIMatrixEntity } from '../Meros.Planning';
 import { toLite } from '@framework/Signum.Entities';
+import { RASCIMatrixEntity } from './Meros.PlanningProject.RASCI'
 
 
 export default function ProjectRasciMatrix(p: { ctx: TypeContext<ProjectEntity>}): React.JSX.Element {

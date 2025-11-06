@@ -1,9 +1,8 @@
 using Meros.Project;
-using Meros.Protocol;
 using Meros.Risk;
 using Microsoft.SqlServer.Types;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class AssumptionEntity : Entity, IProjectScope

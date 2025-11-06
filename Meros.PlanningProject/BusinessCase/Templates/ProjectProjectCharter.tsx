@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
-import { BusinessCaseEntity, BusinessCaseMessage, CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
+import { BusinessCaseEntity, BusinessCaseMessage, CharterEntity, ProjectCharterMessage } from '../Meros.PlanningProject.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { Navigator } from '../../../../Framework/Signum/React/Navigator';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';

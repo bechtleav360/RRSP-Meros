@@ -1,5 +1,5 @@
-using Meros.Planning.Base;
-using Meros.Planning.PSC;
+using Meros.PlanningProject.Base;
+using Meros.PlanningProject.PSC;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Risk;
@@ -9,7 +9,7 @@ using Signum.Files;
 using Signum.Utilities.Reflection;
 using Signum.Word;
 
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ProjectPlanEntity : Entity

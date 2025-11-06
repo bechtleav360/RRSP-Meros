@@ -5,7 +5,7 @@ import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUt
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
 import { useAPI, useUpdatedRef } from '@framework/Hooks';
 import { FontAwesomeIcon } from '@framework/Lines';
-import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity, ProjectPlannerModel, EventEntity, PlanLevelColorConfigEntity, PlanLevel } from '../Meros.Planning.WorkPackage';
+import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity, ProjectPlannerModel, EventEntity, PlanLevelColorConfigEntity, PlanLevel } from '../Meros.PlanningProject.WorkPackage';
 import { minusWorkingDays, NodeInfo, plusWorkingDays, PreviousVersionInfo, WPInfo } from './ProjectPlannerPage';
 import { isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient';
 import { Finder } from '../../../../Framework/Signum/React/Finder';

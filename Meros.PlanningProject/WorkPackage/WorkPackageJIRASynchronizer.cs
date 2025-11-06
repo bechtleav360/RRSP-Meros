@@ -1,6 +1,5 @@
 using Meros.Project;
 using Meros.Tasks;
-using Microsoft.TeamFoundation.Build.WebApi;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
@@ -9,7 +8,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 
-namespace Meros.Planning.WorkPackage;
+namespace Meros.PlanningProject.WorkPackage;
 
 public partial class WorkPackageJIRASynchronizer
 {
@@ -24,9 +23,9 @@ public partial class WorkPackageJIRASynchronizer
 
     public WorkPackageJIRASynchronizer(Lite<ProjectEntity> proj, WPSyncConfigurationEntity syncConfig)
     {
-        this.project = proj.Retrieve();
+        project = proj.Retrieve();
 
-        this.baseURL = project.Mixin<DomainTaskMixin>().SyncIntegration!.Url;
+        baseURL = project.Mixin<DomainTaskMixin>().SyncIntegration!.Url;
 
         var pat = Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(project) || a.Project == null) && a.AccessTokenType.Is(AccessTokenTask.JIRA)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
 
@@ -39,7 +38,7 @@ public partial class WorkPackageJIRASynchronizer
         config = syncConfig;
 
         string credentials = string.Format("{0}:{1}", pat.Email, pat.PersonalAccessToken);
-        byte[] byteCredentials = UTF8Encoding.UTF8.GetBytes(credentials);
+        byte[] byteCredentials = Encoding.UTF8.GetBytes(credentials);
 
         var base64authorization = Convert.ToBase64String(byteCredentials);
 
@@ -59,7 +58,7 @@ public partial class WorkPackageJIRASynchronizer
 
         while (totalIssues >= readIssues)
         {
-            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName
+            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName
                 + "' and updated >= " + minDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 + " and updated <= " + maxDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "&startAt=" + readIssues + "&maxResults=100&fields=*all");
 
@@ -79,7 +78,7 @@ public partial class WorkPackageJIRASynchronizer
     public JiraProject GetProject()
     {
         List<JiraProject> projectList = GetJson<List<JiraProject>>(baseURL + "/rest/api/2/project").Result;
-        var JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName);
+        var JiraProject = projectList.SingleEx(p => p.Name == project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName);
         return JiraProject;
     }
 

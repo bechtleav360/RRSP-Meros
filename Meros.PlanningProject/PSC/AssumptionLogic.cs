@@ -2,7 +2,7 @@ using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Risk;
 
-namespace Meros.Planning.PSC;
+namespace Meros.PlanningProject.PSC;
 
 public static class AssumptionLogic
 {
@@ -12,7 +12,7 @@ public static class AssumptionLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         MixinDeclarations.AssertDeclared(typeof(RiskEntity), typeof(RiskAssumptionMixin));

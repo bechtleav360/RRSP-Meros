@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { JavascriptMessage, Lite, MList, SearchMessage, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
+import { JavascriptMessage, Lite, SearchMessage, getToString, is, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
 import { classes, softCast } from '@framework/Globals'
 import { Operations } from '@framework/Operations'
 import { Finder } from '@framework/Finder'
@@ -9,7 +9,7 @@ import { Constructor } from '@framework/Constructor'
 import { useParams } from 'react-router'
 import { ProjectEntity, MemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
-import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, SprintFilterModel, SprintWeekOperation, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
+import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, SprintFilterModel, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink, SearchValueLine } from '@framework/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -18,7 +18,7 @@ import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPoint
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { DayPlanEntity, RASCIRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '@framework/Lines'
-import { QueryTokenString, newLite } from '@framework/Reflection'
+import { newLite } from '@framework/Reflection'
 import { useLocation } from 'react-router'
 import { QueryString } from '@framework/QueryString'
 import * as AppContext from '@framework/AppContext'
@@ -34,16 +34,10 @@ import {
   DragDropContext, Draggable, Droppable, DroppableProvided, DropResult,
   DroppableStateSnapshot, DraggableProvided, DraggableStateSnapshot, ResponderProvided
 } from '@hello-pangea/dnd';
-import { ProjectTeamEntity } from '../../Base/Meros.Planning.Base'
 import TaskFilter from './TaskFilter'
-import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension'
-import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension'
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension'
-import { EventEntity } from '../../WorkPackage/Meros.Planning.WorkPackage'
-import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
-import { PSCMessage } from '../../PSC/Meros.Planning.PSC'
-import { WorkLogMessage } from '../../../Meros.WorkLogs/Meros.WorkLogs'
-import { HelpMessage } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
+import { LinkButton } from '@framework/Basics/LinkButton'
+import { HelpMessage } from '@extensions/Signum.Help/Signum.Help'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;

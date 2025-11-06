@@ -9,7 +9,7 @@ import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
 import { liteKey } from '@framework/Signum.Entities';
 import { QueryString } from '../../../Framework/Signum/React/QueryString';
-import { PlanningRoleEntity, ProjectTeamEntity } from './Meros.Planning.Base';
+import { PlanningRoleEntity, ProjectTeamEntity } from './Meros.PlanningProject.Base';
 
 export namespace BaseClient {
   

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { EntityLine, EntityCombo, TypeContext } from '@framework/Lines'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
-import { ProjectWorkPackageEntity, ProjectWorkPackageTemplateEntity } from '../Meros.Planning.WorkPackage';
+import { ProjectWorkPackageEntity, ProjectWorkPackageTemplateEntity } from '../Meros.PlanningProject.WorkPackage';
 
 export default function ProjectWorkPackageTemplate(p: { ctx: TypeContext<ProjectWorkPackageTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;

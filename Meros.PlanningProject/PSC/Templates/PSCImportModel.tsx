@@ -1,6 +1,6 @@
 import React from "react";
 import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
-import { PSCImportModel } from "../Meros.Planning.PSC";
+import { PSCImportModel } from "../Meros.PlanningProject.PSC";
 
 export default function PSCImport(p: { ctx: TypeContext<PSCImportModel> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });

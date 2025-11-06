@@ -2,12 +2,10 @@ using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml;
 using Meros.Project;
-using Meros.Project.Customers;
 using Signum.Excel;
 using System.IO;
-using Microsoft.VisualStudio.Services.Common;
 
-namespace Meros.Planning;
+namespace Meros.PlanningProject.RASCI;
 
 public static class RasciMatrixLogic
 {
@@ -18,7 +16,7 @@ public static class RasciMatrixLogic
 
     public static void Start(SchemaBuilder sb)
     {
-        if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         sb.Include<RASCIMatrixTemplateEntity>()
@@ -179,7 +177,7 @@ public static class RasciMatrixLogic
 
         using (MemoryStream stream = new MemoryStream())
         {
-            using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook))
+            using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
             {
                 WorkbookPart workbookPart = document.AddWorkbookPart();
                 workbookPart.Workbook = new Workbook();
@@ -204,7 +202,7 @@ public static class RasciMatrixLogic
                     new DocumentFormat.OpenXml.Spreadsheet.Column
                     {
                         Min = 2,
-                        Max = (UInt32)rasciMatrix.Roles.Count() + 1,
+                        Max = (uint)rasciMatrix.Roles.Count() + 1,
                         Width = 10,                            
                         CustomWidth = true
                     }

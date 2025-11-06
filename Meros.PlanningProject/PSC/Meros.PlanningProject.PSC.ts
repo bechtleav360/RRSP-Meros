@@ -9,8 +9,8 @@ import * as Project from '../../Meros.Project/Meros.Project'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as WorkPackage from '../WorkPackage/Meros.Planning.WorkPackage'
-import * as Base from '../Base/Meros.Planning.Base'
+import * as WorkPackage from '../WorkPackage/Meros.PlanningProject.WorkPackage'
+import * as Base from '../Base/Meros.PlanningProject.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 
 export interface IProjectScope {
