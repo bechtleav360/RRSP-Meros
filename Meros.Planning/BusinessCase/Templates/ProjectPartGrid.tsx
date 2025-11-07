@@ -19,9 +19,10 @@ import Assumptions from '../../PSC/Templates/AssumptionsPSC';
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project';
 import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
-export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity , type: Type<Entity>, columns: ColumnOption[] }): React.JSX.Element {
+export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity , type: Type<Entity>, columns: ColumnOption[], tokenEntity: string }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx;
+
   return (
     <div>
       <span>{ctx.niceName()}</span>
@@ -32,7 +33,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
           var items = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
-              { token: 'Domain', value: p.parentEntity.domain, frozen: true },
+              { token: p.tokenEntity, value: p.parentEntity.domain, frozen: true },
               { token: 'Entity', operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true },
             ]
           }, { searchControlProps: { create: false } });
