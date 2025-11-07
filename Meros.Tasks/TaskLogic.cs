@@ -640,7 +640,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     t.Save();
 
                     t.EnsureNotificationConfig();
-                    if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
+                    if (t.AssignedTo != null)
                     {
                         t.EnsureNotificationConfig(t.AssignedTo);
                         t.CreateAlert(TaskAlert.NewTaskCreatedForYou, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
