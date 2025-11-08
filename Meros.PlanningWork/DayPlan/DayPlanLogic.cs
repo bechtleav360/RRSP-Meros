@@ -156,7 +156,6 @@ public static class DayPlanLogic
     public static void RegisterTypeConditions()
     {
         DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.ProjectPlans.Select(a => a.Project), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.ProjectPlans[0].Project));
-        DomainRoleLogic.RegisterDomain<EventEntity>(e => e.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<SprintWeekEntity>(sw => sw.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<SprintDayEntity>(sd => sd.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);

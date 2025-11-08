@@ -1,3 +1,4 @@
+using Meros.PlanningProject.PSC;
 using Meros.Project;
 
 namespace Meros.PlanningProject.WorkPackage;
@@ -29,6 +30,12 @@ public static class EventLogic
         EventGraph.Register();
     }
 
+    public static void RegisterTypeCondition()
+    {
+        DomainRoleLogic.RegisterDomain<EventEntity>(e => e.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+
+    }
+
     public class EventGraph : Graph<EventEntity>
     {
         public static void Register()
@@ -46,4 +53,5 @@ public static class EventLogic
             }.Register();
         }
     }
+
 }
