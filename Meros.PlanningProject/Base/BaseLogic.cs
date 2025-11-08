@@ -1,3 +1,5 @@
+using Meros.PlanningProject.PSC;
+using Meros.Project;
 using Signum.Engine.Sync;
 
 namespace Meros.PlanningProject.Base;
@@ -33,6 +35,13 @@ public static class BaseLogic
                   e.Project
               });
         PlanningRoleGraph.Register();
+    }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<ProjectTeamEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<PlanningRoleEntity>(pr => pr.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+     
     }
 
     public class PlanningRoleGraph : Graph<PlanningRoleEntity>

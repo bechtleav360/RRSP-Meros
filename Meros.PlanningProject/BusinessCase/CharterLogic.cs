@@ -1,8 +1,10 @@
 using DocumentFormat.OpenXml;
+using Markdig;
+using Meros.PlanningProject.PSC;
+using Meros.Project;
+using Meros.Project.Orders;
 using Signum.Files;
 using Signum.Word;
-using Markdig;
-using Meros.Project.Orders;
 
 namespace Meros.PlanningProject.BusinessCase;
 
@@ -75,6 +77,13 @@ public static class CharterLogic
                 e.Property,
                 e.Text
             });
+    }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<CharterEntity>(c => c.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<CharterTextBlockEntity>(c => c.Charter!.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+
     }
 }
 

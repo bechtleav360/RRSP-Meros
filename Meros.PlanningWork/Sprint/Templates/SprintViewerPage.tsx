@@ -9,14 +9,12 @@ import { Constructor } from '@framework/Constructor'
 import { useParams } from 'react-router'
 import { ProjectEntity, MemberEntity } from '../../../Meros.Project/Meros.Project'
 import { DateTime } from 'luxon'
-import { MoodLevel, SprintEntity, SprintDayEntity, SprintDayOperation, SprintMessage, SprintFilterModel, SprintOperation, SprintWeekEntity, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation } from '../Meros.Planning.Sprint'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink, SearchValueLine } from '@framework/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { LabelEntity, LabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
 import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
-import { DayPlanEntity, RASCIRoleEntity } from '../../Meros.Planning'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '@framework/Lines'
 import { newLite } from '@framework/Reflection'
 import { useLocation } from 'react-router'
@@ -38,6 +36,11 @@ import TaskFilter from './TaskFilter'
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension'
 import { LinkButton } from '@framework/Basics/LinkButton'
 import { HelpMessage } from '@extensions/Signum.Help/Signum.Help'
+import { MoodLevel, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation, SprintDayEntity, SprintDayOperation, SprintEntity, SprintFilterModel, SprintMessage, SprintOperation, SprintWeekEntity } from '../Meros.PlanningWork.Sprint'
+import { ProjectTeamEntity } from '../../../Meros.PlanningProject/Base/Meros.PlanningProject.Base'
+import { RASCIRoleEntity } from '../../../Meros.PlanningProject/RASCI/Meros.PlanningProject.RASCI'
+import { DayPlanEntity } from '../../DayPlan/Meros.PlanningWork.DayPlan'
+import { EventEntity } from '../../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -56,7 +59,7 @@ export default function SprintViewerPage(): React.JSX.Element {
 
   const [weekNumber, setWeekNumber] = React.useState(1);
 
-  const [model, setModel] = React.useState<SprintFilterModel>(SprintFilterModel.New());
+  const [model, setModel] = React.useState(SprintFilterModel.New());
   React.useEffect(() => {
     var m = getSprintModelFromSearch(location.search, projectId);
     if (!m.sprint) {

@@ -1,9 +1,8 @@
-using Meros.PlanningProject.RASCI;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 
-namespace Meros.Planning;
+namespace Meros.PlanningProject.RASCI;
 
 public class RASCIController : ControllerBase
 {

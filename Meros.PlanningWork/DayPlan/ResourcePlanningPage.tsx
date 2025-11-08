@@ -4,10 +4,6 @@ import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, AutoLine, EntityLine, EnumLine, OptionItem, CheckboxLine, DateTimeLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks'
-import {
-  DayPlanEntity, ProjectPlanEmbedded, ResourcePlanModel, ResourcePlanMessage,
-  ResourcePlanValueType, ResourcePlanViewType, ResourcePlanRequest, DefaultWeeklyProjectPlanEntity, DefaultWeeklyProjectPlanOperation
-} from '../Meros.Planning'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { Entity, getToString, is, isLite, Lite, liteKey, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
@@ -35,6 +31,9 @@ import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine'
 import ProjectMember from '../../Meros.Project/Templates/Member'
 import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { DayPlanEntity, ProjectPlanEmbedded, ResourcePlanMessage, ResourcePlanModel, ResourcePlanRequest, ResourcePlanValueType, ResourcePlanViewType } from './Meros.PlanningWork.DayPlan'
+import { DayPlanClient } from './DayPlanClient'
+import { DefaultWeeklyProjectPlanEntity, DefaultWeeklyProjectPlanOperation } from '../../Meros.PlanningProject/Base/Meros.PlanningProject.Base'
 
 interface PlanPack {
   lastVersion: string;
@@ -94,7 +93,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
   var contracts = useAPI(() => users == null ? Promise.resolve(null) : getContracts(users), [model.userOrGroup]);
 
   const dayPlans = useAPI<PlanPack | null>((signal, oldData) => model.userOrGroup == null ? Promise.resolve(null) :
-    PlanningClient.API.usersPlans(ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType })).then(array => {
+    DayPlanClient.API.usersPlans(ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType })).then(array => {
       var result: PlanPack = {
         lastVersion: lastVersion,
         userOrGroup: model.userOrGroup!,
@@ -118,7 +117,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
 
     var plans = Object.values(dayPlans!.dictionary).flatMap(dic => Object.values(dic));
 
-    PlanningClient.API.savePlans({
+    DayPlanClient.API.savePlans({
       model: ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType }),
       plans: plans.filter(a => clearAsNull(a)).notNull()
     })
@@ -129,7 +128,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
 
     var plans = Object.values(dayPlans!.dictionary).flatMap(dic => Object.values(dic));
 
-    PlanningClient.API.exportPlansToExcel({
+    DayPlanClient.API.exportPlansToExcel({
       model: ResourcePlanRequest.New({ userOrGroup: model.userOrGroup, startDate: model.startDate, endDate: model.endDate, valueType: model.valueType }),
       plans: plans.filter(a => clearAsNull(a)).notNull()
     });
@@ -895,7 +894,7 @@ function ResourcePlanner(p: {
       var pm = pms.singleOrNull();
 
       if (pm) {
-        await PlanningClient.API.showProjectForPlanning(pm);
+        await DayPlanClient.API.showProjectForPlanning(pm);
         Operations.notifySuccess();
       }
       else {
@@ -961,7 +960,7 @@ function ResourcePlanner(p: {
         Operations.notifySuccess();
       }
       else if (s == "HideProjectForPlanningOnly") {
-        await PlanningClient.API.hideProjectForPlanning(pm);
+        await DayPlanClient.API.hideProjectForPlanning(pm);
         Operations.notifySuccess();
       }
       return true;

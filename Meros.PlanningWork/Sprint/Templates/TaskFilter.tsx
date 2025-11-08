@@ -7,9 +7,9 @@ import { Lite, toLite } from '@framework/Signum.Entities';
 import { classes } from '@framework/Globals';
 import { FilterConditionOption } from '@framework/FindOptions';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
-import { TaskFilterModel } from '../Meros.Planning.Sprint';
 import { ColumnEntity, TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
+import { TaskFilterModel } from '../Meros.PlanningWork.Sprint';
 
 interface TaskFilterProps {
   scl: SearchControlLoaded;

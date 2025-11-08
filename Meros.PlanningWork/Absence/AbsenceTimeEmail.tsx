@@ -3,7 +3,6 @@ import { EntityLine, EntityStrip, TypeContext, AutoLine } from '@framework/Lines
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { Navigator } from '@framework/Navigator';
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
-import { AbsenceTimeEmailModel, AbsenceTimeMessage } from '../Meros.Planning';
 import { ProjectMessage, UserProjectMixin } from '../../Meros.Project/Meros.Project';
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
 import { FileLine } from '@extensions/Signum.Files/Files';
@@ -13,6 +12,8 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { getMixin, getToString } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { DateTime } from 'luxon'
+import { AbsenceClient } from './AbsenceClient';
+import { AbsenceTimeEmailModel, AbsenceTimeMessage } from './Meros.PlanningWork.Absence';
 
 
 export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailModel> }): React.JSX.Element | null {
@@ -21,7 +22,7 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
 
   var personnelNumber = Finder.useInDB(ctx.value.user, UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.personnelNumber));
 
-  const emailRecipients = useAPI(() => PlanningClient.API.getAbsenceEmailRecipients(), []); 
+  const emailRecipients = useAPI(() => AbsenceClient.API.getAbsenceEmailRecipients(), []); 
 
   useAPI(() => {
     if (AzureADClient.getMsalAccount() == null) {

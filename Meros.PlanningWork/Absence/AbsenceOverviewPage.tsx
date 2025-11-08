@@ -3,14 +3,6 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, EntityLine, DateTimeLine, EnumLine, EntityCombo } from '@framework/Lines'
 import { useAPI, useForceUpdate, useVersion } from '@framework/Hooks'
-import {
-  DayPlanEntity, ResourcePlanMessage,
-  ResourcePlanRequest,
-  AbsenceOverviewModel,
-  AbsenceTimeEntity,
-  AbsenceTimeState,
-  AbsenceTimeMessage
-} from '../Meros.Planning'
 import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage } from '@framework/Signum.Entities'
 import { Navigator } from '@framework/Navigator'
@@ -22,9 +14,12 @@ import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import "./Planning.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { PlanningClient, UserAbsence } from '../PlanningClient'
 import { AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { AbsenceOverviewModel, ResourcePlanMessage } from '../DayPlan/Meros.PlanningWork.DayPlan'
+import { AbsenceTimeEntity, AbsenceTimeMessage, AbsenceTimeState } from './Meros.PlanningWork.Absence'
+import { PlanningClient } from '../PlanningClient'
+import { AbsenceClient, UserAbsence } from './AbsenceClient'
 
 export default function AbsenceOverviewPage(): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -126,7 +121,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
             extraButtons={e => <button className='btn btn-sm btn-primary ms-2'
               onClick={async e => {
                 e.preventDefault();
-                var nat = await Constructor.construct<AbsenceTimeEntity>(AbsenceTimeEntity);
+                var nat = await Constructor.construct(AbsenceTimeEntity);
                 if (nat)
                   Navigator.view(nat);
               }}
@@ -194,7 +189,7 @@ function AbsenceOverview(p: {
   }, [model.startDate, model.endDate, p.absenceVersion], { avoidReset: true });
 
   const usersAbsences = useAPI(() => model.user == null && model.userGroup == null && model.project == null && model.organizationalUnit == null && model.practice == null ? Promise.resolve(null) :
-    PlanningClient.API.usersAbsences(model),
+    AbsenceClient.API.usersAbsences(model),
     [model.user, model.userGroup, model.project, model.organizationalUnit, model.practice, model.startDate, model.endDate, p.absenceVersion], { avoidReset: true });
 
   const users = useAPI(() => usersAbsences && Finder.fetchLites({

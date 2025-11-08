@@ -12,9 +12,9 @@ import * as AppContext from "@framework/AppContext"
 import { Navigator } from "@framework/Navigator"
 import { Finder } from '../../../Framework/Signum/React/Finder'
 import { PlanOverviewInfo, PortfolioExtClient } from '../PortfolioExtClient'
-import { PlanLevel, ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage'
+import { PlanLevel, ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
-import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.PlanningProject/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanOverviewChart } from './PlanOverviewChart'
 import { EntityLink } from '../../../Framework/Signum/React/Search'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'

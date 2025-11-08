@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { EntityLine, TypeContext, AutoLine } from '@framework/Lines'
-import { AbsenceTimeEntity, AbsenceTimeMessage, TaskAbsenceMixin } from '../Meros.Planning';
 import { useForceUpdate } from '@framework/Hooks';
 import { TaskEntity } from '../../Meros.Tasks/Meros.Tasks';
+import { AbsenceTimeEntity, AbsenceTimeMessage, TaskAbsenceMixin } from './Meros.PlanningWork.Absence';
 
 export default function AbsenceTime(p: { ctx: TypeContext<AbsenceTimeEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate()

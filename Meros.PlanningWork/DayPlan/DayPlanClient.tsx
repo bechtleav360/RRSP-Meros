@@ -3,6 +3,8 @@ import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent
 import { ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { AzureADClient } from '../../../Framework/Extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { DayPlanEntity, ResourcePlanRequest } from './Meros.PlanningWork.DayPlan';
+import { MemberEntity } from '../../Meros.Project/Meros.Project';
+import { Lite } from '@framework/Signum.Entities';
 
 
 export namespace DayPlanClient {

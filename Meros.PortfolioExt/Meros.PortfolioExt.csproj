@@ -29,6 +29,7 @@
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Scheduler\Signum.Scheduler.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
+		<ProjectReference Include="..\Meros.PlanningProject\Meros.PlanningProject.csproj" />
 		<ProjectReference Include="..\Meros.Project\Meros.Project.csproj" />
 		<ProjectReference Include="..\Meros.Protocol\Meros.Protocol.csproj" />
 		<ProjectReference Include="..\Meros.Risk\Meros.Risk.csproj" />

@@ -1,5 +1,4 @@
-using Meros.Planning.WorkPackage;
-using Meros.PortfolioExt;
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Meros.Risk;
 using Meros.StatusReport;

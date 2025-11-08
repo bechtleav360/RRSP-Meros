@@ -1,6 +1,7 @@
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
-using DocumentFormat.OpenXml;
+using Meros.PlanningProject.PSC;
 using Meros.Project;
 using Signum.Excel;
 using System.IO;
@@ -75,6 +76,12 @@ public static class RasciMatrixLogic
                   e.Parent,
                   e.Task
               });
+    }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomain<RASCIMatrixEntity>(r => r.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<RASCIMatrixTaskEntity>(rt => rt.Parent!.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
     }
 
     public class RASCIMatrixTemplateGraph : Graph<RASCIMatrixTemplateEntity>
