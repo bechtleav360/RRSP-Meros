@@ -27,7 +27,7 @@ public static class BoardLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<BoardEntity> Boards(this ProjectEntity p) =>
+    public static IQueryable<BoardEntity> Boards(this IDomainEntity p) =>
         As.Expression(() => Database.Query<BoardEntity>().Where(a => a.Domain.Is(p)));
 
     [AutoExpressionField]
@@ -43,7 +43,7 @@ public static class BoardLogic
 
         sb.Include<BoardEntity>()
              .WithUniqueIndex(b => new { b.Name, b.Domain })
-             .WithExpressionFrom((ProjectEntity pe) => pe.Boards())
+             .WithExpressionFrom((IDomainEntity pe) => pe.Boards())
             .WithQuery(() => b => new 
             {
                 Entity = b,

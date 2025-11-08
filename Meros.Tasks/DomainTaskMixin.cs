@@ -45,8 +45,8 @@ public class DomainTaskMixin : MixinEntity
 
     public bool TrackTaskAssignedLogs { get; set; }
 
-    [Description("Don't show in MyProjects drop down menu")]
-    public bool DontShowInMyProjectsDropDownMenu { get; set; }
+    [Description("Don't show in MyWork drop down menu")]
+    public bool DontShowInMyWorkDropDownMenu { get; set; }
 
     [Description("Align new WorkLogs to slots of 15 mins")]
     public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }

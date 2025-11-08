@@ -171,7 +171,7 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   company: Entities.Lite<CompanyEntity> | null;
   position: Entities.Lite<ProjectPositionEntity> | null;
   onlyForAccess: boolean;
-  hideInMyProject: boolean;
+  hideInMyWork: boolean;
   dontDeleteOnSync: boolean;
 }
 
@@ -514,7 +514,7 @@ export namespace ProjectMessage {
   export const ExternalProjectMembersForMeetingProtocols: MessageKey = new MessageKey("ProjectMessage", "ExternalProjectMembersForMeetingProtocols");
   export const _0DoesNotExistAsProjectMemberInThe1Project: MessageKey = new MessageKey("ProjectMessage", "_0DoesNotExistAsProjectMemberInThe1Project");
   export const _0DoesNotExistAsExternalProjectMemberInThe1Project: MessageKey = new MessageKey("ProjectMessage", "_0DoesNotExistAsExternalProjectMemberInThe1Project");
-  export const MyProjects: MessageKey = new MessageKey("ProjectMessage", "MyProjects");
+  export const MyWork: MessageKey = new MessageKey("ProjectMessage", "MyWork");
   export const ProjectProgressHistory: MessageKey = new MessageKey("ProjectMessage", "ProjectProgressHistory");
   export const ProjectDurationIsFrom0To1: MessageKey = new MessageKey("ProjectMessage", "ProjectDurationIsFrom0To1");
   export const WorklogsWithOrderPosition: MessageKey = new MessageKey("ProjectMessage", "WorklogsWithOrderPosition");

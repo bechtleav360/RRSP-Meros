@@ -136,7 +136,7 @@ public enum ProjectMessage
 
     [Description("{0} does not exist as External Project Member in the {1} project.")]
     _0DoesNotExistAsExternalProjectMemberInThe1Project,
-    MyProjects,
+    MyWork,
     ProjectProgressHistory,
 
     [Description("Project duration is from {0} to {1}")]

@@ -135,7 +135,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 <MarkdownLine ctx={ctx.subCtx(b => b.constraint)} />
               </div>
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.constraints)} type={ConstraintEntity} parentEntity={ctx.value} columns={[
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.constraints)} type={ConstraintEntity} parentEntity={ctx.value} tokenEntity="Project" columns={[
                   { token: ConstraintEntity.token(pc => pc.title) },
                   { token: ConstraintEntity.token(pc => pc.entity.description) },
                 ]} />
@@ -150,7 +150,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 <MarkdownLine ctx={ctx.subCtx(b => b.assumption)} />
               </div>
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.assumptions)} type={AssumptionEntity} parentEntity={ctx.value} columns={[
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.assumptions)} type={AssumptionEntity} parentEntity={ctx.value} tokenEntity='Project' columns={[
                   { token: AssumptionEntity.token(pc => pc.title) },
                   { token: AssumptionEntity.token(pc => pc.entity.description) },
                 ]} />
@@ -166,7 +166,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
               <MarkdownLine ctx={ctx.subCtx(b => b.risk)} />
             </div>
             <div className="col-sm-6">
-              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} columns={[
+              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} tokenEntity='Project' columns={[
                 { token: RiskEntity.token(r => r.riskNumber) },
                 { token: RiskEntity.token(r => r.type) },
                 { token: RiskEntity.token(r => r.title) },
@@ -208,7 +208,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 </div>
               </div>
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestons)} type={MilestoneEntity} parentEntity={ctx.value} columns={[
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestons)} type={MilestoneEntity} parentEntity={ctx.value} tokenEntity='Project' columns={[
                   { token: MilestoneEntity.token(r => r.name) },
                   { token: MilestoneEntity.token(r => r.entity.description) },
                 ]} />
@@ -220,7 +220,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
             <legend>{CharterEntity.nicePropertyName(pc => pc.reviewDates)}</legend>
             <div className="row">
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.reviewDates)} type={EventEntity} parentEntity={ctx.value} columns={[
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.reviewDates)} type={EventEntity} parentEntity={ctx.value} tokenEntity='Project' columns={[
                   { token: EventEntity.token(r => r.date) },
                   { token: EventEntity.token(r => r.name) },
                 ]} />
@@ -235,7 +235,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 <MarkdownLine ctx={ctx.subCtx(b => b.resources)} />
               </div>
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.roles)} type={PlanningRoleEntity} parentEntity={ctx.value} columns={[
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.roles)} type={PlanningRoleEntity} parentEntity={ctx.value} tokenEntity='Project' columns={[
                   { token: PlanningRoleEntity.token(r => r.name) },
                   { token: PlanningRoleEntity.token(r => r.entity.users).separatedByNewLine().append(u => u.user) },
                 ]} />

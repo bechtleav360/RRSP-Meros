@@ -187,7 +187,7 @@ export interface DomainTaskMixin extends Entities.MixinEntity {
   dueDateDanger: number;
   dueDateWarning: number;
   trackTaskAssignedLogs: boolean;
-  dontShowInMyProjectsDropDownMenu: boolean;
+  dontShowInMyWorkDropDownMenu: boolean;
   alignNewWorklogsToSlotsOf15Mins: boolean;
   allowCreateWorkLogOnClosedTask: boolean;
 }

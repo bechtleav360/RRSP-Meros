@@ -98,7 +98,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
           </div>
 
           <div className='mt-2'>
-            <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} columns={[
+            <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} tokenEntity='Domain' columns={[
               { token: RiskEntity.token(r => r.riskNumber) },
               { token: RiskEntity.token(r => r.type) },
               { token: RiskEntity.token(r => r.title) },
@@ -115,7 +115,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
               <MarkdownLine ctx={ctx.subCtx(b => b.timeFrame)} />
             </div>
             <div className="col-sm-6">
-              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestons)} type={MilestoneEntity} parentEntity={ctx.value} columns={[
+              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestons)} type={MilestoneEntity} parentEntity={ctx.value} tokenEntity='Domain' columns={[
                 { token: MilestoneEntity.token(r => r.name) },
                 { token: MilestoneEntity.token(r => r.entity.description) },
               ]} />
