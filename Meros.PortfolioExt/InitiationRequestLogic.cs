@@ -197,11 +197,11 @@ public static class InitiationRequestLogic
 
             var score = reqDimensions.GetOrThrow(item.Dimension);
 
-            score.Score = values.Any(a => a.weightValue == null) ? null :
+            score.Score = values.Any(a => a.weightValue == null) || values.Sum(a => a.Weight) == 0 ? null :
                 (int)Math.Round(100 * values.Sum(a => a.weightValue!.Value) / (4 * values.Sum(a => a.Weight)));
         }
 
-        req.TotalScore = req.EvaluationDimensionScores.Any(a => a.Score == null) ? null :
+        req.TotalScore = req.EvaluationDimensionScores.Any(a => a.Score == null) || confDimension.Sum(a => a.Value.Weight) == 0 ? null :
             (int)Math.Round(req.EvaluationDimensionScores.Sum(a => a.Score!.Value * confDimension.GetOrThrow(a.Dimension).Weight) / confDimension.Sum(a => a.Value.Weight));
 
     }
