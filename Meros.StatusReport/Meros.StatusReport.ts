@@ -47,7 +47,7 @@ export const MilestoneEmbedded: Type<MilestoneEmbedded> = new Type<MilestoneEmbe
 export interface MilestoneEmbedded extends Entities.EmbeddedEntity {
   Type: "MilestoneEmbedded";
   milestone: string;
-  targetDate: string /*DateOnly*/;
+  targetDate: string /*DateOnly*/ | null;
   actualDate: string /*DateOnly*/ | null;
 }
 
