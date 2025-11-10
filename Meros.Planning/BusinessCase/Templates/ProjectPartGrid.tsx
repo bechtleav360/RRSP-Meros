@@ -12,14 +12,14 @@ import GoalsPSC from '../../PSC/Templates/GoalsPSC';
 import './BusinessCase.css'
 import { HtmlViewer } from '../../../../Framework/Extensions/Signum.Dashboard/Admin/TextPart';
 import RequirementsPSC from '../../PSC/Templates/RequirementsPSC';
-import { getQueryKey, PseudoType, Type } from '@framework/Reflection';
+import { getQueryKey, PseudoType, QueryTokenString, Type } from '@framework/Reflection';
 import DeliverablesPSC from '../../PSC/Templates/DeliverablesPSC';
 import Constraints from '../../PSC/Templates/ConstrainsPSC';
 import Assumptions from '../../PSC/Templates/AssumptionsPSC';
-import { ProjectMessage } from '../../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project';
 import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
-export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity , type: Type<Entity>, columns: ColumnOption[], tokenEntity: string }): React.JSX.Element {
+export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[], tokenEntity: QueryTokenString<Lite<IDomainEntity>> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx;
 
