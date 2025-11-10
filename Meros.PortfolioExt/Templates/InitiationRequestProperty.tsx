@@ -38,7 +38,7 @@ export default function InitiationRequestProperty(p: { ctx: TypeContext<Initiati
                 queryName: PortfolioEntity,
                 filterOptions: [{ token: PortfolioEntity.token(a => a.entity).mixin(DomainInitMixin).append(a => a.initiationRequestProperties).any(), value: ctx.value }]
               }} />
-              <SearchValueLine ctx={ctx2} findOptions={{
+              <SearchValueLine ctx={ctx2} label={<span>{InitiationRequestEntity.nicePluralName()} ({PortfolioEntity.niceName()})</span>} findOptions={{
                 queryName: InitiationRequestEntity,
                 filterOptions: [
                   { token: InitiationRequestEntity.token(a => a.entity.customProperties).any().append(a => a.property), value: ctx.value },
@@ -51,7 +51,9 @@ export default function InitiationRequestProperty(p: { ctx: TypeContext<Initiati
                 queryName: ProgramEntity,
                 filterOptions: [{ token: ProgramEntity.token(a => a.entity).mixin(DomainInitMixin).append(a => a.initiationRequestProperties).any(), value: ctx.value }]
               }} />
-              <SearchValueLine ctx={ctx2} findOptions={{
+              <SearchValueLine ctx={ctx2}
+                label={<span>{InitiationRequestEntity.nicePluralName()} ({ProgramEntity.niceName()})</span>}
+                findOptions={{
                 queryName: InitiationRequestEntity,
                 filterOptions: [
                   { token: InitiationRequestEntity.token(a => a.entity.customProperties).any().append(a => a.property), value: ctx.value },
