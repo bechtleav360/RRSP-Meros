@@ -97,7 +97,7 @@ export default function RequirementsPSC(p: { domain: Lite<IDomainEntity>, innerR
           if (!model)
             return;
 
-          var res = await PSCClient.API.importPSCFromExcel(model);
+          var res = await PSCClient.API.importPSCFromExcel(model, RequirementEntity);
           await MessageModal.show({
             title: "Import result",
             message: <div className='p-2'>

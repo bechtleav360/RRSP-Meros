@@ -81,8 +81,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   }, [newNode.temporalId]);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
-  const projectId = p.domain ? liteKey(p.domain) : "Null";
-  const hubKey = `${p.type.typeName}${projectId}`;
+  const hubKey = `${p.type.typeName}${(p.domain ? liteKey(p.domain) : "Null")}`;
 
   const signalRConnection = useSignalRConnection("/api/pschub");
   const [connections, reloadConnections] = useAPIWithReload(() => signalRConnection && signalRConnection.state == HubConnectionState.Connected ?
@@ -189,9 +188,9 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         <div className="col-sm-9 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
           {p.extraButtons?.map((b, i) => <span key={i}>{b}</span>)}
-          {ProjectEntity.isLite(p.domain) && <button type="button" className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+          {p.domain && <button type="button" className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
             e.preventDefault();
-            PSCClient.API.exportPSCToExcel(newLite(ProjectEntity, projectId));
+            PSCClient.API.exportPSCToExcel(p.domain!, p.type);
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
         </div>
       </div>
