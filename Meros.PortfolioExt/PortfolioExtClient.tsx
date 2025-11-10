@@ -61,10 +61,11 @@ export namespace PortfolioExtClient {
       var from = props?.fromDomain;
 
       if (from == null) {
-        const type = await SelectorModal.chooseType([
-          getTypeInfo(ProgramEntity),
-          getTypeInfo(ProjectEntity)
-        ], { title: InitiationRequestEntity.nicePropertyName(a => a.fromDomain) });
+        const type = ProgramEntity.isLite(props?.parentDomain) ? getTypeInfo(ProjectEntity) :
+          await SelectorModal.chooseType([
+            getTypeInfo(ProgramEntity),
+            getTypeInfo(ProjectEntity)
+          ], { title: InitiationRequestEntity.nicePropertyName(a => a.fromDomain) });
 
         if (type == null)
           return undefined;
@@ -76,9 +77,9 @@ export namespace PortfolioExtClient {
       }
 
       if (ProgramEntity.isLite(from))
-        return Operations.API.constructFromLite(from, InitiationRequestOperation.CreateInitiationRequestFromProgram);
+        return Operations.API.constructFromLite(from, InitiationRequestOperation.CreateInitiationRequestFromProgram).then(e => { if (e) Object.assign(e.entity, props); return e; });
       else if (ProjectEntity.isLite(from))
-        return Operations.API.constructFromLite(from, InitiationRequestOperation.CreateInitiationRequestFromProject);
+        return Operations.API.constructFromLite(from, InitiationRequestOperation.CreateInitiationRequestFromProject).then(e => { if (e) Object.assign(e.entity, props); return e; });
       else
         throw new Error("Unexpected " + from.EntityType);
     });
