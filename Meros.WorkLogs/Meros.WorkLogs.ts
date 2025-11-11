@@ -132,6 +132,34 @@ export interface SyncWorkPlanModel extends Entities.ModelEntity {
   minDate: string /*DateOnly*/;
 }
 
+export namespace TaskBudgetAlert {
+  export const TaskBudgetWarning : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskBudgetAlert.TaskBudgetWarning");
+  export const TaskBudgetExceedsLimit : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskBudgetAlert.TaskBudgetExceedsLimit");
+}
+
+export const TaskBudgetEmbedded: Type<TaskBudgetEmbedded> = new Type<TaskBudgetEmbedded>("TaskBudgetEmbedded");
+export interface TaskBudgetEmbedded extends Entities.EmbeddedEntity {
+  Type: "TaskBudgetEmbedded";
+  creator: Entities.Lite<Authorization.UserEntity>;
+  hours: number;
+  limitWorkLogsToBudget: boolean;
+}
+
+export namespace TaskBudgetMessage {
+  export const _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit: MessageKey = new MessageKey("TaskBudgetMessage", "_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit");
+  export const AssignedWorkLogsDuraitonIsMoreThanBudget: MessageKey = new MessageKey("TaskBudgetMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
+  export const Consumed0Of1TaskBudget2Rmaining: MessageKey = new MessageKey("TaskBudgetMessage", "Consumed0Of1TaskBudget2Rmaining");
+  export const Consumed0HoursOf1HoursThatAssignedToTarget: MessageKey = new MessageKey("TaskBudgetMessage", "Consumed0HoursOf1HoursThatAssignedToTarget");
+}
+
+export const TaskWorkLogMixin: Type<TaskWorkLogMixin> = new Type<TaskWorkLogMixin>("TaskWorkLogMixin");
+export interface TaskWorkLogMixin extends Entities.MixinEntity {
+  Type: "TaskWorkLogMixin";
+  budget: TaskBudgetEmbedded | null;
+  onlyAllowedUsers: boolean;
+  allowedUsers: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+}
+
 export const TypicalDayEmbedded: Type<TypicalDayEmbedded> = new Type<TypicalDayEmbedded>("TypicalDayEmbedded");
 export interface TypicalDayEmbedded extends Entities.EmbeddedEntity {
   Type: "TypicalDayEmbedded";

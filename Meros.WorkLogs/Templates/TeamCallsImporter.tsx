@@ -2,7 +2,7 @@ import * as React from 'react'
 import { DateTime } from 'luxon'
 import { Modal } from 'react-bootstrap'
 import { WorkLogMessage } from '../Meros.WorkLogs';
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
+import MessageModal from '@framework/Modals/MessageModal';
 import { WorkLogsClient } from '../WorkLogsClient';
 import { IModalProps, openModal } from '@framework/Modals';
 import { JavascriptMessage } from '@framework/Signum.Entities';

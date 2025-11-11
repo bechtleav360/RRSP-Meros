@@ -21,6 +21,12 @@
     <Member Name="ModifyOnlyOpenWorkLogs" Description="Nur offene Arbeits-Protokolle ändern (blockiert bleiben)" />
     <Member Name="ModifyWorkLogsNotAlreadyBilled" Description="Ändern alle Arbeits-Protokolle, die noch nicht fakturiert wurden (Fakturierbares Protokoll hat kein Dokument)" />
   </Type>
+  <Type Name="TaskBudgetMessage">
+    <Member Name="_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit" Description="{0} können kein neues Arbeitsprotokoll für [Target] erstellen, da das Aufgabenbudgetlimit überschritten wird." />
+    <Member Name="AssignedWorkLogsDuraitonIsMoreThanBudget" Description="Zugewiesene Arbeitsprotokolle duraiton ist mehr als das Budget" />
+    <Member Name="Consumed0Of1TaskBudget2Rmaining" Description="Verbraucht {0} Stunden {1} Stunden Aufgabenbudget ({2} verbleibende Stunden)" />
+    <Member Name="Consumed0HoursOf1HoursThatAssignedToTarget" Description="Verbraucht {0} Stunden von {1} Stunden, die [Target] zugewiesen wurden" />
+  </Type>
   <Type Name="BillableChangeMessage">
     <Member Name="None" Description="- Keine - " />
     <Member Name="TheTaskWas0ButNowIs1WhatDoYouWantToDo" Description="Die Aufgabe war: {0}&#xA;aber jetzt ist: {1}&#xA;Was möchten Sie tun?" />

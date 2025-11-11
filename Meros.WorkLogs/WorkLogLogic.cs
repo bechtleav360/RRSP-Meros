@@ -147,7 +147,11 @@ public static class WorkLogLogic
             return;
 
         MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserWorkLogMixin));
+        MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskWorkLogMixin));
 
+
+
+    
         getWarningConfig = getDisplayWarningConfig;
 
         sb.Include<WorkLogEntity>()
@@ -212,12 +216,23 @@ public static class WorkLogLogic
             return t => true; ;
         };
 
-        TaskLogic.BudgetExceeds = t =>
+        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.Mixin<TaskWorkLogMixin>().OnlyAllowedUsers), PropertyAllowed.None);
+        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.Mixin<TaskWorkLogMixin>().AllowedUsers), PropertyAllowed.None);
+        AlertLogic.RegisterAlertType(TaskBudgetAlert.TaskBudgetWarning, TaskBudgetMessage.Consumed0HoursOf1HoursThatAssignedToTarget);
+        AlertLogic.RegisterAlertType(TaskBudgetAlert.TaskBudgetExceedsLimit, TaskBudgetMessage._0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit);
+        TaskLogic.CheckBudget = t =>
         {
-            if (t.Budget == null)
-                return false;
+            var tm = t.Mixin<TaskWorkLogMixin>();
+            if (tm.Budget == null)
+                return;
 
-            return t.WorkLogs().Sum(w => w.Duration) > t.Budget.Hours;
+            if (tm.Budget?.LimitWorkLogsToBudget == true)
+            {
+                if (t.WorkLogs().Sum(w => w.Duration) > tm.Budget.Hours)
+                {
+                    throw new ApplicationException(TaskBudgetMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                }
+            }
         };
 
         TaskLogic.BillableChange = (t, args) =>
@@ -623,31 +638,31 @@ public static class WorkLogLogic
                     var isModified = GraphExplorer.IsGraphModified(wl);
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
-                    
-                    if(task.OnlyAllowedUsers && !task.AllowedUsers.Contains(wl.User))
+                    var tm = task.Mixin<TaskWorkLogMixin>();
+                    if(tm.OnlyAllowedUsers && !tm.AllowedUsers.Contains(wl.User))
                         throw new InvalidOperationException(WorkLogMessage.OnlyAllowedUsersCanCreateWorkLogOnSelectedTask.NiceToString());
 
                     if (task.State != TaskState.Active && !((Entity)task.Domain.RetrieveFromCache()).Mixin<DomainTaskMixin>().AllowCreateWorkLogOnClosedTask)
                         throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
 
-                    if (task.Budget != null)
+                    if (tm.Budget != null)
                     {
-                        if (task.Budget?.LimitWorkLogsToBudget == true)
+                        if (tm.Budget?.LimitWorkLogsToBudget == true)
                         {
                             var consumedBudget = AuthLogic.Disable().Using(_ => task.WorkLogs().Where(w => wl.IsNew || !w.Is(wl)).Sum(w => w.Duration)) + wl.DurationMinutes / 60m;
-                            if (consumedBudget > task.Budget.Hours)
+                            if (consumedBudget > tm.Budget.Hours)
                             {
                                 using (var tr = Transaction.ForceNew())
                                 {
-                                    task.CreateAlert(TaskAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: task.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
+                                    task.CreateAlert(TaskBudgetAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: tm.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
                                     tr.Commit();
                                 }
-                                throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                                throw new InvalidOperationException(TaskBudgetMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
                             }
 
-                            if ((consumedBudget / task.Budget.Hours) >= 0.8m)
+                            if ((consumedBudget / tm.Budget.Hours) >= 0.8m)
                             {
-                                task.CreateAlert(TaskAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), task.Budget.Hours.ToString() }, recipient: task.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
+                                task.CreateAlert(TaskBudgetAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), tm.Budget.Hours.ToString() }, recipient: tm.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
                             }
                         }
                     }
