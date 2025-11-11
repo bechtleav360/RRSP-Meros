@@ -182,7 +182,8 @@ public class MilestoneEmbedded : EmbeddedEntity
     [StringLengthValidator(Min = 3, Max = 150)]
     public string Milestone { get; set; }
 
-    public DateOnly TargetDate { get; set; }
+    [NotNullValidator, ForceNotNullable]
+    public DateOnly? TargetDate { get; set; }
 
     public DateOnly? ActualDate { get; set; }
 

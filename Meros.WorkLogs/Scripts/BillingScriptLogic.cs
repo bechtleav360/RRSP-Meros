@@ -11,8 +11,8 @@ namespace Meros.WorkLogs.Scripts;
 public static class BillingScriptLogic
 {
     [AutoExpressionField]
-    public static BillingScriptEntity BillingScript(this ProjectEntity e) => As.Expression(() =>
-        Database.Query<BillingScriptEntity>().Single(bs => bs.Project.Is(e)));
+    public static BillingScriptEntity? BillingScript(this ProjectEntity e) => As.Expression(() =>
+        Database.Query<BillingScriptEntity>().SingleOrDefaultEx(bs => bs.Project.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<BillingRuleEntity> BillingRules(this ProjectEntity p) =>

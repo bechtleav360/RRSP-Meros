@@ -568,7 +568,7 @@ function ProjectEvaluationCriteria(p: { ctx: TypeContext<InitiationRequestEntity
   }
 
   return <div>
-    {scores.map(d => <EvaluationDimentions key={d.value.dimension.id}
+    {scores.map(d => dicCriteriaValues.get(d.value.dimension.id)!  && <EvaluationDimentions key={d.value.dimension.id}
       scoreCtx={d} critCtxs={dicCriteriaValues.get(d.value.dimension.id)!} dim={dicDimensionsMaster.get(d.value.dimension.id)!}
       onChange={recalculateTotalScore}
     />)}

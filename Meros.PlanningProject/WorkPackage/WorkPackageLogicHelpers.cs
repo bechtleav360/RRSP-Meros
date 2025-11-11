@@ -4,6 +4,7 @@ using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.PlanningProject.PSC;
 using Meros.Project;
+using Meros.Protocol;
 using Meros.Tasks;
 using Newtonsoft.Json.Linq;
 using Signum.Excel;
@@ -250,12 +251,13 @@ static class WorkPackageLogicHelpers
 
             for (int i = 2; i <= rows.Count; i++)
             {
-                var idCell = wsPart.CellByAddress($"A{i}");
-                var titleCell = wsPart.CellByAddress($"B{i}");
-                var startCell = wsPart.CellByAddress($"C{i}");
-                var endCell = wsPart.CellByAddress($"D{i}");
-                var prerequisitesCell = wsPart.CellByAddress($"E{i}");
-                var descriptionCell = wsPart.CellByAddress($"F{i}");
+                var row = rows[i - 1];
+                var idCell = row.GetCell("A");
+                var titleCell = row.GetCell("B");
+                var startCell = row.GetCell("C");
+                var endCell = row.GetCell("D");
+                var prerequisitesCell = row.GetCell("E");
+                var descriptionCell = row.GetCell("F");
 
                 WorkPackageImportDto item = new WorkPackageImportDto { RowNumber = i };
 

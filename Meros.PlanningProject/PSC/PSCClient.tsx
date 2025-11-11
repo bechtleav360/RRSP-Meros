@@ -9,13 +9,13 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EntityLink, FindOptions } from '../../../Framework/Signum/React/Search';
 import { AutoLine, EntityDetail, FindOptionsAutocompleteConfig, TypeContext } from '../../../Framework/Signum/React/Lines';
-import { ProjectEntity, ProjectOperation } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity, ProjectOperation } from '../../Meros.Project/Meros.Project';
 import { AutoFocus } from '../../../Framework/Signum/React/Components/AutoFocus';
 import HtmlViewer from '../../Meros.Project/Templates/HtmlViewer';
 import * as AppContext from '@framework/AppContext'
 import { HelpIcon } from '../../../Framework/Extensions/Signum.Help/HelpWidget';
 import { TypeHelpEntity } from '../../../Framework/Extensions/Signum.Help/Signum.Help';
-import { MemberInfo } from '@framework/Reflection';
+import { MemberInfo, Type } from '@framework/Reflection';
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../Framework/Signum/React/Signum.External';
 import { RiskEntity } from '../../Meros.Risk/Meros.Risk';
@@ -120,12 +120,12 @@ export namespace PSCClient {
   }
 
   export namespace API {
-    export function importPSCFromExcel(model: PSCImportModel): Promise<PSCImportResultModel> {
-      return ajaxPost({ url: `/api/psc/importPSCFromExcel` }, model);
+    export function importPSCFromExcel(model: PSCImportModel, type: Type<IProjectScope>): Promise<PSCImportResultModel> {
+      return ajaxPost({ url: `/api/psc/importPSCFromExcel/${type.typeName}` }, model);
     }
 
-    export function exportPSCToExcel(project: Lite<ProjectEntity>): void {
-      ajaxPostRaw({ url: `/api/psc/exportPSCToExcel` }, project)
+    export function exportPSCToExcel(domain: Lite<IDomainEntity>, type: Type<IProjectScope>): void {
+      ajaxPostRaw({ url: `/api/psc/exportPSCToExcel/${type.typeName}` }, domain)
         .then(response => saveFile(response));
     }
 

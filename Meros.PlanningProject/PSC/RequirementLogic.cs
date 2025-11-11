@@ -89,7 +89,6 @@ public static class RequirementLogic
         public int RowNumber { get; set; }
         public string? RouteId { get; set; }
         public RequirementScope? InOut { get; set; }
-        public DateTime? CreationDate { get; set; }
         public string? Source { get; set; }
         public RequirementType? Type { get; set; }
         public RequirementPriority? Priority { get; set; }
@@ -132,34 +131,27 @@ public static class RequirementLogic
 
             List<RequirementImportDto> importedList = [];
 
-            for (int i = 2; i < rows.Count; i++)
-            {
-                var idCell = wsPart.CellByAddress($"B{i}");
-                var inOutCell = wsPart.CellByAddress($"C{i}");
-                var creationDateCell = wsPart.CellByAddress($"D{i}");
-                var sourceCell = wsPart.CellByAddress($"E{i}");
-                var typeCell = wsPart.CellByAddress($"F{i}");
-                var priorityCell = wsPart.CellByAddress($"G{i}");
-                var statusCell = wsPart.CellByAddress($"H{i}");
-                var titleCell = wsPart.CellByAddress($"I{i}");
-                var goalsCell = wsPart.CellByAddress($"J{i}");
-                var estimationCell = wsPart.CellByAddress($"K{i}");
-                var orderCell = wsPart.CellByAddress($"L{i}");
-                var descriptionCell = wsPart.CellByAddress($"M{i}");
-                var acceptanceCell = wsPart.CellByAddress($"N{i}");
-                var dependenciesCell = wsPart.CellByAddress($"O{i}");
+            foreach (var row in rows.Skip(1))
+            { 
+                var idCell = row.GetCell("B");
+                var inOutCell = row.GetCell("C");
+                var creationDateCell = row.GetCell("D");
+                var sourceCell = row.GetCell("E");
+                var typeCell = row.GetCell("F");
+                var priorityCell = row.GetCell("G");
+                var statusCell = row.GetCell("H    ");
+                var titleCell = row.GetCell("I");
+                var goalsCell = row.GetCell("J");
+                var estimationCell = row.GetCell("K");
+                var orderCell = row.GetCell("L");
+                var descriptionCell = row.GetCell("M");
+                var acceptanceCell = row.GetCell("N");
+                var dependenciesCell = row.GetCell("O");
 
-                RequirementImportDto item = new RequirementImportDto { RowNumber = i };
+                RequirementImportDto item = new RequirementImportDto { RowNumber = (int)row.RowIndex!.Value };
                 item.RouteId = idCell != null ? document.GetCellValue(idCell)?.Trim().Trim('.') : null;
                 if(inOutCell != null)
                     item.InOut = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementScope>(document.GetCellValue(inOutCell)?.Trim() ?? "");
-
-                if (creationDateCell != null)
-                {
-                    var cd = document.GetCellValue(creationDateCell);
-                    if (!cd.IsNullOrEmpty())
-                        item.CreationDate = ExcelExtensions.FromExcelDate(cd, DateTimeKind.Utc);
-                }
                 
                 if(sourceCell != null)
                     item.Source = document.GetCellValue(sourceCell)?.Trim();
@@ -265,7 +257,6 @@ public static class RequirementLogic
                     var node = requirements.GetValueOrDefault(dto.RouteId + ".");
                     if (node != null)
                     {
-                        node.CreationDate = dto.CreationDate ?? Clock.Now;
                         node.Type = dto.Type;
                         node.Priority = dto.Priority;
                         node.Status = dto.Status;
@@ -287,7 +278,7 @@ public static class RequirementLogic
                         {
                             Domain = model.Domain,
                             Parent = parent,
-                            CreationDate = dto.CreationDate ?? Clock.Now,
+                            CreationDate = Clock.Now,
                             Type = dto.Type,
                             Priority = dto.Priority,
                             Status = dto.Status,
@@ -337,11 +328,6 @@ public static class RequirementLogic
     {
         result.ErrorCount++;
         result.Errors.Add(error);
-    }
-
-    public static SpreadSheet.Cell? CellByAddress(this WorksheetPart worksheetPart, string cellAddress)
-    {
-        return worksheetPart.Worksheet.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
     }
 }
 

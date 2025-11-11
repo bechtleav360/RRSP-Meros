@@ -197,7 +197,7 @@ public static class PSCLogic
     }
 
 
-    public static byte[] CreateExcel(Lite<ProjectEntity> project)
+    public static byte[] CreateExcel(Lite<IDomainEntity> domain, Type pscType)
     {
         ExcelPermission.PlainExcel.AssertAuthorized();
 
@@ -214,13 +214,26 @@ public static class PSCLogic
                 stylePart.Stylesheet = GenerateStylesheet();
                 stylePart.Stylesheet.Save();
 
-                AddGoals(project, workbookPart, sheets);
-                AddRequirements(project, workbookPart, sheets);
-                AddAssumptions(project, workbookPart, sheets);
-                AddConstrains(project, workbookPart, sheets);
-                AddServices(project, workbookPart, sheets);
-                AddDeliverables(project, workbookPart, sheets);
-                AddChangeRequests(project, workbookPart, sheets);
+                if (pscType == typeof(GoalEntity))
+                    AddGoals(domain, workbookPart, sheets);
+
+                if (pscType == typeof(RequirementEntity))
+                    AddRequirements(domain, workbookPart, sheets);
+
+                if (pscType == typeof(AssumptionEntity))
+                    AddAssumptions(domain, workbookPart, sheets);
+
+                if(pscType == typeof(ConstraintEntity))
+                    AddConstrains(domain, workbookPart, sheets);
+
+                if (pscType == typeof(ServiceEntity))
+                    AddServices(domain, workbookPart, sheets);
+
+                if(pscType == typeof(DeliverableEntity))
+                    AddDeliverables(domain, workbookPart, sheets);
+
+                if(pscType == typeof(ChangeRequestEntity))
+                    AddChangeRequests(domain, workbookPart, sheets);
 
                 workbookPart.Workbook.Save();
             }
@@ -241,7 +254,7 @@ public static class PSCLogic
         worksheet.Append(columns);
     }
 
-    private static void AddGoals(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddGoals(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
@@ -260,7 +273,7 @@ public static class PSCLogic
 
         projectRow.Append(
             ConstructCell("Projekt", CellValues.String, 2),
-            ConstructCell($"{project}", CellValues.String, 5)
+            ConstructCell($"{domain}", CellValues.String, 5)
         );
 
         sheetData.AppendChild(projectRow);
@@ -285,7 +298,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var goals = Database.Query<GoalEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var goals = Database.Query<GoalEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route).ToList();
         foreach (var goal in goals)
         {
             var row = new Row();
@@ -309,7 +322,7 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddRequirements(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddRequirements(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
@@ -345,7 +358,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<RequirementEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route)
+        var nodes = Database.Query<RequirementEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route)
             .Select(pr => new { pr, Goals = pr.TargetGoals.Select(g => g.Entity.UniqID).ToString(", "), Dependencies = pr.Dependencies.Select(d => d.Entity.UniqID).ToString(", ") } ).ToList();
         foreach (var node in nodes)
         {
@@ -376,7 +389,7 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddAssumptions(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddAssumptions(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
@@ -405,7 +418,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<AssumptionEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.RouteId).ToList();
+        var nodes = Database.Query<AssumptionEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.RouteId).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -428,7 +441,7 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddConstrains(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddConstrains(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
@@ -455,7 +468,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ConstraintEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.RouteId).ToList();
+        var nodes = Database.Query<ConstraintEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.RouteId).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -476,7 +489,7 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddServices(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddServices(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
@@ -504,7 +517,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ServiceEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var nodes = Database.Query<ServiceEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -526,7 +539,7 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddDeliverables(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddDeliverables(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
@@ -553,7 +566,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<DeliverableEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var nodes = Database.Query<DeliverableEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -574,7 +587,7 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddChangeRequests(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddChangeRequests(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
@@ -622,7 +635,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ChangeRequestEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var nodes = Database.Query<ChangeRequestEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
