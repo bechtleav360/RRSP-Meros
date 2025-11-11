@@ -1,30 +1,24 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AutoLine, EntityBaseController, EntityCombo, EntityLine, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext, FormGroup, TextAreaLineController } from '@framework/Lines'
+import { AutoLine, EntityBaseController, EntityCombo, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
 import {
-  CareerPathEntity, CareerPathStepEntity, CareerPathOperation,
-  PracticeEntity, SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded, UserCareerMixin,
-  CareerPathEmbedded
+  CareerPathEntity, CareerPathStepEntity, CareerPathEmbedded, PracticeEntity, UserCareerMixin,
+  SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded,
 } from '../Meros.Career';
-import { ColumnOption, EntityLink, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
-import { UserEntity, UserOperation } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { ColumnOption, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
 import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
-import { OperationButton } from '@framework/Operations/EntityOperations';
-import { EntityOperationContext, Operations } from '@framework/Operations';
 import { RadarChart, UserSkillPack, SkillValue } from '../Skills/RadarChart';
 import { getLevelValue, getSkillName } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
-import { getMixin, getToString, is, Lite, liteKey, MList, newMListElement, toLite } from '@framework/Signum.Entities';
+import { getMixin, getToString, is, Lite, MList, newMListElement, toLite } from '@framework/Signum.Entities';
 import { SkillClient } from '../SkillClient';
 import { ResultRow } from '@framework/FindOptions';
-import TextArea from '@framework/Components/TextArea';
 import Markdown from 'react-markdown';
-import { classes, softCast } from '@framework/Globals';
-import { Entity } from '@framework/Signum.Entities';
 import { useIsPreview } from '../Skills/Skill';
 
 function isGroupEqual(a: Lite<SkillGroupEntity> | "general", b: Lite<SkillGroupEntity> | "general"): boolean {
