@@ -162,7 +162,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
             {TaskMessage.DropHere.niceToString()}
           </div>
           <div className="drop-uploading" style={{ display: "none" }}>
-            <img src="/Content/spinner.gif" />
+          <img src="/Content/spinner.gif" alt={TaskMessage.Uploading.niceToString()} />
             {TaskMessage.Uploading.niceToString()}...
           </div>
           {
