@@ -289,6 +289,7 @@ export interface SkillEntity extends Entities.Entity {
   numLevels: number;
   description: string | null;
   state: SkillState;
+  parentSkillGroup: SkillGroupEntity | null;
   levelDescriptions: Entities.MList<SkillLevelDescriptionEmbedded>;
 }
 
@@ -303,6 +304,7 @@ export const SkillGroupEntity: Type<SkillGroupEntity> = new Type<SkillGroupEntit
 export interface SkillGroupEntity extends Entities.Entity {
   Type: "SkillGroup";
   name: string;
+  parent: SkillGroupEntity | null;
 }
 
 export namespace SkillGroupOperation {

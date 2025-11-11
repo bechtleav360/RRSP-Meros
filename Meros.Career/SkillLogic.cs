@@ -70,6 +70,7 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                 Entity = e,
                 e.Id,
                 e.Name,
+                e.Parent,
             });
         sb.Include<SkillAlternativesGroupEntity>()
             .WithSave(SkillAlternativesGroupOperation.Save)
@@ -101,8 +102,8 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                 e.IsGeneral,
                 e.NumLevels,
                 e.State,
+                e.ParentSkillGroup
             });
-
 
 
         SkillGraph.Register();

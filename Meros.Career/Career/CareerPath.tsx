@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, EntityBaseController, EntityCombo, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
 import {
   CareerPathEntity, CareerPathStepEntity, CareerPathEmbedded, PracticeEntity, UserCareerMixin,
-  SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded,
+  SkillAlternativesGroupEntity, SkillEntity, SkillGroupEntity, SkillLiteModel, SkillWithGroupEmbedded, SkillState
 } from '../Meros.Career';
 import { ColumnOption, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
@@ -97,8 +97,6 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
               </div>
             </div>
 
-   
-
             <div>
               <div className="text-end">
                 <label><input type="checkbox" checked={asTable} onChange={() => setAsTable(!asTable)} /> Show as table</label>
@@ -110,7 +108,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
                 </a>
 
                 {isPreview ? (
-                  <Markdown>{ctx.value.description}</Markdown> ):(
+                  <Markdown>{ctx.value.description}</Markdown>) : (
                   <AutoLine ctx={ctx.subCtx(s => s.description)} />
                 )}
               </div>
@@ -124,9 +122,9 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
                 <SkillGroupList ctx={ctx.subCtx(s => s.specificSkills)} onChange={() => { ctx.value.modified = true; forceUpdate(); }} />
               }
             </div>
-           
+
           </div>
-  
+
 
 
         </div>
@@ -136,7 +134,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
             w={400}
             h={400}
             data={[
-              ...refPositions.current?.searchControlLoaded?.state.selectedRows?.map < UserSkillPack>(rr => {
+              ...refPositions.current?.searchControlLoaded?.state.selectedRows?.map<UserSkillPack>(rr => {
                 return ({
                   label: rr.entity as Lite<CareerPathStepEntity>,
                   color: "#888",
@@ -182,7 +180,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
                 setShowSkillsGroups([g]);
               }
             }}>
-            { g == "general" ? "General Skills" : getToString(g)}
+            {g == "general" ? "General Skills" : getToString(g)}
           </Button>)
         }
       </ButtonGroup>
@@ -207,7 +205,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
             ...selectedSkills.map(s => ({
               token: "Entity.[Skill].[" + getSkillName(s.skill) + "]",
               displayName: (s.skill.model as SkillLiteModel).name
-                }) as ColumnOption),
+            }) as ColumnOption),
           ]
         }} />}
 
@@ -286,7 +284,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
   );
 }
 
-function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, onChange: ()=> void }) {
+function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, onChange: () => void }) {
 
   const [groups, setGroups] = React.useState<Lite<SkillGroupEntity>[]>([]);
 
@@ -308,9 +306,9 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
             }} />
         )
       }
-      <a href="#" className="sf-line-button sf-create" onClick={e => {
+      <a href="#" className="sf-line-button sf-create" onClick={async e => {
         e.preventDefault();
-        Finder.find<SkillGroupEntity>({
+        const skillGroup = await Finder.find<SkillGroupEntity>({
           queryName: SkillGroupEntity,
           filterOptions: [
             {
@@ -319,16 +317,57 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
               value: p.ctx.value.map(a => a.element.group).notNull().distinctBy(a => a.id)
             }
           ]
-        })
-          .then(sg => sg && !groups.some(a => is(a, sg)) && setGroups([...groups, sg]));
+        });
+
+        if (skillGroup && !groups.some(a => is(a, skillGroup))) {
+          // Add the skill group to the groups list
+          setGroups([...groups, skillGroup]);
+
+          // Fetch all skills that belong to this skill group
+          const connectedSkills = await Finder.findMany<SkillEntity>({
+            queryName: SkillEntity,
+            filterOptions: [
+              {
+                token: SkillEntity.token(a => a.parentSkillGroup),
+                value: skillGroup
+              },
+              {
+                token: SkillEntity.token(a => a.state),
+                value: SkillState.value("Accepted")
+              },
+            ]
+          });
+
+          // Add all connected skills to the career path
+          if (connectedSkills && connectedSkills.length > 0) {
+            const newSkillsWithGroup = connectedSkills.map(skill =>
+              newMListElement(SkillWithGroupEmbedded.New({
+                skill: skill,
+                group: skillGroup,
+                alternativeGroup: null
+              }))
+            );
+
+            // Filter out skills that are already added to avoid duplicates
+            const existingSkillIds = new Set(p.ctx.value.map(item => item.element.skill.id));
+            const uniqueSkillsWithGroup = newSkillsWithGroup.filter(item =>
+              !existingSkillIds.has(item.element.skill.id)
+            );
+
+            if (uniqueSkillsWithGroup.length > 0) {
+              p.ctx.value.push(...uniqueSkillsWithGroup);
+              p.onChange();
+            }
+          }
+        }
       }}>
-        {EntityBaseController.getCreateIcon()} Add New Skill Group
+        {EntityBaseController.getCreateIcon()} Add New Skill Group (with connected skills)
       </a>
     </div>
   );
 }
 
-function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group: Lite<SkillGroupEntity>, onRemove: ()=> void, onChange: ()=> void }) {
+function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group: Lite<SkillGroupEntity>, onRemove: () => void, onChange: () => void }) {
 
   const [altGroups, setAltGroups] = React.useState<Lite<SkillAlternativesGroupEntity>[]>([]);
 
@@ -387,7 +426,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
         gr.skill = toLite(s);
         return gr;
       })}
-      onRenderItem={e => Navigator.renderLite(e.skill)} 
+      onRenderItem={e => Navigator.renderLite(e.skill)}
       create={false}
     />
   }
@@ -399,8 +438,8 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
         <a href="#" className="sf-line-button sf-remove" onClick={e => {
           e.preventDefault();
           p.onRemove();
-      }}>
-        {EntityBaseController.getRemoveIcon()}
+        }}>
+          {EntityBaseController.getRemoveIcon()}
         </a> {getToString(p.group)}
       </h5>
 
@@ -412,7 +451,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
         </div>)
 
       }
-      <a href="#"  className="sf-line-button sf-create" onClick={e => {
+      <a href="#" className="sf-line-button sf-create" onClick={e => {
         e.preventDefault();
         Finder.find<SkillAlternativesGroupEntity>({
           queryName: SkillAlternativesGroupEntity,
@@ -429,7 +468,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
               setAltGroups([...altGroups, ag]);
           });
       }}>
-        {EntityBaseController.getCreateIcon()} Add group of alternative skills  
+        {EntityBaseController.getCreateIcon()} Add group of alternative skills
       </a>
     </div>
   );

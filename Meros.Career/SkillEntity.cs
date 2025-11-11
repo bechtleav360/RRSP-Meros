@@ -11,6 +11,8 @@ public class SkillGroupEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    public SkillGroupEntity? Parent { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -62,15 +64,16 @@ public class SkillEntity : Entity, ICanBeOrdered
 
     public SkillState State { get; set; }
 
+    public SkillGroupEntity? ParentSkillGroup { get; set; }
+
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelDescriptionEmbedded> LevelDescriptions { get; set; } = new MList<SkillLevelDescriptionEmbedded>();
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if(pi.Name == nameof(LevelDescriptions))
+        if (pi.Name == nameof(LevelDescriptions))
         {
             return NoRepeatValidatorAttribute.ByKey(LevelDescriptions, a => new { a.Level, a.Practice });
-
         }
         return base.PropertyValidation(pi);
     }
@@ -151,7 +154,7 @@ public enum SkillInterest
 }
 
 public enum UserSkillMessage
-{    
+{
     Optional,
     SkillMatrix,
     MySkills,
