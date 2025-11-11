@@ -2,7 +2,7 @@ import * as React from 'react'
 import {
   TaskEntity, ColumnEntity, TaskMessage, TaskOperation, CommentEntity, CommentOperation, AttachmentEntity,
   AttachmentFileType, AttachmentOperation, LabelEntity, TaskRelationshipEntity, TaskRelationshipType,
-  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, DomainTaskMixin, TaskBudgetEmbedded,
+  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, DomainTaskMixin,
   TaskMoveOptionsModel
 } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine, EntityStrip } from '@framework/Lines'
@@ -126,20 +126,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
               {!hidePriority && <EnumLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon aria-hidden={true} icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
               <DateTimeLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : TasksClient.dueDateStateClass(dueDateState) }}
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
-              <EntityDetail ctx={ctx.subCtx(t => t.budget)} avoidFieldSet
-                getComponent={ectx => <div>
-                  <NumberLine ctx={ectx.subCtx(i => i.hours)} helpText={<CheckboxLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
-                </div>}
-              />
-              <CheckboxLine ctx={ctx4.subCtx(t => t.onlyAllowedUsers)}
-                inlineCheckbox
-                onChange={e => {
-                  if (!ctx.value.onlyAllowedUsers) {
-                    ctx.value.allowedUsers.clear();
-                  }
-                  forceUpdate();
-                }}
-                helpText={ctx.value.onlyAllowedUsers && <EntityStrip ctx={ctx4.subCtx(t => t.allowedUsers)} />} />
+              
             </Tab>
             {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
               <AutoLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />

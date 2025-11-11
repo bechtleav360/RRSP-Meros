@@ -24,8 +24,8 @@ import { WorkLogsClient, RenderWorkLogState, getOrderPositionTypeToColor } from 
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { isPermissionAuthorized } from '@framework/AppContext'
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import MessageModal from '@framework/Modals/MessageModal'
+import { LinkButton } from '@framework/Basics/LinkButton'
 
 function startDateCalendar(month: DateTime) {
   return month.startOf('month').set({ weekday: 1 /*this monday*/ });

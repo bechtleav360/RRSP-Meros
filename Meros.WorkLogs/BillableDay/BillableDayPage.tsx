@@ -19,7 +19,7 @@ import { BillableDayModel, BillableDayRequestModel, WorkDayRequestModel, WorkLog
 import { getOrderPositionTypeToColor, WorkLogsClient } from '../WorkLogsClient'
 import { UserWorkLogMixin } from '../Meros.WorkLogs'
 import { HourBlock, minMaxHours } from '../Templates/WorkLog'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { LinkButton } from '@framework/Basics/LinkButton'
 
 function getUser(userId: string, onLoaded: () => void): Lite<UserEntity> {
   var lite = newLite(UserEntity, userId);
