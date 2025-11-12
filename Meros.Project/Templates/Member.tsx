@@ -51,7 +51,7 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
           <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={() => refreshAbbreviation()} helpText={getToString(role)} />
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.domain)} onChange={e => { ctx.value.role = null; forceUpdate(); }} />
+          <EntityLine ctx={ctx.subCtx(w => w.domain)} onChange={e => { ctx.value.role = null!; forceUpdate(); }} />
         </div>
       </div>
 

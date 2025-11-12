@@ -65,7 +65,7 @@ public class MemberEntity : Entity, IDomainMember
 {
     public Lite<UserEntity> User { get; set; }
     public Lite<IDomainEntity> Domain { get; set; }
-    public Lite<DomainRoleEntity>? Role { get; set; }
+    public Lite<DomainRoleEntity> Role { get; set; }
     public bool Deleted { get; set; }
 
     /*TODO DELETE BEING*/
@@ -91,15 +91,6 @@ public class MemberEntity : Entity, IDomainMember
 
     [Description("Don't delete on Sync")]
     public bool DontDeleteOnSync { get; set; }
-
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(Role) && Role == null)
-            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
-
-        return base.PropertyValidation(pi);
-    }
 
     protected override bool IsPropertyReadonly(PropertyInfo pi)
     {

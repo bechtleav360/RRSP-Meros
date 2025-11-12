@@ -160,7 +160,7 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   Type: "Member";
   user: Entities.Lite<Authorization.UserEntity>;
   domain: Entities.Lite<IDomainEntity>;
-  role: Entities.Lite<DomainRoleEntity> | null;
+  role: Entities.Lite<DomainRoleEntity>;
   deleted: boolean;
   protocolAccess: ProtocolAccess;
   hasBillingAccess: boolean;
