@@ -26,7 +26,7 @@ export default function Video(p: { ctx: TypeContext<VideoEntity> }): React.JSX.E
         </div>
       </div>
       <hr />
-      {ctx.value.video == null && < CustomHtmlEditor ctx={ctx.subCtx(t => t.content)} imagePr={DocumentationImageEntity.propertyRouteAssert(a => a.file)} />}
+      {ctx.value.video == null && < CustomHtmlEditor ctx={ctx.subCtx(t => t.content)} />}
     </div>
   );
 }

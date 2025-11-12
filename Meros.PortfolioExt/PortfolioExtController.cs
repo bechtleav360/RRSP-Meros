@@ -1,6 +1,5 @@
-using Aspose.Pdf;
-using Meros.Planning.PSC;
-using Meros.Planning.WorkPackage;
+using Meros.PlanningProject.PSC;
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Meros.Protocol;
 using Microsoft.AspNetCore.Mvc;

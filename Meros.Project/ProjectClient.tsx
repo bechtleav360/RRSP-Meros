@@ -42,6 +42,7 @@ import { JSX } from 'react/jsx-runtime';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
 import { getTypeInfos, Type } from '@framework/Reflection';
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
+import { TypeBadge } from '../../Framework/Signum/React/Lines/AutoCompleteConfig';
 
 export namespace ProjectClient {
 
@@ -89,6 +90,27 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectArtifactGroupEntity, a => import('./Templates/ProjectArtifactGroup')));
     Navigator.addSettings(new EntitySettings(ProjectArtifactEntity, a => import('./Templates/ProjectArtifact')));
     Navigator.addSettings(new EntitySettings(DomainRoleEntity, a => import('./Templates/DomainRole')));
+
+    Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
+
+      var acc = new FindOptionsAutocompleteConfig({
+        ...fo ?? { queryName: PlanningGroupEntity },
+        columnOptions: [{ token: PlanningGroupEntity.token(a => a.entity.users).count() }],
+        columnOptionsMode: "ReplaceAll",
+        includeDefaultFilters: true,
+      }, {
+        requiresInitialLoad: true,
+        customRenderItem: (row, table, hl) => <span style={{ wordBreak: "break-all", whiteSpace: "nowrap" }} title={getToString(row.entity)}>
+          <span className={classes("user-circle", "group", "me-1")} style={{ color: "white", backgroundColor: "#444" }} title={UserEntity.niceCount(row.columns[0] as number)}>
+            {row.columns[0]}
+          </span>
+          {hl.highlight(getToString(row.entity))}
+          {showType && <TypeBadge entity={row.entity!} />}
+        </span>,
+      });
+      return acc;
+    }
+
 
     DomainRoleOptions.register(d => d.project, ["Project"]);
     DomainRoleOptions.register(d => d.member, ["Project", "Program", "Portfolio"]);

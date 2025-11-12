@@ -5,12 +5,12 @@ import './ProgramBusinessCase.css'
 import { ProgramBusinessCaseMessage, ProgramBusinessCaseEntity, ProgramCharterEntity, ProgramCharterMessage } from '../Meros.PortfolioExt';
 import { RiskEntity } from '../../Meros.Risk/Meros.Risk';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
-import { GoalEntity } from '../../Meros.Planning/PSC/Meros.Planning.PSC';
+import { GoalEntity } from '../../Meros.PlanningProject/PSC/Meros.PlanningProject.PSC';
 import { SearchControl } from '../../../Framework/Signum/React/Search';
-import PSCModal from '../../Meros.Planning/PSC/Templates/PSCModal';
+import PSCModal from '../../Meros.PlanningProject/PSC/Templates/PSCModal';
 import HtmlEditorLine from '../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { StakeholderEntity } from '../../Meros.Stakeholder/Meros.Stakeholder';
-import GoalsPSC from '../../Meros.Planning/PSC/Templates/GoalsPSC';
+import GoalsPSC from '../../Meros.PlanningProject/PSC/Templates/GoalsPSC';
 
 export default function ProgramCharter(p: { ctx: TypeContext<ProgramCharterEntity> }): React.JSX.Element | string {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });

@@ -1,0 +1,361 @@
+using DocumentFormat.OpenXml.Packaging;
+using Meros.PlanningProject.WorkPackage;
+using Signum.Excel;
+using Signum.Utilities.Reflection;
+using System.IO;
+using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
+
+namespace Meros.PlanningProject.PSC;
+
+public static class RequirementLogic
+{
+    public static void Start(SchemaBuilder sb)
+    {
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
+            return;
+
+        sb.Include<RequirementEntity>()
+            .WithIndex(e => e.RouteId)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.UniqID,
+                e.RouteId,
+                e.Title,
+                e.Domain,
+            });
+        RequirementGraph.Register();
+
+        sb.Include<EstimationSizeEntity>()
+              .WithSave(SizeOperation.Save)
+              .WithDelete(SizeOperation.Delete)
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Name,
+                  e.Min,
+                  e.Max
+              });
+    }
+
+    public class RequirementGraph : Graph<RequirementEntity>
+    {
+        public static void Register()
+        {
+            new Execute(RequirementOperation.Save)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, _) =>
+                {
+                    e.HandleSave();
+                },
+            }.Register();
+
+            new Execute(RequirementOperation.CreateSibling)
+            {
+                CanBeNew = true,
+                CanBeModified = true,
+                Execute = (e, args) =>
+                {
+                    var sibling = args.GetArg<Lite<RequirementEntity>>().Retrieve();
+                    e.HandleCreateSibling(sibling);
+                },
+            }.Register();
+
+            new Execute(RequirementOperation.Move)
+            {
+                Execute = (e, args) =>
+                {
+                    var model = args.GetArg<PSCMoveModel>();
+                    e.HandleMove(model);
+                },
+            }.Register();
+
+            new Delete(RequirementOperation.Delete)
+            {
+                Delete = (e, _) =>
+                {
+                    e.HandleDelete();
+                },
+            }.Register();
+        }
+    }
+
+    class RequirementImportDto
+    {
+        public int RowNumber { get; set; }
+        public string? RouteId { get; set; }
+        public RequirementScope? InOut { get; set; }
+        public string? Source { get; set; }
+        public RequirementType? Type { get; set; }
+        public RequirementPriority? Priority { get; set; }
+        public RequirementStatus? Status { get; set; }
+        public string? Title { get; set; }
+        public List<string> Goals { get; set; } = [];
+        public EstimationSizeEntity? Estimation { get; set; }
+        public int? Order { get; set; }
+        public string? Description { get; set; }
+        public string? AcceptanceCriteria { get; set; }
+        public List<string> Dependencies { get; set; } = [];
+    }
+
+    public static PSCImportResultModel ImportFromExcel(PSCImportModel model)
+    {
+        PSCImportResultModel result = new();
+
+
+        var estimations = Database.Query<EstimationSizeEntity>().ToDictionary(s => s.ToString());
+        
+        var goals = Database.Query<GoalEntity>().Where(g => g.Domain.Is(model.Domain)).ToDictionary(g => g.RouteId!);
+
+        using (var ms = new MemoryStream(model.File.BinaryFile))
+        using (var document = SpreadsheetDocument.Open(ms, false))
+        {
+            WorkbookPart workbookPart = document.WorkbookPart!;
+
+            WorksheetPart wsPart = document.GetWorksheetPartBySheetName(typeof(RequirementEntity).NicePluralName());
+
+            var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+
+            var rows = data.Descendants<SpreadSheet.Row>().ToList();
+            if (rows.Count < 2)
+            {
+                result.ImportedCount = 0;
+                result.ErrorCount = 0;
+                return result;
+            }
+            var requirements = Database.Query<RequirementEntity>().Where(r => r.Domain.Is(model.Domain)).ToDictionary(r => r.RouteId!);
+
+            List<RequirementImportDto> importedList = [];
+
+            foreach (var row in rows.Skip(1))
+            { 
+                var idCell = row.GetCell("B");
+                var inOutCell = row.GetCell("C");
+                var creationDateCell = row.GetCell("D");
+                var sourceCell = row.GetCell("E");
+                var typeCell = row.GetCell("F");
+                var priorityCell = row.GetCell("G");
+                var statusCell = row.GetCell("H    ");
+                var titleCell = row.GetCell("I");
+                var goalsCell = row.GetCell("J");
+                var estimationCell = row.GetCell("K");
+                var orderCell = row.GetCell("L");
+                var descriptionCell = row.GetCell("M");
+                var acceptanceCell = row.GetCell("N");
+                var dependenciesCell = row.GetCell("O");
+
+                RequirementImportDto item = new RequirementImportDto { RowNumber = (int)row.RowIndex!.Value };
+                item.RouteId = idCell != null ? document.GetCellValue(idCell)?.Trim().Trim('.') : null;
+                if(inOutCell != null)
+                    item.InOut = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementScope>(document.GetCellValue(inOutCell)?.Trim() ?? "");
+                
+                if(sourceCell != null)
+                    item.Source = document.GetCellValue(sourceCell)?.Trim();
+
+                if (typeCell != null)
+                    item.Type = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementType>(document.GetCellValue(typeCell)?.Trim() ?? "");                
+
+                if (priorityCell != null)
+                    item.Priority = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementPriority>(document.GetCellValue(priorityCell)?.Trim() ?? "");                
+
+                if (statusCell != null)
+                    item.Status = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementStatus>(document.GetCellValue(statusCell)?.Trim() ?? "");
+
+                item.Title = titleCell != null ? document.GetCellValue(titleCell)?.Trim() : null;
+
+                if (goalsCell != null)
+                    item.Goals = WorkPackageLogicHelpers.ExtractRouteIds(document.GetCellValue(goalsCell)?.Trim() ?? "");
+
+                if(estimationCell != null)
+                    item.Estimation = estimations.TryGetC(document.GetCellValue(estimationCell)?.Trim() ?? "");
+
+                if(orderCell != null && int.TryParse(document.GetCellValue(orderCell)?.Trim(), out int order))
+                    item.Order = order;
+
+                item.Description = descriptionCell != null ? document.GetCellValue(descriptionCell)?.Trim() : null;
+                item.AcceptanceCriteria = acceptanceCell != null ? document.GetCellValue(acceptanceCell)?.Trim() : null;
+
+                if (dependenciesCell != null)
+                    item.Dependencies = WorkPackageLogicHelpers.ExtractRouteIds(document.GetCellValue(dependenciesCell)?.Trim() ?? "");
+
+                if (!item.RouteId.IsNullOrEmpty())
+                    importedList.Add(item);
+                else
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(item.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.RouteId).NiceName()));
+            }
+
+            var duplicatedIds = importedList.GroupBy(d => d.RouteId!.Trim('.')).Where(gr => gr.Count() > 1).ToList();
+            if(duplicatedIds.Count > 0)
+            {
+                foreach (var item in duplicatedIds)
+                    AddError(result, PSCMessage.Id0InFollowingRowsIsRepeated1.NiceToString(item.Key, item.Select(i => i.RowNumber).ToString(", ")));
+                return result;
+            }
+
+            foreach (var dto in importedList)
+            {
+                if (!dto.InOut.HasValue)
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.InOut).NiceName()));
+
+                if (dto.RouteId!.Contains('.'))
+                {
+                    var parentId = dto.RouteId.BeforeLast(".");
+                    var inDB = requirements.ContainsKey(parentId + ".");
+                    var inExcel = importedList.Any(l => l.RouteId == parentId);
+                    if (!inDB && !inExcel)
+                        AddError(result, PSCMessage.Row0ParentNodeOfId1NotFound.NiceToString(dto.RowNumber, dto.RouteId));
+                }
+
+                var prevRouteId = WorkPackageLogicHelpers.PreviousRoutId(dto.RouteId);
+                if (prevRouteId != null)
+                {
+                    var inDB = requirements.ContainsKey(prevRouteId + ".");
+                    var inExcel = importedList.Any(l => l.RowNumber < dto.RowNumber && l.RouteId == prevRouteId);
+                    if (!inDB && !inExcel)
+                        AddError(result, PSCMessage.Row0PreviousNodeOf1NotFound.NiceToString(dto.RowNumber, dto.RouteId));
+                }
+
+                if (!dto.InOut.HasValue)
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.InOut).NiceName()));
+
+                if (dto.Title.IsNullOrEmpty())
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.Title).NiceName()));
+
+                if (dto.Goals.Count > 0)
+                {
+                    foreach (var goal in dto.Goals)
+                    {
+                        if (!goals.ContainsKey(goal.Trim('.') + '.'))
+                            AddError(result, PSCMessage.Row0GoalNodeWithId1NotFound.NiceToString(dto.RowNumber, goal));
+                    }
+                }
+
+                if (dto.Dependencies.Count > 0)
+                {
+                    foreach (var req in dto.Dependencies)
+                    {
+                        var inDB = requirements.GetValueOrDefault(req.Trim('.') + ".");
+                        var inExcel = importedList.SingleOrDefault(l => l.RouteId == req);
+                        if (inDB == null && inExcel == null)
+                            AddError(result, PSCMessage.Row0DependentNodeWithId1NotFound.NiceToString(dto.RowNumber, req));
+                    }
+                }
+            }
+
+            if (result.ErrorCount > 0)
+                return result;
+
+            using (var tr = new Transaction())
+            {
+                var isNew = false;
+                foreach (var dto in importedList)
+                {
+                    var node = requirements.GetValueOrDefault(dto.RouteId + ".");
+                    if (node != null)
+                    {
+                        node.Type = dto.Type;
+                        node.Priority = dto.Priority;
+                        node.Status = dto.Status;
+                        node.InOut = dto.InOut!.Value;
+                        node.Source = dto.Source;
+                        node.Title = dto.Title!;
+                        node.TargetGoals = dto.Goals.Select(g => goals.GetOrThrow(g.Trim('.') + '.').ToLite()).ToMList();
+                        node.Estimation = dto.Estimation;
+                        node.Order = dto.Order;
+                        node.Description = dto.Description;
+                        node.AcceptanceCriteria = dto.AcceptanceCriteria;
+                        node.Dependencies = dto.Dependencies.Select(r => requirements.GetOrThrow(r.Trim('.') + '.').ToLite()).ToMList();
+                    }
+                    else
+                    {
+                        Lite<RequirementEntity>? parent = dto.RouteId!.Contains('.') ? requirements.GetValueOrDefault(dto.RouteId.BeforeLast(".") + ".")?.ToLite() : null;
+
+                        node = new RequirementEntity
+                        {
+                            Domain = model.Domain,
+                            Parent = parent,
+                            CreationDate = Clock.Now,
+                            Type = dto.Type,
+                            Priority = dto.Priority,
+                            Status = dto.Status,
+                            InOut = dto.InOut!.Value,
+                            Source = dto.Source,
+                            Title = dto.Title!,
+                            TargetGoals = dto.Goals.Select(g => goals.GetOrThrow(g.Trim('.') + '.').ToLite()).ToMList(),
+                            Estimation = dto.Estimation,
+                            Order = dto.Order,
+                            Description = dto.Description,
+                            AcceptanceCriteria = dto.AcceptanceCriteria,
+                            Dependencies = dto.Dependencies.Select(r => requirements.GetOrThrow(r.Trim('.') + '.').ToLite()).ToMList()
+                        }.SetRoute();
+                        isNew = true;
+                    }
+
+                    using (OperationLogic.AllowSave<RequirementEntity>())
+                        node.Save();
+                    if (isNew)
+                        requirements.Add(node.RouteId!, node);
+                    isNew = false;
+                    result.ImportedCount++;
+                }
+
+                foreach (var dto in importedList.Where(d => d.Dependencies.Count > 0))
+                {
+                    var node = requirements.GetOrThrow(dto.RouteId + ".");
+                    node.Dependencies = dto.Dependencies.Select(r => requirements.GetOrThrow(r.Trim('.') + '.').ToLite()).ToMList();
+
+                    using (OperationLogic.AllowSave<RequirementEntity>())
+                        node.Save();
+                }
+
+                if (result.ImportedCount > 0)
+                {
+                    PSCServer.AddIds(typeof(RequirementEntity), model.Domain, [null]);
+                }
+
+                tr.Commit();
+            }
+
+            return result;
+        }
+    }
+
+    public static void AddError(PSCImportResultModel result, string error)
+    {
+        result.ErrorCount++;
+        result.Errors.Add(error);
+    }
+}
+
+public static class EnumExtensions
+{
+    public static TEnum? TryParseEnumByNameOrNiceName<TEnum>(string input) where TEnum : struct, Enum
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return null;
+
+        // Try by Name (case-insensitive)
+        if (Enum.TryParse<TEnum>(input, ignoreCase: true, out var result))
+            return result;
+
+        // Try by NiceToString (case-sensitive, since NiceToString uses localized strings)
+        foreach (var value in Enum.GetValues(typeof(TEnum)).Cast<TEnum>())
+        {
+            if (value.NiceToString() == input)
+                return value;
+        }
+
+        return null;
+    }
+
+    public static TEnum ParseEnumByNameOrNiceName<TEnum>(string input) where TEnum : struct, Enum
+    {
+        return TryParseEnumByNameOrNiceName<TEnum>(input)
+            ?? throw new ArgumentException($"Value '{input}' is not a valid {typeof(TEnum).Name} name or Nice name.");
+    }
+}
+

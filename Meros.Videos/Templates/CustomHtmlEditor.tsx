@@ -10,29 +10,29 @@ import { ErrorBoundary } from '@framework/Components';
 import "./Videos.css"
 import { toFileEntity } from '@extensions/Signum.Files/Components/FileUploader';
 import { LexicalEditor } from "lexical";
-import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
-import { ImageConverter, ImageInfo } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageConverter';
 import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
+import { ImageHandlerBase, ImageInfo } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageHandlerBase';
+import { ImageNodeBase } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageNodeBase';
+import { DocumentationImageEntity } from '../Meros.Videos';
 
 export function CustomHtmlEditor(p: {
   ctx: TypeContext<string | undefined | null>;
   mandatory?: boolean;
   innerRef?: React.Ref<LexicalEditor>;
-  imagePr: PropertyRoute;
 }): React.JSX.Element {
 
   return (
     <ErrorBoundary>
       <HtmlEditor binding={p.ctx.binding} readOnly={p.ctx.readOnly} innerRef={p.innerRef} mandatory={p.ctx.propertyRoute?.member?.required} plugins={[
         new LinkExtension(),
-        new ImageExtension(new InlineImageConverter(p.imagePr))
+        new ImageExtension(VideoImageNode)
       ]} />
     </ErrorBoundary>
   );
 }
 
-export function CustomHtmlViewer(p: { text: string; imagePr: PropertyRoute }): React.JSX.Element {
+export function CustomHtmlViewer(p: { text: string; }): React.JSX.Element {
 
   var binding = new ReadonlyBinding(p.text, "");
 
@@ -41,7 +41,7 @@ export function CustomHtmlViewer(p: { text: string; imagePr: PropertyRoute }): R
       <ErrorBoundary>
         <HtmlEditor readOnly binding={binding} small plugins={[
           new LinkExtension(),
-          new ImageExtension(new InlineImageConverter(p.imagePr))
+          new ImageExtension(VideoImageNode)
         ]} />
       </ErrorBoundary>
     </div>
@@ -50,13 +50,9 @@ export function CustomHtmlViewer(p: { text: string; imagePr: PropertyRoute }): R
 
 
 
-export class InlineImageConverter implements ImageConverter{
+export class VideoImageHandler implements ImageHandlerBase {
 
-  dataImageIdAttribute = "data-attachment-id";
-  pr: PropertyRoute;
-  constructor(imagePr: PropertyRoute) {
-    this.pr = imagePr;
-  }
+  pr: PropertyRoute = DocumentationImageEntity.propertyRouteAssert(a => a.file);
 
   toElement(val: ImageInfo): HTMLElement | undefined {
     const img = document.createElement("img");
@@ -124,3 +120,25 @@ export class InlineImageConverter implements ImageConverter{
     return undefined;
   }
 }
+
+
+export class VideoImageNode extends ImageNodeBase {
+
+  static {
+    this.converter = new VideoImageHandler();
+    this.dataImageIdAttribute = "data-inlineimage-id";
+  }
+
+  static getType(): string {
+    return "video-image";
+  }
+
+  static clone(node: VideoImageNode): VideoImageNode {
+    return new VideoImageNode(node.imageInfo, node.__key);
+  }
+
+  static importJSON(serializedNode: ImageInfo): VideoImageNode {
+    return new VideoImageNode(serializedNode);
+  }
+}
+

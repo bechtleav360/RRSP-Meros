@@ -1,4 +1,4 @@
-using Meros.Planning.PSC;
+using Meros.PlanningProject.PSC;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Risk;
