@@ -11,7 +11,7 @@ public class SkillGroupEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public SkillGroupEntity? Parent { get; set; }
+    // public SkillGroupEntity? Parent { get; set; } // TODO: Enable again when needed
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -64,7 +64,7 @@ public class SkillEntity : Entity, ICanBeOrdered
 
     public SkillState State { get; set; }
 
-    public SkillGroupEntity? ParentSkillGroup { get; set; }
+    // public SkillGroupEntity? ParentSkillGroup { get; set; } // TODO: Enable again when needed
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelDescriptionEmbedded> LevelDescriptions { get; set; } = new MList<SkillLevelDescriptionEmbedded>();
