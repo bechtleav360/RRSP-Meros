@@ -128,7 +128,7 @@
     <Member Name="AlignNewWorklogsToSlotsOf15Mins" Description="Ausrichten neuer WorkLogs an Slots von 15 Minuten" />
     <Member Name="AllowCreateWorkLogOnClosedTask" Description="Erstellen eines Arbeitsprotokolls für geschlossene Aufgabe zulassen" />
     <Member Name="ComplexTaskCreate" Description="Erstellen komplexer Aufgaben" />
-    <Member Name="DontShowInMyProjectsDropDownMenu" Description="Nicht im Dropdown-Menü &quot;Meine Projekte&quot; anzeigen" />
+    <Member Name="DontShowInMyWorkDropDownMenu" Description="Nicht im Dropdown-Menü &quot;MyWork&quot; anzeigen" />
     <Member Name="DueDateDanger" Description="Gefahr des Fälligkeitsdatums" />
     <Member Name="DueDateWarning" Description="Warnung vor dem Fälligkeitsdatum" />
     <Member Name="HidePriority" Description="Priorität ausblenden" />
@@ -259,8 +259,6 @@
     <Member Name="NewTaskCreatedForYou" Description="Neue Aufgabe für Sie erstellt" />
     <Member Name="NoLongerAssignedToTask" Description="Nicht mehr der Aufgabe zugeordnet" />
     <Member Name="TaskAssignedToChanged" Description="Aufgabe zugewiesen geändert" />
-    <Member Name="TaskBudgetExceedsLimit" Description="Aufgabenbudget überschreitet Grenze" />
-    <Member Name="TaskBudgetWarning" Description="Warnung zum Aufgabenbudget" />
     <Member Name="TaskHasBeenDeleted" Description="Aufgabe wurde gelöscht" />
     <Member Name="TaskHasBeenDeletedWithAlternative" Description="Aufgabe wurde mit Alternative gelöscht" />
     <Member Name="TaskHasBeenDiscarded" Description="Aufgabe wurde verworfen" />
@@ -276,8 +274,6 @@
     <Member Name="YourTaskHasBeenReactivated" Description="Ihre Aufgabe wurde reaktiviert" />
     <Member Name="YourTaskPriorityChanged" Description="Die Priorität Ihrer Aufgabe hat sich geändert" />
   </Type>
-
-
   <Type Name="TaskAlertMessage">
     <Member Name="Target0HasBeenDeleted" Description="[Target:{0}] wurde gelöscht" />
     <Member Name="Target0HasBeenDeletedWith1AsAlternative" Description="[Target:{0}] wurde mit {1} als Alternative gelöscht" />
@@ -306,11 +302,6 @@
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="Task" Description="Aufgabe" />
   </Type>
-  <Type Name="TaskBudgetEmbedded" Description="Aufgabenbudget">
-    <Member Name="Creator" Description="Schöpfer" />
-    <Member Name="Hours" Description="Stunden" />
-    <Member Name="LimitWorkLogsToBudget" Description="Arbeitsprotokolle auf das Budget beschränken" />
-  </Type>
   <Type Name="TaskConfigEmbedded" Description="Aufgabenkonfiguration">
     <Member Name="CacheReposAndTeams" Description="Cache-Repos und Teams" />
     <Member Name="MinTaskNumber" Description="Min-Task-Nummer" />
@@ -318,12 +309,10 @@
     <Member Name="TFSGitUrl" Description="TFS git url" />
   </Type>
   <Type Name="TaskEntity" Description="Aufgabe">
-    <Member Name="AllowedUsers" Description="Erlaubte Benutzer" />
     <Member Name="AlwaysOnTop" Description="Immer an der Spitze" />
     <Member Name="ArchivedOn" Description="Archiviert auf" />
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="AvoidConsecutiveWorkLimit" Description="Konsekutivarbeitsgrenze vermeiden" />
-    <Member Name="Budget" Description="Budget" />
     <Member Name="Column" Description="Spalte" />
     <Member Name="CommentList" Description="Kommentarliste" />
     <Member Name="CreatedBy" Description="Erstellt von" />
@@ -337,7 +326,6 @@
     <Member Name="FromTask" Description="Von der Aufgabe" />
     <Member Name="FromTaskRelationship" Description="Von der Aufgabenbeziehung" />
     <Member Name="Labels" Description="Labels" />
-    <Member Name="OnlyAllowedUsers" Description="Nur zugelassene Benutzer" />
     <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Route" Description="Route" />
@@ -348,6 +336,7 @@
     <Member Name="Title" Description="Titel" />
   </Type>
   <Type Name="TaskMessage">
+    <Member Name="AddComment" Description="Kommentar hinzufügen" />
     <Member Name="AncestorsBillableLabels" Description="Vorfahren Billable Label" />
     <Member Name="AncestorTasks" Description="Vorfahren Aufgaben" />
     <Member Name="AreYouSureYouWantoToArchiveAllTheTasksIn0" Description="Möchten Sie wirklich alle Aufgaben in {0} archivieren?" />
@@ -358,7 +347,6 @@
     <Member Name="ChildTasks" Description="Untergeordnete Aufgaben" />
     <Member Name="Column0ArchivesTasksAsDiscarded" Description="Spalte {0} archiviert Aufgaben als verworfen" />
     <Member Name="Column0ArchivesTasksAsDone" Description="Spalte {0} archiviert Aufgaben als erledigt" />
-    <Member Name="Comment" Description="Kommentar" />
     <Member Name="Create" Description="Erstellen" />
     <Member Name="CreateTask" Description="Aufgabe erstellen..." />
     <Member Name="DescendantTasks" Description="Descendant Aufgaben" />

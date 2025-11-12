@@ -436,7 +436,7 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
 export namespace TaskMessage {
   export const CreateTask: MessageKey = new MessageKey("TaskMessage", "CreateTask");
   export const Create: MessageKey = new MessageKey("TaskMessage", "Create");
-  export const Comment: MessageKey = new MessageKey("TaskMessage", "Comment");
+  export const AddComment: MessageKey = new MessageKey("TaskMessage", "AddComment");
   export const DropHere: MessageKey = new MessageKey("TaskMessage", "DropHere");
   export const Uploading: MessageKey = new MessageKey("TaskMessage", "Uploading");
   export const Relationships: MessageKey = new MessageKey("TaskMessage", "Relationships");

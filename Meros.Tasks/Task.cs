@@ -331,7 +331,7 @@ public enum TaskMessage
     [Description("Create task…")]
     CreateTask,
     Create,
-    Comment,
+    AddComment,
     DropHere,
     Uploading,
     Relationships,
