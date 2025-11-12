@@ -363,7 +363,7 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
           // }
         }
       }}>
-        {EntityBaseController.getCreateIcon()} Add New Skill Group (with connected skills)
+        {EntityBaseController.getCreateIcon()} Add New Skill Group
       </LinkButton>
     </div>
   );
