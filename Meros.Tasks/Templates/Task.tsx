@@ -174,10 +174,10 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                     <SmallProfilePhoto user={toLite(AuthClient.currentUser())} />
                     <strong style={{ color: UserCircle.Options.getUserColor(toLite(AuthClient.currentUser())) }} className=" history-user">&nbsp;{AuthClient.currentUser().toStr}</strong>
                   </span>
-                  <TaskHtmlEditor ctx={new TypeContext(p.ctx, undefined, undefined, Binding.create(newCommentRef.current, t => t.text))} innerRef={commentEditorRef} readonly={ctx.readOnly} />
+                  <TaskHtmlEditor ctx={new TypeContext(p.ctx, { formGroupStyle: 'None' }, undefined, Binding.create(newCommentRef.current, t => t.text))} innerRef={commentEditorRef} readonly={ctx.readOnly} />
                 </div>
-                <div style={{ marginTop: "7px" }}>
-                  <LinkButton title={undefined} className="btn btn-success list-create-card-button" onClick={e => { handleCreateComment(); }}>{TaskMessage.Comment.niceToString()}</LinkButton>
+                <div className="d-flex justify-content-end mt-2" style={{ marginTop: "7px" }}>
+                  <LinkButton title={undefined} className="btn btn-success list-create-card-button" onClick={e => { handleCreateComment(); }}>{TaskMessage.AddComment.niceToString()}</LinkButton>
                 </div>
               </div>
               <div className="col-sm-4" style={{ paddingTop: "17px" }}>

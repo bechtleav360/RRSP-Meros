@@ -5,6 +5,7 @@ using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
 using Signum.UserAssets.Queries;
+using System.Text.RegularExpressions;
 
 namespace Meros.Career;
 
@@ -69,6 +70,7 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                 Entity = e,
                 e.Id,
                 e.Name,
+                // e.Parent, // TODO: Enable again when needed
             });
         sb.Include<SkillAlternativesGroupEntity>()
             .WithSave(SkillAlternativesGroupOperation.Save)
@@ -100,8 +102,8 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                 e.IsGeneral,
                 e.NumLevels,
                 e.State,
+                // e.ParentSkillGroup // TODO: Enable again when needed
             });
-
 
 
         SkillGraph.Register();
@@ -173,7 +175,7 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
 
         new Graph<TrainingEntity>.ConstructFrom<CertificateEntity>(CertificateOperation.ConvertInTraining)
         {
-            Construct = (e, _) => 
+            Construct = (e, _) =>
             {
                 var training = new TrainingEntity
                 {
@@ -285,7 +287,7 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
 
         sb.Include<ExperienceEntity>()
             .WithUniqueIndexMList(a => a.UsedSkills, mle => new { mle.Parent, mle.Element })
-            .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills.Select(skill=>(skill, (int?)null)).ToList()))
+            .WithSave(ExperienceOperation.Save, (e, args) => CreateMissingUserSkills(e.User, e.UsedSkills.Select(skill => (skill, (int?)null)).ToList()))
             .WithDelete(ExperienceOperation.Delete)
             .WithExpressionFrom((UserEntity u) => u.Experiences())
             .WithExpressionFrom((UserSkillEntity c) => c.Experiences())
@@ -358,7 +360,7 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
 
     static void CreateMissingUserSkills(Lite<UserEntity> user, List<(SkillEntity skill, int? level)> levels)
     {
-        var skills = levels.Select(a=>a.skill).ToList();
+        var skills = levels.Select(a => a.skill).ToList();
 
         var result = Database.Query<UserSkillEntity>().Where(a => a.User.Is(user) && skills.Contains(a.Skill))
             .ToDictionary(a => a.Skill);
@@ -432,7 +434,8 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
 
         new Graph<SkillEntity>.Delete(SkillOperation.Delete)
         {
-            Delete = (s, _) => {
+            Delete = (s, _) =>
+            {
 
                 Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
@@ -554,7 +557,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
             ToStates = { SkillEvaluationStatus.Idle },
             Execute = (user, _) =>
             {
-                var missingSkills = user.UserSkills().Where(a=> a.IsConflict && a.NewSkillLevel == null).ToList();
+                var missingSkills = user.UserSkills().Where(a => a.IsConflict && a.NewSkillLevel == null).ToList();
                 if (missingSkills.Any())
                     throw new MissingSkillsException("There are some skills with conflicts that have not been aligned: \n" + missingSkills.ToString(a => "* " + a.Skill.ToString(), "\n"));
 
@@ -599,5 +602,111 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
 public class MissingSkillsException : Exception
 {
     public MissingSkillsException(string message) : base(message) { }
+}
 
+public static class SkillMarkdownImporter
+{
+    public static SkillEntity ParseMarkdownContent(string markdown, string defaultName)
+    {
+        var skill = new SkillEntity
+        {
+            Name = defaultName,
+            IsGeneral = false,
+            State = SkillState.Draft,
+            LevelDescriptions = new MList<SkillLevelDescriptionEmbedded>()
+        };
+
+        var lines = markdown.Split('\n');
+        bool isDescription = false;
+        int currentLevel = 0;
+        var skillDescriptionBuilder = new System.Text.StringBuilder();
+        var skillLevelDescriptionBuilder = new System.Text.StringBuilder();
+
+        foreach (var line in lines)
+        {
+            var trimmedLine = line.Trim();
+
+            // Parse Metadaten
+            if (trimmedLine.StartsWith("# "))
+            {
+                skill.Name = trimmedLine.Substring(2).Trim();
+                continue;
+            }
+
+            const string statusPrefix = "status:";
+            // Parse Status
+            if (trimmedLine.StartsWith(statusPrefix))
+            {
+                var statusStr = trimmedLine.Substring(statusPrefix.Length).Trim();
+                skill.State = ParseSkillState(statusStr);
+                isDescription = true;
+                continue;
+            }
+
+            // Parse description section
+            if (trimmedLine.Equals("## Skill Levels", StringComparison.OrdinalIgnoreCase))
+            {
+                isDescription = false;
+                skillLevelDescriptionBuilder.Clear();
+                continue;
+            }
+
+            // Parse level sections (e.g., "### Level 1" or "### 1")
+            var levelMatch = Regex.Match(trimmedLine, @"^###\s+(?:Level\s)?(\d+)", RegexOptions.IgnoreCase);
+
+            if (levelMatch.Success)
+            {
+                // Save previous level description before starting new one
+                if (currentLevel > 0 && skillLevelDescriptionBuilder.Length > 0)
+                {
+                    skill.LevelDescriptions.Add(new SkillLevelDescriptionEmbedded
+                    {
+                        Level = currentLevel,
+                        Description = skillLevelDescriptionBuilder.ToString().Trim()
+                    });
+                    skillLevelDescriptionBuilder.Clear();
+                }
+                currentLevel = int.Parse(levelMatch.Groups[1].Value);
+                continue; // Skip to next line
+            }
+
+            if (string.IsNullOrWhiteSpace(trimmedLine))
+                continue; // Skip empty lines
+
+            // Collect content
+            if (isDescription)
+            {
+                skillDescriptionBuilder.AppendLine(trimmedLine);
+            }
+            else
+            {
+                skillLevelDescriptionBuilder.AppendLine(trimmedLine);
+            }
+        }
+
+        // save last level description
+        if (currentLevel > 0 && skillLevelDescriptionBuilder.Length > 0)
+        {
+            skill.LevelDescriptions.Add(new SkillLevelDescriptionEmbedded
+            {
+                Level = currentLevel,
+                Description = skillLevelDescriptionBuilder.ToString().Trim()
+            });
+        }
+
+        skill.Description = skillDescriptionBuilder.ToString().Trim();
+        skill.NumLevels = skill.LevelDescriptions.Count;
+
+        return skill;
+    }
+
+    private static SkillState ParseSkillState(string statusStr)
+    {
+        return statusStr.ToLower() switch
+        {
+            "described" => SkillState.Accepted,
+            "draft" => SkillState.Draft,
+            _ => SkillState.Draft
+        };
+    }
 }

@@ -14,6 +14,7 @@ import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { EntityLink, SearchValue } from '../../../../Framework/Signum/React/Search';
 import { Navigator } from '@framework/Navigator';
 import { getTypeInfo, PseudoType } from '@framework/Reflection';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEntity>, active?: boolean, deps: React.DependencyList, onUserSkillChanged: () => void, userSkills: UserSkillEntity[] }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -79,7 +80,7 @@ export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEnt
           {showSkills && <SkillLevelAgreementStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onUserSkillChange={p.onUserSkillChanged} deps={p.deps} />}
           {ctx.value.type == 'Certificate' && <AutoLine ctx={ctx.subCtx(pt => pt.certificate, { formGroupStyle: 'Basic' })} onChange={forceUpdate}
             helpText={ctx.value.certificate && userCertificate &&
-              (userCertificate.length == 0 ? <LinkButton className="sf-line-button sf-create" onClick={async e => {
+              (userCertificate.length == 0 ? <LinkButton title="Create Certificate" className="sf-line-button sf-create" onClick={async e => {
                 await Navigator.view(UserCertificateEntity.New({ certificate: ctx.value.certificate!, user: user }));
                 updateCertVersion();
               }}>{EntityBaseController.getCreateIcon()} {newMessage(UserCertificateEntity)}</LinkButton> :
@@ -89,7 +90,7 @@ export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEnt
           />}
           {ctx.value.type == 'Training' && <AutoLine ctx={ctx.subCtx(pt => pt.training, { formGroupStyle: "Basic" })} onChange={forceUpdate}
             helpText={ctx.value.training && userTraining &&
-              (userTraining.length == 0 ? <LinkButton className="sf-line-button sf-create" onClick={async e => {
+              (userTraining.length == 0 ? <LinkButton title="Create Training" className="sf-line-button sf-create" onClick={async e => {
                 await Navigator.view(UserTrainingEntity.New({ training: ctx.value.training!, user: user }));
                 updateTrainVersion();
               }}>{EntityBaseController.getCreateIcon()} {newMessage(UserTrainingEntity)}</LinkButton> :
