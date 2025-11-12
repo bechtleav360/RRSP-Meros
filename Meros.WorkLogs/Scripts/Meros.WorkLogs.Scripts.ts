@@ -2,9 +2,9 @@
 //Auto-generated. Do NOT modify!//
 //////////////////////////////////
 
-import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
-import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
-import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
+import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '@framework/Reflection'
+import * as Entities from '@framework/Signum.Entities'
+import * as Operations from '@framework/Signum.Operations'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 import * as Orders from '../../Meros.Project/Orders/Meros.Project.Orders'

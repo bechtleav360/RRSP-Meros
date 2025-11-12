@@ -84,9 +84,9 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
         <Tab eventKey="Execution" title={ProjectMessage.Execution.niceToString()} onSelect={() => setDefaultTab('Execution')} >
           <ProjectItemsComponent ctx={ctx} tab='Execution' />
         </Tab>
-        {/*<Tab eventKey="Billing" title={ProjectMessage.Billing.niceToString()} onSelect={() => setDefaultTab('Billing')} >*/}
-        {/*  <ProjectItemsComponent ctx={ctx} tab='Billing' />*/}
-        {/*</Tab>*/}
+        <Tab eventKey="Billing" title={ProjectMessage.Billing.niceToString()} onSelect={() => setDefaultTab('Billing')} >
+          <ProjectItemsComponent ctx={ctx} tab='Billing' />
+        </Tab>
         <Tab eventKey="Configuration" title={ProjectMessage.Configuration.niceToString()} onSelect={() => setDefaultTab('Configuration')} >
           <ProjectItemsComponent ctx={ctx} tab='Configuration' />
         </Tab>
