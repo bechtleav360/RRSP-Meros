@@ -9,8 +9,6 @@ import MessageModal from '@framework/Modals/MessageModal';
 import { JavascriptMessage } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension';
-import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
 import { ProjectTeamEntity } from '../../../Meros.PlanningProject/Base/Meros.PlanningProject.Base';
 
@@ -19,7 +17,7 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): R
   var ctx = p.ctx;
   var ctxBasic = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   var sprintCount = Finder.useInDB(ctx.value, ProjectEntity.token(p => p.entity).expression<SprintEntity[]>("Sprints").count(), [p.ctx.value]);
-  var plugins = [
+  var extensions = [
     new LinkExtension(),
   ];
 
@@ -55,7 +53,7 @@ export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): R
             </div>
           </div>
           <div>
-            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctxBasic.subCtx(ProjectSprintMixin).subCtx(s => s.importantLinks)} plugins={plugins} />
+            <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctxBasic.subCtx(ProjectSprintMixin).subCtx(s => s.importantLinks)} extensions={extensions} />
           </div>
           <div className='mt-2'>
             <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctxBasic.subCtx(ProjectSprintMixin).subCtx(s => s.projectValues)} />

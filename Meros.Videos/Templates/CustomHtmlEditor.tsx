@@ -13,7 +13,6 @@ import { LexicalEditor } from "lexical";
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
 import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
 import { ImageHandlerBase, ImageInfo } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageHandlerBase';
-import { ImageNodeBase } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageNodeBase';
 import { DocumentationImageEntity } from '../Meros.Videos';
 
 export function CustomHtmlEditor(p: {
@@ -24,9 +23,9 @@ export function CustomHtmlEditor(p: {
 
   return (
     <ErrorBoundary>
-      <HtmlEditor binding={p.ctx.binding} readOnly={p.ctx.readOnly} innerRef={p.innerRef} mandatory={p.ctx.propertyRoute?.member?.required} plugins={[
+      <HtmlEditor binding={p.ctx.binding} readOnly={p.ctx.readOnly} innerRef={p.innerRef} mandatory={p.ctx.propertyRoute?.member?.required} extensions={[
         new LinkExtension(),
-        new ImageExtension(VideoImageNode)
+        new ImageExtension(new VideoImageHandler())
       ]} />
     </ErrorBoundary>
   );
@@ -39,9 +38,9 @@ export function CustomHtmlViewer(p: { text: string; }): React.JSX.Element {
   return (
     <div className="html-viewer" >
       <ErrorBoundary>
-        <HtmlEditor readOnly binding={binding} small plugins={[
+        <HtmlEditor readOnly binding={binding} small extensions={[
           new LinkExtension(),
-          new ImageExtension(VideoImageNode)
+          new ImageExtension(new VideoImageHandler())
         ]} />
       </ErrorBoundary>
     </div>
@@ -120,25 +119,3 @@ export class VideoImageHandler implements ImageHandlerBase {
     return undefined;
   }
 }
-
-
-export class VideoImageNode extends ImageNodeBase {
-
-  static {
-    this.converter = new VideoImageHandler();
-    this.dataImageIdAttribute = "data-inlineimage-id";
-  }
-
-  static getType(): string {
-    return "video-image";
-  }
-
-  static clone(node: VideoImageNode): VideoImageNode {
-    return new VideoImageNode(node.imageInfo, node.__key);
-  }
-
-  static importJSON(serializedNode: ImageInfo): VideoImageNode {
-    return new VideoImageNode(serializedNode);
-  }
-}
-

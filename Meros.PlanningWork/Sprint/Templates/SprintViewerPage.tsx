@@ -802,7 +802,7 @@ function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
       MessageModal.show({
         title: ctx.niceName(),
         message: <div>
-          <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx} plugins={[
+          <HtmlEditorLine readOnly={ctx.readOnly} ctx={ctx} extensions={[
             new LinkExtension(),
           ]} />
         </div>,

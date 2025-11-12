@@ -13,14 +13,9 @@ export default function HtmlViewer(p: { text: string; htmlAttributes?: React.HTM
   return (
     <div className="html-viewer" >
       <ErrorBoundary>
-        <HtmlEditor
-          readOnly
-          binding={binding}
-          htmlAttributes={p.htmlAttributes}
-          small
-          plugins={[
-            new LinkExtension(),
-          ]} />
+        <HtmlEditor readOnly binding={binding} htmlAttributes={p.htmlAttributes} small extensions={[
+          new LinkExtension(),
+        ]} />
       </ErrorBoundary>
     </div>
   );

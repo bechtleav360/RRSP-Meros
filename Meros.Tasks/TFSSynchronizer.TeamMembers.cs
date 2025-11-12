@@ -47,7 +47,7 @@ public partial class TFSSynchronizer
             {
                 Domain = this.project.ToLite(),
                 User = u,
-                Role = ProjectLogic.DefaultMemberRole
+                Role = ProjectLogic.DefaultMemberRole!
             }).SaveList().Count;
 
             this.project.Members().Where(pm => pm.Deleted && shouldUsers.Contains(pm.User)).UnsafeUpdate(pm => pm.Deleted, pm => false);
