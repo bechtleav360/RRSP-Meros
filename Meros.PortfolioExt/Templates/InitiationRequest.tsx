@@ -20,7 +20,7 @@ import { CellContext, StakeholderMap } from "../../Meros.Stakeholder/Templates/S
 import './ProjectInitiationRequest.css';
 import { EntityOperationContext, Operations } from "../../../Framework/Signum/React/Operations";
 import { WizardHeader } from "../../Meros.Project/Dashboard/WizardHeader";
-import { GoalEntity } from "../../Meros.Planning/PSC/Meros.Planning.PSC";
+import { GoalEntity } from "../../Meros.PlanningProject/PSC/Meros.PlanningProject.PSC";
 import { PortfolioExtClient } from "../PortfolioExtClient";
 import { getTypeInfo } from "@framework/Reflection";
 import { InitiationRequestCustomProperties } from "./InitiationRequestCustomProperties";

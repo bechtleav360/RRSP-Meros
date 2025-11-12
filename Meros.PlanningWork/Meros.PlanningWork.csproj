@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<WarningsAsErrors>nullable</WarningsAsErrors>
+		<OutputType>Library</OutputType>
+		<NoWarn>8618</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+		<PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
+		<PackageReference Include="Markdig" Version="0.41.3" />
+		
+		<PackageReference Include="Signum.Analyzer" Version="3.2.0" />
+		<PackageReference Include="Signum.MSBuildTask" Version="9.0.0" />
+		<PackageReference Include="Signum.TSGenerator" Version="9.2.1" />
+		<PackageReference Include="Microsoft.SqlServer.Types" Version="160.1000.6" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Alerts\Signum.Alerts.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization.ActiveDirectory\Signum.Authorization.ActiveDirectory.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization\Signum.Authorization.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Chart\Signum.Chart.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Files\Signum.Files.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Scheduler\Signum.Scheduler.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Word\Signum.Word.csproj" />
+		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
+		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
+		<ProjectReference Include="..\Meros.PlanningProject\Meros.PlanningProject.csproj" />
+		<ProjectReference Include="..\Meros.Project\Meros.Project.csproj" />
+		<ProjectReference Include="..\Meros.Protocol\Meros.Protocol.csproj" />
+		<ProjectReference Include="..\Meros.Risk\Meros.Risk.csproj" />
+		<ProjectReference Include="..\Meros.Stakeholder\Meros.Stakeholder.csproj" />
+		<ProjectReference Include="..\Meros.Tasks\Meros.Tasks.csproj" />
+		<ProjectReference Include="..\Meros.WorkLogs\Meros.WorkLogs.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Templates\" />
+	</ItemGroup>
+
+    
+</Project>

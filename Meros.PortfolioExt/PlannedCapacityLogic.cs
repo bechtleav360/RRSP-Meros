@@ -1,4 +1,4 @@
-using Meros.Planning.Base;
+using Meros.PlanningProject.Base;
 
 namespace Meros.PortfolioExt;
 

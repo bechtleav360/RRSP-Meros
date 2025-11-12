@@ -28,15 +28,15 @@ import { Entity, getMixin, getToString, Lite, liteKey } from '@framework/Signum.
 import { Constructor } from '../../Framework/Signum/React/Constructor';
 import { ImportComponent } from '../../Framework/Signum/React/ImportComponent';
 import { ajaxGet } from '../../Framework/Signum/React/Services';
-import { PlanningRoleEntity } from '../Meros.Planning/Base/Meros.Planning.Base';
-import { PlanLevel, PlanLevelColorConfigEntity, ProjectPlanEntity, ProjectWorkPackageEntity } from '../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
 import { TypeContext } from '@framework/TypeContext';
 import { EntityLine } from '../../Framework/Signum/React/Lines';
-import { GoalEntity } from '../Meros.Planning/PSC/Meros.Planning.PSC';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
 import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 import SelectorModal from '@framework/SelectorModal';
+import { PlanningRoleEntity } from '../Meros.PlanningProject/Base/Meros.PlanningProject.Base';
+import { GoalEntity } from '../Meros.PlanningProject/PSC/Meros.PlanningProject.PSC';
+import { PlanLevel, ProjectPlanEntity, ProjectWorkPackageEntity } from '../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage';
 
 export namespace PortfolioExtClient {
 
