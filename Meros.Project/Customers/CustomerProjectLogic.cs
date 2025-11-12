@@ -47,67 +47,43 @@ public static class CustomerProjectLogic
 
         customerLazy = sb.GlobalLazy(() => Database.Query<CustomerProjectEntity>().GroupToFrozenDictionary(a => a.Customer, a => a.Project), new InvalidateWith(typeof(CustomerProjectEntity)));
 
-        sb.Schema.EntityEvents<OrderProjectEntity>().Saving += e =>
+        sb.Schema.WhenIncluded<OrderProjectEntity>(() =>
         {
-            if(tempDisabled.Value) 
-                return;
-
-            if (!e.IsNew)
+            sb.Schema.EntityEvents<OrderProjectEntity>().Saving += e =>
             {
-                var oldCustomer = e.InDB(a => a.Customer);
-                if (!oldCustomer.Is(e.Customer))
-                    SyncCustomerOnCommit(oldCustomer);
-            }
+                if (tempDisabled.Value)
+                    return;
 
-            SyncCustomerOnCommit(e.Customer);
-        };
-
-        sb.Schema.EntityEvents<OrderPositionEntity>().Saving += (e) =>
-        {
-            if (tempDisabled.Value)
-                return;
-
-            var newCustomer = e.Order.EntityOrNull?.Customer ?? e.Order.InDB(a => a.Customer);
-            if (!e.IsNew)
-            {
-                var oldCustomer = e.InDB(a => a.Order.Entity.Customer);
-                if (!oldCustomer.Is(newCustomer))
-                    SyncCustomerOnCommit(oldCustomer);
-            }
-
-            SyncCustomerOnCommit(newCustomer);
-        };
-
-        sb.Schema.EntityEvents<OrderProjectEntity>().PreUnsafeDelete += (query) =>
-        {
-            if (tempDisabled.Value)
-                return null;
-
-            var customers = query.Select(a=>a.Customer).ToList();
-            return new Disposable(() =>
-            {
-                foreach (var c in customers)
+                if (!e.IsNew)
                 {
-                    SyncCustomerOnCommit(c);
+                    var oldCustomer = e.InDB(a => a.Customer);
+                    if (!oldCustomer.Is(e.Customer))
+                        SyncCustomerOnCommit(oldCustomer);
                 }
-            });
 
-        };
+                SyncCustomerOnCommit(e.Customer);
+            };
 
-        sb.Schema.EntityEvents<OrderPositionEntity>().PreUnsafeDelete += (query) =>
-        {
-            if (tempDisabled.Value)
-                return null;
-
-            var customers = query.Select(a => a.Order.Entity.Customer).ToList();
-            return new Disposable(() =>
+            sb.Schema.EntityEvents<OrderProjectEntity>().PreUnsafeDelete += (query) =>
             {
-                foreach (var c in customers)
+                if (tempDisabled.Value)
+                    return null;
+
+                var customers = query.Select(a => a.Customer).ToList();
+                return new Disposable(() =>
                 {
-                    SyncCustomerOnCommit(c);
-                }
-            });
-        };
+                    foreach (var c in customers)
+                    {
+                        SyncCustomerOnCommit(c);
+                    }
+                });
+
+            };
+
+        });
+
+
+
     }
 
     public static List<Lite<ProjectEntity>> GetProjects(this Lite<CustomerEntity> customer)

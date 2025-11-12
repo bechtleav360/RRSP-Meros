@@ -238,8 +238,6 @@ public class StakeholderEmailRecipientsModel : ModelEntity
 {
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<OrderProjectEntity>? OrderProject { get; set; }
-
     public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
 
     public string AccessToken { get; set; }

@@ -65,7 +65,6 @@ public static class StatusReportLogic
         sb.Include<StatusReportEntity>()
             .WithUniqueIndex(a => new { a.Domain, a.ReportDate })
             .WithUniqueIndex(a => new { a.Domain }, a => a.IsLast == true)
-            .WithExpressionTo(psr => psr.OrderPositions())
             .WithExpressionFrom((IDomainEntity prj) => prj.StatusReports())
             .WithExpressionFrom((IDomainEntity m) => m.LastStatusReport())
             .WithQuery(() => e => new
@@ -85,6 +84,11 @@ public static class StatusReportLogic
                 e.RisksAndIssues,
                 e.Dependencies
             });
+
+        sb.Schema.WhenIncluded<OrderPositionEntity>(() =>
+        {
+            QueryLogic.Expressions.Register((StatusReportEntity psr) => psr.OrderPositions(), () => typeof(OrderPositionEntity).NicePluralName());
+        });
 
 
         sb.Schema.EntityEvents<StatusReportEntity>().PreUnsafeDelete += query =>

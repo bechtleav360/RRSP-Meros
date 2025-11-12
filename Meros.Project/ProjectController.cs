@@ -53,30 +53,14 @@ public class ProjectController : ControllerBase
         return secret != null && secret.Equals(projectSecret.secretKey);
     }
 
-    [HttpGet("api/promt/getStakeholderEmailRecipients/{projectId}")]
-    public StakeholderEmailRecipientsModel GetStakeholderEmailRecipients(int projectId)
+    [HttpGet("api/promt/getStakeholderEmailRecipients/{domainKey}")]
+    public StakeholderEmailRecipientsModel GetStakeholderEmailRecipients(string domainKey)
     {
-        var project = Lite.Create<ProjectEntity>(projectId);
+        var project = Lite.Parse<ProjectEntity>(domainKey);
         var model = new StakeholderEmailRecipientsModel();
         using (AuthLogic.Disable())
         {
             model.Stakeholders = ProjectLogic.EmailRecepients(project).ToMList();
-            return model;
-        }
-    }
-
-    [HttpGet("api/promt/getOrderProjectStakeholderEmailRecipients/{orderProjectId}")]
-    public StakeholderEmailRecipientsModel GetOrderProjectStakeholderEmailRecipients(int orderProjectId)
-    {
-        var orderProject = Lite.Create<OrderProjectEntity>(orderProjectId).Retrieve();
-        var model = new StakeholderEmailRecipientsModel();
-        using (AuthLogic.Disable())
-        {
-            var list = new List<ProjectEmailRecipientEmbedded>();
-            foreach (var project in orderProject.Projects)
-                list.AddRange(ProjectLogic.EmailRecepients(project));
-            
-            model.Stakeholders = list.Distinct(l => l.Email).ToMList();
             return model;
         }
     }

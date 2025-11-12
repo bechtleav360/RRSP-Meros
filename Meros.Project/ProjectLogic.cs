@@ -1,4 +1,5 @@
 using Meros.Project.Customers;
+using Meros.Project.Orders;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
@@ -174,6 +175,20 @@ public static class ProjectLogic
         DomainRoleLogic.RegisterDomains<CustomerEntity>(c => c.Projects().Select(a => a.ToLite()), dr => dr.Project, overridePr: PropertyRoute.Construct((CustomerProjectEntity p) => p.Project),
             getDomainsFunc: c => c.ToLite().GetProjects());
         DomainRoleLogic.RegisterDomain<CustomerProjectEntity>(cp => cp.Project, dr => dr.Project, compile: true);
+
+        TypeConditionLogic.Register(DomainCondition.Domain_Read,
+            (CustomerGroupEntity cg) => Database.Query<CustomerProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Read) && o.Customer.Entity.Groups.Contains(cg)),
+            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Read))
+            );
+        TypeConditionLogic.Register(DomainCondition.Domain_Write,
+            (CustomerGroupEntity cg) => Database.Query<CustomerProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Write) && o.Customer.Entity.Groups.Contains(cg)),
+            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Write))
+            );
+        TypeConditionLogic.Register(DomainCondition.Domain_Admin,
+            (CustomerGroupEntity cg) => Database.Query<CustomerProjectEntity>().Any(cp => cp.InCondition(DomainCondition.Domain_Admin) && cp.Customer.Entity.Groups.Contains(cg)),
+            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Admin))
+            );
+
         DomainRoleLogic.RegisterDomains<UserEntity>(u => u.Domains().Select(p => p.ToLite()), dr => dr.Project, overridePr: PropertyRoute.Construct((MemberEntity p) => p.Domain),
             getDomainsFunc: u => u.ToLite().GetMembers().Select(a => a.Value.Domain));
     }

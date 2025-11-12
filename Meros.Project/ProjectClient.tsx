@@ -4,7 +4,7 @@ import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
@@ -334,11 +334,7 @@ export namespace ProjectClient {
     }
 
     export function getStakeholderEmailRecipients(lite: Lite<IDomainEntity>): Promise<StakeholderEmailRecipientsModel> {
-      return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${lite.id}` });
-    }
-
-    export function getOrderProjectStakeholderEmailRecipients(lite: Lite<OrderProjectEntity>): Promise<StakeholderEmailRecipientsModel> {
-      return ajaxGet({ url: `/api/promt/getOrderProjectStakeholderEmailRecipients/${lite.id}` });
+      return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${liteKey(lite)}` });
     }
 
     export function getPropertyRoute(propertyRoute: PropertyRoute): Promise<PropertyRouteEntity | null> {

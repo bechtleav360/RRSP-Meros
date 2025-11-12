@@ -47,7 +47,10 @@ public static class BusinessCaseLogic
         BusinessCaseGraph.Register();
         FileTypeLogic.Register(BusinessCaseFileType.BaseLine, businessCaseBaseLineFileFolder);
 
-        QueryLogic.Expressions.Register((BusinessCaseEntity bc) => bc.ExpectedTotalCost());
+        sb.Schema.WhenIncluded<OrderPositionEntity>(() =>
+        {
+            QueryLogic.Expressions.Register((BusinessCaseEntity bc) => bc.ExpectedTotalCost());
+        });
 
         sb.Include<ProjectBusinessCaseTemplateEntity>()
               .WithSave(ProjectBusinessCaseTemplateOperation.Save)

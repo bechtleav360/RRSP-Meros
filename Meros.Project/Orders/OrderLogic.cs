@@ -332,18 +332,7 @@ public static class OrderLogic
 
        DomainRoleLogic.RegisterDomains<ExternalBillableConceptEntity>(eb => eb.OrderPosition.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
 
-        TypeConditionLogic.Register(DomainCondition.Domain_Read,
-            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Read) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Read))
-            );
-        TypeConditionLogic.Register(DomainCondition.Domain_Write,
-            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Write) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Write))
-            );
-        TypeConditionLogic.Register(DomainCondition.Domain_Admin,
-            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Admin) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Admin))
-            );
+
     }
 
 

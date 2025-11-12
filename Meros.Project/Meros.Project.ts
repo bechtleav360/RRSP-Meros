@@ -8,7 +8,6 @@ import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
-import * as Orders from './Orders/Meros.Project.Orders'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
@@ -643,7 +642,6 @@ export const StakeholderEmailRecipientsModel: Type<StakeholderEmailRecipientsMod
 export interface StakeholderEmailRecipientsModel extends Entities.ModelEntity {
   Type: "StakeholderEmailRecipientsModel";
   domain: Entities.Lite<IDomainEntity>;
-  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   stakeholders: Entities.MList<ProjectEmailRecipientEmbedded>;
   accessToken: string;
 }

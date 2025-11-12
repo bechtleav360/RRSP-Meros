@@ -50,7 +50,10 @@ public static class CharterLogic
 
         ProjectCharterGraph.Register();
 
-        QueryLogic.Expressions.Register((CharterEntity bc) => bc.ExpectedTotalCost());
+        sb.Schema.WhenIncluded<OrderPositionEntity>(() =>
+        {
+            QueryLogic.Expressions.Register((CharterEntity bc) => bc.ExpectedTotalCost());
+        });
 
         sb.Include<ProjectCharterTemplateEntity>()
               .WithSave(ProjectCharterTemplateOperation.Save)
