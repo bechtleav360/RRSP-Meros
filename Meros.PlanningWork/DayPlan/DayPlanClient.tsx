@@ -4,7 +4,11 @@ import { ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React
 import { AzureADClient } from '../../../Framework/Extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { DayPlanEntity, ResourcePlanRequest } from './Meros.PlanningWork.DayPlan';
 import { MemberEntity } from '../../Meros.Project/Meros.Project';
-import { Lite } from '@framework/Signum.Entities';
+import { Lite, liteKey } from '@framework/Signum.Entities';
+import { BaseClient } from '../../Meros.PlanningProject/Base/BaseClient';
+import { Finder } from '@framework/Finder';
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
 
 
 export namespace DayPlanClient {
@@ -14,6 +18,21 @@ export namespace DayPlanClient {
     options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./ResourcePlanningPage")} /> });
     options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./WorkLoadPage")} /> });
 
+    BaseClient.getWorkHoursPerDay = async users => {
+
+      var rows = await Finder.getResultTableTyped({
+        queryName: UserEntity,
+        filterOptions: [
+          { token: UserEntity.token(a => a.entity), operation: 'IsIn', value: [...users] },
+        ]
+      },
+        {
+          entity: UserEntity.token(a => a.entity),
+          averageWorkDay: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(u => u.contract?.entity?.averageWorkDay)
+        });
+
+      return rows.toObject(r => liteKey(r.entity), r => r.averageWorkDay ?? 8);
+    }
   }
 
   export function syncOutlookEvents(): null | undefined {

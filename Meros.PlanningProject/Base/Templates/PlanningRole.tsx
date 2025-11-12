@@ -6,11 +6,11 @@ import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import { DefaultWeeklyProjectPlanEntity, PlanningRoleEntity, PlanningRoleMessage, UserWeeklyPlanModel } from '../Meros.PlanningProject.Base';
 import { useAPI, useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
-import { UserContractEntity, UserWorkLogMixin } from '../../../Meros.WorkLogs/Meros.WorkLogs';
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { JavascriptMessage, Lite, getToString, is, liteKey } from '@framework/Signum.Entities';
 import { softCast } from '../../../../Framework/Signum/React/Globals';
 import { toNumberFormat } from '@framework/Reflection';
+import { BaseClient } from '../BaseClient';
 
 export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }): React.JSX.Element | string {
 
@@ -91,21 +91,7 @@ async function getDefaultPlans(project: Lite<ProjectEntity>, users: Lite<UserEnt
     ]
   });
 
-  var rows = Finder.getResultTable({
-    queryName: UserEntity,
-    filterOptions: [
-      {
-        token: UserEntity.token(a => a.entity),
-        operation: 'IsIn',
-        value: [...users]
-      },
-    ],
-    columnOptionsMode: "ReplaceAll",
-    columnOptions: [
-      { token: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(u => u.contract?.entity?.averageWorkDay) },
-    ],
-  });
-  var contracts = (await rows).rows.toObject(r => liteKey(r.entity!), r => r.columns[0] as number);
+  var contracts = await BaseClient.getWorkHoursPerDay(users);
 
   return Promise.resolve(users.map(u => {
     var totalPD = (contracts?.[liteKey(u)] ?? 8) * 5 / 8;
@@ -118,3 +104,4 @@ async function getDefaultPlans(project: Lite<ProjectEntity>, users: Lite<UserEnt
     });
   }));
 }
+

@@ -32,9 +32,12 @@ public static class DynamicTaskScriptLogic
 
     public static TaskEntity ExecuteDynamicScripts(this TaskEntity task, OperationSymbol operation, params object?[] args)
     {
-        foreach (var item in DynamicTaskScripts.Value.TryGetC(task.Domain).EmptyIfNull())
+        if (DynamicTaskScripts != null)
         {
-            item.Eval.Algorithm.Execute(task, operation, args);
+            foreach (var item in DynamicTaskScripts.Value.TryGetC(task.Domain).EmptyIfNull())
+            {
+                item.Eval.Algorithm.Execute(task, operation, args);
+            }
         }
 
         return task;

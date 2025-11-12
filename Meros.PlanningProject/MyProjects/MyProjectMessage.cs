@@ -1,6 +1,6 @@
 namespace Meros.PlanningProject.MyProjects;
 
-public enum MyWorkMessage
+public enum MyProjectsMessage
 {
     NeedsAttention,
     ShowDashboard,
@@ -20,3 +20,4 @@ public enum MyWorkMessage
     [Description("Here's your work overview for today")]
     HeresYourWorkOverviewForToday,
 }
+

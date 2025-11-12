@@ -6,18 +6,18 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 
 
-export namespace MyWorkMessage {
-  export const NeedsAttention: MessageKey = new MessageKey("MyWorkMessage", "NeedsAttention");
-  export const ShowDashboard: MessageKey = new MessageKey("MyWorkMessage", "ShowDashboard");
-  export const DashboardNotFound: MessageKey = new MessageKey("MyWorkMessage", "DashboardNotFound");
-  export const ProjectDashboardNotFound: MessageKey = new MessageKey("MyWorkMessage", "ProjectDashboardNotFound");
-  export const YourRole: MessageKey = new MessageKey("MyWorkMessage", "YourRole");
-  export const Items: MessageKey = new MessageKey("MyWorkMessage", "Items");
-  export const Progress: MessageKey = new MessageKey("MyWorkMessage", "Progress");
-  export const YourProjects: MessageKey = new MessageKey("MyWorkMessage", "YourProjects");
-  export const ViewDetail: MessageKey = new MessageKey("MyWorkMessage", "ViewDetail");
-  export const GoodMorning0: MessageKey = new MessageKey("MyWorkMessage", "GoodMorning0");
-  export const GoodAfternoon0: MessageKey = new MessageKey("MyWorkMessage", "GoodAfternoon0");
-  export const HeresYourWorkOverviewForToday: MessageKey = new MessageKey("MyWorkMessage", "HeresYourWorkOverviewForToday");
+export namespace MyProjectsMessage {
+  export const NeedsAttention: MessageKey = new MessageKey("MyProjectsMessage", "NeedsAttention");
+  export const ShowDashboard: MessageKey = new MessageKey("MyProjectsMessage", "ShowDashboard");
+  export const DashboardNotFound: MessageKey = new MessageKey("MyProjectsMessage", "DashboardNotFound");
+  export const ProjectDashboardNotFound: MessageKey = new MessageKey("MyProjectsMessage", "ProjectDashboardNotFound");
+  export const YourRole: MessageKey = new MessageKey("MyProjectsMessage", "YourRole");
+  export const Items: MessageKey = new MessageKey("MyProjectsMessage", "Items");
+  export const Progress: MessageKey = new MessageKey("MyProjectsMessage", "Progress");
+  export const YourProjects: MessageKey = new MessageKey("MyProjectsMessage", "YourProjects");
+  export const ViewDetail: MessageKey = new MessageKey("MyProjectsMessage", "ViewDetail");
+  export const GoodMorning0: MessageKey = new MessageKey("MyProjectsMessage", "GoodMorning0");
+  export const GoodAfternoon0: MessageKey = new MessageKey("MyProjectsMessage", "GoodAfternoon0");
+  export const HeresYourWorkOverviewForToday: MessageKey = new MessageKey("MyProjectsMessage", "HeresYourWorkOverviewForToday");
 }
 
