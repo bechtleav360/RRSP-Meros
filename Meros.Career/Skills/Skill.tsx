@@ -19,6 +19,7 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { Entity } from '@framework/Signum.Entities';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { IconTypeaheadLine } from '@framework/Components/IconTypeahead';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
@@ -33,7 +34,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
             <div>
 
 
-                {!p.ctx.readOnly && <LinkButton onClick={e => { setIsPreview(!isPreview); }}>
+                {!p.ctx.readOnly && <LinkButton title="Preview" onClick={e => { setIsPreview(!isPreview); }}>
                     <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
                 </LinkButton>
                 }
@@ -132,7 +133,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
                                             .map(c2 => <MarkDownTextAreaLine key={c2.value.practice!.id}
                                                 isPreview={isPreview}
                                                 ctx={c2.subCtx(a => a.description, { formGroupStyle: "Basic" })} label={<span style={{ color: "black" }}>
-                                                    <LinkButton className="sf-line-button sf-remove" onClick={e => {
+                                                    <LinkButton title="Remove" className="sf-line-button sf-remove" onClick={e => {
                                                         ctx.value.levelDescriptions.extract(a => a.element == c2.value);
                                                         ctx.value.modified = true;
                                                         forceUpdate();
@@ -140,7 +141,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
                                                     }} >{EntityBaseController.getRemoveIcon()}</LinkButton> Hint for <EntityLink lite={c2.value.practice!} /></span>} />)
                                         }
                                         {!isPreview &&
-                                            <LinkButton className="sf-line-button sf-create" onClick={e => {
+                                            <LinkButton title="Add Hint for Practice" className="sf-line-button sf-create" onClick={e => {
                                                 Finder.find(PracticeEntity)
                                                     .then(p => {
                                                         if (!p)
@@ -439,5 +440,3 @@ export function useIsPreview(entity: Entity): [boolean, (val: boolean) => void] 
 
     return [isPreview, setIsPreview]
 }
-
-

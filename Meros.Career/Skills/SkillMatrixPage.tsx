@@ -12,7 +12,7 @@ import * as AppContext from '@framework/AppContext'
 import { QueryString } from '@framework/QueryString'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  CareerPathEntity, CareerPathMode, ExperienceEntity, UserTrainingEntity, SkillEntity, 
+  CareerPathEntity, CareerPathMode, ExperienceEntity, UserTrainingEntity, SkillEntity,
   SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage,
   UserCertificateEntity
 } from '../Meros.Career'
@@ -21,6 +21,7 @@ import { EntityLink } from '@framework/Search'
 import "./SkillMatrix.css"
 import { SkillLevelTooltip, SkillLevelTooltip3Way } from './SkillLevel'
 import { QueryTokenString } from '@framework/Reflection'
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export default function SkillMatrixPage(): React.JSX.Element {
 
@@ -75,12 +76,12 @@ export default function SkillMatrixPage(): React.JSX.Element {
   }), []);
 
   function filterSkill(skillToken: QueryTokenString<SkillEntity>): FilterOption {
-    
+
     return {
       groupOperation: "Or",
       filters: [
         model.includeGeneralSkills ? { token: skillToken.append(s => s.isGeneral), value: true } : null,
-        model.skills.length > 0 ? { token: skillToken, operation: "IsIn", value: model.skills.map(a => a.element) } : 
+        model.skills.length > 0 ? { token: skillToken, operation: "IsIn", value: model.skills.map(a => a.element) } :
           careerPathForSkills ? { token: skillToken.expression<CareerPathEntity[]>("CareerPaths").any(), value: model.careerPath } :
             model.user ? { token: skillToken, operation: "DistinctTo", value: null } : { token: skillToken, value: null }  //To avoid showing all the skills x all the users
       ]
@@ -291,7 +292,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
                                   icon={ski2.interestFromTalent == "High" ? "arrow-circle-up" : ski2.interestFromTalent == "Low" ? "arrow-circle-down" : "circle"}
                                 />
                           </LinkButton> :
-                          <LinkButton className={classes("level-link", edu2?.length || exp2?.length ? "text-danger" : "skill-shy")} onClick={async e => {
+                          <LinkButton title="Add Skill" className={classes("level-link", edu2?.length || exp2?.length ? "text-danger" : "skill-shy")} onClick={async e => {
 
                             await Navigator.view(UserSkillEntity.New({
                               user: u,

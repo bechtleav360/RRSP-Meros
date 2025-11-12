@@ -18,14 +18,15 @@ import { ajaxPost, ajaxPostRaw, saveFile } from "../../../Framework/Signum/React
 import { newLite } from "@framework/Reflection";
 import { AuthClient } from "../../../Framework/Extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from '@framework/AppContext'
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export namespace AgreementClient {
-  
+
   export function start(options: { routes: RouteObject[] }): void {
 
     Navigator.addSettings(new EntitySettings(AgreementEntity, m => import('./Templates/Agreement'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(AgreementTargetEntity, undefined, { isViewable: "Never" }));
-    
+
     Constructor.registerConstructor(AgreementEntity, async props => {
       var user = props?.user ?? await Finder.find({
         queryName: UserEntity,
@@ -33,9 +34,9 @@ export namespace AgreementClient {
           {token: UserEntity.token(u => u.state), value: UserState.value('Active')},
         ]
       });
-  
+
       if (user == null)
-        return undefined; 
+        return undefined;
       return await Operations.API.constructFromLite(user, AgreementOperation.CreateAgreementFromUser);
     });
 
@@ -77,7 +78,7 @@ export namespace AgreementClient {
         const stateDisplay = sc.tryGetRowValue(row, AgreementEntity.token(a => a.entity.state));
         const ags = stateDisplay?.value;
         var className = undefined;
-        
+
         className = (ags == null) ? undefined : (ags == "Active" || ags == "Closed") ? "" : (ags == "Draft") ? "table-active" : (ags == "Rejected") ? "table-warning" : undefined;
 
         return className ? { className: className } : { className: "" };
@@ -152,7 +153,7 @@ export namespace AgreementClient {
 
         <span>
           {AgreementMessage.AddAComment.niceToString()}
-          <LinkButton className="mx-2">
+          <LinkButton title={AgreementMessage.HelpTextRejectionComment.niceToString()} className="mx-2">
             <FontAwesomeIcon icon="info-circle" title="syntax" className="me-1" />
           </LinkButton>
         </span>

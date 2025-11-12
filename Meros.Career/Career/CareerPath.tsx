@@ -20,6 +20,7 @@ import { SkillClient } from '../SkillClient';
 import { ResultRow } from '@framework/FindOptions';
 import Markdown from 'react-markdown';
 import { useIsPreview } from '../Skills/Skill';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 function isGroupEqual(a: Lite<SkillGroupEntity> | "general", b: Lite<SkillGroupEntity> | "general"): boolean {
 
@@ -103,7 +104,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
               </div>
 
               <div className="mt-3">
-                <LinkButton onClick={e => { setIsPreview(!isPreview); }}>
+                <LinkButton title="Toggle Preview/Edit Mode" onClick={e => { setIsPreview(!isPreview); }}>
                   <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
                 </LinkButton>
 
@@ -306,7 +307,7 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
             }} />
         )
       }
-      <LinkButton href="#" className="sf-line-button sf-create" onClick={async e => {
+      <LinkButton title="Add Skill Group" href="#" className="sf-line-button sf-create" onClick={async e => {
         e.preventDefault();
         const skillGroup = await Finder.find<SkillGroupEntity>({
           queryName: SkillGroupEntity,
@@ -401,10 +402,10 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
 
     const label = (altGr && <span>
       <LinkButton className="me-1 sf-line-button sf-remove" onClick={e => {
-        p.ctx.value.extract(a => is(a.element.alternativeGroup, altGr));
-        setAltGroups(altGroups.filter(a => !is(a, altGr)));
-        p.onChange();
-      }}>
+            p.ctx.value.extract(a => is(a.element.alternativeGroup, altGr));
+            setAltGroups(altGroups.filter(a => !is(a, altGr)));
+            p.onChange();
+        } } title="Alternative group">
         {EntityBaseController.getRemoveIcon()}
       </LinkButton>
       {getToString(altGr)} (Alternatives)
@@ -434,7 +435,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
   return (
     <div className="mb-3 mt-5">
       <h5 className="display-10">
-        <LinkButton className="sf-line-button sf-remove" onClick={e => {
+        <LinkButton title="Remove" className="sf-line-button sf-remove" onClick={e => {
           p.onRemove();
       }}>
         {EntityBaseController.getRemoveIcon()}
@@ -449,7 +450,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
         </div>)
 
       }
-      <LinkButton href="#"  className="sf-line-button sf-create" onClick={e => {
+      <LinkButton title="Add Skill Group" href="#" className="sf-line-button sf-create" onClick={e => {
         e.preventDefault();
         Finder.find<SkillAlternativesGroupEntity>({
           queryName: SkillAlternativesGroupEntity,
@@ -466,7 +467,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
               setAltGroups([...altGroups, ag]);
           });
       }}>
-        {EntityBaseController.getCreateIcon()} Add group of alternative skills  
+        {EntityBaseController.getCreateIcon()} Add group of alternative skills
       </LinkButton>
     </div>
   );

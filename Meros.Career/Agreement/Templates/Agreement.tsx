@@ -19,6 +19,7 @@ import { RoleAssignmentEntity } from "../../Meros.Career";
 import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -154,14 +155,14 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
               />
               <div className="row">
                 <div className="col-sm-6">
-                  {currentStep && user && <LinkButton className={classes('salary-range', is(careerPathRange, currentStep) && 'disabled')}
+                  {currentStep && user && <LinkButton title={AgreementMessage.Current.niceToString()} className={classes('salary-range', is(careerPathRange, currentStep) && 'disabled')}
                     onClick={e => {
                       model.step = currentStep!;
                       forceUpdate();
                     }}>{AgreementMessage.Current.niceToString()}</LinkButton>}
                 </div>
                 <div className="col-sm-6 text-end">
-                  {nextStep && user && <LinkButton className={classes('salary-range', is(careerPathRange, nextStep) && 'disabled')}                    
+                  {nextStep && user && <LinkButton title={AgreementMessage.Next.niceToString()} className={classes('salary-range', is(careerPathRange, nextStep) && 'disabled')}
                     onClick={e => {
                       model.step = nextStep!;
                       forceUpdate();
@@ -248,7 +249,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
               }} >
               <FontAwesomeIcon icon='plus' className='me-1' />
               <FontAwesomeIcon icon='certificate' color="goldenrod" className='me-1' /> {AgreementTargetType.niceToString('Certificate')}
-              <SearchValue findOptions={certificateFO} deps={[model.skills.length]} 
+              <SearchValue findOptions={certificateFO} deps={[model.skills.length]}
                 onRender={v => <small className={classes('ms-2', model.skills.length > 0 && v > 0 && "badge badge-pill bg-secondary")}>{v}</small>}
               />
             </button>
@@ -315,4 +316,3 @@ export function stepLite(lite: Lite<CareerPathStepEntity>): Lite<CareerPathStepE
 
   return lite;
 }
-

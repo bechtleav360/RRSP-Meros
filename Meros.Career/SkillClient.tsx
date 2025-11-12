@@ -16,9 +16,10 @@ import { useVersion } from "@framework/Hooks";
 import { classes } from "@framework/Globals";
 import { SearchValue, SearchValueController } from "@framework/Search";
 import { Constructor } from "@framework/Constructor";
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export namespace SkillClient {
-  
+
   export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Skills/SkillMatrixPage")} /> });
@@ -34,7 +35,7 @@ export namespace SkillClient {
     Navigator.addSettings(new EntitySettings(SkillEntity, m => import('./Skills/Skill'), {
       autocompleteConstructor: "name",
       renderEntity: e => <span className={getSkillClass(e.state)}>{e.name}</span>,
-      renderLite: e => SkillLiteModel.isInstance(e.model) ? 
+      renderLite: e => SkillLiteModel.isInstance(e.model) ?
         <span className={getSkillClass(e.model.state)} title={e.model.state}>{e.model.name}</span> :
         typeof e.model == "string" ? e.model : EngineMessage.EntityWithType0AndId1NotFound.niceToString(e.EntityType, e.id),
     }));
@@ -88,7 +89,7 @@ export namespace SkillClient {
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.skillLevelFromPrincipal));
     registerPropertyFormatterUserSkill(UserSkillEntity.tryPropertyRoute(a => a.newSkillLevel));
 
-    
+
     Finder.registerPropertyFormatter(UserSkillEntity.tryPropertyRoute(a => a), new Finder.CellFormatter((val, ctx, cp) => {
 
       const token = cp.column.token!;
@@ -103,7 +104,7 @@ export namespace SkillClient {
         refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
         userSkill={UserSkillEntity.isLite(ctx.row.entity) ? ctx.row.entity : UserSkillEntity.isLite(val) ? val : null}
         skill={skill}
-        user={ctx.row.entity as Lite<UserEntity> | undefined} 
+        user={ctx.row.entity as Lite<UserEntity> | undefined}
         practice={practice}
       />;
     }, false));
@@ -167,7 +168,7 @@ export namespace SkillClient {
       confirmMessage: eoc => true,
       onClick: eoc => {
         eoc.onConstructFromSuccess = async pack => {
-          eoc.frame.onClose(undefined);
+          eoc.frame.onClose?.(undefined);
           await Navigator.view(pack!);
         };
         return eoc.defaultClick();
@@ -183,7 +184,7 @@ export namespace SkillClient {
       color: "warning",
       onClick: eoc => {
         eoc.onConstructFromSuccess = async pack => {
-          eoc.frame.onClose(undefined);
+          eoc.frame.onClose?.(undefined);
           await Navigator.view(pack!);
         };
         return eoc.defaultClick();
@@ -285,7 +286,7 @@ export namespace SkillClient {
     });
   }
 
-  export async function principalEvaluationModal(user: UserEntity): Promise<boolean>{
+  export async function principalEvaluationModal(user: UserEntity): Promise<boolean> {
     const val = await MessageModal.show({
       style: "info",
       title: "Skill Evaluation Differences",
@@ -299,12 +300,12 @@ export namespace SkillClient {
     return val == "yes";
   }
 
-  export async function aligmentModal(user: UserEntity) : Promise<boolean>{
+  export async function aligmentModal(user: UserEntity): Promise<boolean> {
     const val = await MessageModal.show({
       style: "info",
       title: "Skill Evaluation Differences",
       message: <div>
-        <p>There are <Conflicts user={user!} isAlignment={true}/></p>
+        <p>There are <Conflicts user={user!} isAlignment={true} /></p>
         <p>Continue?</p>
       </div>,
       buttons: "yes_cancel",
@@ -355,7 +356,7 @@ function MissingAndConflictsMessage(p: { user: UserEntity }) {
       <li>
         <MissingSkills user={p.user} version={version} onExplored={updateVersion} mandatory={false}
           onRender={(val, vsc) => val == null ? <span>…</span> :
-            <LinkButton className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : "text-bg-info")}
+            <LinkButton title="Missing skills" className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : "text-bg-info")}
               onClick={vsc.handleClick}>{
                 val == 0 ? `no missing skills` :
                   val == 1 ? `1 missing skill` :
@@ -363,7 +364,7 @@ function MissingAndConflictsMessage(p: { user: UserEntity }) {
           } /> from Principal <MissingSkills user={p.user} version={version} onExplored={updateVersion} mandatory={true}
             onRender={(val, vsc) => val == null ? <span>…</span> :
               val == 0 ? null :
-                <span>(<LinkButton className={classes("badge rounded-pill", "text-bg-danger")}
+                <span>(<LinkButton title="Mandatory skills" className={classes("badge rounded-pill", "text-bg-danger")}
                   onClick={vsc.handleClick}>{val + " mandatory"}</LinkButton>)</span>
             } />
       </li>
@@ -453,7 +454,7 @@ export function Conflicts(p: { user: UserEntity, isAlignment: boolean, version?:
       ],
       pagination: { mode: "Paginate", elementsPerPage: 200 }
     }} onRender={(val, vsc) => val == null ? <span>…</span> :
-      <LinkButton className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : p.isAlignment ? "text-bg-danger" : "text-bg-warning")}
+      <LinkButton title="View Conflicts" className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : p.isAlignment ? "text-bg-danger" : "text-bg-warning")}
         onClick={vsc.handleClick}>{
           val == 0 ? "no conflicts" :
             val == 1 ? "1 conflict" :
