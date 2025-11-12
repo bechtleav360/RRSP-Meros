@@ -324,42 +324,43 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
           // Add the skill group to the groups list
           setGroups([...groups, skillGroup]);
 
+          // TODO: Enable when needed
           // Fetch all skills that belong to this skill group
-          const connectedSkills = await Finder.findMany<SkillEntity>({
-            queryName: SkillEntity,
-            filterOptions: [
-              {
-                token: SkillEntity.token(a => a.parentSkillGroup),
-                value: skillGroup
-              },
-              {
-                token: SkillEntity.token(a => a.state),
-                value: SkillState.value("Accepted")
-              },
-            ]
-          });
+          // const connectedSkills = await Finder.findMany<SkillEntity>({
+          //   queryName: SkillEntity,
+          //   filterOptions: [
+          //     {
+          //       token: SkillEntity.token(a => a.parentSkillGroup),
+          //       value: skillGroup
+          //     },
+          //     {
+          //       token: SkillEntity.token(a => a.state),
+          //       value: SkillState.value("Accepted")
+          //     },
+          //   ]
+          // });
 
           // Add all connected skills to the career path
-          if (connectedSkills && connectedSkills.length > 0) {
-            const newSkillsWithGroup = connectedSkills.map(skill =>
-              newMListElement(SkillWithGroupEmbedded.New({
-                skill: skill,
-                group: skillGroup,
-                alternativeGroup: null
-              }))
-            );
+          // if (connectedSkills && connectedSkills.length > 0) {
+          //   const newSkillsWithGroup = connectedSkills.map(skill =>
+          //     newMListElement(SkillWithGroupEmbedded.New({
+          //       skill: skill,
+          //       group: skillGroup,
+          //       alternativeGroup: null
+          //     }))
+          //   );
 
-            // Filter out skills that are already added to avoid duplicates
-            const existingSkillIds = new Set(p.ctx.value.map(item => item.element.skill.id));
-            const uniqueSkillsWithGroup = newSkillsWithGroup.filter(item =>
-              !existingSkillIds.has(item.element.skill.id)
-            );
+          //   // Filter out skills that are already added to avoid duplicates
+          //   const existingSkillIds = new Set(p.ctx.value.map(item => item.element.skill.id));
+          //   const uniqueSkillsWithGroup = newSkillsWithGroup.filter(item =>
+          //     !existingSkillIds.has(item.element.skill.id)
+          //   );
 
-            if (uniqueSkillsWithGroup.length > 0) {
-              p.ctx.value.push(...uniqueSkillsWithGroup);
-              p.onChange();
-            }
-          }
+          //   if (uniqueSkillsWithGroup.length > 0) {
+          //     p.ctx.value.push(...uniqueSkillsWithGroup);
+          //     p.onChange();
+          //   }
+          // }
         }
       }}>
         {EntityBaseController.getCreateIcon()} Add New Skill Group (with connected skills)
@@ -402,10 +403,10 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
 
     const label = (altGr && <span>
       <LinkButton className="me-1 sf-line-button sf-remove" onClick={e => {
-            p.ctx.value.extract(a => is(a.element.alternativeGroup, altGr));
-            setAltGroups(altGroups.filter(a => !is(a, altGr)));
-            p.onChange();
-        } } title="Alternative group">
+        p.ctx.value.extract(a => is(a.element.alternativeGroup, altGr));
+        setAltGroups(altGroups.filter(a => !is(a, altGr)));
+        p.onChange();
+      }} title="Alternative group">
         {EntityBaseController.getRemoveIcon()}
       </LinkButton>
       {getToString(altGr)} (Alternatives)
@@ -437,8 +438,8 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
       <h5 className="display-10">
         <LinkButton title="Remove" className="sf-line-button sf-remove" onClick={e => {
           p.onRemove();
-      }}>
-        {EntityBaseController.getRemoveIcon()}
+        }}>
+          {EntityBaseController.getRemoveIcon()}
         </LinkButton> {getToString(p.group)}
       </h5>
 
