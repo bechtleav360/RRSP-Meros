@@ -20,9 +20,9 @@ public partial class GitLabSynchronizer
 
         SyncLables(gitLabIssues, this.project);
 
-        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Project.Is(project)).ToDictionaryEx(a => a.Name);
+        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Domain.Is(project)).ToDictionaryEx(a => a.Name);
 
-        var todoColumn = Database.Query<ColumnEntity>().Where(l => l.Project.Is(project) && l.Name == "To Do").SingleEx();
+        var todoColumn = Database.Query<ColumnEntity>().Where(l => l.Domain.Is(project) && l.Name == "To Do").SingleEx();
 
         var should = gitLabIssues.Select(gli =>
         {
@@ -52,14 +52,14 @@ public partial class GitLabSynchronizer
 
         var taskIds = gitLabIssues.Select(a => int.Parse(a.Id)).ToList();
         var tasks = taskIds.Count > 200 ?
-            Database.Query<TaskEntity>().Where(t => t.Project.Is(project)).ToList().Where(t => taskIds.Contains(t.TaskNumber)).ToList() :
-            Database.Query<TaskEntity>().Where(t => t.Project.Is(project) && taskIds.Contains(t.TaskNumber)).ToList();
+            Database.Query<TaskEntity>().Where(t => t.Domain.Is(project)).ToList().Where(t => taskIds.Contains(t.TaskNumber)).ToList() :
+            Database.Query<TaskEntity>().Where(t => t.Domain.Is(project) && taskIds.Contains(t.TaskNumber)).ToList();
 
         var comments = taskIds.Count > 200 ? 
-            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Project.Is(project)).GroupToDictionary(a => a.Task) :
-            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Project.Is(project) && taskIds.Contains(c.Task.Entity.TaskNumber)).GroupToDictionary(a => a.Task);
+            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Domain.Is(project)).GroupToDictionary(a => a.Task) :
+            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Domain.Is(project) && taskIds.Contains(c.Task.Entity.TaskNumber)).GroupToDictionary(a => a.Task);
 
-        var maxOrder = Database.Query<TaskEntity>().Where(t => t.Project.Is(project))
+        var maxOrder = Database.Query<TaskEntity>().Where(t => t.Domain.Is(project))
             .Where(a => a.Column != null)
             .GroupBy(a => a.Column!)
             .Select(gr => KeyValuePair.Create(gr.Key.ToLite(), gr.Max(a => a.Order)))
@@ -68,7 +68,7 @@ public partial class GitLabSynchronizer
        
         var taskDic = tasks.ToDictionaryEx(o => o.TaskNumber);
 
-        var routeInfoByTaskNumber = Database.Query<TaskEntity>().Where(a => a.Project.Is(this.project)).Select(a => new CurrentRouteInfo { Lite = a.ToLite(), TaskNumber = a.TaskNumber, Route = a.Route }).ToDictionaryEx(a => a.TaskNumber);
+        var routeInfoByTaskNumber = Database.Query<TaskEntity>().Where(a => a.Domain.Is(this.project)).Select(a => new CurrentRouteInfo { Lite = a.ToLite(), TaskNumber = a.TaskNumber, Route = a.Route }).ToDictionaryEx(a => a.TaskNumber);
         var routeInfoByRoute = routeInfoByTaskNumber.Values.ToDictionaryEx(a => a.Route);
 
         should.ForEach(iinf =>
@@ -135,8 +135,8 @@ public partial class GitLabSynchronizer
                       {
                           ArchivedOn = info.ArchivedOn?.ToUniversalTime(),
                           Title = info.Title!.Trim(),
-                          Project = this.project.ToLite(),
-                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().Prefix,
+                          Domain = this.project.ToLite(),
+                          ProjectPrefix = this.project.Mixin<DomainTaskMixin>().Prefix,
                           TaskNumber = info.TaskNumber,
                           CreationDate = info.CreationDate?.ToUniversalTime() ?? Clock.Now,
                           CreatedBy = info.CreatedBy ?? UserEntity.Current,
@@ -213,7 +213,7 @@ public partial class GitLabSynchronizer
                 commentChanges += SyncComments(n.issue, t, comments.TryGetC(t.ToLite()).EmptyIfNull().ToList());
             });
 
-            var tasksByNumber = Database.Query<TaskEntity>().Where(a => a.Project.Is(project)).Select(a => KeyValuePair.Create(a.TaskNumber, a.ToLite())).ToDictionaryEx();
+            var tasksByNumber = Database.Query<TaskEntity>().Where(a => a.Domain.Is(project)).Select(a => KeyValuePair.Create(a.TaskNumber, a.ToLite())).ToDictionaryEx();
 
             return taskChanges + commentChanges + attachmentChanges + modified.Count;
         }

@@ -8,7 +8,7 @@ import { Finder } from '@framework/Finder';
 import { Constructor } from '@framework/Constructor';
 import { Operations, AlternativeOperationSetting, EntityOperationContext, EntityOperationSettings, ContextualOperationContext, ContextualOperationSettings } from '@framework/Operations';
 import { ImportComponent } from '@framework/ImportComponent';
-import { Lite, toLite, getToString, is, SearchMessage, JavascriptMessage } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, is, SearchMessage, JavascriptMessage, getMixin } from '@framework/Signum.Entities';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import SelectorModal from '@framework/SelectorModal';
 import { getQueryKey, newLite, PropertyRoute, toNumberFormat } from '@framework/Reflection';
@@ -19,12 +19,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
 import { ProjectClient } from '../Meros.Project/ProjectClient';
-import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, SyncWorkPlanModel, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
+import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, SyncWorkPlanModel, TaskWorkLogMixin, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
-import { LabelEntity, LabelKind, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
+import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { ProjectEntity, MemberEntity, ProjectMessage } from '../Meros.Project/Meros.Project';
+import { ProjectEntity, MemberEntity, ProjectMessage, IDomainEntity } from '../Meros.Project/Meros.Project';
 import CalendarModal from './MultiCalendar';
 import AutoLineModal from '@framework/AutoLineModal';
 import { Color } from '@framework/Basics/Color';
@@ -41,8 +41,11 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { FilterFieldMessage } from '../../Framework/Signum/React/Signum.DynamicQuery.Tokens';
 import { StyleContext } from '@framework/TypeContext';
 import { useAPI } from '../../Framework/Signum/React/Hooks';
-import { FormGroup } from '../../Framework/Signum/React/Lines';
+import { CheckboxLine, EntityDetail, EntityStrip, FormGroup, NumberLine } from '../../Framework/Signum/React/Lines';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
+import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
+
+const TaskWorklog = React.lazy(() => import('./Templates/TaskWorklog'));
 
 export namespace WorkLogsClient {
 
@@ -68,7 +71,7 @@ export namespace WorkLogsClient {
 
     Navigator.addSettings(new EntitySettings(TypicalDayEmbedded, a => import('./TypicalDay')));
 
-    DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, TaskEntity.tryPropertyRoute(a => a.project));
+    DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, TaskEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.getSettings(OrderProjectEntity)!.overrideView((rep) => {
       if (rep.ctx.value.state != "Draft")
@@ -172,33 +175,13 @@ export namespace WorkLogsClient {
     }).then(() => p.onRefresh?.());
 
     Navigator.getSettings(TaskEntity)!.overrideView((rep) => {
-      if (!rep.ctx.value.isNew) {
-        if (Finder.isFindable(BillingRuleEntity.typeName, false, rep.ctx.value.project)) {
-          rep.insertAfterLine(u => u.dueDate, ctx => [
-            <>
-              <hr />
-              <div className="lead">{ProjectMessage.Billing.niceToString()}</div>
-              <CurrentBillableRulePickUser ctx={ctx} task={ctx.value} refreshCount={ctx.frame?.refreshCount} setRefreshCount={() => ctx.parent.frame?.entityComponent?.forceUpdate()} />
-            </>
-          ]);
-        }
-        rep.insertAfterLine(u => u.dueDate, ctx => [<SearchValueLine ctx={ctx} create
-          findOptions={{
-            queryName: WorkLogEntity,
-            includeDefaultFilters: false,
-            filterOptions: [
-              { token: WorkLogEntity.token(a => a.task), value: ctx.value, frozen: true },
-              { token: WorkLogEntity.token(a => a.entity).expression("IsExtension"), value: false, frozen: true }
-            ]
-          }}
-          valueToken={WorkLogEntity.token(a => a.duration).sum()}
-          label={() => WorkLogEntity.nicePluralName()} />
-        ]);
+      if (!rep.ctx.value.isNew && ProjectEntity.isLite(rep.ctx.value.domain)) {
+        rep.insertAfterLine(u => u.dueDate, ctx => [<TaskWorklog ctx={ctx} />]);
       }
     });
-    AlertToast.icons[WorkLogAlert.WorkLogCreatedForYour.key!] = <FontAwesomeIcon icon="hourglass" color={ProjectClient.green} />;
-    AlertToast.icons[WorkLogAlert.WorkLogModifiedForYour.key!] = <FontAwesomeIcon icon="hourglass" color={ProjectClient.yellow} />;
-    AlertToast.icons[WorkLogAlert.WorkLogDeletedForYour.key!] = <FontAwesomeIcon icon="hourglass" color={ProjectClient.red} />;
+    AlertToast.icons[WorkLogAlert.WorkLogCreatedForYour.key!] = <FontAwesomeIcon aria-hidden={true} icon="hourglass" color={ProjectClient.green} />;
+    AlertToast.icons[WorkLogAlert.WorkLogModifiedForYour.key!] = <FontAwesomeIcon aria-hidden={true} icon="hourglass" color={ProjectClient.yellow} />;
+    AlertToast.icons[WorkLogAlert.WorkLogDeletedForYour.key!] = <FontAwesomeIcon aria-hidden={true} icon="hourglass" color={ProjectClient.red} />;
 
     Constructor.registerConstructor(WorkLogReminderChangeEntity, props => Finder.fetchEntities({
       queryName: WorkLogReminderEntity,
@@ -357,7 +340,7 @@ export namespace WorkLogsClient {
 
         return new Finder.CellFormatter((cell: number, ctx) => cell == undefined ? "" :
           cell == 0 ? <span className="try-no-wrap">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
-            <a href="#" className="try-no-wrap" onClick={e => handleOnClick(e, ctx)}>{numberFormat.format(cell) + "\u00a0" + qt.unit}</a>, false, "numeric-cell");
+            <LinkButton title={undefined} className="try-no-wrap" onClick={e => handleOnClick(e, ctx)}>{numberFormat.format(cell) + "\u00a0" + qt.unit}</LinkButton>, false, "numeric-cell");
       }
     });
 
@@ -405,7 +388,7 @@ export namespace WorkLogsClient {
 
     Constructor.registerConstructor(WorkLogEntity, async (props) => {
       var comment = !props?.task ? null :
-        await Finder.inDB(props.task, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
+        await Finder.inDB(props.task, TaskEntity.token(t => t.domain.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
 
       return WorkLogEntity.New({
         date: DateTime.local().startOf("day").toISODate()!,
@@ -466,7 +449,7 @@ export namespace WorkLogsClient {
 
       return Finder.findMany({
         queryName: UserEntity, filterOptions: [
-          { token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: task.project },
+          { token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: task.domain },
           { token: UserEntity.token(a => a.entity), operation: "DistinctTo", value: user },
         ]
       });
@@ -648,10 +631,10 @@ export namespace WorkLogsClient {
 
       commonOnClick: async eoc => {
         var entity = await eoc.getEntity();
-        var project = await Finder.inDB(entity.task, TaskEntity.token(t => t.project));
+        var project = await Finder.inDB(entity.task, TaskEntity.token(t => t.domain));
         if (project == null)
           return;
-        var op = await OrdersClient.findProjectOrderPosition(project);
+        var op = await OrdersClient.findProjectOrderPosition(project as Lite<ProjectEntity>);
         return op && eoc.defaultClick(op);
       },
 
@@ -665,21 +648,21 @@ export namespace WorkLogsClient {
       hideOnCanExecute: true,
       icon: "tag",
       isVisible: coc => {
-        return (coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project")) ?? coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.project))) != null &&
+        return (coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project")) ?? coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))) != null &&
           coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task)) != null &&
           coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]")) != null;
       },
       onClick: coc => {
-        var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project"))?.value ?? coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.project))!;
+        var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project"))?.value ?? coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))!;
         var task = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task))!;
         var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]"));
-        var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.syncIntegration!.synchronizationType));
+        var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration!.synchronizationType));
 
         return Finder.getResultTable({
           queryName: LabelEntity,
           filterOptions: [
             { token: LabelEntity.token(l => l.entity.type!.kind), value: LabelKind.value("Billable") },
-            { token: LabelEntity.token(l => l.entity.project), value: project },
+            { token: LabelEntity.token(l => l.entity.domain), value: project },
           ],
           columnOptions: [{ token: LabelEntity.token(l => l.entity.color) }],
           columnOptionsMode: "ReplaceAll",
@@ -795,7 +778,7 @@ export namespace WorkLogsClient {
           pinned: { column: 1, row: 0, active: "WhenHasValue" }
         },
         {
-          token: WorkLogEntity.token(wl => wl.entity.task!.entity!.project),
+          token: WorkLogEntity.token(wl => wl.entity.task!.entity!.domain),
           pinned: { column: 2, row: 0, active: "WhenHasValue" }
         },
         {
@@ -871,7 +854,7 @@ export namespace WorkLogsClient {
     TasksClient.taskCardElements.insertAt(3,
       ti => ti.workLogs > 0 &&
         <li title={WorkLogEntity.nicePluralName()}>
-          <FontAwesomeIcon icon="hourglass" /> <span>&nbsp;{toNumberFormat("0.##").format(ti.workLogs)}</span>
+          <FontAwesomeIcon aria-hidden={true} icon="hourglass" /> <span>&nbsp;{toNumberFormat("0.##").format(ti.workLogs)}</span>
         </li>);
 
     DocumentsClient.start();
@@ -885,7 +868,7 @@ export namespace WorkLogsClient {
       filterOptions: [{ token: WorkLogEntity.token(a => a.entity), operation: "IsIn", value: entities }],
       groupResults: true,
       columnOptions: [{
-        token: WorkLogEntity.token(a => a.entity.task.entity?.project),
+        token: WorkLogEntity.token(a => a.entity.task.entity?.domain),
       }],
       columnOptionsMode: "ReplaceAll"
     })));
@@ -1025,7 +1008,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
   var findOptions: FindOptions = {
     queryName: BillingRuleEntity,
     filterOptions: [
-      { token: BillingRuleEntity.token(a => a.billingScript.entity!.project), value: p.task.project },
+      { token: BillingRuleEntity.token(a => a.billingScript.entity!.project), value: p.task.domain },
       {
         groupOperation: "Or",
         filters: [
@@ -1077,7 +1060,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
     pagination: { mode: "Firsts", elementsPerPage: 1 }
   }, [p.refreshCount], { avoidReset: true });
 
-  var billingScript = Finder.useInDB(p.task, TaskEntity.token(t => t.project).expression<BillingScriptEntity>("BillingScript"), [p.task]);
+  var billingScript = Finder.useInDB(p.task, TaskEntity.token(t => t.domain).cast(ProjectEntity).expression<BillingScriptEntity>("BillingScript"), [p.task]);
 
   var result = query === null ? undefined : ({ rule: query?.rows[0]?.entity ?? null, billingScript: query?.rows[0]?.columns[1] });
   return (
@@ -1086,12 +1069,9 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
       helpText={p.extraHelpText} >
       {inputId => result == undefined || billingScript == undefined ?
         <div className={classes(p.ctx.formControlClass, "sf-entity-line-entity")}>…</div> :
-        <a id={inputId}
-          href="#" onClick={e => {
+        <LinkButton id={inputId} onClick={e => {
 
             Finder.explore(findOptions);
-
-            e.preventDefault();
             Navigator
               .view(billingScript!, { extraProps: { test: { user: p.user, task: toLite(p.task) }, billableRule: result!.rule } })
               .then(() => p.setRefreshCount());
@@ -1099,7 +1079,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
           className={classes(p.ctx.formControlClass, "sf-entity-line-entity")}
           title={p.ctx.titleLabels ? JavascriptMessage.navigate.niceToString() : undefined}>
           {result.rule ? getToString(result.rule) : BillingRuleMessage.NoRuleFound.niceToString()}
-        </a>
+        </LinkButton>
       }
     </FormGroup>
   );
@@ -1110,7 +1090,7 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
 
   var countUserGroup = useAPI(() => Finder.getQueryValue(BillingRuleEntity,
     [
-      { token: BillingRuleEntity.token(br => br.billingScript.entity!.project), value: p.task.project },
+      { token: BillingRuleEntity.token(br => br.billingScript.entity!.project), value: p.task.domain },
       { token: BillingRuleEntity.token(br => br.ifUserGroup), operation: "DistinctTo", value: null },
     ]), [p.task]);
 
@@ -1123,19 +1103,19 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
       refreshCount={p.refreshCount}
       extraHelpText={!countUserGroup ?
         TaskMessage.ThisRuleWillApplyToNewWorkLogs.niceToString() :
-        TaskMessage.ThisRuleWillApplyToNewWorkLogsFrom01.niceToString().formatHtml(Navigator.renderLite(user), <a href="#"
+        TaskMessage.ThisRuleWillApplyToNewWorkLogsFrom01.niceToString().formatHtml(Navigator.renderLite(user), <LinkButton
+          title={undefined}
           onClick={e => {
-            e.preventDefault();
             Finder.find<UserEntity>({
               queryName: UserEntity,
               filterOptions: [{
-                token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(),
-                value: p.task.project,
+                token: UserEntity.token(a => a.entity).expression<IDomainEntity[]>("Domains").any(),
+                value: p.task.domain,
                 pinned: { active: "Checkbox_Checked", label: () => MemberEntity.nicePluralName() }
               }]
             }).then(u => u && setUser(u));
           }}
-        >{TaskMessage.Change.niceToString()}</a>)}
+        >{TaskMessage.Change.niceToString()}</LinkButton>)}
     />
   );
 }

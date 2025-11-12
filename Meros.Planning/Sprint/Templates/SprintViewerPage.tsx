@@ -40,6 +40,10 @@ import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExte
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension'
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension'
 import { EventEntity } from '../../WorkPackage/Meros.Planning.WorkPackage'
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
+import { PSCMessage } from '../../PSC/Meros.Planning.PSC'
+import { WorkLogMessage } from '../../../Meros.WorkLogs/Meros.WorkLogs'
+import { HelpMessage } from '../../../../Framework/Extensions/Signum.Help/Signum.Help'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -83,10 +87,10 @@ export default function SprintViewerPage(): React.JSX.Element {
     Finder.fetchEntities({
       queryName: MilestoneEntity,
       filterOptions: [
-        { token: MilestoneEntity.token(m => m.project.id), value: projectId },
+        { token: MilestoneEntity.token(m => m.domain.id), value: projectId },
       ]
     })
-    , [projectId])?.groupBy(m => m.targetDate).toObject(gr => gr.key, gr => gr.elements.length);
+    , [projectId])?.groupBy(m => m.targetDate!).toObject(gr => gr.key, gr => gr.elements.length);
 
   var events = useAPI(() =>
     Finder.fetchEntities({
@@ -265,7 +269,7 @@ export default function SprintViewerPage(): React.JSX.Element {
         {showProjectNote(ProjectEntity.mixinNicePropertyName(ProjectSprintMixin, s => s.projectRules), notes!.projectRules!)}
         <ProjectTopic projectId={projectId} field={'Topic'} />
         <ProjectTopic projectId={projectId} field={'Fines'} />
-        <button className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
+        <button type="button" className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
           e.preventDefault();
           MessageModal.show({
             title: SprintMessage.ActionTracker.niceToString(),
@@ -292,15 +296,14 @@ export default function SprintViewerPage(): React.JSX.Element {
         </div>
         <div className="col-sm-2 d-flex mt-4">
           {sprint && <>
-            <a className="me-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w - 1); }} style={arrowStyle(weekNumber > 1)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
-            </a>
+            <LinkButton className="me-2" title={SprintMessage.Previous.niceToString()} onClick={e => { setWeekNumber(w => w - 1); }} style={arrowStyle(weekNumber > 1)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
+            </LinkButton>
             <h6 className="my-2" style={{ color: "navy" }}><strong>{SprintMessage.Week0.niceToString(weekNumber)}</strong></h6>
-            <a className="ms-2" href="#" onClick={e => { e.preventDefault(); setWeekNumber(w => w + 1); }} style={arrowStyle(weekNumber < sprintDuration)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
-            </a>
-            <a className="ms-4" href="#" style={arrowStyle(true)} onClick={e => {
-              e.preventDefault();
+            <LinkButton className="ms-2" title={SprintMessage.Next.niceToString()} onClick={e => { setWeekNumber(w => w + 1); }} style={arrowStyle(weekNumber < sprintDuration)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
+            </LinkButton>
+            <LinkButton className="ms-4" title={weekIsLocked ? SprintMessage.Lock.niceToString() : SprintMessage.UnLock.niceToString()} style={arrowStyle(true)} onClick={e => {
               if (weekIsLocked) {
                 sprint!.lockedWeeks.remove(weekIsLocked);
               } else {
@@ -309,10 +312,9 @@ export default function SprintViewerPage(): React.JSX.Element {
               sprint!.modified = true;
               Operations.API.executeEntity(sprint!, SprintOperation.Save).then(p => reloadSprint());
             }} >
-              <FontAwesomeIcon icon={weekIsLocked ? "lock" : "lock-open"} color={weekIsLocked ? "black" : "orange"} />
-            </a>
-            <a className="ms-4" href="#" style={arrowStyle(true)} onClick={e => {
-              e.preventDefault();
+              <FontAwesomeIcon aria-hidden={true} icon={weekIsLocked ? "lock" : "lock-open"} color={weekIsLocked ? "black" : "orange"} />
+            </LinkButton>
+            <LinkButton className="ms-4" title={HelpMessage.Help.niceToString()} style={arrowStyle(true)} onClick={e => {
               MessageModal.show({
                 title: '',
                 icon: 'info',
@@ -325,8 +327,8 @@ export default function SprintViewerPage(): React.JSX.Element {
                 buttons: 'ok'
               });
             }} >
-              <FontAwesomeIcon icon="question" color="navy" />
-            </a>
+              <FontAwesomeIcon aria-hidden={true} icon="question" color="navy" />
+            </LinkButton>
           </>}
         </div>
         <div className="col-sm-1">
@@ -366,7 +368,7 @@ export default function SprintViewerPage(): React.JSX.Element {
                               findOptions={{
                                 queryName: MilestoneEntity,
                                 filterOptions: [
-                                  { token: MilestoneEntity.token(a => a.project.id), value: projectId, frozen: true },
+                                  { token: MilestoneEntity.token(a => a.domain.id), value: projectId, frozen: true },
                                   { token: MilestoneEntity.token(a => a.targetDate), value: wd, frozen: true },
                                 ],
                                 columnOptionsMode: "ReplaceAll",
@@ -553,8 +555,7 @@ function SprintDay(p: {
           {provided.placeholder}
           {!p.locked && <div className='d-flex align-items-center'>
 
-            <a className="text-secondary" href="#" onClick={e => {
-              e.preventDefault();
+            <LinkButton className="text-secondary" title={undefined} onClick={e => {
               Finder.findMany({
                 queryName: TaskEntity,
                 includeDefaultFilters: false,
@@ -565,11 +566,11 @@ function SprintDay(p: {
                     filters: [
                       { token: "Entity.ToString", operation: "Contains" },
                       { token: "Entity.Id", operation: "EqualTo" },
-                      { token: TaskEntity.token(a => a.project.entity!.name), operation: "Contains" },
+                      { token: TaskEntity.token(a => a.domain.entity).cast(ProjectEntity).append(p => p.name), operation: "Contains" },
                     ]
                   },
 
-                  { token: TaskEntity.token(t => t.project), value: p.project, frozen: true },
+                  { token: TaskEntity.token(t => t.domain), value: p.project, frozen: true },
                   { token: TaskEntity.token(t => t.state), value: TaskState.value('Active'), frozen: true },
                   p.sprintDay ? { token: TaskEntity.token(t => t.entity).expression("SprintDays").all(), operation: 'DistinctTo', value: p.sprintDay, frozen: true } : undefined,
                 ]
@@ -588,10 +589,12 @@ function SprintDay(p: {
                 if (tasks?.length)
                   p.onTaskSelected(tasks as Lite<TaskEntity>[]);
               });
-            }}><small>{SprintMessage.SelectTask.niceToString()}</small></a>
-            <a className="text-secondary ms-4" href="#" title={SprintMessage.CreateNewTask.niceToString()} onClick={async e => {
-              e.preventDefault();
-              var newTask = await Constructor.construct(TaskEntity, { project: p.project, assignedTo: p.user });
+            }}><small>{SprintMessage.SelectTask.niceToString()}</small></LinkButton>
+            <LinkButton className="text-secondary ms-4"
+              title={SprintMessage.CreateNewTask.niceToString()}
+              tabIndex={0}
+              onClick={async e => {
+              var newTask = await Constructor.construct(TaskEntity, { domain: p.project, assignedTo: p.user });
               if (!newTask)
                 return;
 
@@ -606,7 +609,7 @@ function SprintDay(p: {
               var task = await Navigator.view(newTask);
               if (task)
                 p.onTaskSelected([toLite(task)]);
-            }}><FontAwesomeIcon icon="plus" /></a>
+            }}><FontAwesomeIcon aria-hidden={true} icon="plus" /></LinkButton>
           </div>}
         </div>)}
     </Droppable >
@@ -624,13 +627,14 @@ function Task(p: { index: number, parentKey: string, taskInfo: TaskInfo, sprintD
         {...providedDraggable.dragHandleProps}
       >
         <div className="d-flex" style={{ overflow: 'hidden', textOverflow: 'clip' }}>
-          {!p.locked && <a className='me-1' href="#" onClick={e => {
-            e.preventDefault();
+          {!p.locked && <LinkButton className='me-1'
+            title={SprintMessage.RemoveTask.niceToString()}
+            onClick={e => {
 
             var t = p.sprintDay.tasks.single(t => is(t.element, task));
             p.sprintDay.tasks.remove(t);
             p.onSave(p.sprintDay);
-          }}><FontAwesomeIcon icon='xmark' color='red' /></a>}
+            }}><FontAwesomeIcon aria-hidden={true} icon='xmark' color='red' /></LinkButton>}
           <small><EntityLink lite={task} onNavigated={() => p.onReload()} /></small>
         </div>
         <div className='d-flex justify-content-between'>
@@ -658,8 +662,8 @@ function MoodScale(p: { sprintDay?: SprintDayEntity | null, onMoodSelected: (moo
     var color = sd == null || sd.mood != mood ? nullColor : sd.mood == 'Great' ? "green" : sd.mood == 'Good' ? "lightgreen" : sd.mood == 'SoSo' ? "gold" : sd.mood == 'Bad' ? "orange" : "red";
     if (p.locked)
       return <div className="me-2"><FontAwesomeIcon size={'2x'} icon={icon} color={color} /></div>;
-    return <div className="me-2"> <a href="#" onClick={e => { e.preventDefault(); p.onMoodSelected(mood); }} >
-      <FontAwesomeIcon size={'2x'} icon={icon} color={color} /></a></div>;
+    return <div className="me-2"> <LinkButton title={MoodLevel.niceToString(mood)} onClick={e => { p.onMoodSelected(mood); }} >
+      <FontAwesomeIcon aria-hidden={true} size={'2x'} icon={icon} color={color} /></LinkButton></div>;
   }
 
   return (
@@ -711,7 +715,7 @@ function getSearchFromSprintModel(model: SprintFilterModel): string {
 
 function showProjectNote(title: string, body: string) {
   return (
-    <button className='btn btn-sm btn-outline-secondary me-2' disabled={!body} onClick={e => {
+    <button type="button" className='btn btn-sm btn-outline-secondary me-2' disabled={!body} aria-disabled={!body} onClick={e => {
       e.preventDefault();
       MessageModal.show({
         title: title,
@@ -753,18 +757,33 @@ function ActionTracker(p: { projectId: string }) {
 
   return (
     <div className='d-flex flex-column'>
-      <div ><a href="#" style={{ float: 'right' }} onClick={e => {
-        e.preventDefault();
+      <div ><LinkButton
+        title={SearchMessage.CreateNew0_G.niceToString(ProtocolPointEntity.niceName())}
+        style={{ float: 'right' }}
+        onClick={e => {
         Navigator.view(ProtocolPointEntity.New({ domain: newLite(ProjectEntity, p.projectId), type: taskType, state: 'Open' })).then(p => p && setRefreshCount(i => i + 1));
-      }}><FontAwesomeIcon icon="plus-circle" /></a></div>
+        }}><FontAwesomeIcon aria-hidden={true} icon="plus-circle" /></LinkButton></div>
 
       {groups.map(g => <div className='mb-2' key={g.key} style={{ color: gradient.getColor(g.key / maxPrio).toString() }}><strong >{ProtocolPointEntity.nicePropertyName(pp => pp.priority)}: {g.key}</strong>
-        {g.elements.map(pp => <div key={pp.id} className="card m-1 p-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }} onClick={e => {
-          Navigator.view(pp).then(() => setRefreshCount(i => i + 1));
-
-        }} title={ProjectClient.stripHtml(pp.description)}>
-          <small >{ProjectClient.stripHtml(pp.description.contains("\n") ? pp.description.before("\n") : pp.description)}</small>
-        </div>)}
+        {g.elements.map(pp =>
+          <button
+            type="button"
+            key={pp.id}
+            className="card m-1 p-1 text-start"
+            onClick={() => {
+              Navigator.view(pp).then(() => setRefreshCount(i => i + 1));
+            }}
+            title={ProjectClient.stripHtml(pp.description)}
+            aria-label={ProjectClient.stripHtml(pp.description)}
+            style={{
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              background: "none",
+              border: "none",
+              width: "100%",
+            }}>
+          <small>{ProjectClient.stripHtml(pp.description.contains("\n") ? pp.description.before("\n") : pp.description)}</small>
+        </button>)}
       </div>)}
     </div>
   );
@@ -780,7 +799,7 @@ function ProjectTopic(p: { projectId: string, field: 'Topic' | 'Fines' }) {
 
   var ctx = p.field == 'Topic' ? TypeContext.root(topic).subCtx(pt => pt.topicStorage, { formGroupStyle: 'Basic' }) : TypeContext.root(topic).subCtx(pt => pt.fines, { formGroupStyle: 'Basic' });
   return (
-    <button className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
+    <button type="button" className='btn btn-sm btn-outline-secondary me-2' onClick={e => {
       e.preventDefault();
       var oldValue = ctx.value;
       MessageModal.show({

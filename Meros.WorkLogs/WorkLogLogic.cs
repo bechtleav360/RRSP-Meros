@@ -62,7 +62,7 @@ public static class WorkLogLogic
 
     [AutoExpressionField]
     public static IQueryable<WorkLogEntity> WorkLogsRecursive(this TaskEntity task) =>
-        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => task.Project.Is(wl.Task.Entity.Project) && 
+        As.Expression(() => Database.Query<WorkLogEntity>().Where(wl => task.Domain.Is(wl.Task.Entity.Domain) && 
             (bool)wl.Task.Entity.Route.IsDescendantOf(task.Route) && !wl.IsExtension));
 
     [AutoExpressionField]
@@ -147,7 +147,11 @@ public static class WorkLogLogic
             return;
 
         MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserWorkLogMixin));
+        MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskWorkLogMixin));
 
+
+
+    
         getWarningConfig = getDisplayWarningConfig;
 
         sb.Include<WorkLogEntity>()
@@ -175,7 +179,7 @@ public static class WorkLogLogic
                 e.Duration,
                 e.User,
                 e.Task,
-                e.Task!.Entity.Project,
+                e.Task!.Entity.Domain,
                 e.Comment
             });
 
@@ -212,12 +216,23 @@ public static class WorkLogLogic
             return t => true; ;
         };
 
-        TaskLogic.BudgetExceeds = t =>
+        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.Mixin<TaskWorkLogMixin>().OnlyAllowedUsers), PropertyAllowed.None);
+        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.Mixin<TaskWorkLogMixin>().AllowedUsers), PropertyAllowed.None);
+        AlertLogic.RegisterAlertType(TaskBudgetAlert.TaskBudgetWarning, TaskBudgetMessage.Consumed0HoursOf1HoursThatAssignedToTarget);
+        AlertLogic.RegisterAlertType(TaskBudgetAlert.TaskBudgetExceedsLimit, TaskBudgetMessage._0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit);
+        TaskLogic.CheckBudget = t =>
         {
-            if (t.Budget == null)
-                return false;
+            var tm = t.Mixin<TaskWorkLogMixin>();
+            if (tm.Budget == null)
+                return;
 
-            return t.WorkLogs().Sum(w => w.Duration) > t.Budget.Hours;
+            if (tm.Budget?.LimitWorkLogsToBudget == true)
+            {
+                if (t.WorkLogs().Sum(w => w.Duration) > tm.Budget.Hours)
+                {
+                    throw new ApplicationException(TaskBudgetMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                }
+            }
         };
 
         TaskLogic.BillableChange = (t, args) =>
@@ -277,8 +292,8 @@ public static class WorkLogLogic
 
                 if (label != null)
                 {
-                    if (!label.Project.Is(task.Project))
-                        throw new InvalidOperationException($"Label {label} is not from {label.Project}");
+                    if (!label.Domain.Is(task.Domain))
+                        throw new InvalidOperationException($"Label {label} is not from {label.Domain}");
 
                     if (label.Type == null || label.Type.Kind != LabelKind.Billable)
                         throw new InvalidOperationException($"Label {label} is not of type Billable");
@@ -295,12 +310,12 @@ public static class WorkLogLogic
                 }
 
 
-                var proj = task.Project.Retrieve();
-                if (proj.Mixin<ProjectTaskMixin>().SyncIntegration != null)
+                var proj = task.Domain.RetrieveFromCache();
+                if (((Entity)proj).Mixin<DomainTaskMixin>().SyncIntegration != null)
                 {
-                    if (proj.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                    if (((Entity)proj).Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
                     {
-                        var tfsSync = new TFSSynchronizer(task.Project);
+                        var tfsSync = new TFSSynchronizer(((Lite<ProjectEntity>)task.Domain));
 
                         tfsSync.SetAndRemoveLabels(task, label, proj.Labels().Where(a => a.Type!.Kind == LabelKind.Billable).ToList());
                     }
@@ -362,7 +377,7 @@ public static class WorkLogLogic
 
         Validator.PropertyValidator((WorkLogEntity w) => w.Comment).StaticPropertyValidation = (wl, pi) =>
         {
-            if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => a.Project.Entity.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory)))
+            if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => ((Entity)a.Domain.Entity).Mixin<DomainTaskMixin>().WorkLogCommentMandatory)))
                 return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
             return null;
         };
@@ -433,8 +448,8 @@ public static class WorkLogLogic
 
         SupervisedUsersCache = sb.GlobalLazy(() => Database.Query<SupervisedUserEntity>().GroupToFrozenDictionary(a => a.Supervisor, a => a.User), new InvalidateWith(typeof(SupervisedUserEntity)));
 
-        Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => ProjectServer.NotifyOnCommit(e.Task.InDB(t => t.Project));
-        Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { ProjectServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Project).ToArray()); return null; };
+        Schema.Current.EntityEvents<WorkLogEntity>().Saved += (e, args) => DomainServer.NotifyOnCommit(e.Task.InDB(t => t.Domain));
+        Schema.Current.EntityEvents<WorkLogEntity>().PreUnsafeDelete += query => { DomainServer.NotifyOnCommit(query.Select(a => a.Task.Entity.Domain).ToArray()); return null; };
 
         WorkLogGraph.Register();
 
@@ -443,32 +458,15 @@ public static class WorkLogLogic
 
     public static void RegisterTypeConditions()
     {
-        DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Project, dr => dr.Mixin<DomainRoleWorkLogMixin>().WorkLogs);
-        DomainRoleLogic.RegisterDomains<OrderProjectEntity>(op => op.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
-        DomainRoleLogic.RegisterDomains<OrderPositionEntity>(op => op.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
-            getDomainsFunc: op => op.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
-        DomainRoleLogic.RegisterDomains<OrderTimeCategoryEntity>(otc => otc.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
-            getDomainsFunc: otc => otc.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
+        DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Domain, dr => dr.Mixin<DomainRoleWorkLogMixin>().WorkLogs);
         DomainRoleLogic.RegisterDomain<BillingScriptEntity>(bs => bs.Project, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
         DomainRoleLogic.RegisterDomain<BillingRuleEntity>(br => br.BillingScript.Entity.Project, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
             getDomainFunc: br => br.BillingScript.RetrieveFromCache().Project);
+
         DomainRoleLogic.RegisterDomains<BillingDocumentEntity>(bd => bd.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
         DomainRoleLogic.RegisterDomains<BillingDocumentFileEntity>(bd => bd.BillingDocument.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
-        DomainRoleLogic.RegisterDomains<ExternalBillableConceptEntity>(eb => eb.OrderPosition.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
         DomainRoleLogic.RegisterDomains<ResourceLedgerEntity>(rl => rl.BillingDocument!.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
 
-        TypeConditionLogic.Register(DomainCondition.Domain_Read,
-            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Read) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Read))
-            );
-        TypeConditionLogic.Register(DomainCondition.Domain_Write,
-            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Write) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Write))
-            );
-        TypeConditionLogic.Register(DomainCondition.Domain_Admin,
-            (CustomerGroupEntity cg) => Database.Query<OrderProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Admin) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Admin))
-            );
     }
 
     [AutoExpressionField]
@@ -486,7 +484,7 @@ public static class WorkLogLogic
 
         if (rule == null)
         {
-            if (!Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Project)))
+            if (!Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Domain)))
                 return (BillableBehaviour.Workable, null);
 
             throw new InvalidOperationException("No applicable Billable Rule found");
@@ -640,31 +638,31 @@ public static class WorkLogLogic
                     var isModified = GraphExplorer.IsGraphModified(wl);
                     var oldWL = wl.IsNew ? null : wl.ToLite().Retrieve();
                     var task = wl.Task.Retrieve();
-                    
-                    if(task.OnlyAllowedUsers && !task.AllowedUsers.Contains(wl.User))
+                    var tm = task.Mixin<TaskWorkLogMixin>();
+                    if(tm.OnlyAllowedUsers && !tm.AllowedUsers.Contains(wl.User))
                         throw new InvalidOperationException(WorkLogMessage.OnlyAllowedUsersCanCreateWorkLogOnSelectedTask.NiceToString());
 
-                    if (task.State != TaskState.Active && !task.Project.RetrieveFromCache().Mixin<ProjectTaskMixin>().AllowCreateWorkLogOnClosedTask)
+                    if (task.State != TaskState.Active && !((Entity)task.Domain.RetrieveFromCache()).Mixin<DomainTaskMixin>().AllowCreateWorkLogOnClosedTask)
                         throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
 
-                    if (task.Budget != null)
+                    if (tm.Budget != null)
                     {
-                        if (task.Budget?.LimitWorkLogsToBudget == true)
+                        if (tm.Budget?.LimitWorkLogsToBudget == true)
                         {
                             var consumedBudget = AuthLogic.Disable().Using(_ => task.WorkLogs().Where(w => wl.IsNew || !w.Is(wl)).Sum(w => w.Duration)) + wl.DurationMinutes / 60m;
-                            if (consumedBudget > task.Budget.Hours)
+                            if (consumedBudget > tm.Budget.Hours)
                             {
                                 using (var tr = Transaction.ForceNew())
                                 {
-                                    task.CreateAlert(TaskAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                                    task.CreateAlert(TaskBudgetAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: tm.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
                                     tr.Commit();
                                 }
-                                throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                                throw new InvalidOperationException(TaskBudgetMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
                             }
 
-                            if ((consumedBudget / task.Budget.Hours) >= 0.8m)
+                            if ((consumedBudget / tm.Budget.Hours) >= 0.8m)
                             {
-                                task.CreateAlert(TaskAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), task.Budget.Hours.ToString() }, recipient: task.Budget.Creator, groupTarget: task.Project);
+                                task.CreateAlert(TaskBudgetAlert.TaskBudgetWarning, textArguments: new[] { consumedBudget.ToString(), tm.Budget.Hours.ToString() }, recipient: tm.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
                             }
                         }
                     }
@@ -726,7 +724,7 @@ Comment After: {wl.Comment}" : null,
 
                         if (position != null)
                         {
-                            var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments }));
+                            var p = AuthLogic.Disable().Using(_ => position.InDB(o => new { o.Order, o.Order.Entity.Customer.Entity.Mixin<WorkLogCustomerMixin>().BannedWordsInComments }));
 
                             if (p.BannedWordsInComments != null)
                             {
@@ -751,7 +749,7 @@ Comment After: {wl.Comment}" : null,
                     {
                         using (AuthLogic.Disable())
                         {
-                            var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.Mixin<CustomerMixin>().BannedWordsInComments);
+                            var bw = wl.InDB(wl => wl.Billable!.OrderPosition.Entity.Order.Entity.Customer.Entity.Mixin<WorkLogCustomerMixin>().BannedWordsInComments);
 
                             if (bw != null)
                                 BannedWordListLogic.AssertWords(bw, wl.Comment);
@@ -956,7 +954,7 @@ Comment After: {wl.Comment}" : null,
             if (isApproving && wl.State == WorkLogState.Approved)
                 return WorkLogMessage.AlreadyApproved.NiceToString();
 
-            if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => t.Project).RetrieveFromCache().BillingUsers().Any(bu => bu.Is(UserEntity.Current)))
+            if (!WorklogPermission.AssessAllWorkLogs.IsAuthorized() && !wl.Task.InDB(t => (Lite<ProjectEntity>)t.Domain).RetrieveFromCache().BillingUsers().Any(bu => bu.Is(UserEntity.Current)))
                 return WorkLogMessage.YouHaveNotBillingAccessInThisProject.NiceToString();
 
             return null;

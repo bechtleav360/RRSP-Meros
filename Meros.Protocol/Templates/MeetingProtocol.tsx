@@ -63,7 +63,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
           <TextBoxLine ctx={ctx3.subCtx(w => w.title)}
 
-            extraButtons={() => AzureADClient.getMsalAccount() != null && <button className="btn" onClick={async () => {
+            extraButtons={() => AzureADClient.getMsalAccount() != null && <button type="button" className="btn" onClick={async () => {
 
               var event = await OutlookEventSelectorModal.selectEvent({ date: DateTime.now() });
               if (event == null)
@@ -105,7 +105,10 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               }
               ctx.value.modified = true;
               forceUpdate();
-            }}>{<FontAwesomeIcon icon='cloud' color="#0071ca" title={ProtocolMessage.ImportFromOutlookEvent.niceToString()} />} </button>}
+            }}
+              title={ProtocolMessage.ImportFromOutlookEvent.niceToString()}>
+              {<FontAwesomeIcon aria-hidden={true} icon='cloud' color="#0071ca" />}
+            </button>}
           />
 
           <CheckboxLine ctx={ctx3.subCtx(w => w.isConfidential)} inlineCheckbox="block" />
@@ -200,7 +203,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             property: p => p.index,
             header: <span>{ctx.niceName(a => a.agenda[0].element.index)}
               {ctx.value.agenda.some((ap, i) => ap.element.index != (i + 1)) &&
-                <button className={classes("btn btn-sm btn-outline-warning ms-2")}
+                <button type="button" className={classes("btn btn-sm btn-outline-warning ms-2")}
                   onClick={e => {
                     e.preventDefault();
                     Operations.API.executeLite(toLite(ctx.value), MeetingProtocolOperation.FixIndexes).then(pr => {
@@ -208,7 +211,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                     });
                   }}
                   title={ProtocolMessage.FixIndexes.niceToString()}>
-                  {<FontAwesomeIcon icon={"wrench"} />}
+                  {<FontAwesomeIcon aria-hidden={true} icon={"wrench"} />}
                 </button>
               }
             </span>,

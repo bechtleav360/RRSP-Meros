@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { DropdownButton, Dropdown } from 'react-bootstrap'
 import * as d3 from 'd3'
-import { StyleContext, TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, FormControlReadonly, EntityDetail, EntityCombo, DateTimeLine, EnumLine, TextBoxLine, CheckboxLine, TimeLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, FormControlReadonly, EntityDetail, EntityCombo, DateTimeLine, EnumLine, TextBoxLine, CheckboxLine } from '@framework/Lines'
 import { FindOptions, OrderOption, EntityLink } from '@framework/Search'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { toLite, getMixin, is, JavascriptMessage, Lite, SaveChangesMessage, EntityControlMessage, getToString } from '@framework/Signum.Entities';
@@ -24,23 +24,23 @@ import MessageModal from '@framework/Modals/MessageModal'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { classes, Dic, softCast } from '@framework/Globals'
 import { useDayDragAndDrop } from '../useDragAndDropDay'
-import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations'
+import { OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
-import { BillableEmbedded, OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogState } from '../Meros.WorkLogs'
+import { OulookEventInfoEmbedded, SortTasksBy, TaskBudgetMessage, TaskWorkLogMixin, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectState } from '../../Meros.Project/Meros.Project'
-import { LabelEntity, LabelLiteModel, ProjectTaskMixin, TaskEntity, TaskMessage, TaskState } from '../../Meros.Tasks/Meros.Tasks'
+import { DomainTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
 import { CurrentBillableRule, getOrderPositionTypeToColor, RenderWorkLogState, WorkLogsClient } from '../WorkLogsClient'
-import { BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts'
+import { BillingRuleEntity } from '../Scripts/Meros.WorkLogs.Scripts'
 import { UserWorkLogMixin, TypicalDayEmbedded } from '../Meros.WorkLogs'
-import { FilterGroupOption } from '@framework/FindOptions'
 import { OrderPositionInfo } from './OrderPositionInfo'
-import { OrderPositionEntity, OrderPositionType, OrderProjectEntity, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
+import { OrderPositionEntity, OrderProjectEntity, OrderTimeCategoryEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { LocalStorageCall, TeamsImporterModal } from './TeamCallsImporter'
 import SelectorModal from '@framework/SelectorModal'
+import { LinkButton } from '@framework/Basics/LinkButton'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.JSX.Element {
 
@@ -54,8 +54,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
   const workedHours = Finder.useInDB(ctx.value.task, TaskEntity.token(t => t.entity).expression<number>("WorkedHours"), [ctx.value.task]);
 
-  const project = task?.project;
-  const workLogCommentMandatory = Finder.useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
+  const project = task?.domain;
+  const workLogCommentMandatory = Finder.useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory));
 
   const tfsProjects = useAPI(() => p.ctx.value.user == null ? Promise.resolve(null) : TasksClient.TFS_API.tfsProjects(p.ctx.value.user).then(res => res ?? null), [p.ctx.value.user?.id]);
 
@@ -147,16 +147,19 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
   var eocSetOrderPosition = EntityOperationContext.fromTypeContext(ctx, WorkLogOperation.SetOrderPosition);
   var eocRecalculate = EntityOperationContext.fromTypeContext(ctx, WorkLogOperation.RecalculateBillable);
 
+  var dateToken = TaskEntity.token(a => a.entity).expression(sortTasksBy == "SortByMyLastWorkLogs" ? "MyLastWorkLog" : "MyLastTransition");
+
   const user = useRetrieveUser(ctx.value.user);
   const fo: (p: { withAlwaysOnTop: boolean }) => FindOptions = p => ({
     queryName: TaskEntity,
     filterOptions: [
-      { token: TaskEntity.token(a => a.entity.project!.entity!.state), value: ProjectState.value("Active") },      
+      { token: TaskEntity.token(a => a.entity.domain!.entity).cast(ProjectEntity).append(p => p.state), value: ProjectState.value("Active") },
+      { token: dateToken, operation: "DistinctTo" },      
     ],
     orderOptions: ([
       p.withAlwaysOnTop ? { token: TaskEntity.token(a => a.entity.alwaysOnTop), orderType: "Descending" } as OrderOption : undefined,
       {
-        token: TaskEntity.token(a => a.entity).expression(sortTasksBy == "SortByMyLastWorkLogs" ? "MyLastWorkLog" : "MyLastTransition"),
+        token: dateToken,
         orderType: "Descending"
       },
       { token: TaskEntity.token(a => a.entity.title), orderType: "Descending" }
@@ -170,6 +173,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
     return str ? JSON.parse(str) as LocalStorageCall[] : undefined;
   }, [p.ctx.value.date, teamsVersion]);
+
+  var tm = task && getMixin(task, TaskWorkLogMixin);
 
   return (
     <div style={{ width: "fint-content" }} >
@@ -185,14 +190,14 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
       <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={forceUpdate} extraButtons={() => eocCloneUsers &&
         <OperationButton eoc={eocCloneUsers} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
-          <FontAwesomeIcon icon="clone" />
+          <FontAwesomeIcon aria-hidden={true} icon="clone" />
         </OperationButton>} />
       <EntityLine ctx={ctx.subCtx(w => w.task)}        
         onChange={async (e) => {
 
           var info = !ctx.value.task ? null : await Finder.inDBMany(ctx.value.task, {
-            align15Mins: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.alignNewWorklogsToSlotsOf15Mins),
-            commentMandatory: TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory),
+            align15Mins: TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.alignNewWorklogsToSlotsOf15Mins),
+            commentMandatory: TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory),
             title: TaskEntity.token(a => a.entity.title),
             hasCommentList: TaskEntity.token(a => a.entity.selectWorkLogCommentFromList)
           });
@@ -235,8 +240,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
                   }}>{SortTasksBy.niceToString(stb)}</Dropdown.Item>)}
               </DropdownButton>
             </div>
-            {task?.budget && workedHours != null && <div style={{ color: workedHours / task.budget.hours >= 0.8 ? "orange" : "green" }}>
-              {TaskMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, task.budget.hours, toNumberFormat("0.00").format(task.budget.hours - (workedHours ?? 0)))}
+            {task && tm && tm.budget && workedHours != null && <div style={{ color: workedHours / tm.budget.hours >= 0.8 ? "orange" : "green" }}>
+              {TaskBudgetMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, tm.budget.hours, toNumberFormat("0.00").format(tm.budget.hours - (workedHours ?? 0)))}
             </div>}
             <OrderPositionInfo task={ctx.value.task} user={ctx.value.user} deps={[ctx.value.ticks]} />
           </>} />
@@ -245,7 +250,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         <div className="col-sm-6">
           <DateTimeLine ctx={ctx2.subCtx(w => w.date)} onChange={forceUpdate} extraButtons={() => eocCloneDates &&
             <OperationButton eoc={eocCloneDates} outline={false} variant={null!} className="sf-line-button btn input-group-text sf-create">
-              <FontAwesomeIcon icon="clone" />
+              <FontAwesomeIcon aria-hidden={true} icon="clone" />
             </OperationButton>} />
         </div>
       </div>
@@ -269,14 +274,14 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       {task?.selectWorkLogCommentFromList ? <EnumLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
         optionItems={task?.commentList?.split('\n').map(l => l)}
         extraButtons={() =>
-          <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
-            <FontAwesomeIcon icon={"language"} />
+          <button type="button" onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
+            <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
         helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
       /> : <TextBoxLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
         extraButtons={() =>
-          <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
-            <FontAwesomeIcon icon={"language"} />
+          <button type="button" onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
+            <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
         helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
       /> }
@@ -287,11 +292,11 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
             <a href={ctx.value.eventInfo?.webUrl} target="_blank">{ctx.value.eventInfo?.subject}</a>
           </FormControlReadonly>
           {!ctx.readOnly &&
-            <a href="#" className={classes("sf-line-button", "sf-remove", "btn input-group-text")}
-              onClick={e => { e.preventDefault(); ctx.value.eventInfo = null; ctx.value.modified = true; forceUpdate(); }}
+            <LinkButton className={classes("sf-line-button", "sf-remove", "btn input-group-text")}
+              onClick={e => { ctx.value.eventInfo = null; ctx.value.modified = true; forceUpdate(); }}
               title={ctx.titleLabels ? EntityControlMessage.Remove.niceToString() : undefined}>
               {EntityBaseController.getRemoveIcon()}
-            </a>
+            </LinkButton>
           }
         </div>}
       </FormGroup>
@@ -327,31 +332,30 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         />}
 
       <div ref={setContainer} style={{ minHeight: 12 * hourHeight }}>
-        {size && user && <WorkDayDiagram ctx={ctx} size={size} project={project ?? undefined} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} teamCalls={teamCalls} />}
+        {size && user && <WorkDayDiagram ctx={ctx} size={size} project={project ? project as Lite<ProjectEntity> : undefined} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} teamCalls={teamCalls} />}
       </div>
       <div className="row mt-2">
         <div className="col-sm-5 offset-sm-1 pt-1 pb-1">
           {AzureADClient.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
-            label={<span>Show {<FontAwesomeIcon icon={"calendar-days"} style={{ fontSize: "16px", color: "#1177cf" }} />} Outlook Events</span>}
+            label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={"calendar-days"} style={{ fontSize: "16px", color: "#1177cf" }} />} Outlook Events</span>}
             onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; workDayModel.showTeamsCalls = false; forceUpdate(); }} inlineCheckbox />
           }
           {tfsProjects === null ? null :
             <div className="pt-1">
             <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showGitCommits)}
-                label={<span>Show {<FontAwesomeIcon icon={["fab", "git"]} style={{ fontSize: "20px" }} />} commits {tfsProjects === undefined ? <small className="text-muted"> {JavascriptMessage.loading.niceToString()}</small> : <small className="text-muted">{Dic.getKeys(tfsProjects.projectGuids).length} projects, {Dic.getValues(tfsProjects.projectGuids).sum()} repos</small>}</span>}
+                label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={["fab", "git"]} style={{ fontSize: "20px" }} />} commits {tfsProjects === undefined ? <small className="text-muted"> {JavascriptMessage.loading.niceToString()}</small> : <small className="text-muted">{Dic.getKeys(tfsProjects.projectGuids).length} projects, {Dic.getValues(tfsProjects.projectGuids).sum()} repos</small>}</span>}
                 onChange={() => { workDayModel.compareWithUser = null; workDayModel.showEvents = false; workDayModel.showTeamsCalls = false; forceUpdate(); }} inlineCheckbox />
             </div>
           }
           {<div className="pt-1">
             <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showTeamsCalls)}
-              label={<span>Show {<FontAwesomeIcon icon={["fas", "users"]} style={{ color: "#4e56bd" }} />} Teams Calls <small className="text-muted">({teamCalls?.length ?? 0} calls)</small> 
-                <small className="text-muted ms-1"><a href="#" onClick={async e => {
-                  e.preventDefault();
+              label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={["fas", "users"]} style={{ color: "#4e56bd" }} />} Teams Calls <small className="text-muted">({teamCalls?.length ?? 0} calls)</small>
+                <small className="text-muted ms-1"><LinkButton title={undefined} onClick={async e => {
                   if (await TeamsImporterModal.show())
                     updateTeamsVersion();
                   forceUpdate();
-                }}>{WorkDayModelMessage.Import.niceToString()}</a></small></span>}
+                }}>{WorkDayModelMessage.Import.niceToString()}</LinkButton></small></span>}
                 onChange={async () => {
                   workDayModel.compareWithUser = null; workDayModel.showEvents = false; workDayModel.showGitCommits = false;
                   forceUpdate();
@@ -475,9 +479,9 @@ export function WorkDayDiagram(p: {
 
   const doubleTap = useDoubleTap<SVGElement>(handleDoubleClick)
 
-  function handleOtherWorkClick(event: React.MouseEvent, wh: WorkLogEntity) {
+  function handleOtherWorkClick(event: React.MouseEvent | React.KeyboardEvent, wh: WorkLogEntity) {
 
-    if (event.ctrlKey || event.button == 1) {
+    if (event.ctrlKey || (event as React.MouseEvent).button == 1) {
       Navigator.view(toLite(wh))
         .then(() => reload());
     }
@@ -507,7 +511,7 @@ export function WorkDayDiagram(p: {
     }
   }
 
-  function handleOnClickClone(e: React.MouseEvent<SVGGElement>, workLog: WorkLogEntity) {
+  function handleOnClickClone(e: React.MouseEvent | React.KeyboardEvent, workLog: WorkLogEntity) {
 
     if (log.isNew) {
       log.startTime = workLog.startTime;
@@ -752,7 +756,7 @@ export function WorkDayDiagram(p: {
     promise.then(task => {
 
       var mandatory = task == null ? Promise.resolve(true) :
-        Finder.inDB(task, TaskEntity.token(a => a.entity.project.entity).mixin(ProjectTaskMixin).append(p => p.workLogCommentMandatory));
+        Finder.inDB(task, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory));
 
       var comment = (c.comment.tryBefore("\n") ?? c.comment)?.trim();
 
@@ -840,7 +844,8 @@ export function WorkDayDiagram(p: {
       onPointerDown={dd.handlePointerDown}
       onPointerMove={dd.handlePointerMove}
       onPointerUp={dd.handlePointerUp}
-      onClick={doubleTap.onClick}>
+      onClick={doubleTap.onClick}
+      role="img">
 
       <TypicalDay x={xRule.start('content')} width={xRule.size('content')} baseY={yRule.start('content')} maxY={y(maxHour)} typicalDay={typicalDay} yTime={yTime} />
 
@@ -1301,11 +1306,11 @@ function getUserLite(dityOid: string): Promise<Lite<UserEntity> | string> {
 export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isExtension }: {
   className: string, title: string, project?: Lite<ProjectEntity>, comment?: string,
   x: number, y: number, width: number, height: number,
-  onClick?: (e: React.MouseEvent<SVGGElement>) => void;
+  onClick?: (e: React.MouseEvent | React.KeyboardEvent) => void;
   overlaps?: boolean,
   button?: "regular" | "solid",
   buttonAlignment?: "right" | "left" | undefined,
-  onButtonClick?: (e: React.MouseEvent<SVGGElement>) => void;
+  onButtonClick?: (e: React.MouseEvent | React.KeyboardEvent) => void;
   showCircleButtons?: boolean;
   leftColor?: string;
   isExtension?: boolean;
@@ -1320,8 +1325,22 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
     width -= 5;
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onClick?.(e);
+    }
+  };
+
+  const handleButtonKeyDown = (e: React.KeyboardEvent<SVGPathElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onButtonClick?.(e);
+    }
+  };
+
   return (
-    <g className={className} onClick={onClick}>
+    <g className={className} role="button" tabIndex={0} cursor="pointer" onClick={onClick} onKeyDown={handleKeyDown}>
       <rect x={x} width={width} y={y} height={height} stroke-dasharray={isExtension ? "10 5" : undefined} style={{ stroke: overlaps ? "red" : undefined }} />
       {leftColor && <rect x={x - 2} width={2} y={y} height={height} fill={leftColor} stroke={leftColor} className="billable" />}
       {height > 12 && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - 40} style={{ fontSize: "12px" }}>{title}</TextEllipsis>}
@@ -1332,8 +1351,8 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
       {comment && height > 31 && <TextEllipsis style={{ fill: "black", fontSize: "12px" }} transform={translate(x, y - 4)} x={textXMargin} y={31} maxWidth={width - textXMargin}>{comment}</TextEllipsis>}
       {button && <>
         <path transform={translate(x + xOffset + 1, y) + scale(.05, .05)} enableBackground="true"
-          d={iconButton as string} onClick={onButtonClick} />
-        <rect className="copy" x={x + xOffset + 1} width={24} y={y} height={24} onClick={onButtonClick} />
+          d={iconButton as string} onClick={onButtonClick} role="button" tabIndex={0} cursor="pointer" onKeyDown={handleButtonKeyDown} />
+        <rect className="copy" x={x + xOffset + 1} width={24} y={y} height={24} onClick={onButtonClick} role="button" tabIndex={0} cursor="pointer" onKeyDown={handleButtonKeyDown} />
       </>}
       <title>{title + (comment ? "\n" + comment : "")}</title>
       {showCircleButtons ?

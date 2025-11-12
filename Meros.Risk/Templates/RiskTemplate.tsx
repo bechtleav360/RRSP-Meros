@@ -12,20 +12,20 @@ export default function ProjectRiskTemplate(p: { ctx: TypeContext<RiskTemplateEn
   return (
     <div>
       <EntityLine ctx={ctx.subCtx(w => w.domain)} readOnly />
-      <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
+      {ProjectEntity.isLite(ctx.value.domain) && <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
         queryName: CustomerEntity,
         filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
-      }}/>
+      }} />}
       <EntityLine ctx={ctx.subCtx(w => w.template)}
         findOptions={{
           queryName: WordTemplateEntity,
-          filterOptions: [{ token: WordTemplateEntity.token(a => a.query).getToString(), value: ProjectEntity.typeName, frozen: true }]
+          filterOptions: [{ token: WordTemplateEntity.token(a => a.query).getToString(), value: ctx.value.domain.EntityType, frozen: true }]
         }}
       />
       <EntityLine ctx={ctx.subCtx(w => w.onlyPercentTemplate)}
         findOptions={{
           queryName: WordTemplateEntity,
-          filterOptions: [{ token: WordTemplateEntity.token(a => a.query).getToString(), value: ProjectEntity.typeName, frozen: true }]
+          filterOptions: [{ token: WordTemplateEntity.token(a => a.query).getToString(), value: ctx.value.domain.EntityType, frozen: true }]
         }}
       />
     </div>

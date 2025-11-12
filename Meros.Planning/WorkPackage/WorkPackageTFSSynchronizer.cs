@@ -34,10 +34,10 @@ public partial class WorkPackageTFSSynchronizer
     {
         this.project = proj.Retrieve();
 
-        if (project.Mixin<ProjectTaskMixin>().SyncIntegration == null)
-            throw new ApplicationException($"Project {project} has not {ModifiableEntity.NicePropertyName(() => project.Mixin<ProjectTaskMixin>().SyncIntegration)} set");
+        if (project.Mixin<DomainTaskMixin>().SyncIntegration == null)
+            throw new ApplicationException($"Project {project} has not {ModifiableEntity.NicePropertyName(() => project.Mixin<DomainTaskMixin>().SyncIntegration)} set");
 
-        projectName = project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName;
+        projectName = project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName;
 
         if (syncConfig.TFS == null)
             throw new ApplicationException(WorkPackageMessage.TFSSettingInSyncConfigurationIsEmpty.NiceToString());
@@ -52,7 +52,7 @@ public partial class WorkPackageTFSSynchronizer
 
         AuthenticationHeaderValue authenticationHeader;
         VssCredentials creds = new VssBasicCredential(string.Empty, pat.PersonalAccessToken);
-        VssConnection connection = new VssConnection(new Uri(project.Mixin<ProjectTaskMixin>().SyncIntegration!.Url), creds);
+        VssConnection connection = new VssConnection(new Uri(project.Mixin<DomainTaskMixin>().SyncIntegration!.Url), creds);
         authenticationHeader = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.ASCII.GetBytes(string.Format("{0}:{1}", "", pat.PersonalAccessToken))));
         this.connection = connection;
 
@@ -107,7 +107,7 @@ public partial class WorkPackageTFSSynchronizer
         {
             Query = "SELECT [State], [Title], [Tags] " +
                     "FROM WorkItems " +
-                    "WHERE [System.TeamProject] = '" + project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName + "' " +
+                    "WHERE [System.TeamProject] = '" + project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName + "' " +
                     $"AND [System.ChangedDate] >= '{minDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
                     $"AND [System.ChangedDate] <= '{maxDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
             "ORDER BY [State] Asc, [Changed Date] Desc"

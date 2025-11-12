@@ -33,7 +33,7 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }): 
       findOptions={{
         queryName: WorkLogEntity,
         includeDefaultFilters: false,
-        filterOptions: [{ token: WorkLogEntity.token(a => a.task!.entity!.project), value: ctx.value }]
+        filterOptions: [{ token: WorkLogEntity.token(a => a.task!.entity!.domain), value: ctx.value }]
       }}
       valueToken={WorkLogEntity.token(a => a.duration).sum()}
       label={WorkLogEntity.tryTypeInfo()?.nicePluralName}
@@ -44,7 +44,7 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }): 
         queryName: WorkLogEntity,
         includeDefaultFilters: false,
         filterOptions: [
-          { token: WorkLogEntity.token(a => a.task!.entity!.project), value: ctx.value },
+          { token: WorkLogEntity.token(a => a.task!.entity!.domain), value: ctx.value },
           { token: WorkLogEntity.token(a => a.entity.billable), operation: "DistinctTo", value: null },
         ]
       }}
@@ -57,7 +57,7 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }): 
         queryName: WorkLogEntity,
         includeDefaultFilters: false,
         filterOptions: [
-          { token: WorkLogEntity.token(a => a.task!.entity!.project), value: ctx.value },
+          { token: WorkLogEntity.token(a => a.task!.entity!.domain), value: ctx.value },
           { token: WorkLogEntity.token(a => a.entity.billable), value: null },
         ]
       }}

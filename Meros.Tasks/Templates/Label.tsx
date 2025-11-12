@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { LabelEntity, LabelMessage, ProjectTaskMixin, TaskEntity } from '../Meros.Tasks'
+import { LabelEntity, LabelMessage, DomainTaskMixin, TaskEntity } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, EntityCombo, CheckboxLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { useForceUpdate } from '@framework/Hooks';
@@ -14,13 +14,13 @@ export default function Label(p: { ctx: TypeContext<LabelEntity> }): React.JSX.E
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var isIteration = ctx.value.type?.kind == "Iteration";
-  var projectLabelTypes = Finder.useInDBList(ctx.value.project, ProjectEntity.token(p => p.entity).mixin(ProjectTaskMixin).append(p => p.labelTypes).element(), [ctx.value.project]);
+  var projectLabelTypes = Finder.useInDBList(ctx.value.domain, ProjectEntity.token(p => p.entity).mixin(DomainTaskMixin).append(p => p.labelTypes).element(), [ctx.value.domain]);
   
   return (
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(b => b.project)} readOnly={!ctx.value.isNew} />
+          <EntityLine ctx={ctx.subCtx(b => b.domain)} readOnly={!ctx.value.isNew} />
         </div>
         <div className="col-sm-6">
           <EntityCombo ctx={ctx.subCtx(b => b.type)} onChange={forceUpdate}

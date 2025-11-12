@@ -15,7 +15,7 @@ public static class RequirementLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        sb.Include<ProjectRequirementEntity>()
+        sb.Include<RequirementEntity>()
             .WithIndex(e => e.RouteId)
             .WithQuery(() => e => new
             {
@@ -26,7 +26,7 @@ public static class RequirementLogic
                 e.Title,
                 e.Domain,
             });
-        ProjectRequirementGraph.Register();
+        RequirementGraph.Register();
 
         sb.Include<EstimationSizeEntity>()
               .WithSave(SizeOperation.Save)
@@ -41,11 +41,11 @@ public static class RequirementLogic
               });
     }
 
-    public class ProjectRequirementGraph : Graph<ProjectRequirementEntity>
+    public class RequirementGraph : Graph<RequirementEntity>
     {
         public static void Register()
         {
-            new Execute(ProjectRequirementOperation.Save)
+            new Execute(RequirementOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -55,18 +55,18 @@ public static class RequirementLogic
                 },
             }.Register();
 
-            new Execute(ProjectRequirementOperation.CreateSibling)
+            new Execute(RequirementOperation.CreateSibling)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, args) =>
                 {
-                    var sibling = args.GetArg<Lite<ProjectRequirementEntity>>().Retrieve();
+                    var sibling = args.GetArg<Lite<RequirementEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
                 },
             }.Register();
 
-            new Execute(ProjectRequirementOperation.Move)
+            new Execute(RequirementOperation.Move)
             {
                 Execute = (e, args) =>
                 {
@@ -75,7 +75,7 @@ public static class RequirementLogic
                 },
             }.Register();
 
-            new Delete(ProjectRequirementOperation.Delete)
+            new Delete(RequirementOperation.Delete)
             {
                 Delete = (e, _) =>
                 {
@@ -90,7 +90,6 @@ public static class RequirementLogic
         public int RowNumber { get; set; }
         public string? RouteId { get; set; }
         public RequirementScope? InOut { get; set; }
-        public DateTime? CreationDate { get; set; }
         public string? Source { get; set; }
         public RequirementType? Type { get; set; }
         public RequirementPriority? Priority { get; set; }
@@ -111,14 +110,14 @@ public static class RequirementLogic
 
         var estimations = Database.Query<EstimationSizeEntity>().ToDictionary(s => s.ToString());
         
-        var goals = Database.Query<GoalEntity>().Where(g => g.Domain.Is(model.Project)).ToDictionary(g => g.RouteId!);
+        var goals = Database.Query<GoalEntity>().Where(g => g.Domain.Is(model.Domain)).ToDictionary(g => g.RouteId!);
 
         using (var ms = new MemoryStream(model.File.BinaryFile))
         using (var document = SpreadsheetDocument.Open(ms, false))
         {
             WorkbookPart workbookPart = document.WorkbookPart!;
 
-            WorksheetPart wsPart = document.GetWorksheetPartBySheetName(typeof(ProjectRequirementEntity).NicePluralName());
+            WorksheetPart wsPart = document.GetWorksheetPartBySheetName(typeof(RequirementEntity).NicePluralName());
 
             var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 
@@ -129,38 +128,31 @@ public static class RequirementLogic
                 result.ErrorCount = 0;
                 return result;
             }
-            var requirements = Database.Query<ProjectRequirementEntity>().Where(r => r.Domain.Is(model.Project)).ToDictionary(r => r.RouteId!);
+            var requirements = Database.Query<RequirementEntity>().Where(r => r.Domain.Is(model.Domain)).ToDictionary(r => r.RouteId!);
 
             List<RequirementImportDto> importedList = [];
 
-            for (int i = 2; i < rows.Count; i++)
-            {
-                var idCell = wsPart.CellByAddress($"B{i}");
-                var inOutCell = wsPart.CellByAddress($"C{i}");
-                var creationDateCell = wsPart.CellByAddress($"D{i}");
-                var sourceCell = wsPart.CellByAddress($"E{i}");
-                var typeCell = wsPart.CellByAddress($"F{i}");
-                var priorityCell = wsPart.CellByAddress($"G{i}");
-                var statusCell = wsPart.CellByAddress($"H{i}");
-                var titleCell = wsPart.CellByAddress($"I{i}");
-                var goalsCell = wsPart.CellByAddress($"J{i}");
-                var estimationCell = wsPart.CellByAddress($"K{i}");
-                var orderCell = wsPart.CellByAddress($"L{i}");
-                var descriptionCell = wsPart.CellByAddress($"M{i}");
-                var acceptanceCell = wsPart.CellByAddress($"N{i}");
-                var dependenciesCell = wsPart.CellByAddress($"O{i}");
+            foreach (var row in rows.Skip(1))
+            { 
+                var idCell = row.GetCell("B");
+                var inOutCell = row.GetCell("C");
+                var creationDateCell = row.GetCell("D");
+                var sourceCell = row.GetCell("E");
+                var typeCell = row.GetCell("F");
+                var priorityCell = row.GetCell("G");
+                var statusCell = row.GetCell("H    ");
+                var titleCell = row.GetCell("I");
+                var goalsCell = row.GetCell("J");
+                var estimationCell = row.GetCell("K");
+                var orderCell = row.GetCell("L");
+                var descriptionCell = row.GetCell("M");
+                var acceptanceCell = row.GetCell("N");
+                var dependenciesCell = row.GetCell("O");
 
-                RequirementImportDto item = new RequirementImportDto { RowNumber = i };
+                RequirementImportDto item = new RequirementImportDto { RowNumber = (int)row.RowIndex!.Value };
                 item.RouteId = idCell != null ? document.GetCellValue(idCell)?.Trim().Trim('.') : null;
                 if(inOutCell != null)
                     item.InOut = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementScope>(document.GetCellValue(inOutCell)?.Trim() ?? "");
-
-                if (creationDateCell != null)
-                {
-                    var cd = document.GetCellValue(creationDateCell);
-                    if (!cd.IsNullOrEmpty())
-                        item.CreationDate = ExcelExtensions.FromExcelDate(cd, DateTimeKind.Utc);
-                }
                 
                 if(sourceCell != null)
                     item.Source = document.GetCellValue(sourceCell)?.Trim();
@@ -194,7 +186,7 @@ public static class RequirementLogic
                 if (!item.RouteId.IsNullOrEmpty())
                     importedList.Add(item);
                 else
-                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(item.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.RouteId).NiceName()));
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(item.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.RouteId).NiceName()));
             }
 
             var duplicatedIds = importedList.GroupBy(d => d.RouteId!.Trim('.')).Where(gr => gr.Count() > 1).ToList();
@@ -208,7 +200,7 @@ public static class RequirementLogic
             foreach (var dto in importedList)
             {
                 if (!dto.InOut.HasValue)
-                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.InOut).NiceName()));
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.InOut).NiceName()));
 
                 if (dto.RouteId!.Contains('.'))
                 {
@@ -229,10 +221,10 @@ public static class RequirementLogic
                 }
 
                 if (!dto.InOut.HasValue)
-                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.InOut).NiceName()));
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.InOut).NiceName()));
 
                 if (dto.Title.IsNullOrEmpty())
-                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((ProjectRequirementEntity r) => r.Title).NiceName()));
+                    AddError(result, PSCMessage.Row01IsNotSet.NiceToString(dto.RowNumber, ReflectionTools.GetPropertyInfo((RequirementEntity r) => r.Title).NiceName()));
 
                 if (dto.Goals.Count > 0)
                 {
@@ -266,7 +258,6 @@ public static class RequirementLogic
                     var node = requirements.GetValueOrDefault(dto.RouteId + ".");
                     if (node != null)
                     {
-                        node.CreationDate = dto.CreationDate ?? Clock.Now;
                         node.Type = dto.Type;
                         node.Priority = dto.Priority;
                         node.Status = dto.Status;
@@ -282,13 +273,13 @@ public static class RequirementLogic
                     }
                     else
                     {
-                        Lite<ProjectRequirementEntity>? parent = dto.RouteId!.Contains('.') ? requirements.GetValueOrDefault(dto.RouteId.BeforeLast(".") + ".")?.ToLite() : null;
+                        Lite<RequirementEntity>? parent = dto.RouteId!.Contains('.') ? requirements.GetValueOrDefault(dto.RouteId.BeforeLast(".") + ".")?.ToLite() : null;
 
-                        node = new ProjectRequirementEntity
+                        node = new RequirementEntity
                         {
-                            Domain = model.Project,
+                            Domain = model.Domain,
                             Parent = parent,
-                            CreationDate = dto.CreationDate ?? Clock.Now,
+                            CreationDate = Clock.Now,
                             Type = dto.Type,
                             Priority = dto.Priority,
                             Status = dto.Status,
@@ -305,7 +296,7 @@ public static class RequirementLogic
                         isNew = true;
                     }
 
-                    using (OperationLogic.AllowSave<ProjectRequirementEntity>())
+                    using (OperationLogic.AllowSave<RequirementEntity>())
                         node.Save();
                     if (isNew)
                         requirements.Add(node.RouteId!, node);
@@ -318,14 +309,13 @@ public static class RequirementLogic
                     var node = requirements.GetOrThrow(dto.RouteId + ".");
                     node.Dependencies = dto.Dependencies.Select(r => requirements.GetOrThrow(r.Trim('.') + '.').ToLite()).ToMList();
 
-                    using (OperationLogic.AllowSave<ProjectRequirementEntity>())
+                    using (OperationLogic.AllowSave<RequirementEntity>())
                         node.Save();
                 }
 
                 if (result.ImportedCount > 0)
                 {
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());                    
-                    pd.Add($"{TypeLogic.GetCleanName(typeof(ProjectRequirementEntity))}{model.Project.Id}", ["Null"]);
+                    PSCServer.AddIds(typeof(RequirementEntity), model.Domain, [null]);
                 }
 
                 tr.Commit();
@@ -339,11 +329,6 @@ public static class RequirementLogic
     {
         result.ErrorCount++;
         result.Errors.Add(error);
-    }
-
-    public static SpreadSheet.Cell? CellByAddress(this WorksheetPart worksheetPart, string cellAddress)
-    {
-        return worksheetPart.Worksheet.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
     }
 }
 

@@ -33,6 +33,8 @@ import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.Work
 import { billableLeftColor } from '../../Meros.WorkLogs/WorkLogsClient'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine'
 import ProjectMember from '../../Meros.Project/Templates/Member'
+import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 interface PlanPack {
   lastVersion: string;
@@ -279,7 +281,7 @@ export default function ResourcePlanningPage(): React.JSX.Element {
           message: <div>
             <p>{ResourcePlanMessage.ThereAreSomeUnsavedPlansContinueAnyway.niceToString()}</p>
           </div>,
-          buttonContent: b => b == "yes" ? <span><FontAwesomeIcon icon={"arrow-rotate-left"} />&nbsp;{ResourcePlanMessage.LoseChangesAndContinue.niceToString()}</span> : undefined,
+          buttonContent: b => b == "yes" ? <span><FontAwesomeIcon aria-hidden={true} icon={"arrow-rotate-left"} />&nbsp;{ResourcePlanMessage.LoseChangesAndContinue.niceToString()}</span> : undefined,
           buttons: "yes_cancel",
         });
 
@@ -375,9 +377,10 @@ export default function ResourcePlanningPage(): React.JSX.Element {
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
-            </a>
+            <LinkButton className="me-1"
+              title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
+            </LinkButton>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={e => {
               confirmMakeChanges(e.oldValue, e.newValue).then(r => {
@@ -386,16 +389,16 @@ export default function ResourcePlanningPage(): React.JSX.Element {
                 forceUpdate();
               })
             }} />
-            <a href="#" onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
-            </a>
+            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
+            </LinkButton>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
-            </a>
+            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
+            </LinkButton>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={e => {
               confirmMakeChanges(e.newValue, e.oldValue).then(r => {
                 if (!r)
@@ -403,21 +406,21 @@ export default function ResourcePlanningPage(): React.JSX.Element {
                 forceUpdate();
               })
             }} />
-            <a href="#" onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
-            </a>
+            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
+            </LinkButton>
           </div>
         </div>
       </div>}
       {dayPlans && <div className="my-2">
-        <button className="btn btn-primary me-2" onClick={handleSavePlan}> {ResourcePlanMessage.SavePlans.niceToString()} </button>
+        <button type="button" className="btn btn-primary me-2" onClick={handleSavePlan}> {ResourcePlanMessage.SavePlans.niceToString()} </button>
         {canSeeOrders && <div className="d-inline-block"
           title={(model.viewType != "Monthly" || model.valueType == 'TypicalDay') ? ResourcePlanMessage.ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay.niceToString() : undefined}>
-          <button className="btn btn-secondary mx-2" onClick={handleExportPlanToExcel} disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} >{ResourcePlanMessage.ExportToExcel.niceToString()} </button>
+          <button type="button" className="btn btn-secondary mx-2" onClick={handleExportPlanToExcel} aria-disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} disabled={model.viewType != "Monthly" || model.valueType == 'TypicalDay'} >{ResourcePlanMessage.ExportToExcel.niceToString()} </button>
         </div>}
-        <a style={{ float: 'right' }} href="#" onClick={e => { e.preventDefault(); setShowFilter(!showFilter); }} >
-          <FontAwesomeIcon icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"} title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} />
-        </a>
+        <LinkButton style={{ float: 'right' }} title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} aria-label={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()} onClick={e => { setShowFilter(!showFilter); }} >
+          <FontAwesomeIcon aria-hidden="true" icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"} />
+        </LinkButton>
 
       </div>}
       {dayPlans && contracts && <ResourcePlanner
@@ -971,7 +974,7 @@ function ResourcePlanner(p: {
         message: <div>
           <p>{ResourcePlanMessage.AreYouSureYouWantToRemove0ProjectFrom1Group.niceToString(getToString(project), getToString(model.userOrGroup))}</p>
         </div>,
-        buttonContent: b => b == "yes" ? <span><FontAwesomeIcon icon={"circle-minus"} />&nbsp;{ResourcePlanMessage.RemoveProjectFromGroup.niceToString()}</span> : undefined,
+        buttonContent: b => b == "yes" ? <span><FontAwesomeIcon aria-hidden={true} icon={"circle-minus"} />&nbsp;{ResourcePlanMessage.RemoveProjectFromGroup.niceToString()}</span> : undefined,
         buttons: "yes_cancel",
       });
 
@@ -1023,8 +1026,8 @@ function ResourcePlanner(p: {
                 value: f.isAbsence
               } : undefined,
               f.allWorkLogs || f.isAbsence ? undefined :
-                f.project ? { token: WorkLogEntity.token(a => a.task.entity?.project), value: f.project } :
-                  { token: WorkLogEntity.token(a => a.task.entity?.project), operation: 'IsNotIn', value: projects! },
+                f.project ? { token: WorkLogEntity.token(a => a.task.entity?.domain), value: f.project } :
+                  { token: WorkLogEntity.token(a => a.task.entity?.domain), operation: 'IsNotIn', value: projects! },
               { token: WorkLogEntity.token(a => a.date), operation: "GreaterThanOrEqual", value: range.start },
               { token: WorkLogEntity.token(a => a.date), operation: "LessThanOrEqual", value: range.end },
               (!f.label && f.project) ? { token: WorkLogEntity.token(a => a.task.entity!.labels).all().append(l => l.forPlanning), value: false } : undefined,
@@ -1041,16 +1044,21 @@ function ResourcePlanner(p: {
             valueToken={WorkLogEntity.token(a => a.entity).expression("Cost").sum()}
             isLink
             initialValue={worklogCost}
-            onRender={(val, controller) => <span className="sf-pointer me-1" onClick={controller.handleClick} title={WorkLogEntity.nicePluralName()}
-              style={{
-                color: billableLeftColor,
-                padding: "0px 5px",
-                whiteSpace: "nowrap",
-                border: "1px solid var(--bs-border-color)",
-                backgroundColor: 'var(--bs-body-bg)'
-              }}>
+            onRender={(val, controller) =>
+              <button
+                type="button"
+                className="px-1 bg-transparent"
+                onClick={controller.handleClick}
+                title={WorkLogEntity.nicePluralName()}
+                style={{
+                  color: billableLeftColor,
+                  padding: "0px 5px",
+                  whiteSpace: "nowrap",
+                  border: "1px solid var(--bs-border-color)",
+                  backgroundColor: 'var(--bs-body-bg)'
+                }}>
               <small>{val == null ? "…" : format.format(val)} €</small>
-            </span>}
+            </button>}
           />}
 
           <SearchValue findOptions={{
@@ -1070,8 +1078,8 @@ function ResourcePlanner(p: {
                 value: f.isAbsence
               } : undefined,
               f.allWorkLogs || f.isAbsence ? undefined :
-                f.project ? { token: WorkLogEntity.token(a => a.task.entity?.project), value: f.project } :
-                  { token: WorkLogEntity.token(a => a.task.entity?.project), operation: 'IsNotIn', value: projects! },
+                f.project ? { token: WorkLogEntity.token(a => a.task.entity?.domain), value: f.project } :
+                  { token: WorkLogEntity.token(a => a.task.entity?.domain), operation: 'IsNotIn', value: projects! },
               { token: WorkLogEntity.token(a => a.date), operation: "GreaterThanOrEqual", value: range.start },
               { token: WorkLogEntity.token(a => a.date), operation: "LessThanOrEqual", value: range.end },
               (!f.label && f.project) ? { token: WorkLogEntity.token(a => a.task.entity!.labels).all().append(l => l.forPlanning), value: false } : undefined,
@@ -1088,14 +1096,19 @@ function ResourcePlanner(p: {
             valueToken={WorkLogEntity.token(a => a.duration).sum()}
             isLink
             initialValue={worklogDuration}
-            onRender={(val, controller) => <span className="sf-pointer" onClick={controller.handleClick} title={WorkLogEntity.nicePluralName()}
-              style={{
-                backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
-                padding: "0px 5px",
-                border: "1px solid var(--bs-border-color)"
-              }}>
+            onRender={(val, controller) =>
+              <button
+                type="button"
+                className="px-1 bg-transparent"
+                onClick={controller.handleClick}
+                title={WorkLogEntity.nicePluralName()}
+                style={{
+                  backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
+                  padding: "0px 5px",
+                  border: "1px solid var(--bs-border-color)"
+                }}>
               <small>{val == null ? "…" : format.format(toValueType(val, f.user ? 1 : p.users.length, range.workingDays))}</small>
-            </span>}
+            </button>}
           />
 
         </div >
@@ -1105,10 +1118,10 @@ function ResourcePlanner(p: {
 
   function renderChevron(name: string) {
     return (
-      listHasManyUsers && <a href="#" onClick={() => setShowDetail({ ...showDetail, [name]: !showDetail[name] })}
+      listHasManyUsers && <LinkButton tabIndex={0} title={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} aria-label={showDetail[name] ? ResourcePlanMessage.CollapseDetails.niceToString() : ResourcePlanMessage.ExpandDetails.niceToString()} onClick={() => setShowDetail({ ...showDetail, [name]: !showDetail[name] })}
         style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }}>
-        <FontAwesomeIcon icon={showDetail[name] ? "chevron-down" : "chevron-right"} />&nbsp;
-      </a>
+        <FontAwesomeIcon aria-hidden="true" icon={showDetail[name] ? "chevron-down" : "chevron-right"} />&nbsp;
+      </LinkButton>
     );
   }
 
@@ -1130,10 +1143,10 @@ function ResourcePlanner(p: {
   }
 
 
-  function renderAvailableTime() {
+  function RenderAvailableTime() {
     return (
       <>
-        <tr>
+        <AccessibleRow>
           <td >
             <div className="d-flex justify-content-between">
               <span>
@@ -1141,7 +1154,7 @@ function ResourcePlanner(p: {
                 <strong> {DayPlanEntity.nicePropertyName(a => a.availableTime)} </strong>
               </span>
               {ranges.some(r => !r.isFullyAvailable && !r.isWeekend) && <button className="btn btn-sm btn-outline-warning" style={{ padding: "1px 5px" }} onClick={handleGetDefault} title={ResourcePlanMessage.GetDefault.niceToString()}>
-                <FontAwesomeIcon icon={"wand-magic"} />
+                <FontAwesomeIcon aria-hidden="true" icon={"wand-magic"} />
               </button>}
             </div>
           </td>
@@ -1179,11 +1192,11 @@ function ResourcePlanner(p: {
             })
           }
 
-        </tr >
+        </AccessibleRow >
 
         {
           showDetail['AvialableTime'] && listHasManyUsers && p.users.map(u =>
-            <tr key={u.id}>
+            <AccessibleRow key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1217,16 +1230,16 @@ function ResourcePlanner(p: {
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, label: null, isAbsence: null, allWorkLogs: true })}
                 </td>)
               })}
-            </tr>)
+            </AccessibleRow>)
         }
       </>
     );
   }
 
-  function renderHolidayAndAbsences() {
+  function RenderHolidayAndAbsences() {
     return (
       <>
-        <tr>
+        <AccessibleRow>
           <td  >
             <div className="d-flex justify-content-between">
               <span>
@@ -1251,31 +1264,30 @@ function ResourcePlanner(p: {
 
               return (
                 <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(dayPlans) }} >
-                  <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
-                    format={format}
-                    value={toValueType(rawHolidayAndAbscencesTime, p.users.length, range.workingDays)}
-                    onChange={val => handleChangeAbsenceTime(range, val ?? 0)}
-                    htmlAttributes={{
-                      style: {
-                        backgroundColor: gradient.getColor(range.availableTime ? rawHolidayAndAbscencesTime / range.availableTime : 0).toString(),
-                        opacity: range.isFullyAvailable ? undefined : 0,
-
-                      },
-                      title: `Holidays: ${toValueType(rawHolidayTime, p.users.length, range.workingDays)}\n` +
-                        `Outlook: ${toValueType(rawOutlookAbsenceTime, p.users.length, range.workingDays)}\n` +
-                        `Other: ${toValueType(rawOtherAbsenceTime, p.users.length, range.workingDays)}`
-                    }}
-                  />
+                  {range.isFullyAvailable &&
+                    <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
+                      format={format}
+                      value={toValueType(rawHolidayAndAbscencesTime, p.users.length, range.workingDays)}
+                      onChange={val => handleChangeAbsenceTime(range, val ?? 0)}
+                      htmlAttributes={{
+                        style: {
+                          backgroundColor: gradient.getColor(range.availableTime ? rawHolidayAndAbscencesTime / range.availableTime : 0).toString()
+                        },
+                        title: `Holidays: ${toValueType(rawHolidayTime, p.users.length, range.workingDays)}\n` +
+                          `Outlook: ${toValueType(rawOutlookAbsenceTime, p.users.length, range.workingDays)}\n` +
+                          `Other: ${toValueType(rawOtherAbsenceTime, p.users.length, range.workingDays)}`
+                      }}
+                    />}
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { label: null, isAbsence: true })}
                 </td>);
             })
           }
 
-        </tr >
+        </AccessibleRow >
 
         {
           showDetail['Holiday'] && listHasManyUsers && p.users.map(u =>
-            <tr key={u.id}>
+            <AccessibleRow key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1294,34 +1306,33 @@ function ResourcePlanner(p: {
                 var rawHolidayAndAbscencesTime = rawHolidayTime + rawOutlookAbsenceTime + rawOtherAbsenceTime;
 
                 return (<td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(dayPlans) }} >
-                  <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
-                    format={format}
-                    value={toValueType(rawHolidayAndAbscencesTime, 1, range.workingDays)}
-                    onChange={val => handleChangeAbsenceTime(range, val ?? 0, u)}
-                    htmlAttributes={{
-                      style: {
-                        backgroundColor: gradient.getColor(range.availableTime ? rawHolidayAndAbscencesTime / range.availableTime : 0).toString(),
-                        opacity: range.isFullyAvailable ? undefined : 0,
-
-                      },
-                      title: `Holidays: ${toValueType(rawHolidayTime, p.users.length, range.workingDays)}\n` +
-                        `Outlook: ${toValueType(rawOutlookAbsenceTime, p.users.length, range.workingDays)}\n` +
-                        `Other: ${toValueType(rawOtherAbsenceTime, p.users.length, range.workingDays)}`
-                    }}
-                  />
+                  {range.isFullyAvailable &&
+                    <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
+                      format={format}
+                      value={toValueType(rawHolidayAndAbscencesTime, 1, range.workingDays)}
+                      onChange={val => handleChangeAbsenceTime(range, val ?? 0, u)}
+                      htmlAttributes={{
+                        style: {
+                          backgroundColor: gradient.getColor(range.availableTime ? rawHolidayAndAbscencesTime / range.availableTime : 0).toString()
+                        },
+                        title: `Holidays: ${toValueType(rawHolidayTime, p.users.length, range.workingDays)}\n` +
+                          `Outlook: ${toValueType(rawOutlookAbsenceTime, p.users.length, range.workingDays)}\n` +
+                          `Other: ${toValueType(rawOtherAbsenceTime, p.users.length, range.workingDays)}`
+                      }}
+                    />}
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { user: u, label: null, isAbsence: true })}
                 </td>)
               })}
-            </tr>)
+            </AccessibleRow>)
         }
       </>
     );
   }
 
-  function renderUpcomingProjects() {
+  function RenderUpcomingProjects() {
     return (
       <>
-        <tr>
+        <AccessibleRow>
           <td  >
             <div className="d-flex justify-content-between">
               <span>
@@ -1340,28 +1351,23 @@ function ResourcePlanner(p: {
               var rawUpcomingProjectsTime = round2(dayPlans.sum(dp => (dp.upcomingProjectsTime)));
 
               return (
-                <td key={range.start} className="align-middle" style={{ padding: '2px' }} >
-                  <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
-                    format={format}
-                    value={toValueType(rawUpcomingProjectsTime, p.users.length, range.workingDays)}
-                    onChange={val => handleChangeUpcomingProjectTime(range, val ?? 0)}
-                    htmlAttributes={{
-                      style: {
-                        backgroundColor: gradient.getColor(range.availableTime ? rawUpcomingProjectsTime / range.availableTime : 0).toString(),
-                        opacity: range.isFullyAvailable ? undefined : 0,
-
-                      }
-                    }}
-                  />
+                <td key={range.start} className="align-middle" style={{ padding: '2px' }}>
+                  {range.isFullyAvailable &&
+                    <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
+                      format={format}
+                      value={toValueType(rawUpcomingProjectsTime, p.users.length, range.workingDays)}
+                      onChange={val => handleChangeUpcomingProjectTime(range, val ?? 0)}
+                      htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawUpcomingProjectsTime / range.availableTime : 0).toString() } }}
+                    />}
                 </td>);
             })
           }
 
-        </tr >
+        </AccessibleRow >
 
         {
           showDetail['UpcomingProjects'] && listHasManyUsers && p.users.map(u =>
-            <tr key={u.id}>
+            <AccessibleRow key={u.id}>
               <td className="ps-5" >
                 <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
               </td>
@@ -1373,20 +1379,15 @@ function ResourcePlanner(p: {
                 var rawUserUpcomingProjectsTime = round2(dayPlans.sum(dp => dp.upcomingProjectsTime));
 
                 return (<td key={range.start} className="align-middle" style={{ padding: '2px' }} >
-                  <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
+                  {range.isFullyAvailable && <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawUserUpcomingProjectsTime, 1, range.workingDays)}
                     onChange={val => handleChangeUpcomingProjectTime(range, val ?? 0, u)}
-                    htmlAttributes={{
-                      style: {
-                        backgroundColor: gradient.getColor(range.availableTime ? rawUserUpcomingProjectsTime / range.availableTime : 0).toString(),
-                        opacity: range.isFullyAvailable ? undefined : 0,
-                      }
-                    }}
-                  />
+                    htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawUserUpcomingProjectsTime / range.availableTime : 0).toString() } }}
+                  />}
                 </td>)
               })}
-            </tr>)
+            </AccessibleRow>)
         }
       </>
     );
@@ -1440,7 +1441,7 @@ function ResourcePlanner(p: {
     });
   }
 
-  function renderProjects() {
+  function RenderProjects() {
     return (
       <>
         {projectLabels && projectLabels.map(projectLabel => {
@@ -1448,14 +1449,13 @@ function ResourcePlanner(p: {
           var projectDefaultPlans = defaultPlans?.filter(dp => is(dp.project, projectLabel.project) && is(dp.label, projectLabel.label));
           return (
             <React.Fragment key={projectLabelCaption}>
-              < tr >
-                <td >
+              <AccessibleRow>
+                <td>
                   <div className="d-flex justify-content-between">
                     <span>
                       {renderChevron(projectLabelCaption)}
                       <EntityLink lite={projectLabel.project} /> {projectLabel.label && <EntityLink lite={projectLabel.label} />}
-                      {projectLabel.label == null && !ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" onClick={e => {
-                        e.preventDefault();
+                      {projectLabel.label == null && !ProjectEntity.isLite(p.model.userOrGroup) && <LinkButton tabIndex={0} title={ResourcePlanMessage.OptionsForProjectMember.niceToString()} aria-label={ResourcePlanMessage.OptionsForProjectMember.niceToString()} onClick={e => {
                         removeProject(projectLabel.project).then(r => {
                           if (r) {
                             updateVersion();
@@ -1464,12 +1464,12 @@ function ResourcePlanner(p: {
                         });
                       }}
                         style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }}>
-                        <FontAwesomeIcon icon="circle-minus" />
-                      </a>}
+                        <FontAwesomeIcon aria-hidden="true" icon="circle-minus" />
+                      </LinkButton>}
                     </span>
                   </div>
-                  {projectLabel.label == null && <small style={{ display: "block", color: "gray", marginLeft: 25 }}>{ProjectMessage.ProjectDurationIsFrom0To1.niceToString(projectLabel.startDate ?? "-", projectLabel.endDate ?? "-")}</small>}
-                  {projectLabel.label == null && canSeeOrders && <small style={{ display: "block", color: "gray", marginLeft: 25 }}>{projectLabel.averageDailyRate == null ? ResourcePlanMessage.AverageDailyRateIsNotDefined.niceToString() :
+                  {projectLabel.label == null && <small tabIndex={0} style={{ display: "block", color: "gray", marginLeft: 25 }}>{ProjectMessage.ProjectDurationIsFrom0To1.niceToString(projectLabel.startDate ?? "-", projectLabel.endDate ?? "-")}</small>}
+                  {projectLabel.label == null && canSeeOrders && <small tabIndex={0} style={{ display: "block", color: "gray", marginLeft: 25 }}>{projectLabel.averageDailyRate == null ? ResourcePlanMessage.AverageDailyRateIsNotDefined.niceToString() :
                     ResourcePlanMessage.AverageDailyRateIs0.niceToString(projectLabel.averageDailyRate)}</small>}
                 </td>
 
@@ -1498,17 +1498,16 @@ function ResourcePlanner(p: {
                     is(a.element.label, projectLabel.label)).sum(p => p.element.time);
 
                   return (<td key={range.start} style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(plans) }}>
-                    <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
+                    {range.isFullyAvailable && <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                       format={format}
                       value={toValueType(rawPlannedTime, p.users.length, range.workingDays)}
                       onChange={val => handleChangeProjectTime(range, projectLabel.project, val ?? 0, projectLabel.label)}
                       htmlAttributes={{
                         style: {
                           backgroundColor: gradient.getColor(range.availableTime ? rawPlannedTime / range.availableTime : 0).toString(),
-                          opacity: range.isFullyAvailable ? undefined : 0,
                         }
                       }}
-                    />
+                    />}
                     {canSeeOrders && projectLabel.averageDailyRate != null && rawPlannedTime > 0 && p.model.showForecast && <div className="px-1 mt-1"
                       style={{
                         textAlign: 'end',
@@ -1521,10 +1520,10 @@ function ResourcePlanner(p: {
                     {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, isAbsence: false })}
                   </td>);
                 })}
-              </tr>
+              </AccessibleRow>
               {showDetail[projectLabelCaption] && listHasManyUsers && p.users.map(u => {
                 var userDefualtPlan = projectDefaultPlans?.filter(dp => is(dp.user, u)).singleOrNull();
-                return (<tr key={u.id}>
+                return (<AccessibleRow key={u.id}>
                   <td className="ps-5" >
                     <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
                   </td>
@@ -1572,7 +1571,7 @@ function ResourcePlanner(p: {
                         {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { project: projectLabel.project, label: projectLabel.label, user: u, isAbsence: false })}
                       </td>)
                   })}
-                </tr>);
+                </AccessibleRow>);
               })
               }
             </React.Fragment>
@@ -1616,26 +1615,28 @@ function ResourcePlanner(p: {
         badgeColor="light"
         initialValue={planTime}
         onRender={(val, controller) =>
-          <div className="px-1 sf-pointer" onClick={controller.handleClick}
+          <button
+            type="button"
+            className="px-1 border border-gray bg-transparent"
+            onClick={controller.handleClick}
             style={{
-              color: val < 0 ? 'red' : "gray",
+              color: val < 0 ? "red" : "gray",
               backgroundColor: gradient.getColor(range.availableTime && val ? val / range.availableTime : 0).toString(),
-              border: "1px solid gray"
             }}>
             <small>{val == null ? "…" : format.format(toValueType(val, user ? 1 : p.users.length, range.workingDays))}</small>
-          </div>}
+          </button>}
       />
     );
   }
 
-  function renderOtherProjects() {
+  function RenderOtherProjects() {
 
     var otherProjectDefaultPlans = defaultPlans?.filter(dp => !projects!.some(p => is(dp.project, p)));
 
     return (
       <>
         {
-          <tr>
+          <AccessibleRow>
             <td >
               <div className="d-flex justify-content-between">
                 <span>
@@ -1665,10 +1666,10 @@ function ResourcePlanner(p: {
                   {p.showWorkLog && workLogs && renderWorkLogSearchValue(range, worklogDuration, worklogCost, { label: null, isAbsence: false })}
                 </td>);
             })}
-          </tr>
+          </AccessibleRow>
         }
         {
-          showDetail['OtherProjects'] && listHasManyUsers && p.users.map(u => <tr key={u.id}>
+          showDetail['OtherProjects'] && listHasManyUsers && p.users.map(u => <AccessibleRow key={u.id}>
             <td className="ps-5">
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
@@ -1687,7 +1688,7 @@ function ResourcePlanner(p: {
                 </td>
               );
             })}
-          </tr>)
+          </AccessibleRow>)
         }
       </>
     );
@@ -1697,12 +1698,12 @@ function ResourcePlanner(p: {
     return p.contracts[liteKey(user)] > 0 ? p.contracts[liteKey(user)] : 8
   }
 
-  function renderRemainingTime() {
+  function RenderRemainingTime() {
     var defaultAvailable = p.users.sum(u => getDefaultContract(u)) * 5;
     var defaultRemained = defaultAvailable - (defaultPlans?.sum(d => d.time ?? 0) ?? 0);
     return (
       <>
-        <tr>
+        <AccessibleRow>
           <td >
             <div className="d-flex justify-content-between">
               <span>
@@ -1741,12 +1742,12 @@ function ResourcePlanner(p: {
             </td>);
           })}
 
-        </tr>
+        </AccessibleRow>
         {showDetail['RemainingTime'] && listHasManyUsers && p.users.map(u => {
           var userDefaultAvailable = getDefaultContract(u) * 5;
           var userDefaultRemained = defaultAvailable - (defaultPlans?.filter(dp => is(dp.user, u)).sum(d => d.time) ?? 0);
 
-          return (<tr key={u.id}>
+          return (<AccessibleRow key={u.id}>
             <td className="ps-5" >
               <div className="d-flex align-items-center"><SmallProfilePhoto user={u} className="me-2" /> {getToString(u)}</div>
             </td>
@@ -1777,7 +1778,7 @@ function ResourcePlanner(p: {
                   </div>
                 </td>);
             })}
-          </tr>);
+          </AccessibleRow>);
         })}
       </>
     );
@@ -1786,19 +1787,29 @@ function ResourcePlanner(p: {
   return (
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
       {ranges && ranges.length > 0 &&
-        <table className="table table-hover-soft fix-header-first-column" style={{ width: "initial" }}>
+        <AccessibleTable
+          aria-label={ResourcePlanMessage.ResourcePlanTableForProjects.niceToString()}
+          className="table table-hover-soft fix-header-first-column"
+          style={{ width: "initial" }}
+          mapCustomComponents={new Map([
+            [RenderAvailableTime, "tr"],
+            [RenderHolidayAndAbsences, "tr"],
+            [RenderProjects, "tr"],
+            [RenderOtherProjects, "tr"],
+            [RenderUpcomingProjects, "tr"],
+            [RenderRemainingTime, "tr"],
+          ])}>
           <thead className="align-middle text-center" >
             <tr>
-              <th style={{ minWidth: '250px' }} scope="col">{ProjectEntity.nicePluralName()}&nbsp;
-                {!ProjectEntity.isLite(p.model.userOrGroup) && <a href="#" onClick={e => {
-                  e.preventDefault();
+              <th style={{ minWidth: '250px' }}>{ProjectEntity.nicePluralName()}&nbsp;
+                {!ProjectEntity.isLite(p.model.userOrGroup) && <LinkButton title={ResourcePlanMessage.AddProjects.niceToString()} onClick={e => {
                   addProjects().then(r => r && updateVersion())
                 }}
                   style={{ marginLeft: "5px", color: "var(--bs-primary)" }}>
-                  <FontAwesomeIcon icon="circle-plus" />
-                </a>}
+                  <FontAwesomeIcon aria-hidden="true" icon="circle-plus" />
+                </LinkButton>}
               </th>
-              <th scope="col" >{ResourcePlanMessage.TimePerWeek.niceToString()}</th>
+              <th>{ResourcePlanMessage.TimePerWeek.niceToString()}</th>
               {ranges.map(range => {
                 var caption =
                   viewType == ResourcePlanViewType.value('Daily') ? DateTime.fromISO(range.start).toFormat("EEE dd") :
@@ -1811,7 +1822,7 @@ function ResourcePlanner(p: {
 
                 return (
                   <th key={range.start} className={classes(isWeekend && "bg-light", isModified && "text-warning")}
-                    style={{ maxWidth: '150px!important' }} scope="col">
+                    style={{ maxWidth: '150px!important' }}>
 
                     {range.sprint && <>
                       {isLite(range.sprint) ? <EntityLink lite={range.sprint}>{getToString(range.sprint)!.etc(25)}</EntityLink> : <span className="text-muted">{range.sprint}</span>}
@@ -1824,14 +1835,14 @@ function ResourcePlanner(p: {
             </tr>
           </thead>
           <tbody>
-            {renderAvailableTime()}
-            {renderHolidayAndAbsences()}
-            {renderProjects()}
-            {renderOtherProjects()}
-            {renderUpcomingProjects()}
-            {renderRemainingTime()}
+            <RenderAvailableTime />
+            <RenderHolidayAndAbsences />
+            <RenderProjects />
+            <RenderOtherProjects />
+            <RenderUpcomingProjects />
+            <RenderRemainingTime />
           </tbody>
-        </table>}
+        </AccessibleTable>}
     </div>
   );
 }
@@ -1862,16 +1873,16 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
       queryName: LabelEntity,
       filterOptions: [
         UserEntity.isLite(userOrGroup) ?
-          { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
-          ProjectEntity.isLite(userOrGroup) ? { token: LabelEntity.token(a => a.project), value: userOrGroup } :
-            { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
+          { token: LabelEntity.token(a => a.domain).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
+          ProjectEntity.isLite(userOrGroup) ? { token: LabelEntity.token(a => a.domain), value: userOrGroup } :
+            { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
         { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
         { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
         { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
       ]
     },
     {
-      project: LabelEntity.token(a => a.entity.project),
+      project: LabelEntity.token(a => a.entity.domain),
       sprintStart: LabelEntity.token(a => a.entity.sprintStart),
       sprintEnd: LabelEntity.token(a => a.entity.sprintEnd),
       label: LabelEntity.token(a => a.entity)
@@ -1882,7 +1893,7 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
     level: (getToString(a.label).match(/\\/g) || []).length
   }), p => p.proj.id!.toString() + "\\" + p.level)
     .map(gr => softCast<ProjectSprintInfo>({
-      project: gr.key.proj,
+      project: gr.key.proj as Lite<ProjectEntity>,
       level: gr.key.level,
       sprints: gr.elements.map(r => softCast<SprintInfo>({
         sprintStart: r.sprintStart!,
@@ -1929,19 +1940,19 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       {
         queryName: LabelEntity,
         filterOptions: [
-          { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
+          { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
           { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
           { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
         ]
       },
       {
         label: LabelEntity.token(a => a.entity),
-        project: LabelEntity.token(a => a.entity.project),
-        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) : undefined
+        project: LabelEntity.token(a => a.entity.domain),
+        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.domain.entity?.averageDailyRate) : undefined
       });
 
     var projectsInfo = (await projects).map<ProjectLabelInfo>(row => ({ project: row.project, startDate: row.plannedStartDate, endDate: row.plannedEndDate, averageDailyRate: row.averageDailyRate ?? 0, label: null }));
-    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
+    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project as Lite<ProjectEntity>, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
 
     return [...projectsInfo, ...projectLabel].orderBy(a => getToString(a.label)).orderBy(a => getToString(a.project));
   }
@@ -1965,19 +1976,19 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       {
         queryName: LabelEntity,
         filterOptions: [
-          { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: users.first() },
+          { token: LabelEntity.token(a => a.domain).expression<UserEntity[]>("InvolvedUsers").any(), value: users.first() },
           { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
           { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
         ]
       },
       {
         label: LabelEntity.token(a => a.entity),
-        project: LabelEntity.token(a => a.entity.project),
-        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.project.entity?.averageDailyRate) : undefined
+        project: LabelEntity.token(a => a.entity.domain),
+        averageDailyRate: canSeeOrders ? LabelEntity.token(a => a.entity.domain.entity?.averageDailyRate) : undefined
       });
 
     var projectsInfo = (await projects).map<ProjectLabelInfo>(row => ({ project: row.project, startDate: row.plannedStartDate, endDate: row.plannedEndDate, averageDailyRate: row.averageDailyRate ?? 0, label: null }));
-    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
+    var projectLabel = (await labels).map<ProjectLabelInfo>(row => ({ project: row.project as Lite<ProjectEntity>, label: row.label, startDate: null, endDate: null, averageDailyRate: row.averageDailyRate ?? 0 }));
 
     return [...projectsInfo, ...projectLabel].orderBy(a => getToString(a.label)).orderBy(a => getToString(a.project));
   }
@@ -2013,7 +2024,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
     columnOptions: [
       { token: WorkLogEntity.token(a => a.date) },
       { token: WorkLogEntity.token(a => a.user) },
-      { token: WorkLogEntity.token(a => a.task.entity!.project) },
+      { token: WorkLogEntity.token(a => a.task.entity!.domain) },
       { token: WorkLogEntity.token(a => a.task.entity!.avoidConsecutiveWorkLimit) },
       { token: WorkLogEntity.token(a => a.duration).sum() },
       getCost ? { token: WorkLogEntity.token(a => a.entity).expression("Cost").sum() } : undefined,
@@ -2038,7 +2049,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
     columnOptions: [
       { token: WorkLogEntity.token(a => a.date) },
       { token: WorkLogEntity.token(a => a.user) },
-      { token: WorkLogEntity.token(a => a.task.entity!.project) },
+      { token: WorkLogEntity.token(a => a.task.entity!.domain) },
       { token: WorkLogEntity.token(a => a.task.entity!.labels).element() },
       { token: WorkLogEntity.token(a => a.duration).sum() },
       getCost ? { token: WorkLogEntity.token(a => a.entity).expression("Cost").sum() } : undefined,

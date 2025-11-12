@@ -74,7 +74,7 @@ public class StatusReportEntity : Entity
 [AutoInit]
 public static class StatusReportOperation
 {
-    public static readonly ConstructSymbol<StatusReportEntity>.From<ProjectEntity> NewStatusReport;
+    public static readonly ConstructSymbol<StatusReportEntity>.From<IDomainEntity> NewStatusReport;
     public static readonly ConstructSymbol<StatusReportEntity>.From<StatusReportEntity> Clone;
     public static readonly ExecuteSymbol<StatusReportEntity> Save;
     public static readonly ExecuteSymbol<StatusReportEntity> RecalculateTimeAndCost;
@@ -182,7 +182,8 @@ public class MilestoneEmbedded : EmbeddedEntity
     [StringLengthValidator(Min = 3, Max = 150)]
     public string Milestone { get; set; }
 
-    public DateOnly TargetDate { get; set; }
+    [NotNullValidator, ForceNotNullable]
+    public DateOnly? TargetDate { get; set; }
 
     public DateOnly? ActualDate { get; set; }
 

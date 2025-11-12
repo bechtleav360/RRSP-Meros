@@ -22,18 +22,13 @@ import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
 import { ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
+import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 interface PlanPack {
   dictionary: {
     [date: string]: { [user: string]: DayPlanEntity }
   }
-}
-
-interface PlanInfo {
-  user: Lite<UserEntity>;
-  date: string;
-  availableTime: number;
-  remainingTime: number;
 }
 
 export default function WorkLoadPage(): React.JSX.Element {
@@ -262,31 +257,31 @@ export default function WorkLoadPage(): React.JSX.Element {
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
-            </a>
+            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
+            </LinkButton>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={forceUpdate} />
-            <a href="#" onClick={e => { e.preventDefault(); handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
-            </a>
+            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
+            </LinkButton>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <a className="me-1" href="#" onClick={e => { e.preventDefault(); handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
-              <FontAwesomeIcon icon="circle-arrow-left" />
-            </a>
+            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
+            </LinkButton>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
-            <a href="#" onClick={e => { e.preventDefault(); handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
-              <FontAwesomeIcon icon="circle-arrow-right" />
-            </a>
+            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
+            </LinkButton>
           </div>
         </div>
       </div>
       <div className="row align-items-end">
         <div className="col-sm-2">
-          <button className="btn btn-sm btn-primary" onClick={forceUpdate}>{SearchMessage.Refresh.niceToString()}</button>
+          <button type="button" className="btn btn-sm btn-primary" onClick={forceUpdate}>{SearchMessage.Refresh.niceToString()}</button>
         </div>
         
       </div>
@@ -371,18 +366,19 @@ function WorkLoad(p: {
     return range.days.map(d => p.dayPlans[d]).notNull().flatMap(dic => Object.values(dic));
   }
 
-  function renderPlannedPercent() {
+  function RenderPlannedPercent() {
     return (
       <>
-        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <tr key={ui.user.id} >
+        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <AccessibleRow key={ui.user.id} >
           <td className="ps-5">
-            <a className="d-flex align-items-center" href="#" onClick={e => {
-              e.preventDefault();
+            <LinkButton className="d-flex align-items-center"
+              title={undefined}
+              onClick={e => {
               var model = p.model;
               model.userOrGroup = ui.user;
               AppContext.navigate("/ResourcePlanning?" + getSearchFromModel(model));
             }
-            }> <SmallProfilePhoto user={ui.user} className="me-2" /> {getToString(ui.user)}</a>
+            }> <SmallProfilePhoto user={ui.user} className="me-2" /> {getToString(ui.user)}</LinkButton>
           </td>
           {ranges.map(range => {
             var plans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(dp => is(dp.user, ui.user) && !p.holidays.contains(dp.date));
@@ -403,7 +399,7 @@ function WorkLoad(p: {
                 </div>
               </td>);
           })}
-        </tr>)}
+        </AccessibleRow>)}
       </>
     );
   }
@@ -411,7 +407,12 @@ function WorkLoad(p: {
   return (
     <div className={classes("mt-3")} style={{ maxHeight: '75vh', overflow: 'auto' }} >
       {ranges && ranges.length > 0 &&
-        <table className="table table-hover-soft" style={{ width: "initial" }}>
+        <AccessibleTable
+          aria-label={UserWorkLoadModel.niceName()}
+          className="table table-hover-soft"
+          style={{ width: "initial" }}
+          mapCustomComponents={new Map([[RenderPlannedPercent, "tr"]])}
+          multiselectable={false}>
           <thead className="align-middle text-center" style={{ position: 'sticky', top: 0, zIndex: 1 }}>
             <tr>
               <th style={{ minWidth: '250px' }} scope="col">{UserEntity.nicePluralName()}&nbsp;
@@ -441,13 +442,12 @@ function WorkLoad(p: {
             </tr>
           </thead>
           <tbody>
-            {renderPlannedPercent()}
+            <RenderPlannedPercent />
           </tbody>
-        </table>}
+        </AccessibleTable>}
     </div>
   );
 }
-
 
 export interface ProjectSprintInfo {
   project: Lite<ProjectEntity>;
@@ -475,15 +475,15 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
       queryName: LabelEntity,
       filterOptions: [
         UserEntity.isLite(userOrGroup) ?
-          { token: LabelEntity.token(a => a.project).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
-          { token: LabelEntity.token(a => a.project), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
+          { token: LabelEntity.token(a => a.domain).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
+          { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
         { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
         { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
         { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
       ]
     },
     {
-      project: LabelEntity.token(a => a.entity.project),
+      project: LabelEntity.token(a => a.entity.domain),
       sprintStart: LabelEntity.token(a => a.entity.sprintStart),
       sprintEnd: LabelEntity.token(a => a.entity.sprintEnd),
       label: LabelEntity.token(a => a.entity),
@@ -494,7 +494,7 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
     level: (getToString(a.label).match(/\\/g) || []).length
   }), p => p.proj.id!.toString() + "\\" + p.level )
     .map(gr => softCast<ProjectSprintInfo>({
-      project: gr.key.proj,
+      project: gr.key.proj as Lite<ProjectEntity>,
       level: gr.key.level,
       sprints: gr.elements.map(r => softCast<SprintInfo>({
         sprintStart: r.sprintStart!,

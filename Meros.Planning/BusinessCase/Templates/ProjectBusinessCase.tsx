@@ -24,10 +24,10 @@ export default function ProjectBusinessCase(p: { ctx: TypeContext<ProjectEntity>
 
   return (
     <div>
-      <button className='btn btn-sm btn-outline-secondary mt-2' onClick={async e => {
+      <button type="button" className='btn btn-sm btn-outline-secondary mt-2' onClick={async e => {
         e.preventDefault();
         Navigator.view(businessCase).then(() => updateVersion());
-      }}><FontAwesomeIcon icon='edit' className='me-1'></FontAwesomeIcon>{BusinessCaseEntity.niceName()}</button>
+      }}><FontAwesomeIcon aria-hidden={true} icon='edit' className='me-1' />{BusinessCaseEntity.niceName()}</button>
     </div>
   );
 }

@@ -20,6 +20,10 @@ public static class DomainRoleLogic
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.User.Is(u.ToLite()) && !dm.Deleted).Select(a => a.Domain.Entity));
 
     [AutoExpressionField]
+    public static IQueryable<MemberEntity> Members(this Lite<UserEntity> u) =>
+        As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.User.Is(u) && !dm.Deleted));
+
+    [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> Users(this IDomainEntity domain) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(domain.ToLite()) && !pm.Deleted).Select(a => a.User));
 
@@ -38,6 +42,10 @@ public static class DomainRoleLogic
     [AutoExpressionField]
     public static IQueryable<MemberEntity> Members(this UserEntity u) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.User.Is(u.ToLite()) && !dm.Deleted));
+
+    [AutoExpressionField]
+    public static IQueryable<UserEntity> InvolvedUsers(this IDomainEntity proj) =>
+        As.Expression(() => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(proj.ToLite()) && !pm.Deleted && pm.OnlyForAccess == false).Select(a => a.User.Entity));
 
     public static void Start(SchemaBuilder sb)
     {
@@ -60,6 +68,7 @@ public static class DomainRoleLogic
         sb.Include<MemberEntity>()
             .WithExpressionFrom((IDomainEntity domain) => domain.Members())
             .WithExpressionFrom((UserEntity u) => u.Members())
+            .WithExpressionFrom((Lite<UserEntity> u) => u.Members())
             .WithUniqueIndex(m => new { m.User, m.Domain })
             .WithQuery(() => e => new
             {
@@ -74,6 +83,9 @@ public static class DomainRoleLogic
                 e.Deleted,
             });
         MemberGraph.Register();
+        
+        QueryLogic.Expressions.Register((IDomainEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
+
 
         sb.Include<ExternalMemberEntity>()
             .WithQuery(() => e => new

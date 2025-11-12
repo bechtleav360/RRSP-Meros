@@ -101,7 +101,7 @@ export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }): React
                   forceUpdate();
                 });
               }} className="sf-line-button input-group-text" >
-                <FontAwesomeIcon icon="ellipsis" />
+                <FontAwesomeIcon aria-hidden={true} icon="ellipsis" />
               </button>}
             />
           </div>

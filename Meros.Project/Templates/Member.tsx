@@ -4,12 +4,13 @@ import { AutoLine, CheckboxLine, EntityLine, TextBoxLine, TypeContext } from '@f
 import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { DomainRoleEntity, IDomainEntity, MemberEntity, PortfolioEntity, ProgramEntity, ProjectEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
-import { getMixin, getToString, Lite } from '@framework/Signum.Entities';
+import { getMixin, getToString, Lite, SearchMessage } from '@framework/Signum.Entities';
 import { ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
 import { Finder } from '@framework/Finder';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { CollectionMessage } from '@framework/Signum.External';
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
 export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -68,10 +69,10 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
           <fieldset>
             <legend>{ProjectMessage.MeetingProtocols.niceToString()}</legend>
-            <TextBoxLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<a href="#" className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
-              onClick={e => { e.preventDefault(); refreshAbbreviation() }}>
-              <FontAwesomeIcon icon={"arrows-rotate"} />
-            </a>)} />
+            <TextBoxLine ctx={ctx.subCtx(w => w.abbreviation)} extraButtons={vlc => (<LinkButton title={SearchMessage.Refresh.niceToString()} className={classes("sf-line-button", "sf-create", "btn input-group-text", p.ctx.readOnly && "disabled")}
+              onClick={e => { refreshAbbreviation() }}>
+              <FontAwesomeIcon aria-hidden={true} icon={"arrows-rotate"} />
+            </LinkButton>)} />
             <EntityLine ctx={ctx.subCtx(w => w.company)} />
             <EntityLine ctx={ctx.subCtx(w => w.position)} />
           </fieldset>
@@ -79,7 +80,7 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
           <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
           <AutoLine ctx={ctx.subCtx(w => w.dontDeleteOnSync)} />
           <AutoLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.TheProjectWontBeShownInYourBoardsListOrForPlanning.niceToString()} />
-          <AutoLine ctx={ctx.subCtx(w => w.hideInMyProject)} />
+          <AutoLine ctx={ctx.subCtx(w => w.hideInMyWork)} />
 
         </div>
       </div>

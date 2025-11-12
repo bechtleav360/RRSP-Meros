@@ -60,6 +60,8 @@ export namespace VideoMessage {
   export const WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut: MessageKey = new MessageKey("VideoMessage", "WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut");
   export const ContentShouldHaveValueWhenVideoIsNull: MessageKey = new MessageKey("VideoMessage", "ContentShouldHaveValueWhenVideoIsNull");
   export const VideoShouldHaveValueWhenContentIsNull: MessageKey = new MessageKey("VideoMessage", "VideoShouldHaveValueWhenContentIsNull");
+  export const Video: MessageKey = new MessageKey("VideoMessage", "Video");
+  export const New: MessageKey = new MessageKey("VideoMessage", "New");
 }
 
 export namespace VideoOperation {

@@ -20,7 +20,7 @@ import {
 } from './Meros.Planning'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { PlanningGroupEntity, ProjectEntity, MemberEntity, ProjectMessage, ProgramEntity } from '../Meros.Project/Meros.Project'
+import { PlanningGroupEntity, ProjectEntity, MemberEntity, ProjectMessage, ProgramEntity, PortfolioEntity } from '../Meros.Project/Meros.Project'
 import { getQueryKey } from '@framework/Reflection'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
@@ -32,6 +32,10 @@ import { BusinessCaseClient } from './BusinessCase/BusinessCaseClient'
 import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 import { SubsClient } from '../../Framework/Extensions/Signum.Toolbar/Subs/SubsClient'
+import { DashboardClient } from '../../Framework/Extensions/Signum.Dashboard/DashboardClient'
+import { BigValueClient } from '../../Framework/Extensions/Signum.UserQueries/BigValueClient'
+import UserGreetingsCustomMessage, { UserNameWithIcon } from './Templates/UserGreetingsCustomMessage'
+
 
 export namespace PlanningClient {
   
@@ -43,12 +47,14 @@ export namespace PlanningClient {
     options.routes.push({ path: "/AbsenceOverview", element: <ImportComponent onImport={() => import("./Templates/AbsenceOverviewPage")} /> });
 
     options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./Templates/WorkLoadPage")} /> });
-  
+
     Navigator.addSettings(new EntitySettings(AbsenceTimeEntity, m => import('./Templates/AbsenceTime')));
     Navigator.addSettings(new EntitySettings(AbsenceTimeEmailModel, m => import('./Templates/AbsenceTimeEmail')));  
     Navigator.addSettings(new EntitySettings(RASCIMatrixTemplateEntity, m => import('./Templates/RasciMatrixTemplate'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(RASCIMatrixEntity, m => import('./Templates/RasciMatrix'), {modalSize: 'xl'}));
     Navigator.addSettings(new EntitySettings(RASCIRoleEntity, m => import('./Templates/RASCIRole')));
+
+    DashboardClient.Options.registerCustomPartRenderer(null, "MyProjects", () => import('./Templates/MyProjects'), { withPanel: true });
 
     SubsClient.registerSub(ProjectEntity, RASCIMatrixEntity, proj => {
       return Finder.fetchLites({
@@ -109,7 +115,33 @@ export namespace PlanningClient {
         <CheckboxLine ctx={ctx.subCtx(TaskAbsenceMixin).subCtx(t => t.isBookableAsAbsenceTime)} inlineCheckbox="block" />
       ]);
     });
-  
+
+    BigValueClient.registerCustomBigValue(ProjectEntity, "UserGreetings", {
+      customValue: p => <UserNameWithIcon />,
+      customMessage: p => <UserGreetingsCustomMessage />
+    });
+
+    //BigValueClient.registerCustomBigValue(ProjectEntity, "ActiveProjects", {
+    //  customValue: p => <ActiveProjectsCounter project={p.entity!} />,
+    //  customMessage: p => <ProjectCustomMessage project={p.entity!} />
+    //});
+
+    //BigValueClient.registerCustomBigValue(ProjectEntity, "TotalItems", {
+    //  customValue: p => <TotalItemsCounter project={p.entity!} />,
+    //  customMessage: p => <TotalItemsCustomMessage project={p.entity!} />
+    //});
+
+    //BigValueClient.registerCustomBigValue(ProjectEntity, "NeedsAttention", {
+    //  customValue: p => <NeedAttentionCounter project={p.entity!} />,
+    //  customMessage: p => <NeedAttentionCustomMessage project={p.entity!} />
+    //});
+
+    //BigValueClient.registerCustomBigValue(ProjectEntity, "OnTrack", {
+    //  customValue: p => <OnTrackCounter project={p.entity!} />,
+    //  customMessage: p => <OnTrackCustomMessage project={p.entity!} />
+    //});
+
+
     Operations.addSettings(new EntityOperationSettings(RASCIMatrixTemplateOperation.Clone, {
       color: "info",
       icon: "clone",

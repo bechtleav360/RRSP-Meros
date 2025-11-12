@@ -4,6 +4,7 @@ using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.Planning.PSC;
 using Meros.Project;
+using Meros.Protocol;
 using Meros.Tasks;
 using Microsoft.VisualStudio.Services.WebApi;
 using Newtonsoft.Json.Linq;
@@ -154,17 +155,17 @@ static class WorkPackageLogicHelpers
         var syncConfig = Database.Query<WPSyncConfigurationEntity>().Where(c => c.Project.Is(prj)).SingleOrDefault() ?? throw new InvalidOperationException(WorkPackageMessage.WorkPackageSyncConfigurationNotFound.NiceToString());
 
         ProjectEntity project = prj.RetrieveFromCache();
-        var projectName = project.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
+        var projectName = project.Mixin<DomainTaskMixin>().SyncIntegration?.ProjectName;
 
         if (projectName.IsNullOrEmpty())
-            throw new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => project.Mixin<ProjectTaskMixin>().SyncIntegration)));
+            throw new InvalidOperationException(ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => project.Mixin<DomainTaskMixin>().SyncIntegration)));
 
         var lastSync = Database.Query<WorkPackageSyncEntity>().Where(s => s.Project.Is(prj)).OrderByDescending(s => s.SyncTime).FirstOrDefault()?.SyncTime ?? Clock.Now.AddYears(-1);
 
 
         var workPackages = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.ProjectPlan.Is(syncConfig.ProjectPlan)).OrderBy(wp => wp.RouteId).ToList();
 
-        var syncType = project.Mixin<ProjectTaskMixin>().SyncIntegration!.SynchronizationType;
+        var syncType = project.Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType;
 
         var model = new WorkPackageSyncModel { StartTime = DateTime.Now.ToUniversalTime(), LastSyncTime = lastSync, SyncType = syncType };
 
@@ -252,12 +253,13 @@ static class WorkPackageLogicHelpers
 
             for (int i = 2; i <= rows.Count; i++)
             {
-                var idCell = wsPart.CellByAddress($"A{i}");
-                var titleCell = wsPart.CellByAddress($"B{i}");
-                var startCell = wsPart.CellByAddress($"C{i}");
-                var endCell = wsPart.CellByAddress($"D{i}");
-                var prerequisitesCell = wsPart.CellByAddress($"E{i}");
-                var descriptionCell = wsPart.CellByAddress($"F{i}");
+                var row = rows[i - 1];
+                var idCell = row.GetCell("A");
+                var titleCell = row.GetCell("B");
+                var startCell = row.GetCell("C");
+                var endCell = row.GetCell("D");
+                var prerequisitesCell = row.GetCell("E");
+                var descriptionCell = row.GetCell("F");
 
                 WorkPackageImportDto item = new WorkPackageImportDto { RowNumber = i };
 
@@ -368,10 +370,8 @@ static class WorkPackageLogicHelpers
 
                 if (result.ImportedCount > 0)
                 {
-                    var hubKey = $"ProjectPlan{model.ProjectPlan.Id}";
-                    var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-                    if (!pd.ContainsKey(hubKey))
-                        pd.Add(hubKey, []);
+
+                    PSCServer.AddProjectPlan(model.ProjectPlan);
                 }
 
                 tr.Commit();
@@ -433,9 +433,9 @@ static class WorkPackageLogicHelpers
 
     public static void SyncWorkPackages(ProjectEntity e, object?[]? args)
     {
-        var projectName = e.Mixin<ProjectTaskMixin>().SyncIntegration?.ProjectName;
+        var projectName = e.Mixin<DomainTaskMixin>().SyncIntegration?.ProjectName;
 
-        var syncType = e.Mixin<ProjectTaskMixin>().SyncIntegration?.SynchronizationType;
+        var syncType = e.Mixin<DomainTaskMixin>().SyncIntegration?.SynchronizationType;
         if (syncType != ProjectSynchronizationType.JIRA && syncType != ProjectSynchronizationType.TFS && syncType != ProjectSynchronizationType.GITLAB)
             throw new ApplicationException($"Unsupported Sync Type: {syncType}");
 

@@ -89,9 +89,9 @@ export namespace MeetingProtocolOperation {
 export const MilestoneEntity: Type<MilestoneEntity> = new Type<MilestoneEntity>("Milestone");
 export interface MilestoneEntity extends Entities.Entity {
   Type: "Milestone";
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   name: string;
-  targetDate: string /*DateOnly*/;
+  targetDate: string /*DateOnly*/ | null;
   description: string | null;
   order: number;
 }
@@ -237,6 +237,8 @@ export namespace ProtocolMessage {
   export const ThereIsAMeetingProtocolWithThisTypeAndCustomer: MessageKey = new MessageKey("ProtocolMessage", "ThereIsAMeetingProtocolWithThisTypeAndCustomer");
   export const UsersWithProtocolAccess: MessageKey = new MessageKey("ProtocolMessage", "UsersWithProtocolAccess");
   export const UsersWithProtocolAccessWrite: MessageKey = new MessageKey("ProtocolMessage", "UsersWithProtocolAccessWrite");
+  export const OpenProtocolPoints: MessageKey = new MessageKey("ProtocolMessage", "OpenProtocolPoints");
+  export const Milestone: MessageKey = new MessageKey("ProtocolMessage", "Milestone");
 }
 
 export const ProtocolModel: Type<ProtocolModel> = new Type<ProtocolModel>("ProtocolModel");

@@ -16,7 +16,7 @@ export namespace StakeholderClient {
   
     ChangeLogClient.registerChangeLogModule("Meros.Stakeholder", () => import("./Changelog"));
   
-    options.routes.push({ path: "/StakeholderManagement/:projectId?", element: <ImportComponent onImport={() => import("./Templates/StakeholderManagementPage")} /> });
+    options.routes.push({ path: "/StakeholderManagement/:domainKey?", element: <ImportComponent onImport={() => import("./Templates/StakeholderManagementPage")} /> });
   
     Navigator.addSettings(new EntitySettings(StakeholderEntity, a => import('./Templates/Stakeholder')));
     Navigator.addSettings(new EntitySettings(StakeholderLogEntity, a => import('./Templates/StakeholderLog')));

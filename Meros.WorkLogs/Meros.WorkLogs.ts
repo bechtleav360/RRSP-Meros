@@ -93,12 +93,6 @@ export interface CalendarModelEntiy extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
 }
 
-export const CustomerMixin: Type<CustomerMixin> = new Type<CustomerMixin>("CustomerMixin");
-export interface CustomerMixin extends Entities.MixinEntity {
-  Type: "CustomerMixin";
-  bannedWordsInComments: Entities.Lite<BannedWordListEntity> | null;
-}
-
 export const DayLogWarning: EnumType<DayLogWarning> = new EnumType<DayLogWarning>("DayLogWarning");
 export type DayLogWarning =
   "Overlapping" |
@@ -136,6 +130,34 @@ export interface SyncWorkPlanModel extends Entities.ModelEntity {
   task: Entities.Lite<Tasks.TaskEntity>;
   creationDate: string /*DateTime*/;
   minDate: string /*DateOnly*/;
+}
+
+export namespace TaskBudgetAlert {
+  export const TaskBudgetWarning : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskBudgetAlert.TaskBudgetWarning");
+  export const TaskBudgetExceedsLimit : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskBudgetAlert.TaskBudgetExceedsLimit");
+}
+
+export const TaskBudgetEmbedded: Type<TaskBudgetEmbedded> = new Type<TaskBudgetEmbedded>("TaskBudgetEmbedded");
+export interface TaskBudgetEmbedded extends Entities.EmbeddedEntity {
+  Type: "TaskBudgetEmbedded";
+  creator: Entities.Lite<Authorization.UserEntity>;
+  hours: number;
+  limitWorkLogsToBudget: boolean;
+}
+
+export namespace TaskBudgetMessage {
+  export const _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit: MessageKey = new MessageKey("TaskBudgetMessage", "_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit");
+  export const AssignedWorkLogsDuraitonIsMoreThanBudget: MessageKey = new MessageKey("TaskBudgetMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
+  export const Consumed0Of1TaskBudget2Rmaining: MessageKey = new MessageKey("TaskBudgetMessage", "Consumed0Of1TaskBudget2Rmaining");
+  export const Consumed0HoursOf1HoursThatAssignedToTarget: MessageKey = new MessageKey("TaskBudgetMessage", "Consumed0HoursOf1HoursThatAssignedToTarget");
+}
+
+export const TaskWorkLogMixin: Type<TaskWorkLogMixin> = new Type<TaskWorkLogMixin>("TaskWorkLogMixin");
+export interface TaskWorkLogMixin extends Entities.MixinEntity {
+  Type: "TaskWorkLogMixin";
+  budget: TaskBudgetEmbedded | null;
+  onlyAllowedUsers: boolean;
+  allowedUsers: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
 export const TypicalDayEmbedded: Type<TypicalDayEmbedded> = new Type<TypicalDayEmbedded>("TypicalDayEmbedded");
@@ -256,6 +278,12 @@ export type WorkLogBillingType =
   "Billable" |
   "NotBillable";
 
+export const WorkLogCustomerMixin: Type<WorkLogCustomerMixin> = new Type<WorkLogCustomerMixin>("WorkLogCustomerMixin");
+export interface WorkLogCustomerMixin extends Entities.MixinEntity {
+  Type: "WorkLogCustomerMixin";
+  bannedWordsInComments: Entities.Lite<BannedWordListEntity> | null;
+}
+
 export const WorkLogEntity: Type<WorkLogEntity> = new Type<WorkLogEntity>("WorkLog");
 export interface WorkLogEntity extends Entities.Entity {
   Type: "WorkLog";
@@ -328,6 +356,8 @@ export namespace WorkLogMessage {
   export const YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp: MessageKey = new MessageKey("WorkLogMessage", "YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp");
   export const MissingWorkLogs: MessageKey = new MessageKey("WorkLogMessage", "MissingWorkLogs");
   export const WorkLogModuleIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("WorkLogMessage", "WorkLogModuleIsOnlyEditableInProjectDomain");
+  export const Previous: MessageKey = new MessageKey("WorkLogMessage", "Previous");
+  export const Next: MessageKey = new MessageKey("WorkLogMessage", "Next");
 }
 
 export namespace WorkLogOperation {

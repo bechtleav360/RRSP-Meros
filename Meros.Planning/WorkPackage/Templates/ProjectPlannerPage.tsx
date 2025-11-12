@@ -31,6 +31,7 @@ import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { NavDropdown } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { Constructor } from '../../../../Framework/Signum/React/Constructor'
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
 
 
 export interface NodeInfo {
@@ -557,16 +558,12 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   return (
     <div>
       {projectPlan && <div>
-        <a href='#' onClick={e => {
-          e.preventDefault();
-          AppContext.navigate(Navigator.navigateRoute(projectPlan!.project))
-        }}>{getToString(projectPlan.project)}</a>
-        <FontAwesomeIcon className='mx-2' icon='chevron-right' />
-        <a href='#' onClick={e => {
-          e.preventDefault();
+        <LinkButton
+          title={undefined}
+          onClick={e => {
           Navigator.view(projectPlan).then(plan => reloadProjectPlan());
-        }}>{projectPlan?.name}</a>
-        <FontAwesomeIcon className='mx-2' icon='chevron-right' />
+          }}>{projectPlan?.name}</LinkButton>
+        <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         {ProjectWorkPackageEntity.nicePluralName()}
       </div>}
       <div className="d-flex my-2 align-items-center">
@@ -620,7 +617,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               var milestones = await Finder.findMany<MilestoneEntity>({
                 queryName: MilestoneEntity,
                 filterOptions: [
-                  { token: MilestoneEntity.token(a => a.project), value: projectPlan.project, frozen: true },
+                  { token: MilestoneEntity.token(a => a.domain), value: projectPlan.project, frozen: true },
                   { token: MilestoneEntity.token(a => a.entity), operation: 'IsNotIn', value: nodes.filter(n => n.node.milestone != null).map(n => n.node.milestone!), frozen: true }
                 ]
               });
@@ -634,7 +631,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             </NavDropdown.Item>}
             <NavDropdown.Divider />
             <NavDropdown.Item onClick={() => handleDownloadChartClick(svgRef, nodes, expandedNodes, projectPlan)}>
-              <FontAwesomeIcon icon="download" className="me-1" title={ProjectMessage.DownloadChart.niceToString()} />{ProjectMessage.DownloadChart.niceToString()}
+              <FontAwesomeIcon aria-hidden={true} icon="download" className="me-1" />{ProjectMessage.DownloadChart.niceToString()}
             </NavDropdown.Item>
             <NavDropdown.Item onClick={async e => {
               e.preventDefault();
@@ -668,7 +665,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
             </NavDropdown.Item>
           </NavDropdown >
 
-          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button className="btn btn-sm btn-outline-secondary mx-2 py-0" style={{ height: 31 }} onClick={async e => {
+          {projectPlan && wpInfos && model.selectedView == 'Effort' && <button type="button" className="btn btn-sm btn-outline-secondary mx-2 py-0" style={{ height: 31 }} onClick={async e => {
             e.preventDefault();
             var res = await MessageModal.show({
               title: WorkPackageMessage.Summary.niceToString(),
@@ -685,15 +682,15 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               Operations.notifySuccess();
               reloadNodes();
             });
-          }}><FontAwesomeIcon className='mx-1' icon='arrows-retweet' /> {WorkPackageMessage.UpdateManualByEffort.niceToString()}</button>}
+          }}><FontAwesomeIcon aria-hidden={true} className='mx-1' icon='arrows-retweet' /> {WorkPackageMessage.UpdateManualByEffort.niceToString()}</button>}
 
-          {projectPlan && wpInfos && model.selectedView == 'Baseline' && <button className="btn btn-sm btn-outline-secondary me-2 py-0" style={{ height: 31 }} onClick={async e => {
+          {projectPlan && wpInfos && model.selectedView == 'Baseline' && <button type="button" className="btn btn-sm btn-outline-secondary me-2 py-0" style={{ height: 31 }} onClick={async e => {
             e.preventDefault();
             var baseline = await Operations.API.constructFromEntity(projectPlan, PlanBaselineOperation.Create);
             if (!baseline)
               return;
             Navigator.view(baseline).then(r => reloadPreviousVersion());
-          }}><FontAwesomeIcon className='mx-1' icon='plus' /> {WorkPackageMessage.NewBaseline.niceToString()}</button>}
+          }}><FontAwesomeIcon aria-hidden={true} className='mx-1' icon='plus' /> {WorkPackageMessage.NewBaseline.niceToString()}</button>}
           <EnumLine ctx={modelCtx.subCtx(m => m.selectedView, { formGroupStyle: 'None' })} onChange={forceUpdate} />
         </div>
       </div>
@@ -716,10 +713,10 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
                       undefined}
                 />
               </div>
-              {!isMobile && <button className='btn btn-sm border-0 p-0' onClick={e => {
+              {!isMobile && <button type="button" className='btn btn-sm border-0 p-0' onClick={e => {
                 e.preventDefault();
                 setIsInfoExpanded(a => !a);
-              }}><FontAwesomeIcon fontSize='10' icon={isInfoExpanded ? 'chevron-double-left' : 'chevron-double-right'} /></button>}
+              }}><FontAwesomeIcon aria-hidden={true} fontSize='10' icon={isInfoExpanded ? 'chevron-double-left' : 'chevron-double-right'} /></button>}
             </div>
           </div>
           {nodes?.filter(n => n.node.parent == null || expandedNodes.contains(Number(n.node.parent.id))).map((g, index) =>

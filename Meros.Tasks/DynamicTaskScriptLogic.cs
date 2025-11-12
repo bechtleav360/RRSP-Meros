@@ -5,7 +5,7 @@ namespace Meros.Tasks;
 
 public static class DynamicTaskScriptLogic
 {
-    static ResetLazy<FrozenDictionary<Lite<ProjectEntity>, List<DynamicTaskScriptEntity>>> DynamicTaskScripts = null!;
+    static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, List<DynamicTaskScriptEntity>>> DynamicTaskScripts = null!;
 
     public static void Start(SchemaBuilder sb)
     {
@@ -13,8 +13,8 @@ public static class DynamicTaskScriptLogic
             return;
 
         sb.Include<DynamicTaskScriptEntity>()
-            .WithUniqueIndex(a => new { a.Project, a.Order })
-            .WithUniqueIndex(a => new { a.Project, a.Name })
+            .WithUniqueIndex(a => new { a.Domain, a.Order })
+            .WithUniqueIndex(a => new { a.Domain, a.Name })
             .WithSave(DynamicTaskScriptOperation.Save)
             .WithDelete(DynamicTaskScriptOperation.Delete)
             .WithQuery(() => e => new
@@ -23,16 +23,16 @@ public static class DynamicTaskScriptLogic
                 e.Id,
                 e.Name,
                 Script = e.Eval.Script.Etc(100),
-                e.Project,
+                e.Domain,
             });
 
-        DynamicTaskScripts = sb.GlobalLazy(() => Database.Query<DynamicTaskScriptEntity>().GroupToFrozenDictionary(a => a.Project), 
+        DynamicTaskScripts = sb.GlobalLazy(() => Database.Query<DynamicTaskScriptEntity>().GroupToFrozenDictionary(a => a.Domain), 
             new InvalidateWith(typeof(DynamicTaskScriptEntity)));
     }
 
     public static TaskEntity ExecuteDynamicScripts(this TaskEntity task, OperationSymbol operation, params object?[] args)
     {
-        foreach (var item in DynamicTaskScripts.Value.TryGetC(task.Project).EmptyIfNull())
+        foreach (var item in DynamicTaskScripts.Value.TryGetC(task.Domain).EmptyIfNull())
         {
             item.Eval.Algorithm.Execute(task, operation, args);
         }

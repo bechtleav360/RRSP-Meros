@@ -96,7 +96,7 @@ public class ProjectWorkPackageEntity : Entity
     public string? Purpose { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<ProjectRequirementEntity> Requirements { get; set; } = [];
+    public MList<RequirementEntity> Requirements { get; set; } = [];
 
     [Unit("PD")]
     public decimal? MinimumEffort { get; set; }
@@ -110,7 +110,7 @@ public class ProjectWorkPackageEntity : Entity
     public Lite<PlanningRoleEntity>? AssignedTo { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<ProjectDeliverableEntity> Deliverables { get; set; } = [];
+    public MList<DeliverableEntity> Deliverables { get; set; } = [];
 
     public WorkPackageType? Type { get; set; }
 
@@ -328,7 +328,10 @@ public enum WorkPackageMessage
     [Description("These nodes will be affected: \n{0} \nDo you want to update their dates automatically?")]    
     TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically,
     PlanOverview,
-    Options
+    Options,
+    TotalItems,
+    TotalItemsNeedingAttention,
+    ItemsOnTrack
 }
 
 public class SavePlanModel : ModelEntity

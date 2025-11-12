@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { useParams } from "react-router-dom"
 import { useAPI, useForceUpdate, useVersion } from '@framework/Hooks'
-import { Entity, getToString, JavascriptMessage, liteKey, parseLite, toLite } from '@framework/Signum.Entities'
+import { Entity, getToString, is, JavascriptMessage, liteKey, parseLite, toLite } from '@framework/Signum.Entities'
 import { classes, softCast } from '../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
 import { DateTime } from 'luxon'
@@ -12,11 +12,12 @@ import * as AppContext from "@framework/AppContext"
 import { Navigator } from "@framework/Navigator"
 import { Finder } from '../../../Framework/Signum/React/Finder'
 import { PlanOverviewInfo, PortfolioExtClient } from '../PortfolioExtClient'
-import { ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage'
-import { PlanLevel } from '../Meros.PortfolioExt'
+import { PlanLevel, ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanOverviewChart } from './PlanOverviewChart'
+import { EntityLink } from '../../../Framework/Signum/React/Search'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
@@ -32,7 +33,7 @@ export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
 
   const nodes = useAPI(() => !p.liteKey ? Promise.resolve(null) : PortfolioExtClient.API.getPlanOverviewInfo(p.liteKey).then(list => {
     var map = list.toMap(l => liteKey(l.lite));
-    list.orderBy(a => a.parent?.id ?? '0').forEach(n => {
+    list.orderBy(a => `${PlanLevel.value(a.level)};${a.parent?.id ?? '0'}`).forEach(n => {
       n.depth = n.parent != null ? map.get(liteKey(n.parent))!.depth + 1 : 0;
     });
     return list;
@@ -107,7 +108,9 @@ export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
               {ProjectWorkPackageEntity.nicePropertyName(wp => wp.progress)}
             </div>
           </div>
-          {nodes?.filter(n => n.parent == null).map((row, index) => <PlanOverviewRow key={index} row={row}
+          {nodes?.filter(n => n.parent == null).map((row, index) => <PlanOverviewRow key={index}
+            mainRootKey={p.liteKey}
+            row={row}
             nodes={nodes}
             setExpanded={node => {
 
@@ -141,6 +144,7 @@ export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
                       endDate: wp.endDate!,
                       progress: wp.progress,
                       level: PlanLevel.values()[PlanLevel.index('Epic') + wpLevel],
+                      milestones: [],
                       projectPlan: null,
                       depth: node.depth + (wp.routeId?.match(/\./g)!.length ?? 1)
                     })
@@ -173,7 +177,8 @@ export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
   );
 }
 
-function PlanOverviewRow({ row, nodes, setExpanded, expandedNodes }: {
+function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }: {
+  mainRootKey: string;
   row: PlanOverviewInfo,
   nodes: PlanOverviewInfo[],
   setExpanded: (node: PlanOverviewInfo) => void,
@@ -185,20 +190,21 @@ function PlanOverviewRow({ row, nodes, setExpanded, expandedNodes }: {
   <div key={liteKey(row.lite)} className={classes('d-flex align-items-center')}
       style={{ minHeight: 50, borderBottom: `1px solid ${PLAN_LINE_COLOR}`, whiteSpace: 'nowrap' }}>
       <div className="col-sm-8" style={{ overflow: 'hidden' }} title={getToString(row.lite)}>
-        <a href="#" style={{
+        <LinkButton
+          title={isExpanded ? WorkPackageMessage.Collapse.niceToString() : WorkPackageMessage.Expand.niceToString()}
+
+          style={{
           marginLeft: row.depth * 20 + 5,
           marginRight: 5,
           visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
           color: 'black'
         }}
+          tabIndex={0}
           onClick={e => {
-            e.preventDefault();
             setExpanded(row);
-          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
-        <a href="#" onClick={e => {
-          e.preventDefault();
-          window.open(AppContext.toAbsoluteUrl(Navigator.navigateRoute(row.lite)));
-        }} >{getToString(row.lite)}</a> 
+          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} />
+        </LinkButton>
+        {mainRootKey == liteKey(row.lite) ? getToString(row.lite) : <EntityLink lite={row.lite} />}
       </div>
       <div className="col-sm-4 d-flex">
         <div style={{ minWidth: 100 }} >{row.startDate && DateTime.fromISO(row.startDate).toLocaleString()}</div>
@@ -206,7 +212,7 @@ function PlanOverviewRow({ row, nodes, setExpanded, expandedNodes }: {
         <div style={{ marginLeft: 'auto' }}>{toNumberFormat("p").format(row.progress)}</div>
       </div>
     </div>
-    {isExpanded && children.map(child => <PlanOverviewRow key={child.lite.id} row={child} nodes={nodes} setExpanded={setExpanded} expandedNodes={expandedNodes} />)}
+    {isExpanded && children.map(child => <PlanOverviewRow key={child.lite.id} mainRootKey={mainRootKey} row={child} nodes={nodes} setExpanded={setExpanded} expandedNodes={expandedNodes} />)}
   </>
 }
 

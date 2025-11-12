@@ -11,8 +11,8 @@ namespace Meros.WorkLogs.Scripts;
 public static class BillingScriptLogic
 {
     [AutoExpressionField]
-    public static BillingScriptEntity BillingScript(this ProjectEntity e) => As.Expression(() =>
-        Database.Query<BillingScriptEntity>().Single(bs => bs.Project.Is(e)));
+    public static BillingScriptEntity? BillingScript(this ProjectEntity e) => As.Expression(() =>
+        Database.Query<BillingScriptEntity>().SingleOrDefaultEx(bs => bs.Project.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<BillingRuleEntity> BillingRules(this ProjectEntity p) =>
@@ -33,10 +33,10 @@ public static class BillingScriptLogic
 
     [AutoExpressionField]
     public static IQueryable<BillingRuleEntity> BillingRules(this LabelEntity label) =>
-        As.Expression(() => Database.Query<BillingRuleEntity>().Where(rule => rule.BillingScript.Entity.Project.Is(label.Project) && rule.IfLabels.Any(l => l.Is(label))));
+        As.Expression(() => Database.Query<BillingRuleEntity>().Where(rule => rule.BillingScript.Entity.Project.Is(label.Domain) && rule.IfLabels.Any(l => l.Is(label))));
 
     static readonly Expression<Func<WorkLogEntity, BillingRuleEntity?>> ApplicableRuleExpressionWorkLog = wl =>
-     wl.Task.Entity.Project.Entity.BillingRules().Where(r => r.Matches(wl.Task.Entity, wl.User)).OrderBy(a => a.Order).FirstOrDefault();
+        wl.Task.Entity.Domain.Entity is ProjectEntity ? ((ProjectEntity)wl.Task.Entity.Domain.Entity).BillingRules().Where(r => r.Matches(wl.Task.Entity, wl.User)).OrderBy(a => a.Order).FirstOrDefault() : null;
     [ExpressionField(nameof(ApplicableRuleExpressionWorkLog))]
     public static BillingRuleEntity? ApplicableRule(this WorkLogEntity wl)
     {
@@ -44,23 +44,26 @@ public static class BillingScriptLogic
     }
 
     static Expression<Func<TaskEntity, Lite<UserEntity>?, BillingRuleEntity?>> ApplicableRuleExpression = (wlTask, user) =>
-        Database.Query<BillingRuleEntity>().Where(a => a.BillingScript.Entity.Project.Is(wlTask.Project)).Where(r => r.Matches(wlTask, user)).OrderBy(a => a.Order).FirstOrDefault();
+        Database.Query<BillingRuleEntity>().Where(a => a.BillingScript.Entity.Project.Is(wlTask.Domain)).Where(r => r.Matches(wlTask, user)).OrderBy(a => a.Order).FirstOrDefault();
     [ExpressionField(nameof(ApplicableRuleExpression))]
     public static BillingRuleEntity? ApplicableRule(this TaskEntity wlTask, Lite<UserEntity>? user)
     {
         var ascendantLabels = new AncestorsLabels(wlTask);
-
-        return wlTask.Project.BillingScriptFromCache().BillingRules.FirstOrDefault(r => r.MatchesInMemory(wlTask, user, ascendantLabels));
+        if(wlTask.Domain is Lite<ProjectEntity>)
+            return ((Lite<ProjectEntity>)wlTask.Domain).BillingScriptFromCache().BillingRules.FirstOrDefault(r => r.MatchesInMemory(wlTask, user, ascendantLabels));
+        return null;
     }
 
     static Expression<Func<TaskEntity, BillingRuleEntity?>> MyApplicableRuleExpression = (task) =>
-           Database.Query<BillingRuleEntity>().Where(a => a.BillingScript.Entity.Project.Is(task.Project)).Where(r => r.Matches(task, UserEntity.Current)).OrderBy(a => a.Order).FirstOrDefault();
+           Database.Query<BillingRuleEntity>().Where(a => a.BillingScript.Entity.Project.Is(task.Domain)).Where(r => r.Matches(task, UserEntity.Current)).OrderBy(a => a.Order).FirstOrDefault();
     [ExpressionField(nameof(MyApplicableRuleExpression))]
     public static BillingRuleEntity? MyApplicableRule(this TaskEntity task)
     {
         var ascendantLabels = new AncestorsLabels(task);
 
-        return task.Project.BillingScriptFromCache().BillingRules.FirstOrDefault(r => r.MatchesInMemory(task, UserEntity.Current, ascendantLabels));
+        if(task.Domain is Lite<ProjectEntity>)
+            return ((Lite<ProjectEntity>)task.Domain).BillingScriptFromCache().BillingRules.FirstOrDefault(r => r.MatchesInMemory(task, UserEntity.Current, ascendantLabels));
+        return null;
     }
 
     public class AncestorsLabels
@@ -148,7 +151,6 @@ public static class BillingScriptLogic
             .WithExpressionFrom((LabelEntity p) => p.BillingRules())
             .WithExpressionFrom((TaskEntity p) => p.BillingRules())
             .WithExpressionFrom((OrderPositionEntity p) => p.BillingRules())
-            .WithExpressionFrom((WorkLogEntity p) => p.ApplicableRule())
             .WithExpressionFrom((TaskEntity p) => p.MyApplicableRule())
             .WithQuery(() => e => new
             {
@@ -160,7 +162,7 @@ public static class BillingScriptLogic
                 e.ThenOrderPosition,
                 e.BillingScript,
             });
-
+        QueryLogic.Expressions.Register((WorkLogEntity e) => e.ApplicableRule()).ForceImplementations = Implementations.By(typeof(BillingRuleEntity));
         sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>
         {
             query.SelectMany(p => Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(p))).UnsafeDelete();

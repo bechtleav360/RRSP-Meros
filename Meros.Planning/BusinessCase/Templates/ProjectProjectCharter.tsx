@@ -29,10 +29,10 @@ export default function ProjectProjectCharter(p: { ctx: TypeContext<ProjectEntit
         <label><strong>{ProjectCharterMessage.Summary.niceToString()}</strong></label>
         <div className='form-control form-control-sm' style={{ overflow: 'auto', maxHeight: 350 }}><Markdown>{projectCharter.projectSummary}</Markdown></div>
       </div>
-      <button className='btn btn-sm btn-outline-secondary mt-2' onClick={async e => {
+      <button type="button" className='btn btn-sm btn-outline-secondary mt-2' onClick={async e => {
         e.preventDefault();
         Navigator.view(projectCharter).then(() => updateVersion());
-      }}><FontAwesomeIcon icon='edit' className='me-1'></FontAwesomeIcon>{CharterEntity.niceName()}</button>
+      }}><FontAwesomeIcon aria-hidden={true} icon='edit' className='me-1' />{CharterEntity.niceName()}</button>
     </div>
   );
 }

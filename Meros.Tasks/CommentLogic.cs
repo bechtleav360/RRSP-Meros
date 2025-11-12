@@ -69,7 +69,7 @@ public static class CommentLogic
                         com.Task.EnsureNotificationConfig();
                         foreach (var u in com.Task.UsersToNotify())
                         {
-                            com.CreateAlert(CommentAlert.CommentCreated, textArguments: new[] { com.Task.ToString() }, recipient: u, linkTarget: com.Task, groupTarget: com.Task.InDB(t => t.Project));
+                            com.CreateAlert(CommentAlert.CommentCreated, textArguments: new[] { com.Task.ToString() }, recipient: u, linkTarget: com.Task, groupTarget: com.Task.InDB(t => (Lite<Entity>)t.Domain));
                         }
                     }
                     else if(isModified)
@@ -79,7 +79,7 @@ public static class CommentLogic
                         {
                             com.Alerts().Where(a => a.AlertType.Is(CommentAlert.CommentModified) && a.Recipient.Is(com.User) && a.State == AlertState.Saved).UnsafeDelete();
 
-                            com.CreateAlert(CommentAlert.CommentModified, textArguments: new[] { com.Task.ToString() }, recipient: u, linkTarget: com.Task, groupTarget: com.Task.InDB(t => t.Project));
+                            com.CreateAlert(CommentAlert.CommentModified, textArguments: new[] { com.Task.ToString() }, recipient: u, linkTarget: com.Task, groupTarget: com.Task.InDB(t => (Lite<Entity>)t.Domain));
                         }
                     }
                 },
@@ -92,7 +92,7 @@ public static class CommentLogic
                     com.Task.EnsureNotificationConfig();
                     foreach (var u in com.Task.UsersToNotify())
                     {
-                        com.CreateAlert(CommentAlert.CommentDeleted, textArguments: new[] { com.ToString(), com.Task.ToString() }, recipient: u, linkTarget: com.Task, groupTarget: com.Task.InDB(t => t.Project));
+                        com.CreateAlert(CommentAlert.CommentDeleted, textArguments: new[] { com.ToString(), com.Task.ToString() }, recipient: u, linkTarget: com.Task, groupTarget: com.Task.InDB(t => (Lite<Entity>)t.Domain));
                     }
 
                     com.Delete();

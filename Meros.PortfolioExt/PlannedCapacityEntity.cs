@@ -24,8 +24,8 @@ public class PlannedCapacityEntity : Entity
 {
     public Lite<CapacityRoleEntity> Role { get; set; }
 
-    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
-    public Lite<IDomainEntity>? Source { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity))]
+    public Lite<IDomainEntity>? Domain { get; set; }
 
     public Lite<PlannedCapacityEntity>? Parent { get; set; }
 
@@ -37,7 +37,7 @@ public class PlannedCapacityEntity : Entity
     public int CapacityAmount { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Role} - {Source}");
+    public override string ToString() => As.Expression(() => $"{Role} - {Domain}");
 }
 
 [AutoInit]
@@ -50,8 +50,8 @@ public static class PlannedCapacityOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlannedBudgetEntity : Entity
 {
-    [ImplementedBy(typeof(PortfolioEntity), typeof(InitiationRequestEntity))]
-    public Lite<IDomainEntity> Source{ get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public DateOnly StartDate { get; set; }
 
@@ -61,7 +61,7 @@ public class PlannedBudgetEntity : Entity
     public decimal BudgetAmount { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Source} {StartDate.ToShortDateString()} - {EndDate.ToShortDateString()}");
+    public override string ToString() => As.Expression(() => $"{Domain} {StartDate.ToShortDateString()} - {EndDate.ToShortDateString()}");
 }
 
 [AutoInit]

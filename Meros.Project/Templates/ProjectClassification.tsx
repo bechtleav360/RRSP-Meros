@@ -31,7 +31,7 @@ function ProjectClassificationModal(p: { project: Lite<ProjectEntity> } & IModal
 
       <div className="modal-header">
         <h4 className="modal-title">
-          <FontAwesomeIcon icon='compass' color='lightblue' className='mx-3' /> {ProjectClassificationMessage.ProjectClassificationAndTailoringWizard.niceToString()}
+          <FontAwesomeIcon aria-hidden={true} icon='compass' color='lightblue' className='mx-3' /> {ProjectClassificationMessage.ProjectClassificationAndTailoringWizard.niceToString()}
         </h4>
         <button type="button" className="btn-close" onClick={() => setShow(false)} />
       </div>
@@ -50,7 +50,7 @@ function ProjectClassificationModal(p: { project: Lite<ProjectEntity> } & IModal
             </ul>
             <button className="btn btn-primary" onClick={() => setMode('wizard')}>
               {ProjectClassificationMessage.Start.niceToString()}
-              <FontAwesomeIcon icon='arrow-right' color='lightblue' className='ms-2' />
+              <FontAwesomeIcon aria-hidden={true} icon='arrow-right' color='lightblue' className='ms-2' />
             </button>
           </div>
         )}
@@ -130,9 +130,9 @@ function ProjectClassificationWizard({ entity, onFinish }: { entity: ProjectClas
             </label>)}
         </div>
         <div className='d-flex mt-4 ' style={{ position: 'absolute', bottom: 10 }} >
-          <button className='btn btn-sm btn-secondary' onClick={e => setStep(a => a - 1)} disabled={step == 0}>{ProjectClassificationMessage.Previous.niceToString()}</button>
-          <button className='btn btn-sm ms-2 btn-primary' onClick={e => setStep(a => a + 1)} disabled={step == (questions.length - 1)}>{ProjectClassificationMessage.Next.niceToString()}</button>
-          {step == (questions.length - 1) && <button className='btn btn-sm ms-2 btn-primary' onClick={e => {
+          <button type="button" className='btn btn-sm btn-secondary' onClick={e => setStep(a => a - 1)} disabled={step == 0} aria-disabled={step == 0}>{ProjectClassificationMessage.Previous.niceToString()}</button>
+          <button type="button" className='btn btn-sm ms-2 btn-primary' onClick={e => setStep(a => a + 1)} disabled={step == (questions.length - 1)} aria-disabled={step == (questions.length - 1)}>{ProjectClassificationMessage.Next.niceToString()}</button>
+          {step == (questions.length - 1) && <button type="button" className='btn btn-sm ms-2 btn-primary' onClick={e => {
             var score = entity.answers.sum(a => a.element.score);
             entity.classification = score < 10 ? 'Small' : score < 17 ? 'Medium' : 'Large';
             Operations.API.executeEntity(entity, ProjectClassificationOperation.Save).then(pack => {
@@ -156,7 +156,7 @@ function ProjectClassificationWizard({ entity, onFinish }: { entity: ProjectClas
           </div>)
         }
         <div className='mt-4 pe-4 w-100' style={{ position: 'absolute', bottom: 10 }} >
-          <button className='btn btn-sm ms-2 btn-primary' style={{ float: 'right' }} onClick={e => onFinish()} >{JavascriptMessage.ok.niceToString()}</button>
+          <button type="button" className='btn btn-sm ms-2 btn-primary' style={{ float: 'right' }} onClick={e => onFinish()} >{JavascriptMessage.ok.niceToString()}</button>
       </div>
       </div>}
     </div>

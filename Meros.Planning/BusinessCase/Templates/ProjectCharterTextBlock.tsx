@@ -93,8 +93,14 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
           return Promise.resolve(CharterTextBlockEntity.New({ name: p.name, property: pr, charter: p.charter }));
         });
       }}
-      extraButtons={ec => CharterEntity.isLite(p.charter) && <button className="sf-line-button input-group-text" disabled={btnDisabled} style={{ opacity: btnDisabled ? 0.3 : undefined }}
-        onClick={async e => {
+      extraButtons={ec => CharterEntity.isLite(p.charter) &&
+        <button
+          type="button"
+          className="sf-line-button input-group-text"
+          disabled={btnDisabled}
+          aria-disabled={btnDisabled}
+          style={{ opacity: btnDisabled ? 0.3 : undefined }}
+          onClick={async e => {
           e.preventDefault();
 
           var entity = p.ctx.value;
@@ -111,7 +117,7 @@ export function ProjectCharterTextBlockLine(p: { ctx: TypeContext<CharterTextBlo
         }}
         title={ProjectCharterMessage.CloneAndEdit.niceToString()}>
         <span>
-          <FontAwesomeIcon icon={"pen-to-square"} />
+          <FontAwesomeIcon aria-hidden={true} icon={"pen-to-square"} />
         </span>
       </button>}
     />

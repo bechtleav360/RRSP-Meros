@@ -64,7 +64,7 @@ public static class AttachmentLogic
                         a.Task.EnsureNotificationConfig();
                         foreach (var u in a.Task.UsersToNotify())
                         {
-                            a.CreateAlert(AttachmentAlert.AttachmentCreated, textArguments: new[] { a.Task.ToString() }, recipient: u, linkTarget: a.Task, groupTarget: a.Task.InDB(t => t.Project));
+                            a.CreateAlert(AttachmentAlert.AttachmentCreated, textArguments: new[] { a.Task.ToString() }, recipient: u, linkTarget: a.Task, groupTarget: a.Task.InDB(t => (Lite<Entity>)t.Domain));
                         }
                     }
                 },
@@ -77,7 +77,7 @@ public static class AttachmentLogic
                     a.Task.EnsureNotificationConfig();
                     foreach (var u in a.Task.UsersToNotify())
                     {
-                        a.CreateAlert(AttachmentAlert.AttachmentDeleted, textArguments: new[] { a.ToString(), a.Task.ToString() }, recipient: u, linkTarget: a.Task, groupTarget: a.Task.InDB(t => t.Project));
+                        a.CreateAlert(AttachmentAlert.AttachmentDeleted, textArguments: new[] { a.ToString(), a.Task.ToString() }, recipient: u, linkTarget: a.Task, groupTarget: a.Task.InDB(t => (Lite<Entity>)t.Domain));
                     }
 
                     a.Delete();

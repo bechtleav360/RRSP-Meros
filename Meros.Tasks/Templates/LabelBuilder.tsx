@@ -4,10 +4,10 @@ import { TypeContext, EntityCombo, EntityStrip, Binding } from '@framework/Lines
 import { useForceUpdate } from '@framework/Hooks';
 import { MList, Lite, is, newMListElement, getToString } from '@framework/Signum.Entities';
 import { useEffect } from 'react';
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 
-export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, project: Lite<ProjectEntity>, onChange?: () => void, vertical?: boolean }): React.JSX.Element {
+export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, domain: Lite<IDomainEntity>, onChange?: () => void, vertical?: boolean }): React.JSX.Element {
 
   return (
     <EntityStrip ctx={p.ctx} vertical={p.vertical}
@@ -15,7 +15,7 @@ export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, proj
       filterRows={(ctxs: TypeContext<LabelEntity>[]) => ctxs.filter(a => a.value.type == null)}
       findOptions={{
         queryName: LabelEntity,
-        filterOptions: [{ token: LabelEntity.token(a => a.project), value: p.project },
+        filterOptions: [{ token: LabelEntity.token(a => a.domain), value: p.domain },
         {
           token: LabelEntity.token(a => a.type),
           operation: "EqualTo",
@@ -27,7 +27,7 @@ export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, proj
   );
 }
 
-export function LabelCombo(p: { ctx: TypeContext<MList<LabelEntity>>, project: Lite<ProjectEntity>, labelType: LabelTypeEntity, onChange? : ()=> void }): React.JSX.Element {
+export function LabelCombo(p: { ctx: TypeContext<MList<LabelEntity>>, domain: Lite<IDomainEntity>, labelType: LabelTypeEntity, onChange?: () => void }): React.JSX.Element {
 
   var labelRef = React.useRef<LabelEntity | undefined>(undefined);
   var currentLabel = p.ctx.value.firstOrNull(a => is(a.element.type, p.labelType))?.element;
@@ -72,7 +72,7 @@ export function LabelCombo(p: { ctx: TypeContext<MList<LabelEntity>>, project: L
       findOptions={{
         queryName: LabelEntity,
         filterOptions: [
-          { token: LabelEntity.token(a => a.project), value: p.project },
+          { token: LabelEntity.token(a => a.domain), value: p.domain },
           {
             token: LabelEntity.token(a => a.type),
             operation: "EqualTo",

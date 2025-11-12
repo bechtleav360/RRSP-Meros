@@ -8,7 +8,7 @@ export default function Column(p: { ctx: TypeContext<ColumnEntity> }): React.JSX
   var ctx = p.ctx;
   return (
     <div>
-      <EntityLine ctx={ctx.subCtx(w => w.project)} readOnly />
+      <EntityLine ctx={ctx.subCtx(w => w.domain)} readOnly />
       <AutoLine ctx={ctx.subCtx(w => w.name)} />
       <AutoLine ctx={ctx.subCtx(w => w.archiveTasksOlderThan)} />
       <AutoLine ctx={ctx.subCtx(w => w.assignedToMandatory)} />

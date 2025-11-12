@@ -23,6 +23,7 @@ import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import './ProjectPlanner.css';
 import { ValidationMessage } from '../../../../Framework/Signum/React/Signum.Entities.Validation';
 import { filterOperations } from '../../../../Framework/Signum/React/FindOptions';
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -179,6 +180,7 @@ export function ProjectPlannerRow(p: {
         </div>
       </div>}
       <div ref={rowDiv} className={classes('row wp-row m-0', editMode ? 'editing' : undefined)}
+        tabIndex={0}
         style={{
           minHeight: 50,
           borderBottom: `1px solid ${PLAN_LINE_COLOR}`,
@@ -221,11 +223,12 @@ export function ProjectPlannerRow(p: {
         }}
       >
         <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-3' : 'col-sm-9')}>
-          <a href="#" style={{ marginLeft: (nodeInfo.level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'var(--bs-body-color)' }}
+          <LinkButton
+            title={isExpanded ? WorkPackageMessage.Collapse.niceToString() : WorkPackageMessage.Expand.niceToString()}
+            style={{ marginLeft: (nodeInfo.level - 1) * 20, visibility: node.isNew || !hasChild ? 'hidden' : undefined, color: 'var(--bs-body-color)' }}
             onClick={e => {
-              e.preventDefault();
               p.setExpanded(node);
-            }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></a>
+            }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} /></LinkButton>
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -381,7 +384,7 @@ export function ProjectPlannerRow(p: {
                     border: 0,
                     cursor: 'not-allowed',
                     color: PLAN_TEXT_READONLY,
-                    backgroundColor: rowBG ?? 'white'
+                    backgroundColor: rowBG ?? PLAN_ROW_READONLY
                   }
                 }} readOnly={true} readonlyAsPlainText={infoIsReadOnly} />
               }
@@ -447,20 +450,18 @@ export function ProjectPlannerRow(p: {
                   ><FontAwesomeIcon fontSize={'small'} icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
                 </div>
                 <div className='ms-1 text-center'>
-                  <a href='#' className='' title={WorkPackageMessage.OpenDetailView.niceToString()}
+                  <LinkButton className='' title={WorkPackageMessage.OpenDetailView.niceToString()}
                     onClick={e => {
-                      e.preventDefault();
                       setDisableAutoFocus(true);
                       Navigator.view(node).then(a => {
                         setDisableAutoFocus(false);
                       });
                     }}>
-                    <FontAwesomeIcon fontSize={'small'} icon={"arrow-up-right-from-square"} color='var(--bs-body-color)' />
-                  </a>
+                    <FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"arrow-up-right-from-square"} color='var(--bs-body-color)' />
+                  </LinkButton>
                 </div>
                 {node.milestone == null && <div className='ms-1 text-center'>
-                  <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
-                    e.preventDefault();
+                  <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                     if (!isExpanded)
                       p.setExpanded(node);
                     var child = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: toLite(node) } as any);
@@ -468,23 +469,22 @@ export function ProjectPlannerRow(p: {
                     var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
                     p.nodes.insertAt(newChildIndex, { node: child, source: toLite(node), level: nodeInfo.level + 1, newMode: 'child' });
                     p.onFocus(child);
-                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-subtask"} color='var(--bs-body-color)' />
-                  </a>
+                  }}><FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"diagram-subtask"} color='var(--bs-body-color)' />
+                  </LinkButton>
                 </div>}
                 <div className='ms-1 text-center'>
-                  <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
-                    e.preventDefault();
+                  <LinkButton className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
                     var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
                     p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node), level: nodeInfo.level, newMode: 'sibling' });
                     p.onFocus(newSibling);
-                  }}><FontAwesomeIcon fontSize={'small'} icon={"diagram-next"} color='var(--bs-body-color)' />
-                  </a>
+                  }}><FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"diagram-next"} color='var(--bs-body-color)' />
+                  </LinkButton>
                 </div>
                 <div className='ms-1 text-center'>
-                  <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
+                  <LinkButton className='' title={EntityControlMessage.Remove.niceToString()}
                     onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.connections, p.nodes.map(n => n.node))}>
-                    <FontAwesomeIcon fontSize={'small'} icon={"trash-can"} color='var(--bs-body-color)' />
-                  </a>
+                    <FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"trash-can"} color='var(--bs-body-color)' />
+                  </LinkButton>
                 </div>
               </div>}
             </div>
@@ -563,7 +563,7 @@ export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate, r
     value={date}
     title={dateError + '\n' + errors.map(e => e.message).join('\n')}
     style={{
-      backgroundColor: rowBackgroundColor ?? (readOnly ? 'white' : undefined),
+      backgroundColor: rowBackgroundColor ?? (readOnly ? 'var(--bs-secondary-bg)' : undefined),
       color: dateError || errors.some(e => e.type == 'Error') ? 'var(--bs-danger)' : errors.some(e => e.type == 'Warning') ? 'var(--bs-warning)' : readOnly ? PLAN_TEXT_READONLY : undefined,
       border: 0,
       cursor: readOnly ? 'not-allowed' : undefined,
@@ -603,7 +603,7 @@ export function Duration({ readOnly, ctx, setDuration, refresh, duration, rowBac
       value={duration}
       style={{
         border: 0, height: 31,
-        backgroundColor: rowBackgroundColor ?? (readOnly ? 'white' : undefined),
+        backgroundColor: rowBackgroundColor ?? (readOnly ? 'var(--bs-secondary-bg)' : undefined),
         color: readOnly ? PLAN_TEXT_READONLY : undefined,
         cursor: readOnly ? 'not-allowed' : undefined,
       }}

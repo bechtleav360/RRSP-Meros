@@ -230,14 +230,15 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
 {
     public static void Register()
     {
-        new ConstructFrom<ProjectEntity>(StatusReportOperation.NewStatusReport)
+        new ConstructFrom<IDomainEntity>(StatusReportOperation.NewStatusReport)
         {
-            Construct = (proj, args) =>
+            CanConstruct = e => PropertyRoute.Construct((StatusReportEntity r) => r.Domain).GetImplementations().Types.Contains(e.GetType()) ? null : DomainRoleMessage.NotSupportedFor0.NiceToString(e.GetType().NiceName()),
+            Construct = (domain, args) =>
             {
                 var customer = args.TryGetArgC<Lite<CustomerEntity>>();
 
                 var last = Database.Query<StatusReportEntity>()
-                .Where(a => a.Domain.Is(proj) && a.Customer.Is(customer))
+                .Where(a => a.Domain.Is(domain) && a.Customer.Is(customer))
                 .OrderByDescending(a => a.ReportDate)
                 .FirstOrDefault();
 
@@ -246,7 +247,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
 
                 return new StatusReportEntity
                 {
-                    Domain = proj.ToLite(),
+                    Domain = domain.ToLite(),
                     Customer = customer,
                     ReportDate = Clock.Today,
                     LastOverallProgress = new ProjectOverallProgressEmbedded() { Status = ProgressType.Ok, Progress = 0, Comment = "-" },

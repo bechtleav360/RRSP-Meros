@@ -10,7 +10,7 @@ public static class ConstraintLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        sb.Include<ProjectConstraintEntity>()
+        sb.Include<ConstraintEntity>()
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -23,11 +23,11 @@ public static class ConstraintLogic
         ProjectConstrainGraph.Register();
     }
 
-    public class ProjectConstrainGraph : Graph<ProjectConstraintEntity>
+    public class ProjectConstrainGraph : Graph<ConstraintEntity>
     {
         public static void Register()
         {
-            new Execute(ProjectConstraintOperation.Save)
+            new Execute(ConstraintOperation.Save)
             {
                 CanBeNew = true,
                 CanBeModified = true,
@@ -59,18 +59,18 @@ public static class ConstraintLogic
                 },
             }.Register();
 
-            new Execute(ProjectConstraintOperation.CreateSibling)
+            new Execute(ConstraintOperation.CreateSibling)
             {
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (e, args) =>
                 {
-                    var sibling = args.GetArg<Lite<ProjectConstraintEntity>>().Retrieve();
+                    var sibling = args.GetArg<Lite<ConstraintEntity>>().Retrieve();
                     e.HandleCreateSibling(sibling);
                 },
             }.Register();
 
-            new Execute(ProjectConstraintOperation.Move)
+            new Execute(ConstraintOperation.Move)
             {
                 Execute = (e, args) =>
                 {
@@ -79,7 +79,7 @@ public static class ConstraintLogic
                 },
             }.Register();
 
-            new Delete(ProjectConstraintOperation.Delete)
+            new Delete(ConstraintOperation.Delete)
             {
                 Delete = (e, _) =>
                 {

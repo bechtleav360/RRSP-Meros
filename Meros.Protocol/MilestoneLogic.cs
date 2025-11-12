@@ -6,10 +6,9 @@ public static class MilestoneLogic
 {
     public static Action<MilestoneEntity> CreateRisk = null!;
 
-
     [AutoExpressionField]
-    public static IQueryable<MilestoneEntity> Milestones(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<MilestoneEntity>().Where(a => a.Project.Is(e)));
+    public static IQueryable<MilestoneEntity> Milestones(this IDomainEntity e) =>
+        As.Expression(() => Database.Query<MilestoneEntity>().Where(a => a.Domain.Is(e)));
 
     public static void Start(SchemaBuilder sb)
     {
@@ -17,14 +16,14 @@ public static class MilestoneLogic
             return;
 
         sb.Include<MilestoneEntity>()
-            .WithExpressionFrom((ProjectEntity p) => p.Milestones())
+            .WithExpressionFrom((IDomainEntity p) => p.Milestones())
             .WithQuery(() => e => new
             {
                 Entity = e,
                 e.Id,
                 e.Name,
                 e.TargetDate,
-                e.Project
+                e.Domain
             });
 
         MilestoneGraph.Register();

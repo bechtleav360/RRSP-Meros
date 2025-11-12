@@ -60,7 +60,7 @@ public class StakeholderEntity : Entity
     public StakeholderContactGroup ContactGroup { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Member}");
+    public override string ToString() => As.Expression(() => $"{Name}");
 
     protected override void PreSaving(PreSavingContext ctx)
     {
@@ -85,7 +85,7 @@ public static class StakeholderOperation
 
 public class StakeholderModel : ModelEntity
 {
-    public Lite<ProjectEntity> Domain { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

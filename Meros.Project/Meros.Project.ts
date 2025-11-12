@@ -171,7 +171,7 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   company: Entities.Lite<CompanyEntity> | null;
   position: Entities.Lite<ProjectPositionEntity> | null;
   onlyForAccess: boolean;
-  hideInMyProject: boolean;
+  hideInMyWork: boolean;
   dontDeleteOnSync: boolean;
 }
 
@@ -335,6 +335,9 @@ export interface ProgramEntity extends Entities.Entity, IDomainEntity {
   Type: "Program";
   name: string;
   manager: Entities.Lite<Authorization.UserEntity> | null;
+  phase: ProjectPhase | null;
+  plannedStartDate: string /*DateOnly*/ | null;
+  plannedEndDate: string /*DateOnly*/ | null;
   portfolio: Entities.Lite<PortfolioEntity> | null;
   averageDailyRate: number;
 }
@@ -485,7 +488,6 @@ export interface ProjectEntity extends Entities.Entity, IDomainEntity {
   averageDailyRate: number;
   enableEncryption: boolean;
   encryptedSecret: string | null;
-  isInternal: boolean;
   organizationChart: Files.FilePathEmbedded | null;
 }
 
@@ -512,7 +514,7 @@ export namespace ProjectMessage {
   export const ExternalProjectMembersForMeetingProtocols: MessageKey = new MessageKey("ProjectMessage", "ExternalProjectMembersForMeetingProtocols");
   export const _0DoesNotExistAsProjectMemberInThe1Project: MessageKey = new MessageKey("ProjectMessage", "_0DoesNotExistAsProjectMemberInThe1Project");
   export const _0DoesNotExistAsExternalProjectMemberInThe1Project: MessageKey = new MessageKey("ProjectMessage", "_0DoesNotExistAsExternalProjectMemberInThe1Project");
-  export const MyProjects: MessageKey = new MessageKey("ProjectMessage", "MyProjects");
+  export const MyWork: MessageKey = new MessageKey("ProjectMessage", "MyWork");
   export const ProjectProgressHistory: MessageKey = new MessageKey("ProjectMessage", "ProjectProgressHistory");
   export const ProjectDurationIsFrom0To1: MessageKey = new MessageKey("ProjectMessage", "ProjectDurationIsFrom0To1");
   export const WorklogsWithOrderPosition: MessageKey = new MessageKey("ProjectMessage", "WorklogsWithOrderPosition");
@@ -573,6 +575,7 @@ export namespace ProjectMessage {
   export const Parent: MessageKey = new MessageKey("ProjectMessage", "Parent");
   export const IsAdmin: MessageKey = new MessageKey("ProjectMessage", "IsAdmin");
   export const No0AssignedToYou: MessageKey = new MessageKey("ProjectMessage", "No0AssignedToYou");
+  export const Select0: MessageKey = new MessageKey("ProjectMessage", "Select0");
 }
 
 export namespace ProjectOperation {
@@ -591,15 +594,14 @@ export namespace ProjectPermission {
 export const ProjectPhase: EnumType<ProjectPhase> = new EnumType<ProjectPhase>("ProjectPhase");
 export type ProjectPhase =
   "Initiating" |
-  "Planing" |
+  "Planning" |
   "Executing" |
   "Closing";
 
 export const ProjectPortfolioMixin: Type<ProjectPortfolioMixin> = new Type<ProjectPortfolioMixin>("ProjectPortfolioMixin");
 export interface ProjectPortfolioMixin extends Entities.MixinEntity {
   Type: "ProjectPortfolioMixin";
-  portfolio: Entities.Lite<PortfolioEntity> | null;
-  program: Entities.Lite<ProgramEntity> | null;
+  parentDomain: Entities.Lite<IDomainEntity> | null;
 }
 
 export const ProjectPositionEntity: Type<ProjectPositionEntity> = new Type<ProjectPositionEntity>("ProjectPosition");
@@ -611,10 +613,6 @@ export interface ProjectPositionEntity extends Entities.Entity {
 export namespace ProjectPositionOperation {
   export const Save : Operations.ExecuteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
-}
-
-export namespace ProjectProgramOperation {
-  export const MoveToProgram : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectProgramOperation.MoveToProgram");
 }
 
 export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("ProjectState");

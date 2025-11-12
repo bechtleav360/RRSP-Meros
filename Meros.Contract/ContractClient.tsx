@@ -68,11 +68,11 @@ export namespace ContractClient {
           p.status == ContractStatus.value("Deactivated") ? "#6C757D" :
             p.status == ContractStatus.value("AboutToExpire") ? "#FFC107" : "grey";
 
-    let badge = p.status == ContractStatus.value("Active") ? <FontAwesomeIcon icon="check-circle" /> :
-      p.status == ContractStatus.value("Draft") ? <FontAwesomeIcon icon="pencil" /> :
-        p.status == ContractStatus.value("Expired") ? <FontAwesomeIcon icon="xmark-circle" /> :
-          p.status == ContractStatus.value("Deactivated") ? <FontAwesomeIcon icon="circle-stop" /> :
-            p.status == ContractStatus.value("AboutToExpire") ? <FontAwesomeIcon icon="clock" /> : <></>;
+    let badge = p.status == ContractStatus.value("Active") ? <FontAwesomeIcon aria-hidden={true} icon="check-circle" /> :
+      p.status == ContractStatus.value("Draft") ? <FontAwesomeIcon aria-hidden={true} icon="pencil" /> :
+        p.status == ContractStatus.value("Expired") ? <FontAwesomeIcon aria-hidden={true} icon="xmark-circle" /> :
+          p.status == ContractStatus.value("Deactivated") ? <FontAwesomeIcon aria-hidden={true} icon="circle-stop" /> :
+            p.status == ContractStatus.value("AboutToExpire") ? <FontAwesomeIcon aria-hidden={true} icon="clock" /> : <></>;
 
     return (
       <div className="rounded-badge-contract" style={{ backgroundColor: color, }} >

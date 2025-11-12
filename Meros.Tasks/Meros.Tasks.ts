@@ -65,7 +65,7 @@ export interface BoardEntity extends Entities.Entity {
   Type: "Board";
   name: string;
   state: BoardState;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
   columns: Entities.MList<Entities.Lite<ColumnEntity>>;
@@ -93,13 +93,14 @@ export namespace BoardMessage {
   export const AllTasks: MessageKey = new MessageKey("BoardMessage", "AllTasks");
   export const BillableTasks: MessageKey = new MessageKey("BoardMessage", "BillableTasks");
   export const NotBillableTasks: MessageKey = new MessageKey("BoardMessage", "NotBillableTasks");
+  export const Close: MessageKey = new MessageKey("BoardMessage", "Close");
 }
 
 export namespace BoardOperation {
   export const Save : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Save");
   export const Discard : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Discard");
   export const Reactivate : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Reactivate");
-  export const CreateBoardFromProject : Operations.ConstructSymbol_From<BoardEntity, Project.ProjectEntity> = registerSymbol("Operation", "BoardOperation.CreateBoardFromProject");
+  export const CreateBoardFromProject : Operations.ConstructSymbol_From<BoardEntity, Project.IDomainEntity> = registerSymbol("Operation", "BoardOperation.CreateBoardFromProject");
   export const Delete : Operations.DeleteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Delete");
   export const ArchiveTasksAndDeleteAll : Operations.DeleteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.ArchiveTasksAndDeleteAll");
 }
@@ -116,7 +117,7 @@ export interface ColumnEntity extends Entities.Entity {
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
   legacyWorkItemType: string | null;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   archiveTasksOlderThan: number | null;
   assignedToMandatory: boolean;
   automaticallyAssignTo: Entities.Lite<Authorization.UserEntity> | null;
@@ -171,6 +172,26 @@ export interface DomainRoleTaskMixin extends Entities.MixinEntity {
   tasks: Project.AccessLevel;
 }
 
+export const DomainTaskMixin: Type<DomainTaskMixin> = new Type<DomainTaskMixin>("DomainTaskMixin");
+export interface DomainTaskMixin extends Entities.MixinEntity {
+  Type: "DomainTaskMixin";
+  prefix: string;
+  tfsLegacyId: string /*Guid*/ | null;
+  syncIntegration: SyncIntegrationEmbedded | null;
+  labelTypes: Entities.MList<LabelTypeEntity>;
+  workLogCommentMandatory: boolean;
+  shareWorkLogsBetweenMembers: boolean;
+  addNewUsersAutomatically: boolean;
+  hidePriority: boolean;
+  complexTaskCreate: boolean;
+  dueDateDanger: number;
+  dueDateWarning: number;
+  trackTaskAssignedLogs: boolean;
+  dontShowInMyWorkDropDownMenu: boolean;
+  alignNewWorklogsToSlotsOf15Mins: boolean;
+  allowCreateWorkLogOnClosedTask: boolean;
+}
+
 export const DueDateState: EnumType<DueDateState> = new EnumType<DueDateState>("DueDateState");
 export type DueDateState =
   "OnTime" |
@@ -183,7 +204,7 @@ export interface DynamicTaskScriptEntity extends Entities.Entity {
   Type: "DynamicTaskScript";
   name: string;
   order: number;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   eval: DynamicTaskScriptEval;
 }
 
@@ -208,7 +229,7 @@ export interface LabelEntity extends Entities.Entity {
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
   color: string | null;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   type: LabelTypeEntity | null;
   state: LabelState;
   sprintStart: string /*DateOnly*/ | null;
@@ -279,26 +300,6 @@ export type ProjectSynchronizationType =
   "JIRA" |
   "GITLAB";
 
-export const ProjectTaskMixin: Type<ProjectTaskMixin> = new Type<ProjectTaskMixin>("ProjectTaskMixin");
-export interface ProjectTaskMixin extends Entities.MixinEntity {
-  Type: "ProjectTaskMixin";
-  prefix: string;
-  tfsLegacyId: string /*Guid*/ | null;
-  syncIntegration: SyncIntegrationEmbedded | null;
-  labelTypes: Entities.MList<LabelTypeEntity>;
-  workLogCommentMandatory: boolean;
-  shareWorkLogsBetweenMembers: boolean;
-  addNewUsersAutomatically: boolean;
-  hidePriority: boolean;
-  complexTaskCreate: boolean;
-  dueDateDanger: number;
-  dueDateWarning: number;
-  trackTaskAssignedLogs: boolean;
-  dontShowInMyProjectsDropDownMenu: boolean;
-  alignNewWorklogsToSlotsOf15Mins: boolean;
-  allowCreateWorkLogOnClosedTask: boolean;
-}
-
 export namespace ProjectWorkingOperation {
   export const Sync : Operations.ConstructSymbol_From<SynchronizationEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkingOperation.Sync");
 }
@@ -363,8 +364,6 @@ export namespace TaskAlert {
   export const TaskHasBeenReactivated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskHasBeenReactivated");
   export const YourTaskPriorityChanged : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.YourTaskPriorityChanged");
   export const TaskPriorityChanged : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskPriorityChanged");
-  export const TaskBudgetWarning : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskBudgetWarning");
-  export const TaskBudgetExceedsLimit : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskBudgetExceedsLimit");
 }
 
 export namespace TaskAlertMessage {
@@ -387,8 +386,6 @@ export namespace TaskAlertMessage {
   export const TargetHasBeenReactivated: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenReactivated");
   export const ThePriorityOfTargetHasChangedFrom0To1: MessageKey = new MessageKey("TaskAlertMessage", "ThePriorityOfTargetHasChangedFrom0To1");
   export const ThePriorityOfYourTaskTargetHasChangedFrom0To1: MessageKey = new MessageKey("TaskAlertMessage", "ThePriorityOfYourTaskTargetHasChangedFrom0To1");
-  export const Consumed0HoursOf1HoursThatAssignedToTarget: MessageKey = new MessageKey("TaskAlertMessage", "Consumed0HoursOf1HoursThatAssignedToTarget");
-  export const _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit: MessageKey = new MessageKey("TaskAlertMessage", "_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit");
 }
 
 export const TaskAssignedLogEntity: Type<TaskAssignedLogEntity> = new Type<TaskAssignedLogEntity>("TaskAssignedLog");
@@ -398,14 +395,6 @@ export interface TaskAssignedLogEntity extends Entities.Entity {
   endDate: string /*DateTime*/ | null;
   assignedTo: Entities.Lite<Authorization.UserEntity>;
   task: Entities.Lite<TaskEntity>;
-}
-
-export const TaskBudgetEmbedded: Type<TaskBudgetEmbedded> = new Type<TaskBudgetEmbedded>("TaskBudgetEmbedded");
-export interface TaskBudgetEmbedded extends Entities.EmbeddedEntity {
-  Type: "TaskBudgetEmbedded";
-  creator: Entities.Lite<Authorization.UserEntity>;
-  hours: number;
-  limitWorkLogsToBudget: boolean;
 }
 
 export const TaskConfigEmbedded: Type<TaskConfigEmbedded> = new Type<TaskConfigEmbedded>("TaskConfigEmbedded");
@@ -422,7 +411,7 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Task";
   creationDate: string /*DateTime*/;
   createdBy: Entities.Lite<Authorization.UserEntity>;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   taskNumber: number;
   title: string;
   description: string | null;
@@ -442,9 +431,6 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   alwaysOnTop: boolean;
   selectWorkLogCommentFromList: boolean;
   commentList: string | null;
-  budget: TaskBudgetEmbedded | null;
-  onlyAllowedUsers: boolean;
-  allowedUsers: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
 export namespace TaskMessage {
@@ -483,12 +469,14 @@ export namespace TaskMessage {
   export const ThisRuleWillApplyToNewWorkLogs: MessageKey = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogs");
   export const ThisRuleWillApplyToNewWorkLogsFrom01: MessageKey = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogsFrom01");
   export const InheritedLabelsWithoutType: MessageKey = new MessageKey("TaskMessage", "InheritedLabelsWithoutType");
-  export const AssignedWorkLogsDuraitonIsMoreThanBudget: MessageKey = new MessageKey("TaskMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
-  export const Consumed0Of1TaskBudget2Rmaining: MessageKey = new MessageKey("TaskMessage", "Consumed0Of1TaskBudget2Rmaining");
   export const MoveTo: MessageKey = new MessageKey("TaskMessage", "MoveTo");
   export const Label: MessageKey = new MessageKey("TaskMessage", "Label");
   export const InheritedLabel: MessageKey = new MessageKey("TaskMessage", "InheritedLabel");
   export const TasksModuleIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("TaskMessage", "TasksModuleIsOnlyEditableInProjectDomain");
+  export const Synchronizing0WithTFS: MessageKey = new MessageKey("TaskMessage", "Synchronizing0WithTFS");
+  export const LabelInUse: MessageKey = new MessageKey("TaskMessage", "LabelInUse");
+  export const ThisLabelIsUsedIn0Tasks: MessageKey = new MessageKey("TaskMessage", "ThisLabelIsUsedIn0Tasks");
+  export const DoYouStillWantToRemoveTheLabel: MessageKey = new MessageKey("TaskMessage", "DoYouStillWantToRemoveTheLabel");
 }
 
 export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");

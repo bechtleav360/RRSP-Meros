@@ -2,7 +2,7 @@ import * as React from 'react'
 import { useBlocker } from "react-router-dom"
 import { TypeContext, AutoLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
-import { EntityControlMessage, JavascriptMessage, Lite, is, toLite, toLiteFat } from '@framework/Signum.Entities'
+import { EntityControlMessage, JavascriptMessage, Lite, is, liteKey, toLite, toLiteFat } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.Planning.PSC'
@@ -20,6 +20,7 @@ import './PSCEditor.css'
 import { KeyNames } from '../../../../Framework/Signum/React/Components'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import { ValidationErrors } from '../../../../Framework/Signum/React/Frames/ValidationErrors'
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -80,8 +81,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   }, [newNode.temporalId]);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
-  const projectId = p.domain?.id!.toString() ?? "Null";
-  const hubKey = `${p.type.typeName}${projectId}`;
+  const hubKey = `${p.type.typeName}${(p.domain ? liteKey(p.domain) : "Null")}`;
 
   const signalRConnection = useSignalRConnection("/api/pschub");
   const [connections, reloadConnections] = useAPIWithReload(() => signalRConnection && signalRConnection.state == HubConnectionState.Connected ?
@@ -176,11 +176,11 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
     <div>
       <div className="row mb-1">
         <div className="col-sm-3 d-flex">
-          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel >= maxLevel} onClick={e => {
+          <button type="button" className="btn btn-sm btn-outline-secondary me-3" aria-disabled={expandedLevel >= maxLevel} disabled={expandedLevel >= maxLevel} onClick={e => {
             e.preventDefault();
             setExpandedLevel(a => a + 1);
           }}>{PSCMessage.ExpandLevel0.niceToString(expandedLevel)}</button>
-          <button className="btn btn-sm btn-outline-secondary me-3" disabled={expandedLevel == 1} onClick={e => {
+          <button type="button" className="btn btn-sm btn-outline-secondary me-3" aria-disabled={expandedLevel == 1} disabled={expandedLevel == 1} onClick={e => {
             e.preventDefault();
             setExpandedLevel(a => a - 1);
           }}>{PSCMessage.CollapseLevel0.niceToString(expandedLevel)}</button>
@@ -188,9 +188,9 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         <div className="col-sm-9 d-flex justify-content-end">
           <CollaboratedUsers connections={connections} />
           {p.extraButtons?.map((b, i) => <span key={i}>{b}</span>)}
-          {ProjectEntity.isLite(p.domain) && <button className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
+          {p.domain && <button type="button" className='btn btn-sm btn-outline-secondary ms-2' onClick={e => {
             e.preventDefault();
-            PSCClient.API.exportPSCToExcel(newLite(ProjectEntity, projectId));
+            PSCClient.API.exportPSCToExcel(p.domain!, p.type);
           }}>{PSCMessage.ExportToExcel.niceToString()}</button>}
         </div>
       </div>
@@ -220,17 +220,18 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         </div>
         <div className='ms-1 border' style={{ width: hideDetail ? 50 : '50%', maxHeight: '88vh', overflowY: 'auto', overflowX: 'hidden' }}>
           <div className='d-flex justify-content-end'>
-            <button className='btn btn-sm border-0' title={hideDetail ? PSCMessage.ShowDetail.niceToString() : PSCMessage.HideDetail.niceToString()}
+            <button type="button" className='btn btn-sm border-0' title={hideDetail ? PSCMessage.ShowDetail.niceToString() : PSCMessage.HideDetail.niceToString()}
               onClick={e => {
                 e.preventDefault();
                 setHideDetail(a => !a);
               }}>
-              <FontAwesomeIcon icon={hideDetail ? 'arrow-left-long-to-line' : 'arrow-right-long-to-line'} />
+              <FontAwesomeIcon aria-hidden={true} icon={hideDetail ? 'arrow-left-long-to-line' : 'arrow-right-long-to-line'} />
             </button>
           </div>
           {ctx && <ValidationErrors ref={validationErrors} entity={ctx.value} prefix="pscEditor" />}
           {!hideDetail && focusedNode?.modified && <div className='alert alert-warning'>{PSCMessage.SelectAnotherRowToSaveTheChanges.niceToString()}</div>}
           <div className='psc-detail' ref={detailDiv}
+            tabIndex={0}
             onMouseDown={e => setMouseIsInDetail(Boolean(detailDiv.current?.contains(e.target as Node)))}
             onMouseLeave={(e => setMouseIsInDetail(false))}
             onBlur={e => {
@@ -395,12 +396,15 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   return (
     <div>
       <div className='d-flex align-items-center'>
-        <a href="#" style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }} onClick={e => {
-          e.preventDefault();
+        <LinkButton
+          title={isExpanded ? PSCMessage.Collapse.niceToString() : PSCMessage.Expand.niceToString()}
+          style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }}
+          onClick={e => {
           setExpanded(a => !a);
-        }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} /></a>
+          }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} /></LinkButton>
 
         <div ref={rowDiv} className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
+          tabIndex={0}
           style={{
             flexGrow: 1,
             position: 'relative',
@@ -494,7 +498,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                 ><FontAwesomeIcon icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
               </div>
               <div className='ms-1 text-center'>
-                <a href='#' className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
                   e.preventDefault();
                   if (!expanded)
                     setExpanded(true);
@@ -503,23 +507,28 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                   var newChildIndex = (lastChild ? nodes.indexOf(lastChild) : index) + 1;
                   nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
                   p.onFocus(child);
-                }}><FontAwesomeIcon icon={"diagram-subtask"} />
-                </a>
+                }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-subtask"} />
+                </LinkButton>
               </div>
               <div className='ms-1 text-center'>
-                <a href='#' className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
+                <LinkButton
+                  className=''
+                  title={PSCMessage.InsertSibling.niceToString()}
+                  onClick={e => {
                   e.preventDefault();                 
                   var newSibling = p.parentProps.type.New({ domain: node.domain, parent: node.parent } as T);
                   nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
                   p.onFocus(newSibling);
-                }}><FontAwesomeIcon icon={"diagram-next"} />
-                </a>
+                }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-next"} />
+                </LinkButton>
               </div>
               <div className='mx-1 text-center'>
-                <a href='#' className='' title={EntityControlMessage.Remove.niceToString()}
+                <LinkButton
+                  className=''
+                  title={EntityControlMessage.Remove.niceToString()}
                   onClick={e => handleDelete(e, node, p.parentProps.deleteOperationKey, p.parentProps.reloadNodes, p.connections, p.parentProps.nodes.map(n => n.node))}>
-                  <FontAwesomeIcon icon={"trash-can"} />
-                </a>
+                  <FontAwesomeIcon aria-hidden={true} icon={"trash-can"} />
+                </LinkButton>
               </div>
             </div>}
           </div>

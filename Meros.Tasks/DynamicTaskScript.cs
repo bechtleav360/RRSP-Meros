@@ -11,7 +11,8 @@ public class DynamicTaskScriptEntity : Entity
 
     public int Order { get; set; }
 
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 
     [BindParent]
     public DynamicTaskScriptEval Eval { get; set; }

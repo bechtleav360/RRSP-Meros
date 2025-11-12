@@ -12,6 +12,9 @@
     <Member Name="High" Description="Hoch" />
     <Member Name="Public" Description="Öffentlich" />
   </Type>
+  <Type Name="DomainInitMixin">
+    <Member Name="InitiationRequestProperties" Description="Eigenschaftstyp-Eingenschaften" />
+  </Type>
   <Type Name="DomainRolePortfolioExtMixin">
     <Member Name="Composition" Description="Zusammensetzung" />
     <Member Name="Definition" Description="Definition" />
@@ -24,29 +27,37 @@
     <Member Name="MediumHigh" Description="Mittel-Hoch" />
     <Member Name="MediumLow" Description="Mittelniedrig" />
   </Type>
+  <Type Name="InitiationRequestCustomPropertyEmbedded" Description="Benutzerdefinierte Eigenschaft der Initiierungsanforderung">
+    <Member Name="Property" Description="Eigenschaft" />
+    <Member Name="Value" Description="Wert" />
+  </Type>
   <Type Name="InitiationRequestEntity" Description="Initiierungsantrag" PluralDescription="Initiierungsanträge" Gender="m">
     <Member Name="ApprovingAuthority" Description="Genehmigungsbehörde" />
-    <Member Name="AssignedProgram" Description="Zugeordnetes Programm" />
-    <Member Name="AssignedProject" Description="Zugeordnetes Projekt" />
     <Member Name="Assumptions" Description="Annahmen" />
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="Constraints" Description="Einschränkungen" />
     <Member Name="ContextSituation" Description="Kontext / Situation" />
+    <Member Name="CreationDate" Description="Erstellungsdatum" />
+    <Member Name="CustomProperties" Description="Benutzerdefinierte Eigenschaften" />
     <Member Name="DateOfRequest" Description="Datum der Anfrage" />
     <Member Name="DeclineReason" Description="Grund des Rückgangs" />
     <Member Name="EstimatedEffort" Description="Geschätzter Aufwand" />
     <Member Name="EstimatedEffortComment" Description="Geschätzter Aufwand Kommentar" />
     <Member Name="EvaluationCriteriaValues" Description="Werte der Bewertungskriterien" />
     <Member Name="EvaluationDimensionScores" Description="Noten für die Bewertungsdimensionen" />
+    <Member Name="FromDomain" Description="Von Domäne" />
     <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="Initiator" Description="Initiator" />
+    <Member Name="IsActive" Description="Ist aktiv" />
+    <Member Name="IsLast" Description="Ist letzte" />
     <Member Name="LegalBasis" Description="Rechtsgrundlage" />
     <Member Name="Manager" Description="Manager" />
+    <Member Name="MessageForManager" Description="Nachricht an Manager/in" />
+    <Member Name="MessageForManagerFrom" Description="Nachricht an Manager/in von" />
     <Member Name="OrganizationUnit" Description="Organisation / Einheit" />
     <Member Name="Outcomes" Description="Ergebnisse" />
     <Member Name="Owner" Description="Eigentümer" />
-    <Member Name="ParentProgramInitiationRequest" Description="Anforderung zur Initiierung des übergeordneten Programms" />
-    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="ParentDomain" Description="Übergeordnete Domäne" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Risks" Description="Risiken" />
     <Member Name="Sensitivity" Description="Empfindlichkeit" />
@@ -56,50 +67,72 @@
     <Member Name="TargetDeliveryDate" Description="Ziel-Liefertermin" />
     <Member Name="Title" Description="Titel" />
     <Member Name="TotalScore" Description="Gesamtpunktzahl" />
-    <Member Name="Type" Description="Typ" />
     <Member Name="TypeOfDelivery" Description="Art der Lieferung" />
     <Member Name="Version" Description="Version" />
   </Type>
+  <Type Name="InitiationRequestMessage">
+    <Member Name="_0AlreadyHasActiveInitiationRequest" Description="'{0}' hat bereits aktive Einleitungsanforderungen" />
+    <Member Name="Criteria" Description="Kriterien" />
+    <Member Name="Dimension" Description="Dimension" />
+    <Member Name="ExtraProperty0" Description="Zusätzliche Eigenschaft '{0}'" />
+    <Member Name="Incoming" Description="Eingehend" />
+    <Member Name="InvalidValue0InProperty1" Description="Ungültiger Wert '{0}' in der Eigenschaft '{1}'" />
+    <Member Name="MissingMandatoryProperty0" Description="Fehlende obligatorische Eigenschaft '{0}'" />
+    <Member Name="Outgoing" Description="Ausgehende" />
+  </Type>
   <Type Name="InitiationRequestOperation">
     <Member Name="Approve" Description="Genehmigen" />
-    <Member Name="CreateProgram" Description="Programm erstellen" />
-    <Member Name="CreateProject" Description="Projekt erstellen" />
+    <Member Name="BackToManager" Description="Zurück zum Manager" />
+    <Member Name="CreateInitiationRequestFromProgram" Description="Initiierungsanforderung aus Programm erstellen" />
+    <Member Name="CreateInitiationRequestFromProject" Description="Erstellen einer Initiierungsanforderung aus dem Projekt" />
     <Member Name="Decline" Description="Ablehnen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="FinishEvaluation" Description="Bewertung beenden" />
     <Member Name="Request" Description="Anfragen" />
     <Member Name="Retry" Description="Nochmals versuchen" />
+    <Member Name="Rollback" Description="Zurücknehmen" />
     <Member Name="Save" Description="Speichern" />
-    <Member Name="SelectProject" Description="Projekt auswählen" />
     <Member Name="StartEvaluation" Description="Evaluierung starten" />
     <Member Name="Suspend" Description="Aussetzen" />
   </Type>
-  <Type Name="InitiationRequestType" Description="Typ des Einleitungsantrags">
-    <Member Name="Program" Description="Programm" />
-    <Member Name="ProjectInsideProgram" Description="Projekt im Programm" />
-    <Member Name="StandaloneProject" Description="Eigenständiges Projekt" />
+  <Type Name="InitiationRequestPropertyEntity" Description="Initiierungsantrag-Eigenschaft">
+    <Member Name="DisplayName" Description="Anzeigename" />
+    <Member Name="HelpText" Description="Hilfetext" />
+    <Member Name="IsMandatory" Description="Ist obligatorisch" />
+    <Member Name="Options" Description="Optionen" />
+    <Member Name="Placeholder" Description="Platzhalter" />
+    <Member Name="ShortName" Description="Kurzname" />
+    <Member Name="Type" Description="Typ" />
   </Type>
-  <Type Name="PlanLevel" Description="Plan-Ebene">
-    <Member Name="Epic" Description="Epic" />
-    <Member Name="OrganizationalPortfolio" Description="Organisatorisches Portfolio" />
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Program" Description="Programm" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="SubTask" Description="Teilaufgabe" />
-    <Member Name="Task" Description="Aufgabe" />
-    <Member Name="UseCase" Description="Anwendungsfall" />
-  </Type>
-  <Type Name="PlanLevelColorConfigEntity" Description="Farbkonfiguration auf Planebene" PluralDescription="Farbkonfigurationen auf Planebene">
-    <Member Name="ColorHex" Description="Farbe hex" />
-    <Member Name="Level" Description="Niveau" />
-  </Type>
-  <Type Name="PlanLevelColorConfigOperation">
+  <Type Name="InitiationRequestPropertyOperation">
+    <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="InitiationRequestPropertyType" Description="Initiierungsantrag-Eigenschaftstyp">
+    <Member Name="MultiSelect" Description="Mehrfachauswahl" />
+    <Member Name="Select" Description="Auswahl" />
+    <Member Name="Text" Description="Text" />
+  </Type>
+  <Type Name="InitiationRequestQuery">
+    <Member Name="InitRequestParents" Description="Init-Anforderung Eltern" />
+  </Type>
+  <Type Name="InitiationRequestState" Description="Status der Initiierungsantrag">
+    <Member Name="Approved" Description="Genehmigt" />
+    <Member Name="Declined" Description="Abgelehnt" />
+    <Member Name="Draft" Description="Entwurf " />
+    <Member Name="EvaluationFinished" Description="Bewertung abgeschlossen" />
+    <Member Name="InEvaluation" Description="In der Bewertung" />
+    <Member Name="Requested" Description="Angefordert" />
+    <Member Name="Suspended" Description="Ausgesetzt" />
+  </Type>
+  <Type Name="InitRequestPropertyOptionEmbedded" Description="Initiierungsantrag-Eigenschaftsoption">
+    <Member Name="DisplayName" Description="Anzeigename" />
+    <Member Name="Key" Description="Schlüssel" />
   </Type>
   <Type Name="PlannedBudgetEntity" Description="geplante Budget" PluralDescription="Geplante Budgets" Gender="n">
     <Member Name="BudgetAmount" Description="Betrag des Budgets" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="Source" Description="Quelle" />
     <Member Name="StartDate" Description="Startdatum" />
   </Type>
   <Type Name="PlannedBudgetMessage">
@@ -113,10 +146,10 @@
   </Type>
   <Type Name="PlannedCapacityEntity" Description="Geplante Kapazität">
     <Member Name="CapacityAmount" Description="Kapazitätsbetrag" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Role" Description="Rolle" />
-    <Member Name="Source" Description="Quelle" />
     <Member Name="StartDate" Description="Startdatum" />
   </Type>
   <Type Name="PlannedCapacityLiteModel" Description="Geplante Kapazität lite">
@@ -133,30 +166,6 @@
   </Type>
   <Type Name="PlanningRolePlannedCapacityMixin">
     <Member Name="Capacity" Description="Kapazität" />
-  </Type>
-  <Type Name="PortfolioApprovalDetailEmbedded" Description="Details zur Portfoliogenehmigung">
-    <Member Name="InitiationRequest" Description="Initiierungsantrag" />
-    <Member Name="Portfolio" Description="Portfolio" />
-  </Type>
-  <Type Name="PortfolioApprovalEntity" Description="Portfoliogenehmigung" PluralDescription="Portfolio-Genehmigungen">
-    <Member Name="Date" Description="Datum" />
-    <Member Name="Description" Description="Beschreibung" />
-    <Member Name="InitiationRequests" Description="Initiierungsanträge" />
-    <Member Name="Participants" Description="Teilnehmer" />
-    <Member Name="State" Description="Status" />
-  </Type>
-  <Type Name="PortfolioApprovalMessage">
-    <Member Name="AllInitiationRequestsShouldBeApprovedDeclinedOrSuspended" Description="Alle Projekte sollten genehmigt, abgelehnt oder ausgesetzt werden!" />
-    <Member Name="InitiationRequestsListIsEmpty" Description="Liste der Einleitungsanträge ist leer" />
-  </Type>
-  <Type Name="PortfolioApprovalOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="FinishApproval" Description="Genehmigung abschließen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="PortfolioApprovalState" Description="Status der Portfoliogenehmigung">
-    <Member Name="Finished" Description="Fertig" />
-    <Member Name="Open" Description="Offen" />
   </Type>
   <Type Name="PortfolioDimensionScoreEmbedded" Description="Punktzahl der Portfolio-Dimension">
     <Member Name="Dimension" Description="Dimension" />
@@ -220,6 +229,45 @@
     <Member Name="Created" Description="Erstellt" />
     <Member Name="Declined" Description="Abgelehnt" />
   </Type>
+  <Type Name="ProgramBusinessCaseEntity" Description="Programm-Business-Case">
+    <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="Constraints" Description="Einschränkungen" />
+    <Member Name="ImpactOnProcesses" Description="Auswirkungen auf Prozesse" />
+    <Member Name="ImpactOnStrategicObjectives" Description="Auswirkungen auf die strategischen Ziele" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="ProgramScope" Description="Umfang des Programms" />
+    <Member Name="Situation" Description="Situation" />
+    <Member Name="Urgency" Description="Dringlichkeit" />
+  </Type>
+  <Type Name="ProgramBusinessCaseMessage">
+    <Member Name="BasicData" Description="Grundlegende Daten" />
+    <Member Name="Direction" Description="Richtung" />
+    <Member Name="EditGoals" Description="Ziele bearbeiten" />
+  </Type>
+  <Type Name="ProgramBusinessCaseOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProgramCharterEntity" Description="Programm-Charta" PluralDescription="Programm-Chartas" Gender="f">
+    <Member Name="Benefits" Description="Vorteile" />
+    <Member Name="BusinessContext" Description="Geschäftlicher Kontext" />
+    <Member Name="Escalation" Description="Eskalation" />
+    <Member Name="Exclusions" Description="Ausschlüsse" />
+    <Member Name="Justification" Description="Rechtfertigung" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="ProgramControl" Description="Programmsteuerung" />
+    <Member Name="ProgramVision" Description="Programm-Vision" />
+    <Member Name="Scope" Description="Umfang" />
+    <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
+  </Type>
+  <Type Name="ProgramCharterMessage">
+    <Member Name="BasicData" Description="Grundlegende Daten" />
+    <Member Name="ProgramApproach" Description="Programmansatz" />
+  </Type>
+  <Type Name="ProgramCharterOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ProjectDeliveryType" Description="Art der Projektabwicklung">
     <Member Name="InHouse" Description="intern" />
     <Member Name="Mix" Description="Mix" />
@@ -229,53 +277,56 @@
   <Type Name="ProjectInitiationMessage">
     <Member Name="ApprovingAuthorityPlaceholder" Description="Der zuständige Entscheidungsträger, wie durch die Führungsstruktur vorgegeben." />
     <Member Name="AssumptionsPlaceholder" Description="In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;" />
+    <Member Name="Back" Description="Zurück" />
+    <Member Name="Basic" Description="Grundlegend" />
     <Member Name="BusinessNeedProblemOpportunity" Description="Geschäftsbedarf /Problem / Möglichkeit" />
+    <Member Name="CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio" Description="Vervollständigen Sie die benutzerdefinierten Eigenschaften, die für das übergeordnete Programm oder Portfolio erforderlich sind." />
+    <Member Name="Connections" Description="Verbindungen" />
     <Member Name="ConstraintsPlaceholder" Description="Beschreiben Sie alle wichtigen Restriktionen in Bezug auf Zeitplan, Budget, Ressourcen oder zu verwendende bzw. zu beschaffende Produkte. Sie können entscheidungs- und compliancebezogene Restriktionen darstellen, sowie solche, die sich aus der Organisation und dem externen Umfeld ergeben." />
+    <Member Name="Context" Description="Kontext" />
     <Member Name="ContextSituationPlaceholder" Description="Beschreiben Sie den Grund, aus dem das Projekt initiiert werden sollte. Beschreiben Sie die Situation, die durch das Projekt angegangen wird, z. B. in dem es auf einen geschäftlichen Bedarf reagiert, eine Antwort auf ein Problem liefert oder eine Möglichkeit nutzt. Der Kontext des Projekts kann durch eine Kombination der oben genannten Szenarien beschrieben werden." />
+    <Member Name="CustomProperties" Description="Benutzerdefinierte Eigenschaften" />
     <Member Name="DateOfRequestPlaceholder" Description="Datum, an dem der Projektinitiierungsantrag ausgefüllt wird." />
+    <Member Name="DefineTheBasicPropertiesOfTheProject" Description="Definieren der grundlegenden Eigenschaften des Projekts" />
+    <Member Name="DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems" Description="Definieren Sie die Abhängigkeiten und Verbindungen zu anderen Projekten oder Systemen." />
+    <Member Name="DefineTheFinancialAndHumanResourcesForTheProject" Description="Definieren Sie die finanziellen und personellen Ressourcen für das Projekt." />
+    <Member Name="DeliveryDate" Description="Liefertermin" />
+    <Member Name="DescribeTheProjectSpecificContextAndFrameworkConditions" Description="Beschreiben Sie den projektspezifischen Kontext und die Rahmenbedingungen." />
+    <Member Name="Effort" Description="Aufwand" />
+    <Member Name="EnterTheBasicProjectInformationAccordingToThePMFlexMethodology" Description="Geben Sie die grundlegenden Projektinformationen gemäß der PMFlex-Methodik ein." />
     <Member Name="EstimatedEffortPlaceholder" Description="Grobe Schätzungen in Personentagen. Falls bekannt, sollten alle anderen Kosten angegeben werden." />
+    <Member Name="From0" Description="Von {0}" />
     <Member Name="HighLevel" Description="High level" />
     <Member Name="ImpactPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
     <Member Name="InitiatorPlaceholder" Description="Die Organisation, die das Projekt finanziert und der Hauptnutzenträger der Ergebnisse des Projekts ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des Projekts, die Projekteignerin bzw. den Projekteigner (PO)." />
+    <Member Name="IsThereAnyInformationYouWouldLikeToShareWithTheManager" Description="Gibt es Informationen, die Sie mit dem Manager teilen möchten?" />
     <Member Name="LegalBasisPlaceholder" Description="Benennen Sie, falls vorhanden, die Rechtsgrundlage für den Projektinitiierungsantrag. Stellen Sie die Verbindung zu den strategischen Zielen der Organisation dar. Kann in Form einer Weisung durch die Behörden- oder Geschäftsleitung der Organisation vorliegen." />
+    <Member Name="Manager" Description="Manager" />
+    <Member Name="Next" Description="Weiter" />
+    <Member Name="NoCustomProperties" Description="Keine benutzerdefinierten Eigenschaften" />
+    <Member Name="NoParentDomainSelected" Description="Keine übergeordnete Domäne ausgewählt" />
     <Member Name="OrganizationUnitPlaceholder" Description="Organisationseinheit (z. B. Referat, Abteilung), die das Projekt anfordert." />
     <Member Name="OutcomesPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
+    <Member Name="Overview" Description="Überblick" />
+    <Member Name="Parent0" Description="Übergeordnet {0}" />
     <Member Name="PleaseProvideTheReasonForDecliningTheRequest" Description="Bitte geben Sie den Grund für die Ablehnung der Anfrage an:" />
+    <Member Name="PleaseSelectTheParentDomainToRevealTheCustomProperties" Description="Bitte wählen Sie die übergeordnete Domain aus, um die benutzerdefinierten Eigenschaften anzuzeigen" />
+    <Member Name="PMFlexRolesAndResponsibilities" Description="PMFlex-Rollen und Verantwortlichkeiten" />
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="ProjectBasics" Description="Grundlagen des Projekts" />
+    <Member Name="ProjectOverview" Description="Projektübersicht" />
     <Member Name="ProjectOwnerPlaceholder" Description="Die Organisation, die das Projekt finanziert und der Hauptnutzenträger der Ergebnisse des Projekts ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des Projekts, die Projekteignerin bzw. den Projekteigner (PO)." />
     <Member Name="ProjectTitlePlaceholder" Description="Vorschlag für einen Titel des Projekts" />
+    <Member Name="Responibilities" Description="Zuständigkeiten" />
+    <Member Name="ResscourceAndBudget" Description="Ressourcen und Budget" />
+    <Member Name="ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation" Description="Überprüfen Sie alle Einträge und vervollständigen Sie die PMFlex-Projektdokumentation." />
     <Member Name="RisksPlaceholder" Description="Fügen Sie alle anfänglich identifizierten Risiken hinzu. Konzentrieren Sie sich auf geschäftliche Risiken." />
     <Member Name="SolutionProviderPlaceholder" Description="Die das Projekt durchführende und für die von der Projekteignerin bzw.  dem Projekteigner (PO) angeforderten Liefergegenstände verantwortliche Organisationseinheit benennt eine Person, die als Lieferantin bzw. Lieferant fungiert, nämlich die Lösungsanbieterin bzw. den Lösungsanbieter (SP)." />
     <Member Name="SuccessCriteriaPlaceholder" Description="In diesem Abschnitt sollten die übergeordneten Erfolgskriterien der geplanten Lösung beschrieben werden. Zumindest einige dieser Erfolgskriterien sollten mit den erwarteten Ergebnissen in Verbindung stehen. Betrachten Sie Erfolgskriterien als die Kriterien, anhand derer die geplante Lösung als Erfolg oder Misserfolg bewertet werden kann." />
     <Member Name="TargetDeliveryDatePlaceholder" Description="Datum, an dem die Projektlieferung benötigt wird." />
-  </Type>
-  <Type Name="ProjectInitiationRequestLiteModel" Description="Projektinitiierungsanfrage lite">
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="State" Description="Status" />
+    <Member Name="TheParent01DefinesNoCustomProperties_G" Description="[m:Der|f:Die|n:Das] übergeordnete {0} {1} definiert keine benutzerdefinierten Eigenschaften." />
     <Member Name="Title" Description="Titel" />
-    <Member Name="TotalScore" Description="Gesamtpunktzahl" />
     <Member Name="Type" Description="Typ" />
-  </Type>
-  <Type Name="ProjectInitiationRequestState" Description="Status de Projektinitiierungsantrag">
-    <Member Name="Approved" Description="Genehmigt" />
-    <Member Name="Created" Description="Erstellt" />
-    <Member Name="Declined" Description="Abgelehnt" />
-    <Member Name="Draft" Description="Entwurf " />
-    <Member Name="EvaluationFinished" Description="Evaluierung abgeschlossen" />
-    <Member Name="InEvaluation" Description="Bei der Bewertung" />
-    <Member Name="Requested" Description="Angefordert" />
-    <Member Name="Suspended" Description="Ausgesetzt" />
-  </Type>
-  <Type Name="ProjectInitRequestMessage">
-    <Member Name="Criteria" Description="Kriterien" />
-    <Member Name="Dimension" Description="Dimension" />
-    <Member Name="Incoming" Description="Eingehend" />
-    <Member Name="Outgoing" Description="Ausgehend" />
-    <Member Name="ParentOfSelectedProjectIsDifferentFrom0" Description="Elternteil des ausgewählten Projekts ist verschieden von {0}" />
-    <Member Name="ParentProgramIsNotCreated" Description="Übergeordnetes Programm wird nicht erstellt" />
-    <Member Name="Relationships" Description="Beziehungen" />
-    <Member Name="UseCreateProgram" Description="Verwenden Sie das Erstellungsprogramm" />
-    <Member Name="UseCreateProject" Description="Verwenden Sie Projekt erstellen" />
   </Type>
   <Type Name="ProjectPrioritizationEntity" Description="Projektpriorisierung">
     <Member Name="Comment" Description="Kommentar" />
@@ -291,5 +342,9 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="PrioritzeProjects" Description="Projekte priorisieren" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="StatusReportExtraOperation">
+    <Member Name="AddMilestoneToProjectStatusReport" Description="Meilenstein zum Projektstatusbericht hinzufügen" />
+    <Member Name="AddRiskToProjectStatusReport" Description="Risiko zum Projektstatusbericht hinzufügen" />
   </Type>
 </Translations>

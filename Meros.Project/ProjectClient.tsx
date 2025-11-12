@@ -18,11 +18,7 @@ import {
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
   ProjectState, ProjectTab, StakeholderEmailRecipientsModel,
-  DomainLevel,
-  DomainRolePortfolioMixin,
-  ProjectProgramOperation,
-  ProgramEntity,
-  PortfolioEntity
+  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
@@ -45,6 +41,7 @@ import { isPermissionAuthorized } from '@framework/AppContext';
 import { JSX } from 'react/jsx-runtime';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
 import { getTypeInfos, Type } from '@framework/Reflection';
+import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 
 export namespace ProjectClient {
 
@@ -98,10 +95,10 @@ export namespace ProjectClient {
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.portfolio, ["Portfolio"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.program, ["Program"]);
 
-    AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users" color={green} />
-    AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
-    AlertToast.icons[ProjectAlert.NewProjectMember.key!] = <FontAwesomeIcon icon="users" color={green} />
-    AlertToast.icons[ProjectAlert.ProjectMemberRemoved.key!] = <FontAwesomeIcon icon="users-slash" color={red} />
+    AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon aria-hidden={true} icon="users" color={green} />
+    AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon aria-hidden={true} icon="users-slash" color={red} />
+    AlertToast.icons[ProjectAlert.NewProjectMember.key!] = <FontAwesomeIcon aria-hidden={true} icon="users" color={green} />
+    AlertToast.icons[ProjectAlert.ProjectMemberRemoved.key!] = <FontAwesomeIcon aria-hidden={true} icon="users-slash" color={red} />
 
     Widgets.onWidgets.push(ctx => {
 
@@ -218,11 +215,6 @@ export namespace ProjectClient {
           pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
           token: ProjectEntity.token(a => a.state),
           value: ProjectState.value("Active"),
-        },
-        {
-          pinned: { active: "Checkbox_Unchecked", column: 2 },
-          token: ProjectEntity.token(a => a.entity.isInternal),
-          value: true
         }
       ]
     });
@@ -307,11 +299,11 @@ export namespace ProjectClient {
       return ajaxPost({ url: `/api/getParent` }, domain);
     }
 
-    export function notificationConfig(target: Lite<ProjectEntity>): Promise<NotificationResult> {
+    export function notificationConfig(target: Lite<IDomainEntity>): Promise<NotificationResult> {
       return ajaxPost({ url: `/api/notificationConfig` }, target);
     }
 
-    export function changeNotificationConfig(target: Lite<ProjectEntity>): Promise<void> {
+    export function changeNotificationConfig(target: Lite<IDomainEntity>): Promise<void> {
       return ajaxPost({ url: `/api/changeNotificationConfig` }, target);
     }
 
@@ -319,7 +311,7 @@ export namespace ProjectClient {
       return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
     }
 
-    export function getStakeholderEmailRecipients(lite: Lite<ProjectEntity>): Promise<StakeholderEmailRecipientsModel> {
+    export function getStakeholderEmailRecipients(lite: Lite<IDomainEntity>): Promise<StakeholderEmailRecipientsModel> {
       return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${lite.id}` });
     }
 
@@ -364,13 +356,13 @@ export namespace ProjectClient {
 
 
   export function addProjectItem(phase: ProjectTab, item: ProjectItem): void {
-    if (ProjectItems[phase] && ProjectItems[phase]!.some(pi => pi.title == item.title))
+    if (projectItems[phase] && projectItems[phase]!.some(pi => pi.title == item.title))
       return;
-    var a = ProjectItems[phase];
+    var a = projectItems[phase];
     if (a)
       a.push(item);
     else
-      ProjectItems[phase] = [item];
+      projectItems[phase] = [item];
   }
 
   export namespace Options {
@@ -448,19 +440,26 @@ export function SyncTypeIcon(p: { syncType: string }): React.JSX.Element {
   }
 }
 
-const ProjectItems: { [P in ProjectTab]?: ProjectClient.ProjectItem[] } = {};
+const projectItems: { [P in ProjectTab]?: ProjectClient.ProjectItem[] } = {};
 
 export function ProjectItemsComponent(p: { tab: ProjectTab, ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
-  const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.tab]?.orderBy(i => i.order).firstOrNull()?.title);
+  const [selected, setSelected] = React.useState<string | undefined>(projectItems[p.tab]?.orderBy(i => i.order).firstOrNull()?.title);
 
-  var selectedItem = ProjectItems[p.tab]?.single(item => item.title == selected);
+  var selectedItem = projectItems[p.tab]?.single(item => item.title == selected);
 
   return (<div>
     <div className='row'>
       <div className='col-2 px-1' style={{ overflow: 'hidden' }}>
         <nav className="nav nav-pills flex-column">
-          {ProjectItems[p.tab]?.orderBy(item => item.order).map(item => <a key={item.title} className={classes('nav-link p-1', selected == item.title ? "active" : "")} href="#" onClick={e => { e.preventDefault(); setSelected(item.title) }}>{item.icon ? <FontAwesomeIcon className='mx-1' icon={item.icon} /> : undefined} {item.title}</a>)}
+          {projectItems[p.tab]?.orderBy(item => item.order).map(item =>
+            <LinkButton
+              key={item.title}
+              className={classes('nav-link p-1', selected == item.title ? "active" : "")}
+              title={undefined}
+              onClick={e => { setSelected(item.title) }}>
+              {item.icon ? <FontAwesomeIcon aria-hidden={true} className='mx-1' icon={item.icon} /> : undefined} {item.title}
+            </LinkButton>)}
         </nav>
       </div>
       <div className='col-10 px-2' style={{ border: 0, borderLeft: 1, borderColor: "#e5e5e5", borderStyle: 'solid', minHeight: 450, maxHeight: 450, overflow: 'auto' }} key={selected as string}>

@@ -59,13 +59,12 @@ public static class PSCLogic
 
     public static void HandleSave<T>(this T node) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}";
-        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        List<PrimaryKey?> parentIds = [node.Parent?.Id];
         if (node.IsNew)
         {
             node.SetRoute();
             if(node.Parent != null)
-                parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+                parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id);
         }
         else
         {
@@ -80,18 +79,15 @@ public static class PSCLogic
                     EntityCache.Add(node);
                     RouteFixer.FixRoutes<T>(node.Domain);
                 }
-                parentIds.Add(oldParent?.Id.ToString() ?? "Null");
+                parentIds.Add(oldParent?.Id);
             }
         }
-        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-        if(!pd.ContainsKey(hubKey))
-            pd.Add(hubKey, parentIds);
+        PSCServer.AddIds(node, parentIds);
     }
 
     public static void HandleCreateSibling<T>(this T node, T sibling) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}";
-        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        List<PrimaryKey?> parentIds = [node.Parent?.Id];
         
         var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
         var nextRoute = Database.Query<T>().Where(w => w.Domain.Is(node.Domain) && w.Parent.Is(node.Parent) &&
@@ -111,16 +107,14 @@ public static class PSCLogic
         }
 
         if (node.Parent != null)
-            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id);
 
-        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-        pd.Add(hubKey, parentIds);
+        PSCServer.AddIds(node, parentIds);
     }
 
     public static void HandleMove<T>(this T node, PSCMoveModel model) where T : Entity, IProjectScope
     {
-        var hubKey = $"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}";
-        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        List<PrimaryKey?> parentIds = [node.Parent?.Id];
         
         if(model.Sibling.IsNew)
         {
@@ -149,10 +143,9 @@ public static class PSCLogic
         }
 
         if (node.Parent != null)
-            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id);
 
-        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-        pd.Add(hubKey, parentIds);
+        PSCServer.AddIds(node, parentIds);
     }
 
     public static void HandleDelete<T>(this T node) where T : Entity, IProjectScope
@@ -167,16 +160,15 @@ public static class PSCLogic
             RouteFixer.FixRoutes<T>(node.Domain);
         }
 
-        var pd = (Dictionary<string, List<string>>)Transaction.UserData.GetOrCreate("ParentDic", () => new Dictionary<string, List<string>>());
-        List<string> parentIds = [node.Parent?.Id.ToString() ?? "Null"];
+        List<PrimaryKey?> parentIds = [node.Parent?.Id];
         if (node.Parent != null)
-            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id.ToString() ?? "Null");
+            parentIds.Add(node.Parent.InDB(n => n.Parent)?.Id);
 
-        pd.Add($"{TypeLogic.GetCleanName(node.GetType())}{node.Domain?.Id}", parentIds);
+        PSCServer.AddIds(node, parentIds);
     }
 
 
-    public static byte[] CreateExcel(Lite<ProjectEntity> project)
+    public static byte[] CreateExcel(Lite<IDomainEntity> domain, Type pscType)
     {
         ExcelPermission.PlainExcel.AssertAuthorized();
 
@@ -193,13 +185,26 @@ public static class PSCLogic
                 stylePart.Stylesheet = GenerateStylesheet();
                 stylePart.Stylesheet.Save();
 
-                AddGoals(project, workbookPart, sheets);
-                AddRequirements(project, workbookPart, sheets);
-                AddAssumptions(project, workbookPart, sheets);
-                AddConstrains(project, workbookPart, sheets);
-                AddServices(project, workbookPart, sheets);
-                AddDeliverables(project, workbookPart, sheets);
-                AddChangeRequests(project, workbookPart, sheets);
+                if (pscType == typeof(GoalEntity))
+                    AddGoals(domain, workbookPart, sheets);
+
+                if (pscType == typeof(RequirementEntity))
+                    AddRequirements(domain, workbookPart, sheets);
+
+                if (pscType == typeof(AssumptionEntity))
+                    AddAssumptions(domain, workbookPart, sheets);
+
+                if(pscType == typeof(ConstraintEntity))
+                    AddConstrains(domain, workbookPart, sheets);
+
+                if (pscType == typeof(ServiceEntity))
+                    AddServices(domain, workbookPart, sheets);
+
+                if(pscType == typeof(DeliverableEntity))
+                    AddDeliverables(domain, workbookPart, sheets);
+
+                if(pscType == typeof(ChangeRequestEntity))
+                    AddChangeRequests(domain, workbookPart, sheets);
 
                 workbookPart.Workbook.Save();
             }
@@ -220,7 +225,7 @@ public static class PSCLogic
         worksheet.Append(columns);
     }
 
-    private static void AddGoals(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddGoals(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
@@ -239,7 +244,7 @@ public static class PSCLogic
 
         projectRow.Append(
             ConstructCell("Projekt", CellValues.String, 2),
-            ConstructCell($"{project}", CellValues.String, 5)
+            ConstructCell($"{domain}", CellValues.String, 5)
         );
 
         sheetData.AppendChild(projectRow);
@@ -264,7 +269,7 @@ public static class PSCLogic
         sheetData.AppendChild(hRow);
 
         // data rows
-        var goals = Database.Query<GoalEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var goals = Database.Query<GoalEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route).ToList();
         foreach (var goal in goals)
         {
             var row = new Row();
@@ -288,13 +293,13 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddRequirements(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddRequirements(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
         SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 10 }, { 4, 10 }, { 5, 10 }, { 6, 10 }, { 7, 10 }, { 8, 10 }, {9, 50 }, {10, 50 }, {11, 10 }, {12, 10 }, {13, 50 }, {14, 50 }, {15, 20 } });
 
-        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectRequirementEntity).NicePluralName() };
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(RequirementEntity).NicePluralName() };
         sheets.Append(newSheet);
 
         SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
@@ -303,28 +308,28 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.InOut).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.CreationDate).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Source).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Type).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Priority).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Status).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.TargetGoals).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Estimation).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Order).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.AcceptanceCriteria).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectRequirementEntity pg) => pg.Dependencies).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.InOut).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.CreationDate).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Source).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Type).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Priority).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Status).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.TargetGoals).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Estimation).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Order).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.AcceptanceCriteria).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Dependencies).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectRequirementEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route)
+        var nodes = Database.Query<RequirementEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route)
             .Select(pr => new { pr, Goals = pr.TargetGoals.Select(g => g.Entity.UniqID).ToString(", "), Dependencies = pr.Dependencies.Select(d => d.Entity.UniqID).ToString(", ") } ).ToList();
         foreach (var node in nodes)
         {
@@ -355,13 +360,13 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddAssumptions(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddAssumptions(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
         SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 15 }, { 7, 15 }, { 8, 50 } });
 
-        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectAssumptionEntity).NicePluralName() };
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(AssumptionEntity).NicePluralName() };
         sheets.Append(newSheet);
 
         SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
@@ -370,21 +375,21 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.ValidatedBy).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.ValidationStatus).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectAssumptionEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.ValidatedBy).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.ValidationStatus).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectAssumptionEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.RouteId).ToList();
+        var nodes = Database.Query<AssumptionEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.RouteId).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -407,13 +412,13 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddConstrains(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddConstrains(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
         SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 50 } });
 
-        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectConstraintEntity).NicePluralName() };
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ConstraintEntity).NicePluralName() };
         sheets.Append(newSheet);
 
         SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
@@ -422,19 +427,19 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectConstraintEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectConstraintEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.RouteId).ToList();
+        var nodes = Database.Query<ConstraintEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.RouteId).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -455,13 +460,13 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddServices(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddServices(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
         SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 15 }, {7, 50 }  });
 
-        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectServiceEntity).NicePluralName() };
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ServiceEntity).NicePluralName() };
         sheets.Append(newSheet);
 
         SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
@@ -470,20 +475,20 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.AssignedTo).NiceName(), CellValues.String, 2),
-            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.Estimation).NiceName()} ({ProjectMessage.PD.NiceToString()})" , CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectServiceEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.AssignedTo).NiceName(), CellValues.String, 2),
+            ConstructCell($"{ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.Estimation).NiceName()} ({ProjectMessage.PD.NiceToString()})" , CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectServiceEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var nodes = Database.Query<ServiceEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -505,13 +510,13 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddDeliverables(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddDeliverables(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
         SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> { { 1, 10 }, { 2, 10 }, { 3, 50 }, { 4, 50 }, { 5, 20 }, { 6, 15 }, { 7, 50 } });
 
-        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectDeliverableEntity).NicePluralName() };
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(DeliverableEntity).NicePluralName() };
         sheets.Append(newSheet);
 
         SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
@@ -520,19 +525,19 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectDeliverableEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectDeliverableEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var nodes = Database.Query<DeliverableEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();
@@ -553,7 +558,7 @@ public static class PSCLogic
         worksheetPart.Worksheet.Save();
     }
 
-    private static void AddChangeRequests(Lite<ProjectEntity> project, WorkbookPart workbookPart, Sheets sheets)
+    private static void AddChangeRequests(Lite<IDomainEntity> domain, WorkbookPart workbookPart, Sheets sheets)
     {
         WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         worksheetPart.Worksheet = new Worksheet();
@@ -573,7 +578,7 @@ public static class PSCLogic
             { 13, 50 },
         });
 
-        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ProjectChangeRequestEntity).NicePluralName() };
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(ChangeRequestEntity).NicePluralName() };
         sheets.Append(newSheet);
 
         SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
@@ -582,26 +587,26 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.RequestDate).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Priority).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Status).NiceName(), CellValues.String, 2),
-            ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.ExactCost).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.Summary).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedComponentsOrSystems).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.AffectedThirdPartySystems).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.PlannedReleaseDate).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.ImplementationRisks).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ProjectChangeRequestEntity cr) => cr.NonImplementationRisks).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.UniqID).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.RouteId).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Title).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.RequestDate).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Priority).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Status).NiceName(), CellValues.String, 2),
+            ConstructCell($"{ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.ExactCost).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Summary).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.AffectedComponentsOrSystems).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.AffectedThirdPartySystems).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.PlannedReleaseDate).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.ImplementationRisks).NiceName(), CellValues.String, 2),
+            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.NonImplementationRisks).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
         sheetData.AppendChild(hRow);
 
         // data rows
-        var nodes = Database.Query<ProjectChangeRequestEntity>().Where(pg => pg.Domain.Is(project)).OrderBy(pg => pg.Route).ToList();
+        var nodes = Database.Query<ChangeRequestEntity>().Where(pg => pg.Domain.Is(domain)).OrderBy(pg => pg.Route).ToList();
         foreach (var node in nodes)
         {
             var row = new Row();

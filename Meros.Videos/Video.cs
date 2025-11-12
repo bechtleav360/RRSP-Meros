@@ -150,4 +150,7 @@ public enum VideoMessage
     WeHavePreparedAFewVideosHighlightingTheMostImportantFeaturesOfAgile360CheckThemOut,
     ContentShouldHaveValueWhenVideoIsNull,
     VideoShouldHaveValueWhenContentIsNull,
+    Video,
+    [Description("NEW")]
+    New,
 }

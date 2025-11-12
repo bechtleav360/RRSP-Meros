@@ -11,7 +11,8 @@ public class BoardEntity : Entity
 
     public BoardState State { get; set; }
 
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 
     [UniqueIndex]
     public Guid? TfsLegacyId { get; set; }
@@ -23,7 +24,7 @@ public class BoardEntity : Entity
     public MList<Lite<ColumnEntity>> Columns { get; set; } = new MList<Lite<ColumnEntity>>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project} > {Name}");
+    public override string ToString() => As.Expression(() => $"{Domain} > {Name}");
 }
 
 public enum BoardState
@@ -39,7 +40,7 @@ public static class BoardOperation
     public static readonly ExecuteSymbol<BoardEntity> Save;
     public static readonly ExecuteSymbol<BoardEntity> Discard;
     public static readonly ExecuteSymbol<BoardEntity> Reactivate;
-    public static readonly ConstructSymbol<BoardEntity>.From<ProjectEntity> CreateBoardFromProject;
+    public static readonly ConstructSymbol<BoardEntity>.From<IDomainEntity> CreateBoardFromProject;
     public static readonly DeleteSymbol<BoardEntity> Delete;
     public static readonly DeleteSymbol<BoardEntity> ArchiveTasksAndDeleteAll;
 }
@@ -77,4 +78,5 @@ public enum BoardMessage
     AllTasks,
     BillableTasks,
     NotBillableTasks,
+    Close
 }

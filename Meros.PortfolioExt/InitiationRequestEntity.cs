@@ -4,23 +4,24 @@ using Signum.Authorization;
 namespace Meros.PortfolioExt;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class InitiationRequestEntity : Entity, IDomainEntity
+public class InitiationRequestEntity : Entity
 {
-    public ProjectInitiationRequestState State { get; set; }
+    public DateTime CreationDate { get; private set; } = Clock.Now;
 
-    public InitiationRequestType Type { get; set; }
+    public InitiationRequestState State { get; set; }
+
+    [AutoExpressionField]
+    public bool IsActive => As.Expression(() => State != InitiationRequestState.Approved && State != InitiationRequestState.Declined);
     
     public int? Priority { get; set; }
 
-    public Lite<PortfolioEntity>? Portfolio  { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity>? ParentDomain  { get; set; }
 
-    public Lite<InitiationRequestEntity>? ParentProgramInitiationRequest { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity> FromDomain { get; set; }
 
-    [UniqueIndex]
-    public Lite<ProjectEntity>? AssignedProject { get; set; }
-
-    [UniqueIndex]
-    public Lite<ProgramEntity>? AssignedProgram { get; set; }
+    public bool IsLast { get; set; }
 
     public Lite<UserEntity>? Manager { get; set; }
     
@@ -80,6 +81,14 @@ public class InitiationRequestEntity : Entity, IDomainEntity
     [StringLengthValidator(MultiLine = true)]
     public string? Risks { get; set; }
 
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? MessageForManager { get; set; }
+    public Lite<UserEntity>? MessageForManagerFrom { get; set; }
+
+    [PreserveOrder, NoRepeatValidator, BindParent]
+    public MList<InitiationRequestCustomPropertyEmbedded> CustomProperties { get; set; } = new MList<InitiationRequestCustomPropertyEmbedded>();
+
     [StringLengthValidator(MultiLine = true)]
     public string? DeclineReason { get; set; }
 
@@ -104,56 +113,76 @@ public class InitiationRequestEntity : Entity, IDomainEntity
             return true;
 
         if (pi.Name == nameof(EvaluationCriteriaValues) || pi.Name == nameof(EvaluationDimensionScores) || pi.Name == nameof(TotalScore))
-            return !(State == ProjectInitiationRequestState.InEvaluation);
+            return !(State == InitiationRequestState.InEvaluation);
 
-        if (pi.Name == nameof(Portfolio))
-            return !(State == ProjectInitiationRequestState.EvaluationFinished);
+        if (pi.Name == nameof(ParentDomain))
+            return State != InitiationRequestState.Draft;
 
-        return !(State == ProjectInitiationRequestState.Draft);
+        return !(State == InitiationRequestState.Draft);
     }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if(pi.Name == nameof(Portfolio))
+        if(pi.Name == nameof(ParentDomain))
         {
-            if (Type is InitiationRequestType.Program or InitiationRequestType.StandaloneProject)
+            if (State != InitiationRequestState.Draft)
             {
-                if (State == ProjectInitiationRequestState.EvaluationFinished && Validator.InModelBinder)
-                    return null;
+                if (ParentDomain == null)
+                    return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+            }
 
-                return (pi, Portfolio).IsSetOnlyWhen(State is ProjectInitiationRequestState.Approved or ProjectInitiationRequestState.Created);
-            }
-            else if (Type is InitiationRequestType.ProjectInsideProgram)
+            if(ParentDomain is Lite<ProgramEntity> && FromDomain is Lite<ProgramEntity>)
             {
-                if (Portfolio != null)
-                    return ValidationMessage._0IsEmpty.NiceToString(pi.NiceName());
+                return ValidationMessage._0ShouldBe1.NiceToString(pi.NiceName(), typeof(PortfolioEntity).NicePluralName());
             }
-            else 
-                throw new UnexpectedValueException(Type);
+        }
+
+        if(pi.Name == nameof(CustomProperties) && ParentDomain != null && State is InitiationRequestState.Draft or InitiationRequestState.Requested)
+        {
+            var properties = ParentDomain.RetrieveFromCache().Mixin<DomainInitMixin>().InitiationRequestProperties;
+
+            var errors = properties.ToDictionaryEx(a => a.ToLite())
+                .OuterJoinDictionaryCC(CustomProperties.ToDictionaryEx(a => a.Property.ToLite()), (lite, prop, cp) =>
+                {
+                    if (prop == null)
+                        return InitiationRequestMessage.ExtraProperty0.NiceToString(cp!.Property);
+
+                    if (cp == null)
+                        return prop!.IsMandatory && State == InitiationRequestState.Requested ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
+
+                    return null;
+                }).Values.Where(a => a.HasText()).ToArray();
+
+            if (errors.Any())
+                return errors.ToString(", ");
+
+            return null;
+
         }
 
         return base.PropertyValidation(pi);
     }
 
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Title);
 }
 
-public enum ProjectInitRequestMessage
+public enum InitiationRequestMessage
 {
     Criteria, 
     Dimension,
-    Relationships,
     Incoming,
     Outgoing,
-    ParentProgramIsNotCreated,
-    [Description("Parent of selected project is different from {0}")]
-    ParentOfSelectedProjectIsDifferentFrom0,
-    UseCreateProgram,
-    UseCreateProject,
+    [Description("Extra property '{0}'")]
+    ExtraProperty0,
+    [Description("Missing mandatory property '{0}'")]
+    MissingMandatoryProperty0,
+    [Description("Invalid value '{0}' in property '{1}'")]
+    InvalidValue0InProperty1,
+    [Description("'{0}' already has active initiation requests")]
+    _0AlreadyHasActiveInitiationRequest,
 }
-
-
 
 public enum EvaluationValue
 {
@@ -167,17 +196,18 @@ public enum EvaluationValue
 [AutoInit]
 public static class InitiationRequestOperation
 {
+    public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProjectEntity> CreateInitiationRequestFromProject;
+    public static readonly ConstructSymbol<InitiationRequestEntity>.From<ProgramEntity> CreateInitiationRequestFromProgram;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Save;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Request;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> BackToManager;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> Rollback;
     public static readonly ExecuteSymbol<InitiationRequestEntity> StartEvaluation;
     public static readonly ExecuteSymbol<InitiationRequestEntity> FinishEvaluation;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Approve;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Decline;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Suspend;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Retry;
-    public static readonly ExecuteSymbol<InitiationRequestEntity> CreateProgram;
-    public static readonly ExecuteSymbol<InitiationRequestEntity> CreateProject;
-    public static readonly ExecuteSymbol<InitiationRequestEntity> SelectProject;
     public static readonly DeleteSymbol<InitiationRequestEntity> Delete;
 }
 
@@ -207,7 +237,7 @@ public enum ProjectDeliveryType
     NotKnown
 }
 
-public enum ProjectInitiationRequestState
+public enum InitiationRequestState
 {
     Draft,
     Requested,
@@ -216,7 +246,6 @@ public enum ProjectInitiationRequestState
     Suspended,
     Approved,
     Declined,
-    Created,
 }
 
 public enum DocumentSensitivity
@@ -268,27 +297,96 @@ public enum ProjectInitiationMessage
     [Description("Business Need/ Problem / Opportunity")]
     BusinessNeedProblemOpportunity,
     [Description("Please provide the reason for declining the request:")]
-    PleaseProvideTheReasonForDecliningTheRequest
+    PleaseProvideTheReasonForDecliningTheRequest,
+
+    Basic,
+    [Description("Enter the basic project information according to the PMFlex methodology.")]
+    EnterTheBasicProjectInformationAccordingToThePMFlexMethodology,
+
+    Context,
+    [Description("Describe the project-specific context and framework conditions.")]
+    DescribeTheProjectSpecificContextAndFrameworkConditions,
+
+    ResscourceAndBudget,
+    [Description("Define the financial and human resources for the project.")]
+    DefineTheFinancialAndHumanResourcesForTheProject,
+
+    CustomProperties,
+    [Description("Complete the custom properties required by the parent program or portfolio.")]
+    CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio,
+
+    Connections,
+    [Description("Define the dependencies and connections to other projects or systems.")]
+    DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems,
+
+    Overview,
+    [Description("Review all entries and complete the PMFlex project documentation.")]
+
+    ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation,
+    ProjectBasics,
+    DefineTheBasicPropertiesOfTheProject,
+    Responibilities,
+    [Description("PMFlex roles and responsibilities")]
+    PMFlexRolesAndResponsibilities,
+    Back,
+    Next,
+    ProjectOverview,
+    DeliveryDate,
+    Effort,
+    Manager,
+    Portfolio,
+    Type, 
+    Title,
+    [Description("Parent {0}")]
+    Parent0,
+    [Description("From {0}")]
+    From0,
+    [Description("The parent {0} {1} defines no custom properties.")]
+    TheParent01DefinesNoCustomProperties_G,
+    NoParentDomainSelected,
+    NoCustomProperties,
+    PleaseSelectTheParentDomainToRevealTheCustomProperties,
+    [Description("Is there any information you would like to share with the manager?")]  
+    IsThereAnyInformationYouWouldLikeToShareWithTheManager,
 }
 
-public class ProjectInitiationRequestLiteModel : ModelEntity
+public class InitiationRequestCustomPropertyEmbedded : EmbeddedEntity
 {
-    public ProjectInitiationRequestState State { get; set; }
-    public Lite<PortfolioEntity>? Portfolio { get; set; }
-    public Lite<ProjectEntity>? Project { get; set; }
-    public InitiationRequestType Type { get; set; }
-    [StringLengthValidator(Max = 200)]
-    public string Title { get; set; }
-    [NumberBetweenValidator(0, 100)]
-    public int? TotalScore { get; set; }
+    public InitiationRequestPropertyEntity Property { get; set; }
 
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Title);
+    [StringLengthValidator(Max = 300)]
+    public string Value { get; set; }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(Value) && Property != null && this.TryGetParentEntity<InitiationRequestEntity>()?.State == InitiationRequestState.Draft)
+        {
+            switch (Property.Type)
+            {
+                case InitiationRequestPropertyType.Text: return null;
+                case InitiationRequestPropertyType.Select:
+                    if(!Property.Options.Any(o => o.Key == Value))
+                        return InitiationRequestMessage.InvalidValue0InProperty1.NiceToString(Property, Value);
+
+                    return null;
+                case InitiationRequestPropertyType.MultiSelect:
+
+                    var invalidValues = Value.SplitNoEmpty(',').Select(s => s.Trim()).Where(v => !Property.Options.Any(o => o.Key == v)).ToList();
+                    if (invalidValues.Any())
+                        return InitiationRequestMessage.InvalidValue0InProperty1.NiceToString(invalidValues.ToString(", "), Property);
+
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return base.PropertyValidation(pi);
+    }
 }
 
-public enum InitiationRequestType
+
+public enum InitiationRequestQuery
 {
-    StandaloneProject,
-    Program,
-    ProjectInsideProgram
+    InitRequestParents
 }

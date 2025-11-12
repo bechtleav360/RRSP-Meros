@@ -26,7 +26,7 @@ public partial class WorkPackageJIRASynchronizer
     {
         this.project = proj.Retrieve();
 
-        this.baseURL = project.Mixin<ProjectTaskMixin>().SyncIntegration!.Url;
+        this.baseURL = project.Mixin<DomainTaskMixin>().SyncIntegration!.Url;
 
         var pat = Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(project) || a.Project == null) && a.AccessTokenType.Is(AccessTokenTask.JIRA)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
 
@@ -59,7 +59,7 @@ public partial class WorkPackageJIRASynchronizer
 
         while (totalIssues >= readIssues)
         {
-            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName
+            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName
                 + "' and updated >= " + minDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 + " and updated <= " + maxDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "&startAt=" + readIssues + "&maxResults=100&fields=*all");
 
@@ -79,7 +79,7 @@ public partial class WorkPackageJIRASynchronizer
     public JiraProject GetProject()
     {
         List<JiraProject> projectList = GetJson<List<JiraProject>>(baseURL + "/rest/api/2/project").Result;
-        var JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName);
+        var JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName);
         return JiraProject;
     }
 

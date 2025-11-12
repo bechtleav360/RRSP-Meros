@@ -11,7 +11,7 @@ public class StatusReportController : ControllerBase
         var date = DateOnly.ParseExact(maxDate, "yyyy-MM-dd");
         var id = PrimaryKey.Parse(programId, typeof(ProgramEntity));
         var result = Database.Query<ProjectEntity>()
-            .Where(a => a.Mixin<ProjectPortfolioMixin>().Program!.Id.Equals(id))
+            .Where(a => a.Mixin<ProjectPortfolioMixin>().ParentDomain!.Id.Equals(id))
             .Select(a => new ChildProjectStatusReport
             {
                 Project = a.ToLite(),

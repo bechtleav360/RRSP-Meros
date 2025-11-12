@@ -101,7 +101,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
       <EntityDetail ctx={modelCtx.subCtx(c => c.test)}
         onChange={forceUpdate}
         formSize="xs"
-        formGroupHtmlAttributes={{ style: { backgroundColor: "#fff8e9", marginTop: "0px" } }}
+        formGroupHtmlAttributes={{ style: { marginTop: "0px" } }}
         getComponent={ectx =>
           <div className="row">
             <div className={classes(tableMode ? "col-sm-4" : "col-sm-8")} >
@@ -117,7 +117,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                     </div>
                   </div>}
                 onChange={forceUpdate}
-                findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.project), value: ctx.value.project }] }} />
+                findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value.project }] }} />
             </div>
             <div className={classes("col-sm-4")}>
               <EntityLine ctx={ectx.subCtx(c => c.user)} onChange={forceUpdate} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }] }}
@@ -133,16 +133,16 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
         <div>
           <h5 style={{ fontFamily: 'monospace' }}><span className="text-primary">function</span> getBillableResult(wl: WorkLog) {`{`}</h5>
         </div>
-        <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-auto", !tableMode && "active")} onClick={() => {
+        <button type="button" className={classes("btn btn-xs btn-outline-primary mb-2 ms-auto", !tableMode && "active")} onClick={() => {
           window.localStorage.setItem("BS_TableMode", "");
           setTableMode(false);
         }
-        }><FontAwesomeIcon icon="code-branch" rotation={180} flip="vertical" /> {BillingScriptMessage.ScriptMode.niceToString()}</button>
-        <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", tableMode && "active")} onClick={() => {
+        }><FontAwesomeIcon aria-hidden={true} icon="code-branch" rotation={180} flip="vertical" /> {BillingScriptMessage.ScriptMode.niceToString()}</button>
+        <button type="button" className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", tableMode && "active")} onClick={() => {
           window.localStorage.setItem("BS_TableMode", "true");
           setTableMode(true);
         }
-        }><FontAwesomeIcon icon="table" /> {BillingScriptMessage.TableMode.niceToString()}</button>
+        }><FontAwesomeIcon aria-hidden={true} icon="table" /> {BillingScriptMessage.TableMode.niceToString()}</button>
       </div>
       <div className="ms-2">
         {tableMode ? <EntityTable ctx={ctx.subCtx(c => c.billingRules)}
@@ -178,7 +178,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                 onChange={forceUpdate}
                 findOptions={{
                   queryName: LabelEntity,
-                  filterOptions: [{ token: LabelEntity.token(a => a.project), value: project }],
+                  filterOptions: [{ token: LabelEntity.token(a => a.domain), value: project }],
                   orderOptions: [
                     {
                       token: LabelEntity.token(a => a.name),
@@ -196,11 +196,11 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                   helpText={<MatchMessage result={matchResults?.[row.props.index]?.match.task} />}
                   findOptions={{
                     queryName: TaskEntity,
-                    filterOptions: [{ token: TaskEntity.token(a => a.project), value: project }]
+                    filterOptions: [{ token: TaskEntity.token(a => a.domain), value: project }]
                   }} create onCreate={() => createTask(ectx.value, project!)}
                 /></AutoFocus>
                 {alwaysTrueIndex != -1 && ectx.index! > alwaysTrueIndex &&
-                  <div className="text-warning"><FontAwesomeIcon icon="warning" /> {BillingScriptMessage.ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue.niceToString()}</div>}
+                  <div className="text-warning"><FontAwesomeIcon aria-hidden={true} icon="warning" /> {BillingScriptMessage.ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue.niceToString()}</div>}
               </div>,
               headerHtmlAttributes: { style: { width: "20%" } },
             },
@@ -255,7 +255,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                     queryName: WorkLogEntity,
                     includeDefaultFilters: false,
                     filterOptions: [
-                      { token: WorkLogEntity.token(a => a.entity.task!.entity!.project), value: ctx.value.project },
+                      { token: WorkLogEntity.token(a => a.entity.task!.entity!.domain), value: ctx.value.project },
                       ectx.value.ifUserGroup && { token: WorkLogEntity.token(a => a.entity.user).expression<BillableUserGroupEntity[]>("BillableUserGroups").any(), value: ectx.value.ifUserGroup },
                       ectx.value.ifTask && { token: WorkLogEntity.token(a => a.entity.task).expression<TaskEntity[]>("AncestorTasks").any(), value: ectx.value.ifTask },
                       ...WorkLogLabelsFilterOptions(ectx.value.ifLabels)
@@ -322,7 +322,7 @@ function BillingRuleScript(p: {
   var hasCondition = ifLabels.length > 0 || ifTask || ifUserGroup;
   return (
     <div className="w-100" style={{ opacity: p.notReachable ? 0.6 : undefined }}>
-      {p.notReachable && <div className="my-1 text-warning"><FontAwesomeIcon icon="warning" />{BillingScriptMessage.ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue.niceToString()}</div>}
+      {p.notReachable && <div className="my-1 text-warning"><FontAwesomeIcon aria-hidden={true} icon="warning" />{BillingScriptMessage.ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue.niceToString()}</div>}
       <div className="d-flex align-items-center w-100" >
         <div style={{ fontFamily: 'monospace', flexGrow: 1 }}>
           {hasCondition ? <><span className="text-primary">IF </span>

@@ -355,16 +355,16 @@ function MissingAndConflictsMessage(p: { user: UserEntity }) {
       <li>
         <MissingSkills user={p.user} version={version} onExplored={updateVersion} mandatory={false}
           onRender={(val, vsc) => val == null ? <span>…</span> :
-            <a href="#" className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : "text-bg-info")}
+            <LinkButton className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : "text-bg-info")}
               onClick={vsc.handleClick}>{
                 val == 0 ? `no missing skills` :
                   val == 1 ? `1 missing skill` :
-                    val + ` missing skills`}</a>
+                    val + ` missing skills`}</LinkButton>
           } /> from Principal <MissingSkills user={p.user} version={version} onExplored={updateVersion} mandatory={true}
             onRender={(val, vsc) => val == null ? <span>…</span> :
               val == 0 ? null :
-                <span>(<a href="#" className={classes("badge rounded-pill", "text-bg-danger")}
-                  onClick={vsc.handleClick}>{val + " mandatory"}</a>)</span>
+                <span>(<LinkButton className={classes("badge rounded-pill", "text-bg-danger")}
+                  onClick={vsc.handleClick}>{val + " mandatory"}</LinkButton>)</span>
             } />
       </li>
       <li><Conflicts user={p.user!} isAlignment={false} version={version} onExplored={updateVersion} /> between Principal and Talent</li>
@@ -453,10 +453,10 @@ export function Conflicts(p: { user: UserEntity, isAlignment: boolean, version?:
       ],
       pagination: { mode: "Paginate", elementsPerPage: 200 }
     }} onRender={(val, vsc) => val == null ? <span>…</span> :
-      <a href="#" className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : p.isAlignment ? "text-bg-danger" : "text-bg-warning")}
+      <LinkButton className={classes("badge rounded-pill", val == 0 ? "text-bg-light" : p.isAlignment ? "text-bg-danger" : "text-bg-warning")}
         onClick={vsc.handleClick}>{
           val == 0 ? "no conflicts" :
             val == 1 ? "1 conflict" :
-              val + " conflicts"}</a>
+              val + " conflicts"}</LinkButton>
     } />;
 }

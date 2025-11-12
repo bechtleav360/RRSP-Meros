@@ -79,22 +79,20 @@ export default function AgreementTarget(p: { ctx: TypeContext<AgreementTargetEnt
           {showSkills && <SkillLevelAgreementStrip ctx={ctx.subCtx(pt => pt.skillLevels, { formGroupStyle: 'Basic' })} user={user} onUserSkillChange={p.onUserSkillChanged} deps={p.deps} />}
           {ctx.value.type == 'Certificate' && <AutoLine ctx={ctx.subCtx(pt => pt.certificate, { formGroupStyle: 'Basic' })} onChange={forceUpdate}
             helpText={ctx.value.certificate && userCertificate &&
-              (userCertificate.length == 0 ? <a href="#" className="sf-line-button sf-create" onClick={async e => {
-                e.preventDefault();
+              (userCertificate.length == 0 ? <LinkButton className="sf-line-button sf-create" onClick={async e => {
                 await Navigator.view(UserCertificateEntity.New({ certificate: ctx.value.certificate!, user: user }));
                 updateCertVersion();
-              }}>{EntityBaseController.getCreateIcon()} {newMessage(UserCertificateEntity)}</a> :
+              }}>{EntityBaseController.getCreateIcon()} {newMessage(UserCertificateEntity)}</LinkButton> :
               userCertificate.length == 1 ? <EntityLink lite={userCertificate.single()} onNavigated={updateCertVersion} /> :
                 <SearchValue findOptions={foUserCertificates} onExplored={updateCertVersion} />
               )}
           />}
           {ctx.value.type == 'Training' && <AutoLine ctx={ctx.subCtx(pt => pt.training, { formGroupStyle: "Basic" })} onChange={forceUpdate}
             helpText={ctx.value.training && userTraining &&
-              (userTraining.length == 0 ? <a href="#" className="sf-line-button sf-create" onClick={async e => {
-                e.preventDefault();
+              (userTraining.length == 0 ? <LinkButton className="sf-line-button sf-create" onClick={async e => {
                 await Navigator.view(UserTrainingEntity.New({ training: ctx.value.training!, user: user }));
                 updateTrainVersion();
-              }}>{EntityBaseController.getCreateIcon()} {newMessage(UserTrainingEntity)}</a> :
+              }}>{EntityBaseController.getCreateIcon()} {newMessage(UserTrainingEntity)}</LinkButton> :
               userTraining.length == 1 ? <EntityLink lite={userTraining.single()} onNavigated={updateTrainVersion} /> :
                 <SearchValue findOptions={foUserTrainings} onExplored={updateTrainVersion} />
               )}

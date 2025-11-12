@@ -1,7 +1,7 @@
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { EventEntity, PlanBaselineEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
+import { EventEntity, PlanBaselineEntity, PlanLevelColorConfigEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.Planning.WorkPackage';
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
 import { Lite, liteKey, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
@@ -11,6 +11,7 @@ import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { TypeContext } from '../../../Framework/Signum/React/Lines';
 import WorkPackageSync from './Templates/WorkPackageSyncModel';
 import * as AppContext from "@framework/AppContext"
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
 export namespace WorkPackageClient {
   
@@ -24,6 +25,7 @@ export namespace WorkPackageClient {
     Navigator.addSettings(new EntitySettings(ProjectPlanEntity, m => import('./Templates/ProjectPlan')));
     Navigator.addSettings(new EntitySettings(PlanBaselineEntity, m => import('./Templates/PlanBaseline'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(WorkPackageImportModel, m => import('./Templates/WorkPackageImportModel'), { modalSize: 'md' }));
+    Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
 
     Navigator.addSettings(new EntitySettings(EventEntity, m => import('./Templates/Event')));
 
@@ -71,7 +73,7 @@ export namespace WorkPackageClient {
         "Planner": new Finder.CellFormatter((val, ctx) => {
           var project = ctx.row.columns[ctx.columns.indexOf('Project')];
           return (
-            val && project && <a href="#" onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${liteKey(project)}/${val}`, e)}>{WorkPackageMessage.Planner.niceToString()} </a>
+            val && project && <LinkButton title={undefined} onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${liteKey(project)}/${val}`, e)}>{WorkPackageMessage.Planner.niceToString()} </LinkButton>
           );
         }, true)
       },

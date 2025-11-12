@@ -5,12 +5,13 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 
 export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
+  var ctx2 = p.ctx.subCtx({ labelColumns: 2 });
 
   return (
     <div>
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(m => m.project)} readOnly />
+          <EntityLine ctx={ctx.subCtx(m => m.domain)} readOnly />
           <TextBoxLine ctx={ctx.subCtx(m => m.name)} /> 
         </div>
         <div className="col-sm-6">
@@ -19,7 +20,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): Rea
       </div>
       <span >
         <HtmlEditorLine
-          ctx={ctx.subCtx(t => t.description)}
+          ctx={ctx2.subCtx(t => t.description)}
           small
           toolbarButtons={() => null}
         />

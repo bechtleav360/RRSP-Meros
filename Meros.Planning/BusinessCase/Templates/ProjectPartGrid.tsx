@@ -1,39 +1,39 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
-import { ColumnOption, FilterOption, SearchControl } from '../../../../Framework/Signum/React/Search';
+import { ColumnOption, FilterOption, FindOptions, SearchControl } from '../../../../Framework/Signum/React/Search';
 import { BusinessCaseEntity, CharterEntity, ProjectCharterMessage } from '../Meros.Planning.BusinessCase';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, GoalEntity, ProjectRequirementEntity } from '../../PSC/Meros.Planning.PSC';
+import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity } from '../../PSC/Meros.Planning.PSC';
 import { Entity, is, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import PSCModal from '../../PSC/Templates/PSCModal';
-import Goals from '../../PSC/Templates/Goals';
+import GoalsPSC from '../../PSC/Templates/GoalsPSC';
 import './BusinessCase.css'
 import { HtmlViewer } from '../../../../Framework/Extensions/Signum.Dashboard/Admin/TextPart';
-import ProjectRequirements from '../../PSC/Templates/ProjectRequirements';
-import { getQueryKey, Type } from '@framework/Reflection';
-import ProjectDeliverables from '../../PSC/Templates/ProjectDeliverables';
-import ProjectConstraints from '../../PSC/Templates/ProjectConstraints';
-import ProjectAssumptions from '../../PSC/Templates/ProjectAssumptions';
-import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
-import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
+import RequirementsPSC from '../../PSC/Templates/RequirementsPSC';
+import { getQueryKey, PseudoType, QueryTokenString, Type } from '@framework/Reflection';
+import DeliverablesPSC from '../../PSC/Templates/DeliverablesPSC';
+import Constraints from '../../PSC/Templates/ConstrainsPSC';
+import Assumptions from '../../PSC/Templates/AssumptionsPSC';
+import { IDomainEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project';
+import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
 
-
-export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[] }): React.JSX.Element {
+export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[], tokenEntity: QueryTokenString<Lite<IDomainEntity>> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx;
+
   return (
     <div>
       <span>{ctx.niceName()}</span>
-      <a className="ms-2" href="#"
-        title={ProjectCharterMessage.Select0.niceToString(ctx.niceName())}
+      <LinkButton className="ms-2"
+        title={ProjectMessage.Select0.niceToString(ctx.niceName())}
+        tabIndex={0}
         onClick={async e => {
-          e.preventDefault();
           var items = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
-              { token: p.type.typeName == MilestoneEntity.typeName ? 'Project' : 'Domain', value: p.parentEntity.domain, frozen: true },
+              { token: p.tokenEntity, value: p.parentEntity.domain, frozen: true },
               { token: 'Entity', operation: 'IsNotIn', value: ctx.value.map(pg => pg.element), frozen: true },
             ]
           }, { searchControlProps: { create: false } });
@@ -41,24 +41,25 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
             return;
 
           items.forEach(g => ctx.value.push(newMListElement(g)));
+          ctx.binding.setValue(ctx.value);
           p.parentEntity.modified = true;
 
           forceUpdate();
         }}
         style={{ color: "gray" }}>
-        <FontAwesomeIcon icon="magnifying-glass" />
-      </a>
-      {(p.type.typeName == ProjectConstraintEntity.typeName || p.type.typeName == ProjectAssumptionEntity.typeName) && <a className="ms-2" href="#"
+        <FontAwesomeIcon aria-hidden={true} icon="magnifying-glass" />
+      </LinkButton>
+      {(p.type.typeName == ConstraintEntity.typeName || p.type.typeName == AssumptionEntity.typeName) && <LinkButton className="ms-2"
         title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
+        tabIndex={0}
         onClick={async e => {
-          e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
-            p.type.typeName == ProjectConstraintEntity.typeName ? <ProjectConstraints project={p.parentEntity.domain} innerRef={ref} /> :
-              <ProjectAssumptions project={p.parentEntity.domain} innerRef={ref} />);
+            p.type.typeName == ConstraintEntity.typeName ? <Constraints domain={p.parentEntity.domain} innerRef={ref} /> :
+              <Assumptions domain={p.parentEntity.domain} innerRef={ref} />);
         }}
         style={{ color: "gray" }}>
-        <FontAwesomeIcon icon="external-link-square" />
-      </a>}
+        <FontAwesomeIcon aria-hidden={true} icon="external-link-square" />
+      </LinkButton>}
       <SearchControl
         showHeader={false}
         showFooter={false}
@@ -87,10 +88,10 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
   return (
     <div>
       <span>{ctx.niceName()}</span>
-      <a className="ms-2" href="#"
-        title={ProjectCharterMessage.Select0.niceToString(ctx.niceName())}
+      <LinkButton className="ms-2"
+        tabIndex={0}
+        title={ProjectMessage.Select0.niceToString(ctx.niceName())}
         onClick={async e => {
-          e.preventDefault();
           var selectedItems = await Finder.findMany({
             queryName: getQueryKey(p.type),
             filterOptions: [
@@ -108,21 +109,21 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
           forceUpdate();
         }}
         style={{ color: "gray" }}>
-        <FontAwesomeIcon icon="magnifying-glass" />
-      </a>
-      <a className="ms-2" href="#"
+        <FontAwesomeIcon aria-hidden={true} icon="magnifying-glass" />
+      </LinkButton>
+      <LinkButton className="ms-2"
         title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
+        tabIndex={0}
         onClick={async e => {
-          e.preventDefault();
           PSCModal.show(p.type.nicePluralName(), ref =>
-            p.type.typeName == ProjectRequirementEntity.typeName ? <ProjectRequirements project={p.parentEntity.domain} innerRef={ref} /> :
-              p.type.typeName == GoalEntity.typeName ? <Goals domain={p.parentEntity.domain} innerRef={ref} /> :
-                p.type.typeName == ProjectDeliverableEntity.typeName ? <ProjectDeliverables project={p.parentEntity.domain} innerRef={ref} /> :
+            p.type.typeName == RequirementEntity.typeName ? <RequirementsPSC domain={p.parentEntity.domain} innerRef={ref} /> :
+              p.type.typeName == GoalEntity.typeName ? <GoalsPSC domain={p.parentEntity.domain} innerRef={ref} /> :
+                p.type.typeName == DeliverableEntity.typeName ? <DeliverablesPSC domain={p.parentEntity.domain} innerRef={ref} /> :
                   <div>{p.type.typeName} is not Implemented in PSCGrid!</div>);
         }}
         style={{ color: "gray" }}>
-        <FontAwesomeIcon icon="external-link-square" />
-      </a>
+        <FontAwesomeIcon aria-hidden={true} icon="external-link-square" />
+      </LinkButton>
       <SearchControl
         showHeader={false}
         showFooter={false}
@@ -149,13 +150,17 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
   );
 }
 
-function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, onRefresh: () => void) {
-  return (new Finder.CellFormatter((cell, cfc) => <a className='' href='#' onClick={e => {
-    e.preventDefault();
-    var item = ctx.value.single(i => is(cfc.row.entity, i.element));
-    ctx.value.remove(item);
-    ctx.findParentCtx(CharterEntity.typeName).value.modified = true;
-    onRefresh();
-  }} ><FontAwesomeIcon icon="x" fontSize="12" color="red" /></a>, false)
+
+function removeLinkFormatter(ctx: TypeContext<MList<Lite<Entity>>>, onRefresh: () => void): Finder.CellFormatter {
+  return (new Finder.CellFormatter((cell, cfc) => <LinkButton title={undefined}
+    onClick={e => {
+      e.preventDefault();
+      var item = ctx.value.single(i => is(cfc.row.entity, i.element));
+      ctx.value.remove(item);
+      ctx.binding.setValue(ctx.value);
+      onRefresh();
+    }}>
+    <FontAwesomeIcon aria-hidden={true} icon="x" fontSize="12" color="red" />
+  </LinkButton>, false)
   );
 }

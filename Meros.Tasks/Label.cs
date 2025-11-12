@@ -18,7 +18,8 @@ public class LabelEntity : Entity
     [Format(FormatAttribute.Color)]
     public string? Color { get; set; }
 
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public LabelTypeEntity? Type { get; set; }
 

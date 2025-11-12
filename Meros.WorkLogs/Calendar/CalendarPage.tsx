@@ -6,7 +6,7 @@ import { SearchControl, FilterOperation, OrderType, SearchControlHandler } from 
 import { useForceUpdate, useAPIWithReload, useAPI } from '@framework/Hooks'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
-import { is, toLite } from '@framework/Signum.Entities'
+import { is, SearchMessage, toLite } from '@framework/Signum.Entities'
 import { newLite, toNumberFormat } from '@framework/Reflection'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
@@ -24,7 +24,8 @@ import { WorkLogsClient, RenderWorkLogState, getOrderPositionTypeToColor } from 
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { isPermissionAuthorized } from '@framework/AppContext'
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
+import MessageModal from '@framework/Modals/MessageModal'
+import { LinkButton } from '@framework/Basics/LinkButton'
 
 function startDateCalendar(month: DateTime) {
   return month.startOf('month').set({ weekday: 1 /*this monday*/ });
@@ -127,19 +128,18 @@ export default function CalendarPage(): React.JSX.Element {
       <div className="row">
         <div className="col-sm-3">
           <div style={{ display: "flex", marginBottom: "15px" }}>
-            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
+            <LinkButton title={WorkLogMessage.Previous.niceToString()} onClick={e => { changeDate(model, DateTime.fromISO(model.currentMonth).minus({ month: 1 })) }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
               <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
-            </a>
+            </LinkButton>
             <DateTimeLine ctx={ctx.subCtx(m => m.currentMonth)} onChange={e => changeDate(model, DateTime.fromISO(e.newValue).startOf('month'))} format="MMMM yyyy" formGroupStyle="SrOnly" showTimeBox={false} />
-            <a href="#" onClick={e => { e.preventDefault(); changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
+            <LinkButton title={WorkLogMessage.Next.niceToString()} onClick={e => { changeDate(model, DateTime.fromISO(model.currentMonth).plus({ month: 1 })) }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
               <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
-            </a>
+            </LinkButton>
           </div>
         </div>
         <div className="col-sm-3">
           <div style={{ display: "flex", marginBottom: "15px" }}>
-            {hasBillingAccess && <a href="#" onClick={e => {
-              e.preventDefault();
+            {hasBillingAccess && <LinkButton title={WorkLogMessage.Previous.niceToString()} onClick={e => {
 
               var user = ctx.value.user == null ? fetchUser("Descending") :
                 fetchUser("Descending", "LessThan", ctx.value.user.id).then(val => val ?? fetchUser("Descending"));
@@ -150,12 +150,11 @@ export default function CalendarPage(): React.JSX.Element {
               });
 
             }} style={{ marginRight: "5px", color: "var(--bs-tertiary-color)" }}>
-              <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
-            </a>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" size="2x" />
+            </LinkButton>
             }
             <EntityLine ctx={ctx.subCtx(m => m.user)} formGroupStyle="SrOnly" placeholderLabels onChange={forceUpdate} />
-            {hasBillingAccess && <a href="#" onClick={e => {
-              e.preventDefault();
+            {hasBillingAccess && <LinkButton title={WorkLogMessage.Next.niceToString()} onClick={e => {
 
               var user = ctx.value.user == null ? fetchUser("Ascending") :
                 fetchUser("Ascending", "GreaterThan", ctx.value.user.id).then(val => val ?? fetchUser("Ascending"));
@@ -166,23 +165,23 @@ export default function CalendarPage(): React.JSX.Element {
               });
 
             }} style={{ marginLeft: "5px", color: "var(--bs-tertiary-color)" }} >
-              <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
-            </a>
+              <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" size="2x" />
+            </LinkButton>
             }
           </div>
 
         </div>
         <div className="col-sm-6 text-end pt-4">
-          <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-auto", !progressbarMode && "active")} onClick={() => {
+          <button type="button" className={classes("btn btn-xs btn-outline-primary mb-2 ms-auto", !progressbarMode && "active")} onClick={() => {
             window.localStorage.setItem("CP_Progressbar", "");
             setProgressbarMode(false);
           }
-          }><FontAwesomeIcon icon="stopwatch" /> {WorkLogMessage.Hours.niceToString()}</button>
-          <button className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", progressbarMode && "active")} onClick={() => {
+          }><FontAwesomeIcon aria-hidden={true} icon="stopwatch" /> {WorkLogMessage.Hours.niceToString()}</button>
+          <button type="button" className={classes("btn btn-xs btn-outline-primary mb-2 ms-2", progressbarMode && "active")} onClick={() => {
             window.localStorage.setItem("CP_Progressbar", "true");
             setProgressbarMode(true);
           }
-          }><FontAwesomeIcon icon="bars-progress" /> {WorkLogMessage.ProgressBar.niceToString()}</button>
+          }><FontAwesomeIcon aria-hidden={true} icon="bars-progress" /> {WorkLogMessage.ProgressBar.niceToString()}</button>
         </div>
       </div>
       {
@@ -406,36 +405,38 @@ function CalendarTable(p: {
                       <div style={{ display: "flex", justifyContent: "space-between", marginLeft: "5px", flexWrap: "wrap" }}>
                         <div>
                           {day.toFormat("d")} &nbsp;
-                          {(workLocation != null || !canNotSetOlderThanTwoWeek) && <a href="#"
+                          {(workLocation != null || !canNotSetOlderThanTwoWeek) && <LinkButton
                             title={workLocation == null ? undefined : WorkLocation.niceToString(workLocation)}
                             onClick={e => handleWorkLocationClick(e, day)}
-                            onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
+                            tabIndex={0}
+                            onDoubleClick={e => { e.stopPropagation() }}
                             style={{ width: "20px", display: "inline-block", textAlign: "center" }}
                             className={workLocation != null ? "" : "calendar-create-hour"}>
                             {renderWorkLocationIcon(workLocation)}
-                          </a>}
+                          </LinkButton>}
                         </div>
                         <div style={{ minWidth: 60 }}>
                           {<span className="me-2">{dayState?.userDayState?.locked && dayState?.state == 'Approved' && !isPermissionAuthorized(WorklogPermission.UnlockApprovedDay) ? <FontAwesomeIcon icon="lock" color="var(--bs-body-color)" title={WorkLogMessage.DayIsLockedAndApproved.niceToString()} /> :
-                            <a href="#"
+                            <LinkButton
+                              tabIndex={0}
                               title={dayState?.exceedsConsecutiveTime ? DayLogWarning.niceToString('ExceedsConsecutiveTimeLimit') :
                                 dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null ? WorkLogMessage.UnlockTheDay.niceToString() :
                                   dayState?.userDayState?.locked ? WorkLogMessage.UnlockTheDay.niceToString() : WorkLogMessage.LockTheDay.niceToString()}
 
                               onClick={dayState?.exceedsConsecutiveTime ? undefined : e => handleLockDayClick(e, day)}
-                              onDoubleClick={e => { e.preventDefault(); e.stopPropagation() }}
+                              onDoubleClick={e => { e.stopPropagation() }}
                               style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: dayState?.exceedsConsecutiveTime ? 'not-allowed' : undefined }}
                             >
-                              <FontAwesomeIcon icon={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
+                              <FontAwesomeIcon aria-hidden={true} icon={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
                                 color={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "var(--bs-body-color)" : "var(--bs-warning)"} />
-                            </a>}</span>}
+                            </LinkButton>}</span>}
                           <RenderWorkLogState state={p.dayStates?.[dayFormatted]?.state} />
                         </div>
                         <div>
                           <div style={{ minWidth: 26 }}>
-                            {!dayState?.userDayState?.locked && <a href="#" onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
+                            {!dayState?.userDayState?.locked && <LinkButton title={SearchMessage.CreateNew0_G.niceToString(WorkLogEntity.niceName())} onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
                               <FontAwesomeIcon icon="plus" />
-                            </a>}
+                            </LinkButton>}
                           </div>
                         </div>
                       </div>
@@ -444,24 +445,47 @@ function CalendarTable(p: {
                           {p.workingLogs && hoursToDuration(p.workingLogs![dayFormatted])}
                         </div>
                         {
-                          !p.showProgressbar && <div className="d-flex justify-content-between ">
-                            <div className="billing-hour-day ms-1" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.Billable.niceToString()} >
-                              {
-                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['Billable'])
-                              }
+                          !p.showProgressbar && (
+                            <div className="d-flex justify-content-between">
+                              <button
+                                type="button"
+                                className="billing-hour-day ms-1"
+                                style={{
+                                  background: "inherit",
+                                  border: "inherit"
+                                }}
+                                onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
+                                title={WorkLogMessage.Billable.niceToString()}>
+                                {p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['Billable'])}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="ibof-hour-day"
+                                style={{
+                                  background: "inherit",
+                                  border: "inherit"
+                                }}
+                                onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
+                                title={WorkLogMessage.IBOF.niceToString()}>
+                                {p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['IBOF'])}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="micromacro-hour-day me-1"
+                                style={{
+                                  background: "inherit",
+                                  border: "inherit"
+                                }}
+                                onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined}
+                                title={WorkLogMessage.MicroMacro.niceToString()}>
+                                {p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['MicroMacro'])}
+                              </button>
                             </div>
-                            <div className="ibof-hour-day" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.IBOF.niceToString()} >
-                              {
-                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['IBOF'])
-                              }
-                            </div>
-                            <div className="micromacro-hour-day me-1" onClick={hasBilling ? (e => handleOnClickBillableHour(e, day)) : undefined} title={WorkLogMessage.MicroMacro.niceToString()} >
-                              {
-                                p.typeHours && hoursToDuration(p.typeHours![dayFormatted]?.['MicroMacro'])
-                              }
-                            </div>
-                          </div>
+                          )
                         }
+
                         {
                           p.showProgressbar && p.workingLogs && p.typeHours && p.workingLogs![dayFormatted] > 0 &&
                           <MultiColorProgress
@@ -538,7 +562,7 @@ function CalendarTable(p: {
                             { token: WorkLogEntity.token(a => a.entity).expression<number>("MicroMacroTime") },
                             { token: WorkLogEntity.token(a => a.entity.billable!.order.entity?.navisionOrderNumber), displayName: OrderProjectEntity.niceName() },
                             { token: WorkLogEntity.token(a => a.task) },
-                            { token: WorkLogEntity.token(a => a.task.entity!.project) },
+                            { token: WorkLogEntity.token(a => a.task.entity!.domain) },
                             { token: WorkLogEntity.token(a => a.comment) },
                           ] : [],
                           pagination: { mode: "All" },
@@ -566,12 +590,17 @@ function MultiColorProgress(p: { billable: number, IBOF: number, microMacro: num
   }
 
   return (
-    <div className={classes("progress mt-3 mx-2 worklog-progress", p.onClick && "sf-pointer")} onClick={p.onClick} >
+      <button
+        type="button"
+        className={classes("progress mt-3 mx-2 worklog-progress", p.onClick && "sf-pointer")}
+        onClick={p.onClick}
+        style={{ width: "100%", padding: 0, border: "none", background: "none" }}
+      >
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.billable) + "%", backgroundColor: getOrderPositionTypeToColor("Billable") }} aria-valuenow={percent(p.billable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.Billable.niceToString() + ": " + hoursToDuration(p.billable)}  ></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.IBOF) + "%", backgroundColor: getOrderPositionTypeToColor("IBOF") }} aria-valuenow={percent(p.IBOF)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.IBOF.niceToString() + ": " + hoursToDuration(p.IBOF)}  ></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.microMacro) + "%", backgroundColor: getOrderPositionTypeToColor("MicroMacro") }} aria-valuenow={percent(p.microMacro)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.MicroMacro.niceToString() + ": " + hoursToDuration(p.microMacro)}></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(nonBillable) + "%", backgroundColor: getOrderPositionTypeToColor("NotBillable") }} aria-valuenow={percent(nonBillable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.NotBillable.niceToString() + ": " + hoursToDuration(nonBillable)}></div>
-    </div>
+    </button>
   );
 }
 

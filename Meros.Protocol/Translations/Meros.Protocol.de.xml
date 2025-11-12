@@ -51,9 +51,9 @@
   </Type>
   <Type Name="MilestoneEntity" Description="Meilenstein" PluralDescription="Meilensteine" Gender="m">
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Bestellung" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="TargetDate" Description="Zieldatum" />
   </Type>
   <Type Name="MilestoneOperation">
@@ -85,9 +85,16 @@
     <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
     <Member Name="PushConfluence" Description="Push-Confluence" />
   </Type>
+  <Type Name="ProjectProtocolOperation">
+    <Member Name="ChangeEncryptionPassword" Description="Verschlüsselungskennwort ändern" />
+  </Type>
   <Type Name="ProjectSecretKeyModel" Description="Geheimer Projektschlüssel">
     <Member Name="NewKey" Description="Neuer Schlüssel" />
     <Member Name="OldKey" Description="Alter Schlüssel" />
+  </Type>
+  <Type Name="ProtocolCondition">
+    <Member Name="Confidential" Description="Vertraulich" />
+    <Member Name="Private" Description="Privat" />
   </Type>
   <Type Name="ProtocolEmailRecipientsModel" Description="Protokoll-E-Mail-Empfänger">
     <Member Name="AccessToken" Description="Zugriffstoken" />
@@ -133,8 +140,10 @@
     <Member Name="MeetingProtocolEmailRecipients" Description="E-Mail-Empfänger des Besprechungsprotokolls" />
     <Member Name="MeetingProtocolTemplateNotFound" Description="Vorlage für Besprechungsprotokoll nicht gefunden" />
     <Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
+    <Member Name="Milestone" Description="Meilensteine" />
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
     <Member Name="OpenLink" Description="Link öffnen" />
+    <Member Name="OpenProtocolPoints" Description="Offene Punkte" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
     <Member Name="PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists" Description="Bitte wählen Sie die E-Mail-Empfänger aus den Teilnehmer- und Stakeholder-Listen aus." />
@@ -209,7 +218,7 @@
     <Member Name="IsAll" Description="Ist alles" />
     <Member Name="IsPrivate" Description="Ist privat" />
     <Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
-    <Member Name="Milestone" Description="Meilenstein" />
+    <Member Name="Milestone" Description="Meilensteine" />
     <Member Name="PointType" Description="Punkttyp" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Print" Description="Drucken" />

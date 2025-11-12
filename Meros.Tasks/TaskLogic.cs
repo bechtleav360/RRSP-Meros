@@ -25,13 +25,18 @@ public static class TaskLogic
 
     public static Action<TaskEntity, object?[]?> BillableChange = null!;
     
-    public static Func<TaskEntity, bool> BudgetExceeds = null!;
+    public static Action<TaskEntity> CheckBudget = null!;
+
+
+    [AutoExpressionField]
+    public static IQueryable<TaskEntity> Tasks(this UserEntity u) =>
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.Active && (t.Domain is Lite<ProjectEntity> ? ((ProjectEntity)t.Domain.Entity).State == ProjectState.Active : true)));
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
 
     [AutoExpressionField]
-    public static IQueryable<TaskEntity> Tasks(this ProjectEntity e) => As.Expression(() => Database.Query<TaskEntity>().Where(a => a.Project.Is(e)));
+    public static IQueryable<TaskEntity> Tasks(this IDomainEntity e) => As.Expression(() => Database.Query<TaskEntity>().Where(a => a.Domain.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<TaskTransitionEntity> TaskTransitions(this TaskEntity c) => As.Expression(() => Database.Query<TaskTransitionEntity>().Where(ct => ct.Task.Is(c)));
@@ -41,15 +46,15 @@ public static class TaskLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<TaskEntity> DescendantTasks(this TaskEntity t) => As.Expression(() => Database.Query<TaskEntity>().Where(des => des.Project.Is(t.Project) && (bool)des.Route.IsDescendantOf(t.Route)));
+    public static IQueryable<TaskEntity> DescendantTasks(this TaskEntity t) => As.Expression(() => Database.Query<TaskEntity>().Where(des => des.Domain.Is(t.Domain) && (bool)des.Route.IsDescendantOf(t.Route)));
     
     [AutoExpressionField]
-    public static IQueryable<TaskEntity> AncestorTasks(this TaskEntity t) => As.Expression(() => Database.Query<TaskEntity>().Where(anc => anc.Project.Is(t.Project) && (bool)t.Route.IsDescendantOf(anc.Route)));
+    public static IQueryable<TaskEntity> AncestorTasks(this TaskEntity t) => As.Expression(() => Database.Query<TaskEntity>().Where(anc => anc.Domain.Is(t.Domain) && (bool)t.Route.IsDescendantOf(anc.Route)));
 
     [AutoExpressionField]
     public static IQueryable<LabelEntity> InheritedLabelsWithoutType(this TaskEntity t) => As.Expression(() =>
        (from mle in Database.MListQuery((TaskEntity e) => e.Labels)
-        where mle.Parent.Project.Is(t.Project) && (bool)t.Route.IsDescendantOf(mle.Parent.Route)
+        where mle.Parent.Domain.Is(t.Domain) && (bool)t.Route.IsDescendantOf(mle.Parent.Route)
         where mle.Element.Type == null
         select mle.Element));
 
@@ -60,7 +65,7 @@ public static class TaskLogic
     [AutoExpressionField]
     public static IQueryable<LabelEntity> InheritedLabelsWithType(this TaskEntity t) =>
      As.Expression(() => (from mle in Database.MListQuery((TaskEntity e) => e.Labels)
-                          where mle.Parent.Project.Is(t.Project) && (bool)t.Route.IsDescendantOf(mle.Parent.Route)
+                          where mle.Parent.Domain.Is(t.Domain) && (bool)t.Route.IsDescendantOf(mle.Parent.Route)
                           where mle.Element.Type != null
                           group mle by mle.Element.Type into gr
                           select gr.OrderByDescending(mle => mle.Parent.Route.GetLevel()).First().Element));
@@ -73,7 +78,7 @@ public static class TaskLogic
     [AutoExpressionField]
     public static LabelEntity? InheritedLabelByType(this TaskEntity t, LabelTypeEntity lt) =>
         As.Expression(() => (from mle in Database.MListQuery((TaskEntity e) => e.Labels)
-                             where mle.Parent.Project.Is(t.Project) && (bool)t.Route.IsDescendantOf(mle.Parent.Route)
+                             where mle.Parent.Domain.Is(t.Domain) && (bool)t.Route.IsDescendantOf(mle.Parent.Route)
                              where mle.Element.Type.Is(lt)
                              orderby mle.Parent.Route.GetLevel() descending
                              select mle.Element).FirstOrDefault());
@@ -144,28 +149,28 @@ public static class TaskLogic
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> ChildTasks(this TaskEntity e) =>
-    As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity));
+        As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity));
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> ActiveChildTasks(this TaskEntity e) =>
-    As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity).Where(t => t.State == TaskState.Active));
+        As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity).Where(t => t.State == TaskState.Active));
 
     [AutoExpressionField]
     public static TaskEntity? ParentTask(this TaskEntity e) =>
-    As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Parent).Select(r => r.ToTask.Entity).SingleOrDefaultEx());
+        As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Parent).Select(r => r.ToTask.Entity).SingleOrDefaultEx());
 
-    public static HashSet<Lite<UserEntity>> UsersToNotify(this TaskEntity task) => UsersToNotify(task.ToLite(), task.Project, new[] { task.Column?.ToLite() });
+    public static HashSet<Lite<UserEntity>> UsersToNotify(this TaskEntity task) => UsersToNotify(task.ToLite(), task.Domain, new[] { task.Column?.ToLite() });
     public static HashSet<Lite<UserEntity>> UsersToNotify(this Lite<TaskEntity> task)
     {
-        var pair = task.InDB(t => new { t.Project, Column = t.Column!.ToLite() });
-        return task.UsersToNotify(pair.Project, new[] { pair.Column });
+        var pair = task.InDB(t => new { t.Domain, Column = t.Column!.ToLite() });
+        return task.UsersToNotify(pair.Domain, new[] { pair.Column });
     }
 
-    public static HashSet<Lite<UserEntity>> UsersToNotify(this Lite<TaskEntity> task, Lite<ProjectEntity> proj, Lite<ColumnEntity>?[] columns)
+    public static HashSet<Lite<UserEntity>> UsersToNotify(this Lite<TaskEntity> task, Lite<IDomainEntity> domain, Lite<ColumnEntity>?[] columns)
     {
         using (AuthLogic.Disable())
         {
-            var result = proj.UsersToNotify().ToHashSet();
+            var result = domain.UsersToNotify().ToHashSet();
 
             var cols = columns.NotNull().ToList();
 
@@ -195,14 +200,14 @@ public static class TaskLogic
         }
     }
 
-    public static void EnsureNotificationConfig(this TaskEntity task, Lite<UserEntity>? user = null) => task.ToLite().EnsureNotificationConfig(task.State, task.Project, task.Column?.ToLite(), user);
+    public static void EnsureNotificationConfig(this TaskEntity task, Lite<UserEntity>? user = null) => task.ToLite().EnsureNotificationConfig(task.State, task.Domain, task.Column?.ToLite(), user);
     public static void EnsureNotificationConfig(this Lite<TaskEntity> task, Lite<UserEntity>? user = null)
     {
-        var pair = task.InDB(t => new { t.State, t.Project, Column = t.Column!.ToLite() });
-        task.EnsureNotificationConfig(pair.State, pair.Project, pair.Column, user);
+        var pair = task.InDB(t => new { t.State, t.Domain, Column = t.Column!.ToLite() });
+        task.EnsureNotificationConfig(pair.State, pair.Domain, pair.Column, user);
     }
 
-    public static void EnsureNotificationConfig(this Lite<TaskEntity> task, TaskState state, Lite<ProjectEntity> project, Lite<ColumnEntity>? column, Lite<UserEntity>? user = null)
+    public static void EnsureNotificationConfig(this Lite<TaskEntity> task, TaskState state, Lite<IDomainEntity> domain, Lite<ColumnEntity>? column, Lite<UserEntity>? user = null)
     {
         if (state != TaskState.Active)
             return;
@@ -213,13 +218,13 @@ public static class TaskLogic
 
             var rules = Database.Query<NotificationConfigEntity>()
                 .Where(a => a.User.Is(user))
-                .Where(a => a.Target.Is(task) || a.Target.Is(column) || a.Target.Is(project))
+                .Where(a => a.Target.Is(task) || a.Target.Is(column) || a.Target.Is((Lite<Entity>)domain))
                 .ToDictionaryEx(a => a.Target, a => a.ReceiveNotifications);
 
             if (rules.ContainsKey(task))
                 return;
 
-            var current = (column != null ? rules.TryGetS(column) : null) ?? rules.TryGetS(project);
+            var current = (column != null ? rules.TryGetS(column) : null) ?? rules.TryGetS((Lite<Entity>)domain);
 
             if (current == true)
                 return;
@@ -239,19 +244,20 @@ public static class TaskLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectTaskMixin));
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainTaskMixin));
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleTaskMixin));
 
         getConfig = getTaskConfig;
 
         sb.Include<TaskEntity>()
           .WithUniqueIndex(e => new { e.Column, e.Order }, e => e.DisableOrderIndex != true)
-          .WithUniqueIndex(e => new { e.Project, e.Route })
-          .WithUniqueIndex(e => new { e.TaskNumber, e.Project}, includeFields: t => new { t.ProjectPrefix, t.Title })
+          .WithUniqueIndex(e => new { e.Domain, e.Route })
+          .WithUniqueIndex(e => new { e.TaskNumber, e.Domain}, includeFields: t => new { t.ProjectPrefix, t.Title })
           .WithUniqueIndex(e => new { e.TaskNumber, e.ProjectPrefix})
           .WithUniqueIndexMList(a => a.Labels, mle => new { mle.Element, mle.Parent })
           .WithExpressionFrom((ProjectEntity p) => p.Tasks())
           .WithExpressionFrom((ColumnEntity c) => c.Tasks())
+          .WithExpressionFrom((UserEntity u) => u.Tasks())
           .WithExpressionWithParameter(TaskMessage.Label, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
           .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
           .WithQuery(() => c => new
@@ -262,20 +268,18 @@ public static class TaskLogic
               c.State,
               c.DueDate,
               c.Column,
-              c.Project,
+              c.Domain,
           });
 
-        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.OnlyAllowedUsers), PropertyAllowed.None);
-        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.AllowedUsers), PropertyAllowed.None);
 
         ProjectLogic.OnSave += proj => {
             if (proj.IsNew)
                 return;
-            if (proj.InDB(a => a.Mixin<ProjectTaskMixin>().Prefix) != proj.Mixin<ProjectTaskMixin>().Prefix)
+            if (proj.InDB(a => a.Mixin<DomainTaskMixin>().Prefix) != proj.Mixin<DomainTaskMixin>().Prefix)
             {
                 proj.Tasks()
                 .UnsafeUpdate()
-                .Set(e => e.ProjectPrefix, e => proj.Mixin<ProjectTaskMixin>().Prefix)
+                .Set(e => e.ProjectPrefix, e => proj.Mixin<DomainTaskMixin>().Prefix)
                 .Execute();
             }
         };
@@ -333,8 +337,6 @@ public static class TaskLogic
         AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenDiscarded, TaskAlertMessage.TargetHasBeenDiscarded);
         AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenReactivated, TaskAlertMessage.TargetHasBeenReactivated);
         AlertLogic.RegisterAlertType(TaskAlert.TaskPriorityChanged, TaskAlertMessage.ThePriorityOfTargetHasChangedFrom0To1);           
-        AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetWarning, TaskAlertMessage.Consumed0HoursOf1HoursThatAssignedToTarget);
-        AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetExceedsLimit, TaskAlertMessage._0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit);
 
         sb.Include<TaskTransitionEntity>()
           .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
@@ -408,24 +410,24 @@ public static class TaskLogic
         TaskGraph.Register();
 
         if (sb.WebServerBuilder != null)
-            ProjectServer.Start(sb.WebServerBuilder);
+            DomainServer.Start(sb.WebServerBuilder);
     }
 
     public static void RegisterTypeConditions()
     {
-        RegisterDomainWithFullSync<BoardEntity>(b => b.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<ColumnEntity>(c => c.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
-        RegisterDomainWithFullSync<LabelEntity>(l => l.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
-        RegisterDomainWithFullSync<TaskEntity>(t => t.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<BoardEntity>(b => b.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<ColumnEntity>(c => c.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        RegisterDomainWithFullSync<LabelEntity>(l => l.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        RegisterDomainWithFullSync<TaskEntity>(t => t.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Admin) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Admin));
         TypeConditionLogic.Register(SyncCondition.FullSynchronization, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(SyncCondition.FullSynchronization) || tr.ToTask.Entity.InCondition(SyncCondition.FullSynchronization));
-        RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<CommentEntity>(c => c.Task.Entity.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<AttachmentEntity>(a => a.Task.Entity.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<AttachmentEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         RegisterDomainWithFullSync<SynchronizationEntity>(a => a.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
     }
 
     public static void RegisterDomainWithFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, bool compile = false, PropertyRoute? overridePr = null,
@@ -446,12 +448,12 @@ public static class TaskLogic
     {
         if (registerCompile)
             TypeConditionLogic.Register(SyncCondition.FullSynchronization,
-                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<ProjectTaskMixin>().SyncIntegration != null,
-                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<ProjectTaskMixin>().SyncIntegration != null
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null,
+                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<DomainTaskMixin>().SyncIntegration != null
                 );
         else
             TypeConditionLogic.Register(SyncCondition.FullSynchronization,
-                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<ProjectTaskMixin>().SyncIntegration != null);
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null);
     }
 
     public static TaskEntity SetTaskNumberAndRoute(this TaskEntity t)
@@ -463,18 +465,18 @@ public static class TaskLogic
         }
 
         var parentRoute = t.FromTaskRelationship == TaskRelationshipType.Child ? t.FromTask!.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-        var lastChild = TaskLogic.LastChild(parentRoute, t.Project);
+        var lastChild = TaskLogic.LastChild(parentRoute, t.Domain);
         t.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
 
         return t;
     }
 
-    public static SqlHierarchyId LastChild(SqlHierarchyId node, Lite<ProjectEntity> project)
+    public static SqlHierarchyId LastChild(SqlHierarchyId node, Lite<IDomainEntity> domain)
     {
         using (ExecutionMode.Global())
         {           
             var r = Database.Query<TaskEntity>()
-                 .Where(t => t.Project.Is(project) && (bool)(t.Route.GetAncestor(1) == node))
+                 .Where(t => t.Domain.Is(domain) && (bool)(t.Route.GetAncestor(1) == node))
                 .Select(c => c.Route).ToList();
             
             return r.Count > 0 ? r.OrderByDescending(n => n).First() : SqlHierarchyId.Null;
@@ -497,8 +499,8 @@ public class TaskRelationshipGraph : Graph<TaskRelationshipEntity>
                     Database.Query<TaskRelationshipEntity>().Where(other => other.FromTask.Is(e.ToTask) && other.ToTask.Is(e.FromTask)).UnsafeDelete();
 
 
-                var fromProj = e.FromTask.InDB(a => a.Project);
-                var toProj = e.ToTask.InDB(a => a.Project);
+                var fromProj = e.FromTask.InDB(a => a.Domain);
+                var toProj = e.ToTask.InDB(a => a.Domain);
                 if (!fromProj.Is(toProj) && e.Type is TaskRelationshipType.Child or TaskRelationshipType.Parent)
                     throw new InvalidOperationException($"Impossible to create {e.Type} relationship because From Tasks belong to project {fromProj}, while To Task belongs to {toProj}");
 
@@ -541,14 +543,14 @@ public class TaskRelationshipGraph : Graph<TaskRelationshipEntity>
         if (currentRoute.GetAncestor(1) == parentRoute)
             return;
 
-        var project = task.InDB(a => a.Project);
+        var project = task.InDB(a => a.Domain);
 
         var lastChild = TaskLogic.LastChild(parentRoute, project);
 
         var newRoute = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
 
         var result = Database.Query<TaskEntity>()
-            .Where(a => a.Project.Is(project) && (bool)a.Route.IsDescendantOf(currentRoute))
+            .Where(a => a.Domain.Is(project) && (bool)a.Route.IsDescendantOf(currentRoute))
             .UnsafeUpdate()
             .Set(a => a.Route, a => a.Route.GetReparentedValue(currentRoute, newRoute))
             .Execute();
@@ -586,7 +588,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
             Construct = (c, args) => new TaskEntity
             {
                 Column = c,
-                Project = c.Project,
+                Domain = c.Domain,
                 Title = args.TryGetArgC<string>()!,
             }.ExecuteDynamicScripts(TaskOperation.CreateTaskFromColumn.Symbol)
         }.Register();
@@ -597,7 +599,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
             ToStates = { TaskState.Active },
             Construct = (task, args) => new TaskEntity
             {
-                Project = task.Project,
+                Domain = task.Domain,
                 Column = args.TryGetArgC<Lite<ColumnEntity>>()?.Retrieve() ?? task.Column,
                 FromTask = task.ToLite(),
                 FromTaskRelationship = args.GetArg<TaskRelationshipType>(),
@@ -614,7 +616,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
             {
                 if (t.IsNew)
                 {
-                    t.ProjectPrefix = t.Project.InDB(a => a.Mixin<ProjectTaskMixin>().Prefix);
+                    t.ProjectPrefix = t.Domain.InDB(a => ((Entity)a).Mixin<DomainTaskMixin>().Prefix);
                     t.CreatedBy = UserEntity.Current;
                     if (t.Column != null)
                         t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
@@ -634,21 +636,21 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     t.Save();
 
                     t.EnsureNotificationConfig();
-                    if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
+                    if (t.AssignedTo != null)
                     {
                         t.EnsureNotificationConfig(t.AssignedTo);
-                        t.CreateAlert(TaskAlert.NewTaskCreatedForYou, recipient: t.AssignedTo, groupTarget: t.Project);
+                        t.CreateAlert(TaskAlert.NewTaskCreatedForYou, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
                     }
 
                     foreach (var user in t.UsersToNotify().Except(new[] { t.AssignedTo }))
                     {
-                        t.CreateAlert(TaskAlert.NewTaskCreated, recipient: user, groupTarget: t.Project);
+                        t.CreateAlert(TaskAlert.NewTaskCreated, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
                     }
 
                     if (t.FromTaskRelationship != null)
                     {
-                        var pro = t.FromTask!.InDB(a => a.Project);
-                        if (!pro.Is(t.Project))
+                        var pro = t.FromTask!.InDB(a => a.Domain);
+                        if (!pro.Is(t.Domain))
                             throw new InvalidOperationException($"FromTask belong to Project {pro}");
 
                         using (OperationLogic.AllowSave<TaskRelationshipEntity>())
@@ -678,13 +680,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 }
                 else if (InlineImagesLogic.SynchronizeInlineImages(t) || GraphExplorer.IsGraphModified(t))
                 {
-                    if (t.Budget?.LimitWorkLogsToBudget == true)
-                    {
-                        if(TaskLogic.BudgetExceeds?.Invoke(t) == true)
-                        {
-                            throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
-                        }
-                    }
+                    TaskLogic.CheckBudget?.Invoke(t);
 
                     t.EnsureNotificationConfig();
                     var oldAssigned = t.InDB(a => a.AssignedTo);
@@ -694,12 +690,12 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                         if (oldAssigned != null && !oldAssigned.Is(UserEntity.Current))
                         {
                             t.DeleteUnattendedAlerts(TaskAlert.YourTaskHasBeenModified, recipient: t.AssignedTo);
-                            t.CreateAlert(TaskAlert.YourTaskHasBeenModified, recipient: t.AssignedTo, groupTarget: t.Project);
+                            t.CreateAlert(TaskAlert.YourTaskHasBeenModified, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
                         }
 
                         foreach (var user in t.UsersToNotify().Except(new[] { t.AssignedTo }))
                         {
-                            t.CreateAlert(TaskAlert.TaskHasBeenModified, recipient: user, groupTarget: t.Project);
+                            t.CreateAlert(TaskAlert.TaskHasBeenModified, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
                         }
                     }
                     else
@@ -724,9 +720,6 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     }.Save();
                 }
 
-                if (t.Budget != null && t.Budget.Creator == null)
-                    t.Budget.Creator = UserEntity.Current;
-
                 t.ExecuteDynamicScripts(TaskOperation.Save.Symbol);
             }
         }.Register();
@@ -744,12 +737,12 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 if(t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
                 {
-                    t.CreateAlert(TaskAlert.YourTaskHasBeenDiscarded, recipient: t.AssignedTo, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.YourTaskHasBeenDiscarded, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 foreach (var user in t.UsersToNotify().Except(new[] { t.AssignedTo }))
                 {
-                    t.CreateAlert(TaskAlert.TaskHasBeenDiscarded, recipient: user, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.TaskHasBeenDiscarded, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 t.Column = null;
@@ -821,12 +814,12 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
                 {
-                    t.CreateAlert(TaskAlert.YourTaskHasBeenReactivated, recipient: t.AssignedTo, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.YourTaskHasBeenReactivated, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 foreach (var user in t.UsersToNotify().Except(new[] { t.AssignedTo }))
                 {
-                    t.CreateAlert(TaskAlert.TaskHasBeenReactivated, recipient: user, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.TaskHasBeenReactivated, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 var pos = Position(t);
@@ -855,12 +848,12 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
                 {
-                    t.CreateAlert(TaskAlert.YourTaskHasBeenDeleted, textArguments: new[] { t.ToString() }, recipient: t.AssignedTo, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.YourTaskHasBeenDeleted, textArguments: new[] { t.ToString() }, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 foreach (var user in t.UsersToNotify().Except(new[] { t.AssignedTo }))
                 {
-                    t.CreateAlert(TaskAlert.TaskHasBeenDeleted, textArguments: new[] { t.ToString() }, recipient: user, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.TaskHasBeenDeleted, textArguments: new[] { t.ToString() }, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 NotificationConfigLogic.DeleteAllConfigs(t.ToLite());
@@ -880,12 +873,12 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
                 {
-                    t.CreateAlert(TaskAlert.YourTaskHasBeenDeletedWithAlternative, textArguments: new[] { t.ToString(), alternative.ToString() }, recipient: t.AssignedTo, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.YourTaskHasBeenDeletedWithAlternative, textArguments: new[] { t.ToString(), alternative.ToString() }, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 foreach (var user in t.UsersToNotify().Except(new[] { t.AssignedTo }))
                 {
-                    t.CreateAlert(TaskAlert.TaskHasBeenDeletedWithAlternative, textArguments: new[] { t.ToString(), alternative.ToString() }, recipient: user, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.TaskHasBeenDeletedWithAlternative, textArguments: new[] { t.ToString(), alternative.ToString() }, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 t.TaskTransitions().UnsafeDelete();
@@ -942,12 +935,12 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
                 {
-                    t.CreateAlert(TaskAlert.YourTaskHasBeenMoved, textArguments: new[] { t.Column.ToString() }, recipient: t.AssignedTo, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.YourTaskHasBeenMoved, textArguments: new[] { t.Column.ToString() }, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
-                foreach (var user in t.ToLite().UsersToNotify(t.Project, new[] { oldColumn?.ToLite(), t.Column.ToLite() }).Except(new[] { t.AssignedTo }))
+                foreach (var user in t.ToLite().UsersToNotify(t.Domain, new[] { oldColumn?.ToLite(), t.Column.ToLite() }).Except(new[] { t.AssignedTo }))
                 {
-                    t.CreateAlert(TaskAlert.TaskHasBeenMoved, textArguments: new[] { t.Column.ToString() }, recipient: user, groupTarget: t.Project);
+                    t.CreateAlert(TaskAlert.TaskHasBeenMoved, textArguments: new[] { t.Column.ToString() }, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 t.ExecuteDynamicScripts(TaskOperation.Move.Symbol, oldColumn);
@@ -1031,7 +1024,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
     {
         using (AuthLogic.Disable())
         {
-            if (t.Project.InDB(a => a.Mixin<ProjectTaskMixin>().TrackTaskAssignedLogs))
+            if (t.Domain.InDB(a => ((Entity)a).Mixin<DomainTaskMixin>().TrackTaskAssignedLogs))
             {
                 var active = Database.Query<TaskAssignedLogEntity>()
                     .Where(a => a.Task.Is(t.ToLite()) && a.EndDate == null)
@@ -1062,13 +1055,13 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
     private static void ChangeAssignedToAlerts(TaskEntity t, Lite<UserEntity>? oldAssigned)
     {
         if (oldAssigned != null && !oldAssigned.Is(UserEntity.Current))
-            t.CreateAlert(TaskAlert.NoLongerAssignedToTask, recipient: oldAssigned, groupTarget: t.Project);
+            t.CreateAlert(TaskAlert.NoLongerAssignedToTask, recipient: oldAssigned, groupTarget: (Lite<Entity>)t.Domain);
 
         if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
-            t.CreateAlert(TaskAlert.NewTaskAssignedToYou, recipient: t.AssignedTo, groupTarget: t.Project);
+            t.CreateAlert(TaskAlert.NewTaskAssignedToYou, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
 
         foreach (var user in t.UsersToNotify().Except(new[] { t.AssignedTo, oldAssigned }))
-            t.CreateAlert(TaskAlert.TaskAssignedToChanged, textArguments: new []{ t.AssignedTo?.ToString() ?? " - ", oldAssigned?.ToString() ?? " - " }, recipient: user, groupTarget: t.Project);
+            t.CreateAlert(TaskAlert.TaskAssignedToChanged, textArguments: new []{ t.AssignedTo?.ToString() ?? " - ", oldAssigned?.ToString() ?? " - " }, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
     }
 
 
@@ -1077,11 +1070,11 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
     {
         if(t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
         {
-            t.CreateAlert(TaskAlert.YourTaskPriorityChanged, textArguments: new[] { oldPriority?.ToString() ?? " - ", t.Priority?.ToString() ?? " - " }, recipient: t.AssignedTo, groupTarget: t.Project);
+            t.CreateAlert(TaskAlert.YourTaskPriorityChanged, textArguments: new[] { oldPriority?.ToString() ?? " - ", t.Priority?.ToString() ?? " - " }, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
         }
 
         foreach (var user in t.UsersToNotify().Except(new[] { t.AssignedTo }))
-            t.CreateAlert(TaskAlert.TaskPriorityChanged, textArguments: new[] { oldPriority?.ToString() ?? " - ", t.Priority?.ToString() ?? " - " }, recipient: t.AssignedTo, groupTarget: t.Project);
+            t.CreateAlert(TaskAlert.TaskPriorityChanged, textArguments: new[] { oldPriority?.ToString() ?? " - ", t.Priority?.ToString() ?? " - " }, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
     }
 
     private static int? Position(TaskEntity c)

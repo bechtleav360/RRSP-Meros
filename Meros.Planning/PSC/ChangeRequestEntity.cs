@@ -7,12 +7,12 @@ using Signum.Word;
 namespace Meros.Planning.PSC;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectChangeRequestEntity : Entity, IProjectScope
+public class ChangeRequestEntity : Entity, IProjectScope
 {    
     [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<ProjectChangeRequestEntity>? Parent { get; set; }
+    public Lite<ChangeRequestEntity>? Parent { get; set; }
 
     Lite<IProjectScope>? IProjectScope.Parent => Parent;
 
@@ -72,18 +72,18 @@ public class ProjectChangeRequestEntity : Entity, IProjectScope
 }
 
 [AutoInit]
-public static class ProjectChangeRequestOperation
+public static class ChangeRequestOperation
 {
-    public static readonly ConstructSymbol<ProjectChangeRequestEntity>.Simple Create;
-    public static readonly ExecuteSymbol<ProjectChangeRequestEntity> Save;
-    public static readonly ExecuteSymbol<ProjectChangeRequestEntity> CreateSibling;
-    public static readonly ExecuteSymbol<ProjectChangeRequestEntity> Move;
-    public static readonly ExecuteSymbol<ProjectChangeRequestEntity> Generate;
-    public static readonly DeleteSymbol<ProjectChangeRequestEntity> Delete;
+    public static readonly ConstructSymbol<ChangeRequestEntity>.Simple Create;
+    public static readonly ExecuteSymbol<ChangeRequestEntity> Save;
+    public static readonly ExecuteSymbol<ChangeRequestEntity> CreateSibling;
+    public static readonly ExecuteSymbol<ChangeRequestEntity> Move;
+    public static readonly ExecuteSymbol<ChangeRequestEntity> Generate;
+    public static readonly DeleteSymbol<ChangeRequestEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectChangeRequestTemplateEntity : Entity
+public class ChangeRequestTemplateEntity : Entity
 {
     [UniqueIndex]
     public Lite<ProjectEntity> Project { get; set; }
@@ -95,16 +95,16 @@ public class ProjectChangeRequestTemplateEntity : Entity
 }
 
 [AutoInit]
-public static class ProjectChangeRequestTemplateOperation
+public static class ChangeRequestTemplateOperation
 {
-    public static readonly ExecuteSymbol<ProjectChangeRequestTemplateEntity> Save;
-    public static readonly DeleteSymbol<ProjectChangeRequestTemplateEntity> Delete;
+    public static readonly ExecuteSymbol<ChangeRequestTemplateEntity> Save;
+    public static readonly DeleteSymbol<ChangeRequestTemplateEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectChangeRequestCommentEntity : Entity
+public class ChangeRequestCommentEntity : Entity
 {
-    public Lite<ProjectChangeRequestEntity> ChangeRequest { get; set; }
+    public Lite<ChangeRequestEntity> ChangeRequest { get; set; }
 
     public Lite<UserEntity> User { get; private set; } = UserEntity.Current;
 
@@ -118,10 +118,10 @@ public class ProjectChangeRequestCommentEntity : Entity
 }
 
 [AutoInit]
-public static class ProjectChangeRequestCommentOperation
+public static class ChangeRequestCommentOperation
 {
-    public static readonly ExecuteSymbol<ProjectChangeRequestCommentEntity> Save;
-    public static readonly DeleteSymbol<ProjectChangeRequestCommentEntity> Delete;
+    public static readonly ExecuteSymbol<ChangeRequestCommentEntity> Save;
+    public static readonly DeleteSymbol<ChangeRequestCommentEntity> Delete;
 }
 
 

@@ -84,8 +84,6 @@ public enum BusinessCaseMessage
     ChangeHistory,
     ShowAdvancedFields,
     HideAdvancedFields,
-    [Description("Select {0}")]
-    Select0,
     Summary,
     BusinessCaseTemplateNotFound,
     BaselineTitle,

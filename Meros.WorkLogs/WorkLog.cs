@@ -236,6 +236,9 @@ public enum WorkLogMessage
     YouHaveNotRecordedAnyWorkingHoursFor7DaysPleaseCatchUp,
     MissingWorkLogs,
     WorkLogModuleIsOnlyEditableInProjectDomain,
+
+    Previous,
+    Next
 }
 
 [AutoInit]
@@ -377,6 +380,61 @@ public class WorkLogAssessmentModel : ModelEntity
     public string RejectComment { get; set; }
 }
 
+public class TaskWorkLogMixin : MixinEntity
+{
+    TaskWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next) : base(mainEntity, next)
+    {
+    }
+
+    public TaskBudgetEmbedded? Budget { get; set; }
+
+    public bool OnlyAllowedUsers { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<UserEntity>> AllowedUsers { get; set; } = [];
+
+
+}
+
+[AutoInit]
+public static class TaskBudgetAlert
+{
+    public static readonly AlertTypeSymbol TaskBudgetWarning;
+    public static readonly AlertTypeSymbol TaskBudgetExceedsLimit;
+}
+
+public enum TaskBudgetMessage
+{
+    [Description("{0} can not create new Work Log for [Target], because exceeds task budget limit.")]
+    _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit,
+
+    AssignedWorkLogsDuraitonIsMoreThanBudget,
+    [Description("Consumed {0} hours of {1} hours task budget ({2} hours remaining)")]
+    Consumed0Of1TaskBudget2Rmaining,
+
+    [Description("Consumed {0} hours of {1} hours that assigned to [Target]")]
+    Consumed0HoursOf1HoursThatAssignedToTarget,
+}
+
+public class TaskBudgetEmbedded : EmbeddedEntity
+{
+    [NotNullValidator(Disabled = true)]
+    public Lite<UserEntity> Creator { get; set; }
+
+    [Unit("Hrs")]
+    public int Hours { get; set; }
+
+    public bool LimitWorkLogsToBudget { get; set; }
+
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        if(Creator == null)
+            Creator = UserEntity.Current;
+
+        base.PreSaving(ctx);
+    }
+}
+
 public class DomainRoleWorkLogMixin : MixinEntity
 {
     DomainRoleWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)
@@ -391,7 +449,7 @@ public class DomainRoleWorkLogMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(WorkLogs) && WorkLogs != AccessLevel.None)
-            return dr.CompatibleWith(pi, (WorkLogEntity wl) => wl.Task.Entity.Project);
+            return dr.CompatibleWith(pi, (WorkLogEntity wl) => wl.Task.Entity.Domain);
 
         return base.PropertyValidation(pi);
     }

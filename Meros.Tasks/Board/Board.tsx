@@ -28,8 +28,9 @@ import { UserSelector } from './UserSelector'
 import { PrioritySelector } from './PrioritySelector'
 import { WorkingNotificationConfigIcon } from '../Templates/WorkingNotificationConfigWidget'
 import { ValidationError } from '@framework/Services'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { KeyNames } from '@framework/Components'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 
 export function Board(p: {
   boardInfo: TasksClient.BoardInfo,
@@ -44,8 +45,8 @@ export function Board(p: {
   const users = Finder.useFetchLites({
     queryName: UserEntity,
     filterOptions: [{
-      token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(),
-      value: p.boardInfo.project
+      token: UserEntity.token(a => a.entity).expression<IDomainEntity[]>("Domains").any(),
+      value: p.boardInfo.domain
     }],
     orderOptions: [{ token: UserEntity.token(a => a.entity).getToString(), orderType: "Ascending" }],
   });
@@ -119,7 +120,7 @@ export function Board(p: {
         {p.boardInfo.columns.map(c =>
           <div className="board-column-container" key={c.lite.id}>
             <Column columnInfo={c} reloadBoardInfo={p.reloadBoardInfo} reloadNotificationConfig={p.reloadNotificationConfig} notificationConfig={p.boardNotification?.columns[c.lite.id as number]}
-              project={p.boardInfo.project} createOpen={createOpen} setCreateOpen={setCreateOpen} filter={p.filter} users={users ?? undefined} forMe={forMe}
+              domain={p.boardInfo.domain} createOpen={createOpen} setCreateOpen={setCreateOpen} filter={p.filter} users={users ?? undefined} forMe={forMe}
               hidePriority={p.boardInfo.hidePriority} complexTaskCreate={p.boardInfo.complexTaskCreate} />
           </div>
         )}
@@ -151,7 +152,7 @@ function matches(task: TasksClient.TaskInfo, filter: BoardFilterModel) {
 
 export function Column(p: {
   columnInfo: TasksClient.ColumnInfo,
-  project: Lite<ProjectEntity>,
+  domain: Lite<IDomainEntity>,
   createOpen: Lite<ColumnEntity> | null,
   reloadBoardInfo: () => void,
   reloadNotificationConfig: () => void,
@@ -199,16 +200,16 @@ export function Column(p: {
           <>
             <div className={classes("column-tasks", snapshot.isDraggingOver && "column-over")} /*ref={divRef}*/ ref={provided.innerRef} {...provided.droppableProps} /*onScroll={(e) => isBottomRef.current = (e.currentTarget.clientHeight + e.currentTarget.scrollTop == e.currentTarget.scrollHeight)}*/>
               {p.columnInfo.tasks.map((t, i) => !matches(t, p.filter) ? null :
-                <Task key={t.lite.id} taskInfo={t} reload={p.reloadBoardInfo} columnInfo={p.columnInfo} index={i} project={p.project} users={p.users} isForeground={is(t.lite, foreTask)} setForeground={() => setForeTask(t.lite)} hidePriority={p.hidePriority} />
+                <Task key={t.lite.id} taskInfo={t} reload={p.reloadBoardInfo} columnInfo={p.columnInfo} index={i} domain={p.domain} users={p.users} isForeground={is(t.lite, foreTask)} setForeground={() => setForeTask(t.lite)} hidePriority={p.hidePriority} />
               )}
               {provided.placeholder}
               {isTextAreaOpen && !snapshot.isDraggingOver &&
                 <CreateNewTextArea columnInfo={p.columnInfo} filter={p.filter} forMe={p.forMe} reload={p.reloadBoardInfo} onClose={() => p.setCreateOpen(null)} />
               }
               {!isTextAreaOpen && !snapshot.isDraggingOver &&
-                <a className="column-add-task sf-pointer" onClick={handleOnCreateClick}>
+                <LinkButton title={undefined} className="column-add-task sf-pointer" onClick={handleOnCreateClick}>
                   {TaskMessage.CreateTask.niceToString()}
-                </a>
+                </LinkButton>
               }
             </div>
 
@@ -285,10 +286,10 @@ export function CreateNewTextArea(p: {
           <br />
         </>
       }
-      <a className="btn btn-success btn-sm column-create-task-button" href="#" onClick={e => { e.preventDefault(); createTask(); }}>{TaskMessage.Create.niceToString()}</a>
-      <a type="button" className="btn btn-sm column-create-task-cancel sf-pointer" onClick={e => p.onClose()}>
-        <FontAwesomeIcon icon="xmark" />
-      </a>
+      <LinkButton title={undefined} className="btn btn-success btn-sm column-create-task-button" onClick={e => { createTask(); }}>{TaskMessage.Create.niceToString()}</LinkButton>
+      <LinkButton className="btn btn-sm column-create-task-cancel sf-pointer" title={BoardMessage.Close.niceToString()} onClick={e => p.onClose()}>
+        <FontAwesomeIcon aria-hidden={true} icon="xmark" />
+      </LinkButton>
     </div>
   );
 }
@@ -298,7 +299,7 @@ export interface TaskProps {
   taskInfo: TasksClient.TaskInfo,
   index: number;
   columnInfo: TasksClient.ColumnInfo;
-  project: Lite<ProjectEntity>,
+  domain: Lite<IDomainEntity>,
   reload: () => void,
   setForeground: () => void,
   isForeground: boolean;

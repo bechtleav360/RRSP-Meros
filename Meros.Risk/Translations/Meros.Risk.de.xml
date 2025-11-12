@@ -1,5 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="DomainRiskMixin">
+    <Member Name="RiskManagement" Description="Risikomanagement" />
+  </Type>
   <Type Name="DomainRoleRiskMixin">
     <Member Name="Risk" Description="Risiko" />
   </Type>
@@ -23,55 +26,6 @@
     <Member Name="Political" Description="Politisch" />
     <Member Name="Social" Description="Sozial" />
     <Member Name="Technical" Description="Technisch" />
-  </Type>
-  <Type Name="RiskMessage">
-    <Member Name="ActiveChances" Description="Aktive Chancen" />
-    <Member Name="ActiveRisks" Description="Aktive Risiken" />
-    <Member Name="Chances" Description="Chancen" />
-    <Member Name="CorrectiveMeasureCost" Description="Kosten der Abhilfemaßnahmen" />
-    <Member Name="CorrectiveReducedRiskValuePercent" Description="Korrektiv reduzierter Risikowert in Prozent" />
-    <Member Name="CorrectiveTotalValue" Description="Korrektiver Gesamtwert" />
-    <Member Name="CostOfMeasure" Description="Kosten der Maßnahme" />
-    <Member Name="CostOfMeasurePercent" Description="Kosten der Maßnahme in Prozent" />
-    <Member Name="Escalated" Description="Eskaliert" />
-    <Member Name="EvaluationBeforeMeasurments" Description="Bewertung vor Maßnahmen" />
-    <Member Name="EvaluationByMeasuers" Description="Bewertung nach Maßnahmen" />
-    <Member Name="ExportOnlyPercentToPdf" Description="Nur Prozent als pdf exportieren" />
-    <Member Name="ExportToPdf" Description="Exportieren in pdf" />
-    <Member Name="GetRiskFromLibrary" Description="Risiko aus der Bibliothek holen" />
-    <Member Name="ImpactValue" Description="Auswirkungen" />
-    <Member Name="ImportFromLibrary" Description="Aus Bibliothek importieren" />
-    <Member Name="ImportFromProtocolPoints" Description="Import aus Protokollpunkten" />
-    <Member Name="InvalidDocumentFormat" Description="Ungültiges Dokumentformat" />
-    <Member Name="InvalidProejctRiskDocumentFile" Description="Ungültige Projektrisikodokumentdatei" />
-    <Member Name="MeasureDescription" Description="Beschreibung der Maßnahme" />
-    <Member Name="MeasuredImpactValue" Description="Gemessener Wert der Auswirkungen" />
-    <Member Name="MeasuredRiskValue" Description="Gemessener Risikowert" />
-    <Member Name="MeasuredRiskValuePercent" Description="Gemessener Risikowert in Prozent" />
-    <Member Name="MeasureEvaluation" Description="Maßnahmen Bewertung" />
-    <Member Name="MeasureIsNotDefined" Description="Maßnahme ist nicht definiert" />
-    <Member Name="PlanningOfMeasures" Description="Planung von Maßnahmen" />
-    <Member Name="PreventiveMeasureCost" Description="Kosten für Präventivmaßnahmen" />
-    <Member Name="PreventiveReducedRiskValuePercent" Description="Präventiv reduzierter Risikowert Prozent" />
-    <Member Name="PreventiveTotalValue" Description="Präventiver Gesamtwert" />
-    <Member Name="ReducedRiskPercent" Description="Reduziertes Risiko Prozent" />
-    <Member Name="ReducedRiskValue" Description="Reduzierter Risikowert" />
-    <Member Name="RiskAssessment" Description="Risikobewertung" />
-    <Member Name="RiskIdentification" Description="Risikoidentifikation" />
-    <Member Name="RiskManagement" Description="RISIKO-Management" />
-    <Member Name="RiskManagementSettingsIsEmpty" Description="Die Risikomanagement-Einstellungen sind leer, bitte vervollständigen Sie die Risikomanagement-Einstellungen im Projekt." />
-    <Member Name="RiskRegister" Description="Risikoregister" />
-    <Member Name="Risks" Description="Risiken" />
-    <Member Name="RisksAndChances" Description="Risiken und Chancen" />
-    <Member Name="RiskValue" Description="Risikowert" />
-    <Member Name="RiskValuePercent" Description="Risikowert in Prozent" />
-    <Member Name="TotalChanceValue" Description="Gesamter Chancewert" />
-    <Member Name="TotalMeasuredChanceValue" Description="Gesamter gemessener Zufallswert" />
-    <Member Name="TotalMeasuredRiskValue" Description="Gemessener Gesamtrisikowert" />
-    <Member Name="TotalRiskValue" Description="Gesamter Risikowert" />
-  </Type>
-  <Type Name="DomainRiskMixin">
-    <Member Name="RiskManagement" Description="Risikomanagement" />
   </Type>
   <Type Name="ProtocolRiskMixin">
     <Member Name="Risk" Description="Risiko" />
@@ -200,12 +154,65 @@
     <Member Name="Corrective" Description="Korrektiv" />
     <Member Name="Preventive" Description="Präventiv" />
   </Type>
+  <Type Name="RiskMessage">
+    <Member Name="ActiveChances" Description="Aktive Chancen" />
+    <Member Name="ActiveRisks" Description="Aktive Risiken" />
+    <Member Name="Chances" Description="Chancen" />
+    <Member Name="CorrectiveMeasureCost" Description="Kosten der Abhilfemaßnahmen" />
+    <Member Name="CorrectiveReducedRiskValuePercent" Description="Korrektiv reduzierter Risikowert in Prozent" />
+    <Member Name="CorrectiveTotalValue" Description="Korrektiver Gesamtwert" />
+    <Member Name="CostOfMeasure" Description="Kosten der Maßnahme" />
+    <Member Name="CostOfMeasurePercent" Description="Kosten der Maßnahme in Prozent" />
+    <Member Name="Escalated" Description="Eskaliert" />
+    <Member Name="EvaluationBeforeMeasurments" Description="Bewertung vor Maßnahmen" />
+    <Member Name="EvaluationByMeasuers" Description="Bewertung nach Maßnahmen" />
+    <Member Name="Export" Description="Export" />
+    <Member Name="ExportOnlyPercent" Description="Nur Prozent exportieren" />
+    <Member Name="GetRiskFromLibrary" Description="Risiko aus der Bibliothek holen" />
+    <Member Name="ImpactValue" Description="Auswirkungen" />
+    <Member Name="ImportFromLibrary" Description="Aus Bibliothek importieren" />
+    <Member Name="ImportFromProtocolPoints" Description="Import aus Protokollpunkten" />
+    <Member Name="InvalidDocumentFormat" Description="Ungültiges Dokumentformat" />
+    <Member Name="InvalidProejctRiskDocumentFile" Description="Ungültige Projektrisikodokumentdatei" />
+    <Member Name="MeasureDescription" Description="Beschreibung der Maßnahme" />
+    <Member Name="MeasuredImpactValue" Description="Gemessener Wert der Auswirkungen" />
+    <Member Name="MeasuredRiskValue" Description="Gemessener Risikowert" />
+    <Member Name="MeasuredRiskValuePercent" Description="Gemessener Risikowert in Prozent" />
+    <Member Name="MeasureEvaluation" Description="Maßnahmen Bewertung" />
+    <Member Name="MeasureIsNotDefined" Description="Maßnahme ist nicht definiert" />
+    <Member Name="OnlyEscalatedRiskCanDeescalte" Description="Nur ein eskaliertes Risiko kann deeskalieren" />
+    <Member Name="OpenRisks" Description="Offene Risiken" />
+    <Member Name="ParentPortfolioNotFound" Description="Übergeordnetes Portfolio nicht gefunden" />
+    <Member Name="PlanningOfMeasures" Description="Planung von Maßnahmen" />
+    <Member Name="PreventiveMeasureCost" Description="Kosten für Präventivmaßnahmen" />
+    <Member Name="PreventiveReducedRiskValuePercent" Description="Präventiv reduzierter Risikowert Prozent" />
+    <Member Name="PreventiveTotalValue" Description="Präventiver Gesamtwert" />
+    <Member Name="ReducedRiskPercent" Description="Reduziertes Risiko Prozent" />
+    <Member Name="ReducedRiskValue" Description="Reduzierter Risikowert" />
+    <Member Name="RiskAssessment" Description="Risikobewertung" />
+    <Member Name="RiskFromProtocolPoint0" Description="Risiko aus Protokollpunkt: {0}" />
+    <Member Name="RiskIdentification" Description="Risikoidentifikation" />
+    <Member Name="RiskManagement" Description="RISIKO-Management" />
+    <Member Name="RiskManagementSettingsIsEmpty" Description="Die Risikomanagement-Einstellungen sind leer, bitte vervollständigen Sie die Risikomanagement-Einstellungen im Projekt." />
+    <Member Name="RiskRegister" Description="Risikoregister" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="RisksAndChances" Description="Risiken und Chancen" />
+    <Member Name="RiskValue" Description="Risikowert" />
+    <Member Name="RiskValuePercent" Description="Risikowert in Prozent" />
+    <Member Name="ThereIsNotAnyEscalationTo0" Description="Es gibt keine Eskalation zum &quot;{0}&quot;" />
+    <Member Name="TotalChanceValue" Description="Gesamter Chancewert" />
+    <Member Name="TotalMeasuredChanceValue" Description="Gesamter gemessener Zufallswert" />
+    <Member Name="TotalMeasuredRiskValue" Description="Gemessener Gesamtrisikowert" />
+    <Member Name="TotalRiskValue" Description="Gesamter Risikowert" />
+  </Type>
   <Type Name="RiskOperation">
     <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
     <Member Name="CreateRisk" Description="Risiko erstellen" />
     <Member Name="CreateRiskFromMilestone" Description="Risiko aus Meilenstein erstellen" />
     <Member Name="CreateRiskFromProtocolPoint" Description="Risiko vom Protokollpunkt aus erstellen" />
+    <Member Name="Deescalate" Description="Deeskalieren" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Escalate" Description="Eskalieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="RiskOrigin" Description="Risikoausgang">

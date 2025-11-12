@@ -37,9 +37,9 @@
   </Type>
   <Type Name="BoardEntity" Description="Board" Gender="n">
     <Member Name="Columns" Description="Spalten" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="State" Description="Status" />
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
   </Type>
@@ -54,6 +54,7 @@
     <Member Name="AllTasks" Description="Alle Aufgaben" />
     <Member Name="ArchivedAfter0Days" Description="nach {0} Tagen archiviert" />
     <Member Name="BillableTasks" Description="Fakturierbare Aufgaben" />
+    <Member Name="Close" Description="Schließen" />
     <Member Name="CreateTaskWithMeAsOwner" Description="Aufgabe mit mir als Besitzer erstellen" />
     <Member Name="MachingTheFilters" Description=", die den Filtern entsprechen," />
     <Member Name="NoBoardsMaybeThe0IsDiscardedOrYouAreNotMemberOFThe1" Description="Keine Boards? Vielleicht wird die {0} verworfen, oder Sie sind nicht Mitglied der {1}." />
@@ -79,10 +80,10 @@
     <Member Name="ArchiveTasksOlderThan" Description="Archivieren (erledigte) Aufgaben älter als" />
     <Member Name="AssignedToMandatory" Description="Zugewiesen an obligatorisch" />
     <Member Name="AutomaticallyAssignTo" Description="Automatische Zuweisung an" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
     <Member Name="LegacyWorkItemType" Description="Legacy-WorkItemType" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
   </Type>
   <Type Name="ColumnOperation">
@@ -122,6 +123,23 @@
   <Type Name="DomainRoleTaskMixin">
     <Member Name="Tasks" Description="Aufgaben" />
   </Type>
+  <Type Name="DomainTaskMixin">
+    <Member Name="AddNewUsersAutomatically" Description="Neue Benutzer automatisch hinzufügen" />
+    <Member Name="AlignNewWorklogsToSlotsOf15Mins" Description="Ausrichten neuer WorkLogs an Slots von 15 Minuten" />
+    <Member Name="AllowCreateWorkLogOnClosedTask" Description="Erstellen eines Arbeitsprotokolls für geschlossene Aufgabe zulassen" />
+    <Member Name="ComplexTaskCreate" Description="Erstellen komplexer Aufgaben" />
+    <Member Name="DontShowInMyProjectsDropDownMenu" Description="Nicht im Dropdown-Menü &quot;Meine Projekte&quot; anzeigen" />
+    <Member Name="DueDateDanger" Description="Gefahr des Fälligkeitsdatums" />
+    <Member Name="DueDateWarning" Description="Warnung vor dem Fälligkeitsdatum" />
+    <Member Name="HidePriority" Description="Priorität ausblenden" />
+    <Member Name="LabelTypes" Description="Labeltype" />
+    <Member Name="Prefix" Description="Präfix" />
+    <Member Name="ShareWorkLogsBetweenMembers" Description="Gemeinsame Nutzung von Arbeitsprotokollen durch Mitglieder" />
+    <Member Name="SyncIntegration" Description="Sync-Integration" />
+    <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
+    <Member Name="TrackTaskAssignedLogs" Description="Verfolgen von Protokollen für zugewiesene Aufgaben" />
+    <Member Name="WorkLogCommentMandatory" Description="Arbeitsprotokollkommentar obligatorisch" />
+  </Type>
   <Type Name="DueDateState" Description="Fälligkeitsdatum Status">
     <Member Name="Danger" Description="Gefahr" />
     <Member Name="OnTime" Description="Pünktlich" />
@@ -129,10 +147,10 @@
     <Member Name="Warning" Description="Warnung" />
   </Type>
   <Type Name="DynamicTaskScriptEntity" Description="Dynamisches Aufgabenskript" Gender="n">
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Eval" Description="Eval" />
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Reihenfolge" />
-    <Member Name="Project" Description="Projekt" />
   </Type>
   <Type Name="DynamicTaskScriptEval" Description="Dynamisches Aufgabenskript eval" />
   <Type Name="DynamicTaskScriptOperation">
@@ -144,10 +162,10 @@
   </Type>
   <Type Name="LabelEntity" Description="Label" Gender="n">
     <Member Name="Color" Description="Farbe" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="ForPlanning" Description="Für Planung" />
     <Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="SprintEnd" Description="Sprint-Ende" />
     <Member Name="SprintStart" Description="Sprint-Start" />
     <Member Name="State" Description="Status" />
@@ -204,23 +222,6 @@
     <Member Name="JIRA" Description="Jira" />
     <Member Name="TFS" Description="Tfs" />
   </Type>
-  <Type Name="ProjectTaskMixin">
-    <Member Name="AddNewUsersAutomatically" Description="Neue Benutzer automatisch hinzufügen" />
-    <Member Name="AlignNewWorklogsToSlotsOf15Mins" Description="Neue WorkLogs auf Zeitfenster von 15 Minuten ausrichten" />
-    <Member Name="AllowCreateWorkLogOnClosedTask" Description="Erstellen eines Arbeitsprotokolls für geschlossene Aufgabe zulassen" />
-    <Member Name="ComplexTaskCreate" Description="Erstellen komplexer Aufgaben" />
-    <Member Name="DontShowInMyProjectsDropDownMenu" Description="Nicht im Dropdown-Menü &quot;Meine Projekte&quot; anzeigen" />
-    <Member Name="DueDateDanger" Description="Gefahr bei Fälligkeit" />
-    <Member Name="DueDateWarning" Description="Warnung vor Fälligkeit" />
-    <Member Name="HidePriority" Description="Priorität ausblenden" />
-    <Member Name="LabelTypes" Description="Labeltype" />
-    <Member Name="Prefix" Description="Präfix" />
-    <Member Name="ShareWorkLogsBetweenMembers" Description="Freigeben von Arbeitsprotokollen zwischen Mitgliedern" />
-    <Member Name="SyncIntegration" Description="Sync-Integration" />
-    <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
-    <Member Name="TrackTaskAssignedLogs" Description="Verfolgung der zugewiesenen Aufgabenprotokolle" />
-    <Member Name="WorkLogCommentMandatory" Description="Kommentar zum Arbeitsprotokoll obligatorisch" />
-  </Type>
   <Type Name="ProjectWorkingOperation">
     <Member Name="Sync" Description="Sync" />
   </Type>
@@ -275,9 +276,9 @@
     <Member Name="YourTaskHasBeenReactivated" Description="Ihre Aufgabe wurde reaktiviert" />
     <Member Name="YourTaskPriorityChanged" Description="Die Priorität Ihrer Aufgabe hat sich geändert" />
   </Type>
+
+
   <Type Name="TaskAlertMessage">
-    <Member Name="_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit" Description="{0} können kein neues Arbeitsprotokoll für [Target] erstellen, da das Aufgabenbudgetlimit überschritten wird." />
-    <Member Name="Consumed0HoursOf1HoursThatAssignedToTarget" Description="Verbraucht {0} Stunden von {1} Stunden, die [Target] zugewiesen wurden" />
     <Member Name="Target0HasBeenDeleted" Description="[Target:{0}] wurde gelöscht" />
     <Member Name="Target0HasBeenDeletedWith1AsAlternative" Description="[Target:{0}] wurde mit {1} als Alternative gelöscht" />
     <Member Name="TargetHasBeenAssignedTo0Was1" Description="[Target] wurde {0} zugewiesen (war {1})" />
@@ -329,6 +330,7 @@
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="DisableOrderIndex" Description="Orderindex deaktivieren" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="DueDate" Description="Fälligkeitsdatum" />
     <Member Name="DueDateState" Description="Fälligkeitsdatums Status" />
     <Member Name="Effort" Description="Aufwand" />
@@ -338,7 +340,6 @@
     <Member Name="OnlyAllowedUsers" Description="Nur zugelassene Benutzer" />
     <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Priority" Description="Priorität" />
-    <Member Name="Project" Description="Projekt" />
     <Member Name="Route" Description="Route" />
     <Member Name="SelectWorkLogCommentFromList" Description="Arbeitsprotokollkommentar aus Liste auswählen" />
     <Member Name="State" Description="Status" />
@@ -350,7 +351,6 @@
     <Member Name="AncestorsBillableLabels" Description="Vorfahren Billable Label" />
     <Member Name="AncestorTasks" Description="Vorfahren Aufgaben" />
     <Member Name="AreYouSureYouWantoToArchiveAllTheTasksIn0" Description="Möchten Sie wirklich alle Aufgaben in {0} archivieren?" />
-    <Member Name="AssignedWorkLogsDuraitonIsMoreThanBudget" Description="Zugewiesene Arbeitsprotokolle duraiton ist mehr als das Budget" />
     <Member Name="BilledTask" Description="Fakturierte Aufgabe" />
     <Member Name="Change" Description="Veränderung" />
     <Member Name="ChangeTheLabelInAzureDevOpsWotkItem" Description="Ändern der Label in Azure DevOps WorkItem" />
@@ -359,16 +359,17 @@
     <Member Name="Column0ArchivesTasksAsDiscarded" Description="Spalte {0} archiviert Aufgaben als verworfen" />
     <Member Name="Column0ArchivesTasksAsDone" Description="Spalte {0} archiviert Aufgaben als erledigt" />
     <Member Name="Comment" Description="Kommentar" />
-    <Member Name="Consumed0Of1TaskBudget2Rmaining" Description="Verbraucht {0} Stunden {1} Stunden Aufgabenbudget ({2} verbleibende Stunden)" />
     <Member Name="Create" Description="Erstellen" />
     <Member Name="CreateTask" Description="Aufgabe erstellen..." />
     <Member Name="DescendantTasks" Description="Descendant Aufgaben" />
+    <Member Name="DoYouStillWantToRemoveTheLabel" Description="Möchten Sie das Label trotzdem entfernen?" />
     <Member Name="DropHere" Description="Datei hier ablegen" />
     <Member Name="Include0" Description="{0} einschließen" />
-    <Member Name="InheritedLabel" Description="Vererbtes Etikett" />
+    <Member Name="InheritedLabel" Description="Vererbtes Label" />
     <Member Name="InheritedLabelsWithoutType" Description="Vererbte Labels ohne Typ" />
     <Member Name="InheritedLabelsWithType" Description="Vererbte Label mit Typ" />
-    <Member Name="Label" Description="Etikett" />
+    <Member Name="Label" Description="Label" />
+    <Member Name="LabelInUse" Description="Label verwendet" />
     <Member Name="Migrate" Description="Migrieren..." />
     <Member Name="MoveTo" Description="Verschieben nach" />
     <Member Name="OnlyActive" Description="Nur aktive" />
@@ -377,13 +378,15 @@
     <Member Name="ParentTask" Description="Übergeordnete Aufgabe" />
     <Member Name="PleaseSelectALabelForTask0" Description="Bitte wählen Sie das neue Label für Aufgabe {0}:" />
     <Member Name="PleaseSelectTheProjectForTheNewTask" Description="Bitte wählen Sie das Projekt für die neue Aufgabe aus" />
-    <Member Name="Project0HasNoLabelsWithTypeBillable" Description="Project {0} hat keine Etiketten mit dem Typ Fakturierbar" />
+    <Member Name="Project0HasNoLabelsWithTypeBillable" Description="Project {0} hat kein Labels mit dem Typ Fakturierbar" />
     <Member Name="ProjectForNewTask" Description="Projekt für neue Aufgabe" />
     <Member Name="RecalculateBillableForAllSelectedWorkLogs" Description="Neuberechnung der abrechenbaren Kosten für alle ausgewählten Arbeitsprotokolle" />
     <Member Name="Relationships" Description="Links" />
     <Member Name="SelectNewBillableLabel" Description="Neues Billable Label auswählen" />
+    <Member Name="Synchronizing0WithTFS" Description="Synchronisiert {0} mit TFS" />
     <Member Name="TasksModuleIsOnlyEditableInProjectDomain" Description="Das Aufgabenmodul kann nur in der Projektdomäne bearbeitet werden" />
     <Member Name="TheWorkLogsBelongToDifferentTasks0" Description="Die Arbeitsprotokolle gehören zu verschiedenen Aufgaben: {0}" />
+    <Member Name="ThisLabelIsUsedIn0Tasks" Description="Dieses Label wird in {0} Aufgabe(n) verwendet" />
     <Member Name="ThisRuleWillApplyToNewWorkLogs" Description="Diese Regel gilt für neue WorkLogs" />
     <Member Name="ThisRuleWillApplyToNewWorkLogsFrom01" Description="Diese Regel gilt für neue WorkLogs von {0} ({1})" />
     <Member Name="ToStr" Description="Zu String" />

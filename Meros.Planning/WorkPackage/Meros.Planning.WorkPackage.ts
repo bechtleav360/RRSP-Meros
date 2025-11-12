@@ -48,6 +48,28 @@ export namespace PlanBaselineOperation {
   export const Delete : Operations.DeleteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Delete");
 }
 
+export const PlanLevel: EnumType<PlanLevel> = new EnumType<PlanLevel>("PlanLevel");
+export type PlanLevel =
+  "OrganizationalPortfolio" |
+  "Portfolio" |
+  "Program" |
+  "Project" |
+  "Epic" |
+  "UseCase" |
+  "Task" |
+  "SubTask";
+
+export const PlanLevelColorConfigEntity: Type<PlanLevelColorConfigEntity> = new Type<PlanLevelColorConfigEntity>("PlanLevelColorConfig");
+export interface PlanLevelColorConfigEntity extends Entities.Entity {
+  Type: "PlanLevelColorConfig";
+  level: PlanLevel;
+  colorHex: string;
+}
+
+export namespace PlanLevelColorConfigOperation {
+  export const Save : Operations.ExecuteSymbol<PlanLevelColorConfigEntity> = registerSymbol("Operation", "PlanLevelColorConfigOperation.Save");
+}
+
 export const PlannerView: EnumType<PlannerView> = new EnumType<PlannerView>("PlannerView");
 export type PlannerView =
   "Manual" |
@@ -98,12 +120,12 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
   title: string;
   description: string | null;
   purpose: string | null;
-  requirements: Entities.MList<PSC.ProjectRequirementEntity>;
+  requirements: Entities.MList<PSC.RequirementEntity>;
   minimumEffort: number | null;
   riskDrivenEffort: number | null;
   plannedEffort: number | null;
   assignedTo: Entities.Lite<Base.PlanningRoleEntity> | null;
-  deliverables: Entities.MList<PSC.ProjectDeliverableEntity>;
+  deliverables: Entities.MList<PSC.DeliverableEntity>;
   type: WorkPackageType | null;
   sprintNumber: number | null;
   weekNumber: number | null;
@@ -261,6 +283,9 @@ export namespace WorkPackageMessage {
   export const TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically: MessageKey = new MessageKey("WorkPackageMessage", "TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically");
   export const PlanOverview: MessageKey = new MessageKey("WorkPackageMessage", "PlanOverview");
   export const Options: MessageKey = new MessageKey("WorkPackageMessage", "Options");
+  export const TotalItems: MessageKey = new MessageKey("WorkPackageMessage", "TotalItems");
+  export const TotalItemsNeedingAttention: MessageKey = new MessageKey("WorkPackageMessage", "TotalItemsNeedingAttention");
+  export const ItemsOnTrack: MessageKey = new MessageKey("WorkPackageMessage", "ItemsOnTrack");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

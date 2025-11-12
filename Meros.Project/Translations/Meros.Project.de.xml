@@ -60,6 +60,15 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Title" Description="Titel" />
   </Type>
+  <Type Name="DomainCondition">
+    <Member Name="ByChildrenDomain" Description="Nach untergeordneter Domäne" />
+    <Member Name="ByParentDomain" Description="Nach übergeordneter Domäne" />
+    <Member Name="ByParentPortfolio" Description="Nach übergeordnetem Portfolio" />
+    <Member Name="ByParentProgram" Description="Nach übergeordnetem Programm" />
+    <Member Name="Domain_Admin" Description="Domain-Administrator" />
+    <Member Name="Domain_Read" Description="Domain gelesen" />
+    <Member Name="Domain_Write" Description="Domain-Schreiben" />
+  </Type>
   <Type Name="DomainLevel" Description="Domain-Ebene">
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="Program" Description="Programm" />
@@ -90,6 +99,7 @@
     <Member Name="Domains" Description="Domains" />
     <Member Name="ModulesAccessLevel" Description="Zugriffsebene für Module" />
     <Member Name="MyDomainMember" Description="Mein Domain-Mitglied" />
+    <Member Name="NotSupportedFor0" Description="Nicht unterstützt für {0}" />
     <Member Name="Parent" Description="Übergeordnet" />
     <Member Name="Users" Description="Benutzer" />
   </Type>
@@ -118,7 +128,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ExternalMemberEntity" Description="externe Mitglied" PluralDescription="Externe Mitglieder" Gender="n">
+  <Type Name="ExternalMemberEntity" Description="externes Mitglied" PluralDescription="Externe Mitglieder" Gender="n">
     <Member Name="Abbreviation" Description="Abkürzung" />
     <Member Name="Company" Description="Unternehmen" />
     <Member Name="Deleted" Description="Gelöscht" />
@@ -152,7 +162,7 @@
     <Member Name="Domain" Description="Domain" />
     <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
     <Member Name="HasBillingAccess" Description="Verfügt über Abrechnungszugriff" />
-    <Member Name="HideInMyProject" Description="In meinem Projekt verstecken" />
+    <Member Name="HideInMyWork" Description="In meiner Arbeit verstecken" />
     <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
     <Member Name="OnlySamePractice" Description="Nur gleiche Praxis" />
     <Member Name="Position" Description="Position" />
@@ -404,6 +414,9 @@
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="Manager" Description="Manager/in" />
     <Member Name="Name" Description="Name" />
+    <Member Name="Phase" Description="Phase" />
+    <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
+    <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
     <Member Name="Portfolio" Description="Portfolio" />
   </Type>
   <Type Name="ProgramOperation">
@@ -560,7 +573,7 @@
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
     <Member Name="MyProjects" Description="Meine Projekte" />
     <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
-    <Member Name="No0AssignedToYou" Description="Ihnen ist keine {0} zugewiesen" />
+    <Member Name="No0AssignedToYou" Description="Ihnen sind keine {0} zugewiesen" />
     <Member Name="OldISOReportOlderThan6Month" Description="Alter ISO-Bericht (kein Bericht oder älter als 6 Monate)" />
     <Member Name="OnlyActive" Description="Nur aktive" />
     <Member Name="OnlyForMe" Description="Nur für mich" />
@@ -584,6 +597,7 @@
     <Member Name="ProjectStateShouldBeActive" Description="Der Projektstatus sollte aktiv sein" />
     <Member Name="RemovePasswordAndLockAgain" Description="Passwort entfernen und wieder sperren" />
     <Member Name="ReportTemplate" Description="Berichtsvorlage" />
+    <Member Name="Select0" Description="Wählen Sie {0}" />
     <Member Name="SelectAll" Description="Alle auswählen" />
     <Member Name="SelectHowToRemoveTheProjectMember" Description="Wählen Sie aus, wie das Projektmitglied entfernt werden soll" />
     <Member Name="ShowChildren" Description="Kinder anzeigen" />
@@ -617,14 +631,13 @@
     <Member Name="CanCreateProject" Description="Kann Projekt erstellen" />
   </Type>
   <Type Name="ProjectPhase" Description="Projektphase">
-    <Member Name="Closing" Description="Schließen" />
-    <Member Name="Executing" Description="Ausführen" />
-    <Member Name="Initiating" Description="Initiieren" />
-    <Member Name="Planing" Description="Planung" />
+    <Member Name="Closing" Description="Abschluss" />
+    <Member Name="Executing" Description="Durchführung" />
+    <Member Name="Initiating" Description="Initiierung" />
+    <Member Name="Planning" Description="Planung" />
   </Type>
   <Type Name="ProjectPortfolioMixin">
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Program" Description="Programm" />
+    <Member Name="ParentDomain" Description="Übergeordnete Domäne" />
   </Type>
   <Type Name="ProjectPositionEntity" Description="Projektposition">
     <Member Name="Name" Description="Name" />

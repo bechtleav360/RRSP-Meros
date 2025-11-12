@@ -349,8 +349,7 @@ export function SkillLevelUser(p: {
 
     if (p.user && p.skill && Navigator.isCreable(UserSkillEntity, { isSearch: true })) {
       return (
-        <a href="#" className={classes("level-link", "skill-shy")} onClick={async e => {
-          e.preventDefault();
+        <LinkButton className={classes("level-link", "skill-shy")} onClick={async e => {
 
           await Navigator.view(UserSkillEntity.New({
             user: p.user!,
@@ -361,7 +360,7 @@ export function SkillLevelUser(p: {
         }}>
           <FontAwesomeIcon className="me-1" icon="plus" />
           {EntityControlMessage.Create.niceToString()}
-        </a>
+        </LinkButton>
       );
     }
     else
@@ -375,8 +374,7 @@ export function SkillLevelUser(p: {
 
     if (level == "not-allowed")
       return (
-        <a href="#" className={classes("level-link")} onClick={async e => {
-          e.preventDefault();
+        <LinkButton className={classes("level-link")} onClick={async e => {
 
           await Navigator.view(p.userSkill!);
 
@@ -384,7 +382,7 @@ export function SkillLevelUser(p: {
         }}>
           <FontAwesomeIcon className="me-1" icon="arrow-right" />
           {EntityControlMessage.View.niceToString()}
-        </a>
+        </LinkButton>
       );
 
 
@@ -403,14 +401,13 @@ export function SkillLevelUser(p: {
       return starts;
 
     return (
-      <a href="#" className={classes("sf-pointer", viewable ? "disabled" : undefined)} onClick={async e => {
-        e.preventDefault();
+      <LinkButton className={classes("sf-pointer", viewable ? "disabled" : undefined)} onClick={async e => {
         await Navigator.view(p.userSkill!);
 
         p.refresh();
       }}>
         {starts}
-      </a>
+      </LinkButton>
     );
   }
 }

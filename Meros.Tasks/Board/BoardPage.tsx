@@ -1,12 +1,12 @@
 import * as React from 'react'
 import { Navigator } from '@framework/Navigator'
 import { useLocation, useParams } from 'react-router-dom'
-import { BoardEntity, BoardMessage, ProjectTaskMixin, TaskEntity, TaskState } from '../Meros.Tasks'
+import { BoardEntity, BoardMessage, DomainTaskMixin, TaskEntity, TaskState } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { SearchValue, EntityLink, FindOptions } from '@framework/Search'
 import { useAPIWithReload } from '@framework/Hooks'
 import { TasksClient } from '../TasksClient'
-import { getMixin, getToString, JavascriptMessage, SearchMessage } from '@framework/Signum.Entities'
+import { getMixin, getToString, JavascriptMessage, liteKey, SearchMessage } from '@framework/Signum.Entities'
 import { Board } from './Board'
 import { BoardFilterModel } from '../Meros.Tasks'
 import { LabelCombo, ExtraLabelsStrip } from '../Templates/LabelBuilder'
@@ -20,13 +20,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { newLite } from '@framework/Reflection'
 import { WorkingNotificationConfigIcon } from '../Templates/WorkingNotificationConfigWidget'
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '@framework/useSignalR'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { NotificationConfigIcon } from '../../Meros.Project/Templates/NotificationConfigWidget'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
 
 export default function BoardPage(): React.JSX.Element {
-  const params = useParams() as { projectId: string, boardId: string, boardName: string | undefined };
+  const params = useParams() as { domainKey: string, boardId: string, boardName: string | undefined };
   const url = params;
 
   const [onlyBillable, setOnlyBillable] = React.useState<boolean | undefined>(undefined);
@@ -42,15 +42,15 @@ export default function BoardPage(): React.JSX.Element {
     reloadNotificationConfig();
   }
 
-  const conn = useSignalRConnection("/api/projecthub");
+  const conn = useSignalRConnection("/api/domainhub");
 
   useSignalRGroup(conn, {
-    enterGroup: co => boardInfo == null ? Promise.resolve(undefined) : co.send("EnterProject", boardInfo.project.id!.toString()),
-    exitGroup: co => boardInfo == null ? Promise.resolve(undefined) : co.send("ExitProject", boardInfo.project.id!.toString()),
-    deps: [boardInfo?.project]
+    enterGroup: co => boardInfo == null ? Promise.resolve(undefined) : co.send("EnterDomain", liteKey(boardInfo.domain)),
+    exitGroup: co => boardInfo == null ? Promise.resolve(undefined) : co.send("ExitDomain", liteKey(boardInfo.domain)),
+    deps: [boardInfo?.domain]
   })
 
-  useSignalRCallback(conn, "ProjectChanged", () => {
+  useSignalRCallback(conn, "DomainChanged", () => {
     reloadBoardInfo();
   }, []);
 
@@ -59,7 +59,7 @@ export default function BoardPage(): React.JSX.Element {
   const [_filterChanges, setFilterChanges] = React.useState(0);
   const bf = React.useMemo(() => BoardFilterModel.New({}), [url.boardId]);
 
-  var proj = Navigator.useFetchInState(boardInfo && boardInfo.project);
+  var proj = Navigator.useFetchInState(boardInfo && boardInfo.domain);
 
   if (boardInfo == null)
     return <h2 className="display-6">{url.boardName ?? `Board ${url.boardId}`} {JavascriptMessage.loading.niceToString()}</h2>;
@@ -73,21 +73,22 @@ export default function BoardPage(): React.JSX.Element {
     <div style={{ display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", flexDirection: "row" }}>
         <h2 className="display-6">
-          <NotificationConfigIcon lite={boardInfo.project} onClick={() => ProjectClient.API.changeNotificationConfig(boardInfo!.project).then(() => reloadNotificationConfig())} result={boardNotificationConfig?.project}
+          <NotificationConfigIcon lite={boardInfo.domain} onClick={() => ProjectClient.API.changeNotificationConfig(boardInfo!.domain).then(() => reloadNotificationConfig())} result={boardNotificationConfig?.project}
             style={{ display: "inline-block", fontSize: "22px", marginRight: "10px", width: "28px", textAlign: "center" }} />
-          <EntityLink lite={boardInfo.project} onNavigated={reloadAll} />{" > "}<EntityLink lite={boardInfo.lite} onNavigated={reloadAll}>{getToString(boardInfo.lite)?.after(" > ")}</EntityLink>
+          <EntityLink lite={boardInfo.domain} onNavigated={reloadAll} />{" > "}<EntityLink lite={boardInfo.lite} onNavigated={reloadAll}>{getToString(boardInfo.lite)?.after(" > ")}</EntityLink>
         </h2>
       </div>
       <div className="row">
         <div className="col-sm-2">
           <div style={{ display: "flex", alignItems: "flex-end" }}>
             <button
+              type="button"
               title={onlyBillable == null ? BoardMessage.AllTasks.niceToString() :
                 onlyBillable == true ? BoardMessage.BillableTasks.niceToString() :
                                   BoardMessage.NotBillableTasks.niceToString()}
               className={classes("m-1 btn", onlyBillable == undefined ? "btn-tertiary" : onlyBillable == true ? "btn-warning" : "btn-info")} style={{ height: "35px" }}
               onClick={() => setOnlyBillable(onlyBillable == null ? true : onlyBillable ? false : undefined)}>
-              <FontAwesomeIcon icon={onlyBillable == false ? ["fab", "creative-commons-nc-eu"] : "euro-sign"} />
+              <FontAwesomeIcon aria-hidden={true} icon={onlyBillable == false ? ["fab", "creative-commons-nc-eu"] : "euro-sign"} />
             </button>
             <AutoLine ctx={ctx.subCtx(a => a.search)}
               onChange={() => setFilterChanges(a => a + 1)} />
@@ -96,12 +97,12 @@ export default function BoardPage(): React.JSX.Element {
         </div>
         <div className="col-sm-2">
           <EntityLine ctx={ctx.subCtx(a => a.assignedTo)}
-            findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: boardInfo.project }]}}
+            findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<IDomainEntity[]>("Domains").any(), value: boardInfo.domain }] }}
             onChange={() => setFilterChanges(a => a + 1)} />
         </div>
         <div className="col-sm-2">
           <EntityLine ctx={ctx.subCtx(a => a.parentTask)}
-            findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.project), value: boardInfo.project }]}}
+            findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: boardInfo.domain }] }}
             onChange={() => {
 
               var routePromise = ctx.value.parentTask == null ? Promise.resolve<string | null>(null) :
@@ -113,13 +114,13 @@ export default function BoardPage(): React.JSX.Element {
               });
             }} />
         </div>
-        {proj && getMixin(proj, ProjectTaskMixin).labelTypes.map(lt =>
+        {proj && getMixin(proj, DomainTaskMixin).labelTypes.map(lt =>
           <div className={lt.element.kind == "Iteration" ? "col-sm-4" : "col-sm-2"} key={lt.element.id}>
-            <LabelCombo ctx={ctx.subCtx(t => t.labels)} project={boardInfo!.project} labelType={lt.element} onChange={() => setFilterChanges(a => a + 1)} />
+            <LabelCombo ctx={ctx.subCtx(t => t.labels)} domain={boardInfo!.domain} labelType={lt.element} onChange={() => setFilterChanges(a => a + 1)} />
           </div>)}
         {proj &&
           <div className="col-sm-2">
-            <ExtraLabelsStrip ctx={ctx.subCtx(t => t.labels)} project={boardInfo.project} onChange={() => setFilterChanges(a => a + 1)} />
+            <ExtraLabelsStrip ctx={ctx.subCtx(t => t.labels)} domain={boardInfo.domain} onChange={() => setFilterChanges(a => a + 1)} />
           </div>
         }
       </div>
@@ -129,8 +130,8 @@ export default function BoardPage(): React.JSX.Element {
           .formatHtml(
             getSearchValue(bf, boardInfo, "ArchivedDone", "success", reloadBoardInfo),
             getSearchValue(bf, boardInfo, "ArchivedDiscarded", "warning", reloadBoardInfo),
-            hasFilters ? <strong>{BoardMessage.MachingTheFilters.niceToString()}</strong>: "",
-            <EntityLink lite={boardInfo.project} />
+            hasFilters ? <strong>{BoardMessage.MachingTheFilters.niceToString()}</strong> : "",
+            <EntityLink lite={boardInfo.domain} />
           )}
       </p>
     </div>
@@ -144,7 +145,7 @@ function getSearchValue(f: BoardFilterModel, boardInfo: TasksClient.BoardInfo, s
     queryName: TaskEntity,
     includeDefaultFilters: false,
     filterOptions: [
-      { token: TaskEntity.token(a => a.project), value: boardInfo.project },
+      { token: TaskEntity.token(a => a.domain), value: boardInfo.domain },
       {
         token: "Entity.ToString",
         operation: "Contains",

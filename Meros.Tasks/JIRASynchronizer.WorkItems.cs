@@ -19,13 +19,13 @@ public partial class JIRASynchronizer
 
         SyncLables(jiraIssues, this.project);
 
-        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Project.Is(project)).Where(a => a.JiraLegacyId != null).ToDictionaryEx(a => a.JiraLegacyId!);
+        var currentLabels = Database.Query<LabelEntity>().Where(l => l.Domain.Is(project)).Where(a => a.JiraLegacyId != null).ToDictionaryEx(a => a.JiraLegacyId!);
 
         var prefix = this.JiraProject.Key + "-";
 
-        var currentColumns = Database.Query<ColumnEntity>().Where(l => l.Project.Is(project)).Where(a => a.JiraLegacyId != null).ToDictionaryEx(a => a.JiraLegacyId!);
+        var currentColumns = Database.Query<ColumnEntity>().Where(l => l.Domain.Is(project)).Where(a => a.JiraLegacyId != null).ToDictionaryEx(a => a.JiraLegacyId!);
 
-        var firstBoard = this.IsBusiness ? Database.Query<BoardEntity>().FirstEx(l => l.Project.Is(project)) : null;
+        var firstBoard = this.IsBusiness ? Database.Query<BoardEntity>().FirstEx(l => l.Domain.Is(project)) : null;
 
         var should = jiraIssues.Select(ji =>
         {
@@ -40,15 +40,15 @@ public partial class JIRASynchronizer
 
                 var column = state != TaskState.Active ? null :
                 ji.Fields!.Status == null ? GetEternity() :
-                !this.IsBusiness ? currentColumns.GetOrThrow(this.project.Mixin<ProjectTaskMixin>().Prefix + ji.Fields!.Status!.Id) :
-                currentColumns.GetOrCreate(this.project.Mixin<ProjectTaskMixin>().Prefix + ji.Fields!.Status!.Id, key =>
+                !this.IsBusiness ? currentColumns.GetOrThrow(this.project.Mixin<DomainTaskMixin>().Prefix + ji.Fields!.Status!.Id) :
+                currentColumns.GetOrCreate(this.project.Mixin<DomainTaskMixin>().Prefix + ji.Fields!.Status!.Id, key =>
                 {
                     using (OperationLogic.AllowSave<ColumnEntity>())
                     using (OperationLogic.AllowSave<BoardEntity>())
                     {
                         var result = new ColumnEntity
                         {
-                            Project = project.ToLite(),
+                            Domain = project.ToLite(),
                             Name = ji.Fields!.Status.Name!,
                             JiraLegacyId = key
                         }.Save();
@@ -101,14 +101,14 @@ public partial class JIRASynchronizer
 
         var taskIds = jiraIssues.Select(a => int.Parse(a.Key.After(prefix))).ToList();
         var tasks = taskIds.Count > 200 ?
-            Database.Query<TaskEntity>().Where(t => t.Project.Is(project)).ToList().Where(t => taskIds.Contains(t.TaskNumber)).ToList() :
-            Database.Query<TaskEntity>().Where(t => t.Project.Is(project) && taskIds.Contains(t.TaskNumber)).ToList();
+            Database.Query<TaskEntity>().Where(t => t.Domain.Is(project)).ToList().Where(t => taskIds.Contains(t.TaskNumber)).ToList() :
+            Database.Query<TaskEntity>().Where(t => t.Domain.Is(project) && taskIds.Contains(t.TaskNumber)).ToList();
 
         var comments = taskIds.Count > 200 ? 
-            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Project.Is(project)).GroupToDictionary(a => a.Task) :
-            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Project.Is(project) && taskIds.Contains(c.Task.Entity.TaskNumber)).GroupToDictionary(a => a.Task);
+            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Domain.Is(project)).GroupToDictionary(a => a.Task) :
+            Database.Query<CommentEntity>().Where(c => c.Task.Entity.Domain.Is(project) && taskIds.Contains(c.Task.Entity.TaskNumber)).GroupToDictionary(a => a.Task);
 
-        var maxOrder = Database.Query<TaskEntity>().Where(t => t.Project.Is(project))
+        var maxOrder = Database.Query<TaskEntity>().Where(t => t.Domain.Is(project))
             .Where(a => a.Column != null)
             .GroupBy(a => a.Column!)
             .Select(gr => KeyValuePair.Create(gr.Key.ToLite(), gr.Max(a => a.Order)))
@@ -117,7 +117,7 @@ public partial class JIRASynchronizer
        
         var taskDic = tasks.ToDictionaryEx(o => o.TaskNumber);
 
-        var routeInfoByTaskNumber = Database.Query<TaskEntity>().Where(a => a.Project.Is(this.project)).Select(a => new CurrentRouteInfo { Lite = a.ToLite(), TaskNumber = a.TaskNumber, Route = a.Route }).ToDictionaryEx(a => a.TaskNumber);
+        var routeInfoByTaskNumber = Database.Query<TaskEntity>().Where(a => a.Domain.Is(this.project)).Select(a => new CurrentRouteInfo { Lite = a.ToLite(), TaskNumber = a.TaskNumber, Route = a.Route }).ToDictionaryEx(a => a.TaskNumber);
         var routeInfoByRoute = routeInfoByTaskNumber.Values.ToDictionaryEx(a => a.Route);
 
         should.ForEach(iinf =>
@@ -179,7 +179,7 @@ public partial class JIRASynchronizer
             item.Lite.InDB().UnsafeUpdate().Set(a => a.Route, a => item.Route).Execute();
         }
 
-        Dictionary<Lite<TaskEntity>, Dictionary<string, AttachmentEntity>> allAttachments = Database.Query<AttachmentEntity>().Where(a => a.Task.Entity.Project.Is(project) && a.JiraLegacyId != null)
+        Dictionary<Lite<TaskEntity>, Dictionary<string, AttachmentEntity>> allAttachments = Database.Query<AttachmentEntity>().Where(a => a.Task.Entity.Domain.Is(project) && a.JiraLegacyId != null)
             .AgGroupToDictionary(a => a.Task, gr => gr.ToDictionary(a => a.JiraLegacyId!));
 
         List<(TaskEntity task, JiraIssue issue)> toUpdateDescription = new List<(TaskEntity task, JiraIssue issue)>();
@@ -198,8 +198,8 @@ public partial class JIRASynchronizer
                       {
                           ArchivedOn = info.ArchivedOn?.ToUniversalTime(),
                           Title = info.Title!.Trim(),
-                          Project = this.project.ToLite(),
-                          ProjectPrefix = this.project.Mixin<ProjectTaskMixin>().Prefix,
+                          Domain = this.project.ToLite(),
+                          ProjectPrefix = this.project.Mixin<DomainTaskMixin>().Prefix,
                           TaskNumber = info.TaskNumber,
                           CreationDate = info.CreationDate?.ToUniversalTime() ?? Clock.Now,
                           CreatedBy = info.CreatedBy ?? UserEntity.Current,
@@ -294,10 +294,10 @@ public partial class JIRASynchronizer
                 commentChanges += SyncComments(n.issue, t, allAttachmentsByID, comments.TryGetC(t.ToLite()).EmptyIfNull().ToList());
             });
 
-            var tasksByNumber = Database.Query<TaskEntity>().Where(a => a.Project.Is(project)).Select(a => KeyValuePair.Create(a.TaskNumber, a.ToLite())).ToDictionaryEx();
+            var tasksByNumber = Database.Query<TaskEntity>().Where(a => a.Domain.Is(project)).Select(a => KeyValuePair.Create(a.TaskNumber, a.ToLite())).ToDictionaryEx();
 
             var shouldRelationships = should.Where(a => a.ParentTaskNumber != null).Select(a => new TaskRelationshipEntity { FromTask = tasksByNumber.GetOrThrow(a.TaskNumber), ToTask = tasksByNumber.GetOrThrow(a.ParentTaskNumber!.Value) });
-            var currentRelationships = Database.Query<TaskRelationshipEntity>().Where(a => a.FromTask.Entity.Project.Is(project) && a.ToTask.Entity.Project.Is(project) && (a.Type == TaskRelationshipType.Parent || a.Type == TaskRelationshipType.Next || a.Type == TaskRelationshipType.Previous))
+            var currentRelationships = Database.Query<TaskRelationshipEntity>().Where(a => a.FromTask.Entity.Domain.Is(project) && a.ToTask.Entity.Domain.Is(project) && (a.Type == TaskRelationshipType.Parent || a.Type == TaskRelationshipType.Next || a.Type == TaskRelationshipType.Previous))
                 .Select(tr => new { tr, tr.FromTask.Entity.TaskNumber })
                 .ToList()
                 .Where(a => shouldDic.ContainsKey(a.TaskNumber))
@@ -393,7 +393,7 @@ public partial class JIRASynchronizer
 
         while (totalIssues >= readIssues)
         {
-            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<ProjectTaskMixin>().SyncIntegration!.ProjectName
+            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName
                 + "' and updated >= " + minDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) 
                 + " and updated <= " + maxDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "&startAt=" + readIssues + "&maxResults=100&fields=*all");
 
@@ -481,12 +481,12 @@ public partial class JIRASynchronizer
         if (eternity != null)
             return eternity;
 
-        eternity = Database.Query<ColumnEntity>().SingleOrDefault(c => c.Name == "Eternity" && c.Project.Is(project));
+        eternity = Database.Query<ColumnEntity>().SingleOrDefault(c => c.Name == "Eternity" && c.Domain.Is(project));
 
         if (eternity == null)
         {
             using (OperationLogic.AllowSave<ColumnEntity>())
-                eternity = new ColumnEntity { Name = "Eternity", Project = project.ToLite(), JiraLegacyId = project.Mixin<ProjectTaskMixin>().Prefix + "Eternity" }.Save();
+                eternity = new ColumnEntity { Name = "Eternity", Domain = project.ToLite(), JiraLegacyId = project.Mixin<DomainTaskMixin>().Prefix + "Eternity" }.Save();
         }
 
         return eternity;

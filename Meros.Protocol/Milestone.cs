@@ -6,12 +6,14 @@ namespace Meros.Protocol;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class MilestoneEntity : Entity, ICanBeOrdered
 {
-    public Lite<ProjectEntity> Project { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 
     [StringLengthValidator(Max = 150)]
     public string Name { get; set; }
 
-    public DateOnly TargetDate { get; set; }
+    [NotNullValidator]
+    public DateOnly? TargetDate { get; set; }
 
     [StringLengthValidator(MultiLine =true)]
     public string? Description { get; set; }

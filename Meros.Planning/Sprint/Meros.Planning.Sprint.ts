@@ -105,6 +105,11 @@ export namespace SprintMessage {
   export const WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture: MessageKey = new MessageKey("SprintMessage", "WhatProblemsAreYouCurrentlyAffectedByOrDoYouSeeInTheFuture");
   export const HowIsYourMotivationToday: MessageKey = new MessageKey("SprintMessage", "HowIsYourMotivationToday");
   export const ActionTracker: MessageKey = new MessageKey("SprintMessage", "ActionTracker");
+  export const Lock: MessageKey = new MessageKey("SprintMessage", "Lock");
+  export const UnLock: MessageKey = new MessageKey("SprintMessage", "UnLock");
+  export const Previous: MessageKey = new MessageKey("SprintMessage", "Previous");
+  export const Next: MessageKey = new MessageKey("SprintMessage", "Next");
+  export const RemoveTask: MessageKey = new MessageKey("SprintMessage", "RemoveTask");
 }
 
 export namespace SprintOperation {

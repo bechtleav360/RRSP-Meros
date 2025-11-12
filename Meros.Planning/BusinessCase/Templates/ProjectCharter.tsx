@@ -6,7 +6,7 @@ import { Finder } from '../../../../Framework/Signum/React/Finder';
 import * as Services from '@framework/Services'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { ProjectAssumptionEntity, ProjectConstraintEntity, ProjectDeliverableEntity, GoalEntity, ProjectRequirementEntity, RequirementScope } from '../../PSC/Meros.Planning.PSC';
+import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity, RequirementScope } from '../../PSC/Meros.Planning.PSC';
 import { getToString, JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
@@ -45,7 +45,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
               downloadFile(bl.element.baseLine).then(resp => Services.saveFile(resp));;
             }}>
             <div className='d-flex'>
-              <FontAwesomeIcon icon='file-pdf' color='red' className='me-1' />
+              <FontAwesomeIcon aria-hidden={true} icon='file-pdf' color='red' className='me-1' />
               <small>{`Version ${bl.element.version} ${bl.element.title ? bl.element.title.etc(20) : ''}`}</small>
             </div>
           </NavDropdown.Item>)}
@@ -70,12 +70,12 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
             <MarkdownLine ctx={ctx.subCtx(b => b.scopeSummary)} />
             <div className="row mt-2">
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.inScopeRequirements)} type={ProjectRequirementEntity} parentEntity={ctx.value}
-                  extraFilter={{ token: ProjectRequirementEntity.token(pg => pg.entity.inOut), value: RequirementScope.value('IN'), frozen: true }} />
+                <PSCGrid ctx={ctx.subCtx(bc => bc.inScopeRequirements)} type={RequirementEntity} parentEntity={ctx.value}
+                  extraFilter={{ token: RequirementEntity.token(pg => pg.entity.inOut), value: RequirementScope.value('IN'), frozen: true }} />
               </div>
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.outOfScopeRequirements)} type={ProjectRequirementEntity} parentEntity={ctx.value}
-                  extraFilter={{ token: ProjectRequirementEntity.token(pg => pg.entity.inOut), value: RequirementScope.value('OUT'), frozen: true }} />
+                <PSCGrid ctx={ctx.subCtx(bc => bc.outOfScopeRequirements)} type={RequirementEntity} parentEntity={ctx.value}
+                  extraFilter={{ token: RequirementEntity.token(pg => pg.entity.inOut), value: RequirementScope.value('OUT'), frozen: true }} />
               </div>
             </div>
           </fieldset>
@@ -107,7 +107,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
 
           <fieldset>
             <legend>{CharterEntity.nicePropertyName(pc => pc.deliverables)}</legend>
-            <PSCGrid ctx={ctx.subCtx(bc => bc.deliverables)} type={ProjectDeliverableEntity} parentEntity={ctx.value} />
+            <PSCGrid ctx={ctx.subCtx(bc => bc.deliverables)} type={DeliverableEntity} parentEntity={ctx.value} />
             <div className="row">
               <div className="col-sm-6">
               </div>
@@ -123,7 +123,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 <MarkdownLine ctx={ctx.subCtx(b => b.requirement)} />
               </div>
               <div className="col-sm-6">
-                <PSCGrid ctx={ctx.subCtx(bc => bc.requirements)} type={ProjectRequirementEntity} parentEntity={ctx.value} />
+                <PSCGrid ctx={ctx.subCtx(bc => bc.requirements)} type={RequirementEntity} parentEntity={ctx.value} />
               </div>
             </div>
           </fieldset>
@@ -135,9 +135,9 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 <MarkdownLine ctx={ctx.subCtx(b => b.constraint)} />
               </div>
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.constraints)} type={ProjectConstraintEntity} parentEntity={ctx.value} columns={[
-                  { token: ProjectConstraintEntity.token(pc => pc.title) },
-                  { token: ProjectConstraintEntity.token(pc => pc.entity.description) },
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.constraints)} type={ConstraintEntity} parentEntity={ctx.value} tokenEntity={ConstraintEntity.token(a => a.domain)} columns={[
+                  { token: ConstraintEntity.token(pc => pc.title) },
+                  { token: ConstraintEntity.token(pc => pc.entity.description) },
                 ]} />
               </div>
             </div>
@@ -150,9 +150,9 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 <MarkdownLine ctx={ctx.subCtx(b => b.assumption)} />
               </div>
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.assumptions)} type={ProjectAssumptionEntity} parentEntity={ctx.value} columns={[
-                  { token: ProjectAssumptionEntity.token(pc => pc.title) },
-                  { token: ProjectAssumptionEntity.token(pc => pc.entity.description) },
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.assumptions)} type={AssumptionEntity} parentEntity={ctx.value} tokenEntity={AssumptionEntity.token(a => a.domain)} columns={[
+                  { token: AssumptionEntity.token(pc => pc.title) },
+                  { token: AssumptionEntity.token(pc => pc.entity.description) },
                 ]} />
               </div>
             </div>
@@ -166,7 +166,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
               <MarkdownLine ctx={ctx.subCtx(b => b.risk)} />
             </div>
             <div className="col-sm-6">
-              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} columns={[
+              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} tokenEntity={RiskEntity.token(a => a.domain)} columns={[
                 { token: RiskEntity.token(r => r.riskNumber) },
                 { token: RiskEntity.token(r => r.type) },
                 { token: RiskEntity.token(r => r.title) },
@@ -208,7 +208,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 </div>
               </div>
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestons)} type={MilestoneEntity} parentEntity={ctx.value} columns={[
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestons)} type={MilestoneEntity} parentEntity={ctx.value} tokenEntity={MilestoneEntity.token(a => a.domain)} columns={[
                   { token: MilestoneEntity.token(r => r.name) },
                   { token: MilestoneEntity.token(r => r.entity.description) },
                 ]} />
@@ -220,7 +220,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
             <legend>{CharterEntity.nicePropertyName(pc => pc.reviewDates)}</legend>
             <div className="row">
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.reviewDates)} type={EventEntity} parentEntity={ctx.value} columns={[
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.reviewDates)} type={EventEntity} parentEntity={ctx.value} tokenEntity={EventEntity.token(a => a.project)} columns={[
                   { token: EventEntity.token(r => r.date) },
                   { token: EventEntity.token(r => r.name) },
                 ]} />
@@ -235,7 +235,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 <MarkdownLine ctx={ctx.subCtx(b => b.resources)} />
               </div>
               <div className="col-sm-6">
-                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.roles)} type={PlanningRoleEntity} parentEntity={ctx.value} columns={[
+                <ProjectPartGrid ctx={ctx.subCtx(bc => bc.roles)} type={PlanningRoleEntity} parentEntity={ctx.value} tokenEntity={PlanningRoleEntity.token(a => a.project)} columns={[
                   { token: PlanningRoleEntity.token(r => r.name) },
                   { token: PlanningRoleEntity.token(r => r.entity.users).separatedByNewLine().append(u => u.user) },
                 ]} />

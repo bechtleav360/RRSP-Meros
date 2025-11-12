@@ -17,14 +17,8 @@ public static class PortfolioLogic
         As.Expression(() => Database.Query<ProgramEntity>().Where(a => a.Portfolio.Is(e)));
 
     [AutoExpressionField]
-    public static IQueryable<ProjectEntity> Projects(this PortfolioEntity e) =>
-        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().Portfolio.Is(e)));
-
-
-    [AutoExpressionField]
-    public static IQueryable<ProjectEntity> Projects(this ProgramEntity e) =>
-        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().Program.Is(e)));
-
+    public static IQueryable<ProjectEntity> Projects(this IDomainEntity e) =>
+        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(e)));
 
     static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ChildrenExpression = (IDomainEntity p) =>
        Administrator.QueryDisableAssertAllowed<DomainParentEntity>().Where(a => a.Parent.Is(p)).Select(a => a.Child);
@@ -119,18 +113,6 @@ public static class PortfolioLogic
                 e.Portfolio
             });
 
-        new Graph<ProjectEntity, ProjectState>.Execute(ProjectProgramOperation.MoveToProgram)
-        {
-            FromStates = { ProjectState.Active },
-            ToStates = { ProjectState.Active },
-            Execute = (proj, args) =>
-            {
-                var program = args.GetArg<Lite<ProgramEntity>>();
-
-                proj.Mixin<ProjectPortfolioMixin>().Program = program;
-                proj.Save();
-            },
-        }.Register();
 
         ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
         ProgramGraph.Register();
@@ -156,15 +138,15 @@ public static class PortfolioLogic
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
                 Parent = p.Portfolio,
                 Name = p.Name,
-                StartDate = p.Projects().Min(a => a.PlannedStartDate),
-                EndDate = p.Projects().Max(a => a.PlannedStartDate),
+                StartDate = p.PlannedStartDate,
+                EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
             }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
 
             var projects = Database.Query<ProjectEntity>().Select(p => new DomainInfo
             {
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
-                Parent = p.Mixin<ProjectPortfolioMixin>().Program ?? (Lite<IDomainEntity>)p.Mixin<ProjectPortfolioMixin>().Portfolio!,
+                Parent = p.Mixin<ProjectPortfolioMixin>().ParentDomain,
                 Name = p.Name,
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
@@ -177,20 +159,21 @@ public static class PortfolioLogic
 
         })
          .ColumnProperyRoutes(a => a.Parent,
-        PropertyRoute.Construct((PortfolioEntity comp) => comp.ParentPortfolio),
-        PropertyRoute.Construct((ProgramEntity pro) => pro.Portfolio),
-        PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Program),
-        PropertyRoute.Construct((ProjectEntity prg) => prg.Mixin<ProjectPortfolioMixin>().Portfolio))
+        PropertyRoute.Construct((PortfolioEntity p) => p.ParentPortfolio),
+        PropertyRoute.Construct((ProgramEntity prg) => prg.Portfolio),
+        PropertyRoute.Construct((ProjectEntity prj) => prj.Mixin<ProjectPortfolioMixin>().ParentDomain))
           .ColumnProperyRoutes(a => a.Name,
-        PropertyRoute.Construct((PortfolioEntity comp) => comp.Name),
+        PropertyRoute.Construct((PortfolioEntity p) => p.Name),
         PropertyRoute.Construct((ProjectEntity prj) => prj.Name),
         PropertyRoute.Construct((ProgramEntity prg) => prg.Name))
          .ColumnProperyRoutes(a => a.StartDate,
         PropertyRoute.Construct((PortfolioEntity p) => p.StartYear),
+        PropertyRoute.Construct((ProgramEntity prg) => prg.PlannedStartDate),
         PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedStartDate))
          .ColumnDisplayName(a=>a.StartDate, PortfolioMessage.StartDate)
          .ColumnProperyRoutes(a => a.EndDate,
         PropertyRoute.Construct((PortfolioEntity p) => p.EndYear),
+        PropertyRoute.Construct((ProgramEntity prg) => prg.PlannedEndDate),
         PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedEndDate))
          .ColumnDisplayName(a => a.EndDate, PortfolioMessage.EndDate)
          .ColumnProperyRoutes(a => a.Responsible,
@@ -198,6 +181,7 @@ public static class PortfolioLogic
         PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
         PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
            , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
+
     }
 
     public static void RegisterTypeConditions()
@@ -217,7 +201,7 @@ public static class PortfolioLogic
                 return;
 
             var parent = 
-                dom is ProjectEntity proj ? (Lite<IDomainEntity>?)proj.Mixin<ProjectPortfolioMixin>().Program ?? proj.Mixin<ProjectPortfolioMixin>().Portfolio :
+                dom is ProjectEntity proj ? proj.Mixin<ProjectPortfolioMixin>().ParentDomain :
                 dom is ProgramEntity pro ? pro.Portfolio :
                 dom is PortfolioEntity por ? por.ParentPortfolio :
                 throw new UnexpectedValueException(dom);
@@ -272,8 +256,7 @@ public static class PortfolioLogic
         sb.Schema.EntityEvents<T>().PreUnsafeUpdate += (update, entityQuery) =>
         {
             if (update.SetterExpressions.Any(a => a.PropertyExpression.Body is MemberExpression me && me.Member.Name is
-                nameof(ProjectPortfolioMixin.Program) or
-                nameof(ProjectPortfolioMixin.Portfolio) or
+                nameof(ProjectPortfolioMixin.ParentDomain) or
                 nameof(ProgramEntity.Portfolio) or
                 nameof(PortfolioEntity.ParentPortfolio)))
                 throw new NotSupportedException("Not supported");

@@ -30,7 +30,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
               downloadFile(bl.element.baseLine).then(resp => Services.saveFile(resp));;
             }}>
             <div className='d-flex'>
-              <FontAwesomeIcon icon='file-pdf' color='red' className='me-1' />
+              <FontAwesomeIcon aria-hidden={true} icon='file-pdf' color='red' className='me-1' />
               <small>{`Version ${bl.element.version} ${bl.element.title ? bl.element.title.etc(20) : ''}`}</small>
             </div>
           </NavDropdown.Item>)}
@@ -98,7 +98,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
           </div>
 
           <div className='mt-2'>
-            <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} columns={[
+            <ProjectPartGrid ctx={ctx.subCtx(bc => bc.risks)} type={RiskEntity} parentEntity={ctx.value} tokenEntity={RiskEntity.token(a => a.domain)} columns={[
               { token: RiskEntity.token(r => r.riskNumber) },
               { token: RiskEntity.token(r => r.type) },
               { token: RiskEntity.token(r => r.title) },
@@ -115,7 +115,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
               <MarkdownLine ctx={ctx.subCtx(b => b.timeFrame)} />
             </div>
             <div className="col-sm-6">
-              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestons)} type={MilestoneEntity} parentEntity={ctx.value} columns={[
+              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestons)} type={MilestoneEntity} parentEntity={ctx.value} tokenEntity={MilestoneEntity.token(a => a.domain)} columns={[
                 { token: MilestoneEntity.token(r => r.name) },
                 { token: MilestoneEntity.token(r => r.entity.description) },
               ]} />

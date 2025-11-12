@@ -11,12 +11,13 @@ import { newLite } from '@framework/Reflection';
 import { WordClient } from '@extensions/Signum.Word/WordClient'
 import { saveFile } from '@framework/Services';
 import { StakeholderEntity, StakeholderMessage, StakeholderModel } from '../Meros.Stakeholder';
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { StakeholderClient } from '../StakeholderClient';
 import { StakeholderMap, CellContext } from './StakeholderMap';
+import { Lite, parseLite } from '@framework/Signum.Entities';
 
 export default function StakeholderManagementPage(): React.JSX.Element {
-  const params = useParams();
+  const params = useParams() as { domainKey: string };
 
   const forceUpdate = useForceUpdate();
 
@@ -24,10 +25,9 @@ export default function StakeholderManagementPage(): React.JSX.Element {
 
   var model = React.useMemo(() => {
     var m = StakeholderModel.New();
-    if (params.projectId)
-      m.domain = newLite(ProjectEntity, params.projectId);
+    m.domain = parseLite(params.domainKey) as Lite<IDomainEntity>;
     return m;
-  }, [params.projectId]);
+  }, [params.domainKey]);
 
   var wordTemplate = useAPI(() => StakeholderClient.API.getContactListTemplate(model.domain.id!.toString()), [model.domain]);
 
@@ -38,7 +38,7 @@ export default function StakeholderManagementPage(): React.JSX.Element {
   return (
     <div>
       <div>
-        <h2 className="my-2"><FontAwesomeIcon icon="users" color="lightblue" /> &nbsp;{StakeholderMessage.StakeholderManagement.niceToString()}</h2>
+        <h2 className="my-2"><FontAwesomeIcon aria-hidden={true} icon="users" color="lightblue" /> &nbsp;{StakeholderMessage.StakeholderManagement.niceToString()}</h2>
       </div>
       <div className="row">
         <div className="col-sm-3">
@@ -59,7 +59,7 @@ export default function StakeholderManagementPage(): React.JSX.Element {
             onSearch={() => setRefreshCount(refreshCount + 1)}
             extraButtons={sc => [
               {
-                order: 10, button: <button className="btn btn-outline-success" disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
+                order: 10, button: <button type="button" className="btn btn-outline-success" disabled={wordTemplate == null} aria-disabled={wordTemplate == null} style={{ opacity: wordTemplate == null ? 0.3 : undefined }}
                   onClick={() => {
                   WordClient.API.createAndDownloadReport({ template: wordTemplate!, lite: model.domain }).then(response => {
                     if (!response)
@@ -100,16 +100,26 @@ export default function StakeholderManagementPage(): React.JSX.Element {
       initialValue={stakeholders?.filter(s => s.degreeOfAffectedness == cc.affectedness && s.degreeOfInfluenceOrPower == cc.influence && s.typeOfAffectedness == (isNegative ? "Negative" : "Positive")).length ?? 0}
       isLink
       onExplored={() => setRefreshCount(a => a + 1)}
-      onRender={(val, controller) => val > 0 ? <div className="sf-pointer rounded-circle" onClick={controller.handleClick} title={StakeholderEntity.nicePluralName()}
-        style={{
-          textAlign: "center",
-          width: "25px",
-          height: "25px",
-          marginLeft: auto,
-          marginRight: auto,
-          border: "1px solid gray",
-          backgroundColor: 'mintcream',
-        }}><small>{val} </small></div> : undefined} />;
+      onRender={(val, controller) => val > 0 ? (
+        <button
+          type="button"
+          className="rounded-circle"
+          onClick={controller.handleClick}
+          title={StakeholderEntity.nicePluralName()}
+          style={{
+            textAlign: "center",
+            width: "25px",
+            height: "25px",
+            marginLeft: "auto",
+            marginRight: "auto",
+            border: "1px solid gray",
+            backgroundColor: "mintcream",
+            cursor: "pointer",
+          }}>
+          <small>{val}</small>
+        </button>
+      ) : undefined
+    } />;
   }
 }
 

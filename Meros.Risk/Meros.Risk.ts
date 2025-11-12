@@ -237,7 +237,7 @@ export namespace RiskMessage {
   export const ReducedRiskPercent: MessageKey = new MessageKey("RiskMessage", "ReducedRiskPercent");
   export const PreventiveTotalValue: MessageKey = new MessageKey("RiskMessage", "PreventiveTotalValue");
   export const CorrectiveTotalValue: MessageKey = new MessageKey("RiskMessage", "CorrectiveTotalValue");
-  export const ExportToPdf: MessageKey = new MessageKey("RiskMessage", "ExportToPdf");
+  export const Export: MessageKey = new MessageKey("RiskMessage", "Export");
   export const RiskManagementSettingsIsEmpty: MessageKey = new MessageKey("RiskMessage", "RiskManagementSettingsIsEmpty");
   export const GetRiskFromLibrary: MessageKey = new MessageKey("RiskMessage", "GetRiskFromLibrary");
   export const TotalRiskValue: MessageKey = new MessageKey("RiskMessage", "TotalRiskValue");
@@ -247,7 +247,7 @@ export namespace RiskMessage {
   export const RiskRegister: MessageKey = new MessageKey("RiskMessage", "RiskRegister");
   export const RiskValuePercent: MessageKey = new MessageKey("RiskMessage", "RiskValuePercent");
   export const MeasuredRiskValuePercent: MessageKey = new MessageKey("RiskMessage", "MeasuredRiskValuePercent");
-  export const ExportOnlyPercentToPdf: MessageKey = new MessageKey("RiskMessage", "ExportOnlyPercentToPdf");
+  export const ExportOnlyPercent: MessageKey = new MessageKey("RiskMessage", "ExportOnlyPercent");
   export const PreventiveReducedRiskValuePercent: MessageKey = new MessageKey("RiskMessage", "PreventiveReducedRiskValuePercent");
   export const CorrectiveReducedRiskValuePercent: MessageKey = new MessageKey("RiskMessage", "CorrectiveReducedRiskValuePercent");
   export const CostOfMeasurePercent: MessageKey = new MessageKey("RiskMessage", "CostOfMeasurePercent");
@@ -264,6 +264,8 @@ export namespace RiskMessage {
   export const OnlyEscalatedRiskCanDeescalte: MessageKey = new MessageKey("RiskMessage", "OnlyEscalatedRiskCanDeescalte");
   export const ThereIsNotAnyEscalationTo0: MessageKey = new MessageKey("RiskMessage", "ThereIsNotAnyEscalationTo0");
   export const ParentPortfolioNotFound: MessageKey = new MessageKey("RiskMessage", "ParentPortfolioNotFound");
+  export const OpenRisks: MessageKey = new MessageKey("RiskMessage", "OpenRisks");
+  export const RiskFromProtocolPoint0: MessageKey = new MessageKey("RiskMessage", "RiskFromProtocolPoint0");
 }
 
 export namespace RiskOperation {
@@ -306,7 +308,7 @@ export type RiskStatusType =
 export const RiskTemplateEntity: Type<RiskTemplateEntity> = new Type<RiskTemplateEntity>("RiskTemplate");
 export interface RiskTemplateEntity extends Entities.Entity {
   Type: "RiskTemplate";
-  domain: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   template: Entities.Lite<Word.WordTemplateEntity>;
   onlyPercentTemplate: Entities.Lite<Word.WordTemplateEntity>;

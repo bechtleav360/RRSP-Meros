@@ -2,7 +2,7 @@ import * as React from 'react'
 import {
   TaskEntity, ColumnEntity, TaskMessage, TaskOperation, CommentEntity, CommentOperation, AttachmentEntity,
   AttachmentFileType, AttachmentOperation, LabelEntity, TaskRelationshipEntity, TaskRelationshipType,
-  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, ProjectTaskMixin, TaskBudgetEmbedded,
+  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, DomainTaskMixin,
   TaskMoveOptionsModel
 } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine, EntityStrip } from '@framework/Lines'
@@ -33,6 +33,7 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 import { FilterConditionOption, FilterGroupOption } from '@framework/FindOptions';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { LexicalEditor } from 'lexical'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
 export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element {
 
@@ -43,11 +44,11 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
     document.dispatchEvent(new Event("refresh-notify-config"));
   }
 
-  const hidePriority = Finder.useInDB(p.ctx.value.project, ProjectEntity.token(a => a.entity).mixin(ProjectTaskMixin).append(p => p.hidePriority), [], { avoidReset: true });
+  const hidePriority = Finder.useInDB(p.ctx.value.domain, ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(p => p.hidePriority), [], { avoidReset: true });
 
   const dueDateState = Finder.useInDB(p.ctx.value.dueDate == null ? null : p.ctx.value, TaskEntity.token(a => a.entity).expression<DueDateState>("DueDateState"), [p.ctx.value.ticks], { avoidReset: true });
 
-  const columns = Finder.useFetchLites({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.project), value: p.ctx.value.project }] }, []);
+  const columns = Finder.useFetchLites({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.domain), value: p.ctx.value.domain }] }, []);
 
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Active" ? undefined : true });
 
@@ -104,9 +105,9 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
         <div className="col-sm-4 card-left">
           <Tabs id="appTabs">
             <Tab eventKey="basic" title="Basic" >
-              <EntityLine ctx={ctx4.subCtx(t => t.project)} readOnly={true} onChange={forceUpdate} />
-              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.project), value: ctx.value.project }] }}
-                extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && < a href="#" className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
+              <EntityLine ctx={ctx4.subCtx(t => t.domain)} readOnly={true} onChange={forceUpdate} />
+              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.domain), value: ctx.value.domain }] }}
+                extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && <LinkButton className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
                   e.preventDefault();
                   var newColumn = await SelectorModal.chooseLite(ColumnEntity, columns);
                   if (newColumn) {
@@ -118,27 +119,14 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                     Operations.API.executeLite(toLite(ctx.value), TaskOperation.Move, model)
                       .then(pack => pack && ctx.frame?.onReload(pack));
                   }
-                }}><FontAwesomeIcon icon='arrows-left-right' /></a>]}
+                }}><FontAwesomeIcon aria-hidden={true} icon='arrows-left-right' /></LinkButton>]}
               />
               <AutoLine ctx={ctx4.subCtx(t => t.state)} readOnly />
-              <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }] }} />
-              {!hidePriority && <EnumLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
+              <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }] }} />
+              {!hidePriority && <EnumLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon aria-hidden={true} icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
               <DateTimeLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : TasksClient.dueDateStateClass(dueDateState) }}
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
-              <EntityDetail ctx={ctx.subCtx(t => t.budget)} avoidFieldSet
-                getComponent={ectx => <div>
-                  <NumberLine ctx={ectx.subCtx(i => i.hours)} helpText={<CheckboxLine ctx={ectx.subCtx(i => i.limitWorkLogsToBudget)} inlineCheckbox />} />
-                </div>}
-              />
-              <CheckboxLine ctx={ctx4.subCtx(t => t.onlyAllowedUsers)}
-                inlineCheckbox
-                onChange={e => {
-                  if (!ctx.value.onlyAllowedUsers) {
-                    ctx.value.allowedUsers.clear();
-                  }
-                  forceUpdate();
-                }}
-                helpText={ctx.value.onlyAllowedUsers && <EntityStrip ctx={ctx4.subCtx(t => t.allowedUsers)} />} />
+              
             </Tab>
             {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
               <AutoLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
@@ -174,7 +162,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
             {TaskMessage.DropHere.niceToString()}
           </div>
           <div className="drop-uploading" style={{ display: "none" }}>
-            <img src="/Content/spinner.gif" />
+          <img src="/Content/spinner.gif" alt={TaskMessage.Uploading.niceToString()} />
             {TaskMessage.Uploading.niceToString()}...
           </div>
           {
@@ -189,7 +177,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                   <TaskHtmlEditor ctx={new TypeContext(p.ctx, undefined, undefined, Binding.create(newCommentRef.current, t => t.text))} innerRef={commentEditorRef} readonly={ctx.readOnly} />
                 </div>
                 <div style={{ marginTop: "7px" }}>
-                  <a className="btn btn-success list-create-card-button" href="#" onClick={e => { e.preventDefault(); handleCreateComment(); }}>{TaskMessage.Comment.niceToString()}</a>
+                  <LinkButton title={undefined} className="btn btn-success list-create-card-button" onClick={e => { handleCreateComment(); }}>{TaskMessage.Comment.niceToString()}</LinkButton>
                 </div>
               </div>
               <div className="col-sm-4" style={{ paddingTop: "17px" }}>
@@ -220,19 +208,19 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
 export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: () => void }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx4 = p.ctx.subCtx({ formGroupStyle: "Basic" });
-  var proj = Navigator.useFetchInState(p.ctx.value.project);
-  var labelTypes = proj ? getMixin(proj, ProjectTaskMixin).labelTypes : null;
+  var proj = Navigator.useFetchInState(p.ctx.value.domain);
+  var labelTypes = proj ? getMixin(proj, DomainTaskMixin).labelTypes : null;
 
   return (
     <div className="row" style={{ minHeight: "58px" }}>
       {proj == null && <div className="col-sm-12"><small>{JavascriptMessage.loading.niceToString()}</small></div>}
       {labelTypes && labelTypes.map(lt =>
         <div className={lt.element.kind == "Iteration" ? "col-sm-4" : "col-sm-2"} key={lt.element.id} >
-          <LabelCombo ctx={ctx4.subCtx(t => t.labels)} project={ctx4.value.project} labelType={lt.element} onChange={p.onLabelsChanged} />
+          <LabelCombo ctx={ctx4.subCtx(t => t.labels)} domain={ctx4.value.domain} labelType={lt.element} onChange={p.onLabelsChanged} />
         </div>)}
       {proj && labelTypes &&
         <div className={"col-sm-" + (labelTypes.length > 3 ? 12 : 12 - labelTypes.length * 2)}>
-          <ExtraLabelsStrip ctx={ctx4.subCtx(t => t.labels)} project={ctx4.value.project} onChange={p.onLabelsChanged} />
+          <ExtraLabelsStrip ctx={ctx4.subCtx(t => t.labels)} domain={ctx4.value.domain} onChange={p.onLabelsChanged} />
         </div>
       }
     </div>
@@ -241,7 +229,7 @@ export function LabelsRow(p: { ctx: TypeContext<TaskEntity>, onLabelsChanged: ()
 
 export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element | null {
 
-  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.project.entity).mixin(ProjectTaskMixin).append(p => p.trackTaskAssignedLogs));
+  const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.domain.entity).cast(ProjectEntity).mixin(DomainTaskMixin).append(p => p.trackTaskAssignedLogs));
   return trackTaskAssignedLogs ? (
     <SearchValueLine ctx={p.ctx}
       findOptions={{ queryName: TaskAssignedLogEntity, filterOptions: [{ token: TaskAssignedLogEntity.token(a => a.task), value: p.ctx.value }] }}
@@ -291,12 +279,12 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
         queryName: TaskEntity,
         filterOptions: [
           {
-            token: TaskEntity.token(a => a.entity.project), operation: "EqualTo", value: p.ctx.value.project,
+            token: TaskEntity.token(a => a.entity.domain), operation: "EqualTo", value: p.ctx.value.domain,
             frozen: type == "Child" || type == "Parent",
             pinned: type == "Child" || type == "Parent" ? undefined : {
               active: "Checkbox_Checked",
               column: 0,
-              label: TaskMessage.OnlyFrom0.niceToString(getToString(p.ctx.value.project)),
+              label: TaskMessage.OnlyFrom0.niceToString(getToString(p.ctx.value.domain)),
             }
           },
           { token: TaskEntity.token(a => a.entity), operation: "DistinctTo", value: p.ctx.value },
@@ -337,11 +325,11 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
       {
         !p.ctx.readOnly &&
         <div className="btn-toolbar">
-          {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button className="btn btn-tertiary btn-sm" onClick={handleCreateRelatedTask}>
-            <FontAwesomeIcon icon="plus" /> {TaskEntity.nicePluralName()}
+          {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelatedTask}>
+            <FontAwesomeIcon aria-hidden={true} icon="plus" /> {TaskEntity.nicePluralName()}
           </button>}
-          {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button className="btn btn-tertiary btn-sm" onClick={handleCreateRelationship}>
-            <FontAwesomeIcon icon="link" /> {TaskRelationshipEntity.nicePluralName()}
+            {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelationship}>
+            <FontAwesomeIcon aria-hidden={true} icon="link" /> {TaskRelationshipEntity.nicePluralName()}
           </button>}
         </div>
       }
@@ -351,11 +339,11 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
           {gr.elements.map(row => <li key={row.rel!.id} style={{ opacity: row.state == "ArchivedDiscarded" ? .5 : undefined }}>
             <input type="checkbox" disabled checked={row.state == "ArchivedDone" || row.inDoneColumn} className="form-check-input me-2" title={row.inDoneColumn ? getToString(row.column) : TaskState.niceToString(row.state)} style={{ pointerEvents: "initial" }} />
             <EntityLink className="task-link" lite={row.task} onNavigated={() => handleChanged()} />
-            {!p.ctx.readOnly && <a href="#" className={classes("sf-line-button", "sf-remove")}
-              onClick={e => { e.preventDefault(); handleRemoveRelationship(row.rel); }}
+            {!p.ctx.readOnly && <LinkButton className={classes("sf-line-button", "sf-remove")}
+              onClick={e => { handleRemoveRelationship(row.rel); }}
               title={p.ctx.titleLabels ? EntityControlMessage.Remove.niceToString() : undefined}>
               {EntityBaseController.getRemoveIcon()}
-            </a>}
+            </LinkButton>}
           </li>)}
         </ul>
       </div>

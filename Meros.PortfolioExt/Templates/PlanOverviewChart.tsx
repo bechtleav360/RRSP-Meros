@@ -1,13 +1,14 @@
-import { JavascriptMessage, liteKey } from '@framework/Signum.Entities';
+import { JavascriptMessage, liteKey, toLite } from '@framework/Signum.Entities';
 import { DateTime } from 'luxon';
 import * as React from 'react';
 import { translate } from '@extensions/Signum.Chart/D3Scripts/Components/ChartUtils';
 import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
-import { useAPI, useUpdatedRef } from '@framework/Hooks';
+import { useAPI, useForceUpdate, useUpdatedRef } from '@framework/Hooks';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { PlanOverviewInfo } from '../PortfolioExtClient';
-import { PlanLevelColorConfigEntity } from '../Meros.PortfolioExt';
+import { Navigator } from '@framework/Navigator';
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
+import { PlanLevelColorConfigEntity } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
 
 interface PlanDay {
   day: string;
@@ -27,6 +28,7 @@ export function PlanOverviewChart(p: {
   setStartDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
   setEndDate: React.Dispatch<React.SetStateAction<DateTime | undefined>>;
 }): React.JSX.Element | string {
+  const forceUpdate = useForceUpdate();
   const [mouseIsDown, setMouseIsDown] = React.useState(false);
   const [mouseIsMoved, setMouseIsMoved] = React.useState(false);
 
@@ -301,14 +303,18 @@ export function PlanOverviewChart(p: {
 
     let wpStartX = posX(DateTime.max(sDate, p.startDate));
     let wpEndX = posX(DateTime.min(eDate, p.endDate));
-
+    let isMilestone = sDate.equals(eDate);
     let wpWidth = wpEndX - wpStartX;
     let progressWidth = progressDate ? posX(DateTime.min(progressDate, p.endDate)) - wpStartX : undefined;
+    let milestoneSize = yRule.size('milestone');
     return (
       <g>
         <g key={"wp" + wp.id} transform={translate(0, wpStartY)} className="animated-rect">
           <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} stroke={PLAN_LINE_COLOR} />
-          {<g transform={translate(wpStartX, yRule.size('margin'))}>
+          {isMilestone && sDate > p.startDate && sDate < p.endDate && <g transform={translate(wpStartX - milestoneSize / 2, (rowHeight - milestoneSize) / 2)}>
+            <path d={`M ${0} ${milestoneSize / 2} L ${milestoneSize / 2} ${0} L ${milestoneSize} ${milestoneSize / 2} L ${milestoneSize / 2} ${milestoneSize} L ${0} ${milestoneSize / 2} Z`} strokeWidth={1} fill={wpColor} />
+          </g>}
+          {!isMilestone &&  <g transform={translate(wpStartX, yRule.size('margin'))}>
             {/* work package width ( done + remained ) */}
             {row.progress < 1 && <rect
               className="animated-rect"
@@ -332,6 +338,17 @@ export function PlanOverviewChart(p: {
               fill={wpColor}
               rx={3} />}
           </g>}
+          {(row.level == 'OrganizationalPortfolio' || row.level == 'Portfolio' || row.level == 'Program' || row.level == 'Project') && row.milestones.map(milestone => {
+            let displayMilestone = p.startDate.toISODate()! < milestone.targetDate && milestone.targetDate < p.endDate.toISODate()!;            
+            if (!displayMilestone)
+              return null;
+            let mStartX = posX(DateTime.fromISO(milestone.targetDate));
+            let mSize = 8;
+            return <g key={milestone.id} transform={translate(mStartX - (mSize / 2), (rowHeight - mSize) / 2)} cursor='pointer' onClick={e => Navigator.view(toLite(milestone), { isOperationVisible: () => false, readOnly: true })}>
+              <title>{milestone.name} {DateTime.fromISO(milestone.targetDate).toLocaleString()}</title>
+              <path d={`M ${0} ${mSize / 2} L ${mSize / 2} ${0} L ${mSize} ${mSize / 2} L ${mSize / 2} ${mSize} L ${0} ${mSize / 2} Z`} strokeWidth={1} fill={'purple'} />
+            </g>
+          })}
         </g>
         {isExpanded && children.map(child => renderRow(child))}
       </g>

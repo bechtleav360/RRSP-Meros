@@ -23,10 +23,10 @@ public class CharterEntity : Entity
     public string? ScopeSummary { get; set; }
     
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectRequirementEntity>> InScopeRequirements { get; set; } = [];
+    public MList<Lite<RequirementEntity>> InScopeRequirements { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectRequirementEntity>> OutOfScopeRequirements { get; set; } = [];
+    public MList<Lite<RequirementEntity>> OutOfScopeRequirements { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
     public string? SuccessCriteria { get; set; }
@@ -41,25 +41,25 @@ public class CharterEntity : Entity
     public MList<Lite<GoalEntity>> StakeholderGoals { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectDeliverableEntity>> Deliverables { get; set; } = [];
+    public MList<Lite<DeliverableEntity>> Deliverables { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
     public string? Requirement { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectRequirementEntity>> Requirements { get; set; } = [];
+    public MList<Lite<RequirementEntity>> Requirements { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
     public string? Constraint { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectConstraintEntity>> Constraints { get; set; } = [];
+    public MList<Lite<ConstraintEntity>> Constraints { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
     public string? Assumption { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectAssumptionEntity>> Assumptions { get; set; } = [];
+    public MList<Lite<AssumptionEntity>> Assumptions { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
     public string? Risk { get; set; }
@@ -115,8 +115,6 @@ public enum ProjectCharterMessage
     ScheduleAndMilestones,
     TimeFrame,
     ChangeHistory,
-    [Description("Select {0}")]
-    Select0,
     Summary,
     CharterTemplateNotFound,
     BaselineTitle,

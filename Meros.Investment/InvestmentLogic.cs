@@ -486,12 +486,11 @@ public static class InvestmentLogic
                         Name = e.ProjectName ?? e.Title,
                         Description = e.Description,
                         Manager = e.ProjectManager,
-                        IsInternal = true,
                         PlannedStartDate = e.PlannedStartDate,
                         PlannedEndDate = e.PlannedEndDate,
                     };
-                    project.Mixin<ProjectTaskMixin>().Prefix = "TFS";
-                    project.Mixin<ProjectTaskMixin>().WorkLogCommentMandatory = true;
+                    project.Mixin<DomainTaskMixin>().Prefix = DomainTaskMixin.CalculatePrefix(project.Name);
+                    project.Mixin<DomainTaskMixin>().WorkLogCommentMandatory = true;
 
                     project.Execute(ProjectOperation.Save);
 
@@ -526,20 +525,20 @@ public static class InvestmentLogic
                     var column = new ColumnEntity
                     {
                         Name = "To Do",
-                        Project = project.ToLite(),
+                        Domain = project.ToLite(),
                     }.Execute(ColumnOperation.Save);
 
                     var column2 = new ColumnEntity
                     {
                         Name = "Done",
-                        Project = project.ToLite(),
+                        Domain = project.ToLite(),
                         ArchiveTasksOlderThan = 10,
                     }.Execute(ColumnOperation.Save);
 
                     new BoardEntity
                     {
                         Name = "Board",
-                        Project = project.ToLite(),
+                        Domain = project.ToLite(),
                         Columns = new List<Lite<ColumnEntity>> { column.ToLite(), column2.ToLite() }.ToMList(),
                     }.Execute(BoardOperation.Save);
 

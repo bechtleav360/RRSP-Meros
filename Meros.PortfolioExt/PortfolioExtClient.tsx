@@ -3,32 +3,40 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import {
-  PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PortfolioApprovalEntity, PortfolioEvaluationCriteriaEntity,
+  PlannedBudgetEntity, PlannedBudgetMessage, PlannedCapacityEntity, PortfolioEvaluationCriteriaEntity,
   PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity,
-  ProjectInitiationRequestLiteModel, InitiationRequestOperation, ProjectPrioritizationEntity, ProjectPrioritizationOperation,
-  PortfolioApprovalOperation, PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel, PlanLevelColorConfigEntity, PlanLevel,
-  DomainRolePortfolioExtMixin, 
+  InitiationRequestOperation, ProjectPrioritizationEntity, ProjectPrioritizationOperation,
+  PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel,
+  DomainRolePortfolioExtMixin,
+  ProgramBusinessCaseEntity,
+  ProgramCharterEntity,
+  InitiationRequestPropertyEntity,
+  InitiationRequestQuery,
+  InitiationRequestMessage, 
 } from './Meros.PortfolioExt'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { DomainRolePortfolioMixin, PortfolioEntity, PortfolioQuery, ProgramEntity, ProgressType, ProjectEntity, ProjectPermission } from '../Meros.Project/Meros.Project';
+import { DomainRolePortfolioMixin, IDomainEntity, PortfolioEntity, PortfolioQuery, ProgramEntity, ProgressType, ProjectEntity, ProjectPermission, ProjectPortfolioMixin } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
-import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol';
+import { MeetingProtocolEntity, MilestoneEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
-import { toNumberFormat } from '@framework/Reflection';
+import { getTypeInfo, toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { classes } from '../../Framework/Signum/React/Globals';
-import { Entity, getMixin, getToString, Lite } from '@framework/Signum.Entities';
+import { Entity, getMixin, getToString, Lite, liteKey } from '@framework/Signum.Entities';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
 import { ImportComponent } from '../../Framework/Signum/React/ImportComponent';
 import { ajaxGet } from '../../Framework/Signum/React/Services';
 import { PlanningRoleEntity } from '../Meros.Planning/Base/Meros.Planning.Base';
-import { ProjectPlanEntity, ProjectWorkPackageEntity } from '../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
+import { PlanLevel, PlanLevelColorConfigEntity, ProjectPlanEntity, ProjectWorkPackageEntity } from '../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
 import { TypeContext } from '@framework/TypeContext';
 import { EntityLine } from '../../Framework/Signum/React/Lines';
 import { GoalEntity } from '../Meros.Planning/PSC/Meros.Planning.PSC';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
+import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
+import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
+import SelectorModal from '@framework/SelectorModal';
 
 export namespace PortfolioExtClient {
 
@@ -39,53 +47,103 @@ export namespace PortfolioExtClient {
     options.routes.push({ path: "/planOverview/:liteKey", element: <ImportComponent onImport={() => import("./Templates/PlanOverviewPage")} /> });
 
     Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { isCreable: 'Never', modalSize: 'xl' }));
-    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl', isCreable: 'Never'}));
+    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(InitiationRequestPropertyEntity, a => import('./Templates/InitiationRequestProperty')));
     Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
     Navigator.addSettings(new EntitySettings(PlannedCapacityEntity, a => import('./Templates/PlannedCapacity')));
     Navigator.addSettings(new EntitySettings(PlannedBudgetEntity, a => import('./Templates/PlannedBudget')));
     Navigator.addSettings(new EntitySettings(PortfolioRelationshipEntity, a => import('./Templates/PortfolioRelationship')));
-    Navigator.addSettings(new EntitySettings(PortfolioApprovalEntity, a => import('./Templates/PortfolioApproval')));
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
-    Navigator.addSettings(new EntitySettings(PlanLevelColorConfigEntity, m => import('./Templates/PlanLevelColorConfig'), { modalSize: 'md' }));
+    Navigator.addSettings(new EntitySettings(ProgramBusinessCaseEntity, m => import('./Templates/ProgramBusinessCase')));
+    Navigator.addSettings(new EntitySettings(ProgramCharterEntity, m => import('./Templates/ProgramCharter')));
+
+    Constructor.registerConstructor(InitiationRequestEntity, async props => {
+      var from = props?.fromDomain;
+
+      if (from == null) {
+        const type = ProgramEntity.isLite(props?.parentDomain) ? getTypeInfo(ProjectEntity) :
+          await SelectorModal.chooseType([
+            getTypeInfo(ProgramEntity),
+            getTypeInfo(ProjectEntity)
+          ], { title: InitiationRequestEntity.nicePropertyName(a => a.fromDomain) });
+
+        if (type == null)
+          return undefined;
+
+        from = await Finder.find<IDomainEntity>({ queryName: type }, { title: InitiationRequestEntity.nicePropertyName(a => a.fromDomain) });
+
+        if (from == null)
+          return undefined;
+      }
+
+      if (ProgramEntity.isLite(from))
+        return Operations.API.constructFromLite(from, InitiationRequestOperation.CreateInitiationRequestFromProgram).then(e => { if (e) Object.assign(e.entity, props); return e; });
+      else if (ProjectEntity.isLite(from))
+        return Operations.API.constructFromLite(from, InitiationRequestOperation.CreateInitiationRequestFromProject).then(e => { if (e) Object.assign(e.entity, props); return e; });
+      else
+        throw new Error("Unexpected " + from.EntityType);
+    });
+
+    SubsClient.registerSub(ProgramEntity, ProgramBusinessCaseEntity, prog => {
+      return Finder.fetchLites({
+        queryName: ProgramBusinessCaseEntity,
+        filterOptions: [{ token: ProgramBusinessCaseEntity.token(bc => bc.program), value: prog }]
+      }).then(list => {
+        var bc = list.singleOrNull();
+        if (bc)
+          return Navigator.API.fetchEntityPack(bc);
+        return Constructor.constructPack(ProgramBusinessCaseEntity, { program: prog });
+      });
+    });
+
+    SubsClient.registerSub(ProgramEntity, ProgramCharterEntity, prog => {
+      return Finder.fetchLites({
+        queryName: ProgramCharterEntity,
+        filterOptions: [{ token: ProgramCharterEntity.token(bc => bc.program), value: prog }]
+      }).then(list => {
+        var bc = list.singleOrNull();
+        if (bc)
+          return Navigator.API.fetchEntityPack(bc);
+        return Constructor.constructPack(ProgramCharterEntity, { program: prog });
+      });
+    });
 
     DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.composition, ProjectPrioritizationEntity.tryPropertyRoute(a => a.portfolio));
     DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.definition, PortfolioRelationshipEntity.tryPropertyRoute(a => a.source));
-    DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.realisation, PlannedBudgetEntity.tryPropertyRoute(a => a.source));
-
-    Constructor.registerConstructor(InitiationRequestEntity, props => InitiationRequestEntity.New({ type: 'StandaloneProject', ...props }));
+    DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.realisation, PlannedBudgetEntity.tryPropertyRoute(a => a.domain));
 
     Constructor.registerConstructor(PlannedCapacityEntity, async props => {
 
-      var source = props?.source;
+      var domain = props?.domain;
       var parent: Lite<Entity> | null = null;
 
-      if (source == null)
+      if (domain == null)
         return undefined;
-      if (PortfolioEntity.isLite(source)) {
-        parent = await Finder.inDB(source, PortfolioEntity.token(p => p.entity.parentPortfolio));
+
+      if (PortfolioEntity.isLite(domain)) {
+        parent = await Finder.inDB(domain, PortfolioEntity.token(p => p.entity.parentPortfolio));
         if (parent == null)
-          return PlannedCapacityEntity.New({ source: source });
+          return PlannedCapacityEntity.New({ domain: domain });
+      } else if (ProgramEntity.isLite(domain)) {
+        parent = await Finder.inDB(domain, ProgramEntity.token(p => p.entity.portfolio));
       }
-      else if (InitiationRequestEntity.isLite(source)) {
-        var model = source.model as ProjectInitiationRequestLiteModel;
-        if (model.type == 'ProjectInsideProgram')
-          parent = await Finder.inDB(source, InitiationRequestEntity.token(p => p.entity.parentProgramInitiationRequest));        
-        else
-          parent = await Finder.inDB(source, InitiationRequestEntity.token(p => p.entity.portfolio));
+      else if (ProjectEntity.isLite(domain)) {
+        parent = await Finder.inDB(domain, ProjectEntity.token(p => p.entity).mixin(ProjectPortfolioMixin).append(a => a.parentDomain));
       }
       else
-        throw `Unsupported source type ${typeof source}`;
+        throw `Unsupported source type ${typeof domain}`;
 
       var parentCapacity = await Finder.find<PlannedCapacityEntity>({
         queryName: PlannedCapacityEntity,
-        filterOptions: [{ token: PlannedCapacityEntity.token(pc => pc.source), value: parent }]
+        filterOptions: [{ token: PlannedCapacityEntity.token(pc => pc.domain), value: parent }]
       }, { searchControlProps: { create: false } });
 
       if (!parentCapacity)
         return undefined;
       var entity = await Navigator.API.fetch(parentCapacity);
+
       return PlannedCapacityEntity.New({
-        source: source,
+        domain: domain,
         parent: parentCapacity,
         role: entity.role,
         startDate: entity.startDate,
@@ -102,7 +160,7 @@ export namespace PortfolioExtClient {
       isApplicable: qt => qt.type.name == ProgressType.typeName,
       formatter: qt => {
         return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}>
-          <FontAwesomeIcon icon={"circle"} />
+          <FontAwesomeIcon icon={"circle"} title={cell} />
         </div> : undefined, false, "centered-cell");
       }
     });
@@ -138,38 +196,34 @@ export namespace PortfolioExtClient {
           }
 
           const formattedProgress = formatter.format(progress);
-
-          return <div className='d-flex' onClick={handleClick} style={{ cursor: 'pointer' }}>
-            <div className="progress" style={{ width: 80, height: 13 }} title={formattedProgress} onClick={handleClick} >
-              <div className="progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} onClick={handleClick} style={{
-                width: `${width}%`,
-                backgroundColor: progress < 0 ? 'red' : progress > 1 ? 'var(--bs-info)' : 'var(--bs-success)'
-              }} >{formattedProgress}</div>
-            </div>
-          </div>;
+          return (
+            <button
+              type="button"
+              className="d-flex border-0 bg-transparent p-0"
+              onClick={handleClick}
+              aria-label={`Progress: ${formattedProgress}`}>
+              <div className="progress" style={{ width: 80, height: 13 }}>
+                <div
+                  className="progress-bar"
+                  role="progressbar"
+                  aria-valuenow={progress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  style={{
+                    width: `${width}%`,
+                    backgroundColor: progress < 0 ? 'red' : progress > 1 ? 'var(--bs-info)' : 'var(--bs-success)',
+                  }}>
+                  {formattedProgress}
+                </div>
+              </div>
+            </button>
+          );
         }
           , false, "centered-cell");
       }
     });
 
-    Finder.addSettings({
-      queryName: GoalEntity,
-      formatters: {
-        'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
-          <div style={{ textAlign: 'center' }}>
-            <a href='#' title={MeetingProtocolEntity.nicePluralName()}
-              onClick={e => {
-                e.preventDefault();
-                Finder.explore({
-                  queryName: MeetingProtocolEntity,
-                  filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
-                });
-              }}>
-              <FontAwesomeIcon icon='handshake' color='gray' />
-            </a>
-          </div>, false)
-      }
-    });
+
 
     Finder.formatRules.push({
       name: "OKRProgress",
@@ -227,24 +281,7 @@ export namespace PortfolioExtClient {
     });
 
 
-    Finder.addSettings({
-      queryName: InitiationRequestEntity,
-      formatters: {
-        'Shortcuts': new Finder.CellFormatter((a, ctx) => !a ? undefined :
-          <div style={{ textAlign: 'center' }}>
-            <a href='#' title={MeetingProtocolEntity.nicePluralName()}
-              onClick={e => {
-                e.preventDefault();
-                Finder.explore({
-                  queryName: MeetingProtocolEntity,
-                  filterOptions: [{ token: MeetingProtocolEntity.token(mp => mp.domain), value: ctx.row.entity, frozen: true }]
-                });
-              }}>
-              <FontAwesomeIcon icon='handshake' color='gray' />
-            </a>
-          </div>, false)
-      }
-    });
+
 
     Finder.addSettings({
       queryName: PortfolioQuery.Domains,
@@ -254,49 +291,31 @@ export namespace PortfolioExtClient {
       allowCreate: false,
     });
 
-    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateProject, {
-      hideOnCanExecute: true,
-      icon: 'circle-right',
-      color: 'info',
-      commonOnClick: async oc => {
-        return oc.defaultClick().then(r => {
-          if (oc instanceof EntityOperationContext)
-            oc.frame?.onClose()
-        });
-      },
-      contextualFromMany: {
-        isVisible: e => !e.canExecute,
-        onClick: async oc => {
-          return oc.defaultClick();
-        }
-      },
+    Finder.addSettings({
+      queryName: InitiationRequestQuery.InitRequestParents,
+      defaultFilters: [],
+    })
+
+
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateInitiationRequestFromProgram, {
+      isVisible: ()=> false,
     }));
 
-    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.SelectProject, {
-      hideOnCanExecute: true,
-      icon: 'magnifying-glass',
-      color: 'info',
-      commonOnClick: async oc => {
-        var project = await AutoLineModal.show({
-          propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.assignedProject),
-          label: null,
-          allowEmptyValue: false,
-          modalSize: "md",
-          
-        });
-        return project && oc.defaultClick(project).then(r => {
-          if (oc instanceof EntityOperationContext)
-            oc.frame?.onClose()
-        });
-      },
-    }));
 
-    Operations.addSettings(new EntityOperationSettings(PortfolioApprovalOperation.FinishApproval, {
-      hideOnCanExecute: true,
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateInitiationRequestFromProject, {
+      isVisible: () => false,
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.PrioritzeProjects, {
       group: null,
+    }));
+
+
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Rollback, {
+      hideOnCanExecute: true,
+      icon: 'undo',
+      color: 'warning',
+     
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.Approve, {
@@ -321,10 +340,25 @@ export namespace PortfolioExtClient {
       },
     }));
 
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.BackToManager, {
+      hideOnCanExecute: true,
+      icon: <FontAwesomeIcon icon='paper-plane' flip={"horizontal"} className="fa-fw icon" />,
+      color: 'warning',
+      outline: false,
+      commonOnClick: async oc => {
+        var message = await AutoLineModal.show({
+          message: ProjectInitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheManager.niceToString(),
+          propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.messageForManager),
+        });
+        return oc.defaultClick(message);
+      }
+    }));
+
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Request, {
       hideOnCanExecute: true,
       icon: 'paper-plane',
-      color: 'primary',
+      color: 'info',
+      outline: false,
     }));
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.StartEvaluation, {
@@ -340,21 +374,18 @@ export namespace PortfolioExtClient {
     }));
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Approve, {
-      isVisible: e => e.entity.type == 'ProjectInsideProgram',
       hideOnCanExecute: true,
       icon: 'check',
       color: 'success',
     }));
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Suspend, {
-      isVisible: e => e.entity.type == 'ProjectInsideProgram',
       hideOnCanExecute: true,
       icon: 'pause-circle',
       color: 'warning',
     }));
 
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Decline, {
-      isVisible: e => e.entity.type == 'ProjectInsideProgram',
       hideOnCanExecute: true,
       icon: 'times',
       color: 'danger',
@@ -362,7 +393,7 @@ export namespace PortfolioExtClient {
         const reason = await askDeclineReason();
         return !reason ? undefined : oc.defaultClick(reason).then(r => {
           if (oc instanceof EntityOperationContext)
-            oc.frame?.onClose()
+            oc.frame?.onClose?.()
         });
       },
     }));
@@ -376,16 +407,15 @@ export namespace PortfolioExtClient {
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Delete, {
       hideOnCanExecute: true,
     }));
-
-    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.CreateProgram, {
-      hideOnCanExecute: true,
-    }));
-
   }
 
   export namespace API {
     export function getPlanOverviewInfo(litekey: string): Promise<PlanOverviewInfo[]> {
       return ajaxGet({ url: `/api/wp/getPlanOverviewInfo/${litekey}` });
+    }
+
+    export function getCustomProperties(lite: Lite<IDomainEntity>): Promise<InitiationRequestPropertyEntity[]> {
+      return ajaxGet({ url: `/api/domain/customProperties/${liteKey(lite)}` });
     }
   }
 
@@ -433,14 +463,13 @@ export function BudgetCell(p: { cell: BudgetDTO }): React.JSX.Element {
 }
 
 function PlanningRoleCapacity(p: { ctx: TypeContext<PlanningRoleEntity> }) {
-  var initialRequest = Finder.useInDB(p.ctx.value.project, ProjectEntity.token(p => p.entity).expression("InitiationRequest"), [p.ctx.value.project]);
-  if (initialRequest == null)
-    return null;
   var mixin = getMixin(p.ctx.value, PlanningRolePlannedCapacityMixin);
   return <EntityLine ctx={p.ctx.subCtx(PlanningRolePlannedCapacityMixin).subCtx(s => s.capacity, { labelColumns: 4 })}
     findOptions={{
       queryName: PlannedCapacityEntity,
-      filterOptions: [{ token: PlannedCapacityEntity.token(c => c.source), value: initialRequest, frozen: true }]
+      filterOptions: [
+        { token: PlannedCapacityEntity.token(c => c.domain), value: p.ctx.value.project, frozen: true }
+      ]
     }} onChange={e => {
       if (mixin.capacity) {
         p.ctx.value.name = getToString((mixin.capacity.model as PlannedCapacityLiteModel).role);
@@ -481,7 +510,6 @@ interface BudgetDTO {
   allocated: number
 }
 
-
 export interface PlanOverviewInfo {
   lite: Lite<ProjectEntity> | Lite<ProgramEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity>;
   parent: Lite<ProjectEntity> | Lite<ProgramEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity> | null;
@@ -489,6 +517,7 @@ export interface PlanOverviewInfo {
   endDate: string;
   progress: number;
   level: PlanLevel;
+  milestones: MilestoneEntity[];
   projectPlan: Lite<ProjectPlanEntity> | null;
   depth: number;
 }

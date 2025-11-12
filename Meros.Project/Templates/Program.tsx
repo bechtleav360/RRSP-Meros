@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, AutoLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { Tabs } from 'react-bootstrap';
 import { ProgramEntity } from '../Meros.Project';
 
@@ -8,15 +8,29 @@ export default function Program(p: { ctx: TypeContext<ProgramEntity> }): React.J
 
   return (
     <div>
+
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(p => p.name)} />
-          <AutoLine ctx={ctx.subCtx(p => p.averageDailyRate)} />
-        </div>
-        <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(s => s.portfolio)} readOnly />
         </div>
+        <div className="col-sm-6">
+          <EntityLine ctx={ctx.subCtx(p => p.manager)} />
+
+          <div className="row">
+            <div className="col-sm-4">
+          <AutoLine ctx={ctx.subCtx(p => p.plannedStartDate)} />
+            </div>
+            <div className="col-sm-4">
+          <AutoLine ctx={ctx.subCtx(p => p.plannedEndDate)} />
+            </div>
+            <div className="col-sm-4">
+          {ProgramEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctx.subCtx(p => p.averageDailyRate)} />}
+            </div>
+          </div>
+        </div>
       </div>
+
       <Tabs id="appTabs" >
       </Tabs>
     </div>

@@ -65,6 +65,10 @@ public static class ProjectLogic
         As.Expression(() => e.Domains().Where(d => d is ProjectEntity).Select(d => (ProjectEntity)d));
 
     [AutoExpressionField]
+    public static IQueryable<ProjectEntity> ActiveProjects(this UserEntity e) =>
+        As.Expression(() => e.Domains().Where(d => d is ProjectEntity && ((ProjectEntity)d).State == ProjectState.Active).Select(d => (ProjectEntity)d));
+
+    [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
             dm.Role!.Entity.Project == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
@@ -72,10 +76,6 @@ public static class ProjectLogic
     [AutoExpressionField]
     public static bool IsAdmin(this ProjectEntity proj) =>
         As.Expression(() => proj.AdminUsers().Any(u => u.Is(UserEntity.Current)));
-
-    [AutoExpressionField]
-    public static IQueryable<UserEntity> InvolvedUsers(this ProjectEntity proj) =>
-       As.Expression(() => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(proj.ToLite()) && !pm.Deleted && pm.OnlyForAccess == false).Select(a => a.User.Entity));
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder, Func<Lite<DomainRoleEntity>?> getPMRoleConfig, Func<Lite<DomainRoleEntity>?> getMemberRoleConfig)
     {
@@ -106,7 +106,7 @@ public static class ProjectLogic
 
         QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
         QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
-        QueryLogic.Expressions.Register((ProjectEntity p) => p.InvolvedUsers(), ProjectMessage.InvolvedUsers);
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActiveProjects(), ProjectMessage.ActiveProjects);
 
         FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
 

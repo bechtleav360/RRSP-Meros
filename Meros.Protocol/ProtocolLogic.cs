@@ -64,6 +64,13 @@ public static class ProtocolLogic
                         QueryLogic.Queries.QueryDescription(typeof(MeetingProtocolEntity)),
                         typeof(MeetingProtocolHtmlModel)));
 
+
+    [AutoExpressionField]
+    public static IQueryable<ProtocolPointEntity> ProtocolPoints(this UserEntity u) =>
+        As.Expression(() => Database.Query<ProtocolPointEntity>()
+            .Where(pp => pp.Responsible is Lite<MemberEntity> && ((Lite<MemberEntity>)pp.Responsible).Entity.User.Is(u) &&
+            (pp.State == ProtocolPointState.Open || pp.State == ProtocolPointState.InProgress)));
+
     [AutoExpressionField]
     public static bool IsWatched(this ProtocolPointEntity pp) =>
         As.Expression(() => Database.Query<WatchedProtocolPointEntity>().Any(wpp => wpp.ProtocolPoint.Is(pp) && wpp.User.Is(UserEntity.Current)));
@@ -81,7 +88,7 @@ public static class ProtocolLogic
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(domain.ToLite()) && !dm.Deleted && dm.Role!.Entity.Mixin<DomainRoleProtocolMixin>().Protocol == AccessLevel.Write).Select(a => a.User));
 
     [AutoExpressionField]
-    public static IQueryable<MeetingProtocolEntity> MeetingProtocols(this ProjectEntity pr) =>
+    public static IQueryable<MeetingProtocolEntity> MeetingProtocols(this IDomainEntity pr) =>
         As.Expression(() => Database.Query<MeetingProtocolEntity>().Where(a => a.Domain.Is(pr)));
 
     [AutoExpressionField]
@@ -140,7 +147,7 @@ public static class ProtocolLogic
             .WithUniqueIndex(a => new { a.Domain, a.Type, a.Index })
             .WithUniqueIndexMList(a => a.Agenda, mle => new { mle.Parent, mle.Element.Index }, a => a.Element.Updating == false) //Makes problems when updating
             .WithUniqueIndexMList(a => a.Participants, mle => new { mle.Parent, mle.Element.Member })
-            .WithExpressionFrom((ProjectEntity pr) => pr.MeetingProtocols())
+            .WithExpressionFrom((IDomainEntity pr) => pr.MeetingProtocols())
             .WithExpressionTo(pr => pr.ProtocolPoints())
             .WithQuery(() => e => new
             {
@@ -202,6 +209,7 @@ public static class ProtocolLogic
               .WithUniqueIndex(a => new { a.MeetingProtocol, a.AgendaIndex, a.SubIndex }, a => a.Updating == false)
               .WithUniqueIndex(a => new { a.Domain, a.AgendaIndex, a.SubIndex }, a => a.MeetingProtocol == null)
               .WithExpressionTo(p => p.WatchingUsers())
+              .WithExpressionFrom((UserEntity u) => u.ProtocolPoints())
               .WithExpressionFrom((ProjectEntity p) => p.ProtocolPoints())
               .WithQuery(() => DynamicQueryCore.Auto(Database.Query<ProtocolPointEntity>().Select(e => new
               {
@@ -279,7 +287,7 @@ public static class ProtocolLogic
     {
         DomainRoleLogic.RegisterDomain<MeetingProtocolEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
         DomainRoleLogic.RegisterDomain<ProtocolPointEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
-        DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Project, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
+        DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
         DomainRoleLogic.RegisterDomain<ProtocolTemplateEntity>(pt => pt.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
 
         TypeConditionLogic.Register(ProtocolCondition.Confidential, (MeetingProtocolEntity pro) => pro.Domain is Lite<ProjectEntity> && pro.IsConfidential && !pro.Participants.Any(p => p.Member is MemberEntity && ((MemberEntity)p.Member).User.Is(UserEntity.Current)));

@@ -47,7 +47,7 @@ export const MilestoneEmbedded: Type<MilestoneEmbedded> = new Type<MilestoneEmbe
 export interface MilestoneEmbedded extends Entities.EmbeddedEntity {
   Type: "MilestoneEmbedded";
   milestone: string;
-  targetDate: string /*DateOnly*/;
+  targetDate: string /*DateOnly*/ | null;
   actualDate: string /*DateOnly*/ | null;
 }
 
@@ -182,7 +182,7 @@ export interface StatusReportEntity extends Entities.Entity {
 }
 
 export namespace StatusReportOperation {
-  export const NewStatusReport : Operations.ConstructSymbol_From<StatusReportEntity, Project.ProjectEntity> = registerSymbol("Operation", "StatusReportOperation.NewStatusReport");
+  export const NewStatusReport : Operations.ConstructSymbol_From<StatusReportEntity, Project.IDomainEntity> = registerSymbol("Operation", "StatusReportOperation.NewStatusReport");
   export const Clone : Operations.ConstructSymbol_From<StatusReportEntity, StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Clone");
   export const Save : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Save");
   export const RecalculateTimeAndCost : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.RecalculateTimeAndCost");

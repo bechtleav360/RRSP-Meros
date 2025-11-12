@@ -152,9 +152,9 @@ export namespace AgreementClient {
 
         <span>
           {AgreementMessage.AddAComment.niceToString()}
-          <a href="#" className="mx-2">
+          <LinkButton className="mx-2">
             <FontAwesomeIcon icon="info-circle" title="syntax" className="me-1" />
-          </a>
+          </LinkButton>
         </span>
       </OverlayTrigger>
     );
