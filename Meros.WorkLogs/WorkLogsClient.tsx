@@ -8,7 +8,7 @@ import { Finder } from '@framework/Finder';
 import { Constructor } from '@framework/Constructor';
 import { Operations, AlternativeOperationSetting, EntityOperationContext, EntityOperationSettings, ContextualOperationContext, ContextualOperationSettings } from '@framework/Operations';
 import { ImportComponent } from '@framework/ImportComponent';
-import { Lite, toLite, getToString, is, SearchMessage, JavascriptMessage } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, is, SearchMessage, JavascriptMessage, getMixin } from '@framework/Signum.Entities';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import SelectorModal from '@framework/SelectorModal';
 import { getQueryKey, newLite, PropertyRoute, toNumberFormat } from '@framework/Reflection';
@@ -19,7 +19,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
 import { ProjectClient } from '../Meros.Project/ProjectClient';
-import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, SyncWorkPlanModel, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
+import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, SyncWorkPlanModel, TaskWorkLogMixin, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
 import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
@@ -41,9 +41,11 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { FilterFieldMessage } from '../../Framework/Signum/React/Signum.DynamicQuery.Tokens';
 import { StyleContext } from '@framework/TypeContext';
 import { useAPI } from '../../Framework/Signum/React/Hooks';
-import { FormGroup } from '../../Framework/Signum/React/Lines';
+import { CheckboxLine, EntityDetail, EntityStrip, FormGroup, NumberLine } from '../../Framework/Signum/React/Lines';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
+
+const TaskWorklog = React.lazy(() => import('./Templates/TaskWorklog'));
 
 export namespace WorkLogsClient {
 
@@ -174,27 +176,7 @@ export namespace WorkLogsClient {
 
     Navigator.getSettings(TaskEntity)!.overrideView((rep) => {
       if (!rep.ctx.value.isNew && ProjectEntity.isLite(rep.ctx.value.domain)) {
-        if (Finder.isFindable(BillingRuleEntity.typeName, false, rep.ctx.value.domain)) {
-          rep.insertAfterLine(u => u.dueDate, ctx => [
-            <>
-              <hr />
-              <div className="lead">{ProjectMessage.Billing.niceToString()}</div>
-              <CurrentBillableRulePickUser ctx={ctx} task={ctx.value} refreshCount={ctx.frame?.refreshCount} setRefreshCount={() => ctx.parent.frame?.entityComponent?.forceUpdate()} />
-            </>
-          ]);
-        }
-        rep.insertAfterLine(u => u.dueDate, ctx => [<SearchValueLine ctx={ctx} create
-          findOptions={{
-            queryName: WorkLogEntity,
-            includeDefaultFilters: false,
-            filterOptions: [
-              { token: WorkLogEntity.token(a => a.task), value: ctx.value, frozen: true },
-              { token: WorkLogEntity.token(a => a.entity).expression("IsExtension"), value: false, frozen: true }
-            ]
-          }}
-          valueToken={WorkLogEntity.token(a => a.duration).sum()}
-          label={() => WorkLogEntity.nicePluralName()} />
-        ]);
+        rep.insertAfterLine(u => u.dueDate, ctx => [<TaskWorklog ctx={ctx} />]);
       }
     });
     AlertToast.icons[WorkLogAlert.WorkLogCreatedForYour.key!] = <FontAwesomeIcon aria-hidden={true} icon="hourglass" color={ProjectClient.green} />;

@@ -96,7 +96,7 @@ export function VideoThumbnail(p: { video: VideoEntity, isNew: boolean, selected
       className={classes("card video-shadow", "p-3 my-2 mx-3", p.selected && "selected")}
       style={{ display: "flex", position: "relative", cursor: "pointer" }}
       onClick={() => handleClickVideo(vi)}>
-      <img src={AppContext.toAbsoluteUrl("/api/videothumbnail/" + vi.id)} style={{ width: "160px", height: "90px" }} />
+      <img src={AppContext.toAbsoluteUrl("/api/videothumbnail/" + vi.id)} style={{ width: "160px", height: "90px" }} alt="Video view"/>
       <div className="px-2">
         <h5>{vi.name}</h5>
         <small>{vi.shortDescription}</small>

@@ -9,6 +9,7 @@ import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { StakeholderMap, CellContext } from './StakeholderMap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import * as AppContext from "@framework/AppContext"
+import { liteKey, toLite } from '@framework/Signum.Entities';
 
 export default function StakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | null {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
@@ -24,7 +25,8 @@ export default function StakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }
         <button type="button" className='btn btn-sm btn-outline-secondary'
           onClick={e => {
             e.preventDefault();
-            AppContext.navigate(`/stakeholderManagement/${ctx.value.id}`)
+
+            AppContext.navigate(`/stakeholderManagement/${liteKey(toLite(ctx.value))}`)
           }}
         >
           <FontAwesomeIcon aria-hidden={true} icon="users" color="lightblue" className='me-1' />

@@ -87,7 +87,7 @@ export default function SprintViewerPage(): React.JSX.Element {
         { token: MilestoneEntity.token(m => m.domain.id), value: projectId },
       ]
     })
-    , [projectId])?.groupBy(m => m.targetDate).toObject(gr => gr.key, gr => gr.elements.length);
+    , [projectId])?.groupBy(m => m.targetDate!).toObject(gr => gr.key, gr => gr.elements.length);
 
   var events = useAPI(() =>
     Finder.fetchEntities({

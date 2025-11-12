@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { WorkLogMessage } from '../Meros.WorkLogs';
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
+import MessageModal from '@framework/Modals/MessageModal';
 import { WorkLogsClient } from '../WorkLogsClient';
 
 export default function WorkLogWarning(): React.JSX.Element | null {

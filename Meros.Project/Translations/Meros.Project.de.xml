@@ -128,7 +128,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ExternalMemberEntity" Description="externe Mitglied" PluralDescription="Externe Mitglieder" Gender="n">
+  <Type Name="ExternalMemberEntity" Description="externes Mitglied" PluralDescription="Externe Mitglieder" Gender="n">
     <Member Name="Abbreviation" Description="Abkürzung" />
     <Member Name="Company" Description="Unternehmen" />
     <Member Name="Deleted" Description="Gelöscht" />
@@ -573,7 +573,7 @@
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
     <Member Name="MyProjects" Description="Meine Projekte" />
     <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
-    <Member Name="No0AssignedToYou" Description="Ihnen ist keine {0} zugewiesen" />
+    <Member Name="No0AssignedToYou" Description="Ihnen sind keine {0} zugewiesen" />
     <Member Name="OldISOReportOlderThan6Month" Description="Alter ISO-Bericht (kein Bericht oder älter als 6 Monate)" />
     <Member Name="OnlyActive" Description="Nur aktive" />
     <Member Name="OnlyForMe" Description="Nur für mich" />

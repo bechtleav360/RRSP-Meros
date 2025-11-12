@@ -28,7 +28,7 @@ import { OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
 import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
-import { OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
+import { OulookEventInfoEmbedded, SortTasksBy, TaskBudgetMessage, TaskWorkLogMixin, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectState } from '../../Meros.Project/Meros.Project'
 import { DomainTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
@@ -40,7 +40,7 @@ import { OrderPositionEntity, OrderProjectEntity, OrderTimeCategoryEntity } from
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { LocalStorageCall, TeamsImporterModal } from './TeamCallsImporter'
 import SelectorModal from '@framework/SelectorModal'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { LinkButton } from '@framework/Basics/LinkButton'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.JSX.Element {
 
@@ -174,6 +174,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
     return str ? JSON.parse(str) as LocalStorageCall[] : undefined;
   }, [p.ctx.value.date, teamsVersion]);
 
+  var tm = task && getMixin(task, TaskWorkLogMixin);
+
   return (
     <div style={{ width: "fint-content" }} >
       <div className="row">
@@ -238,8 +240,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
                   }}>{SortTasksBy.niceToString(stb)}</Dropdown.Item>)}
               </DropdownButton>
             </div>
-            {task?.budget && workedHours != null && <div style={{ color: workedHours / task.budget.hours >= 0.8 ? "orange" : "green" }}>
-              {TaskMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, task.budget.hours, toNumberFormat("0.00").format(task.budget.hours - (workedHours ?? 0)))}
+            {task && tm && tm.budget && workedHours != null && <div style={{ color: workedHours / tm.budget.hours >= 0.8 ? "orange" : "green" }}>
+              {TaskBudgetMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, tm.budget.hours, toNumberFormat("0.00").format(tm.budget.hours - (workedHours ?? 0)))}
             </div>}
             <OrderPositionInfo task={ctx.value.task} user={ctx.value.user} deps={[ctx.value.ticks]} />
           </>} />

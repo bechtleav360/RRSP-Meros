@@ -46,7 +46,7 @@ public partial class JIRASynchronizer
 
                 var id = oldAttachments.Values.Where(oa => oa!.File.FileName == fileName && oa.Task.Is(task)).Select(oa => oa.Id).SingleEx();
 
-                return "<img data-attachment-id =\"" + id + "\"/>"; 
+                return "<img data-attachment-id =\"" + id + "\" alt=\"" + fileName + "\"/>"; 
             }
         });
 

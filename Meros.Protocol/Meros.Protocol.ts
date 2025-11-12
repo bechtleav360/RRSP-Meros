@@ -91,7 +91,7 @@ export interface MilestoneEntity extends Entities.Entity {
   Type: "Milestone";
   domain: Entities.Lite<Project.IDomainEntity>;
   name: string;
-  targetDate: string /*DateOnly*/;
+  targetDate: string /*DateOnly*/ | null;
   description: string | null;
   order: number;
 }
