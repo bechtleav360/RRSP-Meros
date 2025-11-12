@@ -617,7 +617,7 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }): React.JS
   if (milestone == null)
     return null;
 
-  var date = DateTime.fromISO(milestone.date).toLocaleString();
+  var date = DateTime.fromISO(milestone.date!).toLocaleString();
   if (cryptoKey === null)
     return (<span >{milestone.name} {date}</span>);
 

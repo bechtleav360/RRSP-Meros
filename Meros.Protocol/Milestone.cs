@@ -12,7 +12,8 @@ public class MilestoneEntity : Entity, ICanBeOrdered
     [StringLengthValidator(Max = 150)]
     public string Name { get; set; }
 
-    public DateOnly TargetDate { get; set; }
+    [NotNullValidator]
+    public DateOnly? TargetDate { get; set; }
 
     [StringLengthValidator(MultiLine =true)]
     public string? Description { get; set; }
