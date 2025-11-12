@@ -24,7 +24,7 @@ public partial class JIRASynchronizer
             {
                 Domain = this.project.ToLite(),
                 User = u,
-                Role = ProjectLogic.DefaultMemberRole
+                Role = ProjectLogic.DefaultMemberRole!
             }).SaveList().Count;
 
             var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User) && !pm.DontDeleteOnSync).ToList();
