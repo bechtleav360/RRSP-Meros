@@ -306,8 +306,9 @@ function SkillGroupList(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, on
             }} />
         )
       }
-      <LinkButton className="sf-line-button sf-create" onClick={sync e => {
-        Finder.find<SkillGroupEntity>({
+      <LinkButton href="#" className="sf-line-button sf-create" onClick={async e => {
+        e.preventDefault();
+        const skillGroup = await Finder.find<SkillGroupEntity>({
           queryName: SkillGroupEntity,
           filterOptions: [
             {
@@ -448,7 +449,8 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
         </div>)
 
       }
-      <LinkButton  className="sf-line-button sf-create" onClick={e => {
+      <LinkButton href="#"  className="sf-line-button sf-create" onClick={e => {
+        e.preventDefault();
         Finder.find<SkillAlternativesGroupEntity>({
           queryName: SkillAlternativesGroupEntity,
           filterOptions: [
@@ -464,7 +466,7 @@ function SkillGroup(p: { ctx: TypeContext<MList<SkillWithGroupEmbedded>>, group:
               setAltGroups([...altGroups, ag]);
           });
       }}>
-        {EntityBaseController.getCreateIcon()} Add group of alternative skills
+        {EntityBaseController.getCreateIcon()} Add group of alternative skills  
       </LinkButton>
     </div>
   );
