@@ -9,23 +9,27 @@ export function WizardHeaderEnum<TEnum extends string>(p: {
   enumType: EnumType<TEnum>;
   currentValue: TEnum;
   onStepClick?: (step: TEnum) => void;
+  clickable?: boolean;
 }): React.ReactElement {
 
   const values = p.enumType.values();
 
   const currentIndex = values.indexOf(p.currentValue);
+  const clickable = p.clickable ?? true;
   return <WizardHeader values={values} currentIndex={currentIndex}
-    onStepClick={p.onStepClick ? ((index) => p.onStepClick!(values[index])) : undefined} />
+    onStepClick={p.onStepClick && clickable ? ((index) => p.onStepClick!(values[index])) : undefined} clickable={clickable} />
 }
 
 export function WizardHeader(p: {
   values: React.ReactNode[];
   currentIndex: number;
   onStepClick?: (step: number) => void;
+  clickable?: boolean;
 }): React.ReactElement {
 
 
   const { size, setContainer } = useSize();
+  const clickable = p.clickable ?? true;
 
   //   const getProgressPercentage = () => {
   //     const progressRatio = (p.currentIndex) / (p.values.length - 1);
@@ -57,7 +61,8 @@ export function WizardHeader(p: {
           className={classes(
             "pmflex-step",
             p.currentIndex === index ? "active" :
-              p.currentIndex > index ? "completed" : null
+              p.currentIndex > index ? "completed" : null,
+            !clickable && "non-clickable"
           )}
           aria-current={p.currentIndex === index ? "step" : undefined}
           aria-label={`${index + 1} ${step}`}
