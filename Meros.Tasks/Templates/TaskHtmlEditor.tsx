@@ -13,9 +13,10 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { LexicalEditor } from "lexical";
 import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
-import { ImageConverter, ImageInfo } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageConverter';
 import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
 import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension';
+import { ImageHandlerBase, ImageInfo } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageHandlerBase';
+import { ImageNodeBase } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageNodeBase';
 
 export default function TaskHtmlEditor(p: {
   ctx: TypeContext<string | undefined | null>;
@@ -27,7 +28,7 @@ export default function TaskHtmlEditor(p: {
     <ErrorBoundary>
       <HtmlEditorLine ctx={p.ctx} readOnly={p.readonly} innerRef={p.innerRef} plugins={[
         new LinkExtension(),
-        new ImageExtension(new AttachmentImageConverter())
+        new ImageExtension(TaskImageNode)
       ]} />
     </ErrorBoundary>
   );
@@ -46,7 +47,7 @@ export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAtt
           small
           plugins={[
             new LinkExtension(),
-            new ImageExtension(new AttachmentImageConverter())
+            new ImageExtension(TaskImageNode)
         ]} />
       </ErrorBoundary>
     </div>
@@ -55,9 +56,8 @@ export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAtt
 
 
 
-export class AttachmentImageConverter implements ImageConverter {
+export class TaskImageConverter implements ImageHandlerBase {
 
-  dataImageIdAttribute = "data-attachment-id";
   pr: PropertyRoute;
   constructor() {
     this.pr = AttachmentEntity.propertyRouteAssert(a => a.file);
@@ -121,5 +121,24 @@ export class AttachmentImageConverter implements ImageConverter {
     }
 
     return undefined;
+  }
+}
+
+export class TaskImageNode extends ImageNodeBase {
+  static {
+    this.converter = new TaskImageConverter();
+    this.dataImageIdAttribute = "data-attachment-id";
+  }
+
+  static getType(): string {
+    return "task-image";
+  }
+
+  static clone(node: TaskImageNode): TaskImageNode {
+    return new TaskImageNode(node.imageInfo, node.__key);
+  }
+
+  static importJSON(serializedNode: ImageInfo): TaskImageNode {
+    return new TaskImageNode(serializedNode);
   }
 }

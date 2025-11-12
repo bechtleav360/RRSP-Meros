@@ -41,7 +41,7 @@ export default function VideoPage(): React.JSX.Element {
       </h1>
 
       {mainVideo == null ? null : mainVideo.content ? <div className="mt-4" >
-        <CustomHtmlViewer text={mainVideo.content} imagePr={DocumentationImageEntity.propertyRouteAssert(a => a.file)} />
+        <CustomHtmlViewer text={mainVideo.content} />
       </div> : mainVideo.video?.fileName.toLowerCase().endsWith("pdf") ? <PdfViewer doc={mainVideo} /> :
         <div className="row">
           <div className="col-sm-8">
