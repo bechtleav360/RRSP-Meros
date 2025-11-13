@@ -1,22 +1,29 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
-import { CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation, ExperienceEntity, PracticeEntity, SalaryRangeEntity, SkillEntity, SkillLiteModel, SkillOperation, SkillState, TrainingEntity, TrainingOperation, UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity } from './Meros.Career';
+import {
+  CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation,
+  ExperienceEntity,
+  SkillEntity, SkillLiteModel, SkillOperation, SkillPermission, SkillState,
+  TrainingEntity, TrainingOperation,
+  UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity
+} from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { Finder } from "@framework/Finder";
 import { SkillLevelTooltip, SkillLevelMaster, SkillLevelUser, SkillLevelUserSide } from "./Skills/SkillLevel";
-import { EngineMessage, EntityControlMessage, getMixin, Lite } from "@framework/Signum.Entities";
+import { EngineMessage, getMixin, Lite, Entity } from "@framework/Signum.Entities";
 import { UserEntity } from "@extensions/Signum.Authorization/Signum.Authorization";
-import { CellOperationContext, ContextualOperationContext, EntityOperationContext, EntityOperationSettings, Operations } from "@framework/Operations";
-import Experience from "./Skills/Experience";
+import { EntityOperationSettings, Operations } from "@framework/Operations";
 import { PropertyRoute, TypeContext } from "@framework/Lines";
-import { ServiceError } from "@framework/Services";
+import { ServiceError, ajaxPost } from "@framework/Services";
 import MessageModal from "@framework/Modals/MessageModal";
 import { useVersion } from "@framework/Hooks";
 import { classes } from "@framework/Globals";
 import { SearchValue, SearchValueController } from "@framework/Search";
 import { Constructor } from "@framework/Constructor";
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { isPermissionAuthorized } from '@framework/AppContext';
 
 export namespace SkillClient {
 
@@ -47,6 +54,23 @@ export namespace SkillClient {
         return state && { className: getSkillClass(state) };
       }
     })
+
+    Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
+      if (ctx.findOptions.queryKey != SkillEntity.typeName ||
+        !isPermissionAuthorized(SkillPermission.ManageSkills))
+        return undefined;
+
+      return {
+        button: (
+          <button
+            className="sf-query-button btn btn-danger"
+            type="button"
+            onClick={() => handleDeleteAllRejectedSkillsFromButtonBar(ctx)}>
+            <FontAwesomeIcon icon="trash" /> Delete All Rejected Skills
+          </button>
+        )
+      };
+    });
 
     Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
@@ -258,6 +282,14 @@ export namespace SkillClient {
     }));
   }
 
+  async function handleDeleteAllRejectedSkillsFromButtonBar(ctx: any) {
+    const success = await deleteAllRejectedSkillsWithConfirmation();
+    if (success) {
+      await ctx.searchControl.dataChanged();
+      await ctx.searchControl.doSearch({ force: true });
+    }
+  }
+
   export function useGeneralSkills(): Lite<SkillEntity>[] | undefined {
     return Finder.useFetchLites({
       queryName: SkillEntity,
@@ -342,6 +374,39 @@ export namespace SkillClient {
     //export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
     //  return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     //}
+
+    export function deleteAllRejectedSkills(): Promise<{ deletedCount: number }> {
+      return ajaxPost({ url: "/api/career/deleteAllRejectedSkills" }, {});
+    }
+  }
+
+  export async function deleteAllRejectedSkillsWithConfirmation(): Promise<boolean> {
+    const result = await MessageModal.show({
+      title: "Delete All Rejected Skills",
+      message: "Are you sure you want to delete ALL rejected skills? This action cannot be undone.",
+      buttons: "yes_no",
+      icon: "warning",
+      style: "warning"
+    });
+
+    if (result !== "yes")
+      return false;
+
+    try {
+      const response = await API.deleteAllRejectedSkills();
+
+      await MessageModal.show({
+        title: "Success",
+        message: `${response.deletedCount} rejected skill${response.deletedCount !== 1 ? 's' : ''} deleted successfully.`,
+        buttons: "ok",
+        icon: "success",
+        style: "success"
+      });
+      return true;
+    } catch (e: any) {
+      MessageModal.showError(e);
+      return false;
+    }
   }
 }
 
