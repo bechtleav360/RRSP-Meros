@@ -6,6 +6,7 @@ using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Files;
+using Signum.Files.FileTypeAlgorithms;
 using Signum.Security;
 using Signum.Utilities.ExpressionTrees;
 using System.Collections.Concurrent;
@@ -109,6 +110,7 @@ public static class ProjectLogic
         QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
         QueryLogic.Expressions.Register((UserEntity u) => u.ActiveProjects(), ProjectMessage.ActiveProjects);
 
+        projectChartFileFolder.OnlyImages = true;
         FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);
 
         getEmailRecepients += project => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(project) && !pm.Deleted && pm.User.Entity.Email.HasText())
