@@ -149,9 +149,53 @@ public class CareerController : ControllerBase
         return new DeleteRejectedSkillsResponse { DeletedCount = count };
     }
 
+    [HttpPost("api/career/rejectSelectedSkills")]
+    public RejectSelectedSkillsResponse RejectSelectedSkills([FromBody] int[] skillIds)
+    {
+        SkillPermission.ManageSkills.AssertAuthorized();
+
+        // Convert int[] to PrimaryKey list for queries
+        var pkIds = skillIds.Select(id => new PrimaryKey(id)).ToList();
+
+        // Get all skills that are NOT Draft (these will be unchanged)
+        var unchangedSkills = Database.Query<SkillEntity>()
+            .Where(s => pkIds.Contains(s.Id) && s.State != SkillState.Draft)
+            .Select(s => new UnchangedSkillInfo
+            {
+                Name = s.Name,
+                CurrentState = s.State.ToString()
+            })
+            .ToList();
+
+        // Update all Draft skills to Rejected
+        var rejectedCount = Database.Query<SkillEntity>()
+            .Where(s => pkIds.Contains(s.Id) && s.State == SkillState.Draft)
+            .UnsafeUpdate()
+            .Set(s => s.State, s => SkillState.Rejected)
+            .Execute();
+
+        return new RejectSelectedSkillsResponse
+        {
+            RejectedCount = rejectedCount,
+            UnchangedSkills = unchangedSkills
+        };
+    }
+
 }
 
 public class DeleteRejectedSkillsResponse
 {
     public int DeletedCount { get; set; }
+}
+
+public class RejectSelectedSkillsResponse
+{
+    public int RejectedCount { get; set; }
+    public List<UnchangedSkillInfo> UnchangedSkills { get; set; } = new List<UnchangedSkillInfo>();
+}
+
+public class UnchangedSkillInfo
+{
+    public string Name { get; set; } = "";
+    public string CurrentState { get; set; } = "";
 }
