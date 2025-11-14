@@ -244,7 +244,7 @@ export namespace ProjectClient {
     if (ProjectEntity.tryTypeInfo()) {
       addProjectItem('Configuration', {
         order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
-        component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.organizationChart)} /></div>
+        component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.organizationChart)} accept="image/*" /></div>
       });
       addProjectItem('Execution', {
         order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
