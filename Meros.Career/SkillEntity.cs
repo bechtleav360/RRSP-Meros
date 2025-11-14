@@ -89,6 +89,12 @@ public enum SkillState
     Rejected,
 }
 
+[AutoInit]
+public static class SkillPermission
+{
+    public static PermissionSymbol ManageSkills;
+}
+
 public class SkillLevelDescriptionEmbedded : EmbeddedEntity
 {
     public int Level { get; set; }

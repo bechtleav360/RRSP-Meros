@@ -358,6 +358,10 @@ export namespace SkillOperation {
   export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Delete");
 }
 
+export namespace SkillPermission {
+  export const ManageSkills : Basics.PermissionSymbol = registerSymbol("Permission", "SkillPermission.ManageSkills");
+}
+
 export const SkillState: EnumType<SkillState> = new EnumType<SkillState>("SkillState");
 export type SkillState =
   "Draft" |
