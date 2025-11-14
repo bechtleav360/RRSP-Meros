@@ -124,8 +124,8 @@ public class CareerController : ControllerBase
     [HttpPost("api/career/deleteAllRejectedSkills")]
     public DeleteRejectedSkillsResponse DeleteAllRejectedSkills()
     {
-        // TODO: Add proper permission check here - e.g.:
-        // UserCareerPermission.ManageSkills.AssertAuthorized();
+
+        SkillPermission.ManageSkills.AssertAuthorized();
 
         var rejectedSkills = Database.Query<SkillEntity>()
             .Where(s => s.State == SkillState.Rejected)
