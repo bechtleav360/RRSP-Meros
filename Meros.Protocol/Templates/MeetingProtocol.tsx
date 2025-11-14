@@ -54,7 +54,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           <EntityLine ctx={ctx3.subCtx(w => w.domain)} readOnly />
           <div className="row">
             <div className="col-sm-8">
-              <EntityCombo ctx={ctx3.subCtx(w => w.type)} readOnly />
+              <EntityCombo ctx={ctx3.subCtx(w => w.meetingType)} readOnly />
             </div>
             <div className="col-sm-4">
               <AutoLine ctx={ctx3.subCtx(w => w.index)} readOnly hideIfNull />

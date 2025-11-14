@@ -5,7 +5,7 @@ import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator';
 import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
-import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolTypeEntity } from '../Meros.Protocol';
+import { MeetingTypeEntity, ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity } from '../Meros.Protocol';
 import { DateTime } from 'luxon';
 import { ProtocolClient, HTMLEditorHelp, ShowFormattedDescription } from '../ProtocolClient';
 import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
@@ -37,9 +37,9 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         <div className="col-sm-6">
           {ctx.value.meetingProtocol ?
             <EntityLine ctx={ctx.subCtx(w => w.meetingProtocol)} readOnly onView={p => Navigator.view(p, { extraProps: { initiallyFocused: toLite(ctx.value) } })} /> :
-            <EntityCombo ctx={ctx.subCtx(w => w.pointType)} mandatory initiallyFocused findOptions={{
-              queryName: ProtocolTypeEntity,
-              filterOptions: [{ token: ProtocolTypeEntity.token(a => a.forProtocolPoint), value: true }]
+            <EntityCombo ctx={ctx.subCtx(w => w.meetingType)} mandatory initiallyFocused findOptions={{
+              queryName: MeetingTypeEntity,
+              filterOptions: [{ token: MeetingTypeEntity.token(a => a.forProtocolPoint), value: true }]
             }} />}
         </div>
         <div className="col-sm-6">
