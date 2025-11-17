@@ -117,9 +117,10 @@ public enum StakeholderMessage
     PositiveStakeholders,
     NegativeStakeholders,
     StrategyDescription,
-    BechtleContacts,
+    InternalContacts,
     CustomerContacts,
     SupplierContacts,
+    PartnerContacts,
     ExportContactList,
     HasStakeHolderAccess,
 }
@@ -157,9 +158,10 @@ public enum StakeholderBehavioralStrategy
 
 public enum StakeholderContactGroup
 {
-    Bechtle,
+    Internal,
     Customer,
     Supplier,
+    Partner,
 }
 
 [AutoInit]
