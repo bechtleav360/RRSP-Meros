@@ -1,9 +1,10 @@
-using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization;
 using Signum.Utilities.Reflection;
 using Meros.Project;
 using Signum.Utilities.NaturalLanguage;
 using System.Security.Cryptography;
+using Signum.Authorization.AzureAD.Authorizer;
+using Signum.Authorization.AzureAD;
 
 
 namespace Meros.Tasks;
@@ -106,7 +107,7 @@ public partial class GitLabSynchronizer
             userByUserName.TryGetC(username) ??
             userByUserName.GetOrCreate(usernameDE, uniqueName =>
             {
-                UserEntity newUser = ((ActiveDirectoryAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new GitLabSyncroUserContext
+                UserEntity newUser = ((AzureADAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new GitLabSyncroUserContext
                 {
                     UserName = usernameDE,
                     EmailAddress = glUser.Email,
@@ -115,7 +116,7 @@ public partial class GitLabSynchronizer
                 })!;
 
                 if (newUser == null)
-                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((ActiveDirectoryConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
+                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((AzureADConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
 
                 newUser.Mixin<UserSyncMixin>().LegacyIds = new MList<Guid> { EncodeProjectAndUserId((int)this.project.Id, glUser.Id) };
 

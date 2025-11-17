@@ -1,9 +1,10 @@
-using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization;
 using Signum.Utilities.Reflection;
 using Meros.Project;
-using static Meros.Tasks.TFSSynchronizer;
 using Signum.Utilities.NaturalLanguage;
+using Signum.Authorization.AzureAD.Authorizer;
+using static Meros.Tasks.TFSSynchronizer;
+using Signum.Authorization.AzureAD;
 
 namespace Meros.Tasks;
 
@@ -95,7 +96,7 @@ public partial class JIRASynchronizer
             userByUserName.TryGetC(username) ?? 
             userByUserName.GetOrCreate(usernameDE, uniqueName =>
             {
-                UserEntity newUser = ((ActiveDirectoryAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new TFSSyncroUserContext
+                UserEntity newUser = ((AzureADAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new TFSSyncroUserContext
                 {
                     UserName = usernameDE,
                     EmailAddress = author.EmailAddress!,
@@ -104,7 +105,7 @@ public partial class JIRASynchronizer
                 })!;
 
                 if (newUser == null)
-                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((ActiveDirectoryConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
+                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((AzureADConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
 
                 newUser.Mixin<UserSyncMixin>().LegacyIds = new MList<Guid> { CompleteGuid(author.AccountId!) };
 

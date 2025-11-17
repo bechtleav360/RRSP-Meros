@@ -1,8 +1,7 @@
 using Meros.Project;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
-using Signum.Authorization.ActiveDirectory;
-using Signum.Authorization.ActiveDirectory.Azure;
+using Signum.Authorization.AzureAD;
 
 namespace Meros.Tasks;
 
@@ -14,7 +13,7 @@ public class MicrosoftGraphCalendar
         
         GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
 
-        if (UserADMixin.CurrentOID == null)
+        if (UserAzureADMixin.CurrentOID == null)
             throw new InvalidOperationException("Current user has no OID");
 
         var result = await graphClient.Me.Calendar.CalendarView
@@ -47,7 +46,7 @@ public class MicrosoftGraphCalendar
 
         GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
 
-        if (UserADMixin.CurrentOID == null)
+        if (UserAzureADMixin.CurrentOID == null)
             throw new InvalidOperationException("Current user has no OID");
 
         //var user = await graphClient.Me.Request().GetAsync();

@@ -5,7 +5,7 @@ using Signum.Processes;
 using Signum.Scheduler;
 using System.Collections.Concurrent;
 using System.Text.Json.Serialization;
-using Signum.Authorization.ActiveDirectory;
+using Signum.Authorization.AzureAD;
 
 namespace Meros.Tasks;
 
@@ -38,8 +38,8 @@ public static class SynchronizationLogic
 {
     public static ConcurrentDictionary<Lite<ProjectEntity>, SyncState> CurrentSyncs = new ConcurrentDictionary<Lite<ProjectEntity>, SyncState>();
 
-    static Func<ActiveDirectoryConfigurationEmbedded> getConfig = null!;
-    public static ActiveDirectoryConfigurationEmbedded ActiveDirectoryConfig
+    static Func<AzureADConfigurationEmbedded> getConfig = null!;
+    public static AzureADConfigurationEmbedded ActiveDirectoryConfig
     {
         get { return getConfig(); }
     }
@@ -48,7 +48,7 @@ public static class SynchronizationLogic
     public static IQueryable<SynchronizationEntity> Synchronizations(this ProjectEntity p) =>
     As.Expression(() => Database.Query<SynchronizationEntity>().Where(a => a.Project.Is(p)));
 
-    public static void Start(SchemaBuilder sb, Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectoryConfig)
+    public static void Start(SchemaBuilder sb, Func<AzureADConfigurationEmbedded> getActiveDirectoryConfig)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;

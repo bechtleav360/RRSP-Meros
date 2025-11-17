@@ -1,9 +1,10 @@
 using Microsoft.TeamFoundation.Core.WebApi;
 using Microsoft.VisualStudio.Services.WebApi;
-using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization;
 using Signum.Utilities.Reflection;
 using Meros.Project;
+using Signum.Authorization.AzureAD.Authorizer;
+using Signum.Authorization.AzureAD;
 
 namespace Meros.Tasks;
 
@@ -87,7 +88,7 @@ public partial class TFSSynchronizer
             {
                 var displayName = identityRef.DisplayName;
 
-                UserEntity newUser = ((ActiveDirectoryAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new TFSSyncroUserContext
+                UserEntity newUser = ((AzureADAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new TFSSyncroUserContext
                 {
                     UserName = identityRef.UniqueName,
                     EmailAddress = identityRef.UniqueName,
@@ -96,7 +97,7 @@ public partial class TFSSynchronizer
                 })!;
 
                 if (newUser == null)
-                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((ActiveDirectoryConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
+                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((AzureADConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
 
                 newUser.Mixin<UserSyncMixin>().LegacyIds = new MList<Guid> { Guid.Parse(identityRef.Id) };
 

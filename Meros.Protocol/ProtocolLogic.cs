@@ -1,8 +1,5 @@
 using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.EMMA;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Wordprocessing;
 using Meros.Project;
 using Meros.Project.Customers;
 using Microsoft.AspNetCore.Html;
@@ -11,23 +8,17 @@ using Microsoft.Graph.Models;
 using Microsoft.VisualStudio.Services.Common;
 using Newtonsoft.Json;
 using Signum.Alerts;
-using Signum.API;
 using Signum.Authorization;
-using Signum.Authorization.ActiveDirectory;
-using Signum.Authorization.ActiveDirectory.Azure;
+using Signum.Authorization.AzureAD;
 using Signum.Authorization.Rules;
 using Signum.DynamicQuery.Tokens;
 using Signum.Excel;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
-using Signum.Security;
 using Signum.Templating;
-using Signum.UserAssets.Queries;
 using Signum.Utilities.Reflection;
 using Signum.Word;
-using System;
-using System.Collections.Frozen;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -53,10 +44,10 @@ public static class ProtocolLogic
         get { return getExcelTemplate(); }
     }
 
-    static Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectory = null!;
-    public static ActiveDirectoryConfigurationEmbedded ActiveDirectoryConfig
+    static Func<AzureADConfigurationEmbedded?> getAzureADConfig = null!;
+    public static AzureADConfigurationEmbedded? AzureADConfig
     {
-        get { return getActiveDirectory(); }
+        get { return getAzureADConfig(); }
     }
 
     static readonly Lazy<TextTemplateParser.BlockNode> ProtocolTemplate = new Lazy<TextTemplateParser.BlockNode>(() => TextTemplateParser.Parse(
@@ -128,7 +119,7 @@ public static class ProtocolLogic
 
     public static void Start(SchemaBuilder sb,
         Func<FileEmbedded?> getExcelTemplateConfig,
-        Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectoryConfig,
+        Func<AzureADConfigurationEmbedded?> getAzureADConfig,
         IFileTypeAlgorithm protocolAttachmentFolder,
         IFileTypeAlgorithm protocolReportFileFolder,
         Func<Lite<WordTemplateEntity>?> getMeetingProtocolReportTemplateConfig)
@@ -140,7 +131,7 @@ public static class ProtocolLogic
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleProtocolMixin));
 
         getExcelTemplate = getExcelTemplateConfig;
-        getActiveDirectory = getActiveDirectoryConfig;
+        ProtocolLogic.getAzureADConfig = getAzureADConfig;
         getMeetingProtocolReportTemplate = getMeetingProtocolReportTemplateConfig;
 
         sb.Include<MeetingProtocolEntity>()
@@ -1255,11 +1246,14 @@ public static class ProtocolLogic
 
     public static async Task<List<OutlookEvent>> GetRangeEvents(DateOnly start, DateOnly end, string accessToken, CancellationToken token)
     {
-        var config = ActiveDirectoryConfig;
+        var config = AzureADConfig;
+
+        if(config == null)
+            throw new InvalidOperationException("ActiveDirectoryConfig is not set");    
 
         GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
 
-        if (UserADMixin.CurrentOID == null)
+        if (UserAzureADMixin.CurrentOID == null)
             throw new InvalidOperationException("Current user has no OID");
 
         //var user = await graphClient.Me.Request().GetAsync();

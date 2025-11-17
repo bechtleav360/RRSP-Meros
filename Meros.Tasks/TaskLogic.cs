@@ -7,10 +7,8 @@ using Signum.Files;
 using Signum.DynamicQuery.Tokens;
 using Meros.Project;
 using System.Text.Json.Serialization;
-using Microsoft.Graph.Applications.GetAvailableExtensionProperties;
 using System.Linq.Expressions;
 using Signum.Utilities.Reflection;
-using DocumentFormat.OpenXml.Vml.Office;
 using Signum.Authorization.Rules;
 
 namespace Meros.Tasks;
