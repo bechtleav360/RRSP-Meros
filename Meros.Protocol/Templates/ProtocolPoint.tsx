@@ -5,7 +5,7 @@ import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator';
 import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
-import { ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity, ProtocolTypeEntity } from '../Meros.Protocol';
+import { MeetingTypeEntity, ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity } from '../Meros.Protocol';
 import { DateTime } from 'luxon';
 import { ProtocolClient, HTMLEditorHelp, ShowFormattedDescription } from '../ProtocolClient';
 import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
@@ -20,6 +20,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
   var ctx4 = ctx.subCtx({ labelColumns: 4 });
 
   const forceUpdate = useForceUpdate();
+  const [isDone, setIsDone] = React.useState<boolean>(ctx.value.state == "Done");
 
   return (
     <div>
@@ -37,9 +38,9 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         <div className="col-sm-6">
           {ctx.value.meetingProtocol ?
             <EntityLine ctx={ctx.subCtx(w => w.meetingProtocol)} readOnly onView={p => Navigator.view(p, { extraProps: { initiallyFocused: toLite(ctx.value) } })} /> :
-            <EntityCombo ctx={ctx.subCtx(w => w.pointType)} mandatory initiallyFocused findOptions={{
-              queryName: ProtocolTypeEntity,
-              filterOptions: [{ token: ProtocolTypeEntity.token(a => a.forProtocolPoint), value: true }]
+            <EntityCombo ctx={ctx.subCtx(w => w.meetingType)} mandatory initiallyFocused findOptions={{
+              queryName: MeetingTypeEntity,
+              filterOptions: [{ token: MeetingTypeEntity.token(a => a.forProtocolPoint), value: true }]
             }} />}
         </div>
         <div className="col-sm-6">
@@ -140,6 +141,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         <div className="col-sm-3">
           <AutoLine ctx={ctx4.subCtx(w => w.state)} onChange={() => {
             ctx.value.doneOn = ctx.value.state == "Done" ? DateTime.now().toISODate()! : null;
+            setIsDone(ctx.value.state == "Done");
             forceUpdate();
           }} />
           <Followers pp={ctx.value} />
@@ -149,7 +151,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         </div>
 
         <div className="col-sm-3">
-          <AutoLine ctx={ctx4.subCtx(w => w.doneOn)} />
+          <AutoLine ctx={ctx4.subCtx(w => w.doneOn)} readOnly={!isDone} />
           {ctx.value.meetingProtocol && <CheckboxLine ctx={ctx4.subCtx(w => w.print)} inlineCheckbox />}
         </div>
       </div>

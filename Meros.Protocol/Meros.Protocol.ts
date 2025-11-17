@@ -54,7 +54,7 @@ export interface MeetingProtocolEntity extends Entities.Entity {
   domain: Entities.Lite<Project.IDomainEntity>;
   customer: Entities.Lite<Customers.CustomerEntity> | null;
   title: string | null;
-  type: ProtocolTypeEntity;
+  meetingType: MeetingTypeEntity;
   index: number | null;
   date: string /*DateOnly*/;
   startTime: string /*TimeOnly*/ | null;
@@ -84,6 +84,13 @@ export namespace MeetingProtocolOperation {
   export const FixIndexes : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.FixIndexes");
   export const ImportFromExcel : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.ImportFromExcel");
   export const Delete : Operations.DeleteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Delete");
+}
+
+export const MeetingTypeEntity: Type<MeetingTypeEntity> = new Type<MeetingTypeEntity>("MeetingType");
+export interface MeetingTypeEntity extends Entities.Entity {
+  Type: "MeetingType";
+  name: string;
+  forProtocolPoint: boolean;
 }
 
 export const MilestoneEntity: Type<MilestoneEntity> = new Type<MilestoneEntity>("Milestone");
@@ -172,7 +179,7 @@ export interface ProtocolExcelImportModel extends Entities.ModelEntity {
   Type: "ProtocolExcelImportModel";
   file: Files.FileEmbedded;
   project: Entities.Lite<Project.ProjectEntity>;
-  type: ProtocolTypeEntity;
+  type: MeetingTypeEntity;
 }
 
 export namespace ProtocolMessage {
@@ -285,7 +292,7 @@ export interface ProtocolPointEntity extends Entities.Entity {
   Type: "ProtocolPoint";
   domain: Entities.Lite<Project.IDomainEntity>;
   meetingProtocol: Entities.Lite<MeetingProtocolEntity> | null;
-  pointType: Entities.Lite<ProtocolTypeEntity>;
+  meetingType: Entities.Lite<MeetingTypeEntity>;
   decision: Entities.Lite<ProtocolPointDecisionEntity> | null;
   date: string /*DateOnly*/;
   responsible: Entities.Lite<Project.IDomainMember> | null;
@@ -369,16 +376,9 @@ export namespace ProtocolTemplateOperation {
   export const Delete : Operations.DeleteSymbol<ProtocolTemplateEntity> = registerSymbol("Operation", "ProtocolTemplateOperation.Delete");
 }
 
-export const ProtocolTypeEntity: Type<ProtocolTypeEntity> = new Type<ProtocolTypeEntity>("ProtocolType");
-export interface ProtocolTypeEntity extends Entities.Entity {
-  Type: "ProtocolType";
-  name: string;
-  forProtocolPoint: boolean;
-}
-
 export namespace ProtocolTypeOperation {
-  export const Save : Operations.ExecuteSymbol<ProtocolTypeEntity> = registerSymbol("Operation", "ProtocolTypeOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProtocolTypeEntity> = registerSymbol("Operation", "ProtocolTypeOperation.Delete");
+  export const Save : Operations.ExecuteSymbol<MeetingTypeEntity> = registerSymbol("Operation", "ProtocolTypeOperation.Save");
+  export const Delete : Operations.DeleteSymbol<MeetingTypeEntity> = registerSymbol("Operation", "ProtocolTypeOperation.Delete");
 }
 
 export const PushConfluenceEmbedded: Type<PushConfluenceEmbedded> = new Type<PushConfluenceEmbedded>("PushConfluenceEmbedded");

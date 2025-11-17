@@ -212,7 +212,7 @@ export function ProtocolPointTable(p: {
       var newPP = ProtocolPointEntity.New({
         meetingProtocol: toLite(p.meetingProtocol),
         domain: pp.domain,
-        pointType: pp.pointType,
+        meetingType: pp.meetingType,
         decision: pp.decision,
         responsible: pp.responsible,
         description: pp.description,
@@ -292,7 +292,7 @@ export function ProtocolPointTable(p: {
           return Promise.resolve(ProtocolPointEntity.New({
             meetingProtocol: toLite(p.meetingProtocol),
             domain: p.meetingProtocol.domain,
-            pointType: toLite(p.meetingProtocol.type),
+            meetingType: toLite(p.meetingProtocol.meetingType),
             date: p.meetingProtocol.date,
             agendaIndex: agendaIndex,
             type: types?.filter(a => a.isDefault).firstOrNull()!,

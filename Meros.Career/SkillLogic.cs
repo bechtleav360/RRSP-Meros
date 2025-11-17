@@ -1,4 +1,5 @@
 using DocumentFormat.OpenXml;
+using Meros.Career.Agreement;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Files;
@@ -21,36 +22,36 @@ public static class SkillLogic
 
     [AutoExpressionField]
     public static IQueryable<UserTrainingEntity> UserTrainings(this TrainingEntity t) =>
-      As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.Training.Is(t)));
+        As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.Training.Is(t)));
 
     [AutoExpressionField]
     public static IQueryable<UserTrainingEntity> UserTrainings(this UserEntity u) =>
-  As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.User.Is(u)));
+        As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.User.Is(u)));
 
     [AutoExpressionField]
     public static IQueryable<UserTrainingEntity> UserTrainings(this UserSkillEntity u) =>
-As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.User.Is(u.User) && a.Training.Entity.SkillLevels.Any(a => a.Skill.Is(u.Skill))));
+        As.Expression(() => Database.Query<UserTrainingEntity>().Where(a => a.User.Is(u.User) && a.Training.Entity.SkillLevels.Any(a => a.Skill.Is(u.Skill))));
 
 
     [AutoExpressionField]
     public static IQueryable<UserCertificateEntity> UserCertificates(this CertificateEntity t) =>
-  As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.Certificate.Is(t)));
+        As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.Certificate.Is(t)));
 
     [AutoExpressionField]
     public static IQueryable<UserCertificateEntity> UserCertificates(this UserEntity u) =>
-  As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u)));
+        As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u)));
 
     [AutoExpressionField]
     public static IQueryable<UserCertificateEntity> UserCertificates(this UserSkillEntity u) =>
-As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u.User) && a.Certificate.Entity.SkillLevels.Any(a => a.Skill.Is(u.Skill))));
+        As.Expression(() => Database.Query<UserCertificateEntity>().Where(a => a.User.Is(u.User) && a.Certificate.Entity.SkillLevels.Any(a => a.Skill.Is(u.Skill))));
 
     [AutoExpressionField]
     public static IQueryable<ExperienceEntity> Experiences(this UserEntity u) =>
-As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u)));
+        As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u)));
 
     [AutoExpressionField]
     public static IQueryable<ExperienceEntity> Experiences(this UserSkillEntity u) =>
-As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.User) && a.UsedSkills.Contains(u.Skill)));
+        As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.User) && a.UsedSkills.Contains(u.Skill)));
 
     [AutoExpressionField]
     public static bool IsLevelSet(this UserSkillEntity u) => As.Expression(() => u.SkillLevel != null);
@@ -72,6 +73,9 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                 e.Name,
                 // e.Parent, // TODO: Enable again when needed
             });
+
+        PermissionLogic.RegisterTypes(typeof(SkillPermission));
+
         sb.Include<SkillAlternativesGroupEntity>()
             .WithSave(SkillAlternativesGroupOperation.Save)
             .WithDelete(SkillAlternativesGroupOperation.Delete)
@@ -81,7 +85,6 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
                 e.Id,
                 e.Name,
             });
-
 
         sb.Include<SkillEntity>()
             .WithUniqueIndex(s => new { s.Name })
@@ -171,7 +174,6 @@ As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.Us
               e.LastUpdated,
               e.Url,
           });
-
 
         new Graph<TrainingEntity>.ConstructFrom<CertificateEntity>(CertificateOperation.ConvertInTraining)
         {
@@ -436,12 +438,16 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
         {
             Delete = (s, _) =>
             {
-
                 Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((ExperienceEntity cp) => cp.UsedSkills).Where(a => a.Element.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((CertificateEntity ce) => ce.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((TrainingEntity te) => te.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((AgreementTargetEntity at) => at.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                Database.Query<UserSkillEntity>().Where(a => a.Skill.Is(s)).UnsafeDelete();
+                Database.Query<SkillEntity>().Where(se => se.Id == s.Id).UnsafeDelete();
                 //UserSkills, Trainings and Certificates should be removed manually
-                s.Delete();
+                // s.Delete();
             },
         }.Register();
     }

@@ -144,7 +144,7 @@ public static class ProtocolLogic
         getMeetingProtocolReportTemplate = getMeetingProtocolReportTemplateConfig;
 
         sb.Include<MeetingProtocolEntity>()
-            .WithUniqueIndex(a => new { a.Domain, a.Type, a.Index })
+            .WithUniqueIndex(a => new { a.Domain, a.MeetingType, a.Index })
             .WithUniqueIndexMList(a => a.Agenda, mle => new { mle.Parent, mle.Element.Index }, a => a.Element.Updating == false) //Makes problems when updating
             .WithUniqueIndexMList(a => a.Participants, mle => new { mle.Parent, mle.Element.Member })
             .WithExpressionFrom((IDomainEntity pr) => pr.MeetingProtocols())
@@ -154,7 +154,7 @@ public static class ProtocolLogic
                 Entity = e,
                 e.Id,
                 e.Title,
-                e.Type,
+                e.MeetingType,
                 e.Domain,
                 e.Customer,
                 e.Date,
@@ -185,7 +185,7 @@ public static class ProtocolLogic
 
         EmailModelLogic.RegisterEmailModel<MeetingProtocolEmailModel>(null);
 
-        sb.Include<ProtocolTypeEntity>()
+        sb.Include<MeetingTypeEntity>()
               .WithSave(ProtocolTypeOperation.Save)
               .WithDelete(ProtocolTypeOperation.Delete)
               .WithQuery(() => e => new
@@ -216,7 +216,7 @@ public static class ProtocolLogic
                   Entity = e,
                   e.Id,
                   e.Date,
-                  e.PointType,
+                  e.MeetingType,
                   AgendaDescription = e.AgendPoint()!.Description,
                   e.SubIndex,
                   e.Description,
@@ -333,7 +333,7 @@ public static class ProtocolLogic
                     Previous = pp.ToLite(),
                     AgendaIndex = 0,
                     MeetingProtocol = null,
-                    PointType = null!,
+                    MeetingType = null!,
                     Print = false,
                     Date = Clock.Today,
                     Deadline = pp.Deadline,
@@ -534,7 +534,7 @@ public static class ProtocolLogic
         {
             MeetingProtocol = mp.ToLite(),
             Domain = mp.Domain,
-            PointType = mp.Type.ToLite(),
+            MeetingType = mp.MeetingType.ToLite(),
             Date = mp.Date,
         };
     }
@@ -595,7 +595,7 @@ public static class ProtocolLogic
             {
                 Construct = (pr, args) =>
                 {
-                    var type = args.GetArg<Lite<ProtocolTypeEntity>>();
+                    var type = args.GetArg<Lite<MeetingTypeEntity>>();
 
                     var customer = args.TryGetArgC<Lite<CustomerEntity>>();
                     
@@ -603,7 +603,7 @@ public static class ProtocolLogic
 
                     if (createFollowUp)
                     {
-                        var last = Database.Query<MeetingProtocolEntity>().Where(a => a.Domain.Is(pr) && a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
+                        var last = Database.Query<MeetingProtocolEntity>().Where(a => a.Domain.Is(pr) && a.MeetingType.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
                         return last.ConstructFrom(MeetingProtocolOperation.CreateNextFromMeetingProtocol);
                     }
 
@@ -611,7 +611,7 @@ public static class ProtocolLogic
                     {
                         Domain = pr.ToLite(),
                         Date = Clock.Today,
-                        Type = type.Retrieve(),
+                        MeetingType = type.Retrieve(),
                         Customer = customer,
                         Version = "1.0",
                     };
@@ -631,7 +631,7 @@ public static class ProtocolLogic
                         EndTime = prot.EndTime,
                         Domain = prot.Domain,
                         Date = Clock.Today,
-                        Type = prot.Type,
+                        MeetingType = prot.MeetingType,
                         Version = "1.0",
                         Customer = prot.Customer,
                         Participants = prot.Participants.Select(p => new ParticipantEmbedded { Member = p.Member, Position = p.Position, State = ParticupantState.Present }).ToMList(),
@@ -645,7 +645,7 @@ public static class ProtocolLogic
                         {
                             MeetingProtocol = mp.ToLite(),
                             Domain = mp.Domain,
-                            PointType = mp.Type.ToLite(),
+                            MeetingType = mp.MeetingType.ToLite(),
                             Date = mp.Date,
                             Decision = pp.Decision,
                             Responsible = pp.Responsible,
@@ -673,7 +673,7 @@ public static class ProtocolLogic
                 {
                     if (e.IsNew)
                     {
-                        e.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(e.Domain) && p.Type.Is(e.Type)).Max(a => a.Index) ?? 0) + 1;
+                        e.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(e.Domain) && p.MeetingType.Is(e.MeetingType)).Max(a => a.Index) ?? 0) + 1;
                     }
                 },
             }.Register();
@@ -724,7 +724,7 @@ public static class ProtocolLogic
                         });
                     }
 
-                    mp.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(mp.Domain) && p.Type.Is(mp.Type)).Max(a => a.Index) ?? 0) + 1;
+                    mp.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(mp.Domain) && p.MeetingType.Is(mp.MeetingType)).Max(a => a.Index) ?? 0) + 1;
 
                     mp.Save();
                 },

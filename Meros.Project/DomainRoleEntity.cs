@@ -126,7 +126,7 @@ public enum ProjectAccessType
     Admin,
 }
 
-[EntityKind(EntityKind.Main, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ExternalMemberEntity : Entity, IDomainMember
 {
     [ImplementedBy(typeof(ProjectEntity))]
