@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<WarningsAsErrors>nullable</WarningsAsErrors>
+		<OutputType>Library</OutputType>
+		<NoWarn>8618</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+		
+		<PackageReference Include="Signum.Analyzer" Version="3.2.0" />
+		<PackageReference Include="Signum.MSBuildTask" Version="9.0.0" />
+		<PackageReference Include="Signum.TSGenerator" Version="9.2.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization\Signum.Authorization.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Word\Signum.Word.csproj" />
+		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
+		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
+		<ProjectReference Include="..\Meros.Project\Meros.Project.csproj" />
+	</ItemGroup>
+
+    
+</Project>
