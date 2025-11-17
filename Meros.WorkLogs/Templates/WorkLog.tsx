@@ -12,7 +12,6 @@ import { translate, scale } from '@extensions/Signum.Chart/D3Scripts/Components/
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { Constructor } from '@framework/Constructor'
-import { UserADMixin } from '@extensions/Signum.Authorization.ActiveDirectory/Signum.Authorization.ActiveDirectory'
 import { Operations, EntityOperationContext } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as SolidSVG from '@fortawesome/free-solid-svg-icons'
@@ -26,7 +25,6 @@ import { classes, Dic, softCast } from '@framework/Globals'
 import { useDayDragAndDrop } from '../useDragAndDropDay'
 import { OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
-import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
 import { OulookEventInfoEmbedded, SortTasksBy, TaskBudgetMessage, TaskWorkLogMixin, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectState } from '../../Meros.Project/Meros.Project'
@@ -41,6 +39,7 @@ import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { LocalStorageCall, TeamsImporterModal } from './TeamCallsImporter'
 import SelectorModal from '@framework/SelectorModal'
 import { LinkButton } from '@framework/Basics/LinkButton'
+import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.JSX.Element {
 
@@ -87,11 +86,11 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
   const { size, setContainer } = useSize({ initialTimeout: 100, resizeTimeout: 100});
 
-  const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: AzureADClient.getMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
+  const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: AzureADAuthenticator.getMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
   const ctxOtherWorkday = TypeContext.root(workDayModel, { formGroupStyle: "Basic" });
 
   React.useEffect(() => {
-    if ((!is(ctx.value.user, AuthClient.currentUser()) || AzureADClient.getMsalAccount() == null) && workDayModel.showEvents) {
+    if ((!is(ctx.value.user, AuthClient.currentUser()) || AzureADAuthenticator.getMsalAccount() == null) && workDayModel.showEvents) {
       workDayModel.showEvents = false;
       forceUpdate();
     }
@@ -336,7 +335,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       </div>
       <div className="row mt-2">
         <div className="col-sm-5 offset-sm-1 pt-1 pb-1">
-          {AzureADClient.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
+          {AzureADAuthenticator.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
             label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={"calendar-days"} style={{ fontSize: "16px", color: "#1177cf" }} />} Outlook Events</span>}
             onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; workDayModel.showTeamsCalls = false; forceUpdate(); }} inlineCheckbox />
@@ -1071,7 +1070,7 @@ export function OutlookEvents({ date, x, width, yTime, onEventButtonClick, typic
     typicalDay: TypicalDayEmbedded
   }): React.JSX.Element | null {
 
-  const events = useAPI(signal => AzureADClient.getAccessToken().then(at => TasksClient.MS_API.getEvents({ date, authToken: at }, signal)), [date]);
+  const events = useAPI(signal => AzureADAuthenticator.getAccessToken().then(at => TasksClient.MS_API.getEvents({ date, authToken: at }, signal)), [date]);
 
   if (events == null)
     return null;
@@ -1255,7 +1254,7 @@ export function CallBlock({ className, call, x, y, width, height, onButtonClick 
 
   var iconY2 = y;
 
-  var oid = getMixin(AuthClient.currentUser(), UserADMixin).oID;
+  var oid = getMixin(AuthClient.currentUser(), UserAzureADMixin).oID;
 
   const userStarted = oid != null && call.participants.findIndex(p => p.endsWith(oid!)) == 0;
 
@@ -1297,7 +1296,7 @@ function getUserLite(dityOid: string): Promise<Lite<UserEntity> | string> {
   return oidPromise[oid] ??= Finder.fetchLites<UserEntity>({
     queryName: UserEntity,
     filterOptions: [{
-      token: UserEntity.token(a => a.entity).mixin(UserADMixin).append(a => a.oID),
+      token: UserEntity.token(a => a.entity).mixin(UserAzureADMixin).append(a => a.oID),
       value: oid
     }]
   }).then(lites => lites.firstOrNull() ?? oid);

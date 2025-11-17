@@ -454,3 +454,20 @@ public class DomainRoleWorkLogMixin : MixinEntity
         return base.PropertyValidation(pi);
     }
 }
+
+public class DomainWorkLogMixin : MixinEntity
+{
+    DomainWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public bool WorkLogCommentMandatory { get; set; }
+
+    public bool ShareWorkLogsBetweenMembers { get; set; }
+
+    [Description("Align new WorkLogs to slots of 15 mins")]
+    public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }
+
+    public bool AllowCreateWorkLogOnClosedTask { get; set; }
+}
