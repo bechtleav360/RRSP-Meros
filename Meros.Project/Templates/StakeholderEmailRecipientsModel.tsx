@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { ProjectEntity, ProjectMessage, StakeholderEmailRecipientsModel } from '../../Meros.Project/Meros.Project';
 import { ProjectClient } from '../ProjectClient';
+import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
 
 
 export default function StakeholderEmailRecipients(p: { ctx: TypeContext<StakeholderEmailRecipientsModel> }): React.JSX.Element {
@@ -11,12 +11,12 @@ export default function StakeholderEmailRecipients(p: { ctx: TypeContext<Stakeho
   var ctx = p.ctx;
 
   useAPI(() => {
-    if (AzureADClient.getMsalAccount() == null) {
+    if (AzureADAuthenticator.getMsalAccount() == null) {
       ctx.value.accessToken = null!;
       return Promise.resolve(null);
     }
 
-    return AzureADClient.getAccessToken()
+    return AzureADAuthenticator.getAccessToken()
       .then(at => {
         if (!ctx.value.domain)
           return Promise.resolve(null);

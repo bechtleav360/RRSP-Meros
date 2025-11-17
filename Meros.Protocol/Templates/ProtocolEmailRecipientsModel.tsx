@@ -2,18 +2,18 @@ import * as React from 'react'
 import { TypeContext, AutoLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { ProtocolClient } from '../ProtocolClient';
-import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { ProtocolEmailRecipientsModel, ProtocolMessage } from '../Meros.Protocol';
 import { ProjectMessage } from '../../Meros.Project/Meros.Project';
 import AutoLineModal from '@framework/AutoLineModal';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
+import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
 
 export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEmailRecipientsModel> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
 
   useAPI(() => {
-    var at = AzureADClient.getMsalAccount()
+    var at = AzureADAuthenticator.getMsalAccount()
     if (!at)
       return ProtocolClient.API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
         if (model != null) {
@@ -24,7 +24,7 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
         }
       });
 
-    return AzureADClient.getAccessToken()
+    return AzureADAuthenticator.getAccessToken()
       .then(at =>
         ProtocolClient.API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
           if (model != null) {

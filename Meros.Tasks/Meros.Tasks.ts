@@ -179,8 +179,6 @@ export interface DomainTaskMixin extends Entities.MixinEntity {
   tfsLegacyId: string /*Guid*/ | null;
   syncIntegration: SyncIntegrationEmbedded | null;
   labelTypes: Entities.MList<LabelTypeEntity>;
-  workLogCommentMandatory: boolean;
-  shareWorkLogsBetweenMembers: boolean;
   addNewUsersAutomatically: boolean;
   hidePriority: boolean;
   complexTaskCreate: boolean;
@@ -188,8 +186,6 @@ export interface DomainTaskMixin extends Entities.MixinEntity {
   dueDateWarning: number;
   trackTaskAssignedLogs: boolean;
   dontShowInMyWorkDropDownMenu: boolean;
-  alignNewWorklogsToSlotsOf15Mins: boolean;
-  allowCreateWorkLogOnClosedTask: boolean;
 }
 
 export const DueDateState: EnumType<DueDateState> = new EnumType<DueDateState>("DueDateState");

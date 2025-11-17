@@ -13,7 +13,7 @@
     { "path": "../../Framework/Extensions/Signum.Mailing" },
     { "path": "../../Framework/Extensions/Signum.UserQueries" },
     { "path": "../../Framework/Extensions/Signum.Authorization" },
-    { "path": "../../Framework/Extensions/Signum.Authorization.ActiveDirectory" },
+    { "path": "../../Framework/Extensions/Signum.Authorization.AzureAD" },
     { "path": "../Meros.Project" },
     { "path": "../Meros.Protocol" }
 

@@ -11,7 +11,7 @@
     { "path": "../../Framework/Signum" },
     { "path": "../../Framework/Extensions/Signum.Alerts" },
     { "path": "../../Framework/Extensions/Signum.Authorization" },
-    { "path": "../../Framework/Extensions/Signum.Authorization.ActiveDirectory" },
+    { "path": "../../Framework/Extensions/Signum.Authorization.AzureAD" },
     { "path": "../../Framework/Extensions/Signum.Scheduler" },
     { "path": "../../Framework/Extensions/Signum.Eval" },
     { "path": "../../Framework/Extensions/Signum.CodeMirror" },

@@ -10,7 +10,7 @@
   "references": [
     { "path": "../../Framework/Signum" },
     { "path": "../../Framework/Extensions/Signum.Authorization" },
-    { "path": "../../Framework/Extensions/Signum.Authorization.ActiveDirectory" },
+    { "path": "../../Framework/Extensions/Signum.Authorization.AzureAD" },
     { "path": "../../Framework/Extensions/Signum.Chart" },
     { "path": "../../Framework/Extensions/Signum.Help" },
     { "path": "../Meros.Project" },

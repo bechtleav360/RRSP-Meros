@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 namespace Meros.Tasks;
 
 
+
 public class DomainTaskMixin : MixinEntity
 {
     DomainTaskMixin(ModifiableEntity mainEntity, MixinEntity? next)
@@ -27,9 +28,7 @@ public class DomainTaskMixin : MixinEntity
     [NoRepeatValidator, PreserveOrder]
     public MList<LabelTypeEntity> LabelTypes { get; set; } = new MList<LabelTypeEntity>();
 
-    public bool WorkLogCommentMandatory { get; set; }
 
-    public bool ShareWorkLogsBetweenMembers { get; set; }
 
     public bool AddNewUsersAutomatically { get; set; }
 
@@ -48,10 +47,6 @@ public class DomainTaskMixin : MixinEntity
     [Description("Don't show in MyWork drop down menu")]
     public bool DontShowInMyWorkDropDownMenu { get; set; }
 
-    [Description("Align new WorkLogs to slots of 15 mins")]
-    public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }
-
-    public bool AllowCreateWorkLogOnClosedTask { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {

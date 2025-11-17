@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.AzureAD;
+using Signum.Authorization.AzureAD.Authorizer;
 using Signum.Authorization.Rules;
 using Signum.DynamicQuery.Tokens;
 using Signum.Excel;
@@ -42,12 +43,6 @@ public static class ProtocolLogic
     public static FileEmbedded? ExcelTemplate
     {
         get { return getExcelTemplate(); }
-    }
-
-    static Func<AzureADConfigurationEmbedded?> getAzureADConfig = null!;
-    public static AzureADConfigurationEmbedded? AzureADConfig
-    {
-        get { return getAzureADConfig(); }
     }
 
     static readonly Lazy<TextTemplateParser.BlockNode> ProtocolTemplate = new Lazy<TextTemplateParser.BlockNode>(() => TextTemplateParser.Parse(
@@ -119,7 +114,6 @@ public static class ProtocolLogic
 
     public static void Start(SchemaBuilder sb,
         Func<FileEmbedded?> getExcelTemplateConfig,
-        Func<AzureADConfigurationEmbedded?> getAzureADConfig,
         IFileTypeAlgorithm protocolAttachmentFolder,
         IFileTypeAlgorithm protocolReportFileFolder,
         Func<Lite<WordTemplateEntity>?> getMeetingProtocolReportTemplateConfig)
@@ -131,7 +125,6 @@ public static class ProtocolLogic
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleProtocolMixin));
 
         getExcelTemplate = getExcelTemplateConfig;
-        ProtocolLogic.getAzureADConfig = getAzureADConfig;
         getMeetingProtocolReportTemplate = getMeetingProtocolReportTemplateConfig;
 
         sb.Include<MeetingProtocolEntity>()
@@ -1246,7 +1239,7 @@ public static class ProtocolLogic
 
     public static async Task<List<OutlookEvent>> GetRangeEvents(DateOnly start, DateOnly end, string accessToken, CancellationToken token)
     {
-        var config = AzureADConfig;
+        var config = (AuthLogic.Authorizer as AzureADAuthorizer)?.GetConfig();
 
         if(config == null)
             throw new InvalidOperationException("ActiveDirectoryConfig is not set");    

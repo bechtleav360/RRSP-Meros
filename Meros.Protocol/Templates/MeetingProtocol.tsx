@@ -11,7 +11,6 @@ import { HTMLEditorHelp } from '../ProtocolClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { classes } from '@framework/Globals';
 import { FileLine } from '@extensions/Signum.Files/Files';
-import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { ExternalMemberEntity, ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
@@ -21,6 +20,7 @@ import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
 import { useSignalRConnection } from '../../../Framework/Signum/React/useSignalR';
 import { ProtocolPointTable } from './ProtocolPointTable';
 import { IHasChanges } from '../../../Framework/Signum/React/TypeContext';
+import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
 
 
 export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEntity>, initiallyFocused?: Lite<ProtocolPointEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -63,7 +63,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
           <TextBoxLine ctx={ctx3.subCtx(w => w.title)}
 
-            extraButtons={() => AzureADClient.getMsalAccount() != null && <button type="button" className="btn" onClick={async () => {
+            extraButtons={() => AzureADAuthenticator.getMsalAccount() != null && <button type="button" className="btn" onClick={async () => {
 
               var event = await OutlookEventSelectorModal.selectEvent({ date: DateTime.now() });
               if (event == null)
