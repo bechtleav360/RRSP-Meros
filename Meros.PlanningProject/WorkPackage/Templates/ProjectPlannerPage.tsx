@@ -2,7 +2,7 @@ import * as React from 'react'
 import { useBlocker, useParams } from "react-router-dom"
 import { TypeContext, EnumLine, EntityCombo, CheckboxLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks'
-import { JavascriptMessage, Lite, getToString, is, newMListElement, toLite } from '@framework/Signum.Entities'
+import { JavascriptMessage, Lite, getToString, is, newMListElement, parseLite, toLite } from '@framework/Signum.Entities'
 import { Operations } from '@framework/Operations'
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
@@ -32,6 +32,7 @@ import { NavDropdown } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { Constructor } from '../../../../Framework/Signum/React/Constructor'
 import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
+import { EntityLink } from '../../../../Framework/Signum/React/Search'
 
 
 export interface NodeInfo {
@@ -111,6 +112,9 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       };
     }
   }, [divRef?.current]);
+
+  const projectLite = React.useMemo(() => parseLite(params.projectKey!), [params.projectKey]);
+  Navigator.useFillToString(projectLite);
 
   const [projectPlan, reloadProjectPlan] = useAPIWithReload(() => Navigator.API.fetch(newLite(ProjectPlanEntity, params.projectPlanId!)), [params.projectPlanId]);
 
@@ -557,15 +561,15 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
   return (
     <div>
-      {projectPlan && <div>
+      <h3>
+        <EntityLink lite={projectLite} />
+        <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         <LinkButton
           title={undefined}
           onClick={e => {
           Navigator.view(projectPlan).then(plan => reloadProjectPlan());
-          }}>{projectPlan?.name}</LinkButton>
-        <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
-        {ProjectWorkPackageEntity.nicePluralName()}
-      </div>}
+          }}>{projectPlan?.name ?? ProjectWorkPackageEntity.nicePluralName()}</LinkButton>
+      </h3>
       <div className="d-flex my-2 align-items-center">
         <div className="col-sm-2">
           {model.selectedView == 'Baseline' && <EntityCombo ctx={modelCtx.subCtx(m => m.compareWith, { labelColumns: 6 })}
