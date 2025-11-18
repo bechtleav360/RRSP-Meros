@@ -197,7 +197,7 @@ public static class PortfolioLogic
     {
         sb.Schema.EntityEvents<T>().Saved += (T dom, SavedEventArgs args) =>
         {
-            if (!args.WasSelfModified)
+            if (!args.WasModified)
                 return;
 
             var parent = 
