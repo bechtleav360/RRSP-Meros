@@ -62,6 +62,8 @@ export namespace ExpeditureTypeOperation {
 
 export namespace FinancialsMessage {
   export const Financials: MessageKey = new MessageKey("FinancialsMessage", "Financials");
+  export const ApprovedRevenues: MessageKey = new MessageKey("FinancialsMessage", "ApprovedRevenues");
+  export const TotalBudget: MessageKey = new MessageKey("FinancialsMessage", "TotalBudget");
 }
 
 export const ForecastEntity: Type<ForecastEntity> = new Type<ForecastEntity>("Forecast");

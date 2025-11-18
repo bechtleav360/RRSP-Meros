@@ -40,4 +40,6 @@ public static class ForecastOperation
 public enum FinancialsMessage
 {
     Financials,
+    ApprovedRevenues,
+    TotalBudget
 }
