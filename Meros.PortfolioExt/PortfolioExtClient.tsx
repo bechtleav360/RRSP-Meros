@@ -344,7 +344,7 @@ export namespace PortfolioExtClient {
       hideOnCanExecute: true,
       icon: <FontAwesomeIcon icon='paper-plane' flip={"horizontal"} className="fa-fw icon" />,
       color: 'warning',
-      outline: false,
+      outline: true,
       commonOnClick: async oc => {
         var message = await AutoLineModal.show({
           message: ProjectInitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheManager.niceToString(),
