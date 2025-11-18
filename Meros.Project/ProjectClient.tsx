@@ -384,7 +384,8 @@ export namespace ProjectClient {
   }
 
   export function hasProjectItems(phase: ProjectTab): boolean {
-    return projectItems[phase] && projectItems[phase].length > 0;
+    const array = projectItems[phase]
+    return array != null && array.length > 0;
   }
 
   export namespace Options {

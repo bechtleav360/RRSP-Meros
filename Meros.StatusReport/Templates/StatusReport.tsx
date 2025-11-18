@@ -125,12 +125,12 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
                 </tr>
               </thead>
               <tbody>
-                <KeyIndicator ctx={ctx.subCtx(p => p.budget)} children={p.children} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.scope)} children={p.children} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.timeLine)} children={p.children} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.resources)} children={p.children} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.risksAndIssues)} children={p.children} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.dependencies)} children={p.children} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.budget)} children={p.children} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.scope)} children={p.children} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.timeLine)} children={p.children} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.resources)} children={p.children} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.risksAndIssues)} children={p.children} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.dependencies)} children={p.children} hasParent={p.parentCtx != null} />
               </tbody>
             </AccessibleTable>        
           </fieldset>
@@ -354,7 +354,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
                 }}
               />
             </label> :
-            <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} />} />
+            <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle inCombo={!ctx.readOnly} status={op.value as ProgressType | undefined} />} />
           }
         </div>
       </div>
@@ -363,7 +363,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
   );
 }
 
-function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, children?: StatusReportEntity[] }) {
+function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, children?: StatusReportEntity[], hasParent: boolean }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "None", placeholderLabels: true });
 
   const forceUpdate = useForceUpdate();
@@ -375,15 +375,12 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
     <>
       <AccessibleRow>
         <th style={{ whiteSpace: "nowrap" }}>{ctx.niceName()}</th>
-        <td style={{ verticalAlign: "middle" }}> {<div className="rounded-circle"
-          style={{
-            width: "20px",
-            height: "20px",
-            backgroundColor: getStatusColor(ctx.value.lastStatus)
-          }}
-        />} </td>
+        <td style={{ verticalAlign: "middle" }}> 
+          <ColorCircle status={ctx.value.lastStatus}/>
+        </td>
         <td className={hasFicticious ? "opacity-50" : undefined}>
-          <EnumLine ctx={ctx.subCtx(p => p.status)} onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} style={{ marginTop: "2px" }} />}
+          <EnumLine ctx={ctx.subCtx(p => p.status, { readonlyAsPlainText: true })}
+            onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} inCombo={!ctx.readOnly} />}
             extraButtons={() => p.children && <AggegateButton onClick={() => {
 
               var member = p.ctx.propertyRoute!.member!.name.firstLower() as keyof StatusReportEntity;
@@ -400,7 +397,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
           />} />
         </td>
         <td className={hasFicticious ? "opacity-50" : undefined}>
-          {!forceShow && !hasFicticious && <LinkButton tabIndex={0} className="opacity-25" onClick={e => { setForceShow(true); }} title={p.ctx.niceName(a => a.tempReportingStatus)}>
+          {!forceShow && !hasFicticious && !ctx.readOnly && <LinkButton tabIndex={0} className="opacity-25" onClick={e => { setForceShow(true); }} title={p.ctx.niceName(a => a.tempReportingStatus)}>
             <FontAwesomeIcon aria-hidden={true} icon="hand-fingers-crossed" />
           </LinkButton>}
         </td>
@@ -428,7 +425,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
         }} />}/>
         </td>
       </AccessibleRow>
-      {(forceShow || hasFicticious) && <AccessibleRow>
+      {(forceShow || hasFicticious) && !p.hasParent && <AccessibleRow>
         <td className="bg-tertiary py-1 ps-3 text-" >{ctx.niceName(a => a.tempReportingStatus)}</td>
         <td className="bg-tertiary" style={{ verticalAlign: "middle" }}> {ctx.value.tempReportingLastStatus && <div className="rounded-circle"
           style={{
@@ -437,8 +434,12 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
             backgroundColor: getStatusColor(ctx.value.tempReportingLastStatus)
           }}
         />} </td>
-        <td className="bg-tertiary py-1"> <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} style={{ marginTop: "2px" }} />} onChange={forceUpdate} /> </td>
-        <td className="bg-tertiary py-1"> {!hasFicticious && <LinkButton tabIndex={0} className="sf-line-button sf-remove" onClick={e => { setForceShow(false); }} title={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`} aria-label={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`}><FontAwesomeIcon icon="xmark" aria-hidden={true} /></LinkButton>} </td>
+        <td className="bg-tertiary py-1">
+          <EnumLine ctx={ctx.subCtx(p => p.tempReportingStatus)} formSize="xs" onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined}  />} onChange={forceUpdate} />
+        </td>
+        <td className="bg-tertiary py-1">
+          {!hasFicticious && <LinkButton tabIndex={0} className="sf-line-button sf-remove" onClick={e => { setForceShow(false); }} title={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`} aria-label={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`}><FontAwesomeIcon icon="xmark" aria-hidden={true} /></LinkButton>}
+        </td>
         <td className="bg-tertiary py-1">
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingReason)} formGroupStyle="LabelColumns" label={ProjectStatusReportMessage.Reason.niceToString()} labelColumns={2} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
