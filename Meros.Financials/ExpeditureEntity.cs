@@ -80,23 +80,3 @@ public static class ExpeditureTypeOperation
     public static readonly ExecuteSymbol<ExpeditureTypeEntity> Save;
     public static readonly DeleteSymbol<ExpeditureTypeEntity> Delete;
 }
-
-public class DomainRoleFinancialMixin : MixinEntity
-{
-    DomainRoleFinancialMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel Financial { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Financial) && Financial != AccessLevel.None)
-            return dr.CompatibleWith(pi, (ForecastEntity r) => r.Project);
-
-        return base.PropertyValidation(pi);
-    }
-}

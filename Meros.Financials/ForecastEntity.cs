@@ -37,3 +37,7 @@ public static class ForecastOperation
     public static readonly DeleteSymbol<ForecastEntity> Delete;
 }
 
+public enum FinancialsMessage
+{
+    Financials,
+}

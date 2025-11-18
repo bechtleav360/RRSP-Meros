@@ -18,6 +18,9 @@ public class RevenueEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Title { get; set; }
 
+    [DecimalsValidator, Unit("€")]
+    public decimal Amount { get; set; }
+
     public bool IsTransferable { get; set; }
 
     [Description("EU co-founding")]

@@ -12,28 +12,42 @@ public static class BaseLogic
             return;
 
         sb.Include<ProjectTeamEntity>()
-              .WithSave(ProjectTeamOperation.Save)
-              .WithDelete(ProjectTeamOperation.Delete)
-              .WithUniqueIndex(e => new { e.Project, e.Name })
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Name,
-                  e.Project
-              });
+            .WithSave(ProjectTeamOperation.Save)
+            .WithDelete(ProjectTeamOperation.Delete)
+            .WithUniqueIndex(e => new { e.Project, e.Name })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Project
+            });
 
         sb.Include<PlanningRoleEntity>()
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Name,
-                  e.CapacityPerWeek,
-                  e.Allocated,
-                  e.Unallocated,
-                  e.Project
-              });
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.CapacityPerWeek,
+                e.Allocated,
+                e.Unallocated,
+                e.Project
+            });
+
+        sb.Include<DefaultWeeklyProjectPlanEntity>()
+            .WithSave(DefaultWeeklyProjectPlanOperation.Save)
+            .WithDelete(DefaultWeeklyProjectPlanOperation.Delete)
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.User,
+                e.Project,
+                e.Label,
+                e.Time
+            });
+
         PlanningRoleGraph.Register();
     }
 

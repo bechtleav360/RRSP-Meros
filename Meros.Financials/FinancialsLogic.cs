@@ -16,6 +16,8 @@ public static class FinancialsLogic
 
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleFinancialMixin));
 
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectFinancialMixin));
+
         sb.Include<RevenueEntity>()
             .WithSave(RevenueOperation.Save)
             .WithDelete(RevenueOperation.Delete)
@@ -26,6 +28,7 @@ public static class FinancialsLogic
                 e.Year,
                 e.Chapter,
                 e.Title,
+                e.Amount,
                 e.IsTransferable,
                 e.EUCoFounding,
                 e.Project,

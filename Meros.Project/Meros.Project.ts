@@ -496,7 +496,6 @@ export namespace ProjectFileType {
 
 export namespace ProjectMessage {
   export const Working: MessageKey = new MessageKey("ProjectMessage", "Working");
-  export const Billing: MessageKey = new MessageKey("ProjectMessage", "Billing");
   export const MembersOf0AreImportedFrom1: MessageKey = new MessageKey("ProjectMessage", "MembersOf0AreImportedFrom1");
   export const UsersWithProtocolAccess: MessageKey = new MessageKey("ProjectMessage", "UsersWithProtocolAccess");
   export const UsersWithProtocolAccessWrite: MessageKey = new MessageKey("ProjectMessage", "UsersWithProtocolAccessWrite");
@@ -551,10 +550,6 @@ export namespace ProjectMessage {
   export const AnErrorInChangePasswordProcessOccuredPleaseTryAgain: MessageKey = new MessageKey("ProjectMessage", "AnErrorInChangePasswordProcessOccuredPleaseTryAgain");
   export const ProjectHasNotEncryptionPassword: MessageKey = new MessageKey("ProjectMessage", "ProjectHasNotEncryptionPassword");
   export const ThisPasswordIsNoLongerValid: MessageKey = new MessageKey("ProjectMessage", "ThisPasswordIsNoLongerValid");
-  export const Initiation: MessageKey = new MessageKey("ProjectMessage", "Initiation");
-  export const Planning: MessageKey = new MessageKey("ProjectMessage", "Planning");
-  export const Execution: MessageKey = new MessageKey("ProjectMessage", "Execution");
-  export const Configuration: MessageKey = new MessageKey("ProjectMessage", "Configuration");
   export const From: MessageKey = new MessageKey("ProjectMessage", "From");
   export const To: MessageKey = new MessageKey("ProjectMessage", "To");
   export const ThereIsNotAnyStakeholdersForThisProject: MessageKey = new MessageKey("ProjectMessage", "ThereIsNotAnyStakeholdersForThisProject");
@@ -625,6 +620,7 @@ export type ProjectTab =
   "Planning" |
   "Execution" |
   "Billing" |
+  "Financials" |
   "Configuration";
 
 export const ProtocolAccess: EnumType<ProtocolAccess> = new EnumType<ProtocolAccess>("ProtocolAccess");

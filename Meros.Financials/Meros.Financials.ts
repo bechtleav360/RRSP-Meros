@@ -60,6 +60,10 @@ export namespace ExpeditureTypeOperation {
   export const Delete : Operations.DeleteSymbol<ExpeditureTypeEntity> = registerSymbol("Operation", "ExpeditureTypeOperation.Delete");
 }
 
+export namespace FinancialsMessage {
+  export const Financials: MessageKey = new MessageKey("FinancialsMessage", "Financials");
+}
+
 export const ForecastEntity: Type<ForecastEntity> = new Type<ForecastEntity>("Forecast");
 export interface ForecastEntity extends Entities.Entity {
   Type: "Forecast";
@@ -82,6 +86,13 @@ export type ForecastQuarter =
   "Q3" |
   "Q4";
 
+export const ProjectFinancialMixin: Type<ProjectFinancialMixin> = new Type<ProjectFinancialMixin>("ProjectFinancialMixin");
+export interface ProjectFinancialMixin extends Entities.MixinEntity {
+  Type: "ProjectFinancialMixin";
+  budgetReserve: number;
+  emergencyReserve: number;
+}
+
 export const RevenueEntity: Type<RevenueEntity> = new Type<RevenueEntity>("Revenue");
 export interface RevenueEntity extends Entities.Entity {
   Type: "Revenue";
@@ -89,6 +100,7 @@ export interface RevenueEntity extends Entities.Entity {
   year: number;
   chapter: string;
   title: string;
+  amount: number;
   isTransferable: boolean;
   eUCoFounding: boolean;
 }

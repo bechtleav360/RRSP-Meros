@@ -190,7 +190,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     <div className="pmflex-wizard">
       {/* Progress Indicator */}
       <div className="pmflex-progress-container" style={{ marginRight: ctx.value.state == "Draft" ? "10%" : undefined }}>
-        <WizardHeader currentIndex={currentStep - 1} values={steps.values().map(a => a.title).toArray()} onStepClick={(index) => goToStep(index + 1)} />
+        <WizardHeader currentIndex={currentStep - 1} values={Array.from(steps.values()).map(a => a.title)} onStepClick={(index) => goToStep(index + 1)} />
       </div>
       {ctx.value.state == "Draft" && ctx.value.messageForManager && <div className="alert alert-warning mb-5">
         <div className="pmflex-section-title text-warning">{ctx.niceName(a => a.messageForManager)}</div>
@@ -230,7 +230,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               <AutoLine ctx={ctx.subCtx(a => a.version)} />
             </div>
             <div className="pmflex-form-group">
-              <EntityLine ctx={ctxD.subCtx(a => a.parentDomain)} onChange={forceUpdate} findOptions={{
+              <EntityLine ctx={ctxD.subCtx(a => a.parentDomain)} mandatory="warning" onChange={forceUpdate} findOptions={{
                 queryName: InitiationRequestQuery.InitRequestParents,
                 includeDefaultFilters: false,
                 filterOptions: [

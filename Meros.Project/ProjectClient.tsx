@@ -383,6 +383,10 @@ export namespace ProjectClient {
       projectItems[phase] = [item];
   }
 
+  export function hasProjectItems(phase: ProjectTab): boolean {
+    return projectItems[phase] && projectItems[phase].length > 0;
+  }
+
   export namespace Options {
     export let HasSyncIntegration = (p: ProjectEntity) => false;
     export let GetProtocolAccess: (p: IDomainEntity) => Promise<AccessLevel>;
