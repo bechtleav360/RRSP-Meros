@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, CheckboxLine, FormGroup, EnumLine } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
-import { ProjectClassificationEntity, ProjectClassificationMessage, ProjectClassificationType, ProjectEntity, ProjectMessage, ProjectPhase } from '../Meros.Project';
+import { ProjectClassificationEntity, ProjectClassificationMessage, ProjectClassificationType, ProjectEntity, ProjectMessage, ProjectPhase, ProjectTab } from '../Meros.Project';
 import { ProjectItemsComponent } from '../ProjectClient';
 import { EntityLink } from '../../../Framework/Signum/React/Search';
 import ProjectClassificationModal from './ProjectClassification';
@@ -75,21 +75,11 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
 
 
       <Tabs id="appTabs" defaultActiveKey={getDefaultTab() ?? "Planning"} onSelect={(eventKey, e) => setDefaultTab(eventKey)} >
-        <Tab eventKey="Initiating" title={ProjectMessage.Initiation.niceToString()} onSelect={() => setDefaultTab('Initiation')} >
-          <ProjectItemsComponent ctx={ctx} tab='Initiation' />
-        </Tab>
-        <Tab eventKey="Planning" title={ProjectMessage.Planning.niceToString()} onSelect={() => setDefaultTab('Planning')} >
-          <ProjectItemsComponent ctx={ctx} tab='Planning' />
-        </Tab>
-        <Tab eventKey="Execution" title={ProjectMessage.Execution.niceToString()} onSelect={() => setDefaultTab('Execution')} >
-          <ProjectItemsComponent ctx={ctx} tab='Execution' />
-        </Tab>
-        <Tab eventKey="Billing" title={ProjectMessage.Billing.niceToString()} onSelect={() => setDefaultTab('Billing')} >
-          <ProjectItemsComponent ctx={ctx} tab='Billing' />
-        </Tab>
-        <Tab eventKey="Configuration" title={ProjectMessage.Configuration.niceToString()} onSelect={() => setDefaultTab('Configuration')} >
-          <ProjectItemsComponent ctx={ctx} tab='Configuration' />
-        </Tab>
+        {ProjectTab.values().filter(a => ProjectClient.hasProjectItems(a))
+          .map(tab => <Tab eventKey="Initiating" title={ProjectTab.niceToString(tab)} onSelect={() => setDefaultTab(tab)} >
+            <ProjectItemsComponent ctx={ctx} tab={ tab} />
+          </Tab>)
+        }
       </Tabs>
     </div>
   );

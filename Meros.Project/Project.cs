@@ -110,7 +110,6 @@ public enum ProjectPhase
 public enum ProjectMessage
 {
     Working,
-    Billing,
     [Description("Members of {0} are imported from {1}")]
     MembersOf0AreImportedFrom1,
     UsersWithProtocolAccess,
@@ -187,10 +186,6 @@ public enum ProjectMessage
     AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
     ProjectHasNotEncryptionPassword,
     ThisPasswordIsNoLongerValid,
-    Initiation,
-    Planning,
-    Execution,
-    Configuration,
     From,
     To,
     ThereIsNotAnyStakeholdersForThisProject,
@@ -223,6 +218,7 @@ public enum ProjectTab
     Planning,
     Execution,
     Billing,
+    Financials,
     Configuration,
 }
 
