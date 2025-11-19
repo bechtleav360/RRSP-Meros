@@ -11,7 +11,7 @@
   <Type Name="DomainRoleFinancialMixin">
     <Member Name="Financial" Description="Finanziell" />
   </Type>
-  <Type Name="ExpeditureEntity" Description="Kosten" Gender="f">
+  <Type Name="ExpeditureEntity" Description="Ausgabe">
     <Member Name="Amount" Description="Betrag" />
     <Member Name="Date" Description="Datum" />
     <Member Name="Partner" Description="Partner" />
@@ -23,13 +23,13 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ExpeditureState" Description="Expediture-Zustand">
+  <Type Name="ExpeditureState" Description="Ausgabestatus">
     <Member Name="ApplicationSubmitted" Description="Antrag gestellt" />
     <Member Name="Approved" Description="Freigegeben" />
     <Member Name="BudgetaryReview" Description="Haushaltsrechtliche Prüfung" />
     <Member Name="TechnicalReview" Description="Fachliche Prüfung" />
   </Type>
-  <Type Name="ExpeditureTypeEntity" Description="Expeditur-Typ" PluralDescription="Expediturtypen" Gender="m">
+  <Type Name="ExpeditureTypeEntity" Description="Ausgabetyp">
     <Member Name="Name" Description="Name" />
   </Type>
   <Type Name="ExpeditureTypeOperation">
@@ -37,12 +37,18 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="FinancialsMessage">
+    <Member Name="ApprovedRevenues" Description="Genehmigte Einnahmen" />
+    <Member Name="CurrentRemainingAmount" Description="Aktuelle Restbetrag" />
     <Member Name="Financials" Description="Finanzen" />
+    <Member Name="TotalBudget" Description="Gesamtbudget" />
+    <Member Name="YouCanNotMix0And1ForTheSameYear" Description="Sie können {0} und {1} für dasselbe Jahr nicht mischen" />
   </Type>
   <Type Name="ForecastEntity" Description="Prognose">
     <Member Name="Amount" Description="Menge" />
+    <Member Name="EndDate" Description="Enddatum (nicht inc)" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Quarter" Description="Quartal" />
+    <Member Name="StartDate" Description="Startdatum" />
     <Member Name="Year" Description="Jahr" />
   </Type>
   <Type Name="ForecastOperation">
@@ -63,7 +69,7 @@
   <Type Name="RevenueEntity" Description="Einnahmen" Gender="f">
     <Member Name="Amount" Description="Betrag" />
     <Member Name="Chapter" Description="Kapitel" />
-    <Member Name="EUCoFounding" Description="EU-Mitbegründer" />
+    <Member Name="EUCoFounding" Description="EU kofinanziert" />
     <Member Name="IsTransferable" Description="Ist übertragbar" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Title" Description="Titel" />

@@ -7,30 +7,30 @@ export default function Expediture(p: { ctx: TypeContext<ExpeditureEntity> }): R
   return (
     <div>
 
-       <div className="row">
+      <div className="row">
         <div className="col-sm-7">
-      <AutoLine ctx={ctx.subCtx(a => a.project)} readOnly={ctx.value.project != null} />
+          <AutoLine ctx={ctx.subCtx(a => a.project)} readOnly={ctx.value.project != null} />
         </div>
         <div className="col-sm-5">
-          {!ctx.value.isNew && <AutoLine ctx={ctx.subCtx(a => a.state)} readOnly />}
+          <AutoLine ctx={ctx.subCtx(a => a.state)} />
         </div>
       </div>
 
-             <div className="row">
+      <div className="row">
         <div className="col-sm-7">
           <AutoLine ctx={ctx.subCtx(a => a.type)} />
         </div>
         <div className="col-sm-5">
           <AutoLine ctx={ctx.subCtx(a => a.date)} />
         </div>
-    </div>
+      </div>
 
 
       <div className="row">
         <div className="col-sm-7">
           <AutoLine ctx={ctx.subCtx(a => a.partner)} />
         </div>
-                <div className="col-sm-5">
+        <div className="col-sm-5">
           <AutoLine ctx={ctx.subCtx(a => a.amount)} />
         </div>
       </div>

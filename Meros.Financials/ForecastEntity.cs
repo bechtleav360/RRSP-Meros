@@ -48,8 +48,9 @@ public enum FinancialsMessage
     Financials,
     ApprovedRevenues,
     TotalBudget,
-    YouCanNotMix,
     [Description("You can not mix {0} and {1} for the same year")]
     YouCanNotMix0And1ForTheSameYear,
-    CurrentRemainingAmount
+    CurrentRemainingAmount,
+    BudgetDeviation,
+    GroupBy,
 }

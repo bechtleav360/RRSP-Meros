@@ -64,9 +64,10 @@ export namespace FinancialsMessage {
   export const Financials: MessageKey = new MessageKey("FinancialsMessage", "Financials");
   export const ApprovedRevenues: MessageKey = new MessageKey("FinancialsMessage", "ApprovedRevenues");
   export const TotalBudget: MessageKey = new MessageKey("FinancialsMessage", "TotalBudget");
-  export const YouCanNotMix: MessageKey = new MessageKey("FinancialsMessage", "YouCanNotMix");
   export const YouCanNotMix0And1ForTheSameYear: MessageKey = new MessageKey("FinancialsMessage", "YouCanNotMix0And1ForTheSameYear");
   export const CurrentRemainingAmount: MessageKey = new MessageKey("FinancialsMessage", "CurrentRemainingAmount");
+  export const BudgetDeviation: MessageKey = new MessageKey("FinancialsMessage", "BudgetDeviation");
+  export const GroupBy: MessageKey = new MessageKey("FinancialsMessage", "GroupBy");
 }
 
 export const ForecastEntity: Type<ForecastEntity> = new Type<ForecastEntity>("Forecast");

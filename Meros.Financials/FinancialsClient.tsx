@@ -5,6 +5,7 @@ import { DomainRoleFinancialMixin, ExpeditureEntity, ForecastEntity, RevenueEnti
 import { ProjectEntity } from '../Meros.Project/Meros.Project';
 import { Lite } from '../../Framework/Signum/React/Signum.Entities';
 import { EntitySettings, Navigator } from '@framework/Navigator';
+import { Finder } from '@framework/Finder';
 
 
 export namespace FinancialsClient {
@@ -15,6 +16,10 @@ export namespace FinancialsClient {
     Navigator.addSettings(new EntitySettings(RevenueEntity, a => import('./Templates/Revenue')));
     Navigator.addSettings(new EntitySettings(ExpeditureEntity, a => import('./Templates/Expediture')));
     Navigator.addSettings(new EntitySettings(ForecastEntity, a => import('./Templates/Forecast')));
+
+    Finder.addSettings({ queryName: RevenueEntity, defaultAggregates: [{ token: RevenueEntity.token(a => a.amount).sum() }] });
+    Finder.addSettings({ queryName: ExpeditureEntity, defaultAggregates: [{ token: ExpeditureEntity.token(a => a.amount).sum() }] });
+    Finder.addSettings({ queryName: ForecastEntity, defaultAggregates: [{ token: ForecastEntity.token(a => a.amount).sum() }] });
 
     DomainRoleOptions.registerMixin(DomainRoleFinancialMixin, b => b.financial, ForecastEntity.tryPropertyRoute(a => a.project));
   }
