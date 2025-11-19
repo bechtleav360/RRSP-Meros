@@ -209,7 +209,6 @@ public enum ProjectMessage
     No0AssignedToYou,
     [Description("Select {0}")]
     Select0,
-    Execution,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]
