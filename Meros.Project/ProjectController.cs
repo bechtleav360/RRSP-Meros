@@ -2,6 +2,7 @@ using Meros.Project.Orders;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
 using System.ComponentModel.DataAnnotations;
+using System.Threading;
 
 namespace Meros.Project;
 
@@ -65,7 +66,7 @@ public class ProjectController : ControllerBase
         }
     }
 
-    static object lockKey = new object();
+    static Lock lockKey = new ();
 
     [HttpGet("api/promt/propertyRoute")]
     public PropertyRouteEntity? GetPropertyRoute(string typeName, string propertyPath)

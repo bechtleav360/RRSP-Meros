@@ -8,7 +8,7 @@ import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueri
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine, TypeContext } from '@framework/Lines';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
-import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -20,7 +20,7 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
 import ProgressBar from '../../Framework/Signum/React/Components/ProgressBar'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Lite, toLite } from '../../Framework/Signum/React/Signum.Entities'
+import { Lite, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entities'
 import { ajaxGet } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
@@ -34,7 +34,7 @@ export namespace StatusReportClient {
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
 
     Navigator.addSettings(new EntitySettings(StatusReportEntity, a => {
-      if (ProgramEntity.isLite(a.domain))
+      if (ProgramEntity.isLite(a.domain) || PortfolioEntity.isLite(a.domain))
         return import('./Templates/CombinedStatusReport');
       else
         return import('../Meros.StatusReport/Templates/StatusReport');
@@ -149,14 +149,14 @@ export namespace StatusReportClient {
   }
 
   export namespace API {
-    export function childProjectStatus(programId: string, maxDate: string): Promise<ChildProjectStatusReport[] | undefined> {
-      return ajaxGet({ url: `/api/childProjectStatus?` + QueryString.stringify({ programId, maxDate }) });
+    export function childProjectStatus(parent: Lite<IDomainEntity>, maxDate: string): Promise<ChildProjectStatusReport[] | undefined> {
+      return ajaxGet({ url: `/api/childProjectStatus?` + QueryString.stringify({ parentDomainKey: liteKey(parent), maxDate }) });
     }
   }
 
   interface ChildProjectStatusReport {
-    project: Lite<ProjectEntity>;
-    projectStatusReport?: StatusReportEntity;
+    domain: Lite<ProjectEntity>;
+    statusReport?: StatusReportEntity;
     maxReportDate?: string;
     maxReport?: Lite<StatusReportEntity>;
   }
@@ -178,9 +178,10 @@ export function getStatusColor(status: ProgressType | undefined): string {
 
 export interface ColorCircleProps extends React.HTMLAttributes<HTMLDivElement> {
   status: ProgressType | undefined;
+  inCombo?: boolean;
 }
 
-export function ColorCircle({ status, ...props }: ColorCircleProps): React.JSX.Element {
+export function ColorCircle({ status, inCombo,   ...props }: ColorCircleProps): React.JSX.Element {
 
   return (<div className="rounded-circle"
     {...props}
@@ -188,8 +189,9 @@ export function ColorCircle({ status, ...props }: ColorCircleProps): React.JSX.E
     style={{
       width: "20px",
       height: "20px",
-      marginLeft: "auto",
-      marginRight: "auto",
+      marginTop: inCombo ? "2px" : undefined,
+      marginLeft: inCombo ? "auto" : undefined,
+      marginRight: inCombo ? "auto" : undefined,
       backgroundColor: getStatusColor(status),
       ...props.style
     }}

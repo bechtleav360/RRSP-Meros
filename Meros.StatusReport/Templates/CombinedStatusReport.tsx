@@ -5,7 +5,7 @@ import { TypeContext } from '@framework/Lines'
 import { Finder } from '@framework/Finder';
 import { EntityLink } from '@framework/Search';
 import { useAPI } from '@framework/Hooks';
-import { getToString } from '@framework/Signum.Entities';
+import { getToString, liteKey } from '@framework/Signum.Entities';
 import { toLuxonFormat } from '@framework/Reflection';
 import { ProjectStatusReportMessage, StatusReportEntity } from '../../Meros.StatusReport/Meros.StatusReport';
 import ProjectStatusReport from '../../Meros.StatusReport/Templates/StatusReport';
@@ -22,31 +22,31 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Statu
   ], StatusReportEntity.token(a => a.reportDate).max().toString(), undefined),
     [p.ctx.value.reportDate]);
 
-  var children = useAPI(() => StatusReportClient.API.childProjectStatus(psr.domain.id!.toString(), psr.reportDate),
+  var children = useAPI(() => StatusReportClient.API.childProjectStatus(psr.domain, psr.reportDate),
     [psr.domain, psr.reportDate]);
 
   const format = toLuxonFormat(undefined, "DateOnly")
 
   var errors = children?.map(c => {
     const str =
-      c.projectStatusReport == null ? ProjectStatusReportMessage.NoReportFound.niceToString() :
+      c.statusReport == null ? <span className="text-danger">{ProjectStatusReportMessage.NoReportFound.niceToString()}</span> :
         lastDate && c.maxReportDate &&
         (
-          c.maxReportDate < lastDate ? <span>{ProjectStatusReportMessage.SourceNotUpdated.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
-            p.ctx.value.reportDate < c.maxReportDate ? <span>{ProjectStatusReportMessage.UpdateInTheFutureAvailable.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
+          c.maxReportDate < lastDate ? <span className="text-danger">{ProjectStatusReportMessage.SourceNotUpdated.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
+            p.ctx.value.reportDate < c.maxReportDate && psr.generatedFile == null ? <span className="text-warning">{ProjectStatusReportMessage.UpdateInTheFutureAvailable.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
               null
         );
 
     if (str == null)
       return null;
 
-    return <li><EntityLink lite={c.project} />: {str}</li>;
+    return <li><EntityLink lite={c.domain} />: {str}</li>;
   }).notNull();
 
 
   return (
     <div>
-      {errors && errors.length > 0 && <div className="alert alert-danger" role="alert">
+      {errors && errors.length > 0 && <div role="alert">
         <ul>
           {errors}
         </ul>
@@ -54,10 +54,10 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Statu
       }
       <Tabs id="appTabs">
         <Tab eventKey="program" title={ProgramEntity.niceName()}>
-          <ProjectStatusReport ctx={p.ctx} children={children?.map(a => a.projectStatusReport).notNull()} />
+          <ProjectStatusReport ctx={p.ctx} children={children?.map(a => a.statusReport).notNull()} />
         </Tab>
-        {children?.filter(a => a.projectStatusReport != null).map(a => <Tab eventKey={a.project.id!.toString()!} title={<span>{getToString(a.project).etc(50)}</span>}>
-          <ProjectStatusReport ctx={TypeContext.root(a.projectStatusReport!, { readOnly: true })} parentCtx={p.ctx} />
+        {children?.filter(a => a.statusReport != null).map(a => <Tab eventKey={liteKey(a.domain)} title={<span>{getToString(a.domain).etc(50)}</span>}>
+          <ProjectStatusReport ctx={TypeContext.root(a.statusReport!, { readOnly: true })} parentCtx={p.ctx} />
         </Tab>)}
       </Tabs>
     </div>

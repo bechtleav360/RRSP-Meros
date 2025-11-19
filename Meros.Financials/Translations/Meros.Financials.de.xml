@@ -1,106 +1,75 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
-  <Type Name="DomainRoleStakeholderMixin">
-    <Member Name="Stakeholder" Description="Stakeholder" />
-  </Type>
-  <Type Name="ProjectStakeholderMixin">
-    <Member Name="StakeholderStrategies" Description="Stakeholder-Strategien" />
-  </Type>
-  <Type Name="StakeholderAffectednessType" Description="Art der Betroffenheit der Stakeholder">
-    <Member Name="Negative" Description="Negativ" />
-    <Member Name="Positive" Description="Positiv" />
-  </Type>
-  <Type Name="StakeholderBehavioralStrategy" Description="Verhaltensstrategie für Stakeholder">
-    <Member Name="CloselyManaged" Description="Eng managen" />
-    <Member Name="Informed" Description="Informiert halten" />
-    <Member Name="Observed" Description="Beobachten" />
-    <Member Name="Satisfied" Description="Zufrieden stellen" />
-  </Type>
-  <Type Name="StakeholderConfilictLevel" Description="Konfliktpotenzial">
-    <Member Name="High" Description="Hoch" />
-    <Member Name="Low" Description="Niedrig" />
-    <Member Name="Medium" Description="Mittel" />
-  </Type>
-  <Type Name="StakeholderContactGroup" Description="Kontaktgruppe der Interessenträger">
-    <Member Name="Bechtle" Description="Bechtle" />
-    <Member Name="Customer" Description="Kunde" />
-    <Member Name="Supplier" Description="Lieferant" />
-  </Type>
-  <Type Name="StakeholderDegreeOfAffectedness" Description="Grad der Betroffenheit der Stakeholder">
-    <Member Name="High" Description="Hoch" />
-    <Member Name="Low" Description="Niedrig" />
-    <Member Name="Medium" Description="Mittel" />
-    <Member Name="Neutral" Description="Neutral" />
-    <Member Name="VeryHigh" Description="Sehr hoch" />
-    <Member Name="VeryLow" Description="Sehr niedrig" />
-  </Type>
-  <Type Name="StakeholderEntity" Description="Stakeholder" Gender="m">
-    <Member Name="BehavioralStrategy" Description="Verhaltensstrategie" />
-    <Member Name="ContactGroup" Description="Kontaktgruppe" />
-    <Member Name="DegreeOfAffectedness" Description="Grad der Betroffenheit" />
-    <Member Name="DegreeOfInfluenceOrPower" Description="Grad des Einflusses / der Macht" />
-    <Member Name="Domain" Description="Domain" />
-    <Member Name="Email" Description="E-Mail" />
-    <Member Name="Email2" Description="E-Mail2" />
-    <Member Name="Expectations" Description="Erwartungshaltung" />
-    <Member Name="ListeningReactiveMeasure" Description="Anhörend reaktive Maßnahme" />
-    <Member Name="Member" Description="Mitglied" />
+  <Type Name="ContractualPartnerEntity" Description="Vertragspartner" Gender="m">
+    <Member Name="EMail" Description="E-Mail" />
     <Member Name="Name" Description="Name" />
-    <Member Name="PartnershipInclusionMeasure" Description="Partnerschaftliche Einbindungsmaßnahme" />
-    <Member Name="Phone" Description="Telefon" />
-    <Member Name="PotentialForConflict" Description="Konfliktpotenzial" />
-    <Member Name="PreferredCommunicationType" Description="Bevorzugter Kommunikationstyp" />
-    <Member Name="Responsible" Description="Verantwortlich" />
-    <Member Name="RestrictiveListeningMeasure" Description="restriktiert anhörende Maßnahme" />
-    <Member Name="Role" Description="Rolle" />
-    <Member Name="TypeOfAffectedness" Description="Art der Betroffenheit" />
   </Type>
-  <Type Name="StakeholderLogEntity" Description="Stakeholder-Protokoll" PluralDescription="Stakeholder-Protokolle" Gender="n">
-    <Member Name="Comment" Description="Kommentar" />
+  <Type Name="ContractualPartnerOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DomainRoleFinancialMixin">
+    <Member Name="Financial" Description="Finanziell" />
+  </Type>
+  <Type Name="ExpeditureEntity" Description="Kosten" Gender="f">
+    <Member Name="Amount" Description="Betrag" />
     <Member Name="Date" Description="Datum" />
-    <Member Name="Stakeholder" Description="Stakeholder" />
+    <Member Name="Partner" Description="Partner" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="State" Description="Status" />
+    <Member Name="Type" Description="Typ" />
   </Type>
-  <Type Name="StakeholderLogOperation">
-    <Member Name="Create" Description="Erstellen" />
+  <Type Name="ExpeditureOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="StakeholderMessage">
-    <Member Name="AffectednessLevel" Description="Grad der Betroffenheit" />
-    <Member Name="BechtleContacts" Description="Bechtle Kontakte" />
-    <Member Name="CustomerContacts" Description="Kundenkontakte" />
-    <Member Name="ExportContactList" Description="Kontaktliste exportieren" />
-    <Member Name="HasStakeHolderAccess" Description="Hat Zugriff auf Stakeholder" />
-    <Member Name="Identification" Description="Identifizierung" />
-    <Member Name="InfluenceLevel" Description="Grad des Einflusses" />
-    <Member Name="MeasurePlanning" Description="Maßnahmenplanung" />
-    <Member Name="NegativeStakeholders" Description="Negative Stakeholder" />
-    <Member Name="PositiveStakeholders" Description="Positive Stakeholder" />
-    <Member Name="StakeholderManagement" Description="Stakeholder-Management" />
-    <Member Name="StrategyDescription" Description="Strategiebeschreibung" />
-    <Member Name="SupplierContacts" Description="Lieferantenkontakte" />
+  <Type Name="ExpeditureState" Description="Expediture-Zustand">
+    <Member Name="ApplicationSubmitted" Description="Antrag gestellt" />
+    <Member Name="Approved" Description="Freigegeben" />
+    <Member Name="BudgetaryReview" Description="Haushaltsrechtliche Prüfung" />
+    <Member Name="TechnicalReview" Description="Fachliche Prüfung" />
   </Type>
-  <Type Name="StakeholderModel" Description="Stakeholder">
-    <Member Name="Domain" Description="Domain" />
+  <Type Name="ExpeditureTypeEntity" Description="Expeditur-Typ" PluralDescription="Expediturtypen" Gender="m">
+    <Member Name="Name" Description="Name" />
   </Type>
-  <Type Name="StakeholderOperation">
+  <Type Name="ExpeditureTypeOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="StakeholderPermission">
-    <Member Name="AccessToStakeholder" Description="Zugang zu Stakeholdern" />
+  <Type Name="FinancialsMessage">
+    <Member Name="Financials" Description="Finanzen" />
   </Type>
-  <Type Name="StakeholderStrategyEmbedded" Description="Stakeholder Strategie">
-    <Member Name="CloselyManaged" Description="Eng managen" />
-    <Member Name="Informed" Description="Informiert halten" />
-    <Member Name="Observed" Description="Beobachten" />
-    <Member Name="Satisfied" Description="Zufrieden stellen" />
+  <Type Name="ForecastEntity" Description="Prognose">
+    <Member Name="Amount" Description="Menge" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Quarter" Description="Quartal" />
+    <Member Name="Year" Description="Jahr" />
   </Type>
-  <Type Name="StakeholderTemplateEntity" Description="Stakeholder-Vorlage">
-    <Member Name="Domain" Description="Domain" />
-    <Member Name="Template" Description="Vorlage" />
+  <Type Name="ForecastOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="StakeholderTemplateOperation">
+  <Type Name="ForecastQuarter" Description="Quartal-Prognose">
+    <Member Name="FullYear" Description="Gesamtjahr" />
+    <Member Name="Q1" Description="Q1" />
+    <Member Name="Q2" Description="Q2" />
+    <Member Name="Q3" Description="Q3" />
+    <Member Name="Q4" Description="Q4" />
+  </Type>
+  <Type Name="ProjectFinancialMixin">
+    <Member Name="BudgetReserve" Description="Haushaltsreserve" />
+    <Member Name="EmergencyReserve" Description="Notfallreserve" />
+  </Type>
+  <Type Name="RevenueEntity" Description="Einnahmen" Gender="f">
+    <Member Name="Amount" Description="Betrag" />
+    <Member Name="Chapter" Description="Kapitel" />
+    <Member Name="EUCoFounding" Description="EU-Mitbegründer" />
+    <Member Name="IsTransferable" Description="Ist übertragbar" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Year" Description="Jahr" />
+  </Type>
+  <Type Name="RevenueOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>

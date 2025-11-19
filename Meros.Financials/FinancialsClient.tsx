@@ -1,9 +1,10 @@
 import { RouteObject } from 'react-router'
 import { ImportComponent } from '@framework/ImportComponent'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
-import { DomainRoleFinancialMixin, ForecastEntity } from './Meros.Financials';
+import { DomainRoleFinancialMixin, ExpeditureEntity, ForecastEntity, RevenueEntity } from './Meros.Financials';
 import { ProjectEntity } from '../Meros.Project/Meros.Project';
 import { Lite } from '../../Framework/Signum/React/Signum.Entities';
+import { EntitySettings, Navigator } from '@framework/Navigator';
 
 
 export namespace FinancialsClient {
@@ -11,6 +12,9 @@ export namespace FinancialsClient {
   export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/Financials/:projectId", element: <ImportComponent onImport={() => import("./Templates/FinancialsPage")} /> });
+    Navigator.addSettings(new EntitySettings(RevenueEntity, a => import('./Templates/Revenue')));
+    Navigator.addSettings(new EntitySettings(ExpeditureEntity, a => import('./Templates/Expediture')));
+    Navigator.addSettings(new EntitySettings(ForecastEntity, a => import('./Templates/Forecast')));
 
     DomainRoleOptions.registerMixin(DomainRoleFinancialMixin, b => b.financial, ForecastEntity.tryPropertyRoute(a => a.project));
   }

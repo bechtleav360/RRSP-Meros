@@ -22,8 +22,9 @@
     <Member Name="Medium" Description="Mittel" />
   </Type>
   <Type Name="StakeholderContactGroup" Description="Kontaktgruppe der Interessenträger">
-    <Member Name="Bechtle" Description="Bechtle" />
     <Member Name="Customer" Description="Kunde" />
+    <Member Name="Internal" Description="Intern" />
+    <Member Name="Partner" Description="Partner" />
     <Member Name="Supplier" Description="Lieferant" />
   </Type>
   <Type Name="StakeholderDegreeOfAffectedness" Description="Grad der Betroffenheit der Stakeholder">
@@ -67,14 +68,15 @@
   </Type>
   <Type Name="StakeholderMessage">
     <Member Name="AffectednessLevel" Description="Grad der Betroffenheit" />
-    <Member Name="BechtleContacts" Description="Bechtle Kontakte" />
     <Member Name="CustomerContacts" Description="Kundenkontakte" />
     <Member Name="ExportContactList" Description="Kontaktliste exportieren" />
     <Member Name="HasStakeHolderAccess" Description="Hat Zugriff auf Stakeholder" />
     <Member Name="Identification" Description="Identifizierung" />
     <Member Name="InfluenceLevel" Description="Grad des Einflusses" />
+    <Member Name="InternalContacts" Description="Interne Kontakte" />
     <Member Name="MeasurePlanning" Description="Maßnahmenplanung" />
     <Member Name="NegativeStakeholders" Description="Negative Stakeholder" />
+    <Member Name="PartnerContacts" Description="Partner Kontakte" />
     <Member Name="PositiveStakeholders" Description="Positive Stakeholder" />
     <Member Name="StakeholderManagement" Description="Stakeholder-Management" />
     <Member Name="StrategyDescription" Description="Strategiebeschreibung" />
