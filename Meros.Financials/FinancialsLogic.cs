@@ -9,6 +9,12 @@ namespace Meros.Financials;
 
 public static class FinancialsLogic
 {
+    [AutoExpressionField]
+    public static decimal CurrentRemainingAmount(this ForecastEntity entity) => As.Expression(() =>
+       Clock.Today < entity.StartDate ? entity.Amount : 
+       entity.EndDate <= Clock.Today ? 0 : 
+       entity.Amount * (decimal)Clock.Today.DaysTo(entity.EndDate) / (decimal)entity.StartDate.DaysTo(entity.EndDate));
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
@@ -73,8 +79,7 @@ public static class FinancialsLogic
             });
 
         sb.Include<ForecastEntity>()
-            .WithSave(ForecastOperation.Save)
-            .WithDelete(ForecastOperation.Delete)
+            .WithUniqueIndex(a => new { a.Project, a.Year, a.Quarter })
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -82,8 +87,14 @@ public static class FinancialsLogic
                 e.Year,
                 e.Quarter,
                 e.Amount,
+                
                 e.Project,
             });
+
+        QueryLogic.Expressions.Register((ForecastEntity fc) => fc.CurrentRemainingAmount(), FinancialsMessage.CurrentRemainingAmount);
+
+        ForeacastGraph.Register();
+
     }
 
     public static void RegisterTypeConditions()
@@ -93,5 +104,39 @@ public static class FinancialsLogic
         DomainRoleLogic.RegisterDomain<ForecastEntity>(rt => rt.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
         //DomainRoleLogic.RegisterDomain<ContractualPartnerEntity>(rt => rt.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
     }
+}
 
+public class ForeacastGraph : Graph<ForecastEntity>
+{
+    public static void Register()
+    {
+        new Execute(ForecastOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) =>
+            {
+                var already = Database.Query<ForecastEntity>().Where(o => o.Project.Is(e.Project) && o.Year == e.Year && !o.Is(e)).Select(a => a.Quarter).ToList();
+
+                if (e.Quarter == ForecastQuarter.FullYear && already.Any(a => a != ForecastQuarter.FullYear))
+                    throw new ApplicationException(FinancialsMessage.YouCanNotMix0And1ForTheSameYear.NiceToString(e.Quarter.NiceToString(), already.CommaAnd(a => a.NiceToString())));
+
+
+                (e.StartDate, e.EndDate) = e.Quarter switch
+                {
+                    ForecastQuarter.FullYear => (new DateOnly(e.Year, 1, 1), new DateOnly(e.Year + 1, 1, 1)),
+                    ForecastQuarter.Q1 => (new DateOnly(e.Year, 1, 1), new DateOnly(e.Year, 4, 1)),
+                    ForecastQuarter.Q2 => (new DateOnly(e.Year, 4, 1), new DateOnly(e.Year, 7, 1)),
+                    ForecastQuarter.Q3 => (new DateOnly(e.Year, 7, 1), new DateOnly(e.Year, 10, 1)),
+                    ForecastQuarter.Q4 => (new DateOnly(e.Year, 10, 1), new DateOnly(e.Year + 1, 1, 1)),
+                    _ => throw new UnexpectedValueException(e.Quarter)
+                };
+            },
+        }.Register();
+
+        new Delete(ForecastOperation.Delete)
+        {
+            Delete = (e, _) => { e.Delete(); },
+        }.Register();
+    }
 }

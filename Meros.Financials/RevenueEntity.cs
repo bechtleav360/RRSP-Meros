@@ -10,12 +10,13 @@ public class RevenueEntity : Entity
 {
     public Lite<ProjectEntity> Project { get; set; }
 
+    [NumberBetweenValidator(2000, 3000)]
     public int Year { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Chapter { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 300)]
     public string Title { get; set; }
 
     [DecimalsValidator, Unit("€")]
@@ -27,7 +28,7 @@ public class RevenueEntity : Entity
     public bool EUCoFounding { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Year} - {Chapter}");
+    public override string ToString() => As.Expression(() => Title);
 }
 
 [AutoInit]

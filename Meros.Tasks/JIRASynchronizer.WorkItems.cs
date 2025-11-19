@@ -1,12 +1,7 @@
 using Microsoft.SqlServer.Types;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json.Serialization;
 using Signum.Authorization;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Net.Http;
-using System.Net.Http.Headers;
 
 namespace Meros.Tasks;
 

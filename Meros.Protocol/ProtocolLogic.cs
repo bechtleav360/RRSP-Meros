@@ -5,8 +5,6 @@ using Meros.Project.Customers;
 using Microsoft.AspNetCore.Html;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
-using Microsoft.VisualStudio.Services.Common;
-using Newtonsoft.Json;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.AzureAD;
@@ -25,6 +23,8 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Filter = Signum.DynamicQuery.Filter;
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 namespace Meros.Protocol;
@@ -952,7 +952,7 @@ public static class ProtocolLogic
             client.DefaultRequestHeaders.TryAddWithoutValidation("Content-Type", "application/json");
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-            var jsonConvert = JsonConvert.SerializeObject(page);
+            var jsonConvert = JsonSerializer.Serialize(page);
 
             StringContent content = new StringContent(jsonConvert, Encoding.UTF8, "application/json");
 
@@ -966,7 +966,7 @@ public static class ProtocolLogic
 
             var contents = await response.Content.ReadAsStringAsync();
 
-            PageResult jsonObject = JsonConvert.DeserializeObject<PageResult>(contents)!;
+            PageResult jsonObject = JsonSerializer.Deserialize<PageResult>(contents)!;
 
             var id = jsonObject.results.First().id.ToInt();
             if (id == null)
@@ -990,11 +990,11 @@ public static class ProtocolLogic
 
             var result = await response.Content.ReadAsStringAsync();
 
-            ConfluencPage resultPage = JsonConvert.DeserializeObject<ConfluencPage>(result)!;
+            ConfluencPage resultPage = JsonSerializer.Deserialize<ConfluencPage>(result)!;
 
             page.version = new Version { number = resultPage.version.number + 1 };
 
-            var jsonConvert = JsonConvert.SerializeObject(page);
+            var jsonConvert = JsonSerializer.Serialize(page);
             StringContent content = new StringContent(jsonConvert, Encoding.UTF8, "application/json");
 
             response = await client.PutAsync($"{url}/{page.id}", content);
@@ -1219,7 +1219,7 @@ public static class ProtocolLogic
 
     class Body
     {
-        [JsonProperty(PropertyName = "storage")]
+        [JsonPropertyName("storage")]
         public BodyFormat bodyFormat { get; set; }
     }
 
