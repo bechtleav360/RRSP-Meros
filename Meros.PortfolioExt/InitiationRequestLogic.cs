@@ -369,18 +369,20 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
             CanBeModified = true,
             Execute = (e, args) =>
             {
-                var from = e.FromDomain.Retrieve();
-                if (from is ProgramEntity pg)
+                using (AuthLogic.Disable())
                 {
-                    pg.Portfolio = (Lite<PortfolioEntity>)e.ParentDomain!;
-                    pg.Execute(ProgramOperation.Save);
+                    var from = e.FromDomain.Retrieve();
+                    if (from is ProgramEntity pg)
+                    {
+                        pg.Portfolio = (Lite<PortfolioEntity>)e.ParentDomain!;
+                        pg.Execute(ProgramOperation.Save);
+                    }
+                    else if (from is ProjectEntity pj)
+                    {
+                        pj.Mixin<ProjectPortfolioMixin>().ParentDomain = e.ParentDomain;
+                        pj.Execute(ProjectOperation.Save);
+                    }
                 }
-                else if(from is ProjectEntity pj)
-                {
-                    pj.Mixin<ProjectPortfolioMixin>().ParentDomain = e.ParentDomain;   
-                    pj.Execute(ProjectOperation.Save);
-                }
-
                 e.State = InitiationRequestState.Approved;
             },
         }.Register();
