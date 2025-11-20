@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { newLite, toNumberFormat, TypeInfo, Type, toFormatWithFixes } from '@framework/Reflection';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { Navigator } from '@framework/Navigator';
-import { ExpeditureEntity, FinancialsMessage, ForecastEntity, ProjectFinancialMixin, RevenueEntity } from '../Meros.Financials';
+import { ExpenditureEntity, FinancialsMessage, ForecastEntity, ProjectFinancialMixin, RevenueEntity } from '../Meros.Financials';
 import { EntityLine, StyleContext } from '../../../Framework/Signum/React/Lines';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { Finder } from '@framework/Finder';
@@ -105,29 +105,29 @@ export default function FinancialsPage(): React.JSX.Element {
   }, [forecastVersion])?.single();
 
 
-  const suggestedGroupBys = useAPI(() => Finder.parseTokens(ExpeditureEntity, [
-    ExpeditureEntity.token(a => a.date).expression<string>("MonthStart"),
-    ExpeditureEntity.token(a => a.state),
-    ExpeditureEntity.token(a => a.partner),
-    ExpeditureEntity.token(a => a.type),
+  const suggestedGroupBys = useAPI(() => Finder.parseTokens(ExpenditureEntity, [
+    ExpenditureEntity.token(a => a.date).expression<string>("MonthStart"),
+    ExpenditureEntity.token(a => a.state),
+    ExpenditureEntity.token(a => a.partner),
+    ExpenditureEntity.token(a => a.type),
   ], 0 as SubTokensOptions), []);
 
   const [groupBy, setGroupBy] = React.useState<QueryToken | null>(null); 
 
 
   const expeditureFO: FindOptions = {
-    queryName: ExpeditureEntity,
-    filterOptions: [{ token: ExpeditureEntity.token(a => a.project), value: project }],
+    queryName: ExpenditureEntity,
+    filterOptions: [{ token: ExpenditureEntity.token(a => a.project), value: project }],
     groupResults: groupBy != null,
     columnOptionsMode: groupBy ? "ReplaceAll" : undefined,
     columnOptions: groupBy ? [
-      { token: ExpeditureEntity.token(a => a.amount).sum() },
+      { token: ExpenditureEntity.token(a => a.amount).sum() },
       { token: groupBy.fullKey },
     ] : undefined
   }
 
   const [expeditureVersion, reloadExpediture] = useVersion();
-  const expediture = Finder.useQueryValue(ExpeditureEntity, expeditureFO.filterOptions!, ExpeditureEntity.token(a => a.amount).sum(), undefined, [expeditureVersion]);
+  const expediture = Finder.useQueryValue(ExpenditureEntity, expeditureFO.filterOptions!, ExpenditureEntity.token(a => a.amount).sum(), undefined, [expeditureVersion]);
 
   const deviation = revenue == null || forecast == null || expediture == null ? null : revenue.totalBudget - forecast.currentAmount - expediture;
 
@@ -200,7 +200,7 @@ export default function FinancialsPage(): React.JSX.Element {
             <div className="card-body">
               <h4 className="card-title d-flex">{FinancialsMessage.BudgetDeviation.niceToString()}
                 <InfoIcon information={<div style={{ whiteSpace: "nowrap", textAlign: "end" }}>
-                  {FinancialsMessage.BudgetDeviation.niceToString()} = <br /> {FinancialsMessage.TotalBudget.niceToString()} <br />- {FinancialsMessage.CurrentRemainingAmount.niceToString()}<br /> - {ExpeditureEntity.nicePluralName()}</div>} />
+                  {FinancialsMessage.BudgetDeviation.niceToString()} = <br /> {FinancialsMessage.TotalBudget.niceToString()} <br />- {FinancialsMessage.CurrentRemainingAmount.niceToString()}<br /> - {ExpenditureEntity.nicePluralName()}</div>} />
                 <strong className={classes("ms-auto me-3", deviation == null ? null : deviation < 0 ? "text-danger" : "text-success")}>{formatEuro(deviation)}</strong>
               </h4>
             </div>
@@ -215,7 +215,7 @@ export default function FinancialsPage(): React.JSX.Element {
         <div className="card border-0 shadow-sm">
           <div className="card-body">
             <div className="d-flex">
-              <h4 className="card-title">{ExpeditureEntity.nicePluralName()}</h4>
+              <h4 className="card-title">{ExpenditureEntity.nicePluralName()}</h4>
               <strong className="ms-auto me-3 text-danger">{formatEuro(expediture)}</strong>
             </div>
 

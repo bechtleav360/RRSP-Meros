@@ -1,7 +1,7 @@
 import { RouteObject } from 'react-router'
 import { ImportComponent } from '@framework/ImportComponent'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
-import { DomainRoleFinancialMixin, ExpeditureEntity, ForecastEntity, RevenueEntity } from './Meros.Financials';
+import { DomainRoleFinancialMixin, ExpenditureEntity, ForecastEntity, RevenueEntity } from './Meros.Financials';
 import { ProjectEntity } from '../Meros.Project/Meros.Project';
 import { Lite } from '../../Framework/Signum/React/Signum.Entities';
 import { EntitySettings, Navigator } from '@framework/Navigator';
@@ -14,11 +14,11 @@ export namespace FinancialsClient {
 
     options.routes.push({ path: "/Financials/:projectId", element: <ImportComponent onImport={() => import("./Templates/FinancialsPage")} /> });
     Navigator.addSettings(new EntitySettings(RevenueEntity, a => import('./Templates/Revenue')));
-    Navigator.addSettings(new EntitySettings(ExpeditureEntity, a => import('./Templates/Expediture')));
+    Navigator.addSettings(new EntitySettings(ExpenditureEntity, a => import('./Templates/Expenditure')));
     Navigator.addSettings(new EntitySettings(ForecastEntity, a => import('./Templates/Forecast')));
 
     Finder.addSettings({ queryName: RevenueEntity, defaultAggregates: [{ token: RevenueEntity.token(a => a.amount).sum() }] });
-    Finder.addSettings({ queryName: ExpeditureEntity, defaultAggregates: [{ token: ExpeditureEntity.token(a => a.amount).sum() }] });
+    Finder.addSettings({ queryName: ExpenditureEntity, defaultAggregates: [{ token: ExpenditureEntity.token(a => a.amount).sum() }] });
     Finder.addSettings({ queryName: ForecastEntity, defaultAggregates: [{ token: ForecastEntity.token(a => a.amount).sum() }] });
 
     DomainRoleOptions.registerMixin(DomainRoleFinancialMixin, b => b.financial, ForecastEntity.tryPropertyRoute(a => a.project));

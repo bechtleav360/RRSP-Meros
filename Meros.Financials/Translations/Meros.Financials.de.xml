@@ -11,7 +11,7 @@
   <Type Name="DomainRoleFinancialMixin">
     <Member Name="Financial" Description="Finanziell" />
   </Type>
-  <Type Name="ExpeditureEntity" Description="Ausgabe">
+  <Type Name="ExpenditureEntity" Description="Ausgabe">
     <Member Name="Amount" Description="Betrag" />
     <Member Name="Date" Description="Datum" />
     <Member Name="Partner" Description="Partner" />
@@ -19,20 +19,20 @@
     <Member Name="State" Description="Status" />
     <Member Name="Type" Description="Typ" />
   </Type>
-  <Type Name="ExpeditureOperation">
+  <Type Name="ExpenditureOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ExpeditureState" Description="Ausgabestatus">
+  <Type Name="ExpenditureState" Description="Ausgabestatus">
     <Member Name="ApplicationSubmitted" Description="Antrag gestellt" />
     <Member Name="Approved" Description="Freigegeben" />
     <Member Name="BudgetaryReview" Description="Haushaltsrechtliche Prüfung" />
     <Member Name="TechnicalReview" Description="Fachliche Prüfung" />
   </Type>
-  <Type Name="ExpeditureTypeEntity" Description="Ausgabetyp">
+  <Type Name="ExpenditureTypeEntity" Description="Ausgabetyp">
     <Member Name="Name" Description="Name" />
   </Type>
-  <Type Name="ExpeditureTypeOperation">
+  <Type Name="ExpenditureTypeOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>

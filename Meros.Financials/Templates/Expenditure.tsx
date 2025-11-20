@@ -1,8 +1,8 @@
 import React from "react";
 import { AutoLine, CheckboxLine, TypeContext } from "../../../Framework/Signum/React/Lines";
-import { ExpeditureEntity, RevenueEntity } from "../Meros.Financials";
+import { ExpenditureEntity, RevenueEntity } from "../Meros.Financials";
 
-export default function Expediture(p: { ctx: TypeContext<ExpeditureEntity> }): React.JSX.Element {
+export default function Expenditure(p: { ctx: TypeContext<ExpenditureEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   return (
     <div>
