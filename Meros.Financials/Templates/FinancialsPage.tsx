@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useParams } from 'react-router'
-import Dropdown from 'react-bootstrap/Dropdown'
+import { Dropdown, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { EntityLink, FindOptions, SearchControl, SearchValue, SearchValueLine } from '@framework/Search';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { newLite, toNumberFormat, TypeInfo, Type, toFormatWithFixes } from '@framework/Reflection';
@@ -62,7 +62,17 @@ export default function FinancialsPage(): React.JSX.Element {
   };
 
   const [revenueVersion, reloadRevenue] = useVersion();
-  const revenue = Finder.useQueryValue(RevenueEntity, revenueFO.filterOptions!, RevenueEntity.token(a => a.amount).sum(), undefined, [revenueVersion]);
+  const revenue = Finder.useResultTableTyped({
+    queryName: RevenueEntity,
+    filterOptions: revenueFO.filterOptions!,
+    groupResults: true,
+  }, {
+    amount: RevenueEntity.token(a => a.amount).sum(),
+    approvedAmount: RevenueEntity.token(a => a.entity).expression<number>("ApprovedAmount").sum(),
+    budgetReserve: RevenueEntity.token(a => a.entity).expression<number>("BudgetReserve").sum(),
+    emergencyReserve: RevenueEntity.token(a => a.entity).expression<number>("EmergencyReserve").sum(),
+    totalBudget: RevenueEntity.token(a => a.entity).expression<number>("TotalBudget").sum(),
+  }, [revenueVersion])?.single();
 
 
   const forecastFO: FindOptions = {
@@ -119,8 +129,7 @@ export default function FinancialsPage(): React.JSX.Element {
   const [expeditureVersion, reloadExpediture] = useVersion();
   const expediture = Finder.useQueryValue(ExpeditureEntity, expeditureFO.filterOptions!, ExpeditureEntity.token(a => a.amount).sum(), undefined, [expeditureVersion]);
 
-
-  const deviation = revenue == null || forecast == null || expediture == null ? null : revenue - forecast.currentAmount - expediture;
+  const deviation = revenue == null || forecast == null || expediture == null ? null : revenue.totalBudget - forecast.currentAmount - expediture;
 
   return (
     <div>
@@ -139,12 +148,12 @@ export default function FinancialsPage(): React.JSX.Element {
                 <p className="card-text">
                   <ul className="list-group">
                     <li className="list-group-item"><LinkButton className="d-flex" title={undefined} onClick={async () => { await Finder.explore(revenueFO); reloadRevenue(); }}>
-                      <span>Σ {FinancialsMessage.ApprovedRevenues.niceToString()}</span><span className="ms-auto">{formatEuro(revenue)}</span>
+                      <span>{FinancialsMessage.ApprovedRevenues.niceToString()}</span><InfoIcon information={FinancialsMessage.RevenuesForTheCurrentAndPreviousYears.niceToString()} /> <span className="ms-auto">{formatEuro(revenue?.approvedAmount)}</span>
                     </LinkButton>
                     </li>
-                    <li className="list-group-item d-flex">{ProjectEntity.mixinNicePropertyName(ProjectFinancialMixin, a => a.budgetReserve)} {formatPercentage(projData?.budgetReserve)} <span className="ms-auto">{formatEuro(projData && revenue && (- projData.budgetReserve * revenue))}</span></li>
-                    <li className="list-group-item d-flex">{ProjectEntity.mixinNicePropertyName(ProjectFinancialMixin, a => a.emergencyReserve)} {formatPercentage(projData?.emergencyReserve)} <span className="ms-auto">{formatEuro(projData && revenue && (- projData.emergencyReserve * revenue))}</span></li>
-                    <li className="list-group-item d-flex"><strong>{FinancialsMessage.TotalBudget.niceToString()}</strong> <strong className="ms-auto text-success">{formatEuro(projData && revenue && revenue * (1 - projData.budgetReserve - projData.emergencyReserve))}</strong></li>
+                    <li className="list-group-item d-flex">{ProjectEntity.mixinNicePropertyName(ProjectFinancialMixin, a => a.budgetReserve)} {formatPercentage(projData?.budgetReserve)} <span className="ms-auto">{formatEuro(revenue && -revenue.budgetReserve)}</span></li>
+                    <li className="list-group-item d-flex">{ProjectEntity.mixinNicePropertyName(ProjectFinancialMixin, a => a.emergencyReserve)} {formatPercentage(projData?.emergencyReserve)} <span className="ms-auto">{formatEuro(revenue && -revenue.emergencyReserve)}</span></li>
+                    <li className="list-group-item d-flex"><strong>{FinancialsMessage.TotalBudget.niceToString()}</strong> <strong className="ms-auto text-success">{formatEuro(revenue && revenue.totalBudget)}</strong></li>
                   </ul>
                 </p>
                 <button role="button" className="btn btn-primary btn-sm ms-auto" onClick={async () => {
@@ -169,19 +178,19 @@ export default function FinancialsPage(): React.JSX.Element {
                   <ul className="list-group">
                     <li className="list-group-item">
                       <LinkButton title={undefined} className="d-flex" onClick={async () => { await Finder.explore(forecastFO); reloadForecast() }}>
-                        <span>Σ {ForecastEntity.nicePluralName()}</span> <span className="ms-auto">{formatEuro(forecast?.amount)}</span>
+                        <span>{ForecastEntity.nicePluralName()}</span> <span className="ms-auto">{formatEuro(forecast?.amount)}</span>
                       </LinkButton>
                     </li>
                     <li className="list-group-item">
                       <strong className="d-flex">
-                        <span>Σ {FinancialsMessage.CurrentRemainingAmount.niceToString()}</span> <span className="ms-auto text-danger">{formatEuro(forecast?.currentAmount)}</span>
+                        <span>{FinancialsMessage.CurrentRemainingAmount.niceToString()}</span><InfoIcon information={FinancialsMessage.ProportionOfTheForecasteExpedituresThatCanStillBeConsumedToday.niceToString()} /> <span className="ms-auto text-danger">{formatEuro(forecast?.currentAmount)}</span>
                       </strong>
                     </li>
                   </ul>
                 </p>
                 <button role="button" className="btn btn-primary btn-sm ms-auto" onClick={async () => {
                   await Navigator.view(ForecastEntity.New({ project }));
-                  reloadRevenue();
+                  reloadForecast();
                 }}><FontAwesomeIcon icon="plus"/> {createNewMessage(ForecastEntity)}</button>
               </div>
             </div>
@@ -190,6 +199,8 @@ export default function FinancialsPage(): React.JSX.Element {
           <div className="card border-0 shadow-sm mt-4">
             <div className="card-body">
               <h4 className="card-title d-flex">{FinancialsMessage.BudgetDeviation.niceToString()}
+                <InfoIcon information={<div style={{ whiteSpace: "nowrap", textAlign: "end" }}>
+                  {FinancialsMessage.BudgetDeviation.niceToString()} = <br /> {FinancialsMessage.TotalBudget.niceToString()} <br />- {FinancialsMessage.CurrentRemainingAmount.niceToString()}<br /> - {ExpeditureEntity.nicePluralName()}</div>} />
                 <strong className={classes("ms-auto me-3", deviation == null ? null : deviation < 0 ? "text-danger" : "text-success")}>{formatEuro(deviation)}</strong>
               </h4>
             </div>
@@ -231,5 +242,21 @@ export default function FinancialsPage(): React.JSX.Element {
       </div>
 
     </div>
+  );
+}
+
+export function InfoIcon(p: { information?: React.ReactNode }): React.ReactElement {
+  return (
+      <OverlayTrigger
+        overlay={
+          <Tooltip>
+            {p.information}
+          </Tooltip>
+        }>
+      <div className="d-flex align-items-center">
+        <FontAwesomeIcon aria-hidden={true} icon="circle-info" className="ms-2" style={{ height : "15px" }} color="gray" />
+          <span className="sr-only">{FinancialsMessage.Info.niceToString()}</span>
+        </div>
+      </OverlayTrigger>
   );
 }

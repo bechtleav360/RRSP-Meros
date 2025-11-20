@@ -68,6 +68,10 @@ export namespace FinancialsMessage {
   export const CurrentRemainingAmount: MessageKey = new MessageKey("FinancialsMessage", "CurrentRemainingAmount");
   export const BudgetDeviation: MessageKey = new MessageKey("FinancialsMessage", "BudgetDeviation");
   export const GroupBy: MessageKey = new MessageKey("FinancialsMessage", "GroupBy");
+  export const ApprovedAmount: MessageKey = new MessageKey("FinancialsMessage", "ApprovedAmount");
+  export const Info: MessageKey = new MessageKey("FinancialsMessage", "Info");
+  export const RevenuesForTheCurrentAndPreviousYears: MessageKey = new MessageKey("FinancialsMessage", "RevenuesForTheCurrentAndPreviousYears");
+  export const ProportionOfTheForecasteExpedituresThatCanStillBeConsumedToday: MessageKey = new MessageKey("FinancialsMessage", "ProportionOfTheForecasteExpedituresThatCanStillBeConsumedToday");
 }
 
 export const ForecastEntity: Type<ForecastEntity> = new Type<ForecastEntity>("Forecast");

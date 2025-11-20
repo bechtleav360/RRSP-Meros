@@ -53,4 +53,9 @@ public enum FinancialsMessage
     CurrentRemainingAmount,
     BudgetDeviation,
     GroupBy,
+    ApprovedAmount,
+    Info, 
+    RevenuesForTheCurrentAndPreviousYears,
+    [Description("Proportion of the forecasted expeditures that can still be consumed as of today")]
+    ProportionOfTheForecasteExpedituresThatCanStillBeConsumedToday,
 }

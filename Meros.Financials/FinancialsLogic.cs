@@ -1,8 +1,10 @@
+using DocumentFormat.OpenXml.Drawing;
 using Meros.Project;
 using Meros.Project.Customers;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Mailing;
+using Signum.Utilities.Reflection;
 using Signum.Word;
 
 namespace Meros.Financials;
@@ -14,6 +16,20 @@ public static class FinancialsLogic
        Clock.Today < entity.StartDate ? entity.Amount : 
        entity.EndDate <= Clock.Today ? 0 : 
        entity.Amount * (decimal)Clock.Today.DaysTo(entity.EndDate) / (decimal)entity.StartDate.DaysTo(entity.EndDate));
+
+
+    [AutoExpressionField]
+    public static decimal ApprovedAmount(this RevenueEntity entity) => As.Expression(() => Clock.Today.Year < entity.Year ? 0 : entity.Amount);
+
+    [AutoExpressionField]
+    public static decimal BudgetReserve(this RevenueEntity entity) => As.Expression(() => entity.ApprovedAmount() * entity.Project.Entity.Mixin<ProjectFinancialMixin>().BudgetReserve);
+
+    [AutoExpressionField]
+    public static decimal EmergencyReserve(this RevenueEntity entity) => As.Expression(() => entity.ApprovedAmount() * entity.Project.Entity.Mixin<ProjectFinancialMixin>().EmergencyReserve);
+
+    [AutoExpressionField]
+    public static decimal TotalBudget(this RevenueEntity entity) => As.Expression(() => entity.ApprovedAmount() * (1 - entity.Project.Entity.Mixin<ProjectFinancialMixin>().BudgetReserve - entity.Project.Entity.Mixin<ProjectFinancialMixin>().EmergencyReserve));
+
 
     public static void Start(SchemaBuilder sb)
     {
@@ -39,6 +55,11 @@ public static class FinancialsLogic
                 e.EUCoFounding,
                 e.Project,
             });
+
+        QueryLogic.Expressions.Register((RevenueEntity e) => e.ApprovedAmount(), FinancialsMessage.ApprovedAmount);
+        QueryLogic.Expressions.Register((RevenueEntity e) => e.BudgetReserve(), () => ReflectionTools.GetPropertyInfo((ProjectFinancialMixin a) => a.BudgetReserve).NiceName());
+        QueryLogic.Expressions.Register((RevenueEntity e) => e.EmergencyReserve(), () => ReflectionTools.GetPropertyInfo((ProjectFinancialMixin a) => a.EmergencyReserve).NiceName());
+        QueryLogic.Expressions.Register((RevenueEntity e) => e.TotalBudget(), FinancialsMessage.TotalBudget);
 
         sb.Include<ExpeditureEntity>()
             .WithSave(ExpeditureOperation.Save)
