@@ -11,7 +11,7 @@ public class BoardEntity : Entity
 
     public BoardState State { get; set; }
 
-    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [UniqueIndex]
