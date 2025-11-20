@@ -423,10 +423,6 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   assignedTo: Entities.Lite<Authorization.UserEntity> | null;
   fromTask: Entities.Lite<TaskEntity> | null;
   fromTaskRelationship: TaskRelationshipType | null;
-  avoidConsecutiveWorkLimit: boolean;
-  alwaysOnTop: boolean;
-  selectWorkLogCommentFromList: boolean;
-  commentList: string | null;
 }
 
 export namespace TaskMessage {

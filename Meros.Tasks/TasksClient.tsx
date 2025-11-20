@@ -462,7 +462,7 @@ export namespace TasksClient {
         }
       ],
       hiddenColumns: [
-        { token: TaskEntity.token(t => t.entity.alwaysOnTop) },
+
         { token: TaskEntity.token(t => t.entity.state) },
         { token: TaskEntity.token(t => t.entity).expression("DueDateState") },
       ],
@@ -473,12 +473,6 @@ export namespace TasksClient {
   
         return className ? { className: className } : undefined;
       },
-      formatters: {
-        "Title": new Finder.CellFormatter((cell, ctx) => {
-          var alwaysOnTop = ctx.row.columns[ctx.columns.indexOf(TaskEntity.token(t => t.entity.alwaysOnTop).toString())] as boolean;
-          return <span style={closed ? { color: 'lightgray', opacity: 0.6 } : undefined} >{alwaysOnTop && <FontAwesomeIcon aria-hidden={true} icon="star" color="gold" className="me-1" />}{cell}</span>
-        }, true)
-      }
     });
   
     Finder.formatRules.push({
@@ -605,7 +599,6 @@ export namespace TasksClient {
       columnOptionsMode: "ReplaceAll",
       columnOptions: [
         { token: TaskEntity.token(a => a.domain) },
-        { token: TaskEntity.token(a => a.entity.alwaysOnTop) },
         { token: TaskEntity.token(a => a.entity.state) }
       ],
       includeDefaultFilters: true,
@@ -614,14 +607,13 @@ export namespace TasksClient {
       count: 10,
       requiresInitialLoad: true,
       customRenderItem: (row, table, hl) => {
-        var closed = row.columns[2] != TaskState.value('Active');
+        var closed = row.columns[1] != TaskState.value('Active');
         return (
           <span style={{ wordBreak: "break-all", color: closed ? '#bbb' : undefined }} title={getToString(row.entity) + " (" + getToString(row.columns[0] as Lite<ProjectEntity>) + ")"}>
-            {row.columns[1] && <FontAwesomeIcon aria-hidden={true} icon="star" color="gold" className="me-1" />}
             <u>{hl.highlight(getToString(row.entity)!.before(" - "))}</u>{" "}
             {hl.highlight(getToString(row.entity)!.after(" - "))}{" "}
             <small className="badge bg-info">{hl.highlight(getToString(row.columns[0] as Lite<ProjectEntity>))}</small>
-            {closed && <small> {TaskState.niceToString(row.columns[2])} </small>}
+            {closed && <small> {TaskState.niceToString(row.columns[1])} </small>}
           </span>);
       },
     })

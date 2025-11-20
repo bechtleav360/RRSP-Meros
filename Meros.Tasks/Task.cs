@@ -78,14 +78,6 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     [Ignore]
     public TaskRelationshipType? FromTaskRelationship { get; set; }
 
-    public bool AvoidConsecutiveWorkLimit { get; set; }
-
-    public bool AlwaysOnTop { get; set; }
-    
-    public bool SelectWorkLogCommentFromList { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? CommentList { get; set; }
 
     public override void SetSelfModified()
     {
@@ -132,12 +124,6 @@ public class TaskEntity : Entity, ITextWithImagesEntity
                 return ValidationMessage._0IsNecessaryOnState1.NiceToString(pi.NiceName(), Column);
         }
 
-        if(pi.Name == nameof(CommentList))
-        {
-            if (SelectWorkLogCommentFromList && !CommentList.HasText())
-                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), 
-                    ReflectionTools.GetPropertyInfo((TaskEntity t) => t.SelectWorkLogCommentFromList).NiceName());
-        }
 
         return base.PropertyValidation(pi);
     }

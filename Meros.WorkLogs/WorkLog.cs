@@ -5,6 +5,7 @@ using Meros.WorkLogs.Documents;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Scheduler;
+using Signum.Utilities.Reflection;
 
 namespace Meros.WorkLogs;
 
@@ -393,7 +394,29 @@ public class TaskWorkLogMixin : MixinEntity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<UserEntity>> AllowedUsers { get; set; } = [];
 
+    public bool SelectWorkLogCommentFromList { get; set; }
 
+    public bool AvoidConsecutiveWorkLimit { get; set; }
+    public bool AlwaysOnTop { get; set; }
+
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? CommentList { get; set; }
+
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+
+        if (pi.Name == nameof(CommentList))
+        {
+            if (SelectWorkLogCommentFromList && !CommentList.HasText())
+                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(
+                    pi.NiceName(),
+                    NicePropertyName(() => this.SelectWorkLogCommentFromList));
+        }
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 [AutoInit]

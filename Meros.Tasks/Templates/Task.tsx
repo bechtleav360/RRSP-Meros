@@ -131,11 +131,9 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
             {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
               <AutoLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.createdBy)} readOnly />
-              <CheckboxLine ctx={ctx4.subCtx(t => t.selectWorkLogCommentFromList)} inlineCheckbox="block" />
-              <AutoLine ctx={ctx4.subCtx(t => t.commentList)} />
+            
               <AutoLine ctx={ctx4.subCtx(t => t.effort)} />
-              <CheckboxLine ctx={ctx4.subCtx(t => t.avoidConsecutiveWorkLimit)} inlineCheckbox="block" />
-              <CheckboxLine ctx={ctx4.subCtx(t => t.alwaysOnTop)} inlineCheckbox="block" />
+          
               {!ctx.value.isNew && <TaskOwnerLogsCounter ctx={ctx4} />}
             </Tab>
             }
