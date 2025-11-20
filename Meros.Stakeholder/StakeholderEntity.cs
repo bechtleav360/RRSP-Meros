@@ -127,9 +127,9 @@ public enum StakeholderMessage
 
 public enum StakeholderDegreeOfAffectedness
 {
-    Neutral,
     VeryLow,    
     Low,
+    Neutral,
     Medium,
     High,
     VeryHigh

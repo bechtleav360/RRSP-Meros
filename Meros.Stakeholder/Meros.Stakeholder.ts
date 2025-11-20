@@ -50,9 +50,9 @@ export type StakeholderContactGroup =
 
 export const StakeholderDegreeOfAffectedness: EnumType<StakeholderDegreeOfAffectedness> = new EnumType<StakeholderDegreeOfAffectedness>("StakeholderDegreeOfAffectedness");
 export type StakeholderDegreeOfAffectedness =
-  "Neutral" |
   "VeryLow" |
   "Low" |
+  "Neutral" |
   "Medium" |
   "High" |
   "VeryHigh";
