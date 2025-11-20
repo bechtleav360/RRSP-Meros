@@ -3,7 +3,7 @@ using Meros.Project;
 namespace Meros.Financials;
 
 [EntityKind(EntityKind.String, EntityData.Master)]
-public class ExpeditureEntity : Entity
+public class ExpenditureEntity : Entity
 {
     public Lite<ProjectEntity> Project { get; set; }
 
@@ -11,18 +11,18 @@ public class ExpeditureEntity : Entity
 
     public Lite<ContractualPartnerEntity> Partner { get; set; }
 
-    public Lite<ExpeditureTypeEntity> Type { get; set; }
+    public Lite<ExpenditureTypeEntity> Type { get; set; }
 
     [DecimalsValidator, Unit("€")]
     public decimal Amount { get; set; }
 
-    public ExpeditureState State { get; set; }
+    public ExpenditureState State { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Date} - {Partner}");
 }
 
-public enum ExpeditureState
+public enum ExpenditureState
 {
     ApplicationSubmitted,
     TechnicalReview,
@@ -31,10 +31,10 @@ public enum ExpeditureState
 }
 
 [AutoInit]
-public static class ExpeditureOperation
+public static class ExpenditureOperation
 {
-    public static readonly ExecuteSymbol<ExpeditureEntity> Save;
-    public static readonly DeleteSymbol<ExpeditureEntity> Delete;
+    public static readonly ExecuteSymbol<ExpenditureEntity> Save;
+    public static readonly DeleteSymbol<ExpenditureEntity> Delete;
 }
 
 
@@ -62,7 +62,7 @@ public static class ContractualPartnerOperation
 
 
 [EntityKind(EntityKind.String, EntityData.Master)]
-public class ExpeditureTypeEntity : Entity
+public class ExpenditureTypeEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
@@ -75,8 +75,8 @@ public class ExpeditureTypeEntity : Entity
 }
 
 [AutoInit]
-public static class ExpeditureTypeOperation
+public static class ExpenditureTypeOperation
 {
-    public static readonly ExecuteSymbol<ExpeditureTypeEntity> Save;
-    public static readonly DeleteSymbol<ExpeditureTypeEntity> Delete;
+    public static readonly ExecuteSymbol<ExpenditureTypeEntity> Save;
+    public static readonly DeleteSymbol<ExpenditureTypeEntity> Delete;
 }

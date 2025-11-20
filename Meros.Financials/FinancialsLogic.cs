@@ -61,9 +61,9 @@ public static class FinancialsLogic
         QueryLogic.Expressions.Register((RevenueEntity e) => e.EmergencyReserve(), () => ReflectionTools.GetPropertyInfo((ProjectFinancialMixin a) => a.EmergencyReserve).NiceName());
         QueryLogic.Expressions.Register((RevenueEntity e) => e.TotalBudget(), FinancialsMessage.TotalBudget);
 
-        sb.Include<ExpeditureEntity>()
-            .WithSave(ExpeditureOperation.Save)
-            .WithDelete(ExpeditureOperation.Delete)
+        sb.Include<ExpenditureEntity>()
+            .WithSave(ExpenditureOperation.Save)
+            .WithDelete(ExpenditureOperation.Delete)
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -77,9 +77,9 @@ public static class FinancialsLogic
             });
 
 
-        sb.Include<ExpeditureTypeEntity>()
-            .WithSave(ExpeditureTypeOperation.Save)
-            .WithDelete(ExpeditureTypeOperation.Delete)
+        sb.Include<ExpenditureTypeEntity>()
+            .WithSave(ExpenditureTypeOperation.Save)
+            .WithDelete(ExpenditureTypeOperation.Delete)
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -121,7 +121,7 @@ public static class FinancialsLogic
     public static void RegisterTypeConditions()
     {
         DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
-        DomainRoleLogic.RegisterDomain<ExpeditureEntity>(rt => rt.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
+        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
         DomainRoleLogic.RegisterDomain<ForecastEntity>(rt => rt.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
         //DomainRoleLogic.RegisterDomain<ContractualPartnerEntity>(rt => rt.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
     }

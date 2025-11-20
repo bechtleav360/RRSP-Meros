@@ -26,38 +26,38 @@ export interface DomainRoleFinancialMixin extends Entities.MixinEntity {
   financial: Project.AccessLevel;
 }
 
-export const ExpeditureEntity: Type<ExpeditureEntity> = new Type<ExpeditureEntity>("Expediture");
-export interface ExpeditureEntity extends Entities.Entity {
-  Type: "Expediture";
+export const ExpenditureEntity: Type<ExpenditureEntity> = new Type<ExpenditureEntity>("Expenditure");
+export interface ExpenditureEntity extends Entities.Entity {
+  Type: "Expenditure";
   project: Entities.Lite<Project.ProjectEntity>;
   date: string /*DateOnly*/;
   partner: Entities.Lite<ContractualPartnerEntity>;
-  type: Entities.Lite<ExpeditureTypeEntity>;
+  type: Entities.Lite<ExpenditureTypeEntity>;
   amount: number;
-  state: ExpeditureState;
+  state: ExpenditureState;
 }
 
-export namespace ExpeditureOperation {
-  export const Save : Operations.ExecuteSymbol<ExpeditureEntity> = registerSymbol("Operation", "ExpeditureOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ExpeditureEntity> = registerSymbol("Operation", "ExpeditureOperation.Delete");
+export namespace ExpenditureOperation {
+  export const Save : Operations.ExecuteSymbol<ExpenditureEntity> = registerSymbol("Operation", "ExpenditureOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ExpenditureEntity> = registerSymbol("Operation", "ExpenditureOperation.Delete");
 }
 
-export const ExpeditureState: EnumType<ExpeditureState> = new EnumType<ExpeditureState>("ExpeditureState");
-export type ExpeditureState =
+export const ExpenditureState: EnumType<ExpenditureState> = new EnumType<ExpenditureState>("ExpenditureState");
+export type ExpenditureState =
   "ApplicationSubmitted" |
   "TechnicalReview" |
   "BudgetaryReview" |
   "Approved";
 
-export const ExpeditureTypeEntity: Type<ExpeditureTypeEntity> = new Type<ExpeditureTypeEntity>("ExpeditureType");
-export interface ExpeditureTypeEntity extends Entities.Entity {
-  Type: "ExpeditureType";
+export const ExpenditureTypeEntity: Type<ExpenditureTypeEntity> = new Type<ExpenditureTypeEntity>("ExpenditureType");
+export interface ExpenditureTypeEntity extends Entities.Entity {
+  Type: "ExpenditureType";
   name: string;
 }
 
-export namespace ExpeditureTypeOperation {
-  export const Save : Operations.ExecuteSymbol<ExpeditureTypeEntity> = registerSymbol("Operation", "ExpeditureTypeOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ExpeditureTypeEntity> = registerSymbol("Operation", "ExpeditureTypeOperation.Delete");
+export namespace ExpenditureTypeOperation {
+  export const Save : Operations.ExecuteSymbol<ExpenditureTypeEntity> = registerSymbol("Operation", "ExpenditureTypeOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ExpenditureTypeEntity> = registerSymbol("Operation", "ExpenditureTypeOperation.Delete");
 }
 
 export namespace FinancialsMessage {
