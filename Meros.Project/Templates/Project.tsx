@@ -27,10 +27,10 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
         <div className="col-sm-6">
           <AutoLine ctx={ctxBasic.subCtx(p => p.name)} />
           <div className="row">
-            <div className="col-sm-8">
+            <div className="col-sm-6">
               <EntityLine ctx={ctxBasic.subCtx(p => p.manager)} />
             </div>
-            <div className="col-sm-4">
+            <div className="col-sm-6">
               <EnumLine ctx={ctxBasic.subCtx(a => a.classificationType)} readOnly extraButtons={c => [
                 <button className='btn btn-sm btn-outline-secondary' type="button" disabled={info?.isAdmin ? undefined : true}
                   onClick={e => {
