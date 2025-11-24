@@ -89,6 +89,9 @@ export default function RasciMatrix(p: { ctx: TypeContext<RASCIMatrixEntity> }):
           firstColumnHtmlAttributes={{ style: { width: "4%", padding: 0 } }}
           filterRows={(ctxs: TypeContext<RASCIMatrixTaskEntity>[]) => ctxs.filter(tCtx => {
             var item = tCtx.value;
+            if (!item.task)
+              return true;
+
             if(modelCtx.value.task == null) {
               if(item.isHeader)
                 return true;
@@ -98,7 +101,7 @@ export default function RasciMatrix(p: { ctx: TypeContext<RASCIMatrixEntity> }):
               if(item.isHeader)
                 return getHeaderTasks(item).some(t => t.task.toUpperCase().contains(modelCtx.value.task!.toUpperCase()));
               
-              return item.task.toUpperCase().contains(modelCtx.value.task.toUpperCase());
+              return item.task.toUpperCase().contains(modelCtx.value.task.toUpperCase()) ;
             }
           })}
           columns={[
