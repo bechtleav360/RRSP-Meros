@@ -28,12 +28,6 @@ export type DocumentSensitivity =
   "Basic" |
   "High";
 
-export const DomainInitMixin: Type<DomainInitMixin> = new Type<DomainInitMixin>("DomainInitMixin");
-export interface DomainInitMixin extends Entities.MixinEntity {
-  Type: "DomainInitMixin";
-  initiationRequestProperties: Entities.MList<InitiationRequestPropertyEntity>;
-}
-
 export const DomainRolePortfolioExtMixin: Type<DomainRolePortfolioExtMixin> = new Type<DomainRolePortfolioExtMixin>("DomainRolePortfolioExtMixin");
 export interface DomainRolePortfolioExtMixin extends Entities.MixinEntity {
   Type: "DomainRolePortfolioExtMixin";
@@ -128,11 +122,13 @@ export namespace InitiationRequestOperation {
 export const InitiationRequestPropertyEntity: Type<InitiationRequestPropertyEntity> = new Type<InitiationRequestPropertyEntity>("InitiationRequestProperty");
 export interface InitiationRequestPropertyEntity extends Entities.Entity {
   Type: "InitiationRequestProperty";
+  parent: Entities.Lite<Project.IDomainEntity>;
   shortName: string;
   displayName: string;
   helpText: string | null;
   placeholder: string | null;
   isMandatory: boolean;
+  order: number;
   type: InitiationRequestPropertyType;
   options: Entities.MList<InitRequestPropertyOptionEmbedded>;
 }

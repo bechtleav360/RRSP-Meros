@@ -54,8 +54,8 @@ public static class InitiationRequestLogic
                 e.IsLast,
             });
 
-
         sb.Include<InitiationRequestPropertyEntity>()
+            .WithUniqueIndex(ir => new { ir.Parent, ir.ShortName })
             .WithSave(InitiationRequestPropertyOperation.Save)
             .WithDelete(InitiationRequestPropertyOperation.Delete)
             .WithQuery(() => e => new
@@ -66,6 +66,7 @@ public static class InitiationRequestLogic
                 e.DisplayName,
                 e.Type,
                 e.HelpText,
+                e.Parent
             });
 
         QueryLogic.Queries.Register(InitiationRequestQuery.InitRequestParents, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>

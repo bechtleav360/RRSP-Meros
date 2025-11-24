@@ -1,12 +1,15 @@
+using Meros.Project;
 using Meros.Risk;
 using System.Text.RegularExpressions;
 
 namespace Meros.PortfolioExt;
 
-[EntityKind(EntityKind.Shared, EntityData.Master)]
-public class InitiationRequestPropertyEntity : Entity
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class InitiationRequestPropertyEntity : Entity, ICanBeOrdered
 {
-    [UniqueIndex]
+    [ImplementedBy(typeof(ProgramEntity), typeof(PortfolioEntity))]
+    public Lite<IDomainEntity> Parent { get; set; }
+
     [StringLengthValidator(Max = 100)]
     public string ShortName { get; set; }
 
@@ -20,6 +23,8 @@ public class InitiationRequestPropertyEntity : Entity
     public string? Placeholder { get; set; }
 
     public bool IsMandatory { get; set; }
+    
+    public int Order { get; set; }
 
     public InitiationRequestPropertyType Type { get; set; }
 
@@ -61,16 +66,4 @@ public class InitRequestPropertyOptionEmbedded : EmbeddedEntity
 
         base.PreSaving(ctx);
     }
-}
-
-
-public class DomainInitMixin : MixinEntity
-{
-    DomainInitMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<InitiationRequestPropertyEntity> InitiationRequestProperties { get; set; } = new MList<InitiationRequestPropertyEntity>();
 }

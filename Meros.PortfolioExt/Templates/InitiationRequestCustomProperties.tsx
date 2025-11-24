@@ -1,7 +1,7 @@
 import React from "react";
 import { IBinding } from "@framework/Reflection";
 import { Binding, EntityMultiSelect, EntityTable, EnumLine, FormGroup, OptionItem, TextAreaLine, TextBoxLine, TypeContext } from "@framework/Lines";
-import { DomainInitMixin, InitiationRequestCustomPropertyEmbedded, InitiationRequestEntity, InitiationRequestPropertyEntity } from "../Meros.PortfolioExt";
+import { InitiationRequestCustomPropertyEmbedded, InitiationRequestEntity, InitiationRequestPropertyEntity } from "../Meros.PortfolioExt";
 import { mlistItemContext } from "@framework/TypeContext";
 import { is, isMListElement, MList, newMListElement } from "@framework/Signum.Entities";
 import { EnumMultiSelect } from "@framework/Lines/EnumMultiSelect";
