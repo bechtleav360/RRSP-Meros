@@ -258,19 +258,35 @@ export function CreateNewTextArea(p: {
       return;
     }
 
+    //createNewTask(p.columnInfo, p.filter, ta.value.trim())
+    //  .then(newTask => {
+    //    if (p.forMe.current)
+    //      newTask.assignedTo = toLite(AuthClient.currentUser());
+
+    //    return Operations.API.executeEntity(newTask, TaskOperation.Save)
+    //      .catch(ifError(ValidationError, ve => Navigator.view(newTask)));
+    //  })
+    //  .then(pack => {
+    //    p.reload();
+    //    ta.value = "";
+    //    ta.focus();
+    //  });
     createNewTask(p.columnInfo, p.filter, ta.value.trim())
       .then(newTask => {
         if (p.forMe.current)
           newTask.assignedTo = toLite(AuthClient.currentUser());
 
         return Operations.API.executeEntity(newTask, TaskOperation.Save)
-          .catch(ifError(ValidationError, ve => Navigator.view(newTask)));
+          .then(pack => {
+            return Navigator.view(pack.entity).then(() => p.reload());
+          })
+          .catch(ifError(ValidationError, ve => {
+            return Navigator.view(newTask).then(() => p.reload());
+          }));
       })
-      .then(pack => {
-        p.reload();
-        ta.value = "";
-        ta.focus();
-      });
+      .then(() => {
+        p.onClose();
+      });  
   }
 
 
