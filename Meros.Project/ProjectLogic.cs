@@ -237,6 +237,7 @@ public static class ProjectLogic
                 Execute = (proj, _) =>
                 {
                     proj.State = ProjectState.Active;
+                    proj.Phase = ProjectPhase.Closing;
                 },
             }.Register();
 
