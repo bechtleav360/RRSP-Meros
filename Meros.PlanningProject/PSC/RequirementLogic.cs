@@ -130,7 +130,7 @@ public static class RequirementLogic
             var requirements = Database.Query<RequirementEntity>().Where(r => r.Domain.Is(model.Domain)).ToDictionary(r => r.RouteId!);
 
             List<RequirementImportDto> importedList = [];
-
+            var rowIndex = 2;
             foreach (var row in rows.Skip(1))
             { 
                 var idCell = row.GetCell("B");
@@ -148,7 +148,7 @@ public static class RequirementLogic
                 var acceptanceCell = row.GetCell("N");
                 var dependenciesCell = row.GetCell("O");
 
-                RequirementImportDto item = new RequirementImportDto { RowNumber = (int)row.RowIndex!.Value };
+                RequirementImportDto item = new RequirementImportDto { RowNumber = rowIndex++};
                 item.RouteId = idCell != null ? document.GetCellValue(idCell)?.Trim().Trim('.') : null;
                 if(inOutCell != null)
                     item.InOut = EnumExtensions.TryParseEnumByNameOrNiceName<RequirementScope>(document.GetCellValue(inOutCell)?.Trim() ?? "");
