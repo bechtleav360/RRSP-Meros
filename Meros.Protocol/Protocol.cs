@@ -55,7 +55,7 @@ public class MeetingProtocolEntity : Entity
     public bool IsConfidential { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() =>$"{MeetingType.Name} {Date}{(Title.HasText() ? ":" + Title : null)}");
+    public override string ToString() => As.Expression(() =>$"{MeetingType} {Date}{(Title.HasText() ? ":" + Title : null)}");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
