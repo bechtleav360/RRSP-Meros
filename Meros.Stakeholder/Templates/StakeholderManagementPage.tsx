@@ -29,7 +29,7 @@ export default function StakeholderManagementPage(): React.JSX.Element {
     return m;
   }, [params.domainKey]);
 
-  var wordTemplate = useAPI(() => StakeholderClient.API.getContactListTemplate(model.domain.id!.toString()), [model.domain]);
+  var wordTemplate = useAPI(() => model.domain && StakeholderClient.API.getContactListTemplate(model.domain.id!.toString()), [model.domain]);
 
   var stakeholders = useAPI(() => Finder.fetchEntities({
     queryName: StakeholderEntity, filterOptions: [{ token: StakeholderEntity.token(e => e.entity.domain), value: model.domain }]
