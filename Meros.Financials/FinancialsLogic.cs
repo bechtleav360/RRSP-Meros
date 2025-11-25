@@ -30,6 +30,18 @@ public static class FinancialsLogic
     [AutoExpressionField]
     public static decimal TotalBudget(this RevenueEntity entity) => As.Expression(() => entity.ApprovedAmount() * (1 - entity.Project.Entity.Mixin<ProjectFinancialMixin>().BudgetReserve - entity.Project.Entity.Mixin<ProjectFinancialMixin>().EmergencyReserve));
 
+    [AutoExpressionField]
+    public static IQueryable<RevenueEntity> Revenues(this ProjectEntity p) =>
+        As.Expression(() => Database.Query<RevenueEntity>().Where(a => a.Project.Is(p)));
+
+    [AutoExpressionField]
+    public static IQueryable<ExpenditureEntity> Expenditures(this ProjectEntity p) =>
+        As.Expression(() => Database.Query<ExpenditureEntity>().Where(a => a.Project.Is(p)));
+
+    [AutoExpressionField]
+    public static IQueryable<ForecastEntity> Forecasts(this ProjectEntity p) =>
+        As.Expression(() => Database.Query<ForecastEntity>().Where(a => a.Project.Is(p)));
+
 
     public static void Start(SchemaBuilder sb)
     {
@@ -43,6 +55,7 @@ public static class FinancialsLogic
         sb.Include<RevenueEntity>()
             .WithSave(RevenueOperation.Save)
             .WithDelete(RevenueOperation.Delete)
+            .WithExpressionFrom((ProjectEntity p) => p.Revenues())
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -64,6 +77,7 @@ public static class FinancialsLogic
         sb.Include<ExpenditureEntity>()
             .WithSave(ExpenditureOperation.Save)
             .WithDelete(ExpenditureOperation.Delete)
+            .WithExpressionFrom((ProjectEntity p) => p.Expenditures())
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -101,6 +115,7 @@ public static class FinancialsLogic
 
         sb.Include<ForecastEntity>()
             .WithUniqueIndex(a => new { a.Project, a.Year, a.Quarter })
+            .WithExpressionFrom((ProjectEntity p) => p.Forecasts())
             .WithQuery(() => e => new
             {
                 Entity = e,
