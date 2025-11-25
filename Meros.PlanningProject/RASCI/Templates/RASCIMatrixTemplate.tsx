@@ -74,6 +74,9 @@ export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTem
           firstColumnHtmlAttributes={{ style: { width: "4%", padding: 0 } }}
           filterRows={(ctxs: TypeContext<RASCIMatrixTemplateTaskEntity>[]) => ctxs.filter(tCtx => {
             var item = tCtx.value;
+            if (!item.task)
+              return true;
+
             if(modelCtx.value.task == null) {
               if(item.isHeader)
                 return true;

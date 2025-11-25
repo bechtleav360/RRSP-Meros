@@ -123,7 +123,8 @@ public static class RASCIMatrixTaskOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class RASCIRoleEntity : Entity
 {
-    public Lite<ProjectEntity>? Domain { get; set; }
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity>? Domain { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }

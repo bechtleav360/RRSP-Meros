@@ -94,7 +94,7 @@ export namespace RasciMessage {
 export const RASCIRoleEntity: Type<RASCIRoleEntity> = new Type<RASCIRoleEntity>("RASCIRole");
 export interface RASCIRoleEntity extends Entities.Entity {
   Type: "RASCIRole";
-  domain: Entities.Lite<Project.ProjectEntity> | null;
+  domain: Entities.Lite<Project.IDomainEntity> | null;
   name: string;
   assignedTo: Entities.MList<Entities.Entity>;
 }

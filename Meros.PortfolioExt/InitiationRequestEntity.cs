@@ -139,7 +139,7 @@ public class InitiationRequestEntity : Entity
 
         if(pi.Name == nameof(CustomProperties) && ParentDomain != null && State is InitiationRequestState.Draft or InitiationRequestState.Requested)
         {
-            var properties = ParentDomain.RetrieveFromCache().Mixin<DomainInitMixin>().InitiationRequestProperties;
+            var properties = Database.Query<InitiationRequestPropertyEntity>().Where(cp => cp.Parent.Is(ParentDomain)).ToList();
 
             var errors = properties.ToDictionaryEx(a => a.ToLite())
                 .OuterJoinDictionaryCC(CustomProperties.ToDictionaryEx(a => a.Property.ToLite()), (lite, prop, cp) =>
