@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework> 
+		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<WarningsAsErrors>nullable</WarningsAsErrors>
 		<OutputType>Library</OutputType>
@@ -48,7 +48,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization.ActiveDirectory\Signum.Authorization.ActiveDirectory.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization.AzureAD\Signum.Authorization.AzureAD.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization\Signum.Authorization.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Eval\Signum.Eval.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Excel\Signum.Excel.csproj" />

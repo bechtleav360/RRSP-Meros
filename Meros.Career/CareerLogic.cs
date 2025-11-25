@@ -1,13 +1,9 @@
-using Azure.Storage.Blobs.Models;
-using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.Career.CheckIn;
 using Signum.Authorization;
-using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
-using Signum.UserAssets.Queries;
 using System.Collections.Frozen;
 using System.Globalization;
 
@@ -140,7 +136,7 @@ public static class CareerLogic
         PracticeCache = sb.GlobalLazy(() => Database.Query<PracticeEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(PracticeEntity)));
 
         sb.Include<CareerPathStepEntity>()
-            .WithLiteModel(cs => new  CareerPathStepLiteModel{ CareerPath = cs.CareerPath, Step = cs.Step })
+            .WithLiteModel(cs => new CareerPathStepLiteModel { CareerPath = cs.CareerPath, Step = cs.Step })
             .WithUniqueIndex(a => new { a.Step, a.CareerPath })
             .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
             .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathSteps())
@@ -158,7 +154,8 @@ public static class CareerLogic
         new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)
         {
             CanBeModified = true,
-            Execute = (e, args) => {
+            Execute = (e, args) =>
+            {
                 e.Save();
                 var protocols = args.GetArg<List<CheckInEntity>>();
 
@@ -218,19 +215,19 @@ public class PracticeGraph : Graph<PracticeEntity, PracticeState>
         new Execute(PracticeOperation.Save)
         {
             FromStates = { PracticeState.New },
-            ToStates = { PracticeState.Active},
+            ToStates = { PracticeState.Active },
             CanBeNew = true,
             CanBeModified = true,
-            Execute = (e, _) => 
+            Execute = (e, _) =>
             {
-                e.State = PracticeState.Active;            
+                e.State = PracticeState.Active;
             },
         }.Register();
 
         new Execute(PracticeOperation.Deactivate)
         {
-            FromStates = { PracticeState.Active},
-            ToStates = { PracticeState.Deactivated},
+            FromStates = { PracticeState.Active },
+            ToStates = { PracticeState.Deactivated },
             Execute = (e, _) =>
             {
                 e.State = PracticeState.Deactivated;
@@ -239,7 +236,7 @@ public class PracticeGraph : Graph<PracticeEntity, PracticeState>
 
         new Execute(PracticeOperation.Reactivate)
         {
-            FromStates = { PracticeState.Deactivated},
+            FromStates = { PracticeState.Deactivated },
             ToStates = { PracticeState.Active },
             Execute = (e, _) =>
             {
@@ -263,13 +260,13 @@ public class RoleAssignmentGraph : Graph<RoleAssignmentEntity>
         {
             CanBeNew = true,
             CanBeModified = true,
-            Execute = (e, _) => 
+            Execute = (e, _) =>
             {
                 RoleAssignmentStatus? oldStatus = !e.IsNew ? e.InDB(a => a.Status) : null;
                 e.Save();
-                if(oldStatus != e.Status)
+                if (oldStatus != e.Status)
                 {
-                    EmailModel<RoleAssignmentEntity> model = e.Status == RoleAssignmentStatus.Interested ? new InterestedToRoleEmailModel(e) : 
+                    EmailModel<RoleAssignmentEntity> model = e.Status == RoleAssignmentStatus.Interested ? new InterestedToRoleEmailModel(e) :
                         new RoleAssignmentStatusChangedEmailModel(e);
                     var email = model.CreateEmailMessage(CultureInfo.GetCultureInfo("de-DE")).SingleEx();
                     email.SendMailAsync();
