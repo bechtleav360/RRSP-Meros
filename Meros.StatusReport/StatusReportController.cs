@@ -1,5 +1,7 @@
 using Meros.Project;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Graph.Models;
+using Signum.Authorization;
 using System.ComponentModel.DataAnnotations;
 
 namespace Meros.StatusReport;
@@ -12,20 +14,23 @@ public class StatusReportController : ControllerBase
         if(parentDomainKey.IsNullOrEmpty())
             throw new ArgumentNullException(nameof(parentDomainKey));
 
-        var parentDomain = Lite.Parse<IDomainEntity>(parentDomainKey);
-        var date = DateOnly.ParseExact(maxDate, "yyyy-MM-dd");
-        var result = Database.Query<DomainParentEntity>()
-            .Where(a => a.Parent.Is(parentDomain))
-            .Select(a => new ChildProjectStatusReport
-            {
-                Domain = a.Child,
-                StatusReport = a.Child.Entity.StatusReports().Where(a => a.ReportDate <= date).OrderByDescending(a => a.ReportDate).FirstOrDefault(),
-                MaxReportDate = (DateOnly?)a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ReportDate,
-                MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite()
-            })
-            .ToList();
+        using (AuthLogic.Disable())
+        {
+            var parentDomain = Lite.Parse<IDomainEntity>(parentDomainKey);
+            var date = DateOnly.ParseExact(maxDate, "yyyy-MM-dd");
+            var result = Database.Query<DomainParentEntity>()
+                .Where(a => a.Parent.Is(parentDomain))
+                .Select(a => new ChildProjectStatusReport
+                {
+                    Domain = a.Child,
+                    StatusReport = a.Child.Entity.StatusReports().Where(a => a.ReportDate <= date).OrderByDescending(a => a.ReportDate).FirstOrDefault(),
+                    MaxReportDate = (DateOnly?)a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ReportDate,
+                    MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite()
+                })
+                .ToList();
 
-        return result;
+            return result;
+        }
     }
 }
 
