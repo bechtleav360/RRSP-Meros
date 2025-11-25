@@ -63,7 +63,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
           <TextBoxLine ctx={ctx3.subCtx(w => w.title)}
 
-            extraButtons={() => AzureADAuthenticator.getMsalAccount() != null && <button type="button" className="btn" onClick={async () => {
+            extraButtons={() => AzureADAuthenticator.getCurrentMsalAccount() != null && <button type="button" className="btn" onClick={async () => {
 
               var event = await OutlookEventSelectorModal.selectEvent({ date: DateTime.now() });
               if (event == null)

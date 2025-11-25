@@ -96,12 +96,15 @@ public partial class JIRASynchronizer
             userByUserName.TryGetC(username) ?? 
             userByUserName.GetOrCreate(usernameDE, uniqueName =>
             {
-                UserEntity newUser = ((AzureADAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new TFSSyncroUserContext
+                var azureAD = (AzureADAuthorizer)AuthLogic.Authorizer!;
+
+                UserEntity newUser = azureAD.OnCreateUser(new TFSSyncroUserContext
                 {
                     UserName = usernameDE,
                     EmailAddress = author.EmailAddress!,
                     FirstName = firstName,
                     LastName = lastName ?? "Unknown",
+                    Config = azureAD.GetConfig(null)!,
                 })!;
 
                 if (newUser == null)

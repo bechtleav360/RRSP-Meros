@@ -11,7 +11,7 @@ export default function StakeholderEmailRecipients(p: { ctx: TypeContext<Stakeho
   var ctx = p.ctx;
 
   useAPI(() => {
-    if (AzureADAuthenticator.getMsalAccount() == null) {
+    if (AzureADAuthenticator.getCurrentMsalAccount() == null) {
       ctx.value.accessToken = null!;
       return Promise.resolve(null);
     }

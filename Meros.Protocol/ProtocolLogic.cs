@@ -1239,7 +1239,7 @@ public static class ProtocolLogic
 
     public static async Task<List<OutlookEvent>> GetRangeEvents(DateOnly start, DateOnly end, string accessToken, CancellationToken token)
     {
-        var config = (AuthLogic.Authorizer as AzureADAuthorizer)?.GetConfig();
+        var config = ((AzureADAuthorizer)AuthLogic.Authorizer!).GetConfig(null);
 
         if(config == null)
             throw new InvalidOperationException("ActiveDirectoryConfig is not set");    

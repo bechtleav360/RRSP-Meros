@@ -5,6 +5,7 @@ using Signum.Utilities.Reflection;
 using Meros.Project;
 using Signum.Authorization.AzureAD.Authorizer;
 using Signum.Authorization.AzureAD;
+using Signum.Authorization.BaseAD;
 
 namespace Meros.Tasks;
 
@@ -87,13 +88,14 @@ public partial class TFSSynchronizer
             var user = userByUserName.GetOrCreate(identityRef.UniqueName, uniqueName =>
             {
                 var displayName = identityRef.DisplayName;
-
-                UserEntity newUser = ((AzureADAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new TFSSyncroUserContext
+                var azureAD = (AzureADAuthorizer)AuthLogic.Authorizer!;
+                UserEntity newUser = azureAD.OnCreateUser(new TFSSyncroUserContext
                 {
                     UserName = identityRef.UniqueName,
                     EmailAddress = identityRef.UniqueName,
                     FirstName = displayName.Contains(",") ? displayName.After(",").Trim() : displayName.TryBefore(" ") ?? displayName,
                     LastName = displayName.Contains(",") ? displayName.Before(",").Trim() : displayName.TryAfter(" ") ?? "Unknown",
+                    Config = azureAD.GetConfig(null)!,
                 })!;
 
                 if (newUser == null)
@@ -152,5 +154,7 @@ public partial class TFSSynchronizer
         public Guid? OID => null;
 
         public string? SID => null;
+
+        public BaseADConfigurationEmbedded Config { get; set; }
     }
 }

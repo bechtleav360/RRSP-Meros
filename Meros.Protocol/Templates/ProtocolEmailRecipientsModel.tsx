@@ -13,7 +13,7 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
   var ctx = p.ctx;
 
   useAPI(() => {
-    var at = AzureADAuthenticator.getMsalAccount()
+    var at = AzureADAuthenticator.getCurrentMsalAccount()
     if (!at)
       return ProtocolClient.API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
         if (model != null) {

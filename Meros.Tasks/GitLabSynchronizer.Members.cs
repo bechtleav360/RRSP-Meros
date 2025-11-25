@@ -5,6 +5,7 @@ using Signum.Utilities.NaturalLanguage;
 using System.Security.Cryptography;
 using Signum.Authorization.AzureAD.Authorizer;
 using Signum.Authorization.AzureAD;
+using Signum.Authorization.BaseAD;
 
 
 namespace Meros.Tasks;
@@ -107,12 +108,14 @@ public partial class GitLabSynchronizer
             userByUserName.TryGetC(username) ??
             userByUserName.GetOrCreate(usernameDE, uniqueName =>
             {
-                UserEntity newUser = ((AzureADAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new GitLabSyncroUserContext
+                var azure = (AzureADAuthorizer)AuthLogic.Authorizer!;
+                UserEntity newUser = azure.OnCreateUser(new GitLabSyncroUserContext
                 {
                     UserName = usernameDE,
                     EmailAddress = glUser.Email,
                     FirstName = firstName,
                     LastName = lastName ?? "Unknown",
+                    Config = azure.GetConfig(null)!
                 })!;
 
                 if (newUser == null)
@@ -154,5 +157,7 @@ public partial class GitLabSynchronizer
         public Guid? OID => null;
 
         public string? SID => null;
+
+        public BaseADConfigurationEmbedded Config { get; set; }
     }
 }
