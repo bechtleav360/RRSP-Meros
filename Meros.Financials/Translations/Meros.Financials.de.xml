@@ -37,9 +37,15 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="FinancialsMessage">
+    <Member Name="ApprovedAmount" Description="Genehmigter Betrag" />
     <Member Name="ApprovedRevenues" Description="Genehmigte Einnahmen" />
+    <Member Name="BudgetDeviation" Description="Abweichung vom Budget" />
     <Member Name="CurrentRemainingAmount" Description="Aktuelle Restbetrag" />
     <Member Name="Financials" Description="Finanzen" />
+    <Member Name="GroupBy" Description="Gruppe nach" />
+    <Member Name="Info" Description="Info" />
+    <Member Name="ProportionOfTheForecasteExpedituresThatCanStillBeConsumedToday" Description="Anteil der prognostizierten Expedituren, die heute noch konsumiert werden können" />
+    <Member Name="RevenuesForTheCurrentAndPreviousYears" Description="Einnahmen für die laufenden und vergangenen Jahre" />
     <Member Name="TotalBudget" Description="Gesamtbudget" />
     <Member Name="YouCanNotMix0And1ForTheSameYear" Description="Sie können {0} und {1} für dasselbe Jahr nicht mischen" />
   </Type>
