@@ -12,9 +12,6 @@
     <Member Name="High" Description="Hoch" />
     <Member Name="Public" Description="Öffentlich" />
   </Type>
-  <Type Name="DomainInitMixin">
-    <Member Name="InitiationRequestProperties" Description="Eigenschaftstyp-Eingenschaften" />
-  </Type>
   <Type Name="DomainRolePortfolioExtMixin">
     <Member Name="Composition" Description="Zusammensetzung" />
     <Member Name="Definition" Description="Definition" />
@@ -100,6 +97,8 @@
     <Member Name="HelpText" Description="Hilfetext" />
     <Member Name="IsMandatory" Description="Ist obligatorisch" />
     <Member Name="Options" Description="Optionen" />
+    <Member Name="Order" Description="Reihenfolge" />
+    <Member Name="Parent" Description="Elternteil" />
     <Member Name="Placeholder" Description="Platzhalter" />
     <Member Name="ShortName" Description="Kurzname" />
     <Member Name="Type" Description="Typ" />
@@ -179,7 +178,7 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Dimension" Description="Dimension" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Reverse" Description="Umgekehrt" />
     <Member Name="SubCategory" Description="Unterkategorie" />
     <Member Name="Weight" Description="Gewicht" />
@@ -194,7 +193,7 @@
     <Member Name="EvaluationCriterias" Description="Bewertungskriterien" />
     <Member Name="GlobalConfiguration" Description="Globale Konfiguration" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Weight" Description="Gewicht" />
   </Type>
   <Type Name="PortfolioGlobalConfigurationEntity" Description="Globale Portfoliokonfiguration">
