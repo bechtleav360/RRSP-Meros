@@ -14,22 +14,22 @@ public static class StakeholderLogic
     }
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> InternalContacts(this ProjectEntity e) =>
+    public static IQueryable<StakeholderEntity> InternalContacts(this IDomainEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && 
             s.ContactGroup == StakeholderContactGroup.Internal));
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> CustomerContacts(this ProjectEntity e) =>
+    public static IQueryable<StakeholderEntity> CustomerContacts(this IDomainEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && 
             s.ContactGroup == StakeholderContactGroup.Customer));
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectEntity e) =>
+    public static IQueryable<StakeholderEntity> SupplierContacts(this IDomainEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && 
             s.ContactGroup == StakeholderContactGroup.Supplier));
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> PartnerContacts(this ProjectEntity e) =>
+    public static IQueryable<StakeholderEntity> PartnerContacts(this IDomainEntity e) =>
     As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) &&
         s.ContactGroup == StakeholderContactGroup.Partner));
 
@@ -54,10 +54,10 @@ public static class StakeholderLogic
 
         sb.Include<StakeholderEntity>()
             .WithUniqueIndex(e => new {e.Domain, e.Name })
-            .WithExpressionFrom((ProjectEntity p) => p.InternalContacts(), StakeholderMessage.InternalContacts.NiceToString)
-            .WithExpressionFrom((ProjectEntity p) => p.CustomerContacts(), StakeholderMessage.CustomerContacts.NiceToString)
-            .WithExpressionFrom((ProjectEntity p) => p.SupplierContacts(), StakeholderMessage.SupplierContacts.NiceToString)
-            .WithExpressionFrom((ProjectEntity p) => p.PartnerContacts(), StakeholderMessage.PartnerContacts.NiceToString)
+            .WithExpressionFrom((IDomainEntity p) => p.InternalContacts(), StakeholderMessage.InternalContacts.NiceToString)
+            .WithExpressionFrom((IDomainEntity p) => p.CustomerContacts(), StakeholderMessage.CustomerContacts.NiceToString)
+            .WithExpressionFrom((IDomainEntity p) => p.SupplierContacts(), StakeholderMessage.SupplierContacts.NiceToString)
+            .WithExpressionFrom((IDomainEntity p) => p.PartnerContacts(), StakeholderMessage.PartnerContacts.NiceToString)
             .WithExpressionFrom((IDomainEntity p) => p.Stakeholders())
             .WithSave(StakeholderOperation.Save)
             .WithDelete(StakeholderOperation.Delete)
