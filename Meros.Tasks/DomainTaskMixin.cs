@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 namespace Meros.Tasks;
 
 
+
 public class DomainTaskMixin : MixinEntity
 {
     DomainTaskMixin(ModifiableEntity mainEntity, MixinEntity? next)
@@ -14,6 +15,11 @@ public class DomainTaskMixin : MixinEntity
     [StringLengthValidator(Min = 1, Max = 10)]
     public string Prefix { get; set; }
 
+    public static string CalculatePrefix(string title)
+    {
+        return title.RemoveDiacritics().Where(char.IsUpper).Take(3).ToString("");
+    }
+
     [UniqueIndex]
     public Guid? TfsLegacyId { get; set; }
 
@@ -22,9 +28,7 @@ public class DomainTaskMixin : MixinEntity
     [NoRepeatValidator, PreserveOrder]
     public MList<LabelTypeEntity> LabelTypes { get; set; } = new MList<LabelTypeEntity>();
 
-    public bool WorkLogCommentMandatory { get; set; }
 
-    public bool ShareWorkLogsBetweenMembers { get; set; }
 
     public bool AddNewUsersAutomatically { get; set; }
 
@@ -40,13 +44,9 @@ public class DomainTaskMixin : MixinEntity
 
     public bool TrackTaskAssignedLogs { get; set; }
 
-    [Description("Don't show in MyProjects drop down menu")]
-    public bool DontShowInMyProjectsDropDownMenu { get; set; }
+    [Description("Don't show in MyWork drop down menu")]
+    public bool DontShowInMyWorkDropDownMenu { get; set; }
 
-    [Description("Align new WorkLogs to slots of 15 mins")]
-    public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }
-
-    public bool AllowCreateWorkLogOnClosedTask { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {

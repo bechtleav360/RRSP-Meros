@@ -7,10 +7,8 @@ using Signum.Files;
 using Signum.DynamicQuery.Tokens;
 using Meros.Project;
 using System.Text.Json.Serialization;
-using Microsoft.Graph.Applications.GetAvailableExtensionProperties;
 using System.Linq.Expressions;
 using Signum.Utilities.Reflection;
-using DocumentFormat.OpenXml.Vml.Office;
 using Signum.Authorization.Rules;
 
 namespace Meros.Tasks;
@@ -25,12 +23,12 @@ public static class TaskLogic
 
     public static Action<TaskEntity, object?[]?> BillableChange = null!;
     
-    public static Func<TaskEntity, bool> BudgetExceeds = null!;
+    public static Action<TaskEntity> CheckBudget = null!;
 
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this UserEntity u) =>
-        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.Active && t.Project.Entity.State == ProjectState.Active));
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.Active && (t.Domain is Lite<ProjectEntity> ? ((ProjectEntity)t.Domain.Entity).State == ProjectState.Active : true)));
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
@@ -271,8 +269,6 @@ public static class TaskLogic
               c.Domain,
           });
 
-        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.OnlyAllowedUsers), PropertyAllowed.None);
-        PropertyAuthLogic.SetMaxAutomaticUpgrade(PropertyRoute.Construct((TaskEntity t) => t.AllowedUsers), PropertyAllowed.None);
 
         ProjectLogic.OnSave += proj => {
             if (proj.IsNew)
@@ -339,8 +335,6 @@ public static class TaskLogic
         AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenDiscarded, TaskAlertMessage.TargetHasBeenDiscarded);
         AlertLogic.RegisterAlertType(TaskAlert.TaskHasBeenReactivated, TaskAlertMessage.TargetHasBeenReactivated);
         AlertLogic.RegisterAlertType(TaskAlert.TaskPriorityChanged, TaskAlertMessage.ThePriorityOfTargetHasChangedFrom0To1);           
-        AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetWarning, TaskAlertMessage.Consumed0HoursOf1HoursThatAssignedToTarget);
-        AlertLogic.RegisterAlertType(TaskAlert.TaskBudgetExceedsLimit, TaskAlertMessage._0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit);
 
         sb.Include<TaskTransitionEntity>()
           .WithIndex(a => new { a.User, a.Task }, null, a => new { a.CreationDate })
@@ -414,7 +408,7 @@ public static class TaskLogic
         TaskGraph.Register();
 
         if (sb.WebServerBuilder != null)
-            ProjectServer.Start(sb.WebServerBuilder);
+            DomainServer.Start(sb.WebServerBuilder);
     }
 
     public static void RegisterTypeConditions()
@@ -640,7 +634,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     t.Save();
 
                     t.EnsureNotificationConfig();
-                    if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
+                    if (t.AssignedTo != null)
                     {
                         t.EnsureNotificationConfig(t.AssignedTo);
                         t.CreateAlert(TaskAlert.NewTaskCreatedForYou, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
@@ -684,13 +678,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 }
                 else if (InlineImagesLogic.SynchronizeInlineImages(t) || GraphExplorer.IsGraphModified(t))
                 {
-                    if (t.Budget?.LimitWorkLogsToBudget == true)
-                    {
-                        if(TaskLogic.BudgetExceeds?.Invoke(t) == true)
-                        {
-                            throw new InvalidOperationException(TaskMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
-                        }
-                    }
+                    TaskLogic.CheckBudget?.Invoke(t);
 
                     t.EnsureNotificationConfig();
                     var oldAssigned = t.InDB(a => a.AssignedTo);
@@ -729,9 +717,6 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                         NotificationType = NotificationType.Modified,
                     }.Save();
                 }
-
-                if (t.Budget != null && t.Budget.Creator == null)
-                    t.Budget.Creator = UserEntity.Current;
 
                 t.ExecuteDynamicScripts(TaskOperation.Save.Symbol);
             }

@@ -15,7 +15,7 @@ import {
   DomainRoleTaskMixin, 
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
-import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin } from '@framework/Signum.Entities';
+import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin, liteKey } from '@framework/Signum.Entities';
 import { FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { QuickLink, QuickLinkClient, QuickLinkContext, QuickLinkLink, QuickLinkGroup } from '@framework/QuickLinkClient';
@@ -27,7 +27,7 @@ import { ITaskOperation } from '@extensions/Signum.Scheduler/Signum.Scheduler';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
-import { FindOptions } from '@framework/Search';
+import { FindOptions, SearchValue } from '@framework/Search';
 import { Color } from '@framework/Basics/Color';
 import { TaskHtmlViewer } from './Templates/TaskHtmlEditor';
 import * as Widgets from '@framework/Frames/Widgets';
@@ -50,7 +50,7 @@ export namespace TasksClient {
 
     ProjectClient.Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, DomainTaskMixin).syncIntegration != null;
 
-    options.routes.push({ path: "/board/:projectId/:boardId/:boardName?", element: <ImportComponent onImport={() => import("./Board/BoardPage")} /> });
+    options.routes.push({ path: "/board/:domainKey/:boardId/:boardName?", element: <ImportComponent onImport={() => import("./Board/BoardPage")} /> });
     Navigator.addSettings(new EntitySettings(BoardEntity, b => import('./Templates/Board')));
     Navigator.addSettings(new EntitySettings(TaskEntity, t => import('./Templates/Task'), {
       modalSize: "xl",
@@ -102,10 +102,10 @@ export namespace TasksClient {
       { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
 
     QuickLinkClient.registerQuickLink(TaskEntity, new QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem", ctx =>
-      Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration))
+      Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).cast(ProjectEntity).mixin(DomainTaskMixin).append(p => p.syncIntegration))
         .then(si => si!.url + "/" + si!.projectName + "/_workitems/edit/" + getToString(ctx.lite)?.between("-", " - ")),
       {
-        isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration)).then(si => si?.synchronizationType == 'TFS'),
+        isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).cast(ProjectEntity).mixin(DomainTaskMixin).append(p => p.syncIntegration)).then(si => si?.synchronizationType == 'TFS'),
         icon: "square-up-right",
         group: null,
         iconColor: "rgba(0, 120, 212, 1)",
@@ -259,6 +259,36 @@ export namespace TasksClient {
   
     Operations.addSettings(new EntityOperationSettings(LabelOperation.Delete, {
       group: groupDeleteLabel,
+      commonOnClick: async oc => {
+        const fo: FindOptions = {
+          queryName: TaskEntity,
+          includeDefaultFilters: false,
+          filterOptions: [
+            { token: TaskEntity.token(a => a.entity.labels).any(), value: oc.getLite() }
+          ]
+        };
+
+        var value = await Finder.getQueryValue(fo.queryName, fo.filterOptions!.notNull());
+
+        if (value > 0) {
+          var btn = await MessageModal.show({
+            title: TaskMessage.LabelInUse.niceToString(),
+            message:
+              <div>
+                <p>{TaskMessage.ThisLabelIsUsedIn0Tasks.niceToString().formatHtml(<SearchValue findOptions={fo} initialValue={value} badgeColor="danger" />)}
+                </p>
+                <p>{TaskMessage.DoYouStillWantToRemoveTheLabel.niceToString()}
+                </p>
+              </div>,
+            buttons: "yes_no"
+          });
+
+          if (btn != "yes")
+            return;
+        }
+
+        return oc.defaultClick();
+      }
     }));
 
     function getAlternativeLabel(label: Lite<LabelEntity>, domain: Lite<IDomainEntity>) {
@@ -276,6 +306,7 @@ export namespace TasksClient {
       commonOnClick: eoc => eoc.getEntity().then(e => getAlternativeLabel(toLite(e), e.domain))
         .then(alt => alt && eoc.defaultClick(alt)),
     }));
+
 
     function getAlternativeTask(task: Lite<TaskEntity>, domain: Lite<IDomainEntity>) {
       return Finder.find({
@@ -431,7 +462,7 @@ export namespace TasksClient {
         }
       ],
       hiddenColumns: [
-        { token: TaskEntity.token(t => t.entity.alwaysOnTop) },
+
         { token: TaskEntity.token(t => t.entity.state) },
         { token: TaskEntity.token(t => t.entity).expression("DueDateState") },
       ],
@@ -442,12 +473,6 @@ export namespace TasksClient {
   
         return className ? { className: className } : undefined;
       },
-      formatters: {
-        "Title": new Finder.CellFormatter((cell, ctx) => {
-          var alwaysOnTop = ctx.row.columns[ctx.columns.indexOf(TaskEntity.token(t => t.entity.alwaysOnTop).toString())] as boolean;
-          return <span style={closed ? { color: 'lightgray', opacity: 0.6 } : undefined} >{alwaysOnTop && <FontAwesomeIcon aria-hidden={true} icon="star" color="gold" className="me-1" />}{cell}</span>
-        }, true)
-      }
     });
   
     Finder.formatRules.push({
@@ -574,7 +599,6 @@ export namespace TasksClient {
       columnOptionsMode: "ReplaceAll",
       columnOptions: [
         { token: TaskEntity.token(a => a.domain) },
-        { token: TaskEntity.token(a => a.entity.alwaysOnTop) },
         { token: TaskEntity.token(a => a.entity.state) }
       ],
       includeDefaultFilters: true,
@@ -583,21 +607,20 @@ export namespace TasksClient {
       count: 10,
       requiresInitialLoad: true,
       customRenderItem: (row, table, hl) => {
-        var closed = row.columns[2] != TaskState.value('Active');
+        var closed = row.columns[1] != TaskState.value('Active');
         return (
           <span style={{ wordBreak: "break-all", color: closed ? '#bbb' : undefined }} title={getToString(row.entity) + " (" + getToString(row.columns[0] as Lite<ProjectEntity>) + ")"}>
-            {row.columns[1] && <FontAwesomeIcon aria-hidden={true} icon="star" color="gold" className="me-1" />}
             <u>{hl.highlight(getToString(row.entity)!.before(" - "))}</u>{" "}
             {hl.highlight(getToString(row.entity)!.after(" - "))}{" "}
             <small className="badge bg-info">{hl.highlight(getToString(row.columns[0] as Lite<ProjectEntity>))}</small>
-            {closed && <small> {TaskState.niceToString(row.columns[2])} </small>}
+            {closed && <small> {TaskState.niceToString(row.columns[1])} </small>}
           </span>);
       },
     })
   }
 
   export function getBoardUrl(b: Lite<BoardEntity>, p: Lite<IDomainEntity>) {
-    return `/board/${p.id}/${b.id}/${(getToString(b) || "").replace(/[^a-zA-Z0-9-_]/g, '')}`
+    return `/board/${liteKey(p)}/${b.id}/${(getToString(b) || "").replace(/[^a-zA-Z0-9-_]/g, '')}`
   }
   
   export function dueDateStateClass(dds: DueDateState | null | undefined): string | undefined {

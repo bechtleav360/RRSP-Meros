@@ -27,7 +27,7 @@
     { "path": "../../Framework/Extensions/Signum.Processes" },
     { "path": "../../Framework/Extensions/Signum.Word" },
     { "path": "../../Framework/Extensions/Signum.Authorization" },
-    { "path": "../../Framework/Extensions/Signum.Authorization.ActiveDirectory" },
+    { "path": "../../Framework/Extensions/Signum.Authorization.AzureAD" },
     { "path": "../Meros.Project" }
   ]
 }

@@ -17,7 +17,7 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     [NotNullValidator(DisabledInModelBinder = true)]
     public Lite<UserEntity> CreatedBy { get; set; }
 
-    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [StringLengthValidator(Max = 10), HiddenProperty]
@@ -78,21 +78,6 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     [Ignore]
     public TaskRelationshipType? FromTaskRelationship { get; set; }
 
-    public bool AvoidConsecutiveWorkLimit { get; set; }
-
-    public bool AlwaysOnTop { get; set; }
-    
-    public bool SelectWorkLogCommentFromList { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? CommentList { get; set; }
-
-    public TaskBudgetEmbedded? Budget { get; set; }
-
-    public bool OnlyAllowedUsers { get; set; }
-
-    [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<UserEntity>> AllowedUsers { get; set; } = [];
 
     public override void SetSelfModified()
     {
@@ -139,12 +124,6 @@ public class TaskEntity : Entity, ITextWithImagesEntity
                 return ValidationMessage._0IsNecessaryOnState1.NiceToString(pi.NiceName(), Column);
         }
 
-        if(pi.Name == nameof(CommentList))
-        {
-            if (SelectWorkLogCommentFromList && !CommentList.HasText())
-                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(pi.NiceName(), 
-                    ReflectionTools.GetPropertyInfo((TaskEntity t) => t.SelectWorkLogCommentFromList).NiceName());
-        }
 
         return base.PropertyValidation(pi);
     }
@@ -189,16 +168,7 @@ public static class TaskOperation
     public static readonly ExecuteSymbol<TaskEntity> MigrateToExistingProject;
 }
 
-public class TaskBudgetEmbedded : EmbeddedEntity
-{
-    [NotNullValidator(Disabled =true)]
-    public Lite<UserEntity> Creator { get; set; }
 
-    [Unit("Hrs")]
-    public int Hours { get; set; }
-
-    public bool LimitWorkLogsToBudget { get; set; }
-}
 
 [AutoInit]
 public static class TaskAlert
@@ -226,9 +196,6 @@ public static class TaskAlert
 
     public static readonly AlertTypeSymbol YourTaskPriorityChanged;
     public static readonly AlertTypeSymbol TaskPriorityChanged;
-    
-    public static readonly AlertTypeSymbol TaskBudgetWarning;
-    public static readonly AlertTypeSymbol TaskBudgetExceedsLimit;
 }
 
 public enum TaskAlertMessage
@@ -290,11 +257,8 @@ public enum TaskAlertMessage
     [Description("The priority of your task [Target] has changed from {0} to {1}")]
     ThePriorityOfYourTaskTargetHasChangedFrom0To1,
 
-    [Description("Consumed {0} hours of {1} hours that assigned to [Target]")]
-    Consumed0HoursOf1HoursThatAssignedToTarget,
 
-    [Description("{0} can not create new Work Log for [Target], because exceeds task budget limit.")]
-    _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit,
+
 }
 
 public class TaskMoveOptionsModel : ModelEntity
@@ -353,7 +317,7 @@ public enum TaskMessage
     [Description("Create task…")]
     CreateTask,
     Create,
-    Comment,
+    AddComment,
     DropHere,
     Uploading,
     Relationships,
@@ -404,16 +368,23 @@ public enum TaskMessage
     [Description("This rule will apply to new WorkLogs from {0} ({1})")]
     ThisRuleWillApplyToNewWorkLogsFrom01,
     InheritedLabelsWithoutType,
-    
-    AssignedWorkLogsDuraitonIsMoreThanBudget,
-    [Description("Consumed {0} hours of {1} hours task budget ({2} hours remaining)")]    
-    Consumed0Of1TaskBudget2Rmaining,        
+   
 
     MoveTo,
 
     Label, 
     InheritedLabel,
-    TasksModuleIsOnlyEditableInProjectDomain
+    TasksModuleIsOnlyEditableInProjectDomain,
+
+    [Description("Synchronizing {0} With TFS")]
+    Synchronizing0WithTFS,
+
+    LabelInUse,
+
+    [Description("This label is used in {0} task(s)")]
+    ThisLabelIsUsedIn0Tasks,
+    [Description("Do you still want to remove the label?")]
+    DoYouStillWantToRemoveTheLabel
 }
 
 public enum NotificationType

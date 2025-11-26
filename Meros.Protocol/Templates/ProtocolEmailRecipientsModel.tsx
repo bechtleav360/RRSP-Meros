@@ -2,18 +2,18 @@ import * as React from 'react'
 import { TypeContext, AutoLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { ProtocolClient } from '../ProtocolClient';
-import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
 import { ProtocolEmailRecipientsModel, ProtocolMessage } from '../Meros.Protocol';
 import { ProjectMessage } from '../../Meros.Project/Meros.Project';
 import AutoLineModal from '@framework/AutoLineModal';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
+import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
 
 export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEmailRecipientsModel> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx;
 
   useAPI(() => {
-    var at = AzureADClient.getMsalAccount()
+    var at = AzureADAuthenticator.getCurrentMsalAccount()
     if (!at)
       return ProtocolClient.API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
         if (model != null) {
@@ -24,7 +24,7 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
         }
       });
 
-    return AzureADClient.getAccessToken()
+    return AzureADAuthenticator.getAccessToken()
       .then(at =>
         ProtocolClient.API.getMeetingProtocolEmailRecipients(ctx.value.protocol).then(model => {
           if (model != null) {
@@ -42,7 +42,7 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
 
         (ctx.value.participants.length == 0 && ctx.value.stakeholders.length == 0) ? <div>{ProtocolMessage.ThereIsNotAnyParticipantsOrStakeholdersForThisProtocol.niceToString()} </div> :
           <div>
-            <AutoLine ctx={ctx.subCtx(m => m.emailTemplateType)} labelColumns={4} onChange={forceUpdate} helpText={ctx.value.emailTemplateType && <button className='btn btn-sm btn-primary mt-1' onClick={async () => {
+            <AutoLine ctx={ctx.subCtx(m => m.emailTemplateType)} labelColumns={4} onChange={forceUpdate} helpText={ctx.value.emailTemplateType && <button type="button" className='btn btn-sm btn-primary mt-1' onClick={async () => {
               var text = ctx.value.text ?? await ProtocolClient.API.getProtocolEmailBody(ProtocolEmailRecipientsModel.New({ protocol: ctx.value.protocol, emailTemplateType: ctx.value.emailTemplateType }));
               if (text) {
                 ctx.value.text = text;
@@ -62,12 +62,12 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
             <p>{ProtocolMessage.PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists.niceToString()}</p>
             {ctx.value.participants.length > 0 &&
               <div>
-                <button className="btn btn-sm btn-outline-primary" onClick={() => {
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => {
                   ctx.value.participants.forEach(s => s.element.selected = true);
                   forceUpdate();
                 }
                 }>{ProjectMessage.SelectAll.niceToString()}</button>
-                <button className="btn btn-sm ms-2 btn-outline-primary" onClick={() => {
+                <button type="button" className="btn btn-sm ms-2 btn-outline-primary" onClick={() => {
                   ctx.value.participants.forEach(s => s.element.selected = false);
                   forceUpdate();
                 }
@@ -87,12 +87,12 @@ export default function ProtocolEmailRecipients(p: { ctx: TypeContext<ProtocolEm
               </div>}
             {ctx.value.stakeholders.length > 0 &&
               <div>
-                <button className="btn btn-sm btn-outline-primary" onClick={() => {
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => {
                   ctx.value.stakeholders.forEach(s => s.element.selected = true);
                   forceUpdate();
                 }
                 }>{ProjectMessage.SelectAll.niceToString()}</button>
-                <button className="btn btn-sm ms-2 btn-outline-primary" onClick={() => {
+                <button type="button" className="btn btn-sm ms-2 btn-outline-primary" onClick={() => {
                   ctx.value.stakeholders.forEach(s => s.element.selected = false);
                   forceUpdate();
                 }

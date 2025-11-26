@@ -1,6 +1,5 @@
-using Aspose.Pdf;
-using Meros.Planning.PSC;
-using Meros.Planning.WorkPackage;
+using Meros.PlanningProject.PSC;
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Meros.Protocol;
 using Microsoft.AspNetCore.Mvc;
@@ -34,7 +33,7 @@ public class PortfolioExtController : ControllerBase
         }
         else if (lite is Lite<ProgramEntity> prg)
         {
-            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().Program.Is(prg))
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(prg))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -76,11 +75,11 @@ public class PortfolioExtController : ControllerBase
                 }).ToList().OrderBy(p => p.StartDate).ToList();
 
             var projectInfos = Database.Query<ProjectEntity>()
-                .Where(prj => prj.Mixin<ProjectPortfolioMixin>().Portfolio!.Is(portfolio))
+                .Where(prj => prj.Mixin<ProjectPortfolioMixin>().ParentDomain!.Is(portfolio))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
-                    Parent = (Lite<IDomainEntity>?)prj.Mixin<ProjectPortfolioMixin>().Program ?? prj.Mixin<ProjectPortfolioMixin>().Portfolio,
+                    Parent = prj.Mixin<ProjectPortfolioMixin>().ParentDomain,
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.Progress(),
@@ -109,6 +108,14 @@ public class PortfolioExtController : ControllerBase
         }
         else 
             throw new UnexpectedValueException(lite);
+    }
+
+    [HttpGet("api/domain/customProperties/{liteKey}")]
+    public List<InitiationRequestPropertyEntity> GetCustomProperties(string liteKey)
+    {
+        var lite = Lite.Parse<IDomainEntity>(liteKey);
+
+        return Database.Query<InitiationRequestPropertyEntity>().Where(cp => cp.Parent.Is(lite)).ToList();
     }
 }
 

@@ -17,7 +17,7 @@ export default function PortfolioHtmlEditor(p: {
 
   return (
     <ErrorBoundary>
-      <HtmlEditorLine ctx={p.ctx} readOnly={p.readonly} innerRef={p.innerRef} labelIcon={p.labelIcon}  placeholder={p.placeholder} plugins={[
+      <HtmlEditorLine ctx={p.ctx} readOnly={p.readonly} innerRef={p.innerRef} labelIcon={p.labelIcon} placeholder={p.placeholder} extensions={[
         new LinkExtension(),
       ]} />
     </ErrorBoundary>
@@ -31,13 +31,10 @@ export function PortfolioHtmlViewer(p: { text: string; htmlAttributes?: React.HT
   return (
     <div className="html-viewer" >
       <ErrorBoundary>
-        <HtmlEditor readOnly
-          binding={binding}
-          htmlAttributes={p.htmlAttributes}
-          small
-          plugins={[
+        <HtmlEditor readOnly binding={binding} htmlAttributes={p.htmlAttributes} small
+          extensions={[
             new LinkExtension(),
-        ]} />
+          ]} />
       </ErrorBoundary>
     </div>
   );

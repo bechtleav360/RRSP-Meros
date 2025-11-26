@@ -5,6 +5,7 @@ using Meros.WorkLogs.Documents;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Scheduler;
+using Signum.Utilities.Reflection;
 
 namespace Meros.WorkLogs;
 
@@ -380,6 +381,83 @@ public class WorkLogAssessmentModel : ModelEntity
     public string RejectComment { get; set; }
 }
 
+public class TaskWorkLogMixin : MixinEntity
+{
+    TaskWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next) : base(mainEntity, next)
+    {
+    }
+
+    public TaskBudgetEmbedded? Budget { get; set; }
+
+    public bool OnlyAllowedUsers { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<UserEntity>> AllowedUsers { get; set; } = [];
+
+    public bool SelectWorkLogCommentFromList { get; set; }
+
+    public bool AvoidConsecutiveWorkLimit { get; set; }
+    public bool AlwaysOnTop { get; set; }
+
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? CommentList { get; set; }
+
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+
+        if (pi.Name == nameof(CommentList))
+        {
+            if (SelectWorkLogCommentFromList && !CommentList.HasText())
+                return ValidationMessage._0IsMandatoryWhen1IsSet.NiceToString(
+                    pi.NiceName(),
+                    NicePropertyName(() => this.SelectWorkLogCommentFromList));
+        }
+
+        return base.PropertyValidation(pi);
+    }
+}
+
+[AutoInit]
+public static class TaskBudgetAlert
+{
+    public static readonly AlertTypeSymbol TaskBudgetWarning;
+    public static readonly AlertTypeSymbol TaskBudgetExceedsLimit;
+}
+
+public enum TaskBudgetMessage
+{
+    [Description("{0} can not create new Work Log for [Target], because exceeds task budget limit.")]
+    _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit,
+
+    AssignedWorkLogsDuraitonIsMoreThanBudget,
+    [Description("Consumed {0} hours of {1} hours task budget ({2} hours remaining)")]
+    Consumed0Of1TaskBudget2Rmaining,
+
+    [Description("Consumed {0} hours of {1} hours that assigned to [Target]")]
+    Consumed0HoursOf1HoursThatAssignedToTarget,
+}
+
+public class TaskBudgetEmbedded : EmbeddedEntity
+{
+    [NotNullValidator(Disabled = true)]
+    public Lite<UserEntity> Creator { get; set; }
+
+    [Unit("Hrs")]
+    public int Hours { get; set; }
+
+    public bool LimitWorkLogsToBudget { get; set; }
+
+    protected override void PreSaving(PreSavingContext ctx)
+    {
+        if(Creator == null)
+            Creator = UserEntity.Current;
+
+        base.PreSaving(ctx);
+    }
+}
+
 public class DomainRoleWorkLogMixin : MixinEntity
 {
     DomainRoleWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)
@@ -398,4 +476,21 @@ public class DomainRoleWorkLogMixin : MixinEntity
 
         return base.PropertyValidation(pi);
     }
+}
+
+public class DomainWorkLogMixin : MixinEntity
+{
+    DomainWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)
+        : base(mainEntity, next)
+    {
+    }
+
+    public bool WorkLogCommentMandatory { get; set; }
+
+    public bool ShareWorkLogsBetweenMembers { get; set; }
+
+    [Description("Align new WorkLogs to slots of 15 mins")]
+    public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }
+
+    public bool AllowCreateWorkLogOnClosedTask { get; set; }
 }

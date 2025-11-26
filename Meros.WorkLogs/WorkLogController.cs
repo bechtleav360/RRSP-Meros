@@ -1,15 +1,11 @@
-using DocumentFormat.OpenXml.EMMA;
 using Meros.Project;
 using Meros.Project.Orders;
 using Meros.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
-using Signum.Authorization.ActiveDirectory;
-using Signum.Excel;
 using Signum.Translation;
 using Signum.Translation.Translators;
 using System.ComponentModel.DataAnnotations;
-using System.IO;
 
 namespace Meros.WorkLogs;
 

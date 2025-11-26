@@ -7,6 +7,7 @@ import ContextMenu, { ContextMenuPosition, getPositionElement } from '@framework
 import { Dropdown } from 'react-bootstrap';
 import { BoardMessage, TaskEntity, TaskPriority } from '../Meros.Tasks';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
 
 export interface PrioritySelectorProps {
@@ -37,9 +38,9 @@ export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelecto
 
   return (
     <div>
-      <a href="" role="button" tabIndex={0} onClick={handleOnOpen} className="prio-button" ref={aRef} title={TaskEntity.nicePropertyName(a => a.priority)}>
+      <LinkButton onClick={handleOnOpen} className="prio-button" ref={aRef} title={TaskEntity.nicePropertyName(a => a.priority)}>
         {priority == null ? <FontAwesomeIcon aria-hidden={true} icon={"circle"} className="prio-icon" /> : <PrioIcon prio={priority} />}
-      </a>
+      </LinkButton>
       {contextMenu &&
         <ContextMenu position={contextMenu!} onHide={handleOnHide} alignRight>
           <Dropdown.Item onClick={e => { e.stopPropagation(); onChange(null); }}>
@@ -55,7 +56,7 @@ export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelecto
 export function PrioIcon(p: { prio: TaskPriority }): React.JSX.Element {
   var color = prioColor(p.prio);
   return (
-    <FontAwesomeIcon className="prio-icon" style={{ color: color }} icon={prioIcon(p.prio)} title={TaskPriority.niceToString(p.prio)} />
+    <FontAwesomeIcon aria-hidden={true} className="prio-icon" style={{ color: color }} icon={prioIcon(p.prio)} title={TaskPriority.niceToString(p.prio)} />
   );
 }
 

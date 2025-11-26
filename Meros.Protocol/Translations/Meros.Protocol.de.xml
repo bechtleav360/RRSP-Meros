@@ -26,11 +26,11 @@
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="Index" Description="Index" />
     <Member Name="IsConfidential" Description="Ist vertraulich" />
+    <Member Name="MeetingType" Description="Meetingart" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="StartTime" Description="Startzeit" />
     <Member Name="Title" Description="Titel" />
-    <Member Name="Type" Description="Typ" />
     <Member Name="Version" Description="Version" />
   </Type>
   <Type Name="MeetingProtocolFileType">
@@ -48,6 +48,10 @@
     <Member Name="Save" Description="Speichern" />
     <Member Name="SendEmail" Description="E-Mail senden" />
     <Member Name="SendToConfluence" Description="Senden an Confluence" />
+  </Type>
+  <Type Name="MeetingTypeEntity" Description="Meeting-Typ" PluralDescription="Tagungsarten" Gender="m">
+    <Member Name="ForProtocolPoint" Description="Für Protokollpunkt" />
+    <Member Name="Name" Description="Name" />
   </Type>
   <Type Name="MilestoneEntity" Description="Meilenstein" PluralDescription="Meilensteine" Gender="m">
     <Member Name="Description" Description="Beschreibung" />
@@ -140,8 +144,10 @@
     <Member Name="MeetingProtocolEmailRecipients" Description="E-Mail-Empfänger des Besprechungsprotokolls" />
     <Member Name="MeetingProtocolTemplateNotFound" Description="Vorlage für Besprechungsprotokoll nicht gefunden" />
     <Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
+    <Member Name="Milestone" Description="Meilensteine" />
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
     <Member Name="OpenLink" Description="Link öffnen" />
+    <Member Name="OpenProtocolPoints" Description="Offene Punkte" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
     <Member Name="PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists" Description="Bitte wählen Sie die E-Mail-Empfänger aus den Teilnehmer- und Stakeholder-Listen aus." />
@@ -171,7 +177,6 @@
     <Member Name="YouCanNotGenerateFileForEncryptedProtocol" Description="Sie können keine Datei für verschlüsseltes Protokoll generieren" />
     <Member Name="YouCanNotMigrateFromEncryptedProtocol" Description="Sie können nicht vom verschlüsselten Protokoll migrieren" />
     <Member Name="YouCanNotMigrateToEncryptedProject" Description="Sie können nicht zu einem verschlüsselten Projekt migrieren" />
-    <Member Name="OpenProtocolPoints" Description="Offene Punkt" />
   </Type>
   <Type Name="ProtocolModel" Description="Protokoll">
     <Member Name="ProtocolPoints" Description="Protokollpunkte" />
@@ -217,8 +222,8 @@
     <Member Name="IsAll" Description="Ist alles" />
     <Member Name="IsPrivate" Description="Ist privat" />
     <Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
-    <Member Name="Milestone" Description="Meilenstein" />
-    <Member Name="PointType" Description="Punkttyp" />
+    <Member Name="MeetingType" Description="Meetingart" />
+    <Member Name="Milestone" Description="Meilensteine" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Print" Description="Drucken" />
     <Member Name="Priority" Description="Priorität" />
@@ -271,10 +276,6 @@
   <Type Name="ProtocolTemplateOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProtocolTypeEntity" Description="Protokolltyp" PluralDescription="Protokolltypen">
-    <Member Name="ForProtocolPoint" Description="Für Protokollpunkt" />
-    <Member Name="Name" Description="Name" />
   </Type>
   <Type Name="ProtocolTypeOperation">
     <Member Name="Delete" Description="Löschen" />

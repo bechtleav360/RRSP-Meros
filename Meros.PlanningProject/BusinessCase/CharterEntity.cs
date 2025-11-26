@@ -1,0 +1,168 @@
+using Meros.PlanningProject.Base;
+using Meros.PlanningProject.PSC;
+using Meros.PlanningProject.WorkPackage;
+using Meros.Project;
+using Meros.Protocol;
+using Meros.Risk;
+using Signum.Word;
+
+namespace Meros.PlanningProject.BusinessCase;
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class CharterEntity : Entity
+{
+    [UniqueIndex]
+    public Lite<ProjectEntity> Domain { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? ProjectSummary { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? ScopeSummary { get; set; }
+    
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<RequirementEntity>> InScopeRequirements { get; set; } = [];
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<RequirementEntity>> OutOfScopeRequirements { get; set; } = [];
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? SuccessCriteria { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<GoalEntity>> SuccessCriteriaGoals { get; set; } = [];
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Stakeholders { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<GoalEntity>> StakeholderGoals { get; set; } = [];
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<DeliverableEntity>> Deliverables { get; set; } = [];
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Requirement { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<RequirementEntity>> Requirements { get; set; } = [];
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Constraint { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<ConstraintEntity>> Constraints { get; set; } = [];
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Assumption { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<AssumptionEntity>> Assumptions { get; set; } = [];
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Risk { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<RiskEntity>> Risks { get; set; } = [];
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<MilestoneEntity>> Milestons { get; set; } = [];
+
+    [StringLengthValidator(MultiLine = true)]
+    public string? Resources { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<PlanningRoleEntity>> Roles { get; set; } = [];
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<Lite<EventEntity>> ReviewDates { get; set; } = [];
+
+    public CharterTextBlockEntity? Method { get; set; }
+    public CharterTextBlockEntity? Summary { get; set; }
+    public CharterTextBlockEntity? ChangeManagement { get; set; }
+    public CharterTextBlockEntity? ConfigurationManagement { get; set; }
+    public CharterTextBlockEntity? RoleDescription { get; set; }
+    
+    public string? BusinessImplementation { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<BusinessCaseBaselineEmbedded> Baselines { get; set; } = [];
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Domain}");
+}
+
+[AutoInit]
+public static class CharterOperation
+{
+    public static readonly ExecuteSymbol<CharterEntity> Save;
+    public static readonly ExecuteSymbol<CharterEntity> CreateBaseline;
+}
+
+public enum ProjectCharterMessage
+{
+    Overview,
+    Name,
+    Scope,
+    Costs,
+    [Description("Costs, Time and Resources")]
+    CostsTimeAndResources,
+    Resources,
+    ExpectedTotalCosts,
+    RiskAssessment,
+    ScheduleAndMilestones,
+    TimeFrame,
+    ChangeHistory,
+    Summary,
+    CharterTemplateNotFound,
+    BaselineTitle,
+    PleaseTypeInTheTitleOfBaseline,
+    NoBaselineCreated,
+    ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere,
+    CloneAndEdit,
+    Procedure
+}
+
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class ProjectCharterTemplateEntity : Entity
+{
+    [UniqueIndex]
+    public Lite<ProjectEntity> Source { get; set; }
+
+    public Lite<WordTemplateEntity> Template { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Source}");
+}
+
+[AutoInit]
+public static class ProjectCharterTemplateOperation
+{
+    public static readonly ExecuteSymbol<ProjectCharterTemplateEntity> Save;
+    public static readonly DeleteSymbol<ProjectCharterTemplateEntity> Delete;
+}
+
+[EntityKind(EntityKind.SharedPart, EntityData.Transactional)]
+public class CharterTextBlockEntity : Entity
+{
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    public Lite<CharterEntity>? Charter { get; set; }
+
+    public PropertyRouteEntity Property { get; set; }
+
+    [StringLengthValidator(MultiLine = true)]
+    public string Text { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class ProjectCharterTextBlockOperation
+{
+    public static readonly ExecuteSymbol<CharterTextBlockEntity> Save;
+    public static readonly DeleteSymbol<CharterTextBlockEntity> Delete;
+}

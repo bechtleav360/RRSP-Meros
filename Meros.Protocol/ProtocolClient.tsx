@@ -24,9 +24,10 @@ import { decryptData, EncryptedProjectStringFormatter, LockedContent, LockedIcon
 import { useAPI } from '@framework/Hooks'
 import {
   MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
-  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, ProtocolTypeEntity, PushConfluenceEmbedded,
+  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, PushConfluenceEmbedded,
   DomainRoleProtocolMixin,
-  ProjectProtocolOperation
+  ProjectProtocolOperation,
+  MeetingTypeEntity
 } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { AccessLevel, MemberEntity, ExternalMemberEntity, IDomainMember, MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
@@ -49,7 +50,7 @@ export namespace ProtocolClient {
     Navigator.addSettings(new EntitySettings(PushConfluenceEmbedded, t => import('./Templates/PushConfluence')));
   
   
-    Navigator.addSettings(new EntitySettings(ProtocolTypeEntity, undefined, { allowWrapEntityLink: true }));
+    Navigator.addSettings(new EntitySettings(MeetingTypeEntity, undefined, { allowWrapEntityLink: true }));
   
     Navigator.addSettings(new EntitySettings(MeetingProtocolEntity, a => import('./Templates/MeetingProtocol'), {
       modalSize: "xl", allowWrapEntityLink: true, stickyHeader: true,
@@ -65,7 +66,7 @@ export namespace ProtocolClient {
       onAssignServerChanges: (local: ProtocolPointEntity, server: ProtocolPointEntity) => {
         getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
         local.domain = server.domain;
-        local.pointType = server.pointType;
+        local.meetingType = server.meetingType;
         local.date = server.date;
       },
     }));
@@ -245,7 +246,7 @@ export namespace ProtocolClient {
         queryName: MeetingProtocolEntity,
         filterOptions: [
           { token: MeetingProtocolEntity.token(mp => mp.domain), value: proj },
-          {token: MeetingProtocolEntity.token(mp => mp.type), value: type},
+          { token: MeetingProtocolEntity.token(mp => mp.meetingType), value: type },
           {token: MeetingProtocolEntity.token(mp => mp.customer), value: cus},
         ]
       });
@@ -285,7 +286,7 @@ export namespace ProtocolClient {
         pinned: { label: JavascriptMessage.search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
         filters: [
           { token: MeetingProtocolEntity.token(a => a.title), operation: "Contains" },
-          { token: MeetingProtocolEntity.token(a => a.type.name), operation: "Contains" },
+          { token: MeetingProtocolEntity.token(a => a.meetingType.name), operation: "Contains" },
           //{
           //  groupOperation: 'And',
           //  filters: [
@@ -382,17 +383,17 @@ export namespace ProtocolClient {
       new Finder.CellFormatter((val, ctx) => <HtmlViewer text={val} />, true));
   }
   
-  export function selectProtocolType(proj: Lite<Entity>): Promise<Lite<ProtocolTypeEntity> | undefined> {
+  export function selectProtocolType(proj: Lite<Entity>): Promise<Lite<MeetingTypeEntity> | undefined> {
     return Finder.fetchLites({
-      queryName: ProtocolTypeEntity,
-      filterOptions: [{ token: ProtocolTypeEntity.token(a => a.forProtocolPoint), value: false }]
+      queryName: MeetingTypeEntity,
+      filterOptions: [{ token: MeetingTypeEntity.token(a => a.forProtocolPoint), value: false }]
     })
-      .then(types => SelectorModal.chooseLite(ProtocolTypeEntity, types, {
+      .then(types => SelectorModal.chooseLite(MeetingTypeEntity, types, {
         buttonDisplay: lite => <span>{getToString(lite)} <SearchValue findOptions={{
           queryName: MeetingProtocolEntity,
           filterOptions: [
             { token: MeetingProtocolEntity.token(a => a.domain), value: proj },
-            { token: MeetingProtocolEntity.token(a => a.type), value: lite },
+            { token: MeetingProtocolEntity.token(a => a.meetingType), value: lite },
           ]
         }} /></span>
       }));
@@ -409,7 +410,7 @@ export namespace ProtocolClient {
         ]
       },
       {
-        token: ProtocolPointEntity.token(a => a.pointType),
+        token: ProtocolPointEntity.token(a => a.meetingType),
         pinned: { active: "WhenHasValue", row:0, column: 1 },
       },
       {
@@ -617,7 +618,7 @@ export function EncryptedMilestone(p: { lite: Lite<MilestoneEntity> }): React.JS
   if (milestone == null)
     return null;
 
-  var date = DateTime.fromISO(milestone.date).toLocaleString();
+  var date = DateTime.fromISO(milestone.date!).toLocaleString();
   if (cryptoKey === null)
     return (<span >{milestone.name} {date}</span>);
 

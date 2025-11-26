@@ -179,17 +179,13 @@ export interface DomainTaskMixin extends Entities.MixinEntity {
   tfsLegacyId: string /*Guid*/ | null;
   syncIntegration: SyncIntegrationEmbedded | null;
   labelTypes: Entities.MList<LabelTypeEntity>;
-  workLogCommentMandatory: boolean;
-  shareWorkLogsBetweenMembers: boolean;
   addNewUsersAutomatically: boolean;
   hidePriority: boolean;
   complexTaskCreate: boolean;
   dueDateDanger: number;
   dueDateWarning: number;
   trackTaskAssignedLogs: boolean;
-  dontShowInMyProjectsDropDownMenu: boolean;
-  alignNewWorklogsToSlotsOf15Mins: boolean;
-  allowCreateWorkLogOnClosedTask: boolean;
+  dontShowInMyWorkDropDownMenu: boolean;
 }
 
 export const DueDateState: EnumType<DueDateState> = new EnumType<DueDateState>("DueDateState");
@@ -364,8 +360,6 @@ export namespace TaskAlert {
   export const TaskHasBeenReactivated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskHasBeenReactivated");
   export const YourTaskPriorityChanged : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.YourTaskPriorityChanged");
   export const TaskPriorityChanged : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskPriorityChanged");
-  export const TaskBudgetWarning : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskBudgetWarning");
-  export const TaskBudgetExceedsLimit : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskAlert.TaskBudgetExceedsLimit");
 }
 
 export namespace TaskAlertMessage {
@@ -388,8 +382,6 @@ export namespace TaskAlertMessage {
   export const TargetHasBeenReactivated: MessageKey = new MessageKey("TaskAlertMessage", "TargetHasBeenReactivated");
   export const ThePriorityOfTargetHasChangedFrom0To1: MessageKey = new MessageKey("TaskAlertMessage", "ThePriorityOfTargetHasChangedFrom0To1");
   export const ThePriorityOfYourTaskTargetHasChangedFrom0To1: MessageKey = new MessageKey("TaskAlertMessage", "ThePriorityOfYourTaskTargetHasChangedFrom0To1");
-  export const Consumed0HoursOf1HoursThatAssignedToTarget: MessageKey = new MessageKey("TaskAlertMessage", "Consumed0HoursOf1HoursThatAssignedToTarget");
-  export const _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit: MessageKey = new MessageKey("TaskAlertMessage", "_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit");
 }
 
 export const TaskAssignedLogEntity: Type<TaskAssignedLogEntity> = new Type<TaskAssignedLogEntity>("TaskAssignedLog");
@@ -399,14 +391,6 @@ export interface TaskAssignedLogEntity extends Entities.Entity {
   endDate: string /*DateTime*/ | null;
   assignedTo: Entities.Lite<Authorization.UserEntity>;
   task: Entities.Lite<TaskEntity>;
-}
-
-export const TaskBudgetEmbedded: Type<TaskBudgetEmbedded> = new Type<TaskBudgetEmbedded>("TaskBudgetEmbedded");
-export interface TaskBudgetEmbedded extends Entities.EmbeddedEntity {
-  Type: "TaskBudgetEmbedded";
-  creator: Entities.Lite<Authorization.UserEntity>;
-  hours: number;
-  limitWorkLogsToBudget: boolean;
 }
 
 export const TaskConfigEmbedded: Type<TaskConfigEmbedded> = new Type<TaskConfigEmbedded>("TaskConfigEmbedded");
@@ -439,19 +423,12 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   assignedTo: Entities.Lite<Authorization.UserEntity> | null;
   fromTask: Entities.Lite<TaskEntity> | null;
   fromTaskRelationship: TaskRelationshipType | null;
-  avoidConsecutiveWorkLimit: boolean;
-  alwaysOnTop: boolean;
-  selectWorkLogCommentFromList: boolean;
-  commentList: string | null;
-  budget: TaskBudgetEmbedded | null;
-  onlyAllowedUsers: boolean;
-  allowedUsers: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
 export namespace TaskMessage {
   export const CreateTask: MessageKey = new MessageKey("TaskMessage", "CreateTask");
   export const Create: MessageKey = new MessageKey("TaskMessage", "Create");
-  export const Comment: MessageKey = new MessageKey("TaskMessage", "Comment");
+  export const AddComment: MessageKey = new MessageKey("TaskMessage", "AddComment");
   export const DropHere: MessageKey = new MessageKey("TaskMessage", "DropHere");
   export const Uploading: MessageKey = new MessageKey("TaskMessage", "Uploading");
   export const Relationships: MessageKey = new MessageKey("TaskMessage", "Relationships");
@@ -484,12 +461,14 @@ export namespace TaskMessage {
   export const ThisRuleWillApplyToNewWorkLogs: MessageKey = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogs");
   export const ThisRuleWillApplyToNewWorkLogsFrom01: MessageKey = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogsFrom01");
   export const InheritedLabelsWithoutType: MessageKey = new MessageKey("TaskMessage", "InheritedLabelsWithoutType");
-  export const AssignedWorkLogsDuraitonIsMoreThanBudget: MessageKey = new MessageKey("TaskMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
-  export const Consumed0Of1TaskBudget2Rmaining: MessageKey = new MessageKey("TaskMessage", "Consumed0Of1TaskBudget2Rmaining");
   export const MoveTo: MessageKey = new MessageKey("TaskMessage", "MoveTo");
   export const Label: MessageKey = new MessageKey("TaskMessage", "Label");
   export const InheritedLabel: MessageKey = new MessageKey("TaskMessage", "InheritedLabel");
   export const TasksModuleIsOnlyEditableInProjectDomain: MessageKey = new MessageKey("TaskMessage", "TasksModuleIsOnlyEditableInProjectDomain");
+  export const Synchronizing0WithTFS: MessageKey = new MessageKey("TaskMessage", "Synchronizing0WithTFS");
+  export const LabelInUse: MessageKey = new MessageKey("TaskMessage", "LabelInUse");
+  export const ThisLabelIsUsedIn0Tasks: MessageKey = new MessageKey("TaskMessage", "ThisLabelIsUsedIn0Tasks");
+  export const DoYouStillWantToRemoveTheLabel: MessageKey = new MessageKey("TaskMessage", "DoYouStillWantToRemoveTheLabel");
 }
 
 export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");

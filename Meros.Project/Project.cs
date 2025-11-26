@@ -35,8 +35,6 @@ public class ProjectEntity : Entity, IDomainEntity
     [StringLengthValidator(Max = 100)]
     public string? EncryptedSecret { get; set; }
     
-    public bool IsInternal { get; set; }
-
     [DefaultFileType(nameof(ProjectFileType.ChartFile), nameof(ProjectFileType))]
     public FilePathEmbedded? OrganizationChart { get; set; }
 
@@ -104,7 +102,7 @@ public enum ProjectState
 public enum ProjectPhase
 {
     Initiating, 
-    Planing, 
+    Planning, 
     Executing, 
     Closing,
 }
@@ -112,7 +110,6 @@ public enum ProjectPhase
 public enum ProjectMessage
 {
     Working,
-    Billing,
     [Description("Members of {0} are imported from {1}")]
     MembersOf0AreImportedFrom1,
     UsersWithProtocolAccess,
@@ -138,7 +135,7 @@ public enum ProjectMessage
 
     [Description("{0} does not exist as External Project Member in the {1} project.")]
     _0DoesNotExistAsExternalProjectMemberInThe1Project,
-    MyProjects,
+    MyWork,
     ProjectProgressHistory,
 
     [Description("Project duration is from {0} to {1}")]
@@ -189,10 +186,6 @@ public enum ProjectMessage
     AnErrorInChangePasswordProcessOccuredPleaseTryAgain,
     ProjectHasNotEncryptionPassword,
     ThisPasswordIsNoLongerValid,
-    Initiation,
-    Planning,
-    Execution,
-    Configuration,
     From,
     To,
     ThereIsNotAnyStakeholdersForThisProject,
@@ -225,6 +218,7 @@ public enum ProjectTab
     Planning,
     Execution,
     Billing,
+    Financials,
     Configuration,
 }
 

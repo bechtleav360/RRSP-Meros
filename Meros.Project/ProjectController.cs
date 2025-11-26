@@ -2,6 +2,7 @@ using Meros.Project.Orders;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
 using System.ComponentModel.DataAnnotations;
+using System.Threading;
 
 namespace Meros.Project;
 
@@ -53,10 +54,10 @@ public class ProjectController : ControllerBase
         return secret != null && secret.Equals(projectSecret.secretKey);
     }
 
-    [HttpGet("api/promt/getStakeholderEmailRecipients/{projectId}")]
-    public StakeholderEmailRecipientsModel GetStakeholderEmailRecipients(int projectId)
+    [HttpGet("api/promt/getStakeholderEmailRecipients/{domainKey}")]
+    public StakeholderEmailRecipientsModel GetStakeholderEmailRecipients(string domainKey)
     {
-        var project = Lite.Create<ProjectEntity>(projectId);
+        var project = Lite.Parse<ProjectEntity>(domainKey);
         var model = new StakeholderEmailRecipientsModel();
         using (AuthLogic.Disable())
         {
@@ -65,23 +66,7 @@ public class ProjectController : ControllerBase
         }
     }
 
-    [HttpGet("api/promt/getOrderProjectStakeholderEmailRecipients/{orderProjectId}")]
-    public StakeholderEmailRecipientsModel GetOrderProjectStakeholderEmailRecipients(int orderProjectId)
-    {
-        var orderProject = Lite.Create<OrderProjectEntity>(orderProjectId).Retrieve();
-        var model = new StakeholderEmailRecipientsModel();
-        using (AuthLogic.Disable())
-        {
-            var list = new List<ProjectEmailRecipientEmbedded>();
-            foreach (var project in orderProject.Projects)
-                list.AddRange(ProjectLogic.EmailRecepients(project));
-            
-            model.Stakeholders = list.Distinct(l => l.Email).ToMList();
-            return model;
-        }
-    }
-
-    static object lockKey = new object();
+    static Lock lockKey = new ();
 
     [HttpGet("api/promt/propertyRoute")]
     public PropertyRouteEntity? GetPropertyRoute(string typeName, string propertyPath)

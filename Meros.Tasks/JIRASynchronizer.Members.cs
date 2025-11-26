@@ -1,9 +1,10 @@
-using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization;
 using Signum.Utilities.Reflection;
 using Meros.Project;
-using static Meros.Tasks.TFSSynchronizer;
 using Signum.Utilities.NaturalLanguage;
+using Signum.Authorization.AzureAD.Authorizer;
+using static Meros.Tasks.TFSSynchronizer;
+using Signum.Authorization.AzureAD;
 
 namespace Meros.Tasks;
 
@@ -24,7 +25,7 @@ public partial class JIRASynchronizer
             {
                 Domain = this.project.ToLite(),
                 User = u,
-                Role = ProjectLogic.DefaultMemberRole
+                Role = ProjectLogic.DefaultMemberRole!
             }).SaveList().Count;
 
             var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User) && !pm.DontDeleteOnSync).ToList();
@@ -95,16 +96,19 @@ public partial class JIRASynchronizer
             userByUserName.TryGetC(username) ?? 
             userByUserName.GetOrCreate(usernameDE, uniqueName =>
             {
-                UserEntity newUser = ((ActiveDirectoryAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new TFSSyncroUserContext
+                var azureAD = (AzureADAuthorizer)AuthLogic.Authorizer!;
+
+                UserEntity newUser = azureAD.OnCreateUser(new TFSSyncroUserContext
                 {
                     UserName = usernameDE,
                     EmailAddress = author.EmailAddress!,
                     FirstName = firstName,
                     LastName = lastName ?? "Unknown",
+                    Config = azureAD.GetConfig(null)!,
                 })!;
 
                 if (newUser == null)
-                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((ActiveDirectoryConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
+                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((AzureADConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
 
                 newUser.Mixin<UserSyncMixin>().LegacyIds = new MList<Guid> { CompleteGuid(author.AccountId!) };
 

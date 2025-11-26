@@ -65,9 +65,10 @@ public class MemberEntity : Entity, IDomainMember
 {
     public Lite<UserEntity> User { get; set; }
     public Lite<IDomainEntity> Domain { get; set; }
-    public Lite<DomainRoleEntity>? Role { get; set; }
+    public Lite<DomainRoleEntity> Role { get; set; }
     public bool Deleted { get; set; }
 
+    /*TODO DELETE BEING*/
     public ProtocolAccess ProtocolAccess { get; set; }
 
     public bool HasBillingAccess { get; set; }
@@ -75,6 +76,7 @@ public class MemberEntity : Entity, IDomainMember
     public bool OnlySamePractice { get; set; }
 
     public ProjectAccessType ProjectAccess { get; set; }
+    /*TODO DELETE END*/
 
     [StringLengthValidator(Max = 100)]
     public string? Abbreviation { get; set; }
@@ -85,18 +87,10 @@ public class MemberEntity : Entity, IDomainMember
 
     public bool OnlyForAccess { get; set; }
 
-    public bool HideInMyProject { get; set; }
+    public bool HideInMyWork { get; set; }
 
     [Description("Don't delete on Sync")]
     public bool DontDeleteOnSync { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(Role) && Role == null)
-            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
-
-        return base.PropertyValidation(pi);
-    }
 
     protected override bool IsPropertyReadonly(PropertyInfo pi)
     {
@@ -132,7 +126,7 @@ public enum ProjectAccessType
     Admin,
 }
 
-[EntityKind(EntityKind.Main, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ExternalMemberEntity : Entity, IDomainMember
 {
     [ImplementedBy(typeof(ProjectEntity))]
@@ -234,8 +228,6 @@ public class ProjectEmailRecipientEmbedded : EmbeddedEntity
 public class StakeholderEmailRecipientsModel : ModelEntity
 {
     public Lite<IDomainEntity> Domain { get; set; }
-
-    public Lite<OrderProjectEntity>? OrderProject { get; set; }
 
     public MList<ProjectEmailRecipientEmbedded> Stakeholders { get; set; } = new MList<ProjectEmailRecipientEmbedded>();
 

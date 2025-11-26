@@ -1,0 +1,905 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Translations>
+  <Type Name="AssumptionEntity" Description="Annahme">
+    <Member Name="Deadline" Description="Stichtag" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="IsRisk" Description="Ist das Risiko" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+    <Member Name="ValidatedBy" Description="Validiert von" />
+    <Member Name="ValidationStatus" Description="Status der Validierung" />
+  </Type>
+  <Type Name="AssumptionMessage">
+    <Member Name="RiskFromAssumption0" Description="Risiko aus der Annahme: {0}" />
+  </Type>
+  <Type Name="AssumptionOperation">
+    <Member Name="CreateRiskFromAssumption" Description="Risiko aus Annahme schaffen" />
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="AssumptionStatus" Description="Status der Annahme">
+    <Member Name="Done" Description="Erledigt" />
+    <Member Name="InProgress" Description="In Bearbeitung" />
+    <Member Name="OnHold" Description="Zurückgestellt" />
+    <Member Name="Open" Description="Offen" />
+  </Type>
+  <Type Name="BusinessCaseBaselineEmbedded" Description="Baseline für den Business Case">
+    <Member Name="BaseLine" Description="BaseLine" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Version" Description="Version" />
+  </Type>
+  <Type Name="BusinessCaseEntity" Description="Business Case" PluralDescription="Business Cases" Gender="m">
+    <Member Name="Baselines" Description="Baselines" />
+    <Member Name="ClientSummary" Description="Zusammenfassung des Auftraggebers" />
+    <Member Name="Domain" Description="Domain" />
+    <Member Name="ExpectedBenefits" Description="Erwarteter Nutzen" />
+    <Member Name="ExpectedBenefitsGoals" Description="Erwarteter Nutzen Ziele" />
+    <Member Name="ExpectedNegativeSideEffect" Description="Erwarteter negativer Nebeneffekt" />
+    <Member Name="InvestmentCalculation" Description="Investitionsrechnung" />
+    <Member Name="MainRisks" Description="Hauptrisiken" />
+    <Member Name="Milestons" Description="Meilensteine" />
+    <Member Name="Options" Description="Optionen" />
+    <Member Name="ReasonGoals" Description="Grund Ziele" />
+    <Member Name="Reasons" Description="Gründe" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="TimeFrame" Description="Zeitlicher Rahmen" />
+  </Type>
+  <Type Name="BusinessCaseFileType">
+    <Member Name="BaseLine" Description="BaseLine" />
+  </Type>
+  <Type Name="BusinessCaseMessage">
+    <Member Name="BaselineTitle" Description="Baseline-Titel" />
+    <Member Name="BenefitsAndResults" Description="Nutzen und Ergebnisse" />
+    <Member Name="BusinessCaseTemplateNotFound" Description="Business Case Vorlage nicht gefunden" />
+    <Member Name="ChangeHistory" Description="Änderungshistorie" />
+    <Member Name="CommitteesAndSteeringCommittee" Description="Ausschüsse und Lenkungsausschuss" />
+    <Member Name="Costs" Description="Kosten" />
+    <Member Name="ExpectedTotalCosts" Description="Erwartete Gesamtkosten" />
+    <Member Name="HideAdvancedFields" Description="Erweiterte Felder ausblenden" />
+    <Member Name="InvestmentAssessment" Description="Bewertung der Investition" />
+    <Member Name="NoBaselineCreated" Description="Keine Baseline erstellt" />
+    <Member Name="OptionsAndAlternatives" Description="Optionen und Alternativen" />
+    <Member Name="OptionsAndInvestment" Description="Optionen und Investitionen" />
+    <Member Name="PleaseTypeInTheTitleOfBaseline" Description="Bitte geben Sie den Titel der Baseline ein" />
+    <Member Name="ProjectName" Description="Projektname" />
+    <Member Name="ProjectOverview" Description="Projektübersicht" />
+    <Member Name="ProjectTimeFrame" Description="Zeitrahmen des Projekts" />
+    <Member Name="ReasonsForTheProject" Description="Gründe für das Projekt" />
+    <Member Name="RiskAssessment" Description="Risikobewertung" />
+    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
+    <Member Name="Schedules" Description="Zeitpläne" />
+    <Member Name="ShowAdvancedFields" Description="Erweiterte Felder anzeigen" />
+    <Member Name="StakeholdersAndGovernance" Description="Stakeholder und Governance" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+  </Type>
+  <Type Name="BusinessCaseOperation">
+    <Member Name="CreateBaseline" Description="Erstellen einer Baseline" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ChangeRequestCommentEntity" Description="Kommentar zum Änderungsantrag" PluralDescription="Kommentare zum Änderungsantrag" Gender="m">
+    <Member Name="ChangeRequest" Description="Änderungsantrag" />
+    <Member Name="Comment" Description="Kommentar" />
+    <Member Name="Date" Description="Datum" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="ChangeRequestCommentOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ChangeRequestEntity" Description="Änderungsantrag" PluralDescription="Änderungsanträge" Gender="m">
+    <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
+    <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
+    <Member Name="Attachments" Description="Anhänge" />
+    <Member Name="Cost" Description="Kosten" />
+    <Member Name="CostEstimate" Description="Kostenschätzung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="ExactCost" Description="Genaue Kosten" />
+    <Member Name="GeneratedFile" Description="Generierte Datei" />
+    <Member Name="ImplementationRisks" Description="Risiken bei der Umsetzung" />
+    <Member Name="NonImplementationRisks" Description="Risiken bei Nichtumsetzung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="PlannedReleaseDate" Description="Geplantes Veröffentlichungsdatum" />
+    <Member Name="Priority" Description="Priorität" />
+    <Member Name="RequestDate" Description="Datum der Anfrage" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Status" Description="Status" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ChangeRequestFileType">
+    <Member Name="Attachment" Description="Anhang" />
+    <Member Name="ReportFile" Description="Berichtsdatei" />
+  </Type>
+  <Type Name="ChangeRequestMessage">
+    <Member Name="ChangeRequestTemplateNotFound" Description="Vorlage für Change Request nicht gefunden" />
+    <Member Name="Comments" Description="Kommentare" />
+    <Member Name="Generate" Description="Generieren" />
+  </Type>
+  <Type Name="ChangeRequestOperation">
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Generate" Description="Generieren" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ChangeRequestPriority" Description="Priorität des Change Request">
+    <Member Name="High" Description="Hoch" />
+    <Member Name="Low" Description="Niedrig" />
+    <Member Name="Medium" Description="Mittel" />
+  </Type>
+  <Type Name="ChangeRequestStatus" Description="Change Request Status">
+    <Member Name="Accepted" Description="Angenommen" />
+    <Member Name="Declined" Description="Abgelehnt" />
+    <Member Name="Draft" Description="Entwurf " />
+    <Member Name="HandedOverToCustomer" Description="Übergabe an den Kunden" />
+  </Type>
+  <Type Name="ChangeRequestTemplateEntity" Description="Vorlage für Änderungsanträge" PluralDescription="Vorlagen für Änderungsanträge">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ChangeRequestTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="CharterEntity" Description="Auftrag" PluralDescription="Aufträge" Gender="m">
+    <Member Name="Assumption" Description="Annahme" />
+    <Member Name="Assumptions" Description="Annahmen" />
+    <Member Name="Baselines" Description="Baselines" />
+    <Member Name="BusinessImplementation" Description="Betriebliche Umsetzung" />
+    <Member Name="ChangeManagement" Description="Veränderungsmanagement" />
+    <Member Name="ConfigurationManagement" Description="Konfigurationsmanagement" />
+    <Member Name="Constraint" Description="Einschränkung" />
+    <Member Name="Constraints" Description="Einschränkungen" />
+    <Member Name="Deliverables" Description="Lieferumfang" />
+    <Member Name="Domain" Description="Domain" />
+    <Member Name="InScopeRequirements" Description="Anforderungen im Geltungsbereich" />
+    <Member Name="Method" Description="Methode" />
+    <Member Name="Milestons" Description="Meilensteine" />
+    <Member Name="OutOfScopeRequirements" Description="Anforderungen außerhalb des Geltungsbereichs" />
+    <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
+    <Member Name="Requirement" Description="Anforderung" />
+    <Member Name="Requirements" Description="Anforderungen" />
+    <Member Name="Resources" Description="Ressourcen" />
+    <Member Name="ReviewDates" Description="Termine überprüfen" />
+    <Member Name="Risk" Description="Risiko" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="RoleDescription" Description="Beschreibung der Rolle" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="ScopeSummary" Description="Zusammenfassung des Umfangs" />
+    <Member Name="StakeholderGoals" Description="Ziele der Stakeholder" />
+    <Member Name="Stakeholders" Description="Interessengruppen" />
+    <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
+    <Member Name="SuccessCriteriaGoals" Description="Erfolgskriterien Ziele" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+  </Type>
+  <Type Name="CharterOperation">
+    <Member Name="CreateBaseline" Description="Erstellen einer Baseline" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="CharterTextBlockEntity" Description="Textblock der Charta" PluralDescription="Textblöcke der Charta" Gender="m">
+    <Member Name="Charter" Description="Auftrag" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Property" Description="Eigenschaft" />
+    <Member Name="Text" Description="Text" />
+  </Type>
+  <Type Name="ConstraintEntity" Description="Einschränkung">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Event" Description="Veranstaltung" />
+    <Member Name="EventDate" Description="Datum der Veranstaltung" />
+    <Member Name="IsEvent" Description="Ist Ereignis" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ConstraintOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DefaultWeeklyProjectPlanEntity" Description="Standard-Wochenplan für Projekte" PluralDescription="Standard-Wochenprojektplan" Gender="m">
+    <Member Name="Label" Description="Etikett" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Time" Description="Zeit" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="DefaultWeeklyProjectPlanOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DeliverableEntity" Description="Liefergegenstände" PluralDescription="Liefergegenstände" Gender="n">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Owner" Description="Eigentümer" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="DeliverableOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DomainRolePlanningMixin">
+    <Member Name="Planning" Description="Planung" />
+  </Type>
+  <Type Name="EstimationSizeEntity" Description="Schätzungsgröße">
+    <Member Name="Max" Description="Max" />
+    <Member Name="Min" Description="Min" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="EventEntity" Description="Veranstaltung">
+    <Member Name="Color" Description="Farbe" />
+    <Member Name="Date" Description="Datum" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="EventOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="GoalEntity" Description="Ziel" PluralDescription="Ziele" Gender="n">
+    <Member Name="AcceptedBy" Description="Akzeptiert von" />
+    <Member Name="AppliesTo" Description="Gilt für" />
+    <Member Name="Deadline" Description="Stichtag" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="KeyResults" Description="Wichtigste Ergebnisse" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="GoalMessage">
+    <Member Name="CompletedGoals" Description="Erreichte Ziele" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="UpdatingByGoals" Description="Aktualisieren nach Zielen" />
+  </Type>
+  <Type Name="GoalOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="IProjectScope">
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+  </Type>
+  <Type Name="MyProjectsMessage">
+    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="GoodAfternoon0" Description="Guten Nachmittag, {0}!" />
+    <Member Name="GoodMorning0" Description="Guten Morgen, {0}!" />
+    <Member Name="HeresYourWorkOverviewForToday" Description="Hier ist Ihr Arbeitsüberblick für heute" />
+    <Member Name="Items" Description="Artikel" />
+    <Member Name="NeedsAttention" Description="Braucht Aufmerksamkeit" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ProjectDashboardNotFound" Description="Projekt-Dashboard nicht gefunden" />
+    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
+    <Member Name="ViewDetail" Description="Detail ansehen" />
+    <Member Name="YourProjects" Description="Ihre Projekte" />
+    <Member Name="YourRole" Description="Ihre Rolle" />
+  </Type>
+  <Type Name="PlanBaselineEntity" Description="Plan-Baseline" PluralDescription="Planen von Baselines">
+    <Member Name="Date" Description="Datum" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="ProjectPlan" Description="Projektplan" />
+    <Member Name="Version" Description="Version" />
+  </Type>
+  <Type Name="PlanBaselineOperation">
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PlanLevel" Description="Plan-Ebene">
+    <Member Name="Epic" Description="Epic" />
+    <Member Name="OrganizationalPortfolio" Description="Organisatorisches Portfolio" />
+    <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="Program" Description="Programm" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="SubTask" Description="Untergeordnete Aufgabe" />
+    <Member Name="Task" Description="Aufgabe" />
+    <Member Name="UseCase" Description="Anwendungsfall" />
+  </Type>
+  <Type Name="PlanLevelColorConfigEntity" Description="Farbkonfiguration auf Planebene" PluralDescription="Farbkonfigurationen auf Planebene">
+    <Member Name="ColorHex" Description="Farbe hex" />
+    <Member Name="Level" Description="Ebene" />
+  </Type>
+  <Type Name="PlanLevelColorConfigOperation">
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PlannerView" Description="Planer-Ansicht">
+    <Member Name="Baseline" Description="Grundlinie" />
+    <Member Name="Effort" Description="Aufwand" />
+    <Member Name="Manual" Description="Manuell" />
+  </Type>
+  <Type Name="PlanningRoleEntity" Description="Planung Rolle">
+    <Member Name="Allocated" Description="Zugewiesen" />
+    <Member Name="CapacityPerWeek" Description="Kapazität pro Woche" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Unallocated" Description="Nicht zugewiesene" />
+    <Member Name="Users" Description="Benutzer" />
+  </Type>
+  <Type Name="PlanningRoleMessage">
+    <Member Name="AllocatedCapacityOverwritesCapacityPerWeek" Description="Zugewiesene Kapazität überschreibt Kapazität pro Woche" />
+    <Member Name="RequiresAtLeast0Persons" Description="Benötigt mindestens {0} Personen" />
+  </Type>
+  <Type Name="PlanningRoleOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+    <Member Name="UpdateDefaultWeeklyPlan" Description="Standard-Wochenplan aktualisieren" />
+  </Type>
+  <Type Name="ProjectBusinessCaseTemplateEntity" Description="Business Case-Vorlage für Projekte" PluralDescription="Business Case-Vorlagen für Projekte">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectBusinessCaseTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectCharterMessage">
+    <Member Name="BaselineTitle" Description="Baseline-Titel" />
+    <Member Name="ChangeHistory" Description="Änderungshistorie" />
+    <Member Name="CharterTemplateNotFound" Description="Charta-Vorlage nicht gefunden" />
+    <Member Name="CloneAndEdit" Description="Klonen und bearbeiten" />
+    <Member Name="Costs" Description="Kosten" />
+    <Member Name="CostsTimeAndResources" Description="Kosten, Zeit und Ressourcen" />
+    <Member Name="ExpectedTotalCosts" Description="Erwartete Gesamtkosten" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="NoBaselineCreated" Description="Keine Baseline erstellt" />
+    <Member Name="Overview" Description="Überblick" />
+    <Member Name="PleaseTypeInTheTitleOfBaseline" Description="Bitte geben Sie den Titel der Baseline ein" />
+    <Member Name="Procedure" Description="Verfahren" />
+    <Member Name="Resources" Description="Ressourcen" />
+    <Member Name="RiskAssessment" Description="Risikobewertung" />
+    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
+    <Member Name="Scope" Description="Umfang" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+    <Member Name="ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in Chartas verwendet, wenn Sie ihn ändern, wird er überall geändert." />
+    <Member Name="TimeFrame" Description="Zeitlicher Rahmen" />
+  </Type>
+  <Type Name="ProjectCharterTemplateEntity" Description="Vorlage für die Projektcharta" PluralDescription="Vorlagen für Projektchartas" Gender="f">
+    <Member Name="Source" Description="Quelle" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectCharterTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectCharterTextBlockOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectPlanEntity" Description="Projektplan" PluralDescription="Projektpläne" Gender="m">
+    <Member Name="BaselineColor" Description="Grundlinienfarbe" />
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="Events" Description="Veranstaltungen" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="PlanTolerance" Description="Toleranz planen" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="RiskDrivenEffortWeight" Description="Risikogetriebenes Aufwandsgewicht" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="WeeksPerSprint" Description="Wochen pro Sprint" />
+    <Member Name="WorkingDaysPerWeek" Description="Arbeitstage pro Woche" />
+  </Type>
+  <Type Name="ProjectPlanMixin">
+    <Member Name="DefaultPlan" Description="Standardplan" />
+  </Type>
+  <Type Name="ProjectPlannerModel" Description="Projektplaner">
+    <Member Name="CompareWith" Description="Vergleichen mit" />
+    <Member Name="EarliestPossibleEnd" Description="Frühestmögliches Ende" />
+    <Member Name="SelectedView" Description="Ausgewählte Ansicht" />
+  </Type>
+  <Type Name="ProjectPlanOperation">
+    <Member Name="Create" Description="Erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectTeamEntity" Description="Projektteam" PluralDescription="Projektteams" Gender="n">
+    <Member Name="Color" Description="Farbe" />
+    <Member Name="Members" Description="Mitglieder" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="ProjectTeamOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectWorkPackageEntity" Description="Projektarbeitspaket" PluralDescription="Projektarbeitspakete" Gender="n">
+    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="Attachments" Description="Anhänge" />
+    <Member Name="Color" Description="Farbe" />
+    <Member Name="Deliverables" Description="Lieferumfang" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="EffectiveDuration" Description="Effektive Dauer" />
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="GeneratedFile" Description="Generierte Datei" />
+    <Member Name="IssueKey" Description="Ausgabeschlüssel" />
+    <Member Name="Milestone" Description="Meilenstein" />
+    <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
+    <Member Name="Prerequisites" Description="Voraussetzungen" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ProjectPlan" Description="Projektplan" />
+    <Member Name="Purpose" Description="Zweck" />
+    <Member Name="Requirements" Description="Anforderungen" />
+    <Member Name="RiskDrivenEffort" Description="Risikoorientierter Aufwand" />
+    <Member Name="Risks" Description="Risiken" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="SprintNumber" Description="Sprint-Nummer" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="Status" Description="Status" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Type" Description="Typ" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+    <Member Name="WaitingDuration" Description="Wartezeit" />
+    <Member Name="WeekNumber" Description="Wochennummer" />
+  </Type>
+  <Type Name="ProjectWorkPackageOperation">
+    <Member Name="CreateMilestones" Description="Erstellen von Meilensteinen" />
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Generate" Description="Generieren" />
+    <Member Name="Move" Description="Bewegen" />
+    <Member Name="Save" Description="Speichern" />
+    <Member Name="SyncWorkPackages" Description="Arbeitspakete synchronisieren" />
+    <Member Name="UpdateDependentWorkPackages" Description="Abhängige Arbeitspakete aktualisieren" />
+    <Member Name="UpdateManualByEffort" Description="Manuelles Update nach Aufwand" />
+  </Type>
+  <Type Name="ProjectWorkPackageTemplateEntity" Description="Vorlage für Projektarbeitspakete" PluralDescription="Vorlagen für Projektarbeitspakete">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Template" Description="Vorlage" />
+  </Type>
+  <Type Name="ProjectWorkPackageTemplateOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PSCImportModel" Description="PSC-Import">
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="File" Description="Datei" />
+    <Member Name="UpdateExistingRecords" Description="Aktualisieren vorhandener Datensätze" />
+  </Type>
+  <Type Name="PSCImportResultModel" Description="Ergebnis des PSC-Imports">
+    <Member Name="AlreadyExistsCount" Description="Bereits vorhandene Anzahl" />
+    <Member Name="ErrorCount" Description="Anzahl der Fehler" />
+    <Member Name="Errors" Description="Fehler" />
+    <Member Name="ImportedCount" Description="Importierte Anzahl" />
+  </Type>
+  <Type Name="PSCMessage">
+    <Member Name="_0RowsAlreadyExistAndAreNotImported" Description="{0} Zeilen sind bereits vorhanden und werden nicht importiert." />
+    <Member Name="_0RowsAreImported" Description="{0} Zeilen werden importiert." />
+    <Member Name="_0RowsHaveErrorAndAreNotImported" Description="{0} Zeilen sind fehlerhaft und werden nicht importiert." />
+    <Member Name="AccomplishedGoals" Description="Erreichte Ziele" />
+    <Member Name="AddChild" Description="Kind hinzufügen" />
+    <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
+    <Member Name="Chart" Description="Diagramm" />
+    <Member Name="Child" Description="Kind" />
+    <Member Name="ChildOf0" Description="Kind von {0}" />
+    <Member Name="Collapse" Description="Ausblenden" />
+    <Member Name="CollapseLevel0" Description="Ebene {0} ausblenden" />
+    <Member Name="DownloadTemplate" Description="Vorlage herunterladen" />
+    <Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
+    <Member Name="Expand" Description="Expandieren" />
+    <Member Name="ExpandLevel0" Description="Ebene {0} erweitern " />
+    <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
+    <Member Name="Hide" Description="Verstecken" />
+    <Member Name="HideDetail" Description="Detail ausblenden" />
+    <Member Name="Id0InFollowingRowsIsRepeated1" Description="Die Id {0} wird in den folgenden Zeilen wiederholt. {1}" />
+    <Member Name="ImportFromExcel" Description="Import aus Excel" />
+    <Member Name="ImportFromServiceTemplate" Description="Aus Servicevorlage importieren" />
+    <Member Name="InsertSibling" Description="Geschwistermodell einfügen" />
+    <Member Name="ParentOf0NotFound" Description="Elternteil von {0} nicht gefunden" />
+    <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
+    <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
+    <Member Name="RootNode" Description="Stammknoten" />
+    <Member Name="Row01IsNotSet" Description="Zeile {0}, '{1}' ist nicht gesetzt." />
+    <Member Name="Row0DependentNodeWithId1NotFound" Description="Zeile {0}, Abhängiger Knoten mit Id {1} nicht gefunden." />
+    <Member Name="Row0GoalNodeWithId1NotFound" Description="Zeile {0}, Zielknoten mit Id {1} nicht gefunden." />
+    <Member Name="Row0ParentNodeOfId1NotFound" Description="Zeile {0}, übergeordneter Knoten von Id {1} nicht gefunden." />
+    <Member Name="Row0PreviousNodeOf1NotFound" Description="Zeile {0}, vorheriger Knoten von Id {1} nicht gefunden." />
+    <Member Name="ScopeCatalogue" Description="Leistungsumfangskatalog" />
+    <Member Name="SelectAnotherRowToSaveTheChanges" Description="Wählen Sie eine weitere Zeile, um die Änderungen zu speichern." />
+    <Member Name="Show" Description="Zeigen" />
+    <Member Name="ShowDetail" Description="Detail anzeigen" />
+    <Member Name="Sibling" Description="Geschwister" />
+    <Member Name="SiblingOf0" Description="Geschwister von {0}" />
+    <Member Name="YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0" Description="Sie können diesen Knoten nicht löschen, da einige Unterknoten dieses Knotens von anderen Benutzern gesperrt sind. Gesperrte Knoten route id sind {0}" />
+  </Type>
+  <Type Name="PSCMoveModel" Description="PSC-Umzug">
+    <Member Name="MoveTo" Description="Verschieben nach" />
+    <Member Name="Sibling" Description="Geschwister" />
+  </Type>
+  <Type Name="PSCMoveTo" Description="PSC zieht nach">
+    <Member Name="After" Description="Nach" />
+    <Member Name="Before" Description="Vor" />
+  </Type>
+  <Type Name="RasciFilterModel" Description="Rasci-Filter">
+    <Member Name="Role" Description="Rolle" />
+    <Member Name="Task" Description="Aufgabe" />
+  </Type>
+  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" PluralDescription="RASCI-Matrizen" Gender="f">
+    <Member Name="Domain" Description="Domain" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Tasks" Description="Aufgaben" />
+  </Type>
+  <Type Name="RASCIMatrixOperation">
+    <Member Name="CreateFromTemplate" Description="Aus Vorlage erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RASCIMatrixTaskEntity" Description="RASCI-Matrix-Aufgabe">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="IsHeader" Description="Ist Kopfzeile" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Task" Description="Aufgabe" />
+  </Type>
+  <Type Name="RASCIMatrixTaskOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RASCIMatrixTaskRoleEmbedded" Description="RASCI-Matrix-Aufgabenrolle">
+    <Member Name="RASCI" Description="RASCI" />
+    <Member Name="Role" Description="Rolle" />
+  </Type>
+  <Type Name="RASCIMatrixTemplateEntity" Description="RASCI-Matrixvorlage" PluralDescription="RASCI-Matrix-Vorlagen">
+    <Member Name="Name" Description="Name" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Tasks" Description="Aufgaben" />
+  </Type>
+  <Type Name="RASCIMatrixTemplateOperation">
+    <Member Name="Clone" Description="Klonen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RASCIMatrixTemplateTaskEntity" Description="RASCI-Matrix-Vorlagenaufgabe" PluralDescription="Aufgaben der RASCI-Matrixvorlage">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="IsHeader" Description="Ist Kopfzeile" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Roles" Description="Rollen" />
+    <Member Name="Task" Description="Aufgabe" />
+  </Type>
+  <Type Name="RASCIMatrixTemplateTaskOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RasciMessage">
+    <Member Name="ApplyFilter" Description="Filter anwenden" />
+    <Member Name="ConfigRoles" Description="Rollen konfigurieren" />
+    <Member Name="Filters" Description="Filter" />
+    <Member Name="PleaseSelectRequiredRoles" Description="Bitte wählen Sie die gewünschten Rollen aus" />
+    <Member Name="RASCITemplate" Description="RASCI-Vorlage" />
+  </Type>
+  <Type Name="RASCIRoleEntity" Description="RASCI-Rolle">
+    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="Domain" Description="Domain" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="RASCIRoleOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RequirementEntity" Description="Anforderung">
+    <Member Name="AcceptanceCriteria" Description="Akzeptanzkriterien" />
+    <Member Name="CreationDate" Description="Erstellungsdatum" />
+    <Member Name="Dependencies" Description="Abhängigkeiten" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="InOut" Description="EIN / AUS" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Priority" Description="Priorität" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Source" Description="Quelle" />
+    <Member Name="Status" Description="Status" />
+    <Member Name="TargetGoals" Description="Zielvorgaben" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Type" Description="Art" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="RequirementFilterModel" Description="Anforderungsfilter">
+    <Member Name="Scope" Description="Umfang" />
+  </Type>
+  <Type Name="RequirementMessage">
+    <Member Name="Maximum" Description="Maximum" />
+    <Member Name="Minimum" Description="Minimum" />
+    <Member Name="PlanValue" Description="Planwert" />
+    <Member Name="RiskFactor" Description="Risikofaktor" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+  </Type>
+  <Type Name="RequirementOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Verschieben" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RequirementPriority" Description="Priorität der Anforderung">
+    <Member Name="CouldHave" Description="Could have" />
+    <Member Name="MustHave" Description="Must have" />
+    <Member Name="ShouldHave" Description="Should have" />
+  </Type>
+  <Type Name="RequirementScope" Description="Umfang der Anforderungen">
+    <Member Name="IN" Description="IN" />
+    <Member Name="OUT" Description="OUT" />
+  </Type>
+  <Type Name="RequirementStatus" Description="Anforderungsstatus">
+    <Member Name="Accepted" Description="Abgenommen" />
+    <Member Name="Analyzed" Description="Analysiert" />
+    <Member Name="Implemented" Description="Implementiert" />
+    <Member Name="New" Description="Neu" />
+    <Member Name="Specified" Description="Spezifiziert" />
+    <Member Name="Tested" Description="Getestet" />
+  </Type>
+  <Type Name="RequirementType" Description="Anforderungsart">
+    <Member Name="Constraint" Description="Einschränkung" />
+    <Member Name="Funcitonal" Description="Funktional" />
+    <Member Name="NonFunctional" Description="Nicht funktional" />
+  </Type>
+  <Type Name="RiskAssumptionMixin">
+    <Member Name="Assumption" Description="Annahme" />
+  </Type>
+  <Type Name="RoleUserEmbedded" Description="Rolle Benutzer">
+    <Member Name="AllocatedCapacity" Description="Zugewiesene Kapazität" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="SavePlanModel" Description="Plan speichern">
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="WorkPackage" Description="Arbeitspaket" />
+  </Type>
+  <Type Name="ServiceEntity" Description="Leistung">
+    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ServiceEstimationModel" Description="Service-Schätzung">
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="HoursPerWeek" Description="Stunden pro Woche" />
+    <Member Name="NumberOfWeeks" Description="Anzahl der Wochen" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="TotalValue" Description="Gesamtwert" />
+  </Type>
+  <Type Name="ServiceMessage">
+    <Member Name="CalculateEstimation" Description="Schätzung berechnen" />
+  </Type>
+  <Type Name="ServiceOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="ImportServiceTemplate" Description="Servicevorlage importieren" />
+    <Member Name="Move" Description="Bewegen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ServiceTemplateEntity" Description="Service-Vorlage">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="OtherInformation" Description="Andere Informationen" />
+    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Route" Description="Route" />
+    <Member Name="RouteId" Description="Routen-ID" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="UniqID" Description="Uniq-ID" />
+  </Type>
+  <Type Name="ServiceTemplateOperation">
+    <Member Name="CreateSibling" Description="Geschwister erstellen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Move" Description="Bewegen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="SizeOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="SyncSource" Description="Sync-Quelle">
+    <Member Name="Agile360" Description="Agile360" />
+    <Member Name="JIRA" Description="JIRA" />
+    <Member Name="TFS" Description="TFS" />
+  </Type>
+  <Type Name="UserWeeklyPlanModel" Description="Benutzer-Wochenplan">
+    <Member Name="Avialable" Description="Verfügbar" />
+    <Member Name="OtherProjects" Description="Andere Projekte" />
+    <Member Name="Remained" Description="Geblieben" />
+    <Member Name="ThisProject" Description="Dieses Projekt" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="WorkPackageFileType">
+    <Member Name="Attachment" Description="Anhang" />
+    <Member Name="ReportFile" Description="Berichtsdatei" />
+  </Type>
+  <Type Name="WorkPackageImportModel" Description="Import von Arbeitspaketen">
+    <Member Name="File" Description="Datei" />
+    <Member Name="ProjectPlan" Description="Projektplan" />
+  </Type>
+  <Type Name="WorkPackageImportResultModel" Description="Ergebnis des Arbeitspaketimports">
+    <Member Name="AlreadyExistsCount" Description="Bereits vorhandene Anzahl" />
+    <Member Name="ErrorCount" Description="Anzahl der Fehler" />
+    <Member Name="Errors" Description="Fehler" />
+    <Member Name="ImportedCount" Description="Importierte Anzahl" />
+  </Type>
+  <Type Name="WorkPackageMessage">
+    <Member Name="AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet" Description="Alle Konfigurationen sind leer, mindestens eine davon sollte gesetzt sein" />
+    <Member Name="AllocatedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
+    <Member Name="AreYouSureYouWantToOverrideManualDatesByCalculatedDatesInEffortView" Description="Sind Sie sicher, dass Sie manuelle Daten durch berechnete Daten in der Aufwandsansicht überschreiben möchten?" />
+    <Member Name="AssignedCapacityPD" Description="Zugewiesene Kapazität (PT)" />
+    <Member Name="ChildWorkPackageTypeIsNotValidAccordingToTheParentType" Description="Der Typ des untergeordneten Arbeitspakets ist gemäß dem Typ des übergeordneten Arbeitspakets nicht gültig. &#xA; {0} " />
+    <Member Name="Collapse" Description="Einklappen" />
+    <Member Name="CycleDetectedInPredecessors" Description="Zyklus in Vorgängern erkannt" />
+    <Member Name="DateIsInvalid" Description="Datum ist ungültig" />
+    <Member Name="Days" Description="Tage" />
+    <Member Name="DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount" Description="Möchten Sie, dass abhängige Arbeitspakete um denselben Betrag verschoben werden?" />
+    <Member Name="Duration" Description="Dauer (Wochen)" />
+    <Member Name="EndDateWithBuffer0" Description="Enddatum mit Puffer ({0})" />
+    <Member Name="ErrorEndDateCanNotBeSmallerThan0" Description="Fehler: Enddatum kann nicht kleiner als {0} sein" />
+    <Member Name="ErrorEndDateIsBiggerThanPlanEndDate0" Description="Fehler: Enddatum ist größer als Planenddatum {0}" />
+    <Member Name="ErrorEndDateIsNotSetCalculatedValueIs0" Description="Fehler: Das Enddatum ist nicht festgelegt, der berechnete Wert ist {0}" />
+    <Member Name="ErrorStartDateIsNotSetCalculatedValueIs0" Description="Fehler: Startdatum ist nicht festgelegt, berechneter Wert ist {0}" />
+    <Member Name="ErrorStartDateIsSmallerThanPlanStartDate0" Description="Fehler: Startdatum ist kleiner als Planstartdatum {0}" />
+    <Member Name="Expand" Description="Erweitern" />
+    <Member Name="For0InWeek1ThereIsNotEnoughResourceToAllocate" Description="Für {0} in Woche {1} gibt es nicht genug Ressourcen, um sie zuzuweisen" />
+    <Member Name="For0PlannedEffortIsNotSet" Description="Für {0} geplanter Aufwand nicht festgelegt ist" />
+    <Member Name="For0RoleIsNotAssigned" Description="Für {0} ist keine Rolle zugewiesen" />
+    <Member Name="Generate" Description="Generieren" />
+    <Member Name="In0HeirarchyLevelCanNotBeMoreThan1Levels2" Description="In {0} kann die Hierarchieebene nicht mehr als {1} Ebenen umfassen.&#xA; {2}" />
+    <Member Name="Info" Description="Info" />
+    <Member Name="ItemsOnTrack" Description="Artikel auf der Spur" />
+    <Member Name="JiraIssuesAreChangedAfterSyncStart" Description="Jira-Issues werden nach dem Sync-Start geändert" />
+    <Member Name="JiraProjectSettingsErrorCustomField0InIssueType1NotFound" Description="JIRA Projekt Einstellungen Fehler: Benutzerdefiniertes Feld {0} in Issue-Typ {1} nicht gefunden." />
+    <Member Name="JiraSettingInSyncConfigIsEmpty" Description="Jira-Einstellung in der Sync-Konfiguration ist leer" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="NewBaseline" Description="Neue Baseline" />
+    <Member Name="NotAssignedToAnyRole" Description="keiner Rolle zugewiesen" />
+    <Member Name="NumberOfIterations" Description="Anzahl der Iterationen" />
+    <Member Name="NumberOfServices" Description="Anzahl der Dienste" />
+    <Member Name="NumberOfWorkPackages" Description="Anzahl der Arbeitspakete" />
+    <Member Name="OpenDetailView" Description="Detailansicht öffnen" />
+    <Member Name="Options" Description="Optionen" />
+    <Member Name="Percent" Description="Prozent" />
+    <Member Name="Planner" Description="Planer" />
+    <Member Name="PlanOverview" Description="Übersicht über den Plan" />
+    <Member Name="PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren" Description="Bitte bestätigen Sie, dass Sie das Arbeitspaket {0} mit allen Kindern löschen möchten!" />
+    <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
+    <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
+    <Member Name="PushToJira" Description="Push zu Jira" />
+    <Member Name="RequiredCapacity" Description="Erforderliche Kapazität" />
+    <Member Name="RoleName" Description="Name der Rolle" />
+    <Member Name="Row01IsNotSet" Description="Zeile {0}, '{1}' ist nicht gesetzt." />
+    <Member Name="Row0ParentWorkPackageOfId1NotFound" Description="Zeile {0}, Übergeordnetes Arbeitspaket von Id {1} nicht gefunden." />
+    <Member Name="Row0PrerequisiteNodeWithId1NotFound" Description="Zeile {0}, Knoten Voraussetzung mit ID {1} nicht gefunden." />
+    <Member Name="Row0PreviousNodeOf1NotFound" Description="Zeile {0}, vorheriger Knoten von Id {1} nicht gefunden." />
+    <Member Name="SavePlanning" Description="Planung speichern" />
+    <Member Name="SecondRenderMode" Description="Zweiter Rendermodus" />
+    <Member Name="SelectSyncSource" Description="Sync-Quelle auswählen" />
+    <Member Name="Sprint0From1To2" Description="Sprint {0} von {1} nach {2}" />
+    <Member Name="Summary" Description="Zusammenfassung" />
+    <Member Name="TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound" Description="TFS Projekteinstellungen Fehler: Benutzerdefiniertes Feld {0} in Arbeitsaufgabe Typ {1} nicht gefunden." />
+    <Member Name="TFSSettingInSyncConfigurationIsEmpty" Description="TFS-Einstellung in der Sync-Konfiguration ist leer" />
+    <Member Name="TFSWorkItemsAreChangedAfterSyncStart" Description="TFS-Arbeitsaufgaben werden nach dem Start der Synchronisierung geändert" />
+    <Member Name="ThereIsNotAnyMappingFor0" Description="Es gibt keine Abbildung für {0}" />
+    <Member Name="TheseNodesWillBeAffected0DoYouWantToUpdateTheirDatesAutomatically" Description="Diese Knoten sind betroffen: &#xA;{0} &#xA;Möchten Sie die Daten automatisch aktualisieren?" />
+    <Member Name="TheseWorkPackagesAreUpdatedBothInAgile360And0PleaseSelectTheSyncSource" Description="Diese Arbeitspakete werden sowohl in Agile360 als auch in {0} aktualisiert, bitte wählen Sie die Sync-Quelle:" />
+    <Member Name="TheWorkPackage0IsUsedAsPrerequisitePleaseConfirmYouWantToDeleteItWithAllItsChildrenAndRemoveFromPrerequisitesList" Description="Das Arbeitspaket {0} wird als Voraussetzung verwendet, bitte bestätigen Sie, dass Sie es mit all seinen Kindern löschen und aus der Liste der Voraussetzungen entfernen möchten!" />
+    <Member Name="ToGetSummaryStartDateEndDateAndPlannedEffortOfAllNodesShouldBeSet" Description="Um eine Zusammenfassung zu erhalten, sollten Startdatum, Enddatum und geplanter Aufwand für alle Knoten festgelegt werden." />
+    <Member Name="TotalItems" Description="Artikel insgesamt" />
+    <Member Name="TotalItemsNeedingAttention" Description="Benötigt Aufmerksamkeit" />
+    <Member Name="TypeCanNotSetToEpic0" Description="Typ kann nicht auf Epic gesetzt werden.&#xA; {0}" />
+    <Member Name="TypeMustSetToEpic0" Description="Typ muss auf Epic eingestellt sein.&#xA; {0}" />
+    <Member Name="TypeMustSetToTask0" Description="Der Typ muss auf Task festgelegt sein. &#xA; {0} " />
+    <Member Name="UpdateCalculation" Description="Berechnung aktualisieren" />
+    <Member Name="UpdateManualByEffort" Description="Manuelles Update nach Aufwand" />
+    <Member Name="WarningEndDateIsBiggerThan0" Description="Warnung: Enddatum ist größer als {0}" />
+    <Member Name="WarningStartDateIsBiggerThan0" Description="Warnung: Startdatum ist größer als {0}" />
+    <Member Name="WarningStartDateIsSmallerThan0" Description="Warnung: Startdatum ist kleiner als {0}" />
+    <Member Name="WorkPackageBasicInfoStartDateEndDateWorkDurationPrerequisitesProgress" Description="Arbeitspaket Grundlegende Informationen (Startdatum, Enddatum, Arbeitsdauer, Voraussetzungen, Fortschritt)" />
+    <Member Name="WorkPackageDiagramm" Description="Arbeitspaket-Diagramm" />
+    <Member Name="WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort" Description="Info zum Arbeitspaketaufwand (Zugewiesene Rolle, Mindestaufwand, Risikobasierter Aufwand und Geplanter Aufwand)" />
+    <Member Name="WorkPackages" Description="Arbeitspakete" />
+    <Member Name="WorkPackagesAreChangedAfterSyncStart" Description="Arbeitspakete werden nach dem Sync-Start geändert" />
+    <Member Name="WorkPackageSyncConfigurationNotFound" Description="Arbeitspaket-Synchronisationskonfiguration nicht gefunden" />
+    <Member Name="WorkPackageTemplateNotFound" Description="Arbeitspaketvorlage nicht gefunden" />
+    <Member Name="WorkPackageTypeIsNotDefined0" Description="Der Arbeitspakettyp ist nicht definiert. &#xA; {0} " />
+    <Member Name="WorkPackageTypes0AreNotMappedIn1Settings2" Description="Arbeitspaket-Typen {0}, werden nicht in {1} abgebildet.&#xA; {2}" />
+    <Member Name="WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask" Description="Arbeitspaket (WP) Name mit Hierarchie (Projekt / Phase / Arbeitspaket (WP) / Meilenstein (MS) / User Story (US) / Aufgabe)" />
+  </Type>
+  <Type Name="WorkPackageStatus" Description="Status des Arbeitspakets">
+    <Member Name="Done" Description="Fertig" />
+    <Member Name="InProgress" Description="In Bearbeitung" />
+    <Member Name="Open" Description="Offen" />
+  </Type>
+  <Type Name="WorkPackageSyncEntity" Description="Arbeitspaket-Synchronisation">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="SyncTime" Description="Synchronisationszeit" />
+  </Type>
+  <Type Name="WorkPackageSyncModel" Description="Synchronisierung von Arbeitspaketen">
+    <Member Name="Conflicts" Description="Konflikte" />
+    <Member Name="LastSyncTime" Description="Letzte Synchronisationszeit" />
+    <Member Name="StartTime" Description="Startzeit" />
+    <Member Name="SyncType" Description="Sync-Typ" />
+  </Type>
+  <Type Name="WorkPackageSyncOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="WorkPackageType" Description="Art des Arbeitspakets">
+    <Member Name="Epic" Description="Epic" />
+    <Member Name="Feature" Description="Feature" />
+    <Member Name="Task" Description="Aufgabe" />
+    <Member Name="UserStory" Description="User story" />
+  </Type>
+  <Type Name="WPCustomFieldConfigurationEmbedded" Description="WP benutzerdefinierte Feldkonfiguration">
+    <Member Name="EndDateField" Description="Feld Enddatum" />
+    <Member Name="IsWorkPackageField" Description="Ist Arbeitspaketfeld" />
+    <Member Name="ProgressField" Description="Feld Fortschritt" />
+    <Member Name="PurposeField" Description="Feld Zweck" />
+    <Member Name="StartDateField" Description="Feld Startdatum" />
+    <Member Name="WorkPackageIDField" Description="Feld Arbeitspaket-ID" />
+    <Member Name="WPTypes" Description="WP-Typen" />
+  </Type>
+  <Type Name="WPMoveModel" Description="WP-Umzug">
+    <Member Name="MoveTo" Description="Verschieben nach" />
+    <Member Name="Sibling" Description="Geschwister" />
+  </Type>
+  <Type Name="WPSyncConfigurationEntity" Description="WP-Sync-Konfiguration">
+    <Member Name="GitLab" Description="GitLab" />
+    <Member Name="JIRA" Description="JIRA" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="ProjectPlan" Description="Projektplan" />
+    <Member Name="TFS" Description="TFS" />
+  </Type>
+  <Type Name="WPSyncConfigurationOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="WPSyncConflictEmbedded" Description="WP-Synchronisationskonflikt">
+    <Member Name="IssueKey" Description="Ausgabeschlüssel" />
+    <Member Name="IssueUpdatedOn" Description="Ausgabe aktualisiert am" />
+    <Member Name="Source" Description="Quelle" />
+    <Member Name="WorkPackage" Description="Arbeitspaket" />
+    <Member Name="WPUpdatedOn" Description="WP aktualisiert am" />
+  </Type>
+  <Type Name="WPTypeMapEmbedded" Description="WP-Typenkarte">
+    <Member Name="IsNotMapped" Description="Wird nicht abgebildet" />
+    <Member Name="MappedTo" Description="Abgebildet auf" />
+    <Member Name="WorkPackageType" Description="Art des Arbeitspakets" />
+  </Type>
+</Translations>

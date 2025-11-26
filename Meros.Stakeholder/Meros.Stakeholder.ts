@@ -43,15 +43,16 @@ export type StakeholderConfilictLevel =
 
 export const StakeholderContactGroup: EnumType<StakeholderContactGroup> = new EnumType<StakeholderContactGroup>("StakeholderContactGroup");
 export type StakeholderContactGroup =
-  "Bechtle" |
+  "Internal" |
   "Customer" |
-  "Supplier";
+  "Supplier" |
+  "Partner";
 
 export const StakeholderDegreeOfAffectedness: EnumType<StakeholderDegreeOfAffectedness> = new EnumType<StakeholderDegreeOfAffectedness>("StakeholderDegreeOfAffectedness");
 export type StakeholderDegreeOfAffectedness =
-  "Neutral" |
   "VeryLow" |
   "Low" |
+  "Neutral" |
   "Medium" |
   "High" |
   "VeryHigh";
@@ -103,9 +104,10 @@ export namespace StakeholderMessage {
   export const PositiveStakeholders: MessageKey = new MessageKey("StakeholderMessage", "PositiveStakeholders");
   export const NegativeStakeholders: MessageKey = new MessageKey("StakeholderMessage", "NegativeStakeholders");
   export const StrategyDescription: MessageKey = new MessageKey("StakeholderMessage", "StrategyDescription");
-  export const BechtleContacts: MessageKey = new MessageKey("StakeholderMessage", "BechtleContacts");
+  export const InternalContacts: MessageKey = new MessageKey("StakeholderMessage", "InternalContacts");
   export const CustomerContacts: MessageKey = new MessageKey("StakeholderMessage", "CustomerContacts");
   export const SupplierContacts: MessageKey = new MessageKey("StakeholderMessage", "SupplierContacts");
+  export const PartnerContacts: MessageKey = new MessageKey("StakeholderMessage", "PartnerContacts");
   export const ExportContactList: MessageKey = new MessageKey("StakeholderMessage", "ExportContactList");
   export const HasStakeHolderAccess: MessageKey = new MessageKey("StakeholderMessage", "HasStakeHolderAccess");
 }

@@ -1,38 +1,30 @@
 using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.EMMA;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Wordprocessing;
 using Meros.Project;
 using Meros.Project.Customers;
 using Microsoft.AspNetCore.Html;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
-using Microsoft.VisualStudio.Services.Common;
-using Newtonsoft.Json;
 using Signum.Alerts;
-using Signum.API;
 using Signum.Authorization;
-using Signum.Authorization.ActiveDirectory;
-using Signum.Authorization.ActiveDirectory.Azure;
+using Signum.Authorization.AzureAD;
+using Signum.Authorization.AzureAD.Authorizer;
 using Signum.Authorization.Rules;
 using Signum.DynamicQuery.Tokens;
 using Signum.Excel;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
-using Signum.Security;
 using Signum.Templating;
-using Signum.UserAssets.Queries;
 using Signum.Utilities.Reflection;
 using Signum.Word;
-using System;
-using System.Collections.Frozen;
 using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Filter = Signum.DynamicQuery.Filter;
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 namespace Meros.Protocol;
@@ -51,12 +43,6 @@ public static class ProtocolLogic
     public static FileEmbedded? ExcelTemplate
     {
         get { return getExcelTemplate(); }
-    }
-
-    static Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectory = null!;
-    public static ActiveDirectoryConfigurationEmbedded ActiveDirectoryConfig
-    {
-        get { return getActiveDirectory(); }
     }
 
     static readonly Lazy<TextTemplateParser.BlockNode> ProtocolTemplate = new Lazy<TextTemplateParser.BlockNode>(() => TextTemplateParser.Parse(
@@ -88,7 +74,7 @@ public static class ProtocolLogic
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(domain.ToLite()) && !dm.Deleted && dm.Role!.Entity.Mixin<DomainRoleProtocolMixin>().Protocol == AccessLevel.Write).Select(a => a.User));
 
     [AutoExpressionField]
-    public static IQueryable<MeetingProtocolEntity> MeetingProtocols(this ProjectEntity pr) =>
+    public static IQueryable<MeetingProtocolEntity> MeetingProtocols(this IDomainEntity pr) =>
         As.Expression(() => Database.Query<MeetingProtocolEntity>().Where(a => a.Domain.Is(pr)));
 
     [AutoExpressionField]
@@ -128,7 +114,6 @@ public static class ProtocolLogic
 
     public static void Start(SchemaBuilder sb,
         Func<FileEmbedded?> getExcelTemplateConfig,
-        Func<ActiveDirectoryConfigurationEmbedded> getActiveDirectoryConfig,
         IFileTypeAlgorithm protocolAttachmentFolder,
         IFileTypeAlgorithm protocolReportFileFolder,
         Func<Lite<WordTemplateEntity>?> getMeetingProtocolReportTemplateConfig)
@@ -140,21 +125,20 @@ public static class ProtocolLogic
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleProtocolMixin));
 
         getExcelTemplate = getExcelTemplateConfig;
-        getActiveDirectory = getActiveDirectoryConfig;
         getMeetingProtocolReportTemplate = getMeetingProtocolReportTemplateConfig;
 
         sb.Include<MeetingProtocolEntity>()
-            .WithUniqueIndex(a => new { a.Domain, a.Type, a.Index })
+            .WithUniqueIndex(a => new { a.Domain, a.MeetingType, a.Index })
             .WithUniqueIndexMList(a => a.Agenda, mle => new { mle.Parent, mle.Element.Index }, a => a.Element.Updating == false) //Makes problems when updating
             .WithUniqueIndexMList(a => a.Participants, mle => new { mle.Parent, mle.Element.Member })
-            .WithExpressionFrom((ProjectEntity pr) => pr.MeetingProtocols())
+            .WithExpressionFrom((IDomainEntity pr) => pr.MeetingProtocols())
             .WithExpressionTo(pr => pr.ProtocolPoints())
             .WithQuery(() => e => new
             {
                 Entity = e,
                 e.Id,
                 e.Title,
-                e.Type,
+                e.MeetingType,
                 e.Domain,
                 e.Customer,
                 e.Date,
@@ -185,7 +169,7 @@ public static class ProtocolLogic
 
         EmailModelLogic.RegisterEmailModel<MeetingProtocolEmailModel>(null);
 
-        sb.Include<ProtocolTypeEntity>()
+        sb.Include<MeetingTypeEntity>()
               .WithSave(ProtocolTypeOperation.Save)
               .WithDelete(ProtocolTypeOperation.Delete)
               .WithQuery(() => e => new
@@ -216,7 +200,7 @@ public static class ProtocolLogic
                   Entity = e,
                   e.Id,
                   e.Date,
-                  e.PointType,
+                  e.MeetingType,
                   AgendaDescription = e.AgendPoint()!.Description,
                   e.SubIndex,
                   e.Description,
@@ -290,10 +274,10 @@ public static class ProtocolLogic
         DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
         DomainRoleLogic.RegisterDomain<ProtocolTemplateEntity>(pt => pt.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
 
-        TypeConditionLogic.Register(ProtocolCondition.Confidential, (MeetingProtocolEntity pro) => pro.Domain is Lite<ProjectEntity> && pro.IsConfidential && !pro.Participants.Any(p => p.Member is MemberEntity && ((MemberEntity)p.Member).User.Is(UserEntity.Current)));
-        TypeConditionLogic.Register(ProtocolCondition.Confidential, (ProtocolPointEntity pp) => pp.Domain is Lite<ProjectEntity> && pp.MeetingProtocol != null && pp.MeetingProtocol.Entity.InCondition(ProtocolCondition.Confidential));
+        TypeConditionLogic.Register(ProtocolCondition.Confidential, (MeetingProtocolEntity pro) => pro.IsConfidential && !pro.Participants.Any(p => p.Member is MemberEntity && ((MemberEntity)p.Member).User.Is(UserEntity.Current)));
+        TypeConditionLogic.Register(ProtocolCondition.Confidential, (ProtocolPointEntity pp) => pp.MeetingProtocol != null && pp.MeetingProtocol.Entity.InCondition(ProtocolCondition.Confidential));
 
-        TypeConditionLogic.Register(ProtocolCondition.Private, (ProtocolPointEntity pp) => pp.Domain is Lite<ProjectEntity> && pp.IsPrivate && !pp.CreatedBy.Is(UserEntity.Current) && (pp.Responsible != null && pp.Responsible.Entity is MemberEntity && !((MemberEntity)pp.Responsible.Entity).User.Is(UserEntity.Current)));
+        TypeConditionLogic.Register(ProtocolCondition.Private, (ProtocolPointEntity pp) => pp.IsPrivate && !pp.CreatedBy.Is(UserEntity.Current) && (pp.Responsible != null && pp.Responsible.Entity is MemberEntity && !((MemberEntity)pp.Responsible.Entity).User.Is(UserEntity.Current)));
     }
 
     public class ProtocolPointGraph : Graph<ProtocolPointEntity>
@@ -333,7 +317,7 @@ public static class ProtocolLogic
                     Previous = pp.ToLite(),
                     AgendaIndex = 0,
                     MeetingProtocol = null,
-                    PointType = null!,
+                    MeetingType = null!,
                     Print = false,
                     Date = Clock.Today,
                     Deadline = pp.Deadline,
@@ -534,7 +518,7 @@ public static class ProtocolLogic
         {
             MeetingProtocol = mp.ToLite(),
             Domain = mp.Domain,
-            PointType = mp.Type.ToLite(),
+            MeetingType = mp.MeetingType.ToLite(),
             Date = mp.Date,
         };
     }
@@ -595,7 +579,7 @@ public static class ProtocolLogic
             {
                 Construct = (pr, args) =>
                 {
-                    var type = args.GetArg<Lite<ProtocolTypeEntity>>();
+                    var type = args.GetArg<Lite<MeetingTypeEntity>>();
 
                     var customer = args.TryGetArgC<Lite<CustomerEntity>>();
                     
@@ -603,7 +587,7 @@ public static class ProtocolLogic
 
                     if (createFollowUp)
                     {
-                        var last = Database.Query<MeetingProtocolEntity>().Where(a => a.Domain.Is(pr) && a.Type.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
+                        var last = Database.Query<MeetingProtocolEntity>().Where(a => a.Domain.Is(pr) && a.MeetingType.Is(type) && a.Customer.Is(customer)).MaxBy(a => a.Date)!;
                         return last.ConstructFrom(MeetingProtocolOperation.CreateNextFromMeetingProtocol);
                     }
 
@@ -611,7 +595,7 @@ public static class ProtocolLogic
                     {
                         Domain = pr.ToLite(),
                         Date = Clock.Today,
-                        Type = type.Retrieve(),
+                        MeetingType = type.Retrieve(),
                         Customer = customer,
                         Version = "1.0",
                     };
@@ -631,7 +615,7 @@ public static class ProtocolLogic
                         EndTime = prot.EndTime,
                         Domain = prot.Domain,
                         Date = Clock.Today,
-                        Type = prot.Type,
+                        MeetingType = prot.MeetingType,
                         Version = "1.0",
                         Customer = prot.Customer,
                         Participants = prot.Participants.Select(p => new ParticipantEmbedded { Member = p.Member, Position = p.Position, State = ParticupantState.Present }).ToMList(),
@@ -645,7 +629,7 @@ public static class ProtocolLogic
                         {
                             MeetingProtocol = mp.ToLite(),
                             Domain = mp.Domain,
-                            PointType = mp.Type.ToLite(),
+                            MeetingType = mp.MeetingType.ToLite(),
                             Date = mp.Date,
                             Decision = pp.Decision,
                             Responsible = pp.Responsible,
@@ -673,7 +657,7 @@ public static class ProtocolLogic
                 {
                     if (e.IsNew)
                     {
-                        e.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(e.Domain) && p.Type.Is(e.Type)).Max(a => a.Index) ?? 0) + 1;
+                        e.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(e.Domain) && p.MeetingType.Is(e.MeetingType)).Max(a => a.Index) ?? 0) + 1;
                     }
                 },
             }.Register();
@@ -724,7 +708,7 @@ public static class ProtocolLogic
                         });
                     }
 
-                    mp.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(mp.Domain) && p.Type.Is(mp.Type)).Max(a => a.Index) ?? 0) + 1;
+                    mp.Index = (Database.Query<MeetingProtocolEntity>().Where(p => p.Domain.Is(mp.Domain) && p.MeetingType.Is(mp.MeetingType)).Max(a => a.Index) ?? 0) + 1;
 
                     mp.Save();
                 },
@@ -968,7 +952,7 @@ public static class ProtocolLogic
             client.DefaultRequestHeaders.TryAddWithoutValidation("Content-Type", "application/json");
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-            var jsonConvert = JsonConvert.SerializeObject(page);
+            var jsonConvert = JsonSerializer.Serialize(page);
 
             StringContent content = new StringContent(jsonConvert, Encoding.UTF8, "application/json");
 
@@ -982,7 +966,7 @@ public static class ProtocolLogic
 
             var contents = await response.Content.ReadAsStringAsync();
 
-            PageResult jsonObject = JsonConvert.DeserializeObject<PageResult>(contents)!;
+            PageResult jsonObject = JsonSerializer.Deserialize<PageResult>(contents)!;
 
             var id = jsonObject.results.First().id.ToInt();
             if (id == null)
@@ -1006,11 +990,11 @@ public static class ProtocolLogic
 
             var result = await response.Content.ReadAsStringAsync();
 
-            ConfluencPage resultPage = JsonConvert.DeserializeObject<ConfluencPage>(result)!;
+            ConfluencPage resultPage = JsonSerializer.Deserialize<ConfluencPage>(result)!;
 
             page.version = new Version { number = resultPage.version.number + 1 };
 
-            var jsonConvert = JsonConvert.SerializeObject(page);
+            var jsonConvert = JsonSerializer.Serialize(page);
             StringContent content = new StringContent(jsonConvert, Encoding.UTF8, "application/json");
 
             response = await client.PutAsync($"{url}/{page.id}", content);
@@ -1235,7 +1219,7 @@ public static class ProtocolLogic
 
     class Body
     {
-        [JsonProperty(PropertyName = "storage")]
+        [JsonPropertyName("storage")]
         public BodyFormat bodyFormat { get; set; }
     }
 
@@ -1255,11 +1239,14 @@ public static class ProtocolLogic
 
     public static async Task<List<OutlookEvent>> GetRangeEvents(DateOnly start, DateOnly end, string accessToken, CancellationToken token)
     {
-        var config = ActiveDirectoryConfig;
+        var config = ((AzureADAuthorizer)AuthLogic.Authorizer!).GetConfig(null);
+
+        if(config == null)
+            throw new InvalidOperationException("ActiveDirectoryConfig is not set");    
 
         GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
 
-        if (UserADMixin.CurrentOID == null)
+        if (UserAzureADMixin.CurrentOID == null)
             throw new InvalidOperationException("Current user has no OID");
 
         //var user = await graphClient.Me.Request().GetAsync();

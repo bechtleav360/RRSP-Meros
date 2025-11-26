@@ -42,7 +42,7 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
         </div>
       </div>
 
-      <button className="btn btn-primary my-2" onClick={() => {
+      <button type="button" className="btn btn-primary my-2" onClick={() => {
         var e = ctx.value;
         var maxPro = e.probabilityRanges.length - 1;
         var maxImp = e.impactRanges.length - 1;

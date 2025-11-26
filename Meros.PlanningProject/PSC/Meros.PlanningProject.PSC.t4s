@@ -1,0 +1,35 @@
+export interface IProjectScope {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface GoalEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface RequirementEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface AssumptionEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ConstraintEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface DeliverableEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ServiceEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ChangeRequestEntity {
+  saving?: Promise<void> | "saved" | "error";
+}
+
+export interface ServiceTemplateEntity {
+  saving?: Promise<void> | "saved" | "error";
+}

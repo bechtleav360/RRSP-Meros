@@ -1,12 +1,7 @@
 using Microsoft.SqlServer.Types;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json.Serialization;
 using Signum.Authorization;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Text.Json.Serialization;
 
 namespace Meros.Tasks;
@@ -368,14 +363,14 @@ public class GitLabIssue
     public string? Description { get; set; }
     public List<string> Labels { get; set; } = new List<string>();
     public string? State { get; set; }  
-    [JsonProperty("issue_type")]
+    [JsonPropertyName("issue_type")]
     public string? IssueType{ get; set; }
-    [JsonProperty("created_at")]
+    [JsonPropertyName("created_at")]
     public DateTime? CreatedAt { get; set; }
     public GitLabUser? Author { get; set; }
-    [JsonProperty("updated_at")]
+    [JsonPropertyName("updated_at")]
     public DateTime? UpdatedAt { get; set; }
-    [JsonProperty("closed_at")]
+    [JsonPropertyName("closed_at")]
     public DateTime? ClosedAt { get; set; }
 
     public override string ToString() => $"{Iid} {Title}";
@@ -385,7 +380,7 @@ public class GitLabMember
 { 
     public string? Id { get; set; }
     public string? Name { get; set; }
-    [JsonProperty("username")]
+    [JsonPropertyName("username")]
     public string UserName { get; set; }
     public string State { get; set; }
 
@@ -395,7 +390,7 @@ public class GitLabMember
 public class GitLabUser
 {
     public int Id { get; set; } 
-    [JsonProperty("username")]
+    [JsonPropertyName("username")]
     public string UserName { get; set; }
     public string Name { get; set; }    
     public string? Email { get; set; }
@@ -407,9 +402,9 @@ public class GitLabIssueComment
 {
     public long Id { get; set; }
     public string? Body { get; set; }
-    [JsonProperty("created_at")]
+    [JsonPropertyName("created_at")]
     public DateTime? CreatedAt { get; set; }
-    [JsonProperty("updated_at")]
+    [JsonPropertyName("updated_at")]
     public DateTime? UpdatedAt { get; set; }
     public GitLabUser? Author { get; set; }
 

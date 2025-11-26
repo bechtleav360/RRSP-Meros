@@ -7,8 +7,8 @@ import { useAPI, useForceUpdate, useUpdatedRef } from '@framework/Hooks';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { PlanOverviewInfo } from '../PortfolioExtClient';
 import { Navigator } from '@framework/Navigator';
-import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.Planning/WorkPackage/Templates/ProjectPlannerChart'
-import { PlanLevelColorConfigEntity } from '../../Meros.Planning/WorkPackage/Meros.Planning.WorkPackage';
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.PlanningProject/WorkPackage/Templates/ProjectPlannerChart'
+import { PlanLevelColorConfigEntity } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage';
 
 interface PlanDay {
   day: string;
@@ -339,13 +339,13 @@ export function PlanOverviewChart(p: {
               rx={3} />}
           </g>}
           {(row.level == 'OrganizationalPortfolio' || row.level == 'Portfolio' || row.level == 'Program' || row.level == 'Project') && row.milestones.map(milestone => {
-            let displayMilestone = p.startDate.toISODate()! < milestone.targetDate && milestone.targetDate < p.endDate.toISODate()!;            
+            let displayMilestone = p.startDate.toISODate()! < milestone.targetDate! && milestone.targetDate! < p.endDate.toISODate()!;            
             if (!displayMilestone)
               return null;
-            let mStartX = posX(DateTime.fromISO(milestone.targetDate));
+            let mStartX = posX(DateTime.fromISO(milestone.targetDate!));
             let mSize = 8;
             return <g key={milestone.id} transform={translate(mStartX - (mSize / 2), (rowHeight - mSize) / 2)} cursor='pointer' onClick={e => Navigator.view(toLite(milestone), { isOperationVisible: () => false, readOnly: true })}>
-              <title>{milestone.name} {DateTime.fromISO(milestone.targetDate).toLocaleString()}</title>
+              <title>{milestone.name} {DateTime.fromISO(milestone.targetDate!).toLocaleString()}</title>
               <path d={`M ${0} ${mSize / 2} L ${mSize / 2} ${0} L ${mSize} ${mSize / 2} L ${mSize / 2} ${mSize} L ${0} ${mSize / 2} Z`} strokeWidth={1} fill={'purple'} />
             </g>
           })}

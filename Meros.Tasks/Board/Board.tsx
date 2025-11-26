@@ -207,9 +207,9 @@ export function Column(p: {
                 <CreateNewTextArea columnInfo={p.columnInfo} filter={p.filter} forMe={p.forMe} reload={p.reloadBoardInfo} onClose={() => p.setCreateOpen(null)} />
               }
               {!isTextAreaOpen && !snapshot.isDraggingOver &&
-                <a className="column-add-task sf-pointer" onClick={handleOnCreateClick}>
+                <LinkButton title={undefined} className="column-add-task sf-pointer" onClick={handleOnCreateClick}>
                   {TaskMessage.CreateTask.niceToString()}
-                </a>
+                </LinkButton>
               }
             </div>
 
@@ -258,19 +258,35 @@ export function CreateNewTextArea(p: {
       return;
     }
 
+    //createNewTask(p.columnInfo, p.filter, ta.value.trim())
+    //  .then(newTask => {
+    //    if (p.forMe.current)
+    //      newTask.assignedTo = toLite(AuthClient.currentUser());
+
+    //    return Operations.API.executeEntity(newTask, TaskOperation.Save)
+    //      .catch(ifError(ValidationError, ve => Navigator.view(newTask)));
+    //  })
+    //  .then(pack => {
+    //    p.reload();
+    //    ta.value = "";
+    //    ta.focus();
+    //  });
     createNewTask(p.columnInfo, p.filter, ta.value.trim())
       .then(newTask => {
         if (p.forMe.current)
           newTask.assignedTo = toLite(AuthClient.currentUser());
 
         return Operations.API.executeEntity(newTask, TaskOperation.Save)
-          .catch(ifError(ValidationError, ve => Navigator.view(newTask)));
+          .then(pack => {
+            return Navigator.view(pack.entity).then(() => p.reload());
+          })
+          .catch(ifError(ValidationError, ve => {
+            return Navigator.view(newTask).then(() => p.reload());
+          }));
       })
-      .then(pack => {
-        p.reload();
-        ta.value = "";
-        ta.focus();
-      });
+      .then(() => {
+        p.onClose();
+      });  
   }
 
 

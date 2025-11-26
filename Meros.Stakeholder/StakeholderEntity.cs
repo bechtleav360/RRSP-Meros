@@ -60,7 +60,7 @@ public class StakeholderEntity : Entity
     public StakeholderContactGroup ContactGroup { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Member}");
+    public override string ToString() => As.Expression(() => $"{Name}");
 
     protected override void PreSaving(PreSavingContext ctx)
     {
@@ -117,18 +117,19 @@ public enum StakeholderMessage
     PositiveStakeholders,
     NegativeStakeholders,
     StrategyDescription,
-    BechtleContacts,
+    InternalContacts,
     CustomerContacts,
     SupplierContacts,
+    PartnerContacts,
     ExportContactList,
     HasStakeHolderAccess,
 }
 
 public enum StakeholderDegreeOfAffectedness
 {
-    Neutral,
     VeryLow,    
     Low,
+    Neutral,
     Medium,
     High,
     VeryHigh
@@ -157,9 +158,10 @@ public enum StakeholderBehavioralStrategy
 
 public enum StakeholderContactGroup
 {
-    Bechtle,
+    Internal,
     Customer,
     Supplier,
+    Partner,
 }
 
 [AutoInit]

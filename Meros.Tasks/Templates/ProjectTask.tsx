@@ -51,11 +51,7 @@ export function ProjectTaskOption(p: { ctx: TypeContext<ProjectEntity> }): React
       </div>
       <div className="col-sm-6 offset-sm-2">
         <CheckboxLine ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.trackTaskAssignedLogs)} inlineCheckbox="block" />
-        <CheckboxLine ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.shareWorkLogsBetweenMembers)} inlineCheckbox="block" />
-        <CheckboxLine ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.workLogCommentMandatory)} inlineCheckbox="block" />
-        <CheckboxLine ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.alignNewWorklogsToSlotsOf15Mins)} inlineCheckbox="block" />
-        <CheckboxLine ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.dontShowInMyProjectsDropDownMenu)} inlineCheckbox="block" />
-        <CheckboxLine ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.allowCreateWorkLogOnClosedTask)} inlineCheckbox="block" />
+        <CheckboxLine ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.dontShowInMyWorkDropDownMenu)} inlineCheckbox="block" />
       </div>
     </div>
   );

@@ -126,6 +126,14 @@ public class ProgramEntity : Entity, IDomainEntity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
+
+    protected override bool IsPropertyReadonly(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Portfolio))
+            return true;
+
+        return base.IsPropertyReadonly(pi);
+    }
 }
 
 [AutoInit]
@@ -133,12 +141,6 @@ public static class ProgramOperation
 {
     public static readonly ExecuteSymbol<ProgramEntity> Save;
     public static readonly DeleteSymbol<ProgramEntity> Delete;
-}
-
-[AutoInit]
-public static class ProjectProgramOperation
-{
-    public static readonly ExecuteSymbol<ProjectEntity> MoveToProgram;
 }
 
 public enum PortfolioType
@@ -188,21 +190,15 @@ public class ProjectPortfolioMixin : MixinEntity
     {
     }
 
-    public Lite<PortfolioEntity>? Portfolio { get; set; }
-    public Lite<ProgramEntity>? Program { get; set; }
+    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity))]
+    public Lite<IDomainEntity>? ParentDomain { get; set; }
 
-    protected override string? PropertyValidation(PropertyInfo pi)
+    protected override bool IsPropertyReadonly(PropertyInfo pi)
     {
-        if (pi.Name is nameof(Portfolio) or nameof(Program))
-        {
-            if (Portfolio == null && Program == null)
-                return ValidationMessage._0Or1ShouldBeSet.NiceToString(NicePropertyName(() => Portfolio), NicePropertyName(() => Program));
+        if(pi.Name is nameof(ParentDomain))
+                return true;
 
-            if (Portfolio != null && Program != null)
-                return ValidationMessage._0And1CanNotBeSetAtTheSameTime.NiceToString(NicePropertyName(() => Portfolio), NicePropertyName(() => Program));
-        }
-
-        return base.PropertyValidation(pi);
+        return base.IsPropertyReadonly(pi);
     }
 }
 

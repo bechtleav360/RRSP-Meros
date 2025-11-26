@@ -18,7 +18,7 @@ public class ColumnEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string? LegacyWorkItemType { get; set; }
 
-    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [Unit("days"), Description("Archive (done) tasks older than")]

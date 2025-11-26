@@ -14,19 +14,24 @@ public static class StakeholderLogic
     }
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> BechtleContacts(this ProjectEntity e) =>
+    public static IQueryable<StakeholderEntity> InternalContacts(this IDomainEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && 
-            s.ContactGroup == StakeholderContactGroup.Bechtle));
+            s.ContactGroup == StakeholderContactGroup.Internal));
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> CustomerContacts(this ProjectEntity e) =>
+    public static IQueryable<StakeholderEntity> CustomerContacts(this IDomainEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && 
             s.ContactGroup == StakeholderContactGroup.Customer));
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> SupplierContacts(this ProjectEntity e) =>
+    public static IQueryable<StakeholderEntity> SupplierContacts(this IDomainEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) && 
             s.ContactGroup == StakeholderContactGroup.Supplier));
+
+    [AutoExpressionField]
+    public static IQueryable<StakeholderEntity> PartnerContacts(this IDomainEntity e) =>
+    As.Expression(() => Database.Query<StakeholderEntity>().Where(s => s.Domain.Is(e) &&
+        s.ContactGroup == StakeholderContactGroup.Partner));
 
     [AutoExpressionField]
     public static bool HasStakeholderAccess(this IDomainEntity domain) => 
@@ -34,7 +39,7 @@ public static class StakeholderLogic
             domain.MyMember()!.Role!.InDB(r => r.Mixin<DomainRoleStakeholderMixin>().Stakeholder) != AccessLevel.None);
 
     [AutoExpressionField]
-    public static IQueryable<StakeholderEntity> Stakeholders(this ProjectEntity e) =>
+    public static IQueryable<StakeholderEntity> Stakeholders(this IDomainEntity e) =>
         As.Expression(() => Database.Query<StakeholderEntity>().Where(a => a.Domain.Is(e)));
 
     public static void Start(SchemaBuilder sb, Func<Lite<WordTemplateEntity>?> getContactTemplateConfig)
@@ -49,10 +54,11 @@ public static class StakeholderLogic
 
         sb.Include<StakeholderEntity>()
             .WithUniqueIndex(e => new {e.Domain, e.Name })
-            .WithExpressionFrom((ProjectEntity p) => p.BechtleContacts(), StakeholderMessage.BechtleContacts.NiceToString)
-            .WithExpressionFrom((ProjectEntity p) => p.CustomerContacts(), StakeholderMessage.CustomerContacts.NiceToString)
-            .WithExpressionFrom((ProjectEntity p) => p.SupplierContacts(), StakeholderMessage.SupplierContacts.NiceToString)
-            .WithExpressionFrom((ProjectEntity p) => p.Stakeholders())
+            .WithExpressionFrom((IDomainEntity p) => p.InternalContacts(), StakeholderMessage.InternalContacts.NiceToString)
+            .WithExpressionFrom((IDomainEntity p) => p.CustomerContacts(), StakeholderMessage.CustomerContacts.NiceToString)
+            .WithExpressionFrom((IDomainEntity p) => p.SupplierContacts(), StakeholderMessage.SupplierContacts.NiceToString)
+            .WithExpressionFrom((IDomainEntity p) => p.PartnerContacts(), StakeholderMessage.PartnerContacts.NiceToString)
+            .WithExpressionFrom((IDomainEntity p) => p.Stakeholders())
             .WithSave(StakeholderOperation.Save)
             .WithDelete(StakeholderOperation.Delete)
             .WithQuery(() => e => new
@@ -85,7 +91,7 @@ public static class StakeholderLogic
                     Source = s.ToLite(),
                 }).ToList();            
 
-        QueryLogic.Expressions.Register((ProjectEntity p) => p.HasStakeholderAccess(), StakeholderMessage.HasStakeHolderAccess);
+        QueryLogic.Expressions.Register((IDomainEntity p) => p.HasStakeholderAccess(), StakeholderMessage.HasStakeHolderAccess);
 
         sb.Include<StakeholderLogEntity>()
             .WithSave(StakeholderLogOperation.Save)

@@ -51,16 +51,33 @@ export function VideoBoardThumbnail(p: { video: VideoEntity, isNew: boolean }): 
   }
 
   return (
-    <div key={vi.id} style={{ position: "relative", cursor: "pointer", margin: "10px",}} onClick={() => handleClickVideo(vi)}>
-      <div className={"card video-shadow"} style={{ width: "240px", height: "100%" }} key={vi.id}>
-        <img src={AppContext.toAbsoluteUrl("/api/videothumbnail/" + vi.id)} style={{ width: "238px", height: "134px" }} />
+    <button
+      key={vi.id}
+      type="button"
+      className="position-relative"
+      style={{ margin: "10px", border: "none", background: "none", padding: 0 }}
+      onClick={() => handleClickVideo(vi)}
+      aria-label={`${vi.name}. ${vi.shortDescription}. ${vi.duration ? `${VideoMessage.Video.niceToString()}: ${duration!.toFormat("mm:ss")} - ${(size).toFixed(2)} MB` : ""}`}>
+      <div className={"card video-shadow"} style={{ width: "240px", height: "100%" }}>
+        <img
+          src={AppContext.toAbsoluteUrl("/api/videothumbnail/" + vi.id)}
+          style={{ width: "238px", height: "134px" }}
+          alt={`${vi.name} thumbnail`}/>
         <div className={"card-body pt-2"}>
           <h5 className={"card-title"}>{vi.name}</h5>
           <small className={"card-text"}>{vi.shortDescription}</small>
-          {vi.duration && <div className="video-stats">Video: {duration!.toFormat("mm:ss") + "    -   " + (size).toString().substr(0, size.toString().lastIndexOf(".") + 3) + " MB"}</div>}
+          {vi.duration && (
+            <div className="video-stats">
+              {VideoMessage.Video.niceToString()}: {duration!.toFormat("mm:ss")} - {size.toFixed(2)} MB
+            </div>
+          )}
         </div>
       </div>
-      {p.isNew && <span className="notify-badge" style={{ right: "0", top: "0" }}>NEW</span>}
-    </div>
+      {p.isNew && (
+        <span className="notify-badge" style={{ right: "0", top: "0" }}>
+          {VideoMessage.New.niceToString()}
+        </span>
+      )}
+    </button>
   );
 }

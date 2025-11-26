@@ -8,16 +8,16 @@ import {
   PortfolioEntity,
   ProgramEntity,
   MemberEntity, ProjectMessage, ProjectPermission, 
-  ProjectProgramOperation
 } from './Meros.Project';
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
 
 export namespace PortfolioClient {
+
   export function start(options: { routes: RouteObject[] }): void {
+
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
-      modalMaxWidth: true,
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProgramEntity,
@@ -37,7 +37,7 @@ export namespace PortfolioClient {
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
-      modalMaxWidth: true,
+      modalSize: "xl",
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: PortfolioEntity,
@@ -52,19 +52,6 @@ export namespace PortfolioClient {
           showType: showType,
           notFoundMessage: fo?.filterOptions ? undefined : ProjectMessage.No0AssignedToYou.niceToString(PortfolioEntity.nicePluralName())
         })
-      }
-    }));
-
-    Operations.addSettings(new EntityOperationSettings(ProjectProgramOperation.MoveToProgram, {
-      hideOnCanExecute: true,
-      isVisible: e => false,
-      icon: 'arrow-turn-down-right',
-      color: 'warning',
-      onClick: async eoc => {
-        var program = await Finder.find({
-          queryName: ProgramEntity,
-        });
-        return program && eoc.defaultClick(program);
       }
     }));
   }

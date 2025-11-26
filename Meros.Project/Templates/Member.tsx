@@ -51,7 +51,7 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
           <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={() => refreshAbbreviation()} helpText={getToString(role)} />
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.domain)} onChange={e => { ctx.value.role = null; forceUpdate(); }} />
+          <EntityLine ctx={ctx.subCtx(w => w.domain)} onChange={e => { ctx.value.role = null!; forceUpdate(); }} />
         </div>
       </div>
 
@@ -80,7 +80,7 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
           <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
           <AutoLine ctx={ctx.subCtx(w => w.dontDeleteOnSync)} />
           <AutoLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.TheProjectWontBeShownInYourBoardsListOrForPlanning.niceToString()} />
-          <AutoLine ctx={ctx.subCtx(w => w.hideInMyProject)} />
+          <AutoLine ctx={ctx.subCtx(w => w.hideInMyWork)} />
 
         </div>
       </div>

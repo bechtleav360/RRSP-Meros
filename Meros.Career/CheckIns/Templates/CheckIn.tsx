@@ -17,6 +17,7 @@ import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { classes, softCast } from '@framework/Globals';
 import { IBinding } from '@framework/Reflection';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export default function CheckIn(p: { ctx: TypeContext<CheckInEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -44,7 +45,7 @@ export default function CheckIn(p: { ctx: TypeContext<CheckInEntity> }): React.J
 
         {globalKey === undefined ? null :
           globalKey == null ? <div className={classes("alert", "alert-warning")}>
-            <LinkButton
+            <LinkButton title="Encrypt with global key"
               className={classes("btn btn-warning")}
               onClick={e => {
                 Cryptography.askGlobalKey();

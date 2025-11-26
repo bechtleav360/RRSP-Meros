@@ -9,6 +9,7 @@ import { LinkLine, SkillLevelStrip } from './SkillLevelStrip';
 import { Entity } from '@framework/Signum.Entities';
 import Markdown from 'react-markdown';
 import { useIsPreview } from './Skill';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -20,7 +21,7 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
     <div>
       {ctx.value.isNew && <div className="alert alert-warning" role="alert">
         You are creating a new Certificate type that will be seen by anyone.<br />
-        Avoid creating certificates that are too unrelated with our core business. <br/>
+        Avoid creating certificates that are too unrelated with our core business. <br />
         Try to fill all the information that you know, including the skill levels that you think this certificate provides, not the ones you currently have.
       </div>}
 
@@ -56,7 +57,7 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
 
           <LinkLine ctx={ctx.subCtx(s => s.url)} />
 
-          <LinkButton onClick={e => { setIsPreview(!isPreview); }}>
+          <LinkButton title="View Certificate" onClick={e => { setIsPreview(!isPreview); }}>
             <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
           </LinkButton>
 
@@ -82,5 +83,3 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
   );
 
 }
-
- 

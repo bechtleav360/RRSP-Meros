@@ -28,9 +28,9 @@ public static class BannedWordListOperation
 }
 
 
-public class CustomerMixin : MixinEntity
+public class WorkLogCustomerMixin : MixinEntity
 {
-    CustomerMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    WorkLogCustomerMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }

@@ -11,11 +11,9 @@ import { ErrorBoundary } from '@framework/Components';
 import "./Task.css"
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { LexicalEditor } from "lexical";
-import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
-import { ImageConverter } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageConverter';
 import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
-import { ListExtension } from '@extensions/Signum.HtmlEditor/Extensions/ListExtension';
+import { ImageHandlerBase, ImageInfo } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageHandlerBase';
 
 export default function TaskHtmlEditor(p: {
   ctx: TypeContext<string | undefined | null>;
@@ -25,9 +23,9 @@ export default function TaskHtmlEditor(p: {
 
   return (
     <ErrorBoundary>
-      <HtmlEditorLine ctx={p.ctx} readOnly={p.readonly} innerRef={p.innerRef} plugins={[
+      <HtmlEditorLine ctx={p.ctx} readOnly={p.readonly} innerRef={p.innerRef} extensions={[
         new LinkExtension(),
-        new ImageExtension(new AttachmentImageConverter())
+        new ImageExtension(new TaskImageHandler())
       ]} />
     </ErrorBoundary>
   );
@@ -44,22 +42,18 @@ export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAtt
           binding={binding}
           htmlAttributes={p.htmlAttributes}
           small
-          plugins={[
+          extensions={[
             new LinkExtension(),
-            new ImageExtension(new AttachmentImageConverter())
+            new ImageExtension(new TaskImageHandler())
         ]} />
       </ErrorBoundary>
     </div>
   );
 }
 
-export interface ImageInfo {
-  attachmentId?: string;
-  binaryFile?: string;
-  fileName?: string;
-}
 
-export class AttachmentImageConverter implements ImageConverter<ImageInfo>{
+
+export class TaskImageHandler implements ImageHandlerBase {
 
   pr: PropertyRoute;
   constructor() {
@@ -75,14 +69,14 @@ export class AttachmentImageConverter implements ImageConverter<ImageInfo>{
       return img;
     }
 
-    if (val.attachmentId) {
-      img.setAttribute("data-attachment-id", val.attachmentId);
+    if (val.imageId) {
+      img.setAttribute("data-attachment-id", val.imageId);
       return img;
     }
   }
 
   uploadData(blob: Blob): Promise<ImageInfo> {
-    
+
     var file = blob instanceof File ? blob :
       new File([blob], "pastedImage." + blob.type.after("/"));
 
@@ -100,7 +94,7 @@ export class AttachmentImageConverter implements ImageConverter<ImageInfo>{
 
     var fp = FilePathEmbedded.New({
       binaryFile: info.binaryFile,
-      entityId: info.attachmentId,
+      entityId: info.imageId,
       mListRowId: null,
       fileType: getSymbol(FileTypeSymbol, this.pr.member!.defaultFileTypeInfo!.key),
       rootType: this.pr.findRootType().name,
@@ -119,7 +113,7 @@ export class AttachmentImageConverter implements ImageConverter<ImageInfo>{
       return {
         binaryFile: element.dataset["binaryFile"],
         fileName: element.dataset["fileName"],
-        attachmentId: element.dataset["attachmentId"],
+        imageId: element.dataset["attachmentId"],
       };
     }
 

@@ -110,32 +110,32 @@ public static class RiskLogic
     public static decimal? MeasuredRiskValuePercent(this RiskEntity e) => As.Expression(() => e.MeasuredImpact * e.MeasuredProbability);
 
     [AutoExpressionField]
-    public static decimal? TotalRiskValue(this ProjectEntity e) => As.Expression(() =>
+    public static decimal? TotalRiskValue(this IDomainEntity e) => As.Expression(() =>
         e.ActiveRisks().Sum(r => r.RiskValue()));
 
     [AutoExpressionField]
-    public static decimal? TotalMeasuredRiskValue(this ProjectEntity e) => As.Expression(() =>
+    public static decimal? TotalMeasuredRiskValue(this IDomainEntity e) => As.Expression(() =>
         e.ActiveRisks().Sum(r => r.MeasuredRiskValue()));
 
     [AutoExpressionField]
-    public static decimal? TotalChanceValue(this ProjectEntity e) => As.Expression(() =>
+    public static decimal? TotalChanceValue(this IDomainEntity e) => As.Expression(() =>
         e.ActiveRisks().Sum(r => r.RiskValue()));
 
     [AutoExpressionField]
-    public static decimal? TotalMeasuredChanceValue(this ProjectEntity e) => As.Expression(() =>
+    public static decimal? TotalMeasuredChanceValue(this IDomainEntity e) => As.Expression(() =>
         e.ActiveRisks().Sum(r => r.MeasuredRiskValue()));
 
     [AutoExpressionField]
-    public static IQueryable<RiskEntity> RisksAndChances(this ProjectEntity e) =>
+    public static IQueryable<RiskEntity> RisksAndChances(this IDomainEntity e) =>
         As.Expression(() => Database.Query<RiskEntity>().Where(a => a.Domain.Is(e)));
 
     [AutoExpressionField]
-    public static IQueryable<RiskEntity> ActiveRisks(this ProjectEntity e) =>
+    public static IQueryable<RiskEntity> ActiveRisks(this IDomainEntity e) =>
         As.Expression(() => Database.Query<RiskEntity>()
         .Where(a => a.Domain.Is(e) && a.Type == RiskType.Risk && a.Status == RiskStatusType.Active));
 
     [AutoExpressionField]
-    public static IQueryable<RiskEntity> ActiveChances(this ProjectEntity e) =>
+    public static IQueryable<RiskEntity> ActiveChances(this IDomainEntity e) =>
         As.Expression(() => Database.Query<RiskEntity>()
         .Where(a => a.Domain.Is(e) && a.Type == RiskType.Chance && a.Status == RiskStatusType.Active));
 
@@ -257,15 +257,15 @@ public static class RiskLogic
         QueryLogic.Expressions.Register((RiskEntity e) => e.ReducedRiskValue(), RiskMessage.ReducedRiskValue);
         QueryLogic.Expressions.Register((RiskEntity e) => e.Escalated(), RiskMessage.Escalated);
 
-        QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalRiskValue(), RiskMessage.TotalRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-        QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredRiskValue(), RiskMessage.TotalMeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.TotalRiskValue(), RiskMessage.TotalRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.TotalMeasuredRiskValue(), RiskMessage.TotalMeasuredRiskValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
 
-        QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalChanceValue(), RiskMessage.TotalChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
-        QueryLogic.Expressions.Register((ProjectEntity e) => e.TotalMeasuredChanceValue(), RiskMessage.TotalMeasuredChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.TotalChanceValue(), RiskMessage.TotalChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.TotalMeasuredChanceValue(), RiskMessage.TotalMeasuredChanceValue).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
 
-        QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveRisks(), RiskMessage.ActiveRisks);
-        QueryLogic.Expressions.Register((ProjectEntity e) => e.ActiveChances(), RiskMessage.ActiveChances);
-        QueryLogic.Expressions.Register((ProjectEntity e) => e.RisksAndChances(), RiskMessage.RisksAndChances);
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.ActiveRisks(), RiskMessage.ActiveRisks);
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.ActiveChances(), RiskMessage.ActiveChances);
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.RisksAndChances(), RiskMessage.RisksAndChances);
 
         QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ProtocolPointRisk(), ProtocolMessage.ProtocolPointRisk);
 
@@ -318,7 +318,7 @@ public static class RiskLogic
             {
                 Construct = (protocol, args) =>
                 {
-                    var desc = $"Risk from protocol point: {protocol}";
+                    var desc = RiskMessage.RiskFromProtocolPoint0.NiceToString(protocol.ToString());
                     var customer = protocol.MeetingProtocol?.InDB(mp => mp.Customer);
                     return new RiskEntity
                     {

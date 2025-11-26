@@ -106,7 +106,14 @@ public class LabelGraph : Graph<LabelEntity, LabelState>
 
         new Graph<LabelEntity>.Delete(LabelOperation.Delete)
         {
-            Delete = (l, _) => l.Delete(),
+            Delete = (l, _) =>
+            {
+                Database.MListQuery((TaskEntity e) => e.Labels)
+                  .Where(mle => mle.Element.Is(l))
+                  .UnsafeDeleteMList();
+
+                l.Delete();
+            },
         }.Register();
 
         new Graph<LabelEntity>.Delete(LabelOperation.DeleteWithAlternative)

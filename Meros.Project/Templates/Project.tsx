@@ -1,8 +1,8 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, CheckboxLine, FormGroup, EnumLine } from '@framework/Lines'
 import { Tabs, Tab } from 'react-bootstrap';
-import { ProjectClassificationEntity, ProjectClassificationMessage, ProjectClassificationType, ProjectEntity, ProjectMessage, ProjectPhase } from '../Meros.Project';
-import { ProjectItemsComponent } from '../ProjectClient';
+import { ProjectClassificationEntity, ProjectClassificationMessage, ProjectClassificationType, ProjectEntity, ProjectMessage, ProjectPhase, ProjectTab } from '../Meros.Project';
+import { ProjectClient, ProjectItemsComponent } from '../ProjectClient';
 import { EntityLink } from '../../../Framework/Signum/React/Search';
 import ProjectClassificationModal from './ProjectClassification';
 import { JavascriptMessage, toLite } from '../../../Framework/Signum/React/Signum.Entities';
@@ -22,71 +22,60 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
 
   return (
     <div>
+
       <div className="row">
         <div className="col-sm-6">
-          <span>{ProjectEntity.nicePropertyName(p => p.classificationType)}: {ctx.value.classificationType && ProjectClassificationType.niceToString(ctx.value.classificationType)}
-            <button className='btn btn-sm btn-outline-secondary ms-5' disabled={info?.isAdmin ? undefined : true}
-              onClick={e => {
-                e.preventDefault();
-                ProjectClassificationModal.show(toLite(ctx.value));
-              }}>
-              {ProjectClassificationEntity.niceName()}
-            </button>
-          </span>
-        </div>
+          <AutoLine ctx={ctxBasic.subCtx(p => p.name)} />
+          <div className="row">
+            <div className="col-sm-6">
+              <EntityLine ctx={ctxBasic.subCtx(p => p.manager)} />
+            </div>
+            <div className="col-sm-6">
+              <EnumLine ctx={ctxBasic.subCtx(a => a.classificationType)} readOnly extraButtons={c => [
+                <button className='btn btn-sm btn-outline-secondary' type="button" disabled={info?.isAdmin ? undefined : true}
+                  onClick={e => {
+                    e.preventDefault();
+                    ProjectClassificationModal.show(toLite(ctx.value));
+                  }}>
+                  {ProjectClassificationEntity.niceName()}
+                </button>
+              ]} />
+            </div>
+          </div>
 
-        <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.phase)} mandatory={ctx.value.state == 'Active' ? true : undefined} />
-        </div>
-      </div>
-      <div className="row">
-        <div className="col-sm-6">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.name)} helpText={
-            <div className="row">
-              <div className="col-sm-6">
-                <CheckboxLine formGroupHtmlAttributes={{ className: "ms-2" }} ctx={ctxBasic.subCtx(p => p.isInternal)} inlineCheckbox />
-              </div>
-            </div>} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
+
+          <div className="row">
+            <div className="col-sm-6">
+              <AutoLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
+            </div>
+            <div className="col-sm-6">
+              <AutoLine ctx={ctxBasic.subCtx(p => p.phase)} mandatory={ctx.value.state == 'Active' ? true : undefined} />
+            </div>
+          </div>
+
+
+          <div className="row">
+            <div className="col-sm-4">
+              <AutoLine ctx={ctxBasic.subCtx(p => p.plannedStartDate)} />
+            </div>
+            <div className="col-sm-4">
+              <AutoLine ctx={ctxBasic.subCtx(p => p.plannedEndDate)} />
+            </div>
+            <div className="col-sm-4">
+              {ProjectEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="row mb-2">
-        <div className="col-sm-3">
-          <EntityLine ctx={ctxBasic.subCtx(p => p.manager)} />
-        </div>
-        <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.plannedStartDate)} />
-        </div>
-        <div className="col-sm-3">
-          <AutoLine ctx={ctxBasic.subCtx(p => p.plannedEndDate)} />
-        </div>
-        <div className="col-sm-3">
-          {ProjectEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctxBasic.subCtx(p => p.averageDailyRate)} />}
-        </div>
-      </div>
-
-
-
-
-      <Tabs id="appTabs" defaultActiveKey={getDefaultTab() ?? "Planning"} onSelect={(eventKey, e) => setDefaultTab(eventKey)} >
-        <Tab eventKey="Initiating" title={ProjectMessage.Initiation.niceToString()} onSelect={() => setDefaultTab('Initiation')} >
-          <ProjectItemsComponent ctx={ctx} tab='Initiation' />
-        </Tab>
-        <Tab eventKey="Planning" title={ProjectMessage.Planning.niceToString()} onSelect={() => setDefaultTab('Planning')} >
-          <ProjectItemsComponent ctx={ctx} tab='Planning' />
-        </Tab>
-        <Tab eventKey="Execution" title={ProjectMessage.Execution.niceToString()} onSelect={() => setDefaultTab('Execution')} >
-          <ProjectItemsComponent ctx={ctx} tab='Execution' />
-        </Tab>
-        <Tab eventKey="Billing" title={ProjectMessage.Billing.niceToString()} onSelect={() => setDefaultTab('Billing')} >
-          <ProjectItemsComponent ctx={ctx} tab='Billing' />
-        </Tab>
-        <Tab eventKey="Configuration" title={ProjectMessage.Configuration.niceToString()} onSelect={() => setDefaultTab('Configuration')} >
-          <ProjectItemsComponent ctx={ctx} tab='Configuration' />
-        </Tab>
+      <Tabs id="appTabs" defaultActiveKey={getDefaultTab() ?? ProjectTab.value("Planning")} onSelect={(eventKey, e) => setDefaultTab(eventKey)} >
+        {ProjectTab.values().filter(a => ProjectClient.hasProjectItems(a))
+          .map(tab => <Tab eventKey={tab} key={tab}  title={ProjectTab.niceToString(tab)} onSelect={() => setDefaultTab(tab)} >
+            <ProjectItemsComponent ctx={ctx} tab={tab} />
+          </Tab>)
+        }
       </Tabs>
     </div>
   );

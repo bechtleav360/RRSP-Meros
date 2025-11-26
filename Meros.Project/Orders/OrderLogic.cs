@@ -1,11 +1,12 @@
-using Meros.Project.Customers;
 using Meros.Project;
+using Meros.Project.Customers;
 using Signum.Authorization;
+using Signum.Authorization.Rules;
 using Signum.Files;
 using Signum.Word;
 using System.Collections.Frozen;
-using System.Collections.ObjectModel;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 
 namespace Meros.Project.Orders;
@@ -320,6 +321,22 @@ public static class OrderLogic
         if (order.InDB(o => !o.AvoidBookingOverLimit))
             order.InDB().UnsafeUpdate(o => o.MaxCost, o => o.CalculatedMaxCost());
     }
+
+    public static void RegisterTypeConditions()
+    {
+        DomainRoleLogic.RegisterDomains<OrderProjectEntity>(op => op.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
+        DomainRoleLogic.RegisterDomains<OrderPositionEntity>(op => op.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
+            getDomainsFunc: op => op.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
+        DomainRoleLogic.RegisterDomains<OrderTimeCategoryEntity>(otc => otc.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
+            getDomainsFunc: otc => otc.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
+
+       DomainRoleLogic.RegisterDomains<ExternalBillableConceptEntity>(eb => eb.OrderPosition.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
+
+
+    }
+
+
+
     public class OrderPositionGraph : Graph<OrderPositionEntity, OrderPositionState>
     {
         public static void Register()

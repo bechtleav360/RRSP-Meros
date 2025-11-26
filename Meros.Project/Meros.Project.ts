@@ -8,7 +8,6 @@ import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
-import * as Orders from './Orders/Meros.Project.Orders'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
@@ -161,7 +160,7 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   Type: "Member";
   user: Entities.Lite<Authorization.UserEntity>;
   domain: Entities.Lite<IDomainEntity>;
-  role: Entities.Lite<DomainRoleEntity> | null;
+  role: Entities.Lite<DomainRoleEntity>;
   deleted: boolean;
   protocolAccess: ProtocolAccess;
   hasBillingAccess: boolean;
@@ -171,7 +170,7 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   company: Entities.Lite<CompanyEntity> | null;
   position: Entities.Lite<ProjectPositionEntity> | null;
   onlyForAccess: boolean;
-  hideInMyProject: boolean;
+  hideInMyWork: boolean;
   dontDeleteOnSync: boolean;
 }
 
@@ -488,7 +487,6 @@ export interface ProjectEntity extends Entities.Entity, IDomainEntity {
   averageDailyRate: number;
   enableEncryption: boolean;
   encryptedSecret: string | null;
-  isInternal: boolean;
   organizationChart: Files.FilePathEmbedded | null;
 }
 
@@ -498,7 +496,6 @@ export namespace ProjectFileType {
 
 export namespace ProjectMessage {
   export const Working: MessageKey = new MessageKey("ProjectMessage", "Working");
-  export const Billing: MessageKey = new MessageKey("ProjectMessage", "Billing");
   export const MembersOf0AreImportedFrom1: MessageKey = new MessageKey("ProjectMessage", "MembersOf0AreImportedFrom1");
   export const UsersWithProtocolAccess: MessageKey = new MessageKey("ProjectMessage", "UsersWithProtocolAccess");
   export const UsersWithProtocolAccessWrite: MessageKey = new MessageKey("ProjectMessage", "UsersWithProtocolAccessWrite");
@@ -515,7 +512,7 @@ export namespace ProjectMessage {
   export const ExternalProjectMembersForMeetingProtocols: MessageKey = new MessageKey("ProjectMessage", "ExternalProjectMembersForMeetingProtocols");
   export const _0DoesNotExistAsProjectMemberInThe1Project: MessageKey = new MessageKey("ProjectMessage", "_0DoesNotExistAsProjectMemberInThe1Project");
   export const _0DoesNotExistAsExternalProjectMemberInThe1Project: MessageKey = new MessageKey("ProjectMessage", "_0DoesNotExistAsExternalProjectMemberInThe1Project");
-  export const MyProjects: MessageKey = new MessageKey("ProjectMessage", "MyProjects");
+  export const MyWork: MessageKey = new MessageKey("ProjectMessage", "MyWork");
   export const ProjectProgressHistory: MessageKey = new MessageKey("ProjectMessage", "ProjectProgressHistory");
   export const ProjectDurationIsFrom0To1: MessageKey = new MessageKey("ProjectMessage", "ProjectDurationIsFrom0To1");
   export const WorklogsWithOrderPosition: MessageKey = new MessageKey("ProjectMessage", "WorklogsWithOrderPosition");
@@ -553,10 +550,6 @@ export namespace ProjectMessage {
   export const AnErrorInChangePasswordProcessOccuredPleaseTryAgain: MessageKey = new MessageKey("ProjectMessage", "AnErrorInChangePasswordProcessOccuredPleaseTryAgain");
   export const ProjectHasNotEncryptionPassword: MessageKey = new MessageKey("ProjectMessage", "ProjectHasNotEncryptionPassword");
   export const ThisPasswordIsNoLongerValid: MessageKey = new MessageKey("ProjectMessage", "ThisPasswordIsNoLongerValid");
-  export const Initiation: MessageKey = new MessageKey("ProjectMessage", "Initiation");
-  export const Planning: MessageKey = new MessageKey("ProjectMessage", "Planning");
-  export const Execution: MessageKey = new MessageKey("ProjectMessage", "Execution");
-  export const Configuration: MessageKey = new MessageKey("ProjectMessage", "Configuration");
   export const From: MessageKey = new MessageKey("ProjectMessage", "From");
   export const To: MessageKey = new MessageKey("ProjectMessage", "To");
   export const ThereIsNotAnyStakeholdersForThisProject: MessageKey = new MessageKey("ProjectMessage", "ThereIsNotAnyStakeholdersForThisProject");
@@ -595,15 +588,14 @@ export namespace ProjectPermission {
 export const ProjectPhase: EnumType<ProjectPhase> = new EnumType<ProjectPhase>("ProjectPhase");
 export type ProjectPhase =
   "Initiating" |
-  "Planing" |
+  "Planning" |
   "Executing" |
   "Closing";
 
 export const ProjectPortfolioMixin: Type<ProjectPortfolioMixin> = new Type<ProjectPortfolioMixin>("ProjectPortfolioMixin");
 export interface ProjectPortfolioMixin extends Entities.MixinEntity {
   Type: "ProjectPortfolioMixin";
-  portfolio: Entities.Lite<PortfolioEntity> | null;
-  program: Entities.Lite<ProgramEntity> | null;
+  parentDomain: Entities.Lite<IDomainEntity> | null;
 }
 
 export const ProjectPositionEntity: Type<ProjectPositionEntity> = new Type<ProjectPositionEntity>("ProjectPosition");
@@ -617,10 +609,6 @@ export namespace ProjectPositionOperation {
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
 }
 
-export namespace ProjectProgramOperation {
-  export const MoveToProgram : Operations.ExecuteSymbol<ProjectEntity> = registerSymbol("Operation", "ProjectProgramOperation.MoveToProgram");
-}
-
 export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("ProjectState");
 export type ProjectState =
   "Active" |
@@ -632,6 +620,7 @@ export type ProjectTab =
   "Planning" |
   "Execution" |
   "Billing" |
+  "Financials" |
   "Configuration";
 
 export const ProtocolAccess: EnumType<ProtocolAccess> = new EnumType<ProtocolAccess>("ProtocolAccess");
@@ -649,7 +638,6 @@ export const StakeholderEmailRecipientsModel: Type<StakeholderEmailRecipientsMod
 export interface StakeholderEmailRecipientsModel extends Entities.ModelEntity {
   Type: "StakeholderEmailRecipientsModel";
   domain: Entities.Lite<IDomainEntity>;
-  orderProject: Entities.Lite<Orders.OrderProjectEntity> | null;
   stakeholders: Entities.MList<ProjectEmailRecipientEmbedded>;
   accessToken: string;
 }

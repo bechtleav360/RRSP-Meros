@@ -2,7 +2,7 @@ import * as React from 'react'
 import { DateTime } from 'luxon'
 import { Modal } from 'react-bootstrap'
 import { WorkLogMessage } from '../Meros.WorkLogs';
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
+import MessageModal from '@framework/Modals/MessageModal';
 import { WorkLogsClient } from '../WorkLogsClient';
 import { IModalProps, openModal } from '@framework/Modals';
 import { JavascriptMessage } from '@framework/Signum.Entities';
@@ -120,14 +120,14 @@ export function TeamsImporterModal(p: TeamsImporterModalProps): React.ReactEleme
         }
       </div>
       <div className="modal-footer">
-        {alreadyKeys.length > 0 && < button className="btn btn-sm btn-outline-danger sf-entity-button me-auto" onClick={handleDeleteClick} title={alreadyKeys.orderBy(a => a).join("\n")}>
+        {alreadyKeys.length > 0 && < button type="button" className="btn btn-sm btn-outline-danger sf-entity-button me-auto" onClick={handleDeleteClick} title={alreadyKeys.orderBy(a => a).join("\n")}>
           <FontAwesomeIcon aria-hidden={true} icon="trash" /> Delete all Calls ({alreadyKeys.length} days)
         </button>
         }
-        <button className="btn btn-primary sf-entity-button sf-ok-button" onClick={handleOkClicked} disabled={!Array.isArray(dates)}>
+        <button className="btn btn-primary sf-entity-button sf-ok-button" onClick={handleOkClicked} aria-disabled={!Array.isArray(dates)} disabled={!Array.isArray(dates)}>
           {JavascriptMessage.ok.niceToString()}
         </button>
-        <button className="btn btn-tertiary sf-entity-button sf-close-button" onClick={handleCancelClicked}>
+        <button type="button" className="btn btn-tertiary sf-entity-button sf-close-button" onClick={handleCancelClicked}>
           {JavascriptMessage.cancel.niceToString()}
         </button>
       </div>

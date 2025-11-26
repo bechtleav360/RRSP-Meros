@@ -1,14 +1,11 @@
 using Meros.Career.Agreement;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using Signum.Authorization;
 using Signum.Files;
 using Signum.Mailing;
 using System.ComponentModel.DataAnnotations;
-using System.DirectoryServices.AccountManagement;
 using System.IO;
 using System.IO.Compression;
-using System.Net.Mail;
 
 namespace Meros.Career;
 
@@ -31,8 +28,8 @@ public class CareerController : ControllerBase
                 From = from!,
                 Body = new BigStringEmbedded
                 {
-                    Text = AgreementMessage.User0RejectedTheAgreementMadePreviousWithTheFollowingComment1.NiceToString(user.ToString(), message) + 
-                        "<p><a href='"+urlLeft+"'>"+ urlLeft +"</a></p>"
+                    Text = AgreementMessage.User0RejectedTheAgreementMadePreviousWithTheFollowingComment1.NiceToString(user.ToString(), message) +
+                        "<p><a href='" + urlLeft + "'>" + urlLeft + "</a></p>"
                 }
             };
             EmailLogic.SendMail(mail);
@@ -77,7 +74,7 @@ public class CareerController : ControllerBase
             agreements.ForEach(ae =>
             {
                 var practice = ae.User.Retrieve().Mixin<UserCareerMixin>().Practice;
-                if(practice != null && practice.Is(adm.Practice))
+                if (practice != null && practice.Is(adm.Practice))
                 {
                     try
                     {
@@ -124,4 +121,81 @@ public class CareerController : ControllerBase
         return zipStream;
     }
 
+    [HttpPost("api/career/deleteAllRejectedSkills")]
+    public DeleteRejectedSkillsResponse DeleteAllRejectedSkills()
+    {
+
+        SkillPermission.ManageSkills.AssertAuthorized();
+
+        var rejectedSkills = Database.Query<SkillEntity>()
+            .Where(s => s.State == SkillState.Rejected)
+            .ToList();
+
+        var count = rejectedSkills.Count;
+
+        foreach (var skill in rejectedSkills)
+        {
+            // Use the same cleanup logic as the Delete operation
+            Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
+            Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
+            Database.MListQuery((ExperienceEntity cp) => cp.UsedSkills).Where(a => a.Element.Is(skill)).UnsafeDeleteMList();
+            Database.MListQuery((CertificateEntity ce) => ce.SkillLevels).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
+            Database.MListQuery((TrainingEntity te) => te.SkillLevels).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
+            Database.MListQuery((AgreementTargetEntity at) => at.SkillLevels).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
+            Database.Query<UserSkillEntity>().Where(a => a.Skill.Is(skill)).UnsafeDelete();
+            Database.Query<SkillEntity>().Where(se => se.Id == skill.Id).UnsafeDelete();
+        }
+
+        return new DeleteRejectedSkillsResponse { DeletedCount = count };
+    }
+
+    [HttpPost("api/career/rejectSelectedSkills")]
+    public RejectSelectedSkillsResponse RejectSelectedSkills([FromBody] int[] skillIds)
+    {
+        SkillPermission.ManageSkills.AssertAuthorized();
+
+        // Convert int[] to PrimaryKey list for queries
+        var pkIds = skillIds.Select(id => new PrimaryKey(id)).ToList();
+
+        // Get all skills that are NOT Draft (these will be unchanged)
+        var unchangedSkills = Database.Query<SkillEntity>()
+            .Where(s => pkIds.Contains(s.Id) && s.State != SkillState.Draft)
+            .Select(s => new UnchangedSkillInfo
+            {
+                Name = s.Name,
+                CurrentState = s.State.ToString()
+            })
+            .ToList();
+
+        // Update all Draft skills to Rejected
+        var rejectedCount = Database.Query<SkillEntity>()
+            .Where(s => pkIds.Contains(s.Id) && s.State == SkillState.Draft)
+            .UnsafeUpdate()
+            .Set(s => s.State, s => SkillState.Rejected)
+            .Execute();
+
+        return new RejectSelectedSkillsResponse
+        {
+            RejectedCount = rejectedCount,
+            UnchangedSkills = unchangedSkills
+        };
+    }
+
+}
+
+public class DeleteRejectedSkillsResponse
+{
+    public int DeletedCount { get; set; }
+}
+
+public class RejectSelectedSkillsResponse
+{
+    public int RejectedCount { get; set; }
+    public List<UnchangedSkillInfo> UnchangedSkills { get; set; } = new List<UnchangedSkillInfo>();
+}
+
+public class UnchangedSkillInfo
+{
+    public string Name { get; set; } = "";
+    public string CurrentState { get; set; } = "";
 }

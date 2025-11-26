@@ -3,14 +3,15 @@ import { Calendar, luxonLocalizer, Views, Event, View } from 'react-big-calendar
 import { DateTime, Settings } from 'luxon'
 import "react-big-calendar/lib/css/react-big-calendar.css"
 import { useAPI } from '@framework/Hooks'
-import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { IModalProps, openModal } from '@framework/Modals'
 import { Modal } from 'react-bootstrap'
 import { BsSize } from '@framework/Components'
-import { JavascriptMessage } from '@framework/Signum.Entities'
+import { EntityControlMessage, JavascriptMessage } from '@framework/Signum.Entities'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { ProtocolClient } from '../ProtocolClient'
 import { OutlookEventSelectorMessage } from '../../Meros.Project/Meros.Project'
+import { AzureADClient } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADClient'
+import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator'
 
 interface OutlookEventSelectorModalProps extends IModalProps<any> {
   title: React.ReactNode;
@@ -33,7 +34,6 @@ function OutlookEventSelectorModal(p: OutlookEventSelectorModalProps): React.JSX
   }
 
   function handleOnExited() {
-    debugger;
     p.onExited!(selected);
   }
 
@@ -55,7 +55,7 @@ function OutlookEventSelectorModal(p: OutlookEventSelectorModalProps): React.JSX
             {p.title}
           </h4>
         }
-        <button type="button" className="btn-close" data-dismiss="modal" aria-label="Close" onClick={handleCancelClicked} />
+        <button type="button" className="btn-close" data-dismiss="modal" aria-label={EntityControlMessage.Close.niceToString()} onClick={handleCancelClicked} />
       </div>
 
       <div className="modal-body">
@@ -106,7 +106,7 @@ export function OutlookEventSelector(p: {date: DateTime, onEventSelect: (event: 
     }, [p.date]);
 
   const events = useAPI(signal =>
-    AzureADClient.getAccessToken().then(at => ProtocolClient.API.getRangeEvents({ start: DateTime.fromJSDate(rangeStart).toISODate()!, end: DateTime.fromJSDate(rangeEnd).toISODate()!, authToken: at }, signal)
+    AzureADAuthenticator.getAccessToken().then(at => ProtocolClient.API.getRangeEvents({ start: DateTime.fromJSDate(rangeStart).toISODate()!, end: DateTime.fromJSDate(rangeEnd).toISODate()!, authToken: at }, signal)
       .then(events => events.map(e => outlookEventToCalendarEvent(e)))),
     [rangeStart, rangeEnd]);
 

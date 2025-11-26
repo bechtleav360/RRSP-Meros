@@ -128,7 +128,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ExternalMemberEntity" Description="externe Mitglied" PluralDescription="Externe Mitglieder" Gender="n">
+  <Type Name="ExternalMemberEntity" Description="externes Mitglied" PluralDescription="Externe Mitglieder" Gender="n">
     <Member Name="Abbreviation" Description="Abkürzung" />
     <Member Name="Company" Description="Unternehmen" />
     <Member Name="Deleted" Description="Gelöscht" />
@@ -162,7 +162,7 @@
     <Member Name="Domain" Description="Domain" />
     <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
     <Member Name="HasBillingAccess" Description="Verfügt über Abrechnungszugriff" />
-    <Member Name="HideInMyProject" Description="In meinem Projekt verstecken" />
+    <Member Name="HideInMyWork" Description="In meiner Arbeit verstecken" />
     <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
     <Member Name="OnlySamePractice" Description="Nur gleiche Praxis" />
     <Member Name="Position" Description="Position" />
@@ -525,7 +525,6 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EnableEncryption" Description="Verschlüsselung aktivieren" />
     <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
-    <Member Name="IsInternal" Description="Ist intern" />
     <Member Name="Manager" Description="Manager/in" />
     <Member Name="Name" Description="Name" />
     <Member Name="OrganizationChart" Description="Organigramm" />
@@ -546,13 +545,11 @@
     <Member Name="AllTheSelectedEntitiesHaveBeenSucesfullyMigrated" Description="Alle ausgewählten Einheiten wurden erfolgreich migriert" />
     <Member Name="AnErrorInChangePasswordProcessOccuredPleaseTryAgain" Description="Beim Ändern des Kennworts ist ein Fehler aufgetreten, bitte versuchen Sie es erneut" />
     <Member Name="AreYouSureYouWantToArchiveTheProject0" Description="Sind Sie sicher, dass Sie das Projekt {0} archivieren wollen?" />
-    <Member Name="Billing" Description="Abrechnung" />
     <Member Name="BillingUsers" Description="Abrechnende Benutzer" />
     <Member Name="ChangeEncryptionPassword" Description="Verschlüsselungskennwort ändern" />
     <Member Name="CheckPassword" Description="Passwort prüfen" />
     <Member Name="ChildProjects" Description="Untergeordnete Projekte" />
     <Member Name="Children" Description="Kinder" />
-    <Member Name="Configuration" Description="Konfiguration" />
     <Member Name="ControlsAccessToProMTModules" Description="Steuert den Zugriff auf ProMT-Module." />
     <Member Name="CurrentUserEmailIsEmpty" Description="Aktuelle Benutzer-E-Mail-Adresse ist leer" />
     <Member Name="CurrentUserHasNotAnyAzureId" Description="Aktueller Benutzer hat keine Azure-ID" />
@@ -561,19 +558,17 @@
     <Member Name="DownloadChart" Description="Diagramm herunterladen" />
     <Member Name="DoYouWantToOpenTheTargetProject0" Description="Möchten Sie das Zielprojekt ({0}) öffnen?" />
     <Member Name="DoYouWantToRemoveTheSavedPasswordAndLockContentsAgain" Description="Möchten Sie das gespeicherte Passwort entfernen und den Inhalt wieder sperren?" />
-    <Member Name="Execution" Description="Ausführung" />
     <Member Name="ExternalProjectMembersForMeetingProtocols" Description="Externe Projektmitglieder für Besprechungsprotokolle" />
     <Member Name="From" Description="Von" />
     <Member Name="IncorrectPassword" Description="Falsches Passwort" />
-    <Member Name="Initiation" Description="Initialisierung" />
     <Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
     <Member Name="IsAdmin" Description="Ist admin" />
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
     <Member Name="Members" Description="Mitglieder" />
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
-    <Member Name="MyProjects" Description="Meine Projekte" />
+    <Member Name="MyWork" Description="Meine Arbeit" />
     <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
-    <Member Name="No0AssignedToYou" Description="Ihnen ist keine {0} zugewiesen" />
+    <Member Name="No0AssignedToYou" Description="Ihnen sind keine {0} zugewiesen" />
     <Member Name="OldISOReportOlderThan6Month" Description="Alter ISO-Bericht (kein Bericht oder älter als 6 Monate)" />
     <Member Name="OnlyActive" Description="Nur aktive" />
     <Member Name="OnlyForMe" Description="Nur für mich" />
@@ -583,7 +578,6 @@
     <Member Name="Parents" Description="Eltern" />
     <Member Name="PasswordSuccessfullyChanged" Description="Passwort erfolgreich geändert" />
     <Member Name="PD" Description="PT" />
-    <Member Name="Planning" Description="Planung" />
     <Member Name="Plans" Description="Pläne" />
     <Member Name="PleaseEnterCurrentEncryptionPassword" Description="Bitte geben Sie das aktuelle Verschlüsselungspasswort ein" />
     <Member Name="PleaseEnterYourDataEncryptionPassword" Description="Bitte geben Sie Ihr Passwort für die Datenverschlüsselung ein" />
@@ -631,14 +625,13 @@
     <Member Name="CanCreateProject" Description="Kann Projekt erstellen" />
   </Type>
   <Type Name="ProjectPhase" Description="Projektphase">
-    <Member Name="Closing" Description="Schließen" />
+    <Member Name="Closing" Description="Abschluss" />
     <Member Name="Executing" Description="Durchführung" />
     <Member Name="Initiating" Description="Initiierung" />
-    <Member Name="Planing" Description="Planung" />
+    <Member Name="Planning" Description="Planung" />
   </Type>
   <Type Name="ProjectPortfolioMixin">
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Program" Description="Programm" />
+    <Member Name="ParentDomain" Description="Übergeordnete Domäne" />
   </Type>
   <Type Name="ProjectPositionEntity" Description="Projektposition">
     <Member Name="Name" Description="Name" />
@@ -646,9 +639,6 @@
   <Type Name="ProjectPositionOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectProgramOperation">
-    <Member Name="MoveToProgram" Description="Zum Programm verschieben" />
   </Type>
   <Type Name="ProjectState" Description="Projektstatus">
     <Member Name="Active" Description="Aktiv" />
@@ -658,6 +648,7 @@
     <Member Name="Billing" Description="Abrechnung" />
     <Member Name="Configuration" Description="Konfiguration" />
     <Member Name="Execution" Description="Ausführung" />
+    <Member Name="Financials" Description="Finanzen" />
     <Member Name="Initiation" Description="Initialisierung" />
     <Member Name="Planning" Description="Planung" />
   </Type>
@@ -673,7 +664,6 @@
   <Type Name="StakeholderEmailRecipientsModel" Description="E-Mail-Empfänger von Stakeholdern">
     <Member Name="AccessToken" Description="Zugriffstoken" />
     <Member Name="Domain" Description="Domain" />
-    <Member Name="OrderProject" Description="Auftragsprojekt" />
     <Member Name="Stakeholders" Description="Stakeholders" />
   </Type>
   <Type Name="UserProjectMixin">

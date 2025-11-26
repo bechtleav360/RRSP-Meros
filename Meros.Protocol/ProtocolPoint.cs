@@ -21,7 +21,7 @@ public class ProtocolPointEntity : Entity
     public Lite<MeetingProtocolEntity>? MeetingProtocol { get; set; }
 
     [NotNullValidator(DisabledInModelBinder = true)]
-    public Lite<ProtocolTypeEntity> PointType { get; set; }
+    public Lite<MeetingTypeEntity> MeetingType { get; set; }
 
     public Lite<ProtocolPointDecisionEntity>? Decision { get; set; }
 
@@ -106,7 +106,7 @@ public class ProtocolPointEntity : Entity
     }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{AgendaIndex}.{SubIndex} ({(MeetingProtocol != null ? MeetingProtocol.ToString() : PointType != null ? PointType.ToString() : null)})");
+    public override string ToString() => As.Expression(() => $"{AgendaIndex}.{SubIndex} ({(MeetingProtocol != null ? MeetingProtocol.ToString() : MeetingType != null ? MeetingType.ToString() : null)})");
 }
 
 public enum ProtocolPointState

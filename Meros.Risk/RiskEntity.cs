@@ -232,7 +232,7 @@ public enum RiskMessage
     ReducedRiskPercent,
     PreventiveTotalValue,
     CorrectiveTotalValue,
-    ExportToPdf,
+    Export,
     [Description("Risk Management settings is empty, please complete the Risk Management settings in the Project.")]
     RiskManagementSettingsIsEmpty,
     GetRiskFromLibrary,
@@ -243,7 +243,7 @@ public enum RiskMessage
     RiskRegister,
     RiskValuePercent,
     MeasuredRiskValuePercent,
-    ExportOnlyPercentToPdf,
+    ExportOnlyPercent,
     PreventiveReducedRiskValuePercent,
     CorrectiveReducedRiskValuePercent,
     CostOfMeasurePercent,
@@ -262,6 +262,8 @@ public enum RiskMessage
     ThereIsNotAnyEscalationTo0,
     ParentPortfolioNotFound,
     OpenRisks,
+    [Description("Risk from protocol point: {0}")]
+    RiskFromProtocolPoint0
 }
 
 public class RiskManagementEmbedded : EmbeddedEntity

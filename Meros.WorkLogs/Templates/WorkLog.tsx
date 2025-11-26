@@ -12,7 +12,6 @@ import { translate, scale } from '@extensions/Signum.Chart/D3Scripts/Components/
 import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { Constructor } from '@framework/Constructor'
-import { UserADMixin } from '@extensions/Signum.Authorization.ActiveDirectory/Signum.Authorization.ActiveDirectory'
 import { Operations, EntityOperationContext } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as SolidSVG from '@fortawesome/free-solid-svg-icons'
@@ -26,9 +25,8 @@ import { classes, Dic, softCast } from '@framework/Globals'
 import { useDayDragAndDrop } from '../useDragAndDropDay'
 import { OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
-import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient'
 import { useDoubleTap } from '../useDoubleTap'
-import { OulookEventInfoEmbedded, SortTasksBy, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
+import { OulookEventInfoEmbedded, SortTasksBy, TaskBudgetMessage, TaskWorkLogMixin, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
 import { ProjectEntity, ProjectState } from '../../Meros.Project/Meros.Project'
 import { DomainTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
@@ -40,7 +38,8 @@ import { OrderPositionEntity, OrderProjectEntity, OrderTimeCategoryEntity } from
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { LocalStorageCall, TeamsImporterModal } from './TeamCallsImporter'
 import SelectorModal from '@framework/SelectorModal'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { LinkButton } from '@framework/Basics/LinkButton'
+import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.JSX.Element {
 
@@ -87,11 +86,11 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
   const { size, setContainer } = useSize({ initialTimeout: 100, resizeTimeout: 100});
 
-  const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: AzureADClient.getMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
+  const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: AzureADAuthenticator.getMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
   const ctxOtherWorkday = TypeContext.root(workDayModel, { formGroupStyle: "Basic" });
 
   React.useEffect(() => {
-    if ((!is(ctx.value.user, AuthClient.currentUser()) || AzureADClient.getMsalAccount() == null) && workDayModel.showEvents) {
+    if ((!is(ctx.value.user, AuthClient.currentUser()) || AzureADAuthenticator.getMsalAccount() == null) && workDayModel.showEvents) {
       workDayModel.showEvents = false;
       forceUpdate();
     }
@@ -174,6 +173,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
     return str ? JSON.parse(str) as LocalStorageCall[] : undefined;
   }, [p.ctx.value.date, teamsVersion]);
 
+  var tm = task && getMixin(task, TaskWorkLogMixin);
+
   return (
     <div style={{ width: "fint-content" }} >
       <div className="row">
@@ -238,8 +239,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
                   }}>{SortTasksBy.niceToString(stb)}</Dropdown.Item>)}
               </DropdownButton>
             </div>
-            {task?.budget && workedHours != null && <div style={{ color: workedHours / task.budget.hours >= 0.8 ? "orange" : "green" }}>
-              {TaskMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, task.budget.hours, toNumberFormat("0.00").format(task.budget.hours - (workedHours ?? 0)))}
+            {task && tm && tm.budget && workedHours != null && <div style={{ color: workedHours / tm.budget.hours >= 0.8 ? "orange" : "green" }}>
+              {TaskBudgetMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, tm.budget.hours, toNumberFormat("0.00").format(tm.budget.hours - (workedHours ?? 0)))}
             </div>}
             <OrderPositionInfo task={ctx.value.task} user={ctx.value.user} deps={[ctx.value.ticks]} />
           </>} />
@@ -272,13 +273,13 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       {task?.selectWorkLogCommentFromList ? <EnumLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
         optionItems={task?.commentList?.split('\n').map(l => l)}
         extraButtons={() =>
-          <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
+          <button type="button" onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
             <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
         helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
       /> : <TextBoxLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
         extraButtons={() =>
-          <button onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
+          <button type="button" onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
             <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
         helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
@@ -334,7 +335,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       </div>
       <div className="row mt-2">
         <div className="col-sm-5 offset-sm-1 pt-1 pb-1">
-          {AzureADClient.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
+          {AzureADAuthenticator.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
             label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={"calendar-days"} style={{ fontSize: "16px", color: "#1177cf" }} />} Outlook Events</span>}
             onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; workDayModel.showTeamsCalls = false; forceUpdate(); }} inlineCheckbox />
@@ -477,9 +478,9 @@ export function WorkDayDiagram(p: {
 
   const doubleTap = useDoubleTap<SVGElement>(handleDoubleClick)
 
-  function handleOtherWorkClick(event: React.MouseEvent, wh: WorkLogEntity) {
+  function handleOtherWorkClick(event: React.MouseEvent | React.KeyboardEvent, wh: WorkLogEntity) {
 
-    if (event.ctrlKey || event.button == 1) {
+    if (event.ctrlKey || (event as React.MouseEvent).button == 1) {
       Navigator.view(toLite(wh))
         .then(() => reload());
     }
@@ -509,7 +510,7 @@ export function WorkDayDiagram(p: {
     }
   }
 
-  function handleOnClickClone(e: React.MouseEvent<SVGGElement>, workLog: WorkLogEntity) {
+  function handleOnClickClone(e: React.MouseEvent | React.KeyboardEvent, workLog: WorkLogEntity) {
 
     if (log.isNew) {
       log.startTime = workLog.startTime;
@@ -842,7 +843,8 @@ export function WorkDayDiagram(p: {
       onPointerDown={dd.handlePointerDown}
       onPointerMove={dd.handlePointerMove}
       onPointerUp={dd.handlePointerUp}
-      onClick={doubleTap.onClick}>
+      onClick={doubleTap.onClick}
+      role="img">
 
       <TypicalDay x={xRule.start('content')} width={xRule.size('content')} baseY={yRule.start('content')} maxY={y(maxHour)} typicalDay={typicalDay} yTime={yTime} />
 
@@ -1068,7 +1070,7 @@ export function OutlookEvents({ date, x, width, yTime, onEventButtonClick, typic
     typicalDay: TypicalDayEmbedded
   }): React.JSX.Element | null {
 
-  const events = useAPI(signal => AzureADClient.getAccessToken().then(at => TasksClient.MS_API.getEvents({ date, authToken: at }, signal)), [date]);
+  const events = useAPI(signal => AzureADAuthenticator.getAccessToken().then(at => TasksClient.MS_API.getEvents({ date, authToken: at }, signal)), [date]);
 
   if (events == null)
     return null;
@@ -1252,7 +1254,7 @@ export function CallBlock({ className, call, x, y, width, height, onButtonClick 
 
   var iconY2 = y;
 
-  var oid = getMixin(AuthClient.currentUser(), UserADMixin).oID;
+  var oid = getMixin(AuthClient.currentUser(), UserAzureADMixin).oID;
 
   const userStarted = oid != null && call.participants.findIndex(p => p.endsWith(oid!)) == 0;
 
@@ -1294,7 +1296,7 @@ function getUserLite(dityOid: string): Promise<Lite<UserEntity> | string> {
   return oidPromise[oid] ??= Finder.fetchLites<UserEntity>({
     queryName: UserEntity,
     filterOptions: [{
-      token: UserEntity.token(a => a.entity).mixin(UserADMixin).append(a => a.oID),
+      token: UserEntity.token(a => a.entity).mixin(UserAzureADMixin).append(a => a.oID),
       value: oid
     }]
   }).then(lites => lites.firstOrNull() ?? oid);
@@ -1303,11 +1305,11 @@ function getUserLite(dityOid: string): Promise<Lite<UserEntity> | string> {
 export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isExtension }: {
   className: string, title: string, project?: Lite<ProjectEntity>, comment?: string,
   x: number, y: number, width: number, height: number,
-  onClick?: (e: React.MouseEvent<SVGGElement>) => void;
+  onClick?: (e: React.MouseEvent | React.KeyboardEvent) => void;
   overlaps?: boolean,
   button?: "regular" | "solid",
   buttonAlignment?: "right" | "left" | undefined,
-  onButtonClick?: (e: React.MouseEvent<SVGGElement>) => void;
+  onButtonClick?: (e: React.MouseEvent | React.KeyboardEvent) => void;
   showCircleButtons?: boolean;
   leftColor?: string;
   isExtension?: boolean;
@@ -1322,8 +1324,22 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
     width -= 5;
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onClick?.(e);
+    }
+  };
+
+  const handleButtonKeyDown = (e: React.KeyboardEvent<SVGPathElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onButtonClick?.(e);
+    }
+  };
+
   return (
-    <g className={className} onClick={onClick}>
+    <g className={className} role="button" tabIndex={0} cursor="pointer" onClick={onClick} onKeyDown={handleKeyDown}>
       <rect x={x} width={width} y={y} height={height} stroke-dasharray={isExtension ? "10 5" : undefined} style={{ stroke: overlaps ? "red" : undefined }} />
       {leftColor && <rect x={x - 2} width={2} y={y} height={height} fill={leftColor} stroke={leftColor} className="billable" />}
       {height > 12 && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - 40} style={{ fontSize: "12px" }}>{title}</TextEllipsis>}
@@ -1334,8 +1350,8 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
       {comment && height > 31 && <TextEllipsis style={{ fill: "black", fontSize: "12px" }} transform={translate(x, y - 4)} x={textXMargin} y={31} maxWidth={width - textXMargin}>{comment}</TextEllipsis>}
       {button && <>
         <path transform={translate(x + xOffset + 1, y) + scale(.05, .05)} enableBackground="true"
-          d={iconButton as string} onClick={onButtonClick} />
-        <rect className="copy" x={x + xOffset + 1} width={24} y={y} height={24} onClick={onButtonClick} />
+          d={iconButton as string} onClick={onButtonClick} role="button" tabIndex={0} cursor="pointer" onKeyDown={handleButtonKeyDown} />
+        <rect className="copy" x={x + xOffset + 1} width={24} y={y} height={24} onClick={onButtonClick} role="button" tabIndex={0} cursor="pointer" onKeyDown={handleButtonKeyDown} />
       </>}
       <title>{title + (comment ? "\n" + comment : "")}</title>
       {showCircleButtons ?

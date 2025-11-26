@@ -7,7 +7,7 @@ namespace Meros.Risk;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class RiskTemplateEntity : Entity
 {
-    public Lite<ProjectEntity> Domain { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }
 

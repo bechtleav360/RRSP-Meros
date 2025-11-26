@@ -4,7 +4,7 @@ import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
@@ -18,11 +18,7 @@ import {
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
   ProjectState, ProjectTab, StakeholderEmailRecipientsModel,
-  DomainLevel,
-  DomainRolePortfolioMixin,
-  ProjectProgramOperation,
-  ProgramEntity,
-  PortfolioEntity
+  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
@@ -46,6 +42,7 @@ import { JSX } from 'react/jsx-runtime';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
 import { getTypeInfos, Type } from '@framework/Reflection';
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
+import { TypeBadge } from '../../Framework/Signum/React/Lines/AutoCompleteConfig';
 
 export namespace ProjectClient {
 
@@ -93,6 +90,27 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectArtifactGroupEntity, a => import('./Templates/ProjectArtifactGroup')));
     Navigator.addSettings(new EntitySettings(ProjectArtifactEntity, a => import('./Templates/ProjectArtifact')));
     Navigator.addSettings(new EntitySettings(DomainRoleEntity, a => import('./Templates/DomainRole')));
+
+    Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
+
+      var acc = new FindOptionsAutocompleteConfig({
+        ...fo ?? { queryName: PlanningGroupEntity },
+        columnOptions: [{ token: PlanningGroupEntity.token(a => a.entity.users).count() }],
+        columnOptionsMode: "ReplaceAll",
+        includeDefaultFilters: true,
+      }, {
+        requiresInitialLoad: true,
+        customRenderItem: (row, table, hl) => <span style={{ wordBreak: "break-all", whiteSpace: "nowrap" }} title={getToString(row.entity)}>
+          <span className={classes("user-circle", "group", "me-1")} style={{ color: "white", backgroundColor: "#444" }} title={UserEntity.niceCount(row.columns[0] as number)}>
+            {row.columns[0]}
+          </span>
+          {hl.highlight(getToString(row.entity))}
+          {showType && <TypeBadge entity={row.entity!} />}
+        </span>,
+      });
+      return acc;
+    }
+
 
     DomainRoleOptions.register(d => d.project, ["Project"]);
     DomainRoleOptions.register(d => d.member, ["Project", "Program", "Portfolio"]);
@@ -219,11 +237,6 @@ export namespace ProjectClient {
           pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
           token: ProjectEntity.token(a => a.state),
           value: ProjectState.value("Active"),
-        },
-        {
-          pinned: { active: "Checkbox_Unchecked", column: 2 },
-          token: ProjectEntity.token(a => a.entity.isInternal),
-          value: true
         }
       ]
     });
@@ -231,7 +244,7 @@ export namespace ProjectClient {
     if (ProjectEntity.tryTypeInfo()) {
       addProjectItem('Configuration', {
         order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
-        component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.organizationChart)} /></div>
+        component: ctx => <div style={{ overflowX: 'hidden' }}><FileImageLine ctx={ctx.subCtx(prj => prj.organizationChart)} accept="image/*" /></div>
       });
       addProjectItem('Execution', {
         order: 1.5, title: ProjectEntity.nicePropertyName(prj => prj.organizationChart), icon: "sitemap",
@@ -321,11 +334,7 @@ export namespace ProjectClient {
     }
 
     export function getStakeholderEmailRecipients(lite: Lite<IDomainEntity>): Promise<StakeholderEmailRecipientsModel> {
-      return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${lite.id}` });
-    }
-
-    export function getOrderProjectStakeholderEmailRecipients(lite: Lite<OrderProjectEntity>): Promise<StakeholderEmailRecipientsModel> {
-      return ajaxGet({ url: `/api/promt/getOrderProjectStakeholderEmailRecipients/${lite.id}` });
+      return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${liteKey(lite)}` });
     }
 
     export function getPropertyRoute(propertyRoute: PropertyRoute): Promise<PropertyRouteEntity | null> {
@@ -365,13 +374,18 @@ export namespace ProjectClient {
 
 
   export function addProjectItem(phase: ProjectTab, item: ProjectItem): void {
-    if (ProjectItems[phase] && ProjectItems[phase]!.some(pi => pi.title == item.title))
+    if (projectItems[phase] && projectItems[phase]!.some(pi => pi.title == item.title))
       return;
-    var a = ProjectItems[phase];
+    var a = projectItems[phase];
     if (a)
       a.push(item);
     else
-      ProjectItems[phase] = [item];
+      projectItems[phase] = [item];
+  }
+
+  export function hasProjectItems(phase: ProjectTab): boolean {
+    const array = projectItems[phase]
+    return array != null && array.length > 0;
   }
 
   export namespace Options {
@@ -449,19 +463,19 @@ export function SyncTypeIcon(p: { syncType: string }): React.JSX.Element {
   }
 }
 
-const ProjectItems: { [P in ProjectTab]?: ProjectClient.ProjectItem[] } = {};
+const projectItems: { [P in ProjectTab]?: ProjectClient.ProjectItem[] } = {};
 
 export function ProjectItemsComponent(p: { tab: ProjectTab, ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
-  const [selected, setSelected] = React.useState<string | undefined>(ProjectItems[p.tab]?.orderBy(i => i.order).firstOrNull()?.title);
+  const [selected, setSelected] = React.useState<string | undefined>(projectItems[p.tab]?.orderBy(i => i.order).firstOrNull()?.title);
 
-  var selectedItem = ProjectItems[p.tab]?.single(item => item.title == selected);
+  var selectedItem = projectItems[p.tab]?.single(item => item.title == selected);
 
   return (<div>
     <div className='row'>
       <div className='col-2 px-1' style={{ overflow: 'hidden' }}>
         <nav className="nav nav-pills flex-column">
-          {ProjectItems[p.tab]?.orderBy(item => item.order).map(item =>
+          {projectItems[p.tab]?.orderBy(item => item.order).map(item =>
             <LinkButton
               key={item.title}
               className={classes('nav-link p-1', selected == item.title ? "active" : "")}

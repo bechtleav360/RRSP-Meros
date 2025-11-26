@@ -19,6 +19,7 @@ import { Finder } from '@framework/Finder';
 import UserSkill from './UserSkill';
 import { Color, Gradient } from '@framework/Basics/Color';
 import Markdown from 'react-markdown';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export function SkillLevelLine(p: {
   ctx: TypeContext<number | null>,
@@ -349,7 +350,7 @@ export function SkillLevelUser(p: {
 
     if (p.user && p.skill && Navigator.isCreable(UserSkillEntity, { isSearch: true })) {
       return (
-        <LinkButton className={classes("level-link", "skill-shy")} onClick={async e => {
+        <LinkButton title="Create User Skill" className={classes("level-link", "skill-shy")} onClick={async e => {
 
           await Navigator.view(UserSkillEntity.New({
             user: p.user!,
@@ -374,7 +375,7 @@ export function SkillLevelUser(p: {
 
     if (level == "not-allowed")
       return (
-        <LinkButton className={classes("level-link")} onClick={async e => {
+        <LinkButton title="View User Skill" className={classes("level-link")} onClick={async e => {
 
           await Navigator.view(p.userSkill!);
 
@@ -401,7 +402,7 @@ export function SkillLevelUser(p: {
       return starts;
 
     return (
-      <LinkButton className={classes("sf-pointer", viewable ? "disabled" : undefined)} onClick={async e => {
+      <LinkButton title="View User Skill" className={classes("sf-pointer", viewable ? "disabled" : undefined)} onClick={async e => {
         await Navigator.view(p.userSkill!);
 
         p.refresh();

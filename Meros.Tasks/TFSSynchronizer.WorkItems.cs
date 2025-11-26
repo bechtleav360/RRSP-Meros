@@ -561,7 +561,7 @@ public partial class TFSSynchronizer
 
                 usedInlineImages.Add(attachment);
 
-                return "<img data-attachment-id=\"" + attachment.Id + "\"/>";
+                return "<img data-attachment-id=\"" + attachment.Id + "\" alt='' />";
             }
         });
 

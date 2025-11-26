@@ -19,7 +19,7 @@ import { BillableDayModel, BillableDayRequestModel, WorkDayRequestModel, WorkLog
 import { getOrderPositionTypeToColor, WorkLogsClient } from '../WorkLogsClient'
 import { UserWorkLogMixin } from '../Meros.WorkLogs'
 import { HourBlock, minMaxHours } from '../Templates/WorkLog'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { LinkButton } from '@framework/Basics/LinkButton'
 
 function getUser(userId: string, onLoaded: () => void): Lite<UserEntity> {
   var lite = newLite(UserEntity, userId);
@@ -103,12 +103,12 @@ const hourHeight = 30;
 
 function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEntity> }) {
 
-  function handleWorkClick(event: React.MouseEvent, wh: WorkLogEntity) {
+  function handleWorkClick(event: React.MouseEvent | React.KeyboardEvent, wh: WorkLogEntity) {
     Navigator.view(toLite(wh))
       .then(() => reload());
   }
 
-  function handleBillableClick(event: React.MouseEvent, bh: WorkLogEntity) {
+  function handleBillableClick(event: React.MouseEvent | React.KeyboardEvent, bh: WorkLogEntity) {
     Navigator.view(toLite(bh))
       .then(() => reload());
   }
@@ -199,7 +199,7 @@ function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEn
   var orderWidth = billableLogsGroups ? xRule.size('billingHours') / billableLogsGroups.length : 0;
   return (
     <div>
-      <svg width={xRule.totalSize} height={yRule.totalSize} >
+      <svg width={xRule.totalSize} height={yRule.totalSize} role="img">
         <rect
           x={xRule.start('workLogs')} width={xRule.size('workLogs') + xRule.size("billingHours")}
           y={yRule.start('hours')} height={yTime(typicalDay.startWorkTime)}

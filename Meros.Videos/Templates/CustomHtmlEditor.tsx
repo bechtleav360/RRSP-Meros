@@ -10,56 +10,48 @@ import { ErrorBoundary } from '@framework/Components';
 import "./Videos.css"
 import { toFileEntity } from '@extensions/Signum.Files/Components/FileUploader';
 import { LexicalEditor } from "lexical";
-import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extensions/BasicCommandsExtension';
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
-import { ImageConverter } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageConverter';
 import { ImageExtension } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension';
+import { ImageHandlerBase, ImageInfo } from '@extensions/Signum.HtmlEditor/Extensions/ImageExtension/ImageHandlerBase';
+import { DocumentationImageEntity } from '../Meros.Videos';
 
 export function CustomHtmlEditor(p: {
   ctx: TypeContext<string | undefined | null>;
   mandatory?: boolean;
   innerRef?: React.Ref<LexicalEditor>;
-  imagePr: PropertyRoute;
 }): React.JSX.Element {
 
   return (
     <ErrorBoundary>
-      <HtmlEditor binding={p.ctx.binding} readOnly={p.ctx.readOnly} innerRef={p.innerRef} mandatory={p.ctx.propertyRoute?.member?.required} plugins={[
+      <HtmlEditor binding={p.ctx.binding} readOnly={p.ctx.readOnly} innerRef={p.innerRef} mandatory={p.ctx.propertyRoute?.member?.required} extensions={[
         new LinkExtension(),
-        new ImageExtension(new InlineImageConverter(p.imagePr))
+        new ImageExtension(new VideoImageHandler())
       ]} />
     </ErrorBoundary>
   );
 }
 
-export function CustomHtmlViewer(p: { text: string; imagePr: PropertyRoute }): React.JSX.Element {
+export function CustomHtmlViewer(p: { text: string; }): React.JSX.Element {
 
   var binding = new ReadonlyBinding(p.text, "");
 
   return (
     <div className="html-viewer" >
       <ErrorBoundary>
-        <HtmlEditor readOnly binding={binding} small plugins={[
+        <HtmlEditor readOnly binding={binding} small extensions={[
           new LinkExtension(),
-          new ImageExtension(new InlineImageConverter(p.imagePr))
+          new ImageExtension(new VideoImageHandler())
         ]} />
       </ErrorBoundary>
     </div>
   );
 }
 
-export interface ImageInfo {
-  inlineImageId?: string;
-  binaryFile?: string;
-  fileName?: string;
-}
 
-export class InlineImageConverter implements ImageConverter<ImageInfo>{
 
-  pr: PropertyRoute;
-  constructor(imagePr: PropertyRoute) {
-    this.pr = imagePr;
-  }
+export class VideoImageHandler implements ImageHandlerBase {
+
+  pr: PropertyRoute = DocumentationImageEntity.propertyRouteAssert(a => a.file);
 
   toElement(val: ImageInfo): HTMLElement | undefined {
     const img = document.createElement("img");
@@ -69,8 +61,8 @@ export class InlineImageConverter implements ImageConverter<ImageInfo>{
       return img;
     }
 
-    if (val.inlineImageId) {
-      img.setAttribute("data-attachment-id", val.inlineImageId);
+    if (val.imageId) {
+      img.setAttribute("data-attachment-id", val.imageId);
       return img;
     }
   }
@@ -92,7 +84,7 @@ export class InlineImageConverter implements ImageConverter<ImageInfo>{
   renderImage(info: ImageInfo): React.ReactElement<any, string | ((props: any) => React.ReactElement<any, string | any | (new (props: any) => React.Component<any, any, any>)> | null) | (new (props: any) => React.Component<any, any, any>)> {
     var fp = FilePathEmbedded.New({
       binaryFile: info.binaryFile,
-      entityId: info.inlineImageId,
+      entityId: info.imageId,
       mListRowId: null,
       fileType: getSymbol(FileTypeSymbol, this.pr.member!.defaultFileTypeInfo!.key),
       rootType: this.pr.findRootType().name,
@@ -107,10 +99,10 @@ export class InlineImageConverter implements ImageConverter<ImageInfo>{
 
   toHtml(val: ImageInfo): string | undefined {
     if (val.binaryFile)
-      return `<img data-binary-file="${val.binaryFile}" data-file-name="${val.fileName}" />`;
+      return `<img data-binary-file="${val.binaryFile}" data-file-name="${val.fileName}" alt="" />`;
 
-    if (val.inlineImageId)
-      return `<img data-inlineimage-id="${val.inlineImageId}" />`;
+    if (val.imageId)
+      return `<img data-inlineimage-id="${val.imageId}" alt="" />`;
 
     return undefined;
   }
@@ -120,7 +112,7 @@ export class InlineImageConverter implements ImageConverter<ImageInfo>{
       return {
         binaryFile: element.dataset["binaryFile"],
         fileName: element.dataset["fileName"],
-        inlineImageId: element.dataset["inlineimageId"],
+        imageId: element.dataset["inlineimageId"],
       };
     }
 

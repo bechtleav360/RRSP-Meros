@@ -1,9 +1,11 @@
-using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization;
 using Signum.Utilities.Reflection;
 using Meros.Project;
 using Signum.Utilities.NaturalLanguage;
 using System.Security.Cryptography;
+using Signum.Authorization.AzureAD.Authorizer;
+using Signum.Authorization.AzureAD;
+using Signum.Authorization.BaseAD;
 
 
 namespace Meros.Tasks;
@@ -25,7 +27,7 @@ public partial class GitLabSynchronizer
             {
                 Domain = this.project.ToLite(),
                 User = u,  
-                Role = ProjectLogic.DefaultMemberRole,
+                Role = ProjectLogic.DefaultMemberRole!,
             }).SaveList().Count;
 
             var toDelete = currentMembers.Where(pm => !shouldUsers.Contains(pm.User) && !pm.DontDeleteOnSync).ToList();
@@ -106,16 +108,18 @@ public partial class GitLabSynchronizer
             userByUserName.TryGetC(username) ??
             userByUserName.GetOrCreate(usernameDE, uniqueName =>
             {
-                UserEntity newUser = ((ActiveDirectoryAuthorizer)AuthLogic.Authorizer!).OnCreateUser(new GitLabSyncroUserContext
+                var azure = (AzureADAuthorizer)AuthLogic.Authorizer!;
+                UserEntity newUser = azure.OnCreateUser(new GitLabSyncroUserContext
                 {
                     UserName = usernameDE,
                     EmailAddress = glUser.Email,
                     FirstName = firstName,
                     LastName = lastName ?? "Unknown",
+                    Config = azure.GetConfig(null)!
                 })!;
 
                 if (newUser == null)
-                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((ActiveDirectoryConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
+                    throw new InvalidOperationException($"Unable to create new users. Check {ReflectionTools.GetPropertyInfo((AzureADConfigurationEmbedded ac) => ac.AutoCreateUsers).NiceName()} in {SynchronizationMessage.ApplicationConfigurationEntity.NiceToString()}");
 
                 newUser.Mixin<UserSyncMixin>().LegacyIds = new MList<Guid> { EncodeProjectAndUserId((int)this.project.Id, glUser.Id) };
 
@@ -153,5 +157,7 @@ public partial class GitLabSynchronizer
         public Guid? OID => null;
 
         public string? SID => null;
+
+        public BaseADConfigurationEmbedded Config { get; set; }
     }
 }

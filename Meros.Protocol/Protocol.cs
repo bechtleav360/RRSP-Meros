@@ -21,7 +21,7 @@ public class MeetingProtocolEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string? Title { get; set; }
 
-    public ProtocolTypeEntity Type { get; set; }
+    public MeetingTypeEntity MeetingType { get; set; }
 
     [NumberIsValidator(ComparisonType.GreaterThan, 0), NotNullValidator(DisabledInModelBinder = true)]
     public int? Index { get; set; }
@@ -55,7 +55,7 @@ public class MeetingProtocolEntity : Entity
     public bool IsConfidential { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() =>$"{Type.Name} {Date}{(Title.HasText() ? ":" + Title : null)}");
+    public override string ToString() => As.Expression(() =>$"{MeetingType} {Date}{(Title.HasText() ? ":" + Title : null)}");
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
@@ -164,7 +164,7 @@ public class ProtocolExcelImportModel : ModelEntity
 
     public Lite<ProjectEntity> Project { get; set; }
 
-    public ProtocolTypeEntity Type { get; set; }
+    public MeetingTypeEntity Type { get; set; }
 }
 
 public enum ProtocolMessage
@@ -247,7 +247,7 @@ public enum ProtocolMessage
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
-public class ProtocolTypeEntity : Entity
+public class MeetingTypeEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
@@ -262,8 +262,8 @@ public class ProtocolTypeEntity : Entity
 [AutoInit]
 public static class ProtocolTypeOperation
 {
-    public static readonly ExecuteSymbol<ProtocolTypeEntity> Save;
-    public static readonly DeleteSymbol<ProtocolTypeEntity> Delete;
+    public static readonly ExecuteSymbol<MeetingTypeEntity> Save;
+    public static readonly DeleteSymbol<MeetingTypeEntity> Delete;
 }
 
 public class ProtocolEmailRecipientsModel : ModelEntity
