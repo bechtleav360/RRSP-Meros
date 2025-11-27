@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
 import { useAPI, useVersion } from '@framework/Hooks'
-import { ProjectEntity, MemberEntity, ProjectPhase } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, MemberEntity, ProjectPhase, ProjectState } from '../../Meros.Project/Meros.Project'
 import { TaskEntity, TaskState, TaskPriority } from '../../Meros.Tasks/Meros.Tasks'
 import { ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
 import { Entity, getToString, JavascriptMessage, Lite, liteKey, toLite } from '@framework/Signum.Entities'
@@ -59,7 +59,10 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
 
   const projects = useAPI(() => user && Finder.getResultTableTyped({
     queryName: ProjectEntity,
-    filterOptions: [{ token: ProjectEntity.token(prj => prj.entity).expression("InvolvedUsers").any(), value: user }]
+    filterOptions: [
+      { token: ProjectEntity.token(prj => prj.entity).expression("InvolvedUsers").any(), value: user },
+      { token: ProjectEntity.token(prj => prj.entity.state), operation: "IsIn", value: [ProjectState.value("Active")] }
+    ]
   }, {
     project: ProjectEntity.token(p => p.entity),
     name: ProjectEntity.token(p => p.name),
