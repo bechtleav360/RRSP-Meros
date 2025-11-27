@@ -90,6 +90,7 @@ export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
   name: string;
   level: DomainLevel;
+  isSteeringCommittee: boolean;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   project: AccessLevel;
   member: AccessLevel;

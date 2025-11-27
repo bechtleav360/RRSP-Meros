@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines';
+import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Lines';
 import { DomainRoleEntity, DomainRoleMessage } from '../Meros.Project';
 import { useForceUpdate } from '../../../Framework/Signum/React/Hooks';
 import { DomainRoleOptions } from '../ProjectClient';
@@ -12,6 +12,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.name)} />
+          <CheckboxLine ctx={ctx.subCtx(b => b.isSteeringCommittee)} inlineCheckbox />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.level)} onChange={() => {
