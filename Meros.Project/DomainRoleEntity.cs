@@ -12,7 +12,7 @@ public class DomainRoleEntity : Entity
     public string Name { get; set; }
 
     public DomainLevel Level { get; set; }
-
+    public bool IsSteeringCommittee { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
 
     public AccessLevel Project { get; set; }
