@@ -1,6 +1,8 @@
 using Meros.Project.Orders;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
+using Signum.Authorization.Rules;
+using Signum.Entities.Reflection;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
 
@@ -98,4 +100,60 @@ public class ProjectController : ControllerBase
         public string secretKey;
     }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+
+    [HttpGet("api/promt/accessLevelHelp")]
+    public Dictionary<string, DomainRolePropertyHelp> AccessLevelHelp()
+    {
+        var typesByProperty = DomainRoleLogic.GetAffectedTypesByProperty();
+
+        var standarUser = Database.Query<UserEntity>()
+            .GroupBy(a => a.Role).Where(g => g.Key.Entity.MergeStrategy == MergeStrategy.Union)
+            .OrderByDescending(a => a.Count()).Select(a => a.Key)
+            .FirstEx();
+
+        Dictionary<AccessLevel, TypeConditionSymbol> accessToTypeCondition = new Dictionary<AccessLevel, TypeConditionSymbol>
+        {
+            { AccessLevel.Admin , DomainCondition.Domain_Admin },
+            { AccessLevel.Write , DomainCondition.Domain_Write },
+            { AccessLevel.Read , DomainCondition.Domain_Read },
+        };
+
+        var affectedTypes = typesByProperty.Values.SelectMany(a => a).ToHashSet();
+
+        var typesDic = TypeAuthLogic.GetTypeRules(standarUser).Rules
+            .Where(a => affectedTypes.Contains(TypeLogic.ToType(a.Resource)))
+            .ToDictionary(a => TypeLogic.ToType(a.Resource), a =>
+                    accessToTypeCondition.ToDictionary(kvp => kvp.Key, kvp => a.Allowed.ConditionRules.LastOrDefault(a => a.TypeConditions.Only().Is(kvp.Value))?.Allowed.GetUI() ?? a.Allowed.Fallback.GetUI())
+            );
+
+        return PropertyRoute.GenerateRoutes(typeof(DomainRoleEntity))
+            .Where(pr => pr.Type == typeof(AccessLevel))
+            .Select(or => new DomainRolePropertyHelp
+            {
+                PropertyRoute = or.ToString(),
+                Types = typesByProperty.TryGetC(or).EmptyIfNull()
+                .Select(t => new DomainRoleTypeHelp
+                {
+                    CleanName = Reflector.CleanTypeName(t),
+                    NiceName = t.NiceName(),
+                    AccessMapping = typesDic.TryGetC(t) ?? new Dictionary<AccessLevel, TypeAllowedBasic>()
+                })
+                .ToDictionary(a => a.CleanName)
+            }).ToDictionary(a => a.PropertyRoute);
+    }
+}
+
+
+public class DomainRolePropertyHelp
+{
+    public string PropertyRoute;
+    public Dictionary<string /*typeName*/, DomainRoleTypeHelp> Types;
+}
+
+
+public class DomainRoleTypeHelp
+{
+    public string CleanName;
+    public string NiceName;
+    public Dictionary<AccessLevel, TypeAllowedBasic> AccessMapping;
 }

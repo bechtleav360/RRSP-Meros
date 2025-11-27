@@ -317,6 +317,7 @@ public static class DomainRoleLogic
 
         domainQueryContext.Add(typeof(T), new DomainQueryContext
         {
+            AccessLevelPropertyRoute = PropertyRoute.Construct(getAccessLevel),
             IsAllowed = dr =>
             {
                 var ta = TypeAuthLogic.GetAllowed(typeof(T));
@@ -356,9 +357,16 @@ public static class DomainRoleLogic
     {
         public Implementations Implementations;
         public Func<DomainRoleEntity, bool> IsAllowed;
+
+        public PropertyRoute AccessLevelPropertyRoute;
     }
 
     static Dictionary<Type, DomainQueryContext> domainQueryContext = new Dictionary<Type, DomainQueryContext>();
+
+    public static Dictionary<PropertyRoute, List<Type>> GetAffectedTypesByProperty()
+    {
+        return domainQueryContext.GroupToDictionary(a => a.Value.AccessLevelPropertyRoute, a => a.Key);
+    }
 
     public static void RegisterDomain<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, bool compile = false, PropertyRoute? overridePr = null,
         Func<T, Lite<IDomainEntity>>? getDomainFunc = null)
