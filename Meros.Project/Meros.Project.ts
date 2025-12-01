@@ -120,6 +120,11 @@ export interface DomainRolePortfolioMixin extends Entities.MixinEntity {
   program: AccessLevel;
 }
 
+export const DomainState: EnumType<DomainState> = new EnumType<DomainState>("DomainState");
+export type DomainState =
+  "Active" |
+  "Archived";
+
 export const ExternalMemberEntity: Type<ExternalMemberEntity> = new Type<ExternalMemberEntity>("ExternalMember");
 export interface ExternalMemberEntity extends Entities.Entity, IDomainMember {
   Type: "ExternalMember";
@@ -240,6 +245,7 @@ export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>(
 export interface PortfolioEntity extends Entities.Entity, IDomainEntity {
   Type: "Portfolio";
   name: string;
+  state: DomainState;
   type: PortfolioType;
   parentPortfolio: Entities.Lite<PortfolioEntity> | null;
   purpose: string | null;
@@ -295,6 +301,8 @@ export namespace PortfolioMessage {
 }
 
 export namespace PortfolioOperation {
+  export const Archive : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Archive");
+  export const Reactivate : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Save");
   export const Delete : Operations.DeleteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Delete");
 }
@@ -335,6 +343,7 @@ export interface ProgramEntity extends Entities.Entity, IDomainEntity {
   Type: "Program";
   name: string;
   manager: Entities.Lite<Authorization.UserEntity> | null;
+  state: DomainState;
   phase: ProjectPhase | null;
   plannedStartDate: string /*DateOnly*/ | null;
   plannedEndDate: string /*DateOnly*/ | null;
@@ -343,6 +352,8 @@ export interface ProgramEntity extends Entities.Entity, IDomainEntity {
 }
 
 export namespace ProgramOperation {
+  export const Archive : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Archive");
+  export const Reactivate : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Delete");
 }
@@ -481,7 +492,7 @@ export interface ProjectEntity extends Entities.Entity, IDomainEntity {
   classificationType: ProjectClassificationType | null;
   manager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
-  state: ProjectState;
+  state: DomainState;
   phase: ProjectPhase | null;
   plannedStartDate: string /*DateOnly*/ | null;
   plannedEndDate: string /*DateOnly*/ | null;
@@ -609,11 +620,6 @@ export namespace ProjectPositionOperation {
   export const Save : Operations.ExecuteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
 }
-
-export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("ProjectState");
-export type ProjectState =
-  "Active" |
-  "Archived";
 
 export const ProjectTab: EnumType<ProjectTab> = new EnumType<ProjectTab>("ProjectTab");
 export type ProjectTab =

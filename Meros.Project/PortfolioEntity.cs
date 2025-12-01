@@ -8,6 +8,8 @@ public class PortfolioEntity : Entity, IDomainEntity
     [StringLengthValidator(Max = 100), UniqueIndex]
     public string Name { get; set; }
 
+    public DomainState State { get; set; }
+
     public PortfolioType Type { get; set; }
 
     public Lite<PortfolioEntity>? ParentPortfolio { get; set; }
@@ -56,6 +58,8 @@ public class PortfolioEntity : Entity, IDomainEntity
 [AutoInit]
 public static class PortfolioOperation
 {
+    public static readonly ExecuteSymbol<PortfolioEntity> Archive;
+    public static readonly ExecuteSymbol<PortfolioEntity> Reactivate;
     public static readonly ExecuteSymbol<PortfolioEntity> Save;
     public static readonly DeleteSymbol<PortfolioEntity> Delete;
 }
@@ -114,6 +118,8 @@ public class ProgramEntity : Entity, IDomainEntity
 
     public Lite<UserEntity>? Manager { get; set; }
 
+    public DomainState State { get; set; }
+
     public ProjectPhase? Phase { get; set; }
 
     public DateOnly? PlannedStartDate { get; set; }
@@ -139,6 +145,8 @@ public class ProgramEntity : Entity, IDomainEntity
 [AutoInit]
 public static class ProgramOperation
 {
+    public static readonly ExecuteSymbol<ProgramEntity> Archive;
+    public static readonly ExecuteSymbol<ProgramEntity> Reactivate;
     public static readonly ExecuteSymbol<ProgramEntity> Save;
     public static readonly DeleteSymbol<ProgramEntity> Delete;
 }
