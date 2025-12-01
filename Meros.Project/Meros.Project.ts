@@ -147,6 +147,7 @@ export namespace ExternalProjectMemberOperation {
 
 export interface IDomainEntity extends Entities.Entity {
   averageDailyRate: number;
+  state: DomainState;
 }
 
 export interface IDomainMember extends Entities.Entity {

@@ -151,6 +151,7 @@
   </Type>
   <Type Name="IDomainEntity">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="State" Description="Zustand" />
   </Type>
   <Type Name="IDomainMember">
     <Member Name="Abbreviation" Description="Abkürzung" />
@@ -375,6 +376,7 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PortfolioMessage">
+    <Member Name="ActivePortfolios" Description="Aktive Portfolios" />
     <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
     <Member Name="Components" Description="Komponenten" />
     <Member Name="EndDate" Description="Enddatum" />
@@ -427,6 +429,9 @@
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="State" Description="Zustand" />
+  </Type>
+  <Type Name="ProgramMessage">
+    <Member Name="ActivePrograms" Description="Aktive Programme" />
   </Type>
   <Type Name="ProgramOperation">
     <Member Name="Archive" Description="Archiv" />

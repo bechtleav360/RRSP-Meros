@@ -283,6 +283,8 @@ public interface IDomainEntity : IEntity
 {
     [Unit("€")]
     public decimal AverageDailyRate { get; set; }
+
+    public DomainState State { get; set; }
 }
 
 public enum ProjectClassificationType
