@@ -163,6 +163,11 @@ public enum PortfolioQuery
     Domains,
 }
 
+public enum ProgramMessage
+{ 
+    ActivePrograms,
+}
+
 public enum PortfolioMessage
 {
     Overview,
@@ -178,7 +183,8 @@ public enum PortfolioMessage
     ProgramModuleIsNotUsableInProjectDomain,
     PortfolioModuleIsOnlyUsableInPortfolioDomain,
     StartDate,
-    EndDate
+    EndDate,
+    ActivePortfolios
 }
 
 public class PortfolioLiteModel : ModelEntity

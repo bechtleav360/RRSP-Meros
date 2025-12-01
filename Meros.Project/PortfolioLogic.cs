@@ -20,6 +20,23 @@ public static class PortfolioLogic
     public static IQueryable<ProjectEntity> Projects(this IDomainEntity e) =>
         As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(e)));
 
+
+    [AutoExpressionField]
+    public static IQueryable<ProgramEntity> ActivePrograms(this UserEntity e) =>
+        As.Expression(() => e.Domains().Where(d => d is ProgramEntity && ((ProgramEntity)d).State == DomainState.Active).Select(d => (ProgramEntity)d));
+
+
+    [AutoExpressionField]
+    public static IQueryable<PortfolioEntity> ActivePortfolios(this UserEntity e) =>
+        As.Expression(() => e.Domains().Where(d => d is PortfolioEntity && ((PortfolioEntity)d).State == DomainState.Active).Select(d => (PortfolioEntity)d));
+
+
+
+
+
+
+
+
     static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ChildrenExpression = (IDomainEntity p) =>
        Administrator.QueryDisableAssertAllowed<DomainParentEntity>().Where(a => a.Parent.Is(p)).Select(a => a.Child);
     [ExpressionField(nameof(ChildrenExpression))]
@@ -91,6 +108,8 @@ public static class PortfolioLogic
             e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
             e.ForceIsAllowed = () => null;
         });
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), PortfolioMessage.ActivePortfolios);
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), ProgramMessage.ActivePrograms);
 
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Children(), DomainRoleMessage.Children).Do(e =>
         { 

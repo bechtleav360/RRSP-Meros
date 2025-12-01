@@ -298,6 +298,7 @@ export namespace PortfolioMessage {
   export const PortfolioModuleIsOnlyUsableInPortfolioDomain: MessageKey = new MessageKey("PortfolioMessage", "PortfolioModuleIsOnlyUsableInPortfolioDomain");
   export const StartDate: MessageKey = new MessageKey("PortfolioMessage", "StartDate");
   export const EndDate: MessageKey = new MessageKey("PortfolioMessage", "EndDate");
+  export const ActivePortfolios: MessageKey = new MessageKey("PortfolioMessage", "ActivePortfolios");
 }
 
 export namespace PortfolioOperation {
@@ -349,6 +350,10 @@ export interface ProgramEntity extends Entities.Entity, IDomainEntity {
   plannedEndDate: string /*DateOnly*/ | null;
   portfolio: Entities.Lite<PortfolioEntity> | null;
   averageDailyRate: number;
+}
+
+export namespace ProgramMessage {
+  export const ActivePrograms: MessageKey = new MessageKey("ProgramMessage", "ActivePrograms");
 }
 
 export namespace ProgramOperation {
