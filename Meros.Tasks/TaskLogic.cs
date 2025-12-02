@@ -412,27 +412,15 @@ public static class TaskLogic
         if (sb.WebServerBuilder != null)
             DomainServer.Start(sb.WebServerBuilder);
 
-        SynchronizationLogic.RegisterDomainWithFullSync<BoardEntity>(b => b.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        SynchronizationLogic.RegisterDomainWithFullSync<ColumnEntity>(c => c.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+       
         SynchronizationLogic.RegisterDomainWithFullSync<LabelEntity>(l => l.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
         SynchronizationLogic.RegisterDomainWithFullSync<TaskEntity>(t => t.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Admin) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Admin));
         TypeConditionLogic.Register(SyncCondition.FullSynchronization, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(SyncCondition.FullSynchronization) || tr.ToTask.Entity.InCondition(SyncCondition.FullSynchronization));
-        RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<AttachmentEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<SynchronizationEntity>(a => a.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         SynchronizationLogic.RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         SynchronizationLogic.RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-    
-       
-        RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<AttachmentEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
     }
 
  

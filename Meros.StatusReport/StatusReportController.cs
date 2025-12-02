@@ -30,19 +30,24 @@ public class StatusReportController : ControllerBase
                 })
                 .ToList();
 
-            var reportingChilds = Database.Query<DomainReportingParentEntity>()
-                .Where(a => a.Parent.Is(parentDomain))
-                .Select(a => new ChildProjectStatusReport
-                {
-                    Domain = a.Child,
-                    StatusReport = a.Child.Entity.StatusReports().Where(a => a.ReportDate <= date).OrderByDescending(a => a.ReportDate).FirstOrDefault(),
-                    MaxReportDate = (DateOnly?)a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ReportDate,
-                    MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite(),
-                    IsReportingChild = true
-                })
-                .ToList();
+            if (Schema.Current.Tables.ContainsKey(typeof(DomainReportingParentEntity)))
+            {
+                var reportingChilds = Database.Query<DomainReportingParentEntity>()
+                   .Where(a => a.Parent.Is(parentDomain))
+                   .Select(a => new ChildProjectStatusReport
+                   {
+                       Domain = a.Child,
+                       StatusReport = a.Child.Entity.StatusReports().Where(a => a.ReportDate <= date).OrderByDescending(a => a.ReportDate).FirstOrDefault(),
+                       MaxReportDate = (DateOnly?)a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ReportDate,
+                       MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite(),
+                       IsReportingChild = true
+                   })
+                   .ToList();
 
-            return result.Concat(reportingChilds).ToList();
+                result.AddRange(reportingChilds);
+            }
+
+            return result;
         }
     }
 }

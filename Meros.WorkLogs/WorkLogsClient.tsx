@@ -21,7 +21,7 @@ import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl
 import { ProjectClient } from '../Meros.Project/ProjectClient';
 import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, DomainWorkLogMixin, SyncWorkPlanModel, TaskWorkLogMixin, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
-import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
+import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState, DomainSynchronizationMixin } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { ProjectEntity, MemberEntity, ProjectMessage, IDomainEntity } from '../Meros.Project/Meros.Project';
@@ -658,7 +658,7 @@ export namespace WorkLogsClient {
         var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project"))?.value ?? coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))!;
         var task = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task))!;
         var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]"));
-        var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration!.synchronizationType));
+        var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(DomainSynchronizationMixin).append(p => p.syncIntegration!.synchronizationType));
 
         return Finder.getResultTable({
           queryName: LabelEntity,

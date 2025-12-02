@@ -31,12 +31,6 @@ public static class PortfolioLogic
         As.Expression(() => e.Domains().Where(d => d is PortfolioEntity && ((PortfolioEntity)d).State == DomainState.Active).Select(d => (PortfolioEntity)d));
 
 
-
-
-
-
-
-
     static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ChildrenExpression = (IDomainEntity p) =>
        Administrator.QueryDisableAssertAllowed<DomainParentEntity>().Where(a => a.Parent.Is(p)).Select(a => a.Child);
     [ExpressionField(nameof(ChildrenExpression))]
@@ -62,7 +56,7 @@ public static class PortfolioLogic
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, Lite<IDomainEntity>>> ParentCache = null!;
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ChildrenCache = null!;
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, bool domainReportingParent)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
@@ -99,17 +93,7 @@ public static class PortfolioLogic
                 e.Parent,
             });
 
-        sb.Include<DomainReportingParentEntity>()
-          .WithSave(DomainReportingParentOperation.Save)
-          .WithDelete(DomainReportingParentOperation.Delete)
-          .WithUniqueIndex(drp => new { drp.Child, drp.Parent })
-          .WithQuery(() => e => new
-          {
-              Entity = e,
-              e.Id,
-              e.Child,
-              e.Parent
-          });
+
 
         RegisterEvents<ProjectEntity>(sb);
         RegisterEvents<ProgramEntity>(sb);
@@ -219,7 +203,23 @@ public static class PortfolioLogic
         DomainRoleLogic.RegisterParentsDomain<ProgramEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
         DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
         DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentProgram, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, true);
-        DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member);
+
+        if (domainReportingParent)
+        {
+            sb.Include<DomainReportingParentEntity>()
+              .WithSave(DomainReportingParentOperation.Save)
+              .WithDelete(DomainReportingParentOperation.Delete)
+              .WithUniqueIndex(drp => new { drp.Child, drp.Parent })
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Child,
+                  e.Parent
+              });
+
+            DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member);
+        }
     }
 
     private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity

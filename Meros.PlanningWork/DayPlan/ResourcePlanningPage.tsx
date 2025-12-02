@@ -22,7 +22,7 @@ import "./Planning.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity, ProjectState, MemberEntity, MemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation, IDomainEntity } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, MemberEntity, MemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation, IDomainEntity, DomainState } from '../../Meros.Project/Meros.Project'
 import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
 import { TaskWorkLogMixin, UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { billableLeftColor } from '../../Meros.WorkLogs/WorkLogsClient'
@@ -1922,7 +1922,7 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       {
         queryName: ProjectEntity,
         filterOptions: [
-          { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active") },
+          { token: ProjectEntity.token(a => a.state), value: DomainState.value("Active") },
           { token: ProjectEntity.token(a => a.entity), operation: 'IsIn', value: project ? [project] : group!.domains.map(p => p.element) },
         ]
       },
@@ -1957,7 +1957,7 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
     const projects = Finder.getResultTableTyped({
       queryName: ProjectEntity,
       filterOptions: [
-        { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active") },
+        { token: ProjectEntity.token(a => a.state), value: DomainState.value("Active") },
         { token: ProjectEntity.token(a => a.entity).expression<UserEntity[]>("InvolvedUsers").any(), value: users.first() },
       ]
     },
@@ -2106,7 +2106,7 @@ function getDefaultPlans(users: Lite<UserEntity>[]): Promise<DefaultWeeklyProjec
     queryName: DefaultWeeklyProjectPlanEntity,
     filterOptions: [
       { token: DefaultWeeklyProjectPlanEntity.token(a => a.user), operation: 'IsIn', value: users },
-      { token: DefaultWeeklyProjectPlanEntity.token(a => a.project.entity?.state), value: ProjectState.value('Active') },
+      { token: DefaultWeeklyProjectPlanEntity.token(a => a.project.entity?.state), value: DomainState.value('Active') },
     ]
   });
   return defaultPlans;

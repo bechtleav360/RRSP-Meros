@@ -27,7 +27,7 @@ import { OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
 import { useDoubleTap } from '../useDoubleTap'
 import { DomainWorkLogMixin, OulookEventInfoEmbedded, SortTasksBy, TaskBudgetMessage, TaskWorkLogMixin, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
-import { ProjectEntity, ProjectState } from '../../Meros.Project/Meros.Project'
+import { DomainState, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { DomainTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
 import { CurrentBillableRule, getOrderPositionTypeToColor, RenderWorkLogState, WorkLogsClient } from '../WorkLogsClient'
@@ -153,7 +153,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
   const fo: (p: { withAlwaysOnTop: boolean }) => FindOptions = p => ({
     queryName: TaskEntity,
     filterOptions: [
-      { token: TaskEntity.token(a => a.entity.domain!.entity).cast(ProjectEntity).append(p => p.state), value: ProjectState.value("Active") },
+      { token: TaskEntity.token(a => a.entity.domain!.entity).cast(ProjectEntity).append(p => p.state), value: DomainState.value("Active") },
       { token: dateToken, operation: "DistinctTo" },
     ],
     orderOptions: ([

@@ -167,7 +167,7 @@ public static class AbsenceTimeLogic
                     SyncPlans(e);
 
                     var user = e.User.Retrieve();
-                    user.Projects().Where(p => p.State == ProjectState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeCreated,
+                    user.Projects().Where(p => p.State == DomainState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeCreated,
                         textArguments: new[] { e.User.ToString(), e.StartDate.ToString("D"), e.EndDate.ToString("D")},
                         
                         recipient: project.Manager, groupTarget: project.ToLite()));
@@ -251,7 +251,7 @@ public static class AbsenceTimeLogic
                     });
 
                     var user = e.User.Retrieve();
-                    user.Projects().Where(p => p.State == ProjectState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeDeleted,
+                    user.Projects().Where(p => p.State == DomainState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeDeleted,
                         textArguments: new[] { e.User.ToString(), e.StartDate.ToString("D"), e.EndDate.ToString("D") },
                         recipient: project.Manager, groupTarget: project.ToLite()));
                 },

@@ -40,7 +40,7 @@ public static class DayPlanLogic
 
     [AutoExpressionField]
     public static bool HasArchivedProject(this DayPlanEntity e) => As.Expression(() => 
-        e.DomainPlans.Any(pp => ((ProjectEntity)pp.Domain.Entity).State == ProjectState.Archived && ((ProjectEntity)pp.Domain.Entity).LastOperationLog()!.Start.ToDateOnly() < e.Date));
+        e.DomainPlans.Any(pp => ((ProjectEntity)pp.Domain.Entity).State == DomainState.Archived && ((ProjectEntity)pp.Domain.Entity).LastOperationLog()!.Start.ToDateOnly() < e.Date));
 
     public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
     {

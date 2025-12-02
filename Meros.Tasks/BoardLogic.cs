@@ -107,6 +107,9 @@ public static class BoardLogic
         }.Register();
 
         BoardGraph.Register();
+
+        SynchronizationLogic.RegisterDomainWithFullSync<BoardEntity>(b => b.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        SynchronizationLogic.RegisterDomainWithFullSync<ColumnEntity>(c => c.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
     }
 }
 

@@ -315,9 +315,9 @@ public static class WorkLogLogic
 
 
                 var proj = task.Domain.RetrieveFromCache();
-                if (((Entity)proj).Mixin<DomainTaskMixin>().SyncIntegration != null)
+                if (((Entity)proj).Mixin<DomainSynchronizationMixin>().SyncIntegration != null)
                 {
-                    if (((Entity)proj).Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                    if (((Entity)proj).Mixin<DomainSynchronizationMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
                     {
                         var tfsSync = new TFSSynchronizer(((Lite<ProjectEntity>)task.Domain));
 

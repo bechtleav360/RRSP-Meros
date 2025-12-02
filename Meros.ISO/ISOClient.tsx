@@ -13,7 +13,7 @@ import {
   CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation,
   DocumentTypeCriteriaEntity, DomainRoleIsoMixin, ISO9001SettingsEmbedded, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, OrderProjectIsoMixin,  
 } from './Meros.ISO'
-import { ProjectEntity, ProjectMessage, ProjectState, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProjectMessage, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { DomainRoleOptions, ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'

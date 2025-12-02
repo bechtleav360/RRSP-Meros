@@ -139,19 +139,23 @@ public static class SynchronizationLogic
     {
         DomainRoleLogic.RegisterDomain<T>(getDomain, getAccessLevel, compile, overridePr, getDomainFunc);
 
+
         RegisterFullSync(getDomain, compile);
     }
 
     static void RegisterFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool registerCompile) where T : Entity
     {
+        if (!MixinDeclarations.IsDeclared(typeof(ProjectEntity), typeof(DomainSynchronizationMixin)))
+            return;
+
         if (registerCompile)
             TypeConditionLogic.Register(SyncCondition.FullSynchronization,
-                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null,
-                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<DomainTaskMixin>().SyncIntegration != null
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainSynchronizationMixin>().SyncIntegration != null,
+                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<DomainSynchronizationMixin>().SyncIntegration != null
                 );
         else
             TypeConditionLogic.Register(SyncCondition.FullSynchronization,
-                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null);
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainSynchronizationMixin>().SyncIntegration != null);
     }
 
 }

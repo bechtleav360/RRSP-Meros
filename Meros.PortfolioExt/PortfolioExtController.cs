@@ -135,23 +135,21 @@ public class PortfolioExtController : ControllerBase
                 DirectParent = true
             });
 
-        var programs = Database.Query<DomainReportingParentEntity>().Where(rp => rp.Child.Is(lite) && rp.Parent is Lite<ProgramEntity>).DisableQueryFilter()
-            .Select(rp => new ReportingParentInfo
-            {
-                Parent = rp.Parent,
-                Name = ((ProgramEntity)rp.Parent.Entity).Name,
-                Responsible = ((ProgramEntity)rp.Parent.Entity).Manager!.ToString(),
-            }).ToList();
+        if (Schema.Current.Tables.ContainsKey(typeof(DomainReportingParentEntity)))
+        {
+            var programs = (from rp in Database.Query<DomainReportingParentEntity>().Where(rp => rp.Child.Is(lite)).DisableQueryFilter()
+                            let repParennt = rp.Parent.Entity
+                            select new ReportingParentInfo
+                            {
+                                Parent = rp.Parent,
+                                Name = repParennt is ProgramEntity ? ((ProgramEntity)repParennt).Name : ((PortfolioEntity)repParennt).Name,
+                                Responsible = repParennt is ProgramEntity ? ((ProgramEntity)repParennt).Manager!.ToString() : ((PortfolioEntity)repParennt).Responsible!.ToString(),
+                            }).ToList();
 
-        var portfolios = Database.Query<DomainReportingParentEntity>().Where(rp => rp.Child.Is(lite) && rp.Parent is Lite<PortfolioEntity>).DisableQueryFilter()
-            .Select(rp => new ReportingParentInfo
-            {
-                Parent = rp.Parent,
-                Name = ((PortfolioEntity)rp.Parent.Entity).Name,
-                Responsible = ((PortfolioEntity)rp.Parent.Entity).Responsible!.ToString(),
-            }).ToList();
+            list.AddRange(programs);
+        }
 
-        return list.Concat(programs).Concat(portfolios).ToList();
+        return list;
     }
 }
 
