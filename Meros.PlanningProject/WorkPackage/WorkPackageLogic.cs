@@ -200,10 +200,7 @@ public static class WorkPackageLogic
                 wp.Execute(ProjectWorkPackageOperation.Save);
             }
         };
-    }
 
-    public static void RegisterTypeConditions()
-    {
         DomainRoleLogic.RegisterDomain<ProjectPlanEntity>(pp => pp.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<PlanBaselineEntity>(pb => pb.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<ProjectWorkPackageEntity>(wp => wp.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);

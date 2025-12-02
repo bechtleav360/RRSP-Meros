@@ -25,7 +25,7 @@ public static class BusinessCaseLogic
 
     [AutoExpressionField]
     public static decimal ExpectedTotalCost(this BusinessCaseEntity entity) => As.Expression(() =>
-        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(entity.Domain) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
+        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Domains.Contains(entity.Domain) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
     );
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm businessCaseBaseLineFileFolder, Func<Lite<WordTemplateEntity>?> getDefaultReportTemplateConfig)
@@ -63,16 +63,13 @@ public static class BusinessCaseLogic
                   e.Project,
                   e.Template
               });
-    }
 
-
-    public static void RegisterTypeConditions()
-    {
         DomainRoleLogic.RegisterDomain<BusinessCaseEntity>(bc => bc.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<ProjectBusinessCaseTemplateEntity>(bct => bct.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<ProjectCharterTemplateEntity>(ct => ct.Source, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-
     }
+
+
 }
 
 public class BusinessCaseGraph : Graph<BusinessCaseEntity>

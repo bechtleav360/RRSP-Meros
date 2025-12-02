@@ -19,13 +19,13 @@ export default function MemberLine<T extends IDomainMember | Lite<IDomainMember>
 
 export function OrderProjectMemberLine<T extends IDomainMember | Lite<IDomainMember> | null>({ orderProject, ...p }: EntityLineProps<T> & { orderProject: Lite<OrderProjectEntity> }): React.JSX.Element {
 
-  const projects = Finder.useInDBList(orderProject, OrderProjectEntity.token(o => o.entity.projects).element());
+  const domains = Finder.useInDBList(orderProject, OrderProjectEntity.token(o => o.entity.domains).element());
 
   return (
     <EntityLine {...p as EntityLineProps<T>}
       findOptionsDictionary={{
-        [MemberEntity.typeName]: { queryName: MemberEntity, filterOptions: [{ token: MemberEntity.token(a => a.domain), operation: 'IsIn', value: projects, frozen: true }] },
-        [ExternalMemberEntity.typeName]: { queryName: ExternalMemberEntity, filterOptions: [{ token: ExternalMemberEntity.token(a => a.domain), operation: 'IsIn', value: projects, frozen: true },] },
+        [MemberEntity.typeName]: { queryName: MemberEntity, filterOptions: [{ token: MemberEntity.token(a => a.domain), operation: 'IsIn', value: domains, frozen: true }] },
+        [ExternalMemberEntity.typeName]: { queryName: ExternalMemberEntity, filterOptions: [{ token: ExternalMemberEntity.token(a => a.domain), operation: 'IsIn', value: domains, frozen: true },] },
       }}
     />
   );

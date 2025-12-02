@@ -24,7 +24,7 @@ public static class CharterLogic
 
     [AutoExpressionField]
     public static decimal ExpectedTotalCost(this CharterEntity entity) => As.Expression(() => 
-        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Projects.Contains(entity.Domain) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
+        Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Domains.Contains(entity.Domain) && op.TotalPrice.HasValue).Sum(op => op.TotalPrice!.Value)
     );
 
     [AutoExpressionField]
@@ -80,13 +80,9 @@ public static class CharterLogic
                 e.Property,
                 e.Text
             });
-    }
 
-    public static void RegisterTypeConditions()
-    {
         DomainRoleLogic.RegisterDomain<CharterEntity>(c => c.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<CharterTextBlockEntity>(c => c.Charter!.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-
     }
 }
 

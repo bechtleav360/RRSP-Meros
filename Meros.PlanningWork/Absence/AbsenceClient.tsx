@@ -25,7 +25,7 @@ export namespace AbsenceClient {
     Navigator.addSettings(new EntitySettings(AbsenceTimeEmailModel, m => import('./AbsenceTimeEmail')));  
 
     Navigator.getSettings(TaskEntity)!.overrideView((rep) => {
-      rep.insertAfterLine(u => u.alwaysOnTop, ctx => [
+      rep.insertAfterLine(u => u.effort, ctx => [
         <CheckboxLine ctx={ctx.subCtx(TaskAbsenceMixin).subCtx(t => t.isBookableAsAbsenceTime)} inlineCheckbox="block" />
       ]);
     });

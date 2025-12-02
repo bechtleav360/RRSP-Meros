@@ -129,7 +129,6 @@ public enum ProjectAccessType
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ExternalMemberEntity : Entity, IDomainMember
 {
-    [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [StringLengthValidator(Max = 100)]

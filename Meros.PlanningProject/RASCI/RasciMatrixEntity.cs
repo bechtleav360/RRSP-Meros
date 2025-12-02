@@ -68,7 +68,6 @@ public class RASCIMatrixTaskRoleEmbedded : EmbeddedEntity
 public class RASCIMatrixEntity : Entity
 {
     [UniqueIndex]
-    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [StringLengthValidator(Max = 100)]

@@ -123,28 +123,23 @@ public static class PortfolioExtLogic
         PlanLevelColorConfigLogic.Start(sb);
         ProgramBusinessCaseLogic.Start(sb);
         ProgramCharterLogic.Start(sb);
-    }
-
-    public static void RegisterTypeConditions()
-    {
-        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.ParentDomain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
-        DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition);
 
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Read) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Write) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Admin) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Admin));
 
+
         DomainRoleLogic.RegisterDomain<PlannedBudgetEntity>(ir => ir.Domain, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Realisation);
-        DomainRoleLogic.RegisterDomain<PlannedCapacityEntity>(ir => ir.Domain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Realisation);
+
     }
 
     [AutoExpressionField]
     public static bool PolyInCondition(this IDomainEntity entity, TypeConditionSymbol typeConditions) =>
-    As.Expression(() =>
-    entity is PortfolioEntity ? ((PortfolioEntity)entity).InCondition(typeConditions) :
-    entity is ProgramEntity ? ((ProgramEntity)entity).InCondition(typeConditions) :
-    entity is ProjectEntity ? ((ProjectEntity)entity).InCondition(typeConditions) :
-    false
+        As.Expression(() =>
+        entity is PortfolioEntity ? ((PortfolioEntity)entity).InCondition(typeConditions) :
+        entity is ProgramEntity ? ((ProgramEntity)entity).InCondition(typeConditions) :
+        entity is ProjectEntity ? ((ProjectEntity)entity).InCondition(typeConditions) :
+        false
     );
 
 }

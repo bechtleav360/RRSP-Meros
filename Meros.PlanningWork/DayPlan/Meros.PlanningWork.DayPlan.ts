@@ -29,7 +29,7 @@ export interface DayPlanEntity extends Entities.Entity {
   date: string /*DateOnly*/;
   user: Entities.Lite<Authorization.UserEntity>;
   availableTime: number;
-  projectPlans: Entities.MList<ProjectPlanEmbedded>;
+  domainPlans: Entities.MList<DomainPlanEmbedded>;
   isHolidayFromCalendar: boolean;
   outlookAbsenceTime: number;
   otherAbsenceTime: number;
@@ -44,11 +44,11 @@ export namespace DayPlanOperation {
   export const Delete : Operations.DeleteSymbol<DayPlanEntity> = registerSymbol("Operation", "DayPlanOperation.Delete");
 }
 
-export const ProjectPlanEmbedded: Type<ProjectPlanEmbedded> = new Type<ProjectPlanEmbedded>("ProjectPlanEmbedded");
-export interface ProjectPlanEmbedded extends Entities.EmbeddedEntity {
-  Type: "ProjectPlanEmbedded";
+export const DomainPlanEmbedded: Type<DomainPlanEmbedded> = new Type<DomainPlanEmbedded>("DomainPlanEmbedded");
+export interface DomainPlanEmbedded extends Entities.EmbeddedEntity {
+  Type: "DomainPlanEmbedded";
   time: number;
-  project: Entities.Lite<Project.ProjectEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
   label: Entities.Lite<Tasks.LabelEntity> | null;
 }
 

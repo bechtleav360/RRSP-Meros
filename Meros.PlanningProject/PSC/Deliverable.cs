@@ -6,7 +6,6 @@ namespace Meros.PlanningProject.PSC;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class DeliverableEntity : Entity, IProjectScope
 {
-    [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<DeliverableEntity>? Parent { get; set; }

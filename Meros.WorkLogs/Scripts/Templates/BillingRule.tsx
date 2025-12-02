@@ -9,7 +9,7 @@ import { groupLabelsByType, LabelWithNullType, MatchMessage, MatchResult, WorkLo
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { BillableUserGroupEntity, BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Meros.WorkLogs.Scripts';
 import { LabelEntity, TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
 import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
@@ -22,7 +22,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
   }
 
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
-  var project = Finder.useInDB(ctx.value.billingScript, BillingScriptEntity.token(bs => bs.project), [ctx.value.billingScript]);
+  var project = Finder.useInDB(ctx.value.billingScript, BillingScriptEntity.token(bs => bs.domain), [ctx.value.billingScript]);
   return (
     <div>
       <h4>{BillingRuleMessage.Conditions.niceToString()}</h4>
@@ -91,7 +91,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
                 queryName: OrderPositionEntity,
                 filterOptions: [
                   {
-                    token: OrderPositionEntity.token(a => a.order.entity!.projects).any(),
+                    token: OrderPositionEntity.token(a => a.order.entity!.domains).any(),
                     value: project,
                     pinned: { label: "Only for project " + getToString(project), active: "Checkbox_Checked" },
                   }
@@ -123,10 +123,10 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
   );
 }
 
-export async function createTask(br: BillingRuleEntity, proj: Lite<ProjectEntity>): Promise<TaskEntity | undefined> {
+export async function createTask(br: BillingRuleEntity, domain: Lite<IDomainEntity>): Promise<TaskEntity | undefined> {
   if (br.thenOrderPosition == null)
     return Constructor.construct(TaskEntity, {
-      domain: proj,
+      domain: domain,
       title: ""
     });
 
@@ -135,7 +135,7 @@ export async function createTask(br: BillingRuleEntity, proj: Lite<ProjectEntity
   var order = await Navigator.API.fetch(op.order);
 
   return Constructor.construct(TaskEntity, {
-    domain: proj,
+    domain: domain,
     title: `${order.navisionOrderNumber} - ${op.role} - ${op.orderReference}`
   });
 }

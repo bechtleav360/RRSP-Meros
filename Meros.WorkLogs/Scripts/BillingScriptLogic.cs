@@ -1,9 +1,10 @@
-using Meros.Project.Orders;
 using Meros.Project;
+using Meros.Project.Orders;
 using Meros.Tasks;
+using Meros.WorkLogs;
+using Meros.WorkLogs.Documents;
 using Microsoft.SqlServer.Types;
 using Signum.Authorization;
-using Meros.WorkLogs;
 using System.Collections.Frozen;
 
 namespace Meros.WorkLogs.Scripts;
@@ -11,12 +12,12 @@ namespace Meros.WorkLogs.Scripts;
 public static class BillingScriptLogic
 {
     [AutoExpressionField]
-    public static BillingScriptEntity? BillingScript(this ProjectEntity e) => As.Expression(() =>
-        Database.Query<BillingScriptEntity>().SingleOrDefaultEx(bs => bs.Project.Is(e)));
+    public static BillingScriptEntity? BillingScript(this IDomainEntity e) => As.Expression(() =>
+        Database.Query<BillingScriptEntity>().SingleOrDefaultEx(bs => bs.Domain.Is(e)));
 
     [AutoExpressionField]
-    public static IQueryable<BillingRuleEntity> BillingRules(this ProjectEntity p) =>
-        As.Expression(() => Database.Query<BillingRuleEntity>().Where(rule => rule.BillingScript.Entity.Project.Is(p)));
+    public static IQueryable<BillingRuleEntity> BillingRules(this IDomainEntity p) =>
+        As.Expression(() => Database.Query<BillingRuleEntity>().Where(rule => rule.BillingScript.Entity.Domain.Is(p)));
 
     [AutoExpressionField]
     public static IQueryable<BillingRuleEntity> BillingRules(this OrderPositionEntity p) =>
@@ -33,7 +34,7 @@ public static class BillingScriptLogic
 
     [AutoExpressionField]
     public static IQueryable<BillingRuleEntity> BillingRules(this LabelEntity label) =>
-        As.Expression(() => Database.Query<BillingRuleEntity>().Where(rule => rule.BillingScript.Entity.Project.Is(label.Domain) && rule.IfLabels.Any(l => l.Is(label))));
+        As.Expression(() => Database.Query<BillingRuleEntity>().Where(rule => rule.BillingScript.Entity.Domain.Is(label.Domain) && rule.IfLabels.Any(l => l.Is(label))));
 
     static readonly Expression<Func<WorkLogEntity, BillingRuleEntity?>> ApplicableRuleExpressionWorkLog = wl =>
         wl.Task.Entity.Domain.Entity is ProjectEntity ? ((ProjectEntity)wl.Task.Entity.Domain.Entity).BillingRules().Where(r => r.Matches(wl.Task.Entity, wl.User)).OrderBy(a => a.Order).FirstOrDefault() : null;
@@ -44,7 +45,7 @@ public static class BillingScriptLogic
     }
 
     static Expression<Func<TaskEntity, Lite<UserEntity>?, BillingRuleEntity?>> ApplicableRuleExpression = (wlTask, user) =>
-        Database.Query<BillingRuleEntity>().Where(a => a.BillingScript.Entity.Project.Is(wlTask.Domain)).Where(r => r.Matches(wlTask, user)).OrderBy(a => a.Order).FirstOrDefault();
+        Database.Query<BillingRuleEntity>().Where(a => a.BillingScript.Entity.Domain.Is(wlTask.Domain)).Where(r => r.Matches(wlTask, user)).OrderBy(a => a.Order).FirstOrDefault();
     [ExpressionField(nameof(ApplicableRuleExpression))]
     public static BillingRuleEntity? ApplicableRule(this TaskEntity wlTask, Lite<UserEntity>? user)
     {
@@ -55,7 +56,7 @@ public static class BillingScriptLogic
     }
 
     static Expression<Func<TaskEntity, BillingRuleEntity?>> MyApplicableRuleExpression = (task) =>
-           Database.Query<BillingRuleEntity>().Where(a => a.BillingScript.Entity.Project.Is(task.Domain)).Where(r => r.Matches(task, UserEntity.Current)).OrderBy(a => a.Order).FirstOrDefault();
+           Database.Query<BillingRuleEntity>().Where(a => a.BillingScript.Entity.Domain.Is(task.Domain)).Where(r => r.Matches(task, UserEntity.Current)).OrderBy(a => a.Order).FirstOrDefault();
     [ExpressionField(nameof(MyApplicableRuleExpression))]
     public static BillingRuleEntity? MyApplicableRule(this TaskEntity task)
     {
@@ -89,10 +90,10 @@ public static class BillingScriptLogic
     }
 
 
-    static ResetLazy<FrozenDictionary<Lite<ProjectEntity>, BillingScriptEntity>> BillingScriptFromProjectCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, BillingScriptEntity>> BillingScriptFromDomainCache = null!;
     public static BillingScriptEntity BillingScriptFromCache(this Lite<ProjectEntity> project)
     {
-        return BillingScriptFromProjectCache.Value.GetOrThrow(project);
+        return BillingScriptFromDomainCache.Value.GetOrThrow(project);
     }
 
 
@@ -135,14 +136,14 @@ public static class BillingScriptLogic
 
         sb.Include<BillingScriptEntity>()
             .WithSave(BillingScriptOperation.Save)
-            .WithUniqueIndex(bs => bs.Project)
+            .WithUniqueIndex(bs => bs.Domain)
             .WithVirtualMList(bs => bs.BillingRules, br => br.BillingScript)
             .WithExpressionFrom((ProjectEntity p) => p.BillingScript())
             .WithQuery(() => e => new
             {
                 Entity = e,
                 e.Id,
-                e.Project,
+                e.Domain,
             });
 
         sb.Include<BillingRuleEntity>()
@@ -165,19 +166,19 @@ public static class BillingScriptLogic
         QueryLogic.Expressions.Register((WorkLogEntity e) => e.ApplicableRule()).ForceImplementations = Implementations.By(typeof(BillingRuleEntity));
         sb.Schema.EntityEvents<ProjectEntity>().PreUnsafeDelete += query =>
         {
-            query.SelectMany(p => Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(p))).UnsafeDelete();
+            query.SelectMany(p => Database.Query<BillingScriptEntity>().Where(bs => bs.Domain.Is(p))).UnsafeDelete();
             return null;
         };
 
         ProjectLogic.OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) => 
         {
-            var alternativeBS = Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(alternative)).Single();
-            Database.Query<BillingRuleEntity>().Where(br => br.BillingScript.Entity.Project.Is(toDelete))
+            var alternativeBS = Database.Query<BillingScriptEntity>().Where(bs => bs.Domain.Is(alternative)).Single();
+            Database.Query<BillingRuleEntity>().Where(br => br.BillingScript.Entity.Domain.Is(toDelete))
                 .UnsafeUpdate()
                 .Set(br => br.BillingScript, br => alternativeBS.ToLite())
                 .Set(br => br.Order, br => alternativeBS.BillingRules.Count + br.Order)
                 .Execute();
-            Database.Query<BillingScriptEntity>().Where(bs => bs.Project.Is(toDelete)).UnsafeDelete();
+            Database.Query<BillingScriptEntity>().Where(bs => bs.Domain.Is(toDelete)).UnsafeDelete();
         };
 
 
@@ -196,7 +197,7 @@ public static class BillingScriptLogic
 
         }, new InvalidateWith(typeof(BillingRuleEntity)));
 
-        BillingScriptFromProjectCache = sb.GlobalLazy(() => BillingScriptCache.Value.Values.ToFrozenDictionaryEx(a => a.Project), new InvalidateWith(typeof(BillingRuleEntity)));
+        BillingScriptFromDomainCache = sb.GlobalLazy(() => BillingScriptCache.Value.Values.ToFrozenDictionaryEx(a => a.Domain), new InvalidateWith(typeof(BillingRuleEntity)));
 
         BillableUserGroupsCache = sb.GlobalLazy(() => Database.Query<BillableUserGroupEntity>().ToFrozenDictionaryEx(a=>a.ToLite()),
          new InvalidateWith(typeof(BillableUserGroupEntity)));
@@ -204,7 +205,7 @@ public static class BillingScriptLogic
         sb.Include<BillableUserGroupEntity>()
               .WithSave(BillableUserGroupOperation.Save)
               .WithDelete(BillableUserGroupOperation.Delete)
-               .WithExpressionFrom((UserEntity p) => p.BillableUserGroups())
+              .WithExpressionFrom((UserEntity p) => p.BillableUserGroups())
               .WithQuery(() => e => new
               {
                   Entity = e,
@@ -212,5 +213,8 @@ public static class BillingScriptLogic
                   e.Name,
                   UsersCount = e.Users.Count
               });
+
+        DomainRoleLogic.RegisterDomain<BillingScriptEntity>(bs => bs.Domain, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
+        DomainRoleLogic.RegisterDomain<BillingRuleEntity>(br => br.BillingScript.Entity.Domain, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, getDomainFunc: br => br.BillingScript.RetrieveFromCache().Domain);
     }
 }

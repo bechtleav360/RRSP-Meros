@@ -63,8 +63,9 @@ public static class ResourceLedgerLogic
         QueryLogic.Expressions.Register((BillingDocumentEntity bd) => bd.ResourceLedgersTotalCost()).Do(a => { a.ForceUnit = "€"; a.ForceFormat = "N2"; });
 
         ResourceLedgerGraph.Register();
-    }
 
+        DomainRoleLogic.RegisterDomains<ResourceLedgerEntity>(rl => rl.BillingDocument!.Entity.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
+    }
     public class ResourceLedgerGraph : Graph<ResourceLedgerEntity, ResourceLedgerState>
     {
         public static void Register()

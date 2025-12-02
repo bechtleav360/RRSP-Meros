@@ -47,7 +47,9 @@ public static class StakeholderLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStakeholderMixin));
+        foreach (var type in sb.Schema.FindImplementations((StakeholderEntity e) => e.Domain).Types)
+            MixinDeclarations.AssertDeclared(type, typeof(DomainStakeholderMixin));
+
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleStakeholderMixin));
 
         getContactTemplate = getContactTemplateConfig;
@@ -137,12 +139,10 @@ public static class StakeholderLogic
                 e.Domain,
                 e.Template
             });
-    }
 
-    public static void RegisterTypeConditions()
-    {
         DomainRoleLogic.RegisterDomain<StakeholderEntity>(s => s.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
         DomainRoleLogic.RegisterDomain<StakeholderLogEntity>(s => s.Stakeholder.Entity.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
         DomainRoleLogic.RegisterDomain<StakeholderTemplateEntity>(s => s.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
     }
+
 }

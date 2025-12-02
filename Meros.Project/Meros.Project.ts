@@ -226,7 +226,7 @@ export const PlanningGroupEntity: Type<PlanningGroupEntity> = new Type<PlanningG
 export interface PlanningGroupEntity extends Entities.Entity {
   Type: "PlanningGroup";
   name: string;
-  projects: Entities.MList<Entities.Lite<ProjectEntity>>;
+  domains: Entities.MList<Entities.Lite<IDomainEntity>>;
   users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
@@ -261,19 +261,6 @@ export interface PortfolioLiteModel extends Entities.ModelEntity {
   Type: "PortfolioLiteModel";
   name: string;
   type: PortfolioType;
-}
-
-export const PortfolioMemberEntity: Type<PortfolioMemberEntity> = new Type<PortfolioMemberEntity>("PortfolioMember");
-export interface PortfolioMemberEntity extends Entities.Entity {
-  Type: "PortfolioMember";
-  portfolio: Entities.Lite<PortfolioEntity>;
-  user: Entities.Lite<Authorization.UserEntity>;
-  role: Entities.Lite<DomainRoleEntity>;
-}
-
-export namespace PortfolioMemberOperation {
-  export const Save : Operations.ExecuteSymbol<PortfolioMemberEntity> = registerSymbol("Operation", "PortfolioMemberOperation.Save");
-  export const Delete : Operations.DeleteSymbol<PortfolioMemberEntity> = registerSymbol("Operation", "PortfolioMemberOperation.Delete");
 }
 
 export namespace PortfolioMessage {

@@ -8,6 +8,13 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project'
 
 
+export const CustomerDomainEntity: Type<CustomerDomainEntity> = new Type<CustomerDomainEntity>("CustomerDomain");
+export interface CustomerDomainEntity extends Entities.Entity {
+  Type: "CustomerDomain";
+  customer: Entities.Lite<CustomerEntity>;
+  domain: Entities.Lite<Project.IDomainEntity>;
+}
+
 export const CustomerEntity: Type<CustomerEntity> = new Type<CustomerEntity>("Customer");
 export interface CustomerEntity extends Entities.Entity {
   Type: "Customer";
@@ -34,12 +41,5 @@ export namespace CustomerOperation {
   export const SetOrderPositionResponsible : Operations.ExecuteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.SetOrderPositionResponsible");
   export const Delete : Operations.DeleteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.Delete");
   export const DeleteWithAlternative : Operations.DeleteSymbol<CustomerEntity> = registerSymbol("Operation", "CustomerOperation.DeleteWithAlternative");
-}
-
-export const CustomerProjectEntity: Type<CustomerProjectEntity> = new Type<CustomerProjectEntity>("CustomerProject");
-export interface CustomerProjectEntity extends Entities.Entity {
-  Type: "CustomerProject";
-  customer: Entities.Lite<CustomerEntity>;
-  project: Entities.Lite<Project.ProjectEntity>;
 }
 

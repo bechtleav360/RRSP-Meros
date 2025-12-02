@@ -1,11 +1,12 @@
 using Meros.Project;
-using Signum.Authorization.Rules;
 using Signum.Authorization;
+using Signum.Authorization.AzureAD;
+using Signum.Authorization.Rules;
 using Signum.Processes;
 using Signum.Scheduler;
 using System.Collections.Concurrent;
+using System.Linq.Expressions;
 using System.Text.Json.Serialization;
-using Signum.Authorization.AzureAD;
 
 namespace Meros.Tasks;
 
@@ -38,24 +39,17 @@ public static class SynchronizationLogic
 {
     public static ConcurrentDictionary<Lite<ProjectEntity>, SyncState> CurrentSyncs = new ConcurrentDictionary<Lite<ProjectEntity>, SyncState>();
 
-    static Func<AzureADConfigurationEmbedded> getConfig = null!;
-    public static AzureADConfigurationEmbedded ActiveDirectoryConfig
-    {
-        get { return getConfig(); }
-    }
 
     [AutoExpressionField]
     public static IQueryable<SynchronizationEntity> Synchronizations(this ProjectEntity p) =>
     As.Expression(() => Database.Query<SynchronizationEntity>().Where(a => a.Project.Is(p)));
 
-    public static void Start(SchemaBuilder sb, Func<AzureADConfigurationEmbedded> getActiveDirectoryConfig)
+    public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
         MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserSyncMixin));
-
-        getConfig = getActiveDirectoryConfig;
 
         sb.Include<SynchronizationEntity>()
           .WithExpressionFrom((ProjectEntity p) => p.Synchronizations())
@@ -136,6 +130,28 @@ public static class SynchronizationLogic
             return ProcessLogic.Create(DevelopmentProcess.SyncProjects, new PackageEntity().CreateLinesQuery(toUpdate)).Execute(ProcessOperation.Execute).ToLite();
         });
 
+        RegisterDomainWithFullSync<SynchronizationEntity>(a => a.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+    }
+
+    public static void RegisterDomainWithFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, bool compile = false, PropertyRoute? overridePr = null,
+     Func<T, Lite<IDomainEntity>>? getDomainFunc = null)
+     where T : Entity
+    {
+        DomainRoleLogic.RegisterDomain<T>(getDomain, getAccessLevel, compile, overridePr, getDomainFunc);
+
+        RegisterFullSync(getDomain, compile);
+    }
+
+    static void RegisterFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool registerCompile) where T : Entity
+    {
+        if (registerCompile)
+            TypeConditionLogic.Register(SyncCondition.FullSynchronization,
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null,
+                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<DomainTaskMixin>().SyncIntegration != null
+                );
+        else
+            TypeConditionLogic.Register(SyncCondition.FullSynchronization,
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null);
     }
 
 }

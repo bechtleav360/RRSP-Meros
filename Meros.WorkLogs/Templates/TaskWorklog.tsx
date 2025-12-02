@@ -5,7 +5,7 @@ import { TaskWorkLogMixin, WorkLogEntity } from "../Meros.WorkLogs";
 import { CheckboxLine, EntityDetail, EntityStrip, NumberLine } from "@framework/Lines";
 import { getMixin } from "@framework/Signum.Entities";
 import { SearchValueLine } from "@framework/Search";
-import { ProjectMessage } from "../../Meros.Project/Meros.Project";
+import { ProjectMessage, ProjectTab } from "../../Meros.Project/Meros.Project";
 import { CurrentBillableRulePickUser } from "../WorkLogsClient";
 import { Finder } from "../../../Framework/Signum/React/Finder";
 import { BillingRuleEntity } from "../Scripts/Meros.WorkLogs.Scripts";
@@ -36,7 +36,7 @@ export default function TaskWorklog(p: { ctx: TypeContext<TaskEntity> }): React.
 
       {Finder.isFindable(BillingRuleEntity.typeName, false, ctx.value.domain) && <>
         <hr />
-        <div className="lead">{ProjectMessage.Billing.niceToString()}</div>
+        <div className="lead">{ProjectTab.niceToString("Billing")}</div>
         <CurrentBillableRulePickUser ctx={ctx} task={ctx.value} refreshCount={ctx.frame?.refreshCount} setRefreshCount={() => ctx.parent.frame?.entityComponent?.forceUpdate()} />
       </>}
 

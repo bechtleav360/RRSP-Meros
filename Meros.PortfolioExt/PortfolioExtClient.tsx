@@ -7,19 +7,14 @@ import {
   PortfolioGlobalConfigurationEntity, PortfolioRelationshipEntity, PrioritizationMessage, ProjectInitiationMessage, InitiationRequestEntity,
   InitiationRequestOperation, ProjectPrioritizationEntity, ProjectPrioritizationOperation,
   PlanningRolePlannedCapacityMixin, PlannedCapacityLiteModel,
-  DomainRolePortfolioExtMixin,
-  ProgramBusinessCaseEntity,
-  ProgramCharterEntity,
-  InitiationRequestPropertyEntity,
-  InitiationRequestQuery,
-  InitiationRequestMessage, 
+  DomainRolePortfolioExtMixin, ProgramBusinessCaseEntity, ProgramCharterEntity, InitiationRequestPropertyEntity, InitiationRequestQuery,
 } from './Meros.PortfolioExt'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { DomainRolePortfolioMixin, IDomainEntity, PortfolioEntity, PortfolioQuery, ProgramEntity, ProgressType, ProjectEntity, ProjectPermission, ProjectPortfolioMixin } from '../Meros.Project/Meros.Project';
+import { IDomainEntity, PortfolioEntity, PortfolioQuery, ProgramEntity, ProgressType, ProjectEntity, ProjectPermission, ProjectPortfolioMixin } from '../Meros.Project/Meros.Project';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
-import { MeetingProtocolEntity, MilestoneEntity } from '../Meros.Protocol/Meros.Protocol';
+import { MilestoneEntity } from '../Meros.Protocol/Meros.Protocol';
 import AutoLineModal from '../../Framework/Signum/React/AutoLineModal';
 import { getTypeInfo, toNumberFormat } from '@framework/Reflection';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
@@ -32,7 +27,6 @@ import { TypeContext } from '@framework/TypeContext';
 import { EntityLine } from '../../Framework/Signum/React/Lines';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
 import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
-import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 import SelectorModal from '@framework/SelectorModal';
 import { PlanningRoleEntity } from '../Meros.PlanningProject/Base/Meros.PlanningProject.Base';
 import { GoalEntity } from '../Meros.PlanningProject/PSC/Meros.PlanningProject.PSC';

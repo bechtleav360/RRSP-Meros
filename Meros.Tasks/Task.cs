@@ -17,7 +17,6 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     [NotNullValidator(DisabledInModelBinder = true)]
     public Lite<UserEntity> CreatedBy { get; set; }
 
-    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [StringLengthValidator(Max = 10), HiddenProperty]

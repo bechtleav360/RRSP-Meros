@@ -5,10 +5,10 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 
 
-export namespace PlanningClient {
+export namespace PlanningProjectClient {
 
   export function start(options: { routes: RouteObject[] }): void {
 
-    ChangeLogClient.registerChangeLogModule("Meros.Planning", () => import("./Changelog"));
+    ChangeLogClient.registerChangeLogModule("Meros.PlanningProject", () => import("./Changelog"));
   }
 }

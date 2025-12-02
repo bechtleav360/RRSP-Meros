@@ -50,7 +50,6 @@ public static class PlannedCapacityOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlannedBudgetEntity : Entity
 {
-    [ImplementedBy(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     public DateOnly StartDate { get; set; }

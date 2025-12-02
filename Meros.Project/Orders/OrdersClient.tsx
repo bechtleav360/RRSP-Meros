@@ -13,24 +13,24 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import { PropertyRoute } from '@framework/Reflection';
 
 export namespace OrdersClient {
-  
+
   export function start(): void {
     Navigator.addSettings(new EntitySettings(OrderProjectEntity, a => import('./Templates/OrderProject')));
     Navigator.addSettings(new EntitySettings(OrderPositionEntity, a => import('./Templates/OrderPosition')));
     Navigator.addSettings(new EntitySettings(ExternalBillableConceptEntity, a => import('./Templates/ExternalBillableConcept')));
-  
+
     Operations.addSettings(new EntityOperationSettings(OrderPositionOperation.Close, {
       hideOnCanExecute: true,
       color: "warning",
     }));
-  
+
     Operations.addSettings(new EntityOperationSettings(OrderPositionOperation.Reactivate, {
       hideOnCanExecute: true,
       color: "warning",
     }));
 
-    DomainRoleOptions.registerMixin(DomainRoleBillingMixin, b => b.billing, OrderProjectEntity.tryPropertyRoute(a => a.projects[0]));
-  
+    DomainRoleOptions.registerMixin(DomainRoleBillingMixin, b => b.billing, OrderProjectEntity.tryPropertyRoute(a => a.domains[0]));
+
     Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.Save, {
       onClick: eoc =>
         Operations.API.executeEntity(eoc.entity.avoidBookingOverLimit ? eoc.entity : { ...eoc.entity, maxCost: undefined! }, eoc.operationInfo.key)
@@ -57,7 +57,7 @@ export namespace OrdersClient {
       hideOnCanExecute: true,
       color: "warning",
     }));
-  
+
     Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.Reactivate, {
       hideOnCanExecute: true,
       color: "warning",
@@ -85,18 +85,18 @@ export namespace OrdersClient {
       formatters: {
         "BudgetOverview": new Finder.CellFormatter((a: OrderBudgetModel, ctx) => (ctx && a?.maxCost != null && a?.billedCost != null && a?.consumedCost != null) ?
           <StackedProgressBar key={ctx.row.entity?.id}
-          maxValue={a.maxCost}
+            maxValue={a.maxCost}
             maxTitle={`${OrderProjectEntity.nicePropertyName(o => o.maxCost)} : ${a.maxCost} €`}
-          values={[
-            {
-              color: "#6BB700",
-              forgroundValue: a.billedCost,
-              forgroundTitle: `${OrderMessage.BilledCost.niceToString()} : ${a.billedCost} €`,
-              backgroundValue: a.consumedCost,
-              backgroundTitle: `${OrderMessage.ConsumedCost.niceToString()} : ${a.consumedCost} €`,
-            },
-          ]}
-        /> : undefined, false)
+            values={[
+              {
+                color: "#6BB700",
+                forgroundValue: a.billedCost,
+                forgroundTitle: `${OrderMessage.BilledCost.niceToString()} : ${a.billedCost} €`,
+                backgroundValue: a.consumedCost,
+                backgroundTitle: `${OrderMessage.ConsumedCost.niceToString()} : ${a.consumedCost} €`,
+              },
+            ]}
+          /> : undefined, false)
       },
       defaultFilters: [
         {
@@ -118,8 +118,8 @@ export namespace OrdersClient {
         }
       ]
     });
-  
-  
+
+
     Finder.addSettings({
       queryName: OrderPositionEntity,
       formatters: {
@@ -169,13 +169,13 @@ export namespace OrdersClient {
       ]
     });
   }
-  
+
   export function findProjectOrderPosition(project: Lite<ProjectEntity>): Promise<Lite<OrderPositionEntity> | undefined> {
     return Finder.find<OrderPositionEntity>({
       queryName: OrderPositionEntity,
       filterOptions: [
-        {token: OrderPositionEntity.token(o => o.order.entity!.projects).any(), value: project, pinned: { active: "WhenHasValue" }},
-        {token: OrderPositionEntity.token(o => o.state), value: OrderPositionState.value("Active"),},
+        { token: OrderPositionEntity.token(o => o.order.entity!.domains).any(), value: project, pinned: { active: "WhenHasValue" } },
+        { token: OrderPositionEntity.token(o => o.state), value: OrderPositionState.value("Active"), },
       ]
     });
   }

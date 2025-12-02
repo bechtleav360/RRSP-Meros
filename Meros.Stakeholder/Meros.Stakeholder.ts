@@ -17,9 +17,9 @@ export interface DomainRoleStakeholderMixin extends Entities.MixinEntity {
   stakeholder: Project.AccessLevel;
 }
 
-export const ProjectStakeholderMixin: Type<ProjectStakeholderMixin> = new Type<ProjectStakeholderMixin>("ProjectStakeholderMixin");
-export interface ProjectStakeholderMixin extends Entities.MixinEntity {
-  Type: "ProjectStakeholderMixin";
+export const DomainStakeholderMixin: Type<DomainStakeholderMixin> = new Type<DomainStakeholderMixin>("DomainStakeholderMixin");
+export interface DomainStakeholderMixin extends Entities.MixinEntity {
+  Type: "DomainStakeholderMixin";
   stakeholderStrategies: StakeholderStrategyEmbedded | null;
 }
 

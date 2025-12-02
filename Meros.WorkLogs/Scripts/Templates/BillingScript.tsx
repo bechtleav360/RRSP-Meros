@@ -91,12 +91,12 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
     });
   }
 
-  var project = ctx.value.project;
+  var domain = ctx.value.domain;
   var selected = React.useMemo(() => p.billableRule ?? ctx.value.billingRules.find(mle => mle.element.isNew)?.element, []);
   var alwaysTrueIndex = ctx.value.billingRules.findIndex(br => br.element.ifLabels.length == 0 && br.element.ifTask == null && br.element.ifUserGroup == null);
   return (
     <div>
-      <EntityLine ctx={ctx.subCtx(c => c.project)} readOnly />
+      <EntityLine ctx={ctx.subCtx(c => c.domain)} readOnly />
 
       <EntityDetail ctx={modelCtx.subCtx(c => c.test)}
         onChange={forceUpdate}
@@ -117,10 +117,10 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                     </div>
                   </div>}
                 onChange={forceUpdate}
-                findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value.project }] }} />
+                findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value.domain }] }} />
             </div>
             <div className={classes("col-sm-4")}>
-              <EntityLine ctx={ectx.subCtx(c => c.user)} onChange={forceUpdate} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.project }] }}
+              <EntityLine ctx={ectx.subCtx(c => c.user)} onChange={forceUpdate} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }] }}
                 helpText={ectx.value.user &&
                   <div>{BillingScriptMessage.BelongingUserGroups.niceToString()}: {userGroups?.map((u, i) => <div><EntityLink lite={u} key={i} className="me-2" /></div>)}</div>}
               />
@@ -178,7 +178,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                 onChange={forceUpdate}
                 findOptions={{
                   queryName: LabelEntity,
-                  filterOptions: [{ token: LabelEntity.token(a => a.domain), value: project }],
+                  filterOptions: [{ token: LabelEntity.token(a => a.domain), value: domain }],
                   orderOptions: [
                     {
                       token: LabelEntity.token(a => a.name),
@@ -196,8 +196,8 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                   helpText={<MatchMessage result={matchResults?.[row.props.index]?.match.task} />}
                   findOptions={{
                     queryName: TaskEntity,
-                    filterOptions: [{ token: TaskEntity.token(a => a.domain), value: project }]
-                  }} create onCreate={() => createTask(ectx.value, project!)}
+                    filterOptions: [{ token: TaskEntity.token(a => a.domain), value: domain }]
+                  }} create onCreate={() => createTask(ectx.value, domain!)}
                 /></AutoFocus>
                 {alwaysTrueIndex != -1 && ectx.index! > alwaysTrueIndex &&
                   <div className="text-warning"><FontAwesomeIcon aria-hidden={true} icon="warning" /> {BillingScriptMessage.ThisRuleIsNotReachableBecauseAPreviousRuleIsAlwaysTrue.niceToString()}</div>}
@@ -213,8 +213,8 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                   queryName: BillableUserGroupEntity,
                   filterOptions: [
                     {
-                      token: BillableUserGroupEntity.token(a => a.entity.users).any().expression<ProjectEntity[]>("Projects").any(), value: project,
-                      pinned: { active: "Checkbox_Checked", label: "Only groups with members of " + (getToString(project) ?? " - "), column: 2 }
+                      token: BillableUserGroupEntity.token(a => a.entity.users).any().expression<ProjectEntity[]>("Projects").any(), value: domain,
+                      pinned: { active: "Checkbox_Checked", label: "Only groups with members of " + (getToString(domain) ?? " - "), column: 2 }
                     }
                   ]
                 }} />,
@@ -233,7 +233,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                     findOptions={{
                       queryName: OrderPositionEntity,
                       filterOptions: [
-                        { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: project },
+                        { token: OrderPositionEntity.token(a => a.order.entity!.domains).any(), value: domain },
                       ]
                     }}
                 />}
@@ -255,7 +255,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                     queryName: WorkLogEntity,
                     includeDefaultFilters: false,
                     filterOptions: [
-                      { token: WorkLogEntity.token(a => a.entity.task!.entity!.domain), value: ctx.value.project },
+                      { token: WorkLogEntity.token(a => a.entity.task!.entity!.domain), value: ctx.value.domain },
                       ectx.value.ifUserGroup && { token: WorkLogEntity.token(a => a.entity.user).expression<BillableUserGroupEntity[]>("BillableUserGroups").any(), value: ectx.value.ifUserGroup },
                       ectx.value.ifTask && { token: WorkLogEntity.token(a => a.entity.task).expression<TaskEntity[]>("AncestorTasks").any(), value: ectx.value.ifTask },
                       ...WorkLogLabelsFilterOptions(ectx.value.ifLabels)

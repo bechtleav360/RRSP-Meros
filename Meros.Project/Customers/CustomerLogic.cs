@@ -57,6 +57,8 @@ public static class CustomerLogic
          group c by g into gr
          select KeyValuePair.Create(gr.Key.ToLite(), gr.ToReadOnly())).ToFrozenDictionaryEx(),
              new InvalidateWith(typeof(CustomerEntity)));
+
+
     }
 }
 
@@ -107,9 +109,9 @@ public class CustomerGraph : Graph<CustomerEntity>
             {
                 var cust = args.GetArg<Lite<CustomerEntity>>();
 
-                Database.Query<CustomerProjectEntity>()
+                Database.Query<CustomerDomainEntity>()
                 .Where(cp => cp.Customer.Is(e))
-                .Where(cp => cp.Project.Entity.Customers().Any(c => c.Is(cust)))
+                .Where(cp => cp.Domain.Entity.Customers().Any(c => c.Is(cust)))
                 .UnsafeDelete();
 
                 Administrator.MoveAllForeignKeys(e.ToLite(), cust);

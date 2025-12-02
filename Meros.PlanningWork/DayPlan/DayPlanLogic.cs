@@ -10,12 +10,13 @@ using Meros.Project;
 using Meros.Tasks;
 using Meros.WorkLogs;
 using Signum.Authorization;
-using Signum.Authorization.ActiveDirectory;
+using Signum.Authorization.AzureAD;
 using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
 using Signum.Excel;
 using Signum.Files;
 using Signum.Scheduler;
+using Signum.Utilities.Reflection;
 using Signum.Word;
 using System.Globalization;
 using System.IO;
@@ -39,12 +40,9 @@ public static class DayPlanLogic
 
     [AutoExpressionField]
     public static bool HasArchivedProject(this DayPlanEntity e) => As.Expression(() => 
-        e.ProjectPlans.Any(pp => pp.Project.Entity.State == ProjectState.Archived && pp.Project.Entity.LastOperationLog()!.Start.ToDateOnly() < e.Date));
+        e.DomainPlans.Any(pp => ((ProjectEntity)pp.Domain.Entity).State == ProjectState.Archived && ((ProjectEntity)pp.Domain.Entity).LastOperationLog()!.Start.ToDateOnly() < e.Date));
 
-    public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig, 
-        IFileTypeAlgorithm businessCaseBaseLineFileFolder, 
-        Func<Lite<WordTemplateEntity>?> getBusinessCaseReportTemplateConfig,
-        Func<Lite<WordTemplateEntity>?> getProjectCharterReportTemplateConfig)
+    public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
@@ -55,7 +53,7 @@ public static class DayPlanLogic
 
         sb.Include<DayPlanEntity>()
             .WithUniqueIndex(dp => new { dp.User, dp.Date })
-            .WithUniqueIndexMList(dp => dp.ProjectPlans, mle => new { mle.Parent, mle.Element.Project, mle.Element.Label })
+            .WithUniqueIndexMList(dp => dp.DomainPlans, mle => new { mle.Parent, mle.Element.Domain, mle.Element.Label })
             .WithSave(DayPlanOperation.Save)
             .WithDelete(DayPlanOperation.Delete)
             .WithQuery(() => e => new
@@ -76,13 +74,13 @@ public static class DayPlanLogic
         {
             baseCall(e, args);
 
-            Database.MListQuery((DayPlanEntity dp) => dp.ProjectPlans).Where(mle => mle.Element.Project.Is(e) && mle.Parent.Date > Clock.Today)
+            Database.MListQuery((DayPlanEntity dp) => dp.DomainPlans).Where(mle => mle.Element.Domain.Is(e) && mle.Parent.Date > Clock.Today)
                 .UnsafeUpdateMList(mle => mle.Element.Time, mle => 0);
 
-            Database.Query<DayPlanEntity>().Where(dp => dp.Date > Clock.Today && dp.ProjectPlans.Any(p => p.Project.Is(e)))
+            Database.Query<DayPlanEntity>().Where(dp => dp.Date > Clock.Today && dp.DomainPlans.Any(p => p.Domain.Is(e)))
                 .UnsafeUpdate(dp => dp.RemainingTime, dp => dp.CalculateReminingTime);
 
-            Database.MListQuery((DayPlanEntity dp) => dp.ProjectPlans).Where(mle => mle.Element.Project.Is(e) && mle.Parent.Date > Clock.Today)
+            Database.MListQuery((DayPlanEntity dp) => dp.DomainPlans).Where(mle => mle.Element.Domain.Is(e) && mle.Parent.Date > Clock.Today)
                 .UnsafeDeleteMList();
 
             Database.Query<DefaultWeeklyProjectPlanEntity>().Where(wp => wp.Project.Is(e)).UnsafeDelete();
@@ -132,34 +130,8 @@ public static class DayPlanLogic
             return null;
         });
 
-        sb.Include<DefaultWeeklyProjectPlanEntity>()
-              .WithUniqueIndex(e => new {e.User, e.Project, e.Label})
-              .WithSave(DefaultWeeklyProjectPlanOperation.Save)
-              .WithDelete(DefaultWeeklyProjectPlanOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.User,
-                  e.Project,
-                  e.Label,
-                  e.Time
-              });
-
-        BaseLogic.Start(sb);
-        BusinessCaseLogic.Start(sb, businessCaseBaseLineFileFolder, getBusinessCaseReportTemplateConfig);
-        CharterLogic.Start(sb, getProjectCharterReportTemplateConfig);
-    }
-
-  
-
-    public static void RegisterTypeConditions()
-    {
-        DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.ProjectPlans.Select(a => a.Project), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.ProjectPlans[0].Project));
+        DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.DomainPlans.Select(a => a.Domain), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.DomainPlans[0].Domain));
         DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<SprintWeekEntity>(sw => sw.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<SprintDayEntity>(sd => sd.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectTopicEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
     }
 
 
@@ -265,7 +237,7 @@ public static class DayPlanLogic
                   merge: (k, n, o) =>
                   {
                       o.IsHolidayFromCalendar = true;
-                      o.ProjectPlans.Clear();
+                      o.DomainPlans.Clear();
                       o.Execute(DayPlanOperation.Save);
                   });
             tr.Commit();
@@ -274,7 +246,7 @@ public static class DayPlanLogic
 
     public static async Task<string> SyncOutlookEvents(string reqToken, CancellationToken token)
     {
-        if (UserADMixin.CurrentOID == null)
+        if (UserAzureADMixin.CurrentOID == null)
             return "Current user has no OID";
 
         var events = await MicrosoftGraphCalendar.SyncOutlookVacations(reqToken, token);
@@ -358,15 +330,15 @@ public static class DayPlanLogic
 
     public static byte[] CreateExcelByHours(SavePlansRequest request)
     {
-        var projects = request.model.UserOrGroup is Lite<PlanningGroupEntity> pg ? pg.Retrieve().Projects.ToList() : null;
+        var domains = request.model.UserOrGroup is Lite<PlanningGroupEntity> pg ? pg.Retrieve().Domains.ToList() : null;
         var valueIsDay = request.model.ValueType == ResourcePlanValueType.TotalDays;
         var plans = request.plans
-            .SelectMany(dp => dp.ProjectPlans, (dp, prj) => new { dp.User, dp.Date, prj.Project, prj.Label, prj.Time })
-            .Where(p => projects == null ? true : projects.Any(prj => prj.Is(p.Project))).ToList();
+            .SelectMany(dp => dp.DomainPlans, (dp, d) => new { dp.User, dp.Date, d.Domain, d.Label, d.Time })
+            .Where(p => domains == null ? true : domains.Any(d => d.Is(p.Domain))).ToList();
 
         ExcelPermission.PlainExcel.AssertAuthorized();
 
-        var pivot = plans.ToPivotTable(a => a.Date.MonthStart(), a => new { a.User, a.Project, a.Label }, valueIsDay ? a => a.Time / 8 : a => a.Time, a => a.ToString(), a => a.ToString()!);
+        var pivot = plans.ToPivotTable(a => a.Date.MonthStart(), a => new { a.User, a.Domain, a.Label }, valueIsDay ? a => a.Time / 8 : a => a.Time, a => a.ToString(), a => a.ToString()!);
 
         using (MemoryStream stream = new MemoryStream())
         {
@@ -440,7 +412,7 @@ public static class DayPlanLogic
                 {
                     c.Clear();
                     c.Add(PlainExcelGenerator.CellBuilder.Cell(r.Row.User.ToString(), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell(r.Row.Project.ToString() + (r.Row.Label == null ? "" : " - " + r.Row.Label.ToString()), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
+                    c.Add(PlainExcelGenerator.CellBuilder.Cell((object)(r.Row.Domain.ToString() + (r.Row.Label == null ? "" : " - " + r.Row.Label.ToString())), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
                     foreach (var item in r.Values)
                     {
                         c.Add(PlainExcelGenerator.CellBuilder.Cell(item, PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(decimal))));
@@ -480,24 +452,32 @@ public static class DayPlanLogic
         }
     }
 
+    static GenericInvoker<Func<IEnumerable<Lite<IDomainEntity>>, Dictionary<Lite<IDomainEntity>, decimal>>> giGetAverageDailyRate =
+        new GenericInvoker<Func<IEnumerable<Lite<IDomainEntity>>, Dictionary<Lite<IDomainEntity>, decimal>>>(list => GetAverageDailyRate<ProjectEntity>(list));
+    public static Dictionary<Lite<IDomainEntity>, decimal> GetAverageDailyRate<T>(this IEnumerable<Lite<IDomainEntity>> domainList)
+        where T : Entity, IDomainEntity
+    {
+        return Database.Query<T>()
+            .Where(p => domainList.Contains(p.ToLite()))
+            .ToDictionary(p => (Lite<IDomainEntity>)p.ToLite(), p => p.AverageDailyRate);
+    }
+
     public static byte[] CreateExcelByAmounts(SavePlansRequest request)
     {        
-        var projectsList = request.model.UserOrGroup is Lite<PlanningGroupEntity> pg ? pg.Retrieve().Projects.ToList() :
-            request.plans.SelectMany(dp => dp.ProjectPlans, (dp, prj) => prj.Project).Distinct().ToList();
+        var projectsList = request.model.UserOrGroup is Lite<PlanningGroupEntity> pg ? pg.Retrieve().Domains.ToList() :
+            request.plans.SelectMany(dp => dp.DomainPlans, (dp, prj) => prj.Domain).Distinct().ToList();
 
-        var projectsDic = Database.Query<ProjectEntity>()
-            .Where(p => projectsList.Contains(p.ToLite()))
-            .ToDictionary(p => p.ToLite(), p => p.AverageDailyRate);
+        var domainDic = projectsList.GroupBy(a => a.EntityType).SelectMany(gr => giGetAverageDailyRate.GetInvoker(gr.Key)(gr)).ToDictionary();
 
         var valueIsDay = request.model.ValueType == ResourcePlanValueType.TotalDays;
 
         var plans = request.plans
-            .SelectMany(dp => dp.ProjectPlans, (dp, prj) => new { dp.User, dp.Date, prj.Project, prj.Label, Amount = (valueIsDay ? prj.Time : prj.Time / 8) * projectsDic.GetValueOrDefault(prj.Project) })
-            .Where(p => projectsList.Contains(p.Project)).ToList();
+            .SelectMany(dp => dp.DomainPlans, (dp, prj) => new { dp.User, dp.Date, prj.Domain, prj.Label, Amount = (valueIsDay ? prj.Time : prj.Time / 8) * domainDic.GetValueOrDefault(prj.Domain) })
+            .Where(p => projectsList.Contains(p.Domain)).ToList();
 
         ExcelPermission.PlainExcel.AssertAuthorized();
 
-        var pivot = plans.ToPivotTable(a => a.Date.MonthStart(), a => new { a.User, a.Project, a.Label }, a => a.Amount, a => a.ToString(), a => a.ToString()!);
+        var pivot = plans.ToPivotTable(a => a.Date.MonthStart(), a => new { a.User, a.Domain, a.Label }, a => a.Amount, a => a.ToString(), a => a.ToString()!);
 
         using (MemoryStream stream = new MemoryStream())
         {
@@ -571,7 +551,7 @@ public static class DayPlanLogic
                 {
                     c.Clear();
                     c.Add(PlainExcelGenerator.CellBuilder.Cell(r.Row.User.ToString(), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell(r.Row.Project.ToString() + (r.Row.Label == null ? "" : " - " + r.Row.Label.ToString()), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
+                    c.Add(PlainExcelGenerator.CellBuilder.Cell(r.Row.Domain.ToString() + (r.Row.Label == null ? "" : " - " + r.Row.Label.ToString()), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
                     foreach (var item in r.Values)
                     {
                         c.Add(PlainExcelGenerator.CellBuilder.Cell(item, PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(decimal))));

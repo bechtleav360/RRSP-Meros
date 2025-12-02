@@ -1,4 +1,5 @@
 using Meros.PlanningProject.Base;
+using Meros.Project;
 
 namespace Meros.PortfolioExt;
 
@@ -42,6 +43,9 @@ public static class PlannedCapacityLogic
                 e.Id,
                 e.Name,
             });
+
+
+        DomainRoleLogic.RegisterDomain<PlannedCapacityEntity>(ir => ir.Domain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Realisation);
     }
 }
 

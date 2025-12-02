@@ -87,62 +87,6 @@ public class DescriptiveItemEmbedded : EmbeddedEntity
     public string? Description { get; set; }
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class PortfolioMemberEntity : Entity
-{
-    public Lite<PortfolioEntity> Portfolio { get; set; }
-    public Lite<UserEntity> User { get; set; }
-    public Lite<DomainRoleEntity> Role { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User} - {Portfolio} - {Role}");
-}
-
-[AutoInit]
-public static class PortfolioMemberOperation
-{
-    public static readonly ExecuteSymbol<PortfolioMemberEntity> Save;
-    public static readonly DeleteSymbol<PortfolioMemberEntity> Delete;
-}
-
-[EntityKind(EntityKind.Main, EntityData.Master)]
-public class ProgramEntity : Entity, IDomainEntity
-{
-    [UniqueIndex]
-    [StringLengthValidator(Min = 3, Max = 100)]
-    public string Name { get; set; }
-
-    public Lite<UserEntity>? Manager { get; set; }
-
-    public ProjectPhase? Phase { get; set; }
-
-    public DateOnly? PlannedStartDate { get; set; }
-
-    public DateOnly? PlannedEndDate { get; set; }
-
-    public Lite<PortfolioEntity>? Portfolio { get; set; }
-
-    public decimal AverageDailyRate { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-
-    protected override bool IsPropertyReadonly(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(Portfolio))
-            return true;
-
-        return base.IsPropertyReadonly(pi);
-    }
-}
-
-[AutoInit]
-public static class ProgramOperation
-{
-    public static readonly ExecuteSymbol<ProgramEntity> Save;
-    public static readonly DeleteSymbol<ProgramEntity> Delete;
-}
-
 public enum PortfolioType
 {
     Portfolio,
