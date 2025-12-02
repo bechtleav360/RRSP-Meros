@@ -82,10 +82,19 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="DomainReportingParentEntity" Description="übergeordnete Bereich für die Berichterstattung" PluralDescription="Übergeordnete Bereiche" Gender="m">
+    <Member Name="Child" Description="Kind" />
+    <Member Name="Parent" Description="Elternteil" />
+  </Type>
+  <Type Name="DomainReportingParentOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="DomainRoleBillingMixin">
     <Member Name="Billing" Description="Abrechnung" />
   </Type>
   <Type Name="DomainRoleEntity" Description="Domänenrolle">
+    <Member Name="IsSteeringCommittee" Description="Ist Lenkungsausschuss" />
     <Member Name="Level" Description="Niveau" />
     <Member Name="Member" Description="Mitglied" />
     <Member Name="Name" Description="Name" />

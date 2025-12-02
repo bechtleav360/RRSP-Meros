@@ -85,6 +85,18 @@ export namespace DomainParentOperation {
   export const Delete : Operations.DeleteSymbol<DomainParentEntity> = registerSymbol("Operation", "DomainParentOperation.Delete");
 }
 
+export const DomainReportingParentEntity: Type<DomainReportingParentEntity> = new Type<DomainReportingParentEntity>("DomainReportingParent");
+export interface DomainReportingParentEntity extends Entities.Entity {
+  Type: "DomainReportingParent";
+  child: Entities.Lite<IDomainEntity>;
+  parent: Entities.Lite<IDomainEntity>;
+}
+
+export namespace DomainReportingParentOperation {
+  export const Save : Operations.ExecuteSymbol<DomainReportingParentEntity> = registerSymbol("Operation", "DomainReportingParentOperation.Save");
+  export const Delete : Operations.DeleteSymbol<DomainReportingParentEntity> = registerSymbol("Operation", "DomainReportingParentOperation.Delete");
+}
+
 export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntity>("DomainRole");
 export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";

@@ -82,6 +82,18 @@ public static class PortfolioLogic
                 e.Parent,
             });
 
+        sb.Include<DomainReportingParentEntity>()
+          .WithSave(DomainReportingParentOperation.Save)
+          .WithDelete(DomainReportingParentOperation.Delete)
+          .WithUniqueIndex(drp => new { drp.Child, drp.Parent })
+          .WithQuery(() => e => new
+          {
+              Entity = e,
+              e.Id,
+              e.Child,
+              e.Parent
+          });
+
         RegisterEvents<ProjectEntity>(sb);
         RegisterEvents<ProgramEntity>(sb);
         RegisterEvents<PortfolioEntity>(sb);
@@ -191,6 +203,7 @@ public static class PortfolioLogic
         DomainRoleLogic.RegisterParentsDomain<ProgramEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
         DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
         DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentProgram, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, true);
+        DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member);
     }
 
     private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity
