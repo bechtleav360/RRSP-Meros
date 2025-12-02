@@ -1,37 +1,37 @@
 import * as React from 'react'
-import { BoardEntity, ColumnEntity, DynamicTaskScriptEntity, LabelEntity, LabelMessage, DomainTaskMixin, TaskEntity } from '../Meros.Tasks'
+import { BoardEntity, ColumnEntity, DynamicTaskScriptEntity, LabelEntity, LabelMessage, TaskEntity, DomainSynchronizationMixin, DomainTaskMixin } from '../Meros.Tasks'
 import { TypeContext, EntityStrip, AutoLine, CheckboxLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
-import { getMixin } from '@framework/Signum.Entities';
+import { getMixin, tryGetMixin } from '@framework/Signum.Entities';
 import { toNumberFormat } from '@framework/Reflection';
 
 export default function ProjectTask(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   var ctx = p.ctx;
-  var taskMixin = getMixin(ctx.value, DomainTaskMixin);
+  var syncMixin = tryGetMixin(ctx.value, DomainSynchronizationMixin);
 
   return (
   <fieldset>
     <legend>{ProjectMessage.Working.niceToString()}</legend>
       <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
         findOptions={{ queryName: BoardEntity, filterOptions: [{ token: BoardEntity.token(a => a.domain), value: ctx.value }] }}
-      create={taskMixin.syncIntegration == null}
+        create={syncMixin?.syncIntegration == null}
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
       findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.domain), value: ctx.value }] }}
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
       findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value }] }}
-      create={taskMixin.syncIntegration == null}
+        create={syncMixin?.syncIntegration == null}
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
       findOptions={{ queryName: LabelEntity, filterOptions: [{ token: LabelEntity.token(a => a.domain), value: ctx.value }] }}
-      create={taskMixin.syncIntegration == null}
+        create={syncMixin?.syncIntegration == null}
     />
     <EntityStrip ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.labelTypes)} vertical helpText={<span>{LabelMessage.ControlsTheDropDownListsThatWillBeShownInATaskBoard.niceToString()} </span>} />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
       findOptions={{ queryName: DynamicTaskScriptEntity, filterOptions: [{ token: DynamicTaskScriptEntity.token(a => a.domain), value: ctx.value }] }}
-      create={taskMixin.syncIntegration == null}
+        create={syncMixin?.syncIntegration == null}
     />
   </fieldset>);
 }

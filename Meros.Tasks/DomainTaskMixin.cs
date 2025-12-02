@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 namespace Meros.Tasks;
 
 
-
 public class DomainTaskMixin : MixinEntity
 {
     DomainTaskMixin(ModifiableEntity mainEntity, MixinEntity? next)
@@ -20,10 +19,6 @@ public class DomainTaskMixin : MixinEntity
         return title.RemoveDiacritics().Where(char.IsUpper).Take(3).ToString("");
     }
 
-    [UniqueIndex]
-    public Guid? TfsLegacyId { get; set; }
-
-    public SyncIntegrationEmbedded? SyncIntegration { get; set; }
 
     [NoRepeatValidator, PreserveOrder]
     public MList<LabelTypeEntity> LabelTypes { get; set; } = new MList<LabelTypeEntity>();

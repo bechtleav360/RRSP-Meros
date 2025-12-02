@@ -7,6 +7,7 @@ import { TasksClient } from "../TasksClient";
 import { Modal } from 'react-bootstrap'
 import ProgressBar from '@framework/Components/ProgressBar';
 import { TaskMessage } from "../Meros.Tasks";
+import { SynchronizationClient } from "../SynchronizationClient";
 
 interface ProgressModalProps extends IModalProps<boolean | undefined> {
   project: Lite<ProjectEntity>;
@@ -20,7 +21,7 @@ export function ProgressModal(p: ProgressModalProps): React.JSX.Element {
 
   const tick = useInterval(200, 1, a => a + 1);
 
-  const state = useAPI(() => TasksClient.API.getSyncState(p.project.id!).then(ss => ss ?? null), [tick], { avoidReset: true });
+  const state = useAPI(() => SynchronizationClient.API.getSyncState(p.project.id!).then(ss => ss ?? null), [tick], { avoidReset: true });
 
   React.useImperativeHandle(p.closeRef, () => ({
     close: () => setShow(false)

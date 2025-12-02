@@ -172,12 +172,17 @@ export interface DomainRoleTaskMixin extends Entities.MixinEntity {
   tasks: Project.AccessLevel;
 }
 
+export const DomainSynchronizationMixin: Type<DomainSynchronizationMixin> = new Type<DomainSynchronizationMixin>("DomainSynchronizationMixin");
+export interface DomainSynchronizationMixin extends Entities.MixinEntity {
+  Type: "DomainSynchronizationMixin";
+  tfsLegacyId: string /*Guid*/ | null;
+  syncIntegration: SyncIntegrationEmbedded | null;
+}
+
 export const DomainTaskMixin: Type<DomainTaskMixin> = new Type<DomainTaskMixin>("DomainTaskMixin");
 export interface DomainTaskMixin extends Entities.MixinEntity {
   Type: "DomainTaskMixin";
   prefix: string;
-  tfsLegacyId: string /*Guid*/ | null;
-  syncIntegration: SyncIntegrationEmbedded | null;
   labelTypes: Entities.MList<LabelTypeEntity>;
   addNewUsersAutomatically: boolean;
   hidePriority: boolean;

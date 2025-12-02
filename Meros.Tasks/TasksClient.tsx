@@ -48,7 +48,6 @@ export namespace TasksClient {
 
     ChangeLogClient.registerChangeLogModule("Meros.Task", () => import("./Changelog"));
 
-    ProjectClient.Options.HasSyncIntegration = (prj: ProjectEntity) => getMixin(prj, DomainTaskMixin).syncIntegration != null;
 
     options.routes.push({ path: "/board/:domainKey/:boardId/:boardName?", element: <ImportComponent onImport={() => import("./Board/BoardPage")} /> });
     Navigator.addSettings(new EntitySettings(BoardEntity, b => import('./Templates/Board')));
@@ -87,7 +86,6 @@ export namespace TasksClient {
     }));
     Navigator.addSettings(new EntitySettings(SyncIntegrationEmbedded, t => import('./Templates/SyncIntegration')));
 
-    Navigator.addSettings(new EntitySettings(SynchronizationEntity, t => import('./Templates/Synchronization')));
     Navigator.addSettings(new EntitySettings(DynamicTaskScriptEntity, t => import('./Templates/DynamicTaskScript')));
     Constructor.registerConstructor(DynamicTaskScriptEntity, props => DynamicTaskScriptEntity.New({
       name: [getToString(props?.domain), "Task Script"].notNull().join(" "),
@@ -101,17 +99,7 @@ export namespace TasksClient {
     QuickLinkClient.registerQuickLink(BoardEntity, new QuickLinkLink("Viewboard", () => "View Board", async ctx => getBoardUrl(ctx.lite, ctx.widgetContext?.ctx.value.domain ?? (await Finder.inDB(ctx.lite, BoardEntity.token(a => a.domain)))!),
       { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
 
-    QuickLinkClient.registerQuickLink(TaskEntity, new QuickLinkLink("AzureDevOpsWorkItem", () => "Azure DevOps WorkItem", ctx =>
-      Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).cast(ProjectEntity).mixin(DomainTaskMixin).append(p => p.syncIntegration))
-        .then(si => si!.url + "/" + si!.projectName + "/_workitems/edit/" + getToString(ctx.lite)?.between("-", " - ")),
-      {
-        isVisible: ctx => Finder.inDB(ctx.lite, TaskEntity.token(a => a.entity.domain.entity).cast(ProjectEntity).mixin(DomainTaskMixin).append(p => p.syncIntegration)).then(si => si?.synchronizationType == 'TFS'),
-        icon: "square-up-right",
-        group: null,
-        iconColor: "rgba(0, 120, 212, 1)",
-        color: "primary",
-        openInAnotherTab: true
-      }));
+
 
     AlertToast.icons[TaskAlert.NewTaskAssignedToYou.key!] = <FontAwesomeIcon aria-hidden={true} icon="user-tag" color={ProjectClient.green} />
     AlertToast.icons[TaskAlert.NewTaskCreatedForYou.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.green} />
@@ -492,64 +480,7 @@ export namespace TasksClient {
       }
     }));
   
-    Operations.addSettings(new EntityOperationSettings(ProjectWorkingOperation.Sync, {
-      isVisible: eoc => false,
-      onClick: eoc =>
-        API.getSyncState(eoc.entity.id!).then(state => {
-          if (state) {
-            return MessageModal.show({ title: "Already running", message: "Looks like Sync is already running in the background. Open progressbar?", buttons: "yes_no" })
-              .then(a => {
-                if (a != "yes")
-                  return;
-  
-                return ProgressModal.show(toLite(eoc.entity))
-                  .then(() => Finder.getResultTableTyped({
-                    queryName: SynchronizationEntity,
-                    filterOptions: [{ token: SynchronizationEntity.token(a => a.project), value: eoc.entity }],
-                    orderOptions: [{ token: SynchronizationEntity.token(a => a.id), orderType: "Descending" }],
-                    pagination: { mode: "Firsts", elementsPerPage: 1 }
-                  }, { sync: SynchronizationEntity.token(a => a.entity) }))
-                  .then(rt => rt.length == 0 ? undefined : Navigator.toEntityPack(rt.first().sync!)
-                    .then(pack => {
-                      if (eoc.onConstructFromSuccess) {
-                        return eoc.onConstructFromSuccess(pack as EntityPack<SynchronizationEntity>);
-                      } else {
-                        Operations.notifySuccess();
-                        return Navigator.createNavigateOrTab(pack as EntityPack<SynchronizationEntity>, eoc.event!);
-                      }
-                    }));
-              });
-          }
-          else {
-  
-            var closeRef = React.createRef<{ close: () => void }>();
-            var progressPromise = ProgressModal.show(toLite(eoc.entity), closeRef);
-  
-            return Operations.API.constructFromLite(toLite(eoc.entity), eoc.operationInfo.key)
-              .then(pack => {
-                closeRef.current!.close();
-                return progressPromise.then(() => {
-  
-                  if (eoc.onConstructFromSuccess) {
-                    return eoc.onConstructFromSuccess(pack);
-                  } else {
-                    Operations.notifySuccess();
-                    return Navigator.createNavigateOrTab(pack, eoc.event!);
-                  }
-                })
-              })
-              .catch(e => {
-                closeRef.current!.close();
-                return progressPromise.then(() => {
-                  if (e instanceof ServiceError && e.httpError.exceptionType.contains("OperationCanceledException")) {
-                    return;
-                  }
-                  throw e;
-                });
-              });
-          }
-        })
-    }));
+   
 
     function findColumn(project: Lite<IDomainEntity>) {
       return Finder.find({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.domain), value: project }] });
@@ -680,9 +611,6 @@ export namespace TasksClient {
       return ajaxGet({ url: `/api/getWorkItemTypes?` + QueryString.stringify({ projectId }) });
     }
   
-    export function getSyncState(projectId: string | number): Promise<SyncState | null> {
-      return ajaxGet({ url: `/api/syncState?` + QueryString.stringify({ projectId }) });
-    }
   
     export function cancelSync(projectId: string | number): Promise<boolean> {
       return ajaxPost({ url: `/api/cancelSync?` + QueryString.stringify({ projectId }) }, null);
@@ -711,11 +639,7 @@ export namespace TasksClient {
     receiveNotifications: boolean;
   }
   
-  export interface SyncState {
-    lastAction: string | null;
-    taskCount: number;
-    taskPos: number;
-  }
+
   
   export interface HistoryInfo {
     entity: Lite<Entity>;

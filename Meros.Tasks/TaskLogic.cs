@@ -424,7 +424,6 @@ public static class TaskLogic
         RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         RegisterDomainWithFullSync<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         RegisterDomainWithFullSync<AttachmentEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<SynchronizationEntity>(a => a.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
     }
 
@@ -446,12 +445,12 @@ public static class TaskLogic
     {
         if (registerCompile)
             TypeConditionLogic.Register(SyncCondition.FullSynchronization,
-                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null,
-                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<DomainTaskMixin>().SyncIntegration != null
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainSynchronizationMixin>().SyncIntegration != null,
+                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<DomainSynchronizationMixin>().SyncIntegration != null
                 );
         else
             TypeConditionLogic.Register(SyncCondition.FullSynchronization,
-                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null);
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainSynchronizationMixin>().SyncIntegration != null);
     }
 
     public static TaskEntity SetTaskNumberAndRoute(this TaskEntity t)

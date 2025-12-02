@@ -6,11 +6,10 @@ import { ExternalBillableConceptEntity, OrderBudgetModel, OrderProjectEntity, Or
 import { ifError } from '@framework/Globals'
 import { ValidationError } from '@framework/Services'
 import { Lite, SearchMessage } from '@framework/Signum.Entities'
-import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project'
-import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar'
 import { DomainRoleOptions } from '../../Meros.Project/ProjectClient'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { PropertyRoute } from '@framework/Reflection';
+import StackedProgressBar from '../Templates/StackedProgressBar';
+import { ProjectEntity, ProjectMessage } from '../Meros.Project';
 
 export namespace OrdersClient {
   
