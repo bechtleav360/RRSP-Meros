@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
+import { OverlayTrigger, Popover } from 'react-bootstrap';
 import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
@@ -18,7 +19,7 @@ import {
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
   DomainState, ProjectTab, StakeholderEmailRecipientsModel,
-  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity
+  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity, DomainRoleMessage
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
@@ -26,10 +27,10 @@ import { CustomerEntity } from './Customers/Meros.Project.Customers';
 import { CustomersClient } from './Customers/CustomersClient';
 import { OrdersClient } from './Orders/OrdersClient';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
-import { AutoLine, FindOptionsAutocompleteConfig, PropertyRoute, TypeContext } from '@framework/Lines';
+import { AutoLine, EnumLine, FindOptionsAutocompleteConfig, PropertyRoute, TypeContext } from '@framework/Lines';
 import { SearchControl } from '@framework/Search';
 import { classes } from '@framework/Globals';
-import { useAPI } from '@framework/Hooks';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
@@ -43,6 +44,7 @@ import { Constructor } from '../../Framework/Signum/React/Constructor';
 import { getTypeInfos, Type } from '@framework/Reflection';
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 import { TypeBadge } from '../../Framework/Signum/React/Lines/AutoCompleteConfig';
+import { TypeAllowed, TypeAllowedBasic } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
 
 export namespace ProjectClient {
 
@@ -113,9 +115,9 @@ export namespace ProjectClient {
 
 
     DomainRoleOptions.register(d => d.project, ["Project"]);
-    DomainRoleOptions.register(d => d.member, ["Project", "Program", "Portfolio"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.portfolio, ["Portfolio"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.program, ["Program"]);
+    DomainRoleOptions.register(d => d.member, ["Project", "Program", "Portfolio"]);
 
     AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon aria-hidden={true} icon="users" color={green} />
     AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon aria-hidden={true} icon="users-slash" color={red} />
@@ -340,8 +342,22 @@ export namespace ProjectClient {
     export function getPropertyRoute(propertyRoute: PropertyRoute): Promise<PropertyRouteEntity | null> {
       return ajaxGet({ url: "/api/promt/propertyRoute?" + QueryString.stringify({ typeName: propertyRoute.parent!.rootType!.name, propertyPath: propertyRoute.propertyPath() }) });
     }
+
+    export function getAccessLevelHelp(): Promise<{ [key: string]: DomainRolePropertyHelp }> {
+      return ajaxGet({ url: `/api/promt/accessLevelHelp` });
+    }
   }
 
+  export interface DomainRolePropertyHelp {
+    propertyRoute: string;
+    types: { [typeName: string]: DomainRoleTypeHelp };
+  }
+
+  export interface DomainRoleTypeHelp {
+    cleanName: string;
+    niceName: string;
+    accessMapping: { [key: string]: TypeAllowedBasic };
+  }  
   export interface NotificationResult {
     overriden: boolean;
     receiveNotifications: boolean;
@@ -523,7 +539,8 @@ export namespace DomainRoleOptions {
     const levels: DomainLevel[] = levelsOrPr instanceof PropertyRoute ? domainLevels(levelsOrPr) : levelsOrPr;
     const accessPr = PropertyRoute.root(DomainRoleEntity).addLambda(field);
     accessRules[accessPr.toString()] = {
-      render: (ctx) => <AutoLine ctx={ctx.subCtx(field)} />,
+      //render: (ctx) => <AutoLine ctx={ctx.subCtx(field)} />,
+      render: (ctx, accessLevelData) => <AccessLevelLine ctx={ctx.subCtx(field)} accessLevelData={accessLevelData} />,
       clean: d => {
         var field = accessPr.member!.name.firstLower() as keyof DomainRoleEntity
         (d[field] as AccessLevel) = "None";
@@ -541,7 +558,7 @@ export namespace DomainRoleOptions {
     const levels: DomainLevel[] = levelsOrPr instanceof PropertyRoute ? domainLevels(levelsOrPr) : levelsOrPr;
     const accessPr = PropertyRoute.root(DomainRoleEntity).addMixin(mixin, field);
     accessRules[accessPr.toString()] = {
-      render: (ctx) => <AutoLine ctx={ctx.subCtx(mixin).subCtx(field)} />,
+      render: (ctx, accessLevelData) => <AccessLevelLine ctx={ctx.subCtx(mixin).subCtx(field)} accessLevelData={accessLevelData} />,
       clean: d => {
         var m = getMixin(d, mixin) as M;
         var field = accessPr.member!.name.afterLast(".").firstLower() as keyof M;
@@ -553,9 +570,36 @@ export namespace DomainRoleOptions {
   }
 }
 
+export function AccessLevelLine(p: { ctx: TypeContext<AccessLevel>, accessLevelData?: { [key: string]: ProjectClient.DomainRolePropertyHelp } }): React.ReactElement {
+
+  const forceUpdate = useForceUpdate();
+
+  return <EnumLine ctx={p.ctx} onChange={forceUpdate}
+    helpText={() => p.accessLevelData && <AffectedTypes propHelp={p.accessLevelData[p.ctx.propertyRoute!.toString()]} access={p.ctx.value} />}
+  />;
+
+}
+export function AffectedTypes(p: { propHelp: ProjectClient.DomainRolePropertyHelp, access: AccessLevel | null }): React.ReactElement {
+
+  function getColor(tab: TypeAllowedBasic | null | undefined) {
+    switch (tab) {
+
+      case "None": return "red";
+      case "Read": return "#FFAD00";
+      case "Write": return "green";
+      default: return undefined;
+    }
+  }
+
+  const affectedTypes = Object.values(p.propHelp.types)
+    .map(t => <span style={{ color: getColor(p.access && t.accessMapping[p.access]) }}>{t.niceName}</span>)
+    .joinHtml(", ");
+
+  return DomainRoleMessage.Affects0.niceToString().formatHtml(affectedTypes);
+}
 
 export interface AccessRule {
-  render: (dr: TypeContext<DomainRoleEntity>) => React.ReactElement;
+  render: (dr: TypeContext<DomainRoleEntity>, accessLevelData?: { [key: string]: ProjectClient.DomainRolePropertyHelp }) => React.ReactElement;
   isCompatible: (dr: DomainRoleEntity) => boolean;
   clean: (dr: DomainRoleEntity) => void;
 }

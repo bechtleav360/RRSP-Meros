@@ -203,7 +203,9 @@ public enum DomainRoleMessage
     Parent,
     Children,
     [Description("Not supported for {0}")]
-    NotSupportedFor0
+    NotSupportedFor0,
+    [Description("Affects: {0}")]
+    Affects0
 }
 
 public class MissingMembersModel : ModelEntity
