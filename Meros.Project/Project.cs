@@ -19,7 +19,7 @@ public class ProjectEntity : Entity, IDomainEntity
     [StringLengthValidator(Min = 3, MultiLine = true)]
     public string? Description { get; set; }
 
-    public ProjectState State { get; set; }
+    public DomainState State { get; set; }
 
     public ProjectPhase? Phase { get; set; }
 
@@ -52,7 +52,7 @@ public class ProjectEntity : Entity, IDomainEntity
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(Phase))
-            return (pi, Phase).IsSetOnlyWhen(State == ProjectState.Active);
+            return (pi, Phase).IsSetOnlyWhen(State == DomainState.Active);
 
         return base.PropertyValidation(pi);
     }
@@ -93,7 +93,7 @@ public enum ProjectAlertMessage
     _0HaveBeenRemovedAsMemberOfTarget,
 }
 
-public enum ProjectState
+public enum DomainState
 {
     Active, 
     Archived,
@@ -283,6 +283,8 @@ public interface IDomainEntity : IEntity
 {
     [Unit("€")]
     public decimal AverageDailyRate { get; set; }
+
+    public DomainState State { get; set; }
 }
 
 public enum ProjectClassificationType

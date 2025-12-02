@@ -17,7 +17,7 @@ import {
 
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
-  ProjectState, ProjectTab, StakeholderEmailRecipientsModel,
+  DomainState, ProjectTab, StakeholderEmailRecipientsModel,
   DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
@@ -236,7 +236,7 @@ export namespace ProjectClient {
         {
           pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
           token: ProjectEntity.token(a => a.state),
-          value: ProjectState.value("Active"),
+          value: DomainState.value("Active"),
         }
       ]
     });

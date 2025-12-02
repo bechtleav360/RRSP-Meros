@@ -127,7 +127,7 @@ public static class SynchronizationLogic
         SimpleTaskLogic.Register(DevelopmentTask.SyncProjects, stc =>
         {
             var toUpdate = (from t in Database.Query<ProjectEntity>()
-                            where t.State == ProjectState.Active && t.Mixin<DomainTaskMixin>().SyncIntegration != null
+                            where t.State == DomainState.Active && t.Mixin<DomainTaskMixin>().SyncIntegration != null
                             select t);
 
             if (toUpdate.IsEmpty())
