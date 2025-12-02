@@ -260,3 +260,17 @@ public static class DomainParentOperation
     public static readonly ExecuteSymbol<DomainParentEntity> Save;
     public static readonly DeleteSymbol<DomainParentEntity> Delete;
 }
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class DomainReportingParentEntity : Entity
+{
+    public Lite<IDomainEntity> Child { get; set; }
+    public Lite<IDomainEntity> Parent { get; set; }
+}
+
+[AutoInit]
+public static class DomainReportingParentOperation
+{
+    public static readonly ExecuteSymbol<DomainReportingParentEntity> Save;
+    public static readonly DeleteSymbol<DomainReportingParentEntity> Delete;
+}

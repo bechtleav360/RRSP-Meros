@@ -123,6 +123,7 @@ public static class PortfolioExtLogic
         PlanLevelColorConfigLogic.Start(sb);
         ProgramBusinessCaseLogic.Start(sb);
         ProgramCharterLogic.Start(sb);
+        DomainResponsibilityLogic.Start(sb);
     }
 
     public static void RegisterTypeConditions()

@@ -12,7 +12,10 @@ import {
   ProgramCharterEntity,
   InitiationRequestPropertyEntity,
   InitiationRequestQuery,
-  InitiationRequestMessage, 
+  InitiationRequestMessage,
+  DomainResponsibilityEntity,
+  DomainResponsibilityGroupEntity,
+  MemberResponsibilityEntity, 
 } from './Meros.PortfolioExt'
 import { Finder } from '../../Framework/Signum/React/Finder';
 import { getStatusColor } from '../Meros.StatusReport/StatusReportClient'
@@ -45,6 +48,7 @@ export namespace PortfolioExtClient {
     ChangeLogClient.registerChangeLogModule("Meros.Portfolio", () => import("./Changelog"));
 
     options.routes.push({ path: "/planOverview/:liteKey", element: <ImportComponent onImport={() => import("./Templates/PlanOverviewPage")} /> });
+    options.routes.push({ path: "/domainOrganizationalChart/:domainKey", element: <ImportComponent onImport={() => import("./Templates/DomainOrganizationalChartPage")} /> });
 
     Navigator.addSettings(new EntitySettings(PortfolioGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { isCreable: 'Never', modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl' }));
@@ -56,6 +60,9 @@ export namespace PortfolioExtClient {
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
     Navigator.addSettings(new EntitySettings(ProgramBusinessCaseEntity, m => import('./Templates/ProgramBusinessCase')));
     Navigator.addSettings(new EntitySettings(ProgramCharterEntity, m => import('./Templates/ProgramCharter')));
+    Navigator.addSettings(new EntitySettings(DomainResponsibilityEntity, m => import('./Templates/DomainResponsibility')));
+    Navigator.addSettings(new EntitySettings(DomainResponsibilityGroupEntity, m => import('./Templates/DomainResponsibilityGroup')));
+    Navigator.addSettings(new EntitySettings(MemberResponsibilityEntity, m => import('./Templates/MemberResponsibility')));
 
     Constructor.registerConstructor(InitiationRequestEntity, async props => {
       var from = props?.fromDomain;
@@ -417,6 +424,10 @@ export namespace PortfolioExtClient {
     export function getCustomProperties(lite: Lite<IDomainEntity>): Promise<InitiationRequestPropertyEntity[]> {
       return ajaxGet({ url: `/api/domain/customProperties/${liteKey(lite)}` });
     }
+
+    export function getReportingParentsInfo(lite: Lite<IDomainEntity>): Promise<ReportingParentInfo[]> {
+      return ajaxGet({ url: `/api/domain/reportingParents/${liteKey(lite)}` });
+    }
   }
 
   export function askDeclineReason(): Promise<string | undefined> {
@@ -520,4 +531,11 @@ export interface PlanOverviewInfo {
   milestones: MilestoneEntity[];
   projectPlan: Lite<ProjectPlanEntity> | null;
   depth: number;
+}
+
+export interface ReportingParentInfo {
+  parent: Lite<IDomainEntity>;
+  name: string;
+  responsible: string;
+  directParent: boolean;
 }

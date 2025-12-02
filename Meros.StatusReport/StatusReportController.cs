@@ -25,11 +25,24 @@ public class StatusReportController : ControllerBase
                     Domain = a.Child,
                     StatusReport = a.Child.Entity.StatusReports().Where(a => a.ReportDate <= date).OrderByDescending(a => a.ReportDate).FirstOrDefault(),
                     MaxReportDate = (DateOnly?)a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ReportDate,
-                    MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite()
+                    MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite(),
+                    IsReportingChild = false,
                 })
                 .ToList();
 
-            return result;
+            var reportingChilds = Database.Query<DomainReportingParentEntity>()
+                .Where(a => a.Parent.Is(parentDomain))
+                .Select(a => new ChildProjectStatusReport
+                {
+                    Domain = a.Child,
+                    StatusReport = a.Child.Entity.StatusReports().Where(a => a.ReportDate <= date).OrderByDescending(a => a.ReportDate).FirstOrDefault(),
+                    MaxReportDate = (DateOnly?)a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ReportDate,
+                    MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite(),
+                    IsReportingChild = true
+                })
+                .ToList();
+
+            return result.Concat(reportingChilds).ToList();
         }
     }
 }
@@ -40,4 +53,5 @@ public class ChildProjectStatusReport
     public StatusReportEntity? StatusReport { get; set; }
     public DateOnly? MaxReportDate { get; set; }
     public Lite<StatusReportEntity>? MaxReport { get; set; }
+    public bool IsReportingChild { get; set; }
 }
