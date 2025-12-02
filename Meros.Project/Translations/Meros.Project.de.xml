@@ -82,10 +82,19 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="DomainReportingParentEntity" Description="übergeordnete Bereich für die Berichterstattung" PluralDescription="Übergeordnete Bereiche" Gender="m">
+    <Member Name="Child" Description="Kind" />
+    <Member Name="Parent" Description="Elternteil" />
+  </Type>
+  <Type Name="DomainReportingParentOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="DomainRoleBillingMixin">
     <Member Name="Billing" Description="Abrechnung" />
   </Type>
   <Type Name="DomainRoleEntity" Description="Domänenrolle">
+    <Member Name="IsSteeringCommittee" Description="Ist Lenkungsausschuss" />
     <Member Name="Level" Description="Niveau" />
     <Member Name="Member" Description="Mitglied" />
     <Member Name="Name" Description="Name" />
@@ -110,6 +119,10 @@
   <Type Name="DomainRolePortfolioMixin">
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="Program" Description="Programm" />
+  </Type>
+  <Type Name="DomainState" Description="Domänenzustand">
+    <Member Name="Active" Description="Aktiv" />
+    <Member Name="Archived" Description="Archiviert" />
   </Type>
   <Type Name="ExternalBillableConceptEntity" Description="externes abrechenbare Konzept" PluralDescription="Externe abrechenbare Konzepte" Gender="n">
     <Member Name="Attachment" Description="Anhang" />
@@ -146,6 +159,7 @@
   </Type>
   <Type Name="IDomainEntity">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="State" Description="Zustand" />
   </Type>
   <Type Name="IDomainMember">
     <Member Name="Abbreviation" Description="Abkürzung" />
@@ -351,6 +365,7 @@
     <Member Name="Reporting" Description="Berichtend" />
     <Member Name="Responsible" Description="Verantwortlich" />
     <Member Name="StartYear" Description="Startjahr" />
+    <Member Name="State" Description="Zustand" />
     <Member Name="SteeringCommittee" Description="Lenkungsausschuss" />
     <Member Name="StrategicAlignment" Description="Strategische Ausrichtung" />
     <Member Name="Type" Description="Typ" />
@@ -369,6 +384,7 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PortfolioMessage">
+    <Member Name="ActivePortfolios" Description="Aktive Portfolios" />
     <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
     <Member Name="Components" Description="Komponenten" />
     <Member Name="EndDate" Description="Enddatum" />
@@ -385,7 +401,9 @@
     <Member Name="StartDate" Description="Startdatum" />
   </Type>
   <Type Name="PortfolioOperation">
+    <Member Name="Archive" Description="Archiv" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PortfolioQuery">
@@ -418,9 +436,15 @@
     <Member Name="PlannedEndDate" Description="Geplantes Enddatum" />
     <Member Name="PlannedStartDate" Description="Geplantes Startdatum" />
     <Member Name="Portfolio" Description="Portfolio" />
+    <Member Name="State" Description="Zustand" />
+  </Type>
+  <Type Name="ProgramMessage">
+    <Member Name="ActivePrograms" Description="Aktive Programme" />
   </Type>
   <Type Name="ProgramOperation">
+    <Member Name="Archive" Description="Archiv" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProgressType">
@@ -639,10 +663,6 @@
   <Type Name="ProjectPositionOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectState" Description="Projektstatus">
-    <Member Name="Active" Description="Aktiv" />
-    <Member Name="Archived" Description="Archiviert" />
   </Type>
   <Type Name="ProjectTab">
     <Member Name="Billing" Description="Abrechnung" />

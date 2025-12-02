@@ -138,7 +138,7 @@ public partial class JIRASynchronizer
     {
         JiraBoardList boardList = await GetJson<JiraBoardList>(baseURL + "/rest/agile/1.0/board");
 
-        boardList.Values = boardList.Values.Where(b => b.Location!.ProjectName == project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName).ToList();
+        boardList.Values = boardList.Values.Where(b => b.Location!.ProjectName == project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.ProjectName).ToList();
 
         return boardList;
     }

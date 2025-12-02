@@ -12,6 +12,54 @@
     <Member Name="High" Description="Hoch" />
     <Member Name="Public" Description="Öffentlich" />
   </Type>
+  <Type Name="DomainResponsibilityEntity" Description="Domänenverantwortung" PluralDescription="Domänenverantwortlichkeiten">
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="DomainLevel" Description="Domain-Ebene" />
+    <Member Name="DutyDescription" Description="Dienstbeschreibung" />
+    <Member Name="IconName" Description="Symbolname" />
+    <Member Name="Level" Description="Ebene" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="OnlyOneMember" Description="Nur ein Mitglied" />
+    <Member Name="ShortName" Description="Kurzname" />
+  </Type>
+  <Type Name="DomainResponsibilityGroupEntity" Description="Domänenverantwortungsgruppe" PluralDescription="Domänenverantwortlichkeitsgruppen">
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="DomainResponsibilityGroupOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DomainResponsibilityLevel" Description="Domänenverantwortungsebene">
+    <Member Name="AdministrativeLevel" Description="Verwaltungsebene" />
+    <Member Name="ControlLevel" Description="Kontrollebene" />
+    <Member Name="ExecutionLevel" Description="Ausführungsebene" />
+    <Member Name="ManagementLevel" Description="Managementebene" />
+    <Member Name="SteeringLevel" Description="Lenkungsebene" />
+  </Type>
+  <Type Name="DomainResponsibilityMessage">
+    <Member Name="_0ManagementLevelOptional" Description="{0} Managementebene (optional)" />
+    <Member Name="Add0ForReportingTo" Description="Füge {0} zum Melden hinzu" />
+    <Member Name="AdditionallyReportToTheFollowing0" Description="Berichten Sie zusätzlich an die folgenden {0}" />
+    <Member Name="AGB" Description="AGB" />
+    <Member Name="AppropriateDecisionMakingBody" Description="Geeignete Entscheidungsinstanz" />
+    <Member Name="ConsolidatesProjectReportsFor0" Description="Konsolidiert Projektberichte für {0}" />
+    <Member Name="GroupSelection" Description="Gruppenauswahl" />
+    <Member Name="Level" Description="Ebene" />
+    <Member Name="LevelShouldNotBeManagementLevel" Description="Ebene sollte nicht die Managementebene sein" />
+    <Member Name="MakesStrategicDecisions" Description="Trifft strategische Entscheidungen" />
+    <Member Name="OnlyActivateIfProjectStatusReportsAreToBePublished" Description="Nur aktivieren, wenn die Projektstatusberichte veröffentlicht werden sollen" />
+    <Member Name="Optional" Description="Optional" />
+    <Member Name="PMFlex0OrganizationalChart" Description="PMFlex {0} Organigramm" />
+    <Member Name="RemoveMemberFromRole" Description="Mitglied aus der Rolle entfernen" />
+    <Member Name="RemoveParent" Description="Elternteil entfernen" />
+    <Member Name="SelectTheGroupThatThisMemberBelongsTo" Description="Wählen Sie die Gruppe aus, zu der dieses Mitglied gehört" />
+    <Member Name="StrategicDecisionsAndInvestments" Description="Strategische Entscheidungen und Investitionen" />
+  </Type>
+  <Type Name="DomainResponsibilityOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="DomainRolePortfolioExtMixin">
     <Member Name="Composition" Description="Zusammensetzung" />
     <Member Name="Definition" Description="Definition" />
@@ -127,6 +175,15 @@
   <Type Name="InitRequestPropertyOptionEmbedded" Description="Initiierungsantrag-Eigenschaftsoption">
     <Member Name="DisplayName" Description="Anzeigename" />
     <Member Name="Key" Description="Schlüssel" />
+  </Type>
+  <Type Name="MemberResponsibilityEntity" Description="Verantwortung der Mitglieder" PluralDescription="Verantwortlichkeiten der Mitglieder" Gender="f">
+    <Member Name="Member" Description="Mitglied" />
+    <Member Name="Responsibility" Description="Verantwortung" />
+    <Member Name="ResponsibilityGroup" Description="Verantwortlichkeitsgruppe" />
+  </Type>
+  <Type Name="MemberResponsibilityOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PlannedBudgetEntity" Description="geplante Budget" PluralDescription="Geplante Budgets" Gender="n">
     <Member Name="BudgetAmount" Description="Betrag des Budgets" />
@@ -341,6 +398,10 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="PrioritzeProjects" Description="Projekte priorisieren" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ReportingParentQuery">
+    <Member Name="Portfolios" Description="Portfolios" />
+    <Member Name="Programs" Description="Programme" />
   </Type>
   <Type Name="StatusReportExtraOperation">
     <Member Name="AddMilestoneToProjectStatusReport" Description="Meilenstein zum Projektstatusbericht hinzufügen" />

@@ -11,6 +11,8 @@ public class ProgramEntity : Entity, IDomainEntity
 
     public Lite<UserEntity>? Manager { get; set; }
 
+    public DomainState State { get; set; }
+
     public ProjectPhase? Phase { get; set; }
 
     public DateOnly? PlannedStartDate { get; set; }
@@ -37,6 +39,8 @@ public class ProgramEntity : Entity, IDomainEntity
 [AutoInit]
 public static class ProgramOperation
 {
+    public static readonly ExecuteSymbol<ProgramEntity> Archive;
+    public static readonly ExecuteSymbol<ProgramEntity> Reactivate;
     public static readonly ExecuteSymbol<ProgramEntity> Save;
     public static readonly DeleteSymbol<ProgramEntity> Delete;
 }

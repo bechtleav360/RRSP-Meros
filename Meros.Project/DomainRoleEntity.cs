@@ -12,7 +12,7 @@ public class DomainRoleEntity : Entity
     public string Name { get; set; }
 
     public DomainLevel Level { get; set; }
-
+    public bool IsSteeringCommittee { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
 
     public AccessLevel Project { get; set; }
@@ -202,7 +202,9 @@ public enum DomainRoleMessage
     Parent,
     Children,
     [Description("Not supported for {0}")]
-    NotSupportedFor0
+    NotSupportedFor0,
+    [Description("Affects: {0}")]
+    Affects0
 }
 
 public class MissingMembersModel : ModelEntity

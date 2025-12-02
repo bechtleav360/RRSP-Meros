@@ -21,8 +21,8 @@ public partial class JIRASynchronizer
     {
         this.project = proj.Retrieve();
 
-        this.baseURL = project.Mixin<DomainTaskMixin>().SyncIntegration!.Url;
-        this.Domain = project.Mixin<DomainTaskMixin>().SyncIntegration!.Domain ?? "bechtle.com";
+        this.baseURL = project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.Url;
+        this.Domain = project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.Domain ?? "bechtle.com";
 
         this.currentSyncState = new SyncState();
 
@@ -51,7 +51,7 @@ public partial class JIRASynchronizer
         try
         {
             List<JiraProject> projectList = GetJson<List<JiraProject>>(baseURL + "/rest/api/2/project").Result;
-            this.JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName);
+            this.JiraProject = projectList.SingleEx(p => p.Name == this.project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.ProjectName);
 
             var result = 0;
             result += SyncMembers();

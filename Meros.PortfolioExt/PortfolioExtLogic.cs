@@ -123,6 +123,7 @@ public static class PortfolioExtLogic
         PlanLevelColorConfigLogic.Start(sb);
         ProgramBusinessCaseLogic.Start(sb);
         ProgramCharterLogic.Start(sb);
+        DomainResponsibilityLogic.Start(sb);
 
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Read) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (PortfolioRelationshipEntity pr) => pr.Source.Entity.PolyInCondition(DomainCondition.Domain_Write) && pr.Target.Entity.PolyInCondition(DomainCondition.Domain_Write));

@@ -8,6 +8,8 @@ public class PortfolioEntity : Entity, IDomainEntity
     [StringLengthValidator(Max = 100), UniqueIndex]
     public string Name { get; set; }
 
+    public DomainState State { get; set; }
+
     public PortfolioType Type { get; set; }
 
     public Lite<PortfolioEntity>? ParentPortfolio { get; set; }
@@ -56,6 +58,8 @@ public class PortfolioEntity : Entity, IDomainEntity
 [AutoInit]
 public static class PortfolioOperation
 {
+    public static readonly ExecuteSymbol<PortfolioEntity> Archive;
+    public static readonly ExecuteSymbol<PortfolioEntity> Reactivate;
     public static readonly ExecuteSymbol<PortfolioEntity> Save;
     public static readonly DeleteSymbol<PortfolioEntity> Delete;
 }
@@ -99,6 +103,11 @@ public enum PortfolioQuery
     Domains,
 }
 
+public enum ProgramMessage
+{ 
+    ActivePrograms,
+}
+
 public enum PortfolioMessage
 {
     Overview,
@@ -114,7 +123,8 @@ public enum PortfolioMessage
     ProgramModuleIsNotUsableInProjectDomain,
     PortfolioModuleIsOnlyUsableInPortfolioDomain,
     StartDate,
-    EndDate
+    EndDate,
+    ActivePortfolios
 }
 
 public class PortfolioLiteModel : ModelEntity
@@ -189,4 +199,18 @@ public static class DomainParentOperation
 {
     public static readonly ExecuteSymbol<DomainParentEntity> Save;
     public static readonly DeleteSymbol<DomainParentEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
+public class DomainReportingParentEntity : Entity
+{
+    public Lite<IDomainEntity> Child { get; set; }
+    public Lite<IDomainEntity> Parent { get; set; }
+}
+
+[AutoInit]
+public static class DomainReportingParentOperation
+{
+    public static readonly ExecuteSymbol<DomainReportingParentEntity> Save;
+    public static readonly DeleteSymbol<DomainReportingParentEntity> Delete;
 }

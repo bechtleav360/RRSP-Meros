@@ -201,7 +201,7 @@ public static class RiskLogic
 
         MilestoneLogic.CreateRisk = e => 
         {
-            if (e.Mixin<MilestoneRiskMixin>().AddToRisk && e.MilestoneRisk() == null)
+            if (e.Mixin<MilestoneRiskMixin>().AddToRisk && (e.IsNew || e.MilestoneRisk() == null))
             {
                 e.Save();
                 e.ConstructFrom(RiskOperation.CreateRiskFromMilestone);

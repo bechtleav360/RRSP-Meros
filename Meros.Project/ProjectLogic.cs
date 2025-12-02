@@ -68,8 +68,9 @@ public static class ProjectLogic
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> ActiveProjects(this UserEntity e) =>
-        As.Expression(() => e.Domains().Where(d => d is ProjectEntity && ((ProjectEntity)d).State == ProjectState.Active).Select(d => (ProjectEntity)d));
-
+        As.Expression(() => e.Domains().Where(d => d is ProjectEntity && ((ProjectEntity)d).State == DomainState.Active).Select(d => (ProjectEntity)d));
+    
+  
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
@@ -176,7 +177,7 @@ public static class ProjectLogic
         return ProjectCache.Value.GetOrThrow(project);
     }
 
-    public class ProjectGraph : Graph<ProjectEntity, ProjectState>
+    public class ProjectGraph : Graph<ProjectEntity, DomainState>
     {
         public static void Register()
         {
@@ -184,8 +185,8 @@ public static class ProjectLogic
 
             new Execute(ProjectOperation.Save)
             {
-                FromStates = { ProjectState.Active },
-                ToStates = { ProjectState.Active },
+                FromStates = { DomainState.Active },
+                ToStates = { DomainState.Active },
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (proj, _) => 
@@ -196,29 +197,29 @@ public static class ProjectLogic
 
             new Execute(ProjectOperation.Archive)
             {
-                FromStates = { ProjectState.Active },
-                ToStates = { ProjectState.Archived },
+                FromStates = { DomainState.Active },
+                ToStates = { DomainState.Archived },
                 Execute = (proj, _) =>
                 {
-                    proj.State = ProjectState.Archived;
+                    proj.State = DomainState.Archived;
                     proj.Phase = null;
                 },
             }.Register();
 
             new Execute(ProjectOperation.Reactivate)
             {
-                FromStates = { ProjectState.Archived },
-                ToStates = { ProjectState.Active },
+                FromStates = { DomainState.Archived },
+                ToStates = { DomainState.Active },
                 Execute = (proj, _) =>
                 {
-                    proj.State = ProjectState.Active;
+                    proj.State = DomainState.Active;
                     proj.Phase = ProjectPhase.Closing;
                 },
             }.Register();
 
             new Delete(ProjectOperation.Delete)
             {
-                FromStates = { ProjectState.Archived },
+                FromStates = { DomainState.Archived },
                 Delete = (e, _) =>
                 {
                     NotificationConfigLogic.DeleteAllConfigs(e.ToLite());
@@ -228,7 +229,7 @@ public static class ProjectLogic
 
             new Delete(ProjectOperation.DeleteWithAlternative)
             {
-                FromStates = { ProjectState.Archived },
+                FromStates = { DomainState.Archived },
                 Delete = (toDelete, args) =>
                 {
                     NotificationConfigLogic.DeleteAllConfigs(toDelete.ToLite());

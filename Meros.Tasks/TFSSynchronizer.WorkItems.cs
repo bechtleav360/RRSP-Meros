@@ -24,7 +24,7 @@ public partial class TFSSynchronizer
         {
             Query = "SELECT [State], [Title], [Tags] " +
                     "FROM WorkItems " +
-                    "WHERE [System.TeamProject] = '" + project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName + "' " +
+                    "WHERE [System.TeamProject] = '" + project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.ProjectName + "' " +
                     $"AND [System.ChangedDate] >= '{minDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
                     $"AND [System.ChangedDate] <= '{maxDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}' " +
             "ORDER BY [State] Asc, [Changed Date] Desc"
@@ -121,7 +121,7 @@ public partial class TFSSynchronizer
 
         if (errors.Any())
         {
-            var sync = this.project.Mixin<DomainTaskMixin>().SyncIntegration!;
+            var sync = this.project.Mixin<DomainSynchronizationMixin>().SyncIntegration!;
 
             throw new InvalidOperationException("There are some Areas associated with many Teams:\n" +
                 errors.ToString("\n") +
@@ -330,8 +330,8 @@ public partial class TFSSynchronizer
                 var inOtherProjects = newTasks.Chunk(200)
                     .SelectMany(ch => Database.Query<TaskEntity>()
                         .Where(t => 
-                        ((Entity)t.Domain.Entity).Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS && 
-                        ((Entity)t.Domain.Entity).Mixin<DomainTaskMixin>().SyncIntegration!.Url == this.project.Mixin<DomainTaskMixin>().SyncIntegration!.Url && 
+                        ((Entity)t.Domain.Entity).Mixin<DomainSynchronizationMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS && 
+                        ((Entity)t.Domain.Entity).Mixin<DomainSynchronizationMixin>().SyncIntegration!.Url == this.project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.Url && 
                         ch.Contains(t.TaskNumber))
                         .Select(t => new { Task = t, Comments = t.Comments().ToList(), Attachments = t.Attachments().ToList() })
                         .ToList()
