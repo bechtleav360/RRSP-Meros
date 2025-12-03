@@ -137,7 +137,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
           {ProjectEntity.isLite(ctx.value.domain) && <EntityCombo ctx={ctx3.subCtx(w => w.customer)} findOptions={{
             queryName: CustomerEntity,
-            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
+            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
           }} />}
 
         </div>
