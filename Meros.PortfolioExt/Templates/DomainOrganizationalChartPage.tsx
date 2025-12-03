@@ -127,7 +127,7 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
               <Droppable droppableId="members">
                 {(provided) => (
                   <div ref={provided.innerRef} {...provided.droppableProps}>
-                    {members?.filter(m => !membersRes?.some(mr => is(mr.member, m))).map((m, i) =>
+                    {members?.map((m, i) =>
                       <MemberCard key={i} member={m} index={m.id as number} />
                     )}
                     {provided.placeholder}
@@ -196,10 +196,18 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
           </div>
         </div>
       </DragDropContext>
-      <button className='btn btn-sm btn-secondary mt-2' onClick={e => {
-        e.preventDefault();
-        Finder.explore({ queryName: DomainResponsibilityGroupEntity, filterOptions: [{ token: DomainResponsibilityGroupEntity.token(g => g.domain), value: domain, frozen: true }] });
-      }}><FontAwesomeIcon icon='gear' className='me-1' />{DomainResponsibilityGroupEntity.nicePluralName()}</button>
+
+      <div className="row">
+        <div className="col-sm-2">
+        </div>
+        <div className="col-sm-10">
+          <button className='btn btn-sm btn-primary my-3' onClick={e => {
+            e.preventDefault();
+            Finder.explore({ queryName: DomainResponsibilityGroupEntity, filterOptions: [{ token: DomainResponsibilityGroupEntity.token(g => g.domain), value: domain, frozen: true }] });
+          }}><FontAwesomeIcon icon='gear' className='me-1' />{DomainResponsibilityGroupEntity.nicePluralName()}</button>
+        </div>
+      </div>
+
     </div>
   );
 }
