@@ -23,10 +23,10 @@ public partial class GitLabSynchronizer
     {
         this.project = proj.Retrieve();
 
-        this.baseURL = project.Mixin<DomainTaskMixin>().SyncIntegration!.Url;
-        this.Domain = project.Mixin<DomainTaskMixin>().SyncIntegration!.Domain ?? "bechtle.com";
-        this.GroupId = project.Mixin<DomainTaskMixin>().SyncIntegration!.GroupId!.Value;
-        this.EpicId = project.Mixin<DomainTaskMixin>().SyncIntegration!.EpicInternalId!.Value;
+        this.baseURL = project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.Url;
+        this.Domain = project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.Domain ?? "bechtle.com";
+        this.GroupId = project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.GroupId!.Value;
+        this.EpicId = project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.EpicInternalId!.Value;
 
         this.currentSyncState = new SyncState();
 
@@ -49,7 +49,7 @@ public partial class GitLabSynchronizer
         try
         {
             List<GitLabProject> projectList = GetJson<List<GitLabProject>>(baseURL + "/api/v4/projects?membership=true").Result;
-            this.GitLabProject = projectList.SingleEx(p => p.Name == this.project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName);
+            this.GitLabProject = projectList.SingleEx(p => p.Name == this.project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.ProjectName);
 
             var result = 0;
             result += SyncMembers();

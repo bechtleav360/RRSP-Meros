@@ -156,7 +156,9 @@ public static class RiskLogic
         getRiskManagementPercentReportTemplate = getRiskManagementPercentReportTemplateConfig;
         getRiskManagementReportTemplate = getRiskManagementReportTemplateConfig;
 
-        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainRiskMixin));
+
+        foreach (var type in sb.Schema.FindImplementations((RiskEntity r) => r.Domain).Types)
+            MixinDeclarations.AssertDeclared(type, typeof(DomainRiskMixin));
 
         MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
         MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
@@ -199,7 +201,7 @@ public static class RiskLogic
 
         MilestoneLogic.CreateRisk = e => 
         {
-            if (e.Mixin<MilestoneRiskMixin>().AddToRisk && e.MilestoneRisk() == null)
+            if (e.Mixin<MilestoneRiskMixin>().AddToRisk && (e.IsNew || e.MilestoneRisk() == null))
             {
                 e.Save();
                 e.ConstructFrom(RiskOperation.CreateRiskFromMilestone);
@@ -288,10 +290,8 @@ public static class RiskLogic
                 e.Template,
                 e.OnlyPercentTemplate
             });
-    }
 
-    public static void RegisterTypeConditions()
-    {
+
         DomainRoleLogic.RegisterDomain<RiskEntity>(r => r.Domain, dr => dr.Mixin<DomainRoleRiskMixin>().Risk);
         DomainRoleLogic.RegisterDomain<RiskTemplateEntity>(rt => rt.Domain, dr => dr.Mixin<DomainRoleRiskMixin>().Risk);
     }

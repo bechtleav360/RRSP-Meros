@@ -1,4 +1,5 @@
 using Meros.Project;
+using Signum.Authorization.Rules;
 
 namespace Meros.PlanningProject.PSC;
 
@@ -68,6 +69,12 @@ public static class ServiceLogic
                 }
             },
         }.Register();
+
+        DomainRoleLogic.RegisterDomain<ServiceEntity>(ps => ps.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+
+        TypeConditionLogic.Register(DomainCondition.Domain_Read, (ServiceTemplateEntity st) => st.Domain != null && st.Domain.Entity.MyMember()!.Role!.Entity.Mixin<DomainRolePlanningMixin>().Planning != AccessLevel.None);
+        TypeConditionLogic.Register(DomainCondition.Domain_Write, (ServiceTemplateEntity st) => st.Domain != null && st.Domain.Entity.MyMember()!.Role!.Entity.Mixin<DomainRolePlanningMixin>().Planning >= AccessLevel.Write);
+        TypeConditionLogic.Register(DomainCondition.Domain_Admin, (ServiceTemplateEntity st) => st.Domain != null && st.Domain.Entity.MyMember()!.Role!.Entity.Mixin<DomainRolePlanningMixin>().Planning >= AccessLevel.Admin);
     }
 
     public class ServiceGraph : Graph<ServiceEntity>

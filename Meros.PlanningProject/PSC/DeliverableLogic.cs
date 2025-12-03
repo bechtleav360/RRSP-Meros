@@ -1,3 +1,5 @@
+using Meros.Project;
+
 namespace Meros.PlanningProject.PSC;
 
 public static class DeliverableLogic
@@ -18,6 +20,8 @@ public static class DeliverableLogic
                 e.Domain,
             });
         DeliverableGraph.Register();
+
+        DomainRoleLogic.RegisterDomain<DeliverableEntity>(pd => pd.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
     }
 
     public class DeliverableGraph : Graph<DeliverableEntity>

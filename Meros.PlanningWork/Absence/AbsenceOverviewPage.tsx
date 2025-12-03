@@ -18,7 +18,6 @@ import { AccessibleTable } from '../../../Framework/Signum/React/Basics/Accessib
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 import { AbsenceOverviewModel, ResourcePlanMessage } from '../DayPlan/Meros.PlanningWork.DayPlan'
 import { AbsenceTimeEntity, AbsenceTimeMessage, AbsenceTimeState } from './Meros.PlanningWork.Absence'
-import { PlanningClient } from '../PlanningClient'
 import { AbsenceClient, UserAbsence } from './AbsenceClient'
 
 export default function AbsenceOverviewPage(): React.JSX.Element | string {

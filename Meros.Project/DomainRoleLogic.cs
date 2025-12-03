@@ -159,9 +159,13 @@ public static class DomainRoleLogic
 
             return UserEntity.Current.GetMembers().Where(a => a.Key.EntityType == domainType && dqc.IsAllowed(a.Value.Role!.RetrieveFromCache())).Select(a => (Lite<Entity>)a.Key).ToList();
         };
+
+        DomainRoleLogic.RegisterDomain<MemberEntity>(m => m.Domain, dr => dr.Member, compile: true);
+        DomainRoleLogic.RegisterDomain<ExternalMemberEntity>(em => em.Domain, dr => dr.Member);
+        DomainRoleLogic.RegisterDomains<UserEntity>(u => u.Domains().Select(p => p.ToLite()), dr => dr.Project, overridePr: PropertyRoute.Construct((MemberEntity p) => p.Domain), getDomainsFunc: u => u.ToLite().GetMembers().Select(a => a.Value.Domain));
     }
 
-    
+
     public static MemberEntity? GetMyMember(this Lite<IDomainEntity> domain)
     {
         FrozenDictionary<Lite<IDomainEntity>, MemberEntity> dic = GetMembers(UserEntity.Current);
@@ -232,7 +236,7 @@ public static class DomainRoleLogic
             TypeConditionLogic.Register<T>(typeCondition, e => getDomains.Evaluate(e).Any(d => (AccessLevel?)getAccessLevel.Evaluate(d.Entity.MyMember()!.Role!.Entity) == accessLevel));
     }
 
-    public static void RegisterParentsDomain<T>(TypeConditionSymbol typeCondition,
+    public static void RegisterDomainByParents<T>(
         Expression<Func<T, Lite<IDomainEntity>>> getDomain,
         Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
         bool compile)
@@ -244,32 +248,29 @@ public static class DomainRoleLogic
             var compiledAccessLevel = getAccessLevel.Compile();
             var compiledDomain = getDomain.Compile();
 
-            TypeConditionLogic.Register<T>(typeCondition,
-                e => getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember() != null &&
-                getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity) != AccessLevel.None,
+            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
+                e => ((AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None ||
+                    getDomain.Evaluate(e).Entity.ReportingParents().Any(rp => ((AccessLevel?)getAccessLevel.Evaluate(rp!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None),
                 e =>
                 {
-                    var parent = compiledDomain(e).Parent();
-                    if (parent == null)
-                        return false;
+                    var domain = compiledDomain(e);
+                    List<MemberEntity?> members = [
+                         domain.Parent()?.GetMyMember(),
+                         ..domain.ReportingParents().Select(a=>a.GetMyMember())
+                    ];
 
-                    var member = parent.GetMyMember();
-                    if (member == null)
-                        return false;
-
-                    return compiledAccessLevel(member.Role!.RetrieveFromCache()) != AccessLevel.None;
+                    return members.NotNull().Any(m => compiledAccessLevel(m.Role!.RetrieveFromCache()) != AccessLevel.None);
                 });
         }
         else
         {
             TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
-            e => getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember() != null &&
-                getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity) != AccessLevel.None);
+                e => ((AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None ||
+                    getDomain.Evaluate(e).Entity.ReportingParents().Any(rp => ((AccessLevel?)getAccessLevel.Evaluate(rp!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None));
         }
     }
 
-    public static void RegisterChildrenDomain<T>(TypeConditionSymbol typeCondition,
-    Expression<Func<T, Lite<IDomainEntity>>> getDomain,
+    public static void RegisterDomainByChildren<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain,
     Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
     bool compile)
     where T : Entity
@@ -280,7 +281,7 @@ public static class DomainRoleLogic
             var compiledAccessLevel = getAccessLevel.Compile();
             var compiledDomain = getDomain.Compile();
 
-            TypeConditionLogic.Register<T>(typeCondition,
+            TypeConditionLogic.Register<T>(DomainCondition.ByChildrenDomain,
                 e => getDomain.Evaluate(e).Children().Any(c => c.Entity.MyMember() != null &&
                     getAccessLevel.Evaluate(c.Entity.MyMember()!.Role!.Entity) != AccessLevel.None),
                 e =>
@@ -293,7 +294,7 @@ public static class DomainRoleLogic
         }
         else
         {
-            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
+            TypeConditionLogic.Register<T>(DomainCondition.ByChildrenDomain,
             e => getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember() != null &&
                 getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity) != AccessLevel.None);
         }
@@ -317,6 +318,7 @@ public static class DomainRoleLogic
 
         domainQueryContext.Add(typeof(T), new DomainQueryContext
         {
+            AccessLevelPropertyRoute = PropertyRoute.Construct(getAccessLevel),
             IsAllowed = dr =>
             {
                 var ta = TypeAuthLogic.GetAllowed(typeof(T));
@@ -356,9 +358,16 @@ public static class DomainRoleLogic
     {
         public Implementations Implementations;
         public Func<DomainRoleEntity, bool> IsAllowed;
+
+        public PropertyRoute AccessLevelPropertyRoute;
     }
 
     static Dictionary<Type, DomainQueryContext> domainQueryContext = new Dictionary<Type, DomainQueryContext>();
+
+    public static Dictionary<PropertyRoute, List<Type>> GetAffectedTypesByProperty()
+    {
+        return domainQueryContext.GroupToDictionary(a => a.Value.AccessLevelPropertyRoute, a => a.Key);
+    }
 
     public static void RegisterDomain<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, bool compile = false, PropertyRoute? overridePr = null,
         Func<T, Lite<IDomainEntity>>? getDomainFunc = null)

@@ -291,6 +291,28 @@
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
   </Type>
+  <Type Name="MyPortfoliosMessage">
+    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="Items" Description="Artikel" />
+    <Member Name="NeedsAttention" Description="Erfordert Aufmerksamkeit" />
+    <Member Name="PortfolioDashboardNotFound" Description="Portfolio-Dashboard nicht gefunden" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
+    <Member Name="ViewDetail" Description="Details anzeigen" />
+    <Member Name="YourPortfolios" Description="Ihre Portfolios" />
+    <Member Name="YourRole" Description="Ihre Rolle" />
+  </Type>
+  <Type Name="MyProgramsMessage">
+    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="Items" Description="Artikel" />
+    <Member Name="NeedsAttention" Description="Erfordert Aufmerksamkeit" />
+    <Member Name="ProgramDashboardNotFound" Description="Programm-Dashboard nicht gefunden" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
+    <Member Name="ViewDetail" Description="Details anzeigen" />
+    <Member Name="YourPrograms" Description="Ihre Programme" />
+    <Member Name="YourRole" Description="Ihre Rolle" />
+  </Type>
   <Type Name="MyProjectsMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
     <Member Name="GoodAfternoon0" Description="Guten Nachmittag, {0}!" />
@@ -301,7 +323,7 @@
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ProjectDashboardNotFound" Description="Projekt-Dashboard nicht gefunden" />
     <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
-    <Member Name="ViewDetail" Description="Detail ansehen" />
+    <Member Name="ViewDetail" Description="Details anzeigen" />
     <Member Name="YourProjects" Description="Ihre Projekte" />
     <Member Name="YourRole" Description="Ihre Rolle" />
   </Type>

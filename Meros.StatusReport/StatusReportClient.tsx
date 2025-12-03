@@ -159,6 +159,7 @@ export namespace StatusReportClient {
     statusReport?: StatusReportEntity;
     maxReportDate?: string;
     maxReport?: Lite<StatusReportEntity>;
+    isReportingChild: boolean;
   }
 
   export namespace Options {

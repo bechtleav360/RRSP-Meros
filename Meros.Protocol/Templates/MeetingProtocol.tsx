@@ -5,7 +5,7 @@ import { JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Sig
 import { Finder } from '@framework/Finder';
 import { Operations } from '@framework/Operations';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointEntity, MeetingProtocolOperation, ProjectProtocolMixin, ProtocolModel } from '../Meros.Protocol';
+import { AgendaPointEmbedded, ParticipantEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointEntity, MeetingProtocolOperation, DomainProtocolMixin, ProtocolModel } from '../Meros.Protocol';
 import { MultiFileLine } from '@extensions/Signum.Files/Files';
 import { HTMLEditorHelp } from '../ProtocolClient';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -27,7 +27,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
   var projectSetting = useAPI(() => ProjectEntity.isLite(p.ctx.value.domain) == false ? Promise.resolve(null) : Finder.inDBMany(ctx.value.domain, {
-    pushConfluence: ProjectEntity.token(p => p.entity).mixin(ProjectProtocolMixin).append(p => p.pushConfluence),
+    pushConfluence: ProjectEntity.token(p => p.entity).mixin(DomainProtocolMixin).append(p => p.pushConfluence),
     isEncrypted: ProjectEntity.token(p => p.entity.enableEncryption)
   }), [ctx.value.domain], { avoidReset: true });     
 

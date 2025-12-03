@@ -71,3 +71,15 @@ public static class SyncCondition
 {
     public static TypeConditionSymbol FullSynchronization;
 }
+public class DomainSynchronizationMixin : MixinEntity
+{
+    DomainSynchronizationMixin(ModifiableEntity mainEntity, MixinEntity? next)
+       : base(mainEntity, next)
+    {
+    }
+
+    [UniqueIndex]
+    public Guid? TfsLegacyId { get; set; }
+
+    public SyncIntegrationEmbedded? SyncIntegration { get; set; }
+}

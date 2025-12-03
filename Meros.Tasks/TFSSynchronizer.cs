@@ -26,8 +26,8 @@ public partial class TFSSynchronizer
     {
         this.project = proj.Retrieve();
 
-        if (project.Mixin<DomainTaskMixin>().SyncIntegration == null)
-            throw new ApplicationException($"Project {project} has not {ModifiableEntity.NicePropertyName(() => project.Mixin<DomainTaskMixin>().SyncIntegration)} set");
+        if (project.Mixin<DomainSynchronizationMixin>().SyncIntegration == null)
+            throw new ApplicationException($"Project {project} has not {ModifiableEntity.NicePropertyName(() => project.Mixin<DomainSynchronizationMixin>().SyncIntegration)} set");
 
         //OAuth not allowed onPremise https://docs.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops
         var pat = Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(project) || a.Project == null) && a.AccessTokenType.Is(AccessTokenTask.TFS)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
@@ -37,7 +37,7 @@ public partial class TFSSynchronizer
 
         AuthenticationHeaderValue authenticationHeader;
         VssCredentials creds = new VssBasicCredential(string.Empty, pat.PersonalAccessToken);
-        VssConnection connection = new VssConnection(new Uri(project.Mixin<DomainTaskMixin>().SyncIntegration!.Url), creds);
+        VssConnection connection = new VssConnection(new Uri(project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.Url), creds);
         authenticationHeader = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.ASCII.GetBytes(string.Format("{0}:{1}", "", pat.PersonalAccessToken))));
         this.connection = connection;
         

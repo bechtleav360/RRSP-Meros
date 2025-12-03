@@ -90,7 +90,6 @@ public class PSCConnection
 
 public class PSCImportModel : ModelEntity
 {
-    [ImplementedBy(typeof(ProgramEntity), typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     public FileEmbedded File { get; set; }

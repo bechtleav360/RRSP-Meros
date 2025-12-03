@@ -7,7 +7,6 @@ namespace Meros.PlanningProject.PSC;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ServiceEntity : Entity, IProjectScope
 {
-    [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<ServiceEntity>? Parent { get; set; }
@@ -97,7 +96,6 @@ public static class ServiceTemplateOperation
 
 public class ServiceEstimationModel : ModelEntity
 {
-    [ImplementedBy(typeof(ProgramEntity), typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     public DateOnly StartDate { get; set; }

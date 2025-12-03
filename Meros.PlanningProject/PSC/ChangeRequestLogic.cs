@@ -1,4 +1,5 @@
 using DocumentFormat.OpenXml;
+using Meros.Project;
 using Signum.Files;
 using Signum.Word;
 
@@ -70,6 +71,10 @@ public static class ChangeRequestLogic
                   e.Comment,
                   e.ChangeRequest,
               });
+
+        DomainRoleLogic.RegisterDomain<ChangeRequestEntity>(pcr => pcr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ChangeRequestCommentEntity>(pcrc => pcrc.ChangeRequest.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ChangeRequestTemplateEntity>(pcrt => pcrt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
     }
 
     public class ChangeRequestGraph : Graph<ChangeRequestEntity>

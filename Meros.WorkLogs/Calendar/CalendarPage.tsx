@@ -19,7 +19,7 @@ import { Navigator } from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
 import { renderWorkLocationIcon } from '../Templates/WorkLog'
-import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState, UserWorkLogMixin } from '../Meros.WorkLogs'
+import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState, UserWorkLogMixin, WorkLogUserOperation } from '../Meros.WorkLogs'
 import { WorkLogsClient, RenderWorkLogState, getOrderPositionTypeToColor } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
@@ -89,6 +89,7 @@ export default function CalendarPage(): React.JSX.Element {
       queryName: UserEntity,
       filterOptions: filterOperation ? [
         { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: "Deactivated" },
+        { token: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(a => a.contract?.entity?.averageWorkDay), operation: 'GreaterThan', value: 0 },
         { token: UserEntity.token(a => a.id), operation: filterOperation, value: filterValue }
       ] : [],
       orderOptions: [{ token: UserEntity.token(a => a.id), orderType }],

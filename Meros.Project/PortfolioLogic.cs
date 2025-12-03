@@ -11,7 +11,6 @@ public static class PortfolioLogic
     public static IQueryable<PortfolioEntity> SubPortfolios(this PortfolioEntity p) =>
         As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.ParentPortfolio.Is(p)));
 
-
     [AutoExpressionField]
     public static IQueryable<ProgramEntity> Programs(this PortfolioEntity e) =>
         As.Expression(() => Database.Query<ProgramEntity>().Where(a => a.Portfolio.Is(e)));
@@ -19,6 +18,15 @@ public static class PortfolioLogic
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this IDomainEntity e) =>
         As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(e)));
+
+    [AutoExpressionField]
+    public static IQueryable<ProgramEntity> ActivePrograms(this UserEntity e) =>
+        As.Expression(() => e.Domains().Where(d => d is ProgramEntity && ((ProgramEntity)d).State == DomainState.Active).Select(d => (ProgramEntity)d));
+
+    [AutoExpressionField]
+    public static IQueryable<PortfolioEntity> ActivePortfolios(this UserEntity e) =>
+        As.Expression(() => e.Domains().Where(d => d is PortfolioEntity && ((PortfolioEntity)d).State == DomainState.Active).Select(d => (PortfolioEntity)d));
+
 
     static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ChildrenExpression = (IDomainEntity p) =>
        Administrator.QueryDisableAssertAllowed<DomainParentEntity>().Where(a => a.Parent.Is(p)).Select(a => a.Child);
@@ -42,10 +50,23 @@ public static class PortfolioLogic
     [ExpressionField(nameof(ParentLiteExpression))]
     public static Lite<IDomainEntity>? Parent(this Lite<IDomainEntity> child) => ParentCache.Value.TryGetC(child);
 
+    static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ReportingParentsExpression = (IDomainEntity c) =>
+       Administrator.QueryDisableAssertAllowed<DomainReportingParentEntity>().Where(a => a.Child.Is(c)).Select(a => a.Parent);
+    [ExpressionField(nameof(ReportingParentsExpression))]
+    public static IEnumerable<Lite<IDomainEntity>> ReportingParents(this IDomainEntity c) =>
+        ReportingParentsCache.Value.TryGetC(c.ToLite()) ?? Enumerable.Empty<Lite<IDomainEntity>>();
+
+    static Expression<Func<Lite<IDomainEntity>, IEnumerable<Lite<IDomainEntity>>>> ReportingParentsLiteExpression = (Lite<IDomainEntity> c) =>
+       Administrator.QueryDisableAssertAllowed<DomainReportingParentEntity>().Where(a => a.Child.Is(c)).Select(a => a.Parent);
+    [ExpressionField(nameof(ReportingParentsLiteExpression))]
+    public static IEnumerable<Lite<IDomainEntity>> ReportingParents(this Lite<IDomainEntity> c) =>
+        ReportingParentsCache.Value.TryGetC(c) ?? Enumerable.Empty<Lite<IDomainEntity>>();
+
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, Lite<IDomainEntity>>> ParentCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ReportingParentsCache = null!;
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ChildrenCache = null!;
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, bool domainReportingParent)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
@@ -54,8 +75,8 @@ public static class PortfolioLogic
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePortfolioMixin));
 
         sb.Include<PortfolioEntity>()
-              .WithSave(PortfolioOperation.Save)
-              .WithDelete(PortfolioOperation.Delete)
+              //.WithSave(PortfolioOperation.Save)
+              //.WithDelete(PortfolioOperation.Delete)
               .WithExpressionTo(p => p.Projects())
               .WithExpressionTo(p => p.Programs())
               .WithUniqueIndexMList(p => p.SteeringCommittee, sc => new { sc.Parent, sc.Element.Member })
@@ -82,6 +103,8 @@ public static class PortfolioLogic
                 e.Parent,
             });
 
+
+
         RegisterEvents<ProjectEntity>(sb);
         RegisterEvents<ProgramEntity>(sb);
         RegisterEvents<PortfolioEntity>(sb);
@@ -92,13 +115,23 @@ public static class PortfolioLogic
             e.ForceIsAllowed = () => null;
         });
 
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.Children(), DomainRoleMessage.Children).Do(e =>
-        { 
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.ReportingParents(), DomainRoleMessage.ReportingParents).Do(e =>
+        {
             e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
             e.ForceIsAllowed = () => null;
         });
 
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Children(), DomainRoleMessage.Children).Do(e =>
+        {
+            e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
+            e.ForceIsAllowed = () => null;
+        });
+
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), PortfolioMessage.ActivePortfolios);
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), ProgramMessage.ActivePrograms);
+
         ParentCache = sb.GlobalLazy(() => Database.Query<DomainParentEntity>().ToFrozenDictionaryEx(a => a.Child, a => a.Parent), new InvalidateWith(typeof(DomainParentEntity)));
+        ReportingParentsCache = sb.GlobalLazy(() => Database.Query<DomainReportingParentEntity>().GroupBy(a=>a.Child, a=>a.Parent).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainReportingParentEntity)));
         ChildrenCache = sb.GlobalLazy(() => ParentCache.Value.GroupBy(a=>a.Value, a=>a.Key).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainParentEntity)));
 
         PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));           
@@ -116,6 +149,7 @@ public static class PortfolioLogic
 
         ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
         ProgramGraph.Register();
+        PortfolioGraph.Register();
 
         ProjectLogic.RegisterRetrieveFromCache((Lite<ProgramEntity> p) => p.RetrieveFromCache());
         ProjectLogic.RegisterRetrieveFromCache((Lite<PortfolioEntity> p) => p.RetrieveFromCache());
@@ -182,15 +216,27 @@ public static class PortfolioLogic
         PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
            , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
 
-    }
-
-    public static void RegisterTypeConditions()
-    {
         DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
-        DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
-        DomainRoleLogic.RegisterParentsDomain<ProgramEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomainByParents<ProgramEntity>(prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomainByParents<ProjectEntity>(prj => prj.ToLite(), dr => dr.Level == DomainLevel.Portfolio ? dr.Mixin<DomainRolePortfolioMixin>().Portfolio : dr.Mixin<DomainRolePortfolioMixin>().Program, true);
         DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
-        DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentProgram, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, true);
+
+        if (domainReportingParent)
+        {
+            sb.Include<DomainReportingParentEntity>()
+              .WithSave(DomainReportingParentOperation.Save)
+              .WithDelete(DomainReportingParentOperation.Delete)
+              .WithUniqueIndex(drp => new { drp.Child, drp.Parent })
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Child,
+                  e.Parent
+              });
+
+            DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member);
+        }
     }
 
     private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity
@@ -280,23 +326,99 @@ public static class PortfolioLogic
     }
 }
 
-public class ProgramGraph : Graph<ProgramEntity>
+public class ProgramGraph : Graph<ProgramEntity, DomainState>
 {
     public static void Register()
     {
+        GetState = e => e.State;
         new Execute(ProgramOperation.Save)
         {
+            FromStates = { DomainState.Active },
+            ToStates = { DomainState.Active },
             CanBeNew = true,
             CanBeModified = true,
             Execute = (e, _) =>
             {
+                if(e.IsNew)
+                    e.State = DomainState.Active;
             },
+        }.Register();
+
+        new Execute(ProgramOperation.Archive)
+        {
+            FromStates = { DomainState.Active },
+            ToStates = { DomainState.Archived },
+            Execute = (p, args) => {
+                p.State = DomainState.Archived;
+                p.Save();
+            }
+        }.Register();
+
+        new Execute(ProgramOperation.Reactivate)
+        {
+            FromStates = { DomainState.Archived },
+            ToStates = { DomainState.Active },
+            Execute = (p, args) => {
+                p.State = DomainState.Active;
+                p.Save();
+            }
         }.Register();
 
         new Delete(ProgramOperation.Delete)
         {
+            FromStates = { DomainState.Active, DomainState.Archived },
             Delete = (e, _) =>
             {
+                NotificationConfigLogic.DeleteAllConfigs(e.ToLite());
+                e.Delete();
+            },
+        }.Register();
+    }
+}
+
+public class PortfolioGraph : Graph<PortfolioEntity, DomainState>
+{
+    public static void Register()
+    {
+        GetState = e => e.State;
+        new Execute(PortfolioOperation.Save)
+        {
+            FromStates = { DomainState.Active },
+            ToStates = { DomainState.Active },
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => {
+                if (e.IsNew)
+                    e.State = DomainState.Active;
+            },
+        }.Register();
+
+        new Execute(PortfolioOperation.Archive)
+        {
+            FromStates = { DomainState.Active },
+            ToStates = { DomainState.Archived },
+            Execute = (p, args) => {
+                p.State = DomainState.Archived;
+                p.Save();
+            }
+        }.Register();
+
+        new Execute(PortfolioOperation.Reactivate)
+        {
+            FromStates = { DomainState.Archived },
+            ToStates = { DomainState.Active },
+            Execute = (p, args) => {
+                p.State = DomainState.Active;
+                p.Save();
+            }
+        }.Register();
+
+        new Delete(PortfolioOperation.Delete)
+        {
+            FromStates = { DomainState.Active, DomainState.Archived },
+            Delete = (e, _) =>
+            {
+                NotificationConfigLogic.DeleteAllConfigs(e.ToLite());
                 e.Delete();
             },
         }.Register();

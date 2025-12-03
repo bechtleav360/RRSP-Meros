@@ -7,7 +7,6 @@ namespace Meros.PlanningProject.PSC;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class AssumptionEntity : Entity, IProjectScope
 {
-    [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<AssumptionEntity>? Parent { get; set; }

@@ -80,7 +80,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
                 queryName: OrderPositionEntity,
                 includeDefaultFilters: false,
                 filterOptions: [
-                  { token: OrderPositionEntity.token(a => a.order.entity!.projects).any(), value: ctx.value.domain },
+                  { token: OrderPositionEntity.token(a => a.order.entity!.domains).any(), value: ctx.value.domain },
                   { token: OrderPositionEntity.token(a => a.order.entity?.customer), value: ctx.value.customer },
                   { token: OrderPositionEntity.token(a => a.state), value: OrderPositionState.value("Active") },
                   !ctx.value.includeNonBillableOrderPositions ? { token: OrderPositionEntity.token(a => a.entity.type.type), value: OrderPositionType.value('Billable') } : undefined,

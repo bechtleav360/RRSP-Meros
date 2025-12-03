@@ -14,7 +14,6 @@ using Microsoft.Graph.Models.CallRecords;
 using Microsoft.Graph.Models.IdentityGovernance;
 using Signum.Alerts;
 using Signum.Authorization;
-using Signum.Authorization.ActiveDirectory.Azure;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
@@ -490,7 +489,7 @@ public static class InvestmentLogic
                         PlannedEndDate = e.PlannedEndDate,
                     };
                     project.Mixin<DomainTaskMixin>().Prefix = DomainTaskMixin.CalculatePrefix(project.Name);
-                    project.Mixin<DomainTaskMixin>().WorkLogCommentMandatory = true;
+                    project.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory = true;
 
                     project.Execute(ProjectOperation.Save);
 
@@ -498,7 +497,7 @@ public static class InvestmentLogic
                     {
                         Domain = project.ToLite(),
                         User = e.ProjectManager,
-                        Role = ProjectLogic.DefaultPMRole
+                        Role = ProjectLogic.DefaultPMRole!
                     }.Execute(MemberOperation.Save);
 
                     if (!e.ProjectManager.Is(UserEntity.Current))
@@ -508,7 +507,7 @@ public static class InvestmentLogic
                     {
                         Domain = project.ToLite(),
                         User = m,
-                        Role = ProjectLogic.DefaultPMRole
+                        Role = ProjectLogic.DefaultPMRole!
                     }).BulkInsert();
 
                     e.Members.ForEach(m => 
@@ -519,7 +518,7 @@ public static class InvestmentLogic
 
                     var billingScript = new BillingScriptEntity
                     {
-                        Project = project.ToLite(),
+                        Domain = project.ToLite(),
                     };
 
                     var column = new ColumnEntity
@@ -551,7 +550,7 @@ public static class InvestmentLogic
                         TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
                     };
                     order.Mixin<OrderDocumentMixin>().WordTemplate = model.DLNTemplate;
-                    order.Projects.Add(project.ToLite());
+                    order.Domains.Add(project.ToLite());
                     order.Execute(OrderProjectOperation.Save);
                     order.Execute(OrderProjectOperation.Activate);
 
@@ -614,7 +613,7 @@ public static class InvestmentLogic
                         TimeCategories = { new OrderTimeCategoryEntity() { Name = "Normal", IsDefault = true } }
                     };
                     order.Mixin<OrderDocumentMixin>().WordTemplate = model.DLNTemplate;
-                    order.Projects.Add(e.Project!);
+                    order.Domains.Add(e.Project!);
                     order.Execute(OrderProjectOperation.Save);
                     order.Execute(OrderProjectOperation.Activate);
 

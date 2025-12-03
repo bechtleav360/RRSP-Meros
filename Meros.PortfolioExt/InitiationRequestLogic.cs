@@ -127,6 +127,9 @@ public static class InitiationRequestLogic
             new InvalidateWith(typeof(PortfolioEvaluationDimensionEntity)));
 
         WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
+
+        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.ParentDomain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
+        DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition);
     }
 
     static ResetLazy<FrozenDictionary<Lite<InitiationRequestEntity>, InitiationRequestEntity>> InitiationRequestCache = null!;

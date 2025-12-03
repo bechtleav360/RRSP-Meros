@@ -6,8 +6,8 @@ namespace Meros.WorkLogs.Scripts;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class BillingScriptEntity : Entity
-{
-    public Lite<ProjectEntity> Project { get; set; }
+{   
+    public Lite<IDomainEntity> Domain { get; set; }
 
     [Ignore, QueryableProperty] //virtual Mlist
     [PreserveOrder, NoRepeatValidator]

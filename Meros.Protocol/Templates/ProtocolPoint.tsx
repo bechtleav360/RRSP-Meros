@@ -5,7 +5,7 @@ import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator';
 import { JavascriptMessage, Lite, toLite } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
-import { MeetingTypeEntity, ProjectProtocolMixin, ProtocolMessage, ProtocolPointEntity } from '../Meros.Protocol';
+import { MeetingTypeEntity, ProtocolMessage, ProtocolPointEntity } from '../Meros.Protocol';
 import { DateTime } from 'luxon';
 import { ProtocolClient, HTMLEditorHelp, ShowFormattedDescription } from '../ProtocolClient';
 import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';

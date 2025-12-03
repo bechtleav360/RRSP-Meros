@@ -42,7 +42,7 @@ public static class StatusReportLogic
     [AutoExpressionField]
     public static IQueryable<OrderPositionEntity> OrderPositions(this StatusReportEntity e) =>
         As.Expression(() => Database.Query<OrderPositionEntity>()
-        .Where(a => a.Order.Entity.Projects.Contains(e.Domain) && a.Order.Entity.Customer.Is(e.Customer) && a.State == OrderPositionState.Active));
+        .Where(a => a.Order.Entity.Domains.Contains(e.Domain) && a.Order.Entity.Customer.Is(e.Customer) && a.State == OrderPositionState.Active));
 
 
     [AutoExpressionField]
@@ -54,7 +54,8 @@ public static class StatusReportLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectStatusReportMixin));
+        foreach (var type in sb.Schema.FindImplementations((StatusReportEntity e) => e.Domain).Types)
+            MixinDeclarations.AssertDeclared(type, typeof(DomainStatusReportMixin));
 
         MixinDeclarations.AssertDeclared(typeof(UserQueryEntity), typeof(UserQueryMixin));
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleStatusReportMixin));
@@ -154,14 +155,12 @@ public static class StatusReportLogic
                 e.Attachments.Add(new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, psr.GeneratedFile));
             },
         }.Register();
-    }
-    
-    public static void RegisterTypeConditions()
-    {
+
         DomainRoleLogic.RegisterDomain<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport);
         DomainRoleLogic.RegisterDomain<StatusReportTemplateEntity>(srt => srt.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport);
-        DomainRoleLogic.RegisterParentsDomain<StatusReportEntity>(DomainCondition.ByParentDomain, sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport, compile: true);
+        DomainRoleLogic.RegisterDomainByParents<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport, compile: true);
     }
+    
 
     internal static void FixIsLast(Lite<IDomainEntity> domain, Lite<CustomerEntity>? customer)
     {
@@ -329,7 +328,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
         new Execute(StatusReportOperation.SendEmail)
         {
             CanExecute = (sr) => sr.GeneratedFile == null ? ProjectStatusReportMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                 ((Lite<Entity>)sr.Domain).InDB(pr => pr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.StatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
+                 ((Lite<Entity>)sr.Domain).InDB(pr => pr.Mixin<DomainStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.StatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
 
             Execute = (sr, args) =>
             {
@@ -344,7 +343,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 {
                     var recipients = model.Stakeholders.Where(s => s.Selected).ToList();
                     var emailModel = new ProjectStatusReportEmailModel(sr, recipients);
-                    var template = ((Lite<Entity>)sr.Domain).InDB(sr => sr.Mixin<ProjectStatusReportMixin>().StatusReportEmailTemplate);
+                    var template = ((Lite<Entity>)sr.Domain).InDB(sr => sr.Mixin<DomainStatusReportMixin>().StatusReportEmailTemplate);
                     var emails = EmailTemplateLogic.CreateEmailMessage(template!, sr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                     emails.ForEach(email =>
                     {
@@ -370,34 +369,35 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
 
     private static void CalculateTimeAndCost(StatusReportEntity e)
     {
-        return; 
-
-
-        var result = Database.Query<OrderPositionEntity>()
-        .Where(ope => ope.Order.Entity.Projects.Contains(e.Domain) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
-            (e.IncludeNonBillableOrderPositions || ope.Type.Type == OrderPositionType.Billable))
-        .Select(ope => new
+        if (Schema.Current.Tables.ContainsKey(typeof(OrderPositionEntity)))
         {
-            Lite = ope.ToLite(),
-            ope.TotalMaxTime,
-            ConsumedTime = ope.ConsumedTime(),
-            BilledTime = ope.BilledTime(),
-            ope.PricePerHour,
-        });
 
-        e.ConsumedTime = new ConsumedTimeStatisticsEmbedded
-        {
-            MaxTime = result.Sum(a => a.TotalMaxTime ?? a.ConsumedTime),
-            ConsumedTime = result.Sum(a => a.ConsumedTime),
-            BilledTime = result.Sum(a => a.BilledTime),
-        };
+            var result = Database.Query<OrderPositionEntity>()
+            .Where(ope => ope.Order.Entity.Domains.Contains(e.Domain) && ope.Order.Entity.Customer.Is(e.Customer) && ope.State == OrderPositionState.Active &&
+                (e.IncludeNonBillableOrderPositions || ope.Type.Type == OrderPositionType.Billable))
+            .Select(ope => new
+            {
+                Lite = ope.ToLite(),
+                ope.TotalMaxTime,
+                ConsumedTime = ope.ConsumedTime(),
+                BilledTime = ope.BilledTime(),
+                ope.PricePerHour,
+            });
 
-        e.ConsumedCost = result.Any(a => a.PricePerHour == null) ? null : new ConsumedCostStatisticsEmbedded
-        {
-            MaxCost = result.Sum(a => (a.TotalMaxTime ?? a.ConsumedTime) * a.PricePerHour!.Value),
-            ConsumedCost = result.Sum(a => a.ConsumedTime * a.PricePerHour!.Value),
-            BilledCost = result.Sum(a => a.BilledTime * a.PricePerHour!.Value),
-        };
+            e.ConsumedTime = new ConsumedTimeStatisticsEmbedded
+            {
+                MaxTime = result.Sum(a => a.TotalMaxTime ?? a.ConsumedTime),
+                ConsumedTime = result.Sum(a => a.ConsumedTime),
+                BilledTime = result.Sum(a => a.BilledTime),
+            };
+
+            e.ConsumedCost = result.Any(a => a.PricePerHour == null) ? null : new ConsumedCostStatisticsEmbedded
+            {
+                MaxCost = result.Sum(a => (a.TotalMaxTime ?? a.ConsumedTime) * a.PricePerHour!.Value),
+                ConsumedCost = result.Sum(a => a.ConsumedTime * a.PricePerHour!.Value),
+                BilledCost = result.Sum(a => a.BilledTime * a.PricePerHour!.Value),
+            };
+        }
     }
 }
 

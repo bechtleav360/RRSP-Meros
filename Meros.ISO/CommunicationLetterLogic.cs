@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Html;
-using Signum.Authorization.ActiveDirectory;
 using Signum.Authorization;
 using Signum.Files;
 using Signum.Mailing;
@@ -8,8 +7,8 @@ using Signum.Templating;
 using Signum.Utilities.Reflection;
 using System.Globalization;
 using Meros.Project;
-using Signum.Authorization.ActiveDirectory.Azure;
 using Meros.Project.Orders;
+using Signum.Authorization.AzureAD;
 
 namespace Meros.ISO;
 
@@ -46,6 +45,8 @@ public static class CommunicationLetterLogic
                   e.Name,
               });
         FileTypeLogic.Register(CommunicationLetterFileType.Attachment, communicationLetterFolder);
+
+        DomainRoleLogic.RegisterDomains<CommunicationLetterEntity>(cl => cl.OrderProject!.Entity.Domains, dr => dr.Mixin<DomainRoleIsoMixin>().Iso);
 
     }
 

@@ -281,7 +281,7 @@ public class DomainRoleIsoMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Iso) && Iso != AccessLevel.None)
-            return dr.CompatibleWith(pi, (OrderProjectEntity ir) => ir.Projects.FirstEx());
+            return dr.CompatibleWith(pi, (OrderProjectEntity ir) => ir.Domains.FirstEx());
 
         if (pi.Name == nameof(DocumentQM) && Iso != AccessLevel.None)
             return dr.CompatibleWith(pi, (DocumentQMEntity ir) => ir.Source);

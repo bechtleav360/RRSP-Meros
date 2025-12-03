@@ -21,17 +21,15 @@ import { Color, Gradient } from '@framework/Basics/Color'
 import "./Planning.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { PlanningClient } from '../PlanningClient'
 import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity, ProjectState, MemberEntity, MemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, MemberEntity, MemberOperation, RemoveProjectFromUser, ProjectMessage, PlanningGroupEntity, PlanningGroupOperation, IDomainEntity, DomainState } from '../../Meros.Project/Meros.Project'
 import { OrderPositionEntity, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders'
-import { UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
+import { TaskWorkLogMixin, UserWorkLogMixin, WorkLogEntity } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { billableLeftColor } from '../../Meros.WorkLogs/WorkLogsClient'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine'
-import ProjectMember from '../../Meros.Project/Templates/Member'
 import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
-import { DayPlanEntity, ProjectPlanEmbedded, ResourcePlanMessage, ResourcePlanModel, ResourcePlanRequest, ResourcePlanValueType, ResourcePlanViewType } from './Meros.PlanningWork.DayPlan'
+import { DayPlanEntity, DomainPlanEmbedded, ResourcePlanMessage, ResourcePlanModel, ResourcePlanRequest, ResourcePlanValueType, ResourcePlanViewType } from './Meros.PlanningWork.DayPlan'
 import { DayPlanClient } from './DayPlanClient'
 import { DefaultWeeklyProjectPlanEntity, DefaultWeeklyProjectPlanOperation } from '../../Meros.PlanningProject/Base/Meros.PlanningProject.Base'
 
@@ -574,11 +572,11 @@ function ResourcePlanner(p: {
               if (!plan.isHolidayFromCalendar) {
                 projectLabels?.map(pl => {
                   var defPlan = defaultPlans?.filter(dp => is(dp.user, u) && is(dp.project, pl.project) && is(dp.label, pl.label) && dp.time > 0).firstOrNull();
-                  if (defPlan != null && !plan.projectPlans.some(pp => is(pl.project, pp.element.project) && is(pl!.label, pp.element.label))) {
-                    plan.projectPlans.push(newMListElement(ProjectPlanEmbedded.New({ project: pl.project, label: pl.label, time: defPlan.time / 5 })));
+                  if (defPlan != null && !plan.domainPlans.some(pp => is(pl.project, pp.element.domain) && is(pl!.label, pp.element.label))) {
+                    plan.domainPlans.push(newMListElement(DomainPlanEmbedded.New({ domain: pl.project, label: pl.label, time: defPlan.time / 5 })));
                   }
                 });
-                plan.remainingTime = plan.availableTime - plan.projectPlans.sum(pp => pp.element.time);
+                plan.remainingTime = plan.availableTime - plan.domainPlans.sum(pp => pp.element.time);
                 plan.modified = true;
               }
             });
@@ -739,7 +737,7 @@ function ResourcePlanner(p: {
     }
   }
 
-  function handleChangeProjectTime(range: PlanRange, project: Lite<ProjectEntity>, rawValue: number, label: Lite<LabelEntity> | null, user?: Lite<UserEntity>) {
+  function handleChangeProjectTime(range: PlanRange, domain: Lite<IDomainEntity>, rawValue: number, label: Lite<LabelEntity> | null, user?: Lite<UserEntity>) {
 
     var allUsersRangeValue = toTotalHours(rawValue, user ? 1 : p.users.length, range);
 
@@ -755,7 +753,7 @@ function ResourcePlanner(p: {
       var newDaily = round2((allUsersRangeValue ?? 0) / (workingDays.length * newUserList.length));
       workingDays.forEach((d, i) => {
         var dp = p.dayPlans[d][key];
-        var mle = dp.projectPlans.singleOrNull(a => is(a.element.project, project) && is(a.element.label, label));
+        var mle = dp.domainPlans.singleOrNull(a => is(a.element.domain, domain) && is(a.element.label, label));
         var remainedValue = userRangeValue - consumedVal;
         var dayValue = remainedValue > 0 ? Math.min(remainedValue, newDaily) : 0;
         if ((i == workingDays.length - 1) && remainedValue > newDaily)
@@ -763,7 +761,7 @@ function ResourcePlanner(p: {
         consumedVal += dayValue;
         if (dayValue <= 0) {
           if (mle)
-            dp.projectPlans.remove(mle);
+            dp.domainPlans.remove(mle);
         } else {
           if (mle) {
             mle.element.time = dayValue;
@@ -771,7 +769,7 @@ function ResourcePlanner(p: {
             mle.element.modified = true;
           }
           else
-            dp.projectPlans.push(newMListElement(ProjectPlanEmbedded.New({ time: dayValue, project: project, label: label })))
+            dp.domainPlans.push(newMListElement(DomainPlanEmbedded.New({ time: dayValue, domain: domain, label: label })))
         }
         recalculateRemaining(dp);
       });
@@ -779,7 +777,7 @@ function ResourcePlanner(p: {
       workingDays.forEach(d => {
         var dp = p.dayPlans[d][key];
         if (dp && dp.remainingTime < 0) {
-          var mle = dp.projectPlans.singleOrNull(a => is(a.element.project, project) && is(a.element.label, label));
+          var mle = dp.domainPlans.singleOrNull(a => is(a.element.domain, domain) && is(a.element.label, label));
           if (mle) {
             var requiredTime = Math.min(mle.element.time, -dp.remainingTime);
 
@@ -793,13 +791,13 @@ function ResourcePlanner(p: {
                   check(mle!.element.time);
                   mle!.element.modified = true;
                   if (mle?.element.time == 0) {
-                    dp.projectPlans.remove(mle);
+                    dp.domainPlans.remove(mle);
                     dp.modified = true;
                   }
 
-                  var mle2 = dp2.projectPlans.singleOrNull(a => is(a.element.project, project) && is(a.element.label, label));
+                  var mle2 = dp2.domainPlans.singleOrNull(a => is(a.element.domain, domain) && is(a.element.label, label));
                   if (mle2 == null)
-                    dp2.projectPlans.push(newMListElement(ProjectPlanEmbedded.New({ time: inc, project: project, label: label })));
+                    dp2.domainPlans.push(newMListElement(DomainPlanEmbedded.New({ time: inc, domain: domain, label: label })));
                   else {
                     mle2.element.time += inc;
                     check(mle2.element.time);
@@ -822,7 +820,7 @@ function ResourcePlanner(p: {
   function recalculateAllRemaining() {
     if (p.dayPlans.dictionary)
       Object.values(p.dayPlans.dictionary).notNull().forEach(plan => {
-        plan.remainingTime = plan.availableTime - plan.projectPlans.sum(a => a.element.time);
+        plan.remainingTime = plan.availableTime - plan.domainPlans.sum(a => a.element.time);
         plan.modified = true;
       });
   }
@@ -911,7 +909,7 @@ function ResourcePlanner(p: {
         filterOptions: [{
           token: ProjectEntity.token(a => a.entity),
           operation: 'IsNotIn',
-          value: group.projects.map(p => p.element),
+          value: group.domains.map(p => p.element),
           frozen: true
         }],
       });
@@ -919,7 +917,7 @@ function ResourcePlanner(p: {
       if (project == null)
         return false;
 
-      group.projects.push(newMListElement(project));
+      group.domains.push(newMListElement(project));
       group.modified = true;
 
       var gpack = await Operations.API.executeEntity(group, PlanningGroupOperation.Save);
@@ -980,8 +978,8 @@ function ResourcePlanner(p: {
       if (ans != 'yes')
         return false;
 
-      var mle = group.projects.single(p => is(p.element, project));
-      group.projects.remove(mle);
+      var mle = group.domains.single(p => is(p.element, project));
+      group.domains.remove(mle);
       group.modified = true;
 
       var gpack = await Operations.API.executeEntity(group, PlanningGroupOperation.Save);
@@ -1021,7 +1019,7 @@ function ResourcePlanner(p: {
                 value: [...p.users]
               },
               f.isAbsence != null ? {
-                token: WorkLogEntity.token(a => a.task!.entity?.avoidConsecutiveWorkLimit),
+                token: WorkLogEntity.token(a => a.task.entity).mixin(TaskWorkLogMixin).append(a => a.avoidConsecutiveWorkLimit),
                 value: f.isAbsence
               } : undefined,
               f.allWorkLogs || f.isAbsence ? undefined :
@@ -1073,7 +1071,7 @@ function ResourcePlanner(p: {
                 value: [...p.users]
               },
               f.isAbsence != null ? {
-                token: WorkLogEntity.token(a => a.task!.entity?.avoidConsecutiveWorkLimit),
+                token: WorkLogEntity.token(a => a.task.entity).mixin(TaskWorkLogMixin).append(a => a.avoidConsecutiveWorkLimit),
                 value: f.isAbsence
               } : undefined,
               f.allWorkLogs || f.isAbsence ? undefined :
@@ -1493,7 +1491,7 @@ function ResourcePlanner(p: {
                   var worklogCost = range.days.flatMap(d => workLogs?.[d] ?? [])
                     .filter(w => w.isAbsence == false && is(w.project, projectLabel.project) && is(w.label, projectLabel.label)).sum(w => w.cost);
 
-                  var rawPlannedTime = plans.flatMap(p => p.projectPlans).filter(a => is(a.element.project, projectLabel.project) &&
+                  var rawPlannedTime = plans.flatMap(p => p.domainPlans).filter(a => is(a.element.domain, projectLabel.project) &&
                     is(a.element.label, projectLabel.label)).sum(p => p.element.time);
 
                   return (<td key={range.start} style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(plans) }}>
@@ -1548,7 +1546,7 @@ function ResourcePlanner(p: {
                       .filter(w => w.isAbsence == false && is(w.project, projectLabel.project) && is(w.label, projectLabel.label) && is(w.user, u)).sum(w => w.cost);
 
                     var userPlans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(p => is(p.user, u));
-                    var rawPlannedTime = userPlans.flatMap(p => p.projectPlans).filter(a => is(a.element.project, projectLabel.project) &&
+                    var rawPlannedTime = userPlans.flatMap(p => p.domainPlans).filter(a => is(a.element.domain, projectLabel.project) &&
                       is(a.element.label, projectLabel.label)).sum(p => p.element.time);
                     return (
                       <td key={range.start} className="align-middle" style={{ padding: '2px', backgroundColor: getAbsenceDayBackground(userPlans) }} >
@@ -1595,21 +1593,21 @@ function ResourcePlanner(p: {
             operation: 'IsIn',
             value: p.users
           },
-          { token: DayPlanEntity.token(a => a.entity.projectPlans).element().append(pp => pp.project), operation: 'IsNotIn', value: projects! },
+          { token: DayPlanEntity.token(a => a.entity.domainPlans).element().append(pp => pp.domain), operation: 'IsNotIn', value: projects! },
           { token: DayPlanEntity.token(a => a.date), operation: "GreaterThanOrEqual", value: range.start },
           { token: DayPlanEntity.token(a => a.date), operation: "LessThanOrEqual", value: range.end },
         ],
         columnOptionsMode: "ReplaceAll",
         columnOptions: [
           user ? undefined : { token: DayPlanEntity.token(a => a.user) },
-          { token: DayPlanEntity.token(a => a.entity.projectPlans).element().append(p => p.project) },
+          { token: DayPlanEntity.token(a => a.entity.domainPlans).element().append(p => p.domain) },
           {
-            token: DayPlanEntity.token(a => a.entity.projectPlans).element().append(p => p.time).sum(),
-            summaryToken: DayPlanEntity.token(a => a.entity.projectPlans).element().append(p => p.time).sum()
+            token: DayPlanEntity.token(a => a.entity.domainPlans).element().append(p => p.time).sum(),
+            summaryToken: DayPlanEntity.token(a => a.entity.domainPlans).element().append(p => p.time).sum()
           },
         ]
       }}
-        valueToken={DayPlanEntity.token(a => a.entity.projectPlans).element().append(p => p.time).sum()}
+        valueToken={DayPlanEntity.token(a => a.entity.domainPlans).element().append(p => p.time).sum()}
         isLink
         badgeColor="light"
         initialValue={planTime}
@@ -1658,7 +1656,7 @@ function ResourcePlanner(p: {
               var plans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull();
               var worklogDuration = range.days.flatMap(d => workLogs?.[d] ?? []).filter(w => w.isAbsence == false && !projects!.some(p => is(p, w.project))).sum(w => w.duration);
               var worklogCost = range.days.flatMap(d => workLogs?.[d] ?? []).filter(w => w.isAbsence == false && !projects!.some(p => is(p, w.project))).sum(w => w.cost);
-              var planTime = plans.flatMap(p => p.projectPlans).filter(a => !projects!.some(p => is(a.element.project, p))).sum(p => p.element.time);
+              var planTime = plans.flatMap(p => p.domainPlans).filter(a => !projects!.some(p => is(a.element.domain, p))).sum(p => p.element.time);
               return (
                 <td key={range.start} className="align-middle justify-content-end text-end" style={{ padding: "2px" }}>
                   {renderOtherProjectsPlanSearchValue(range, planTime)}
@@ -1679,7 +1677,7 @@ function ResourcePlanner(p: {
               var worklogCost = range.days.flatMap(d => workLogs?.[d] ?? []).filter(w => w.isAbsence == false && is(u, w.user) && !projects!.some(p => is(p, w.project))).sum(w => w.cost);
               var planTime = getRangePlans(range).map(dp => clearAsNull(dp)).notNull()
                 .filter(p => is(p.user, u))
-                .flatMap(p => p.projectPlans).filter(a => !projects!.some(p => is(a.element.project, p))).sum(p => p.element.time);
+                .flatMap(p => p.domainPlans).filter(a => !projects!.some(p => is(a.element.domain, p))).sum(p => p.element.time);
               return (
                 <td key={range.start} className="align-middle text-end" style={{ padding: "2px" }} >
                   {renderOtherProjectsPlanSearchValue(range, planTime, u)}
@@ -1874,7 +1872,7 @@ async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<Plannin
         UserEntity.isLite(userOrGroup) ?
           { token: LabelEntity.token(a => a.domain).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
           ProjectEntity.isLite(userOrGroup) ? { token: LabelEntity.token(a => a.domain), value: userOrGroup } :
-            { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: group?.projects.map(p => p.element) ?? [] },
+            { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: group?.domains.map(p => p.element) ?? [] },
         { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
         { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
         { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
@@ -1924,8 +1922,8 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       {
         queryName: ProjectEntity,
         filterOptions: [
-          { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active") },
-          { token: ProjectEntity.token(a => a.entity), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
+          { token: ProjectEntity.token(a => a.state), value: DomainState.value("Active") },
+          { token: ProjectEntity.token(a => a.entity), operation: 'IsIn', value: project ? [project] : group!.domains.map(p => p.element) },
         ]
       },
       {
@@ -1939,7 +1937,7 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
       {
         queryName: LabelEntity,
         filterOptions: [
-          { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: project ? [project] : group!.projects.map(p => p.element) },
+          { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: project ? [project] : group!.domains.map(p => p.element) },
           { token: LabelEntity.token(a => a.entity.forPlanning), value: true },
           { token: LabelEntity.token(a => a.entity.state), value: LabelState.value("Active") },
         ]
@@ -1959,7 +1957,7 @@ async function getProjectsAndLabels(users: Lite<UserEntity>[], group: PlanningGr
     const projects = Finder.getResultTableTyped({
       queryName: ProjectEntity,
       filterOptions: [
-        { token: ProjectEntity.token(a => a.state), value: ProjectState.value("Active") },
+        { token: ProjectEntity.token(a => a.state), value: DomainState.value("Active") },
         { token: ProjectEntity.token(a => a.entity).expression<UserEntity[]>("InvolvedUsers").any(), value: users.first() },
       ]
     },
@@ -2024,7 +2022,7 @@ async function getWorkLogs(users: Lite<UserEntity>[], startDate: string, endDate
       { token: WorkLogEntity.token(a => a.date) },
       { token: WorkLogEntity.token(a => a.user) },
       { token: WorkLogEntity.token(a => a.task.entity!.domain) },
-      { token: WorkLogEntity.token(a => a.task.entity!.avoidConsecutiveWorkLimit) },
+      { token: WorkLogEntity.token(a => a.task.entity).mixin(TaskWorkLogMixin).append(a=>a.avoidConsecutiveWorkLimit) },
       { token: WorkLogEntity.token(a => a.duration).sum() },
       getCost ? { token: WorkLogEntity.token(a => a.entity).expression("Cost").sum() } : undefined,
     ],
@@ -2108,7 +2106,7 @@ function getDefaultPlans(users: Lite<UserEntity>[]): Promise<DefaultWeeklyProjec
     queryName: DefaultWeeklyProjectPlanEntity,
     filterOptions: [
       { token: DefaultWeeklyProjectPlanEntity.token(a => a.user), operation: 'IsIn', value: users },
-      { token: DefaultWeeklyProjectPlanEntity.token(a => a.project.entity?.state), value: ProjectState.value('Active') },
+      { token: DefaultWeeklyProjectPlanEntity.token(a => a.project.entity?.state), value: DomainState.value('Active') },
     ]
   });
   return defaultPlans;
@@ -2116,7 +2114,7 @@ function getDefaultPlans(users: Lite<UserEntity>[]): Promise<DefaultWeeklyProjec
 
 function recalculateRemaining(p: DayPlanEntity) {
   p.remainingTime = p.availableTime - (p.isHolidayFromCalendar ? p.availableTime : 0) - (p.outlookAbsenceTime ?? 0) - (p.otherAbsenceTime ?? 0)
-    - p.projectPlans.sum(a => a.element.time) - (p.upcomingProjectsTime ?? 0);
+    - p.domainPlans.sum(a => a.element.time) - (p.upcomingProjectsTime ?? 0);
   p.modified = true;
 }
 
@@ -2124,14 +2122,14 @@ function clear(p: DayPlanEntity | undefined | null) {
   if (p) {
     p.availableTime = 0;
     p.remainingTime = 0;
-    p.projectPlans.clear();
+    p.domainPlans.clear();
   }
 }
 
 function clearAsNull(p: DayPlanEntity | undefined | null): DayPlanEntity | undefined | null {
   if (p == null)
     return null;
-  if (p.availableTime == 0 && p.projectPlans.length == 0)
+  if (p.availableTime == 0 && p.domainPlans.length == 0)
     return null;
 
   return p;

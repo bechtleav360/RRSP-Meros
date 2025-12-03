@@ -42,7 +42,7 @@ export default function OrderProject(p: { ctx: TypeContext<OrderProjectEntity> }
             <div className="col-sm-6">
               <EntityLine ctx={ctx4.subCtx(b => b.customer)} />
               <AutoLine ctx={ctx4.subCtx(b => b.navisionOrderNumber)} />
-              <EntityStrip ctx={ctx4.subCtx(o => o.projects)} vertical />
+              <EntityStrip ctx={ctx4.subCtx(o => o.domains)} vertical />
               <AutoLine ctx={ctx4.subCtx(b => b.orderDesignation)} />              
               <MultiFileLine ctx={ctx4.subCtx(o => o.attachments)} />
             </div>

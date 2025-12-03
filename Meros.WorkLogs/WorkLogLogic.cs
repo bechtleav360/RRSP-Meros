@@ -139,6 +139,10 @@ public static class WorkLogLogic
     public static bool HasRejectedWorkLogs(this UserEntity u) => 
         As.Expression(() => u.WorkLogs().Any(wl => wl.Date > Clock.Today.AddMonths(-3) && wl.State == WorkLogState.Rejected));
 
+    [AutoExpressionField]
+    public static bool WorkLogCommentMandatory(this IDomainEntity domain) =>
+        As.Expression(() => domain.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory);
+
     public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb, Func<bool> getDisplayWarningConfig)
@@ -149,9 +153,9 @@ public static class WorkLogLogic
         MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserWorkLogMixin));
         MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskWorkLogMixin));
 
+        foreach (var domain in sb.Schema.FindImplementations((TaskEntity r) => r.Domain).Types)
+            MixinDeclarations.AssertDeclared(domain, typeof(DomainWorkLogMixin));
 
-
-    
         getWarningConfig = getDisplayWarningConfig;
 
         sb.Include<WorkLogEntity>()
@@ -311,9 +315,9 @@ public static class WorkLogLogic
 
 
                 var proj = task.Domain.RetrieveFromCache();
-                if (((Entity)proj).Mixin<DomainTaskMixin>().SyncIntegration != null)
+                if (((Entity)proj).Mixin<DomainSynchronizationMixin>().SyncIntegration != null)
                 {
-                    if (((Entity)proj).Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                    if (((Entity)proj).Mixin<DomainSynchronizationMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
                     {
                         var tfsSync = new TFSSynchronizer(((Lite<ProjectEntity>)task.Domain));
 
@@ -365,6 +369,7 @@ public static class WorkLogLogic
         QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs";
         QueryLogic.Expressions.Register((UserEntity u) => u.CurrentProgress()).ForceFormat = "p1";
         QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
+        QueryLogic.Expressions.Register((IDomainEntity u) => u.WorkLogCommentMandatory());
 
         QueryLogic.Expressions.Register((OrderPositionEntity op) => op.LastBillableWorkLog(), OrderMessage.LastBillableWorkLog);
 
@@ -377,7 +382,7 @@ public static class WorkLogLogic
 
         Validator.PropertyValidator((WorkLogEntity w) => w.Comment).StaticPropertyValidation = (wl, pi) =>
         {
-            if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => ((Entity)a.Domain.Entity).Mixin<DomainTaskMixin>().WorkLogCommentMandatory)))
+            if (string.IsNullOrEmpty(wl.Comment) && wl.LegacyId == null && (wl.Task == null || wl.Task.InDB(a => ((Entity)a.Domain.Entity).Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory)))
                 return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
             return null;
         };
@@ -454,19 +459,8 @@ public static class WorkLogLogic
         WorkLogGraph.Register();
 
         QueryAuthLogic.SetMaxAutomaticUpgrade(typeof(UserDayStateEntity), QueryAllowed.EmbeddedOnly);
-    }
 
-    public static void RegisterTypeConditions()
-    {
         DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Domain, dr => dr.Mixin<DomainRoleWorkLogMixin>().WorkLogs);
-        DomainRoleLogic.RegisterDomain<BillingScriptEntity>(bs => bs.Project, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
-        DomainRoleLogic.RegisterDomain<BillingRuleEntity>(br => br.BillingScript.Entity.Project, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
-            getDomainFunc: br => br.BillingScript.RetrieveFromCache().Project);
-
-        DomainRoleLogic.RegisterDomains<BillingDocumentEntity>(bd => bd.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
-        DomainRoleLogic.RegisterDomains<BillingDocumentFileEntity>(bd => bd.BillingDocument.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
-        DomainRoleLogic.RegisterDomains<ResourceLedgerEntity>(rl => rl.BillingDocument!.Entity.Order.Entity.Projects, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
-
     }
 
     [AutoExpressionField]
@@ -484,7 +478,7 @@ public static class WorkLogLogic
 
         if (rule == null)
         {
-            if (!Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Projects.Contains(task.Domain)))
+            if (!Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Domains.Contains(task.Domain)))
                 return (BillableBehaviour.Workable, null);
 
             throw new InvalidOperationException("No applicable Billable Rule found");
@@ -562,7 +556,7 @@ public static class WorkLogLogic
         if (!workLog.IsNew)
             list.RemoveAll(a => a.Lite.Is(workLog));
 
-        list.Add(new WarningProxy(workLog, task.AvoidConsecutiveWorkLimit)
+        list.Add(new WarningProxy(workLog, task.Mixin<TaskWorkLogMixin>().AvoidConsecutiveWorkLimit)
         {
             CustomerGroups = workLog.Billable?.Order.InDB().SelectMany(a => a.Customer.Entity.Groups).ToList()
         });
@@ -579,7 +573,7 @@ public static class WorkLogLogic
                     a.ToLite(),
                     a.StartTime,
                     a.EndTime,
-                    a.Task.Entity.AvoidConsecutiveWorkLimit,
+                    a.Task.Entity.Mixin<TaskWorkLogMixin>().AvoidConsecutiveWorkLimit,
                     a.IsExtension,
                     a.Warning,
                     a.Billable != null && a.Billable!.OrderPosition.Entity.Type.Type == Project.Orders.OrderPositionType.Billable ? a.Billable!.Order : null
@@ -642,7 +636,7 @@ public static class WorkLogLogic
                     if(tm.OnlyAllowedUsers && !tm.AllowedUsers.Contains(wl.User))
                         throw new InvalidOperationException(WorkLogMessage.OnlyAllowedUsersCanCreateWorkLogOnSelectedTask.NiceToString());
 
-                    if (task.State != TaskState.Active && !((Entity)task.Domain.RetrieveFromCache()).Mixin<DomainTaskMixin>().AllowCreateWorkLogOnClosedTask)
+                    if (task.State != TaskState.Active && !((Entity)task.Domain.RetrieveFromCache()).Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask)
                         throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
 
                     if (tm.Budget != null)

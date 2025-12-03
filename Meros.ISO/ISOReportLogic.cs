@@ -77,16 +77,9 @@ public static class ISOReportLogic
         });
 
         ISOReportGraph.Register();
-    }
 
-    public static void RegisterTypeConditions()
-    {
-        DomainRoleLogic.RegisterDomains<ISOReportEntity>(iso => iso.OrderProject!.Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().Iso);
-        DomainRoleLogic.RegisterDomains<CommunicationLetterEntity>(cl => cl.OrderProject!.Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().Iso);
+        DomainRoleLogic.RegisterDomains<ISOReportEntity>(iso => iso.OrderProject!.Entity.Domains, dr => dr.Mixin<DomainRoleIsoMixin>().Iso);
 
-        DomainRoleLogic.RegisterDomainDomains<DocumentQMEntity>(d => (Lite<ProjectEntity>)d.Source, d => ((Lite<OrderProjectEntity>)d.Source).Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().DocumentQM, PropertyRoute.Root(typeof(ProjectEntity)));
-        DomainRoleLogic.RegisterDomainDomains<DocumentQMCommentEntity>(d => (Lite<ProjectEntity>)d.Document.Entity.Source, d => ((Lite<OrderProjectEntity>)d.Document.Entity.Source).Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().DocumentQM, PropertyRoute.Root(typeof(ProjectEntity)));
-        DomainRoleLogic.RegisterDomainDomains<DocumentQMCriteriaEntity>(d => (Lite<ProjectEntity>)d.Document.Entity.Source, d => ((Lite<OrderProjectEntity>)d.Document.Entity.Source).Entity.Projects, dr => dr.Mixin<DomainRoleIsoMixin>().DocumentQM, PropertyRoute.Root(typeof(ProjectEntity)));
     }
 
     public class ISOReportGraph : Graph<ISOReportEntity>

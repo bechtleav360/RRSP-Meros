@@ -8,7 +8,6 @@ namespace Meros.PlanningProject.PSC;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ConstraintEntity : Entity, IProjectScope
 {
-    [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<ConstraintEntity>? Parent { get; set; }

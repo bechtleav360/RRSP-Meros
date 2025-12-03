@@ -363,9 +363,9 @@ public class UserQueryMixin : MixinEntity
     public SpecialUserQueryType? SpecialUserQuery { get; set; }
 }
 
-public class ProjectStatusReportMixin : MixinEntity
+public class DomainStatusReportMixin : MixinEntity
 {
-    ProjectStatusReportMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    DomainStatusReportMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }

@@ -8,7 +8,7 @@ export default function PlanningGroup(p: { ctx: TypeContext<PlanningGroupEntity>
     <div className="row">
       <div className="col-sm-6">
         <AutoLine ctx={ctx.subCtx(b => b.name)} />
-        <EntityStrip ctx={ctx.subCtx(b => b.projects)} vertical />
+        <EntityStrip ctx={ctx.subCtx(b => b.domains)} vertical />
       </div>
       <div className="col-sm-6">
         <EntityStrip ctx={ctx.subCtx(b => b.users)} vertical />

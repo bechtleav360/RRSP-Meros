@@ -2,12 +2,10 @@ import * as React from 'react'
 import { EntityLine, EntityStrip, TypeContext, AutoLine } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { Navigator } from '@framework/Navigator';
-import { AzureADClient } from '@extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
+import { AzureADAuthenticator } from '@extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
 import { ProjectMessage, UserProjectMixin } from '../../Meros.Project/Meros.Project';
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
 import { FileLine } from '@extensions/Signum.Files/Files';
-import { PlanningClient } from '../PlanningClient';
-import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { getMixin, getToString } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
@@ -25,11 +23,11 @@ export default function AbsenceTimeEmail(p: { ctx: TypeContext<AbsenceTimeEmailM
   const emailRecipients = useAPI(() => AbsenceClient.API.getAbsenceEmailRecipients(), []); 
 
   useAPI(() => {
-    if (AzureADClient.getMsalAccount() == null) {
+    if (AzureADAuthenticator.getCurrentMsalAccount() == null) {
       ctx.value.accessToken = null!;
       return Promise.resolve(null);
     }
-    return AzureADClient.getAccessToken()
+    return AzureADAuthenticator.getAccessToken()
       .then(at => {
         ctx.value.accessToken = at;
         forceUpdate();

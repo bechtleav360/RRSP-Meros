@@ -8,7 +8,7 @@ public class PlanningGroupEntity : Entity
     public string Name { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectEntity>> Projects { get; set; } = new MList<Lite<ProjectEntity>>();
+    public MList<Lite<IDomainEntity>> Domains { get; set; } = new MList<Lite<IDomainEntity>>();
 
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<UserEntity>> Users { get; set; } = new MList<Lite<UserEntity>>();
