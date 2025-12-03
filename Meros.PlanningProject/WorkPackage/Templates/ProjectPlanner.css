@@ -35,3 +35,11 @@ input[type=number].planner-duration::-webkit-outer-spin-button {
 .wp-row-info .sf-strip-input input:focus {
     outline: 0;
 }
+
+.chart-control-help {
+    position: absolute;
+    display: flex;
+    margin-left: 5px;
+    padding-top: 10px;
+    background-color: var(--bs-body-bg);
+}

@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Wordprocessing;
 using Meros.PlanningProject.Base;
 using Meros.PlanningProject.PSC;
 using Meros.Project;
@@ -8,6 +9,7 @@ using Microsoft.SqlServer.Types;
 using Signum.Files;
 using Signum.Utilities.Reflection;
 using Signum.Word;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Meros.PlanningProject.WorkPackage;
 
@@ -294,7 +296,7 @@ public enum WorkPackageMessage
     ErrorStartDateIsNotSetCalculatedValueIs0,
     [Description("Error: End date is not set, calculated value is {0}")]
     ErrorEndDateIsNotSetCalculatedValueIs0,
-    [Description("Warning: Start date is samller than {0}")]
+    [Description("Warning: Start date is smaller than {0}")]
     WarningStartDateIsSmallerThan0,
     [Description("Warning: Start date is bigger than {0}")]
     WarningStartDateIsBiggerThan0,
@@ -555,4 +557,37 @@ public class ProjectPlanMixin : MixinEntity
     }
 
     public Lite<ProjectPlanEntity>? DefaultPlan { get; set; }
+}
+
+public enum PlannerHelpMessage
+{
+    ControlHelp,
+    TimeLine,
+    ControllingTheTimeline,
+    ChangingTheView,
+    MovingTheTimeline,
+    AdditionalElements,
+    [Description("The timeline displays the current project period and automatically adjusts its display to the available screen width. Depending on the {0} level, it can be displayed in different views: quarterly, monthly, calendar week, or daily view.")]
+    TimeLineDisplayIntro0,
+    [Description("The timeline view can be adjusted using the {0} function.")]
+    TheTimeLineViewCanBeAdjustedUsingThe0Function,
+    Zooming,
+    [Description("{0} in")]
+    _0In,
+    [Description("{0} out")]
+    _0Out,
+    [Description("{0} allows for an increasingly detailed display, down to the daily view.")]
+    TimeLineZoomingIn0,
+    [Description("{0} provides a higher-level overview, such as the quarterly view, which displays a longer period of time.")]
+    TimeLineZoomingOut0,
+    [Description("The timeline can be moved horizontally by holding down the left mouse button. Moving the mouse to the left or right allows you to navigate forward and backward in time.")]
+    TimeLineMoveHorizontally,
+    [Description("Milestones and events can also be visualized on the timeline:")] 
+    MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline,
+    [Description("Events are displayed below the timeline and highlighted by a line marking in the corresponding time period.")]
+    EventsAreDisplayedBelowTheTimelineAndHighlightedByALineMarkingInTheCorrespondingTimePeriod,
+    [Description("For milestones, a flag with a dashed line appears, extending across the entire height of the timeline and the work packages displayed.")]
+    MileStoneFlag,
+    [Description("The timeline can be enlarged using the button {0} to the left of the timeline.If the timeline is already enlarged, it can be reduced again using the {1} button.")]
+    TimeLineEnlarge0Reduce1,
 }
