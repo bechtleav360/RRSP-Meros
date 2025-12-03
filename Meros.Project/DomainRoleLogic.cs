@@ -232,7 +232,7 @@ public static class DomainRoleLogic
             TypeConditionLogic.Register<T>(typeCondition, e => getDomains.Evaluate(e).Any(d => (AccessLevel?)getAccessLevel.Evaluate(d.Entity.MyMember()!.Role!.Entity) == accessLevel));
     }
 
-    public static void RegisterParentsDomain<T>(TypeConditionSymbol typeCondition,
+    public static void RegisterDomainByParents<T>(TypeConditionSymbol typeCondition,
         Expression<Func<T, Lite<IDomainEntity>>> getDomain,
         Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
         bool compile)
@@ -245,26 +245,32 @@ public static class DomainRoleLogic
             var compiledDomain = getDomain.Compile();
 
             TypeConditionLogic.Register<T>(typeCondition,
-                e => getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember() != null &&
-                getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity) != AccessLevel.None,
+                e => ((AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None ||
+                    getDomain.Evaluate(e).Entity.ReportingParents().Any(rp => ((AccessLevel?)getAccessLevel.Evaluate(rp!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None),
                 e =>
                 {
                     var parent = compiledDomain(e).Parent();
-                    if (parent == null)
+                    var reportingParents = compiledDomain(e).ReportingParents();
+                    if (parent == null && !reportingParents.Any())
                         return false;
 
-                    var member = parent.GetMyMember();
-                    if (member == null)
+                    List<MemberEntity> members = [];
+                    if(parent != null && parent.GetMyMember() != null)
+                        members.Add(parent.GetMyMember()!);
+
+                    members.Concat(reportingParents.Select(rp => rp.GetMyMember()).ToList());
+
+                    if (!members.Any())
                         return false;
 
-                    return compiledAccessLevel(member.Role!.RetrieveFromCache()) != AccessLevel.None;
+                    return members.Any(m => compiledAccessLevel(m.Role!.RetrieveFromCache()) != AccessLevel.None);
                 });
         }
         else
         {
             TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
-            e => getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember() != null &&
-                getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity) != AccessLevel.None);
+                e => ((AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None ||
+                    getDomain.Evaluate(e).Entity.ReportingParents().Any(rp => ((AccessLevel?)getAccessLevel.Evaluate(rp!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None));
         }
     }
 

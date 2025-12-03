@@ -261,7 +261,7 @@ public static class DomainParentOperation
     public static readonly DeleteSymbol<DomainParentEntity> Delete;
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
+[EntityKind(EntityKind.Main, EntityData.Master)]
 public class DomainReportingParentEntity : Entity
 {
     public Lite<IDomainEntity> Child { get; set; }

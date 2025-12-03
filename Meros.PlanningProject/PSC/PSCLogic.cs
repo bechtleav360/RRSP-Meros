@@ -43,7 +43,7 @@ public static class PSCLogic
     public static void RegisterTypeConditions()
     {
         DomainRoleLogic.RegisterDomain<GoalEntity>(pg => pg.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterParentsDomain<GoalEntity>(DomainCondition.ByParentDomain, sr => sr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning, compile: true);
+        DomainRoleLogic.RegisterDomainByParents<GoalEntity>(DomainCondition.ByParentDomain, sr => sr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning, compile: true);
         DomainRoleLogic.RegisterChildrenDomain<GoalEntity>(DomainCondition.ByChildrenDomain, sr => sr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning, compile: true);
 
         DomainRoleLogic.RegisterDomain<RequirementEntity>(pr => pr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);

@@ -11,7 +11,6 @@ public static class PortfolioLogic
     public static IQueryable<PortfolioEntity> SubPortfolios(this PortfolioEntity p) =>
         As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.ParentPortfolio.Is(p)));
 
-
     [AutoExpressionField]
     public static IQueryable<ProgramEntity> Programs(this PortfolioEntity e) =>
         As.Expression(() => Database.Query<ProgramEntity>().Where(a => a.Portfolio.Is(e)));
@@ -20,22 +19,13 @@ public static class PortfolioLogic
     public static IQueryable<ProjectEntity> Projects(this IDomainEntity e) =>
         As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(e)));
 
-
     [AutoExpressionField]
     public static IQueryable<ProgramEntity> ActivePrograms(this UserEntity e) =>
         As.Expression(() => e.Domains().Where(d => d is ProgramEntity && ((ProgramEntity)d).State == DomainState.Active).Select(d => (ProgramEntity)d));
 
-
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> ActivePortfolios(this UserEntity e) =>
         As.Expression(() => e.Domains().Where(d => d is PortfolioEntity && ((PortfolioEntity)d).State == DomainState.Active).Select(d => (PortfolioEntity)d));
-
-
-
-
-
-
-
 
     static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ChildrenExpression = (IDomainEntity p) =>
        Administrator.QueryDisableAssertAllowed<DomainParentEntity>().Where(a => a.Parent.Is(p)).Select(a => a.Child);
@@ -59,7 +49,20 @@ public static class PortfolioLogic
     [ExpressionField(nameof(ParentLiteExpression))]
     public static Lite<IDomainEntity>? Parent(this Lite<IDomainEntity> child) => ParentCache.Value.TryGetC(child);
 
+    static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ReportingParentsExpression = (IDomainEntity c) =>
+       Administrator.QueryDisableAssertAllowed<DomainReportingParentEntity>().Where(a => a.Child.Is(c)).Select(a => a.Parent);
+    [ExpressionField(nameof(ReportingParentsExpression))]
+    public static IEnumerable<Lite<IDomainEntity>> ReportingParents(this IDomainEntity c) =>
+        ReportingParentsCache.Value.TryGetC(c.ToLite()) ?? Enumerable.Empty<Lite<IDomainEntity>>();
+
+    static Expression<Func<Lite<IDomainEntity>, IEnumerable<Lite<IDomainEntity>>>> ReportingParentsLiteExpression = (Lite<IDomainEntity> c) =>
+       Administrator.QueryDisableAssertAllowed<DomainReportingParentEntity>().Where(a => a.Child.Is(c)).Select(a => a.Parent);
+    [ExpressionField(nameof(ReportingParentsLiteExpression))]
+    public static IEnumerable<Lite<IDomainEntity>> ReportingParents(this Lite<IDomainEntity> c) =>
+        ReportingParentsCache.Value.TryGetC(c) ?? Enumerable.Empty<Lite<IDomainEntity>>();
+
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, Lite<IDomainEntity>>> ParentCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ReportingParentsCache = null!;
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ChildrenCache = null!;
 
     public static void Start(SchemaBuilder sb)
@@ -120,16 +123,24 @@ public static class PortfolioLogic
             e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
             e.ForceIsAllowed = () => null;
         });
-        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), PortfolioMessage.ActivePortfolios);
-        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), ProgramMessage.ActivePrograms);
 
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.Children(), DomainRoleMessage.Children).Do(e =>
-        { 
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.ReportingParents(), DomainRoleMessage.ReportingParents).Do(e =>
+        {
             e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
             e.ForceIsAllowed = () => null;
         });
 
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Children(), DomainRoleMessage.Children).Do(e =>
+        {
+            e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
+            e.ForceIsAllowed = () => null;
+        });
+
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), PortfolioMessage.ActivePortfolios);
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), ProgramMessage.ActivePrograms);
+
         ParentCache = sb.GlobalLazy(() => Database.Query<DomainParentEntity>().ToFrozenDictionaryEx(a => a.Child, a => a.Parent), new InvalidateWith(typeof(DomainParentEntity)));
+        ReportingParentsCache = sb.GlobalLazy(() => Database.Query<DomainReportingParentEntity>().GroupBy(a=>a.Child, a=>a.Parent).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainReportingParentEntity)));
         ChildrenCache = sb.GlobalLazy(() => ParentCache.Value.GroupBy(a=>a.Value, a=>a.Key).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainParentEntity)));
 
         PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));           
@@ -219,11 +230,11 @@ public static class PortfolioLogic
     public static void RegisterTypeConditions()
     {
         DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
-        DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
-        DomainRoleLogic.RegisterParentsDomain<ProgramEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomainByParents<ProjectEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomainByParents<ProgramEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
         DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
-        DomainRoleLogic.RegisterParentsDomain<ProjectEntity>(DomainCondition.ByParentProgram, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, true);
-        DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member);
+        DomainRoleLogic.RegisterDomainByParents<ProjectEntity>(DomainCondition.ByParentProgram, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, true);
+        DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member, compile: true);
     }
 
     private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity
