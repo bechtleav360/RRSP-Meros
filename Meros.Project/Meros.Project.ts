@@ -60,8 +60,6 @@ export interface DescriptiveItemEmbedded extends Entities.EmbeddedEntity {
 export namespace DomainCondition {
   export const ByParentDomain : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByParentDomain");
   export const ByChildrenDomain : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByChildrenDomain");
-  export const ByParentProgram : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByParentProgram");
-  export const ByParentPortfolio : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByParentPortfolio");
   export const Domain_Read : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.Domain_Read");
   export const Domain_Write : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.Domain_Write");
   export const Domain_Admin : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.Domain_Admin");

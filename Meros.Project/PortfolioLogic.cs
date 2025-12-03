@@ -217,10 +217,9 @@ public static class PortfolioLogic
            , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
 
         DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
-        DomainRoleLogic.RegisterDomainByParents<ProjectEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
-        DomainRoleLogic.RegisterDomainByParents<ProgramEntity>(DomainCondition.ByParentPortfolio, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomainByParents<ProgramEntity>(prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomainByParents<ProjectEntity>(prj => prj.ToLite(), dr => dr.Level == DomainLevel.Portfolio ? dr.Mixin<DomainRolePortfolioMixin>().Portfolio : dr.Mixin<DomainRolePortfolioMixin>().Program, true);
         DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
-        DomainRoleLogic.RegisterDomainByParents<ProjectEntity>(DomainCondition.ByParentProgram, prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, true);
 
         if (domainReportingParent)
         {

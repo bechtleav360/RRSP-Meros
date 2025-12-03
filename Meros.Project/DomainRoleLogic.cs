@@ -236,7 +236,7 @@ public static class DomainRoleLogic
             TypeConditionLogic.Register<T>(typeCondition, e => getDomains.Evaluate(e).Any(d => (AccessLevel?)getAccessLevel.Evaluate(d.Entity.MyMember()!.Role!.Entity) == accessLevel));
     }
 
-    public static void RegisterDomainByParents<T>(TypeConditionSymbol typeCondition,
+    public static void RegisterDomainByParents<T>(
         Expression<Func<T, Lite<IDomainEntity>>> getDomain,
         Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
         bool compile)
@@ -248,26 +248,18 @@ public static class DomainRoleLogic
             var compiledAccessLevel = getAccessLevel.Compile();
             var compiledDomain = getDomain.Compile();
 
-            TypeConditionLogic.Register<T>(typeCondition,
+            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
                 e => ((AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None ||
                     getDomain.Evaluate(e).Entity.ReportingParents().Any(rp => ((AccessLevel?)getAccessLevel.Evaluate(rp!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None),
                 e =>
                 {
-                    var parent = compiledDomain(e).Parent();
-                    var reportingParents = compiledDomain(e).ReportingParents();
-                    if (parent == null && !reportingParents.Any())
-                        return false;
+                    var domain = compiledDomain(e);
+                    List<MemberEntity?> members = [
+                         domain.Parent()?.GetMyMember(),
+                         ..domain.ReportingParents().Select(a=>a.GetMyMember())
+                    ];
 
-                    List<MemberEntity> members = [];
-                    if(parent != null && parent.GetMyMember() != null)
-                        members.Add(parent.GetMyMember()!);
-
-                    members.Concat(reportingParents.Select(rp => rp.GetMyMember()).ToList());
-
-                    if (!members.Any())
-                        return false;
-
-                    return members.Any(m => compiledAccessLevel(m.Role!.RetrieveFromCache()) != AccessLevel.None);
+                    return members.NotNull().Any(m => compiledAccessLevel(m.Role!.RetrieveFromCache()) != AccessLevel.None);
                 });
         }
         else
@@ -278,8 +270,7 @@ public static class DomainRoleLogic
         }
     }
 
-    public static void RegisterChildrenDomain<T>(TypeConditionSymbol typeCondition,
-    Expression<Func<T, Lite<IDomainEntity>>> getDomain,
+    public static void RegisterDomainByChildren<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain,
     Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
     bool compile)
     where T : Entity
@@ -290,7 +281,7 @@ public static class DomainRoleLogic
             var compiledAccessLevel = getAccessLevel.Compile();
             var compiledDomain = getDomain.Compile();
 
-            TypeConditionLogic.Register<T>(typeCondition,
+            TypeConditionLogic.Register<T>(DomainCondition.ByChildrenDomain,
                 e => getDomain.Evaluate(e).Children().Any(c => c.Entity.MyMember() != null &&
                     getAccessLevel.Evaluate(c.Entity.MyMember()!.Role!.Entity) != AccessLevel.None),
                 e =>
@@ -303,7 +294,7 @@ public static class DomainRoleLogic
         }
         else
         {
-            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
+            TypeConditionLogic.Register<T>(DomainCondition.ByChildrenDomain,
             e => getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember() != null &&
                 getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity) != AccessLevel.None);
         }
