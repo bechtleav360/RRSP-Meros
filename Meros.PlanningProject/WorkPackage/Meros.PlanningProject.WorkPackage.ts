@@ -70,6 +70,27 @@ export namespace PlanLevelColorConfigOperation {
   export const Save : Operations.ExecuteSymbol<PlanLevelColorConfigEntity> = registerSymbol("Operation", "PlanLevelColorConfigOperation.Save");
 }
 
+export namespace PlannerHelpMessage {
+  export const ControlHelp: MessageKey = new MessageKey("PlannerHelpMessage", "ControlHelp");
+  export const TimeLine: MessageKey = new MessageKey("PlannerHelpMessage", "TimeLine");
+  export const ControllingTheTimeline: MessageKey = new MessageKey("PlannerHelpMessage", "ControllingTheTimeline");
+  export const ChangingTheView: MessageKey = new MessageKey("PlannerHelpMessage", "ChangingTheView");
+  export const MovingTheTimeline: MessageKey = new MessageKey("PlannerHelpMessage", "MovingTheTimeline");
+  export const AdditionalElements: MessageKey = new MessageKey("PlannerHelpMessage", "AdditionalElements");
+  export const TimeLineDisplayIntro0: MessageKey = new MessageKey("PlannerHelpMessage", "TimeLineDisplayIntro0");
+  export const TheTimeLineViewCanBeAdjustedUsingThe0Function: MessageKey = new MessageKey("PlannerHelpMessage", "TheTimeLineViewCanBeAdjustedUsingThe0Function");
+  export const Zooming: MessageKey = new MessageKey("PlannerHelpMessage", "Zooming");
+  export const _0In: MessageKey = new MessageKey("PlannerHelpMessage", "_0In");
+  export const _0Out: MessageKey = new MessageKey("PlannerHelpMessage", "_0Out");
+  export const TimeLineZoomingIn0: MessageKey = new MessageKey("PlannerHelpMessage", "TimeLineZoomingIn0");
+  export const TimeLineZoomingOut0: MessageKey = new MessageKey("PlannerHelpMessage", "TimeLineZoomingOut0");
+  export const TimeLineMoveHorizontally: MessageKey = new MessageKey("PlannerHelpMessage", "TimeLineMoveHorizontally");
+  export const MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline: MessageKey = new MessageKey("PlannerHelpMessage", "MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline");
+  export const EventsAreDisplayedBelowTheTimelineAndHighlightedByALineMarkingInTheCorrespondingTimePeriod: MessageKey = new MessageKey("PlannerHelpMessage", "EventsAreDisplayedBelowTheTimelineAndHighlightedByALineMarkingInTheCorrespondingTimePeriod");
+  export const MileStoneFlag: MessageKey = new MessageKey("PlannerHelpMessage", "MileStoneFlag");
+  export const TimeLineEnlarge0Reduce1: MessageKey = new MessageKey("PlannerHelpMessage", "TimeLineEnlarge0Reduce1");
+}
+
 export const PlannerView: EnumType<PlannerView> = new EnumType<PlannerView>("PlannerView");
 export type PlannerView =
   "Manual" |

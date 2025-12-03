@@ -11,12 +11,14 @@ import { isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/TextEllipsis';
 import { Color } from '@framework/Basics/Color'
+import { Navigator } from '@framework/Navigator'
 
 export const PLAN_LINE_COLOR = 'var(--bs-border-color)';
 export const PLAN_HEADER_COLOR = 'var(--bs-secondary-bg)';
 export const PLAN_ROW_EDITING = 'var(--bs-primary-bg-subtle)';
 export const PLAN_ROW_READONLY = 'var(--bs-tertiary-bg)';
 export const PLAN_TEXT_READONLY = 'var(--bs-secondary-color)';
+export const PLAN_TEXT_COLOR = 'var(--bs-body-color)';
 
 export const PLAN_WP_DONE = 'var(--bs-success-bg-subtle)';
 export const PLAN_WP_LACK_OF_RESOURCE = 'var(--bs-warning-bg-subtle)';
@@ -83,7 +85,7 @@ export function ProjectPlannerChart(p: {
     weeks: 20,
     weekDays: showDays ? 20 : 0,
     days: showDays ? 20 : 0,
-    row: 50,
+    row: 49.5,
     margin: 17,
     wp: 16,
     milestone: 22,
@@ -201,6 +203,7 @@ export function ProjectPlannerChart(p: {
     width='100%'
     height={p.div.clientHeight}
     shapeRendering={'auto'}
+    tabIndex={0}
     onMouseDown={e => { e.preventDefault(); setMouseIsDown(true); setMouseIsMoved(false); }}
     onMouseUp={e => { e.preventDefault(); setMouseIsDown(false); }}
     onMouseMove={handleMouseMove}
@@ -223,8 +226,8 @@ export function ProjectPlannerChart(p: {
         <path d="M 0 0 L 4 2 L 0 4 z" fill={PLAN_DEPENDENCY} />
       </marker>
     </defs>
-    <rect width={divWidth} height={80} fill={PLAN_HEADER_COLOR} />
-    <line x1={20} y1={33} x2={20} y2={47} stroke={'gray'} />
+    <rect width={divWidth} height={100} fill={PLAN_HEADER_COLOR} />
+    <line x1={20} y1={60} x2={20} y2={45} stroke={'gray'} />
     {/* year */}
     {showYear && <g>
       {planDays.groupBy(p => p.yearStart).map((gr, i) => {
@@ -235,6 +238,7 @@ export function ProjectPlannerChart(p: {
           <text className="animated-rect"
             transform={translate(posX(date), yRule.start('year') + yRule.size('year') / 2 + 1)}
             dominantBaseline="middle"
+            fill={PLAN_TEXT_COLOR}
           >{date.toFormat(dayWidth > 0.15 ? "yyyy" : "yy")}</text>
         </g>);
       })}
@@ -249,7 +253,8 @@ export function ProjectPlannerChart(p: {
           <text className="animated-rect"
             transform={translate(posX(date), yRule.start('quarter') + yRule.size('quarter') / 2 + 1)}
             dominantBaseline="middle"
-            fontSize={showYear ? "12" : undefined}
+            fill={PLAN_TEXT_COLOR}
+            fontSize={showYear ? "14" : undefined}
           >{date.toFormat(showYear ? "Qq" : "yyyy Qq")}</text>
         </g>);
       })}
@@ -264,7 +269,8 @@ export function ProjectPlannerChart(p: {
           <text className="animated-rect"
             transform={translate(posX(date), yRule.start('months') + yRule.size('months') / 2 + 1)}
             dominantBaseline="middle"
-            fontSize={showYear ? "8" : showQuarter ? "12" : undefined}
+            fill={PLAN_TEXT_COLOR}
+            fontSize={showYear ? "10" : showQuarter ? "12" : undefined}
           >{date.toFormat(showDays ? "MMMM yyyy" : dayWidth > 3 ? "MMMM" : "MM")}</text>
         </g>);
       })}
@@ -280,7 +286,7 @@ export function ProjectPlannerChart(p: {
             transform={translate(posX(date), yRule.start('weeks') + yRule.size('weeks') / 2 + 1)}
             dominantBaseline="middle"
             fontSize={showQuarter ? '10' : '12'}
-            fill={showQuarter ? PLAN_WEEK_DAY : undefined}
+            fill={showQuarter ? PLAN_WEEK_DAY : PLAN_TEXT_COLOR}
           >KW{date.weekNumber}</text>
         </g>);
       })}
@@ -294,7 +300,7 @@ export function ProjectPlannerChart(p: {
           <text className="animated-rect"
             transform={translate(posX(date), yRule.start('weekDays') + yRule.size('weekDays') / 2 + 1)}
             dominantBaseline="middle"
-            fontSize='8'
+            fontSize='10'
             fill={PLAN_WEEK_DAY}
           >{date.weekdayShort?.substring(0, 2)}</text>
         </g>);
@@ -310,7 +316,7 @@ export function ProjectPlannerChart(p: {
           <text className="animated-rect"
             transform={translate(posX(date), yRule.start('days') + yRule.size('days') / 2 + 1)}
             dominantBaseline="middle"
-            fontSize='8'
+            fontSize='10'
             fill={PLAN_WEEK_DAY}
           >{date.day}</text>
         </g>);
@@ -326,7 +332,7 @@ export function ProjectPlannerChart(p: {
         let wpColor = wp.color ?? levelColors.get(PlanLevel.values()[PlanLevel.index('Project') + wpColorLevel]) ?? PLAN_WP_DONE;
         let wpHeight = yRule.size('wp');
         let rowHeight = yRule.size('row');
-        let wpStartY = yRule.start('row') + (j * 50);
+        let wpStartY = yRule.start('row') + (j * 50)+20;
 
         let wpInfo = wp.isNew ? null : p.wpInfoMap?.get(wp.id!);
 
@@ -521,29 +527,33 @@ export function ProjectPlannerChart(p: {
     {/* events*/}
     {events && <g>
       {events.map(event => {
-        var eventHight = 10;
-        var eventWidth = 30;
+        var eventHight = 16;
+        var eventWidth = 40;
         var eventPosX = posX(DateTime.fromISO(event.date).plus({ days: 1 }));
         let eventStartX = eventPosX;
         let eventColor = event.color ? event.color : "orange";
         return (
-          <g key={"event" + event.id} className="animated-rect" >
+          <g key={"event" + event.id} className="animated-rect"
+            onClick={() => Navigator.view(event!)}
+            onKeyDown={e => { e.preventDefault(); Navigator.view(event!); }}     
+            style={{ cursor: "pointer" }}
+            tabIndex={0}>
             <rect
               className="animated-rect"
-              transform={translate(eventStartX, 12)}
+              transform={translate(eventStartX, 80)}
               width={eventWidth}
               height={eventHight}
               fill={eventColor}
             />
             <TextEllipsis className="animated-rect"
-              transform={translate(eventStartX + 2, 12 + eventHight / 2)}
+              transform={translate(eventStartX + 2, 90-1)}
               maxWidth={eventWidth - 2}
               textAnchor="start"
               dominantBaseline="middle"
-              cursor="default"
-              style={{ fontSize: "10px", fill: Color.parse(eventColor).opositePole().toString() }}
+              cursor="pointer"
+              style={{ fontSize: "12px", fill: Color.parse(eventColor).opositePole().toString() }}
             >{event.name}</TextEllipsis>
-            <line className="animated-rect" x1={eventStartX} y1={12} x2={eventStartX} y2={yRule.end('days')} stroke={eventColor} />
+            <line className="animated-rect" x1={eventStartX} y1={yRule.start('days')-14} x2={eventStartX} y2={96} stroke={eventColor} />
             <title>
               {event.description ?? event.name}
             </title>

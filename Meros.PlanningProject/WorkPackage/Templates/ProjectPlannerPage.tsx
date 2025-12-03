@@ -8,14 +8,14 @@ import { Finder } from '@framework/Finder'
 import { Navigator } from '@framework/Navigator'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, newLite } from '@framework/Reflection'
+import { GraphExplorer, TypeReference, newLite } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
 import { ValidationError } from '../../../../Framework/Signum/React/Services'
 import { classes, softCast } from '../../../../Framework/Signum/React/Globals'
 import './ProjectPlanner.css'
-import { EventEntity, PlanBaselineEntity, PlanBaselineOperation, ProjectPlanEntity, ProjectPlannerModel, ProjectPlanOperation, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageImportModel, WorkPackageMessage } from '../Meros.PlanningProject.WorkPackage'
+import { EventEntity, PlanBaselineEntity, PlanBaselineOperation, PlannerHelpMessage, ProjectPlanEntity, ProjectPlannerModel, ProjectPlanOperation, ProjectWorkPackageEntity, ProjectWorkPackageOperation, SavePlanModel, WorkPackageImportModel, WorkPackageMessage } from '../Meros.PlanningProject.WorkPackage'
 import { CollaboratedUsers, isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient'
 import { PSCMessage } from '../../PSC/Meros.PlanningProject.PSC'
 import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
@@ -33,6 +33,10 @@ import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { Constructor } from '../../../../Framework/Signum/React/Constructor'
 import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
 import { EntityLink } from '../../../../Framework/Signum/React/Search'
+import { OverlayTrigger, Popover } from "react-bootstrap";
+import { VisualTipIcon } from '../../../../Framework/Signum/React/Basics/VisualTipIcon'
+import { SearchVisualTip } from '../../../../Framework/Signum/React/Signum.Basics'
+import { OverlayInjectedProps } from "react-bootstrap/esm/Overlay";
 
 
 export interface NodeInfo {
@@ -559,6 +563,36 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
     }
   }
 
+  function ChartHelp(p: {injected: OverlayInjectedProps }): React.ReactElement {
+    return (
+      <Popover id="popover-basic" {...p.injected} style={{ ...p.injected.style, minWidth: 800 }}>
+        <Popover.Header as="h3"><strong>{PlannerHelpMessage.ControlHelp.niceToString()}</strong></Popover.Header>
+        <Popover.Body>
+          <div className="my-2"><strong>{PlannerHelpMessage.TimeLine.niceToString()}</strong></div>
+          <p>{PlannerHelpMessage.TimeLineDisplayIntro0.niceToString().formatHtml(<kbd>Zoom</kbd>)}</p>
+          <div className="my-2"><strong>{PlannerHelpMessage.ControllingTheTimeline.niceToString()}</strong></div>
+          <div className="my-3"><strong>{PlannerHelpMessage.ChangingTheView.niceToString()}</strong></div>
+          <p>{PlannerHelpMessage.TheTimeLineViewCanBeAdjustedUsingThe0Function.niceToString().formatHtml(<kbd>Zoom</kbd>)}
+            <ul>
+              <li>{PlannerHelpMessage.TimeLineZoomingIn0.niceToString().formatHtml(<strong>{PlannerHelpMessage._0In.niceToString(PlannerHelpMessage.Zooming.niceToString())}</strong>)}</li>
+              <li>{PlannerHelpMessage.TimeLineZoomingOut0.niceToString().formatHtml(<strong>{PlannerHelpMessage._0Out.niceToString(PlannerHelpMessage.Zooming.niceToString())}</strong>)}</li>
+            </ul>
+          </p>
+          <div className="my-3"><strong>{PlannerHelpMessage.MovingTheTimeline.niceToString()}</strong></div>
+          <p>{PlannerHelpMessage.TimeLineMoveHorizontally.niceToString()}</p>
+          <div className="my-2"><strong>{PlannerHelpMessage.AdditionalElements.niceToString()}</strong></div>
+          <p>{PlannerHelpMessage.MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline.niceToString()}
+            <ul>
+              <li>{PlannerHelpMessage.EventsAreDisplayedBelowTheTimelineAndHighlightedByALineMarkingInTheCorrespondingTimePeriod.niceToString()}</li>
+              <li>{PlannerHelpMessage.MileStoneFlag.niceToString()}</li>
+            </ul>
+          </p>
+          <p>{PlannerHelpMessage.TimeLineEnlarge0Reduce1.niceToString().formatHtml(<FontAwesomeIcon aria-hidden={true} icon="chevron-double-left" />, <FontAwesomeIcon aria-hidden={true} icon="chevron-double-right" />)}</p>
+        </Popover.Body>
+      </Popover>
+    );
+  }
+
   return (
     <div>
       <h3>
@@ -699,20 +733,34 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         </div>
       </div>
       <div className='d-flex border p-0'>
-        <div className={classes('', isInfoExpanded ? "col-xs-12 col-sm-8" : "col-sm-3")} >
-          <div className='d-flex align-items-center' style={{ height: 80, backgroundColor: PLAN_HEADER_COLOR }}>
+        <div className={classes('', isInfoExpanded ? "col-xs-12 col-sm-8" : "col-sm-4")} >
+          <div className='d-flex align-items-center' style={{ height: 100, backgroundColor: PLAN_HEADER_COLOR }}>
             <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-3" : "col-sm-9")} >
               <div className='ms-2'>
                 {WorkPackageMessage.Name.niceToString()}
-                <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10' title={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()} />
+                <FontAwesomeIcon
+                  className='ms-1'
+                  icon='info-circle'
+                  fontSize='16'
+                  tabIndex={0}
+                  title={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()}
+                  aria-label={WorkPackageMessage.WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask.niceToString()}
+                />
               </div>
-              <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 5, marginRight: 15 }}></div>
+              <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 8, marginRight: 15 }}></div>
             </div>
             <div className={classes('d-flex justify-content-between', isInfoExpanded ? "col-sm-9" : "col-sm-3")}>
               <div className='ms-1'>
                 {WorkPackageMessage.Info.niceToString()}
-                <FontAwesomeIcon className='ms-1' icon='info-circle' fontSize='10'
+                <FontAwesomeIcon
+                  className='ms-1'
+                  icon='info-circle'
+                  fontSize='16'
+                  tabIndex={0}
                   title={model.selectedView == 'Manual' || model.selectedView == 'Baseline' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationPrerequisitesProgress.niceToString() :
+                    model.selectedView == 'Effort' ? WorkPackageMessage.WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort.niceToString() :
+                      undefined}
+                  aria-label={model.selectedView == 'Manual' || model.selectedView == 'Baseline' ? WorkPackageMessage.WorkPackageBasicInfoStartDateEndDateWorkDurationPrerequisitesProgress.niceToString() :
                     model.selectedView == 'Effort' ? WorkPackageMessage.WorkPackageEffortInfoAssignedToMinimumEffortRiskDrivenEffortAndPlannedEffort.niceToString() :
                       undefined}
                 />
@@ -756,6 +804,9 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
           )}
         </div>
         {!isMobile && <div className={classes('p-0', isInfoExpanded ? "col-xs-0 col-lg-4" : "col-xs-0 col-lg-9")} ref={divRef} >
+          <div className="chart-control-help">
+            <VisualTipIcon visualTip={SearchVisualTip.ColumnHelp} content={props => <ChartHelp injected={props} />} />
+          </div>
           {nodes && divRef?.current != null && svgRef != null && viewStartDate && viewEndDate && (model.selectedView != 'Effort' || wpInfos) && <ProjectPlannerChart
             div={divRef.current!}
             svgRef={svgRef}
