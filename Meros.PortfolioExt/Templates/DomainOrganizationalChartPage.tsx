@@ -18,6 +18,7 @@ import { Operations } from '../../../Framework/Signum/React/Operations';
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 import { Type } from '@framework/Reflection';
 import { PortfolioExtClient, ReportingParentInfo } from '../PortfolioExtClient';
+import DomainResponsibilityGroup from './DomainResponsibilityGroup';
 
 const L1Background = '#faf5ff';
 const L1Border = '#d8b4fe';
@@ -195,6 +196,10 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
           </div>
         </div>
       </DragDropContext>
+      <button className='btn btn-sm btn-secondary mt-2' onClick={e => {
+        e.preventDefault();
+        Finder.explore({ queryName: DomainResponsibilityGroupEntity, filterOptions: [{ token: DomainResponsibilityGroupEntity.token(g => g.domain), value: domain, frozen: true }] });
+      }}><FontAwesomeIcon icon='gear' className='me-1' />{DomainResponsibilityGroupEntity.nicePluralName()}</button>
     </div>
   );
 }
