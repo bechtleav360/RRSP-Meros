@@ -17,6 +17,9 @@
   <Type Name="DomainRoleStatusReportMixin">
     <Member Name="StatusReport" Description="Statusbericht" />
   </Type>
+  <Type Name="DomainStatusReportMixin">
+    <Member Name="StatusReportEmailTemplate" Description="Statusbericht-E-Mail-Vorlage" />
+  </Type>
   <Type Name="MilestoneEmbedded" Description="Meilenstein">
     <Member Name="ActualDate" Description="Tatsächliches Datum" />
     <Member Name="Milestone" Description="Meilenstein" />
@@ -86,9 +89,6 @@
     <Member Name="TheStatusReportFileIsNotGenerated" Description="Die Statusberichtsdatei wird nicht erstellt" />
     <Member Name="TopRisksAndIssues" Description="Wichtigste Risiken und Probleme" />
     <Member Name="UpdateInTheFutureAvailable" Description="Update in Zukunft verfügbar" />
-  </Type>
-  <Type Name="ProjectStatusReportMixin">
-    <Member Name="StatusReportEmailTemplate" Description="E-Mail-Vorlage für Statusberichte" />
   </Type>
   <Type Name="RiskOrIssueEmbedded" Description="Risiko oder Problem">
     <Member Name="MitigationMeasure" Description="Maßnahme zur Risikominderung" />

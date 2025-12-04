@@ -3,7 +3,7 @@
   <Type Name="DomainRoleStakeholderMixin">
     <Member Name="Stakeholder" Description="Stakeholder" />
   </Type>
-  <Type Name="ProjectStakeholderMixin">
+  <Type Name="DomainStakeholderMixin">
     <Member Name="StakeholderStrategies" Description="Stakeholder-Strategien" />
   </Type>
   <Type Name="StakeholderAffectednessType" Description="Art der Betroffenheit der Stakeholder">
