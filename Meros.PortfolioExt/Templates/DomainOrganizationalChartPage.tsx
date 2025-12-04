@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useParams } from 'react-router-dom'
-import { useAPI, useForceUpdate } from '@framework/Hooks'
+import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities';
 import { DomainLevel, DomainReportingParentEntity, DomainReportingParentOperation, DomainRoleEntity, IDomainEntity, MemberEntity, PortfolioEntity, ProgramEntity, ProjectEntity, ProjectPortfolioMixin } from '../../Meros.Project/Meros.Project';
 import { DomainResponsibilityEntity, DomainResponsibilityGroupEntity, DomainResponsibilityLevel, DomainResponsibilityMessage, MemberResponsibilityEntity, MemberResponsibilityOperation, ReportingParentQuery } from '../Meros.PortfolioExt';
@@ -62,7 +62,7 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
     ]
   }), [domain]);
 
-  var groups = useAPI(() => Finder.fetchLites({
+  var [groups, reloadGroups] = useAPIWithReload(() => Finder.fetchLites({
     queryName: DomainResponsibilityGroupEntity,
     filterOptions: [
       { token: DomainResponsibilityGroupEntity.token(m => m.domain), value: domain },
@@ -159,10 +159,10 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
                     </div>
                   </div>
                   <div className="rounded ps-2 py-2" style={{ fontSize: '0.75rem', border: `1px solid ${DutyBorder}`, backgroundColor: DutyBackground }}>{DomainResponsibilityMessage.MakesStrategicDecisions.niceToString()}</div>
-                  {directParent && <div className="dom-resp-member rounded p-2 mt-2" >
+                  {directParent ? <div className="dom-resp-member rounded p-2 mt-2" >
                     <div className="dom-resp-member-name">{directParent.name}</div>
                     <div className="dom-resp-member-role">{directParent.responsible}</div>
-                  </div>}
+                  </div> : <small><div className='alert alert-warning mt-2'>{DomainResponsibilityMessage.ParentIsNotSet.niceToString()}</div></small>}
                 </div>
               </div>
 
@@ -203,7 +203,10 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
         <div className="col-sm-10">
           <button className='btn btn-sm btn-primary my-3' onClick={e => {
             e.preventDefault();
-            Finder.explore({ queryName: DomainResponsibilityGroupEntity, filterOptions: [{ token: DomainResponsibilityGroupEntity.token(g => g.domain), value: domain, frozen: true }] });
+            Finder.explore({
+              queryName: DomainResponsibilityGroupEntity,
+              filterOptions: [{ token: DomainResponsibilityGroupEntity.token(g => g.domain), value: domain, frozen: true }]
+            }).then(() => reloadGroups());
           }}><FontAwesomeIcon icon='gear' className='me-1' />{DomainResponsibilityGroupEntity.nicePluralName()}</button>
         </div>
       </div>
@@ -294,6 +297,7 @@ function ReportingParent(p: {
 
   const [hovering, setHovering] = React.useState<string | undefined>(undefined);
   const queryName = p.type.typeName == ProgramEntity.typeName ? ReportingParentQuery.Programs : ReportingParentQuery.Portfolios;
+  var parent = p.parentInfos.singleOrNull(pi => pi.directParent && pi.parent.EntityType == p.type.typeName)?.parent;
 
   return (<div className="flex-fill rounded p-2" style={{ border: `2px dashed ${L1Border}`, backgroundColor: L1Background }} >
     <div className='d-flex border-bottom mb-2 pb-2'>
@@ -335,7 +339,7 @@ function ReportingParent(p: {
       Finder.find({
         queryName: queryName,
         filterOptions: [
-          { token: ProgramEntity.token(p => p.entity), operation: 'IsNotIn', value: p.parents?.filter(rp => rp.parent.EntityType == p.type.typeName).map(p => p.parent) }
+          { token: ProgramEntity.token(p => p.entity), operation: 'IsNotIn', value: [parent, ...p.parents?.filter(rp => rp.parent.EntityType == p.type.typeName).map(p => p.parent)].notNull() }
         ]
       }).then(prog => {
         if (!prog)
