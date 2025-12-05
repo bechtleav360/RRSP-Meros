@@ -7,6 +7,10 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Index" Description="Index" />
   </Type>
+  <Type Name="DomainProtocolMixin">
+    <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
+    <Member Name="PushConfluence" Description="Push-Confluence" />
+  </Type>
   <Type Name="DomainRoleProtocolMixin">
     <Member Name="Protocol" Description="Protokoll" />
   </Type>
@@ -84,10 +88,6 @@
   <Type Name="ProjectEmailTemplateEmbedded" Description="Projekt-E-Mail-Vorlage">
     <Member Name="MeetingProtocolExternalEmailTemplate" Description="Besprechungsprotokoll externe E-Mail-Vorlage" />
     <Member Name="MeetingProtocolInternalEmailTemplate" Description="Besprechungsprotokoll interne E-Mail-Vorlage" />
-  </Type>
-  <Type Name="ProjectProtocolMixin">
-    <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
-    <Member Name="PushConfluence" Description="Push-Confluence" />
   </Type>
   <Type Name="ProjectProtocolOperation">
     <Member Name="ChangeEncryptionPassword" Description="Verschlüsselungskennwort ändern" />

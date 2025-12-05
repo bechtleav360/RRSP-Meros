@@ -51,7 +51,7 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
               template: ectx => <EntityLine ctx={ectx.subCtx(m => m.user)} findOptions={{
                 queryName: UserEntity,
                 filterOptions: [
-                  { token: UserEntity.token(u => u.entity).expression("Projects").any(), value: ctx.value.project, frozen: true },
+                  { token: UserEntity.token(u => u.entity).expression("Domains").any(), value: ctx.value.project, frozen: true },
                   { token: UserEntity.token(u => u.entity), operation: 'IsNotIn', value: ctx.value.users.map(m => m.element.user).notNull(), frozen: true },
                 ]
               }} onChange={() => setRefreshCount(a => a + 1)}

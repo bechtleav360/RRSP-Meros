@@ -131,9 +131,9 @@ public static class PortfolioLogic
         QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), ProgramMessage.ActivePrograms);
 
         ParentCache = sb.GlobalLazy(() => Database.Query<DomainParentEntity>().ToFrozenDictionaryEx(a => a.Child, a => a.Parent), new InvalidateWith(typeof(DomainParentEntity)));
-        ChildrenCache = sb.GlobalLazy(() => ParentCache.Value.GroupBy(a => a.Value, a => a.Key).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainParentEntity)));
+        ChildrenCache = sb.GlobalLazy(() => ParentCache.Value.GroupBy(a=>a.Value, a=>a.Key).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainParentEntity)));
 
-        PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));
+        PortfolioCache = sb.GlobalLazy(() => Database.Query<PortfolioEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(PortfolioEntity)));           
 
         sb.Include<ProgramEntity>()
             .WithExpressionTo(p => p.Projects())
@@ -160,7 +160,7 @@ public static class PortfolioLogic
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
                 Parent = p.ParentPortfolio,
                 Name = p.Name,
-
+               
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
                 Responsible = p.Responsible,
@@ -203,7 +203,7 @@ public static class PortfolioLogic
         PropertyRoute.Construct((PortfolioEntity p) => p.StartYear),
         PropertyRoute.Construct((ProgramEntity prg) => prg.PlannedStartDate),
         PropertyRoute.Construct((ProjectEntity prj) => prj.PlannedStartDate))
-         .ColumnDisplayName(a => a.StartDate, PortfolioMessage.StartDate)
+         .ColumnDisplayName(a=>a.StartDate, PortfolioMessage.StartDate)
          .ColumnProperyRoutes(a => a.EndDate,
         PropertyRoute.Construct((PortfolioEntity p) => p.EndYear),
         PropertyRoute.Construct((ProgramEntity prg) => prg.PlannedEndDate),
@@ -215,17 +215,18 @@ public static class PortfolioLogic
         PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
            , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
 
-        sb.Include<DomainReportingParentEntity>()
-          .WithSave(DomainReportingParentOperation.Save)
-          .WithDelete(DomainReportingParentOperation.Delete)
-          .WithUniqueIndex(drp => new { drp.Child, drp.Parent })
-          .WithQuery(() => e => new
-          {
-              Entity = e,
-              e.Id,
-              e.Child,
-              e.Parent
-          });
+            sb.Include<DomainReportingParentEntity>()
+              .WithSave(DomainReportingParentOperation.Save)
+              .WithDelete(DomainReportingParentOperation.Delete)
+              .WithUniqueIndex(drp => new { drp.Child, drp.Parent })
+              .WithQuery(() => e => new
+              {
+                  Entity = e,
+                  e.Id,
+                  e.Child,
+                  e.Parent
+              });
+
         ReportingParentsCache = sb.GlobalLazy(() => Database.Query<DomainReportingParentEntity>().GroupBy(a => a.Child, a => a.Parent).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainReportingParentEntity)));
 
         DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));

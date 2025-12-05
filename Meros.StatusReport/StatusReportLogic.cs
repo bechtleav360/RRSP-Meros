@@ -157,7 +157,7 @@ public static class StatusReportLogic
             },
         }.Register();
 
-        DomainRoleLogic.RegisterDomain<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport);
+        DomainRoleLogic.RegisterDomain<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport, compile: true);
         DomainRoleLogic.RegisterDomain<StatusReportTemplateEntity>(srt => srt.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport);
         DomainRoleLogic.RegisterDomainByParents<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport, compile: true);
     }

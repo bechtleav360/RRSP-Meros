@@ -89,6 +89,7 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
           </div>
           <div className="col-sm-4">
             <EntityLine ctx={ctx.subCtx(r => r.appliesTo)}
+              createOnFind={false}
               readOnly={ctx.value.parent != null ? true : undefined}
               findOptions={{
               queryName: GoalEntity,

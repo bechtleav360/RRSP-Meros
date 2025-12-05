@@ -323,7 +323,7 @@ export namespace ProjectClient {
   export function getProjectCustomers(proj: Lite<ProjectEntity>): Promise<Lite<CustomerEntity>[]> {
     return Finder.fetchLites({
       queryName: CustomerEntity,
-      filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: proj }]
+      filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: proj }]
     });
   }
 
@@ -458,7 +458,7 @@ export namespace ProjectClient {
           Finder.find<UserEntity>({
             queryName: UserEntity,
             filterOptions: [{
-              token: UserEntity.token(a => a.entity).expression("Projects").notAny(),
+              token: UserEntity.token(a => a.entity).expression("Domains").notAny(),
               value: ctx.value,
             }]
           }).then(u => Navigator.view(MemberEntity.New({

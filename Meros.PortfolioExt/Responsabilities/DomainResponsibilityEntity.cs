@@ -106,7 +106,8 @@ public enum DomainResponsibilityMessage
     RemoveMemberFromRole,
     RemoveParent,
     [Description("Add {0} for reporting to")]
-    Add0ForReportingTo
+    Add0ForReportingTo,
+    ParentIsNotSet,
 }
 
 public enum DomainResponsibilityLevel

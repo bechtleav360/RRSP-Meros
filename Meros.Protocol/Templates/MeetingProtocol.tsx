@@ -137,7 +137,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
 
           {ProjectEntity.isLite(ctx.value.domain) && <EntityCombo ctx={ctx3.subCtx(w => w.customer)} findOptions={{
             queryName: CustomerEntity,
-            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
+            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
           }} />}
 
         </div>
@@ -206,7 +206,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
                 <button type="button" className={classes("btn btn-sm btn-outline-warning ms-2")}
                   onClick={e => {
                     e.preventDefault();
-                    Operations.API.executeLite(toLite(ctx.value), MeetingProtocolOperation.FixIndexes).then(pr => {
+                    Operations.API.executeEntity(ctx.value, MeetingProtocolOperation.FixIndexes).then(pr => {
                       ctx.frame?.onReload(pr);
                     });
                   }}

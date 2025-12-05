@@ -32,6 +32,10 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="CustomerDomainEntity" Description="Kundendomäne">
+    <Member Name="Customer" Description="Kunde" />
+    <Member Name="Domain" Description="Domäne" />
+  </Type>
   <Type Name="CustomerEntity" Description="Kunde">
     <Member Name="FromSystemHouse" Description="Vom Systemhaus" />
     <Member Name="Groups" Description="Gruppen" />
@@ -52,10 +56,6 @@
     <Member Name="Save" Description="Speichern" />
     <Member Name="SetOrderPositionResponsible" Description="Verantwortliche Auftragsposition festlegen" />
   </Type>
-  <Type Name="CustomerProjectEntity" Description="Kundenprojekt" PluralDescription="Kundenprojekte" Gender="n">
-    <Member Name="Customer" Description="Kunde" />
-    <Member Name="Project" Description="Projekt" />
-  </Type>
   <Type Name="DescriptiveItemEmbedded" Description="Beschreibendes Element">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Title" Description="Titel" />
@@ -63,8 +63,6 @@
   <Type Name="DomainCondition">
     <Member Name="ByChildrenDomain" Description="Nach untergeordneter Domäne" />
     <Member Name="ByParentDomain" Description="Nach übergeordneter Domäne" />
-    <Member Name="ByParentPortfolio" Description="Nach übergeordnetem Portfolio" />
-    <Member Name="ByParentProgram" Description="Nach übergeordnetem Programm" />
     <Member Name="Domain_Admin" Description="Domain-Administrator" />
     <Member Name="Domain_Read" Description="Domain gelesen" />
     <Member Name="Domain_Write" Description="Domain-Schreiben" />
@@ -103,6 +101,7 @@
   </Type>
   <Type Name="DomainRoleMessage">
     <Member Name="_0CanNotBeSetFor1" Description="{0} kann nicht auf {1} eingestellt werden" />
+    <Member Name="Affects0" Description="Auswirkungen: {0}" />
     <Member Name="Children" Description="Untergeordnete" />
     <Member Name="DomainMembers" Description="Domain-Mitglieder" />
     <Member Name="Domains" Description="Domains" />
@@ -110,6 +109,7 @@
     <Member Name="MyDomainMember" Description="Mein Domain-Mitglied" />
     <Member Name="NotSupportedFor0" Description="Nicht unterstützt für {0}" />
     <Member Name="Parent" Description="Übergeordnet" />
+    <Member Name="ReportingParents" Description="Meldende Eltern" />
     <Member Name="Users" Description="Benutzer" />
   </Type>
   <Type Name="DomainRoleOperation">
@@ -301,12 +301,12 @@
     <Member Name="AvoidBookingOverLimit" Description="Überbuchungen vermeiden" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Customer" Description="Kunde" />
+    <Member Name="Domains" Description="Domänen" />
     <Member Name="IsInternal" Description="Ist intern" />
     <Member Name="MaxCost" Description="Maximale Kosten" />
     <Member Name="NavisionOrderNumber" Description="Navision Bestellnummer" />
     <Member Name="OrderDesignation" Description="Auftragsbezeichnung" />
     <Member Name="OverrideAccountingEmailReceiver" Description="E-Mail-Empfänger für die Buchhaltung außer Kraft setzen" />
-    <Member Name="Projects" Description="Projekte" />
     <Member Name="SignatureEmailReceiver" Description="Signatur-E-Mail-Empfänger" />
     <Member Name="State" Description="Status" />
     <Member Name="TimeCategories" Description="Zeitkategorien" />
@@ -343,8 +343,8 @@
     <Member Name="PleaseSelectAnEvent" Description="Bitte wählen Sie eine Veranstaltung" />
   </Type>
   <Type Name="PlanningGroupEntity" Description="Planungsgruppe">
+    <Member Name="Domains" Description="Domänen" />
     <Member Name="Name" Description="Name" />
-    <Member Name="Projects" Description="Projekte" />
     <Member Name="Users" Description="Benutzer" />
   </Type>
   <Type Name="PlanningGroupOperation">
@@ -373,15 +373,6 @@
   <Type Name="PortfolioLiteModel" Description="Portfolio lite">
     <Member Name="Name" Description="Name" />
     <Member Name="Type" Description="Typ" />
-  </Type>
-  <Type Name="PortfolioMemberEntity" Description="Portfolio-Mitglied" PluralDescription="Mitglieder des Portfolios" Gender="n">
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Role" Description="Rolle" />
-    <Member Name="User" Description="Benutzer" />
-  </Type>
-  <Type Name="PortfolioMemberOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PortfolioMessage">
     <Member Name="ActivePortfolios" Description="Aktive Portfolios" />

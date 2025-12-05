@@ -50,6 +50,7 @@
     <Member Name="MakesStrategicDecisions" Description="Trifft strategische Entscheidungen" />
     <Member Name="OnlyActivateIfProjectStatusReportsAreToBePublished" Description="Nur aktivieren, wenn die Projektstatusberichte veröffentlicht werden sollen" />
     <Member Name="Optional" Description="Optional" />
+    <Member Name="ParentIsNotSet" Description="Elternteil ist nicht festgelegt" />
     <Member Name="PMFlex0OrganizationalChart" Description="PMFlex {0} Organigramm" />
     <Member Name="RemoveMemberFromRole" Description="Mitglied aus der Rolle entfernen" />
     <Member Name="RemoveParent" Description="Elternteil entfernen" />

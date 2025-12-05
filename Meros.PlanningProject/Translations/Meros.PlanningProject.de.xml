@@ -355,6 +355,26 @@
   <Type Name="PlanLevelColorConfigOperation">
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="PlannerHelpMessage">
+    <Member Name="_0In" Description="Hinein {0}" />
+    <Member Name="_0Out" Description="Heraus {0}" />
+    <Member Name="AdditionalElements" Description="Zusätzliche Elemente" />
+    <Member Name="ChangingTheView" Description="Änderung der Ansicht" />
+    <Member Name="ControlHelp" Description="Steuerungshilfe" />
+    <Member Name="ControllingTheTimeline" Description="Steuerung der Zeitachse" />
+    <Member Name="EventsAreDisplayedBelowTheTimelineAndHighlightedByALineMarkingInTheCorrespondingTimePeriod" Description="Events werden unterhalb der Zeitachse dargestellt und durch eine Linien-Markierung im entsprechenden Zeitraum hervorgehoben." />
+    <Member Name="MileStoneFlag" Description="Für Meilensteine erscheint eine Flagge mit gestrichelter Linie, die sich über die gesamte Höhe der Zeitachse und der dargestellten Arbeitspakete erstreckt." />
+    <Member Name="MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline" Description="Auf der Zeitachse können ergänzend Meilensteine und Events visualisiert werden:" />
+    <Member Name="MovingTheTimeline" Description="Bewegung der Zeitachse" />
+    <Member Name="TheTimeLineViewCanBeAdjustedUsingThe0Function" Description="Die Ansicht des Zeitstrahls kann über die {0}-Funktion angepasst werden." />
+    <Member Name="TimeLine" Description="Zeitachse" />
+    <Member Name="TimeLineDisplayIntro0" Description="Die Zeitachse bildet den aktuellen Projektzeitraum ab und passt seine Darstellung automatisch an die verfügbare Bildschirmbreite an. Je nach {0}-stufe kann er in verschiedenen Ansichten dargestellt werden: Quartals-, Monats-, Kalenderwochen- oder Tagesansicht." />
+    <Member Name="TimeLineEnlarge0Reduce1" Description="Über die Schaltfäche {0} links der Zeitachse kann diese vergrößert werden. Ist die Zeitachse bereits vergrößert kann sie über die Schaltfäche {1} wieder verkleinert werden." />
+    <Member Name="TimeLineMoveHorizontally" Description="Durch Halten der linken Maustaste kann die Zeitachse horizontal verschoben werden. Eine Bewegung der Maus nach links oder rechts ermöglicht das Vor- und Zurücknavigieren im Zeitverlauf." />
+    <Member Name="TimeLineZoomingIn0" Description="{0} ermöglicht eine zunehmend detaillierte Darstellung bis hin zur Tagesansicht." />
+    <Member Name="TimeLineZoomingOut0" Description="{0} führt zu einer übergeordneten Übersicht, wie der Quartalsansicht, die einen größeren Zeitraum abbildet." />
+    <Member Name="Zooming" Description="Zoomen" />
+  </Type>
   <Type Name="PlannerView" Description="Planer-Ansicht">
     <Member Name="Baseline" Description="Grundlinie" />
     <Member Name="Effort" Description="Aufwand" />

@@ -10,7 +10,7 @@ import { toLuxonFormat } from '@framework/Reflection';
 import { ProjectStatusReportMessage, StatusReportEntity } from '../../Meros.StatusReport/Meros.StatusReport';
 import ProjectStatusReport from '../../Meros.StatusReport/Templates/StatusReport';
 import { StatusReportClient } from '../StatusReportClient';
-import { ProgramEntity } from '../../Meros.Project/Meros.Project';
+import { PortfolioEntity, ProgramEntity } from '../../Meros.Project/Meros.Project';
 
 export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity> }): React.JSX.Element {
 
@@ -53,7 +53,7 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Statu
       </div>
       }
       <Tabs id="appTabs">
-        <Tab eventKey="program" title={ProgramEntity.niceName()}>
+        <Tab eventKey="parent" title={ProgramEntity.isLite(psr.domain) ? ProgramEntity.niceName() : PortfolioEntity.niceName()}>
           <ProjectStatusReport ctx={p.ctx} children={children?.map(a => a.statusReport).notNull()} />
         </Tab>
         {children?.filter(a => a.statusReport != null).map(a => <Tab eventKey={liteKey(a.domain)} title={<span> {a.isReportingChild && <FontAwesomeIcon icon='sitemap' className='me-1' />} {getToString(a.domain).etc(50)} </span>}>

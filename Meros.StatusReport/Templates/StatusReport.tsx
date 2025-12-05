@@ -65,7 +65,7 @@ export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEn
           {ProjectEntity.isLite(ctx.value.domain) &&
             <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
               queryName: CustomerEntity,
-              filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }]
+            filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
             }} onChange={forceUpdate} />}
         </div>
         {isFull && (ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">

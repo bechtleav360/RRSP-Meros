@@ -6,7 +6,7 @@ import { Rule } from '@extensions/Signum.Chart/D3Scripts/Components/Rule';
 import { useAPI, useForceUpdate, useUpdatedRef } from '@framework/Hooks';
 import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator';
-import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.PlanningProject/WorkPackage/Templates/ProjectPlannerChart'
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE, PLAN_TEXT_COLOR } from '../../Meros.PlanningProject/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanLevelColorConfigEntity } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage';
 import { PlanOverviewInfo } from './PlanOverviewClient';
 
@@ -172,7 +172,7 @@ export function PlanOverviewChart(p: {
       </marker>
     </defs>
     <rect width={divWidth} height={80} fill={PLAN_HEADER_COLOR} />
-    <line x1={20} y1={33} x2={20} y2={47} stroke={'gray'} />
+    <line x1={20} y1={33} x2={20} y2={50} stroke={'gray'} />
     {/* year */}
     {showYear && <g>
       {planDays.groupBy(p => p.yearStart).map((gr, i) => {
@@ -183,6 +183,7 @@ export function PlanOverviewChart(p: {
           <text className="animated-rect"
             transform={translate(posX(date), yRule.start('year') + yRule.size('year') / 2 + 1)}
             dominantBaseline="middle"
+            fill={PLAN_TEXT_COLOR}
           >{date.toFormat(dayWidth > 0.15 ? "yyyy" : "yy")}</text>
         </g>);
       })}
@@ -198,6 +199,7 @@ export function PlanOverviewChart(p: {
             transform={translate(posX(date), yRule.start('quarter') + yRule.size('quarter') / 2 + 1)}
             dominantBaseline="middle"
             fontSize={showYear ? "12" : undefined}
+            fill={PLAN_TEXT_COLOR}
           >{date.toFormat(showYear ? "Qq" : "yyyy Qq")}</text>
         </g>);
       })}
@@ -213,6 +215,7 @@ export function PlanOverviewChart(p: {
             transform={translate(posX(date), yRule.start('months') + yRule.size('months') / 2 + 1)}
             dominantBaseline="middle"
             fontSize={showYear ? "8" : showQuarter ? "12" : undefined}
+            fill={PLAN_TEXT_COLOR}
           >{date.toFormat(showDays ? "MMMM yyyy" : dayWidth > 3 ? "MMMM" : "MM")}</text>
         </g>);
       })}
@@ -228,7 +231,7 @@ export function PlanOverviewChart(p: {
             transform={translate(posX(date), yRule.start('weeks') + yRule.size('weeks') / 2 + 1)}
             dominantBaseline="middle"
             fontSize={showQuarter ? '10' : '12'}
-            fill={showQuarter ? PLAN_WEEK_DAY : undefined}
+            fill={showQuarter ? PLAN_WEEK_DAY : PLAN_TEXT_COLOR}
           >KW{date.weekNumber}</text>
         </g>);
       })}
@@ -242,7 +245,7 @@ export function PlanOverviewChart(p: {
           <text className="animated-rect"
             transform={translate(posX(date), yRule.start('weekDays') + yRule.size('weekDays') / 2 + 1)}
             dominantBaseline="middle"
-            fontSize='8'
+            fontSize='10'
             fill={PLAN_WEEK_DAY}
           >{date.weekdayShort?.substring(0, 2)}</text>
         </g>);
@@ -258,7 +261,7 @@ export function PlanOverviewChart(p: {
           <text className="animated-rect"
             transform={translate(posX(date), yRule.start('days') + yRule.size('days') / 2 + 1)}
             dominantBaseline="middle"
-            fontSize='8'
+            fontSize='10'
             fill={PLAN_WEEK_DAY}
           >{date.day}</text>
         </g>);

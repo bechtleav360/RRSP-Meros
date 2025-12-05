@@ -833,6 +833,7 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.FixIndexes)
             {
+                CanBeModified = true,
                 Execute = (pr, _) =>
                 {
                     var mapping = pr.Agenda.Select((a, i) =>  new { from = a.Index, to = i + 1 }).ToDictionary(a => a.from, a => a.to);

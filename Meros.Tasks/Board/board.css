@@ -27,7 +27,7 @@
 
     .column h4 {
         display: inline;
-        font-size: 15px;
+        font-size: 18px;
         line-height: 18px;
         min-height: 19px;
         min-width: 30px;
@@ -117,20 +117,21 @@
 .task-icons {
     list-style: none;
     padding: 0px;
-    color: var(--bs-secondary-color);
-    font-size: 12px;
+    color: var(--text-mode);
+    font-size: 14px;
     display: flex;
     flex-direction: row;
     margin-bottom: 0px;
     flex-wrap: wrap;
 }
 
-    .task-icons li {
-        margin: 5px;
-        max-height: 10px;
-        display: flex;
-        align-items: center;
-    }
+.task-icons li {
+    margin: 5px;
+    max-height: 10px;
+    display: flex;
+    align-items: center;
+}
+
 
 .task-foreground{
     z-index: 200;
@@ -160,7 +161,7 @@
     margin-right: 4px;
     margin-top: 4px;
     padding: 1px 6px;
-    font-size: 11px;
+    font-size: 14px;
 }
 
 .task-image img {

@@ -11,13 +11,16 @@ import { FontAwesomeIcon } from '@framework/Lines'
 import * as AppContext from "@framework/AppContext"
 import { Navigator } from "@framework/Navigator"
 import { Finder } from '@framework/Finder'
-import { PlanLevel, ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage'
+import { PlanLevel, PlannerHelpMessage, ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.PlanningProject/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanOverviewChart } from './PlanOverviewChart'
 import { EntityLink } from '@framework/Search'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { PlanOverviewClient, PlanOverviewInfo } from './PlanOverviewClient'
+import { VisualTipIcon } from '@framework/React/Basics/VisualTipIcon'
+import { SearchVisualTip } from '@framework/Signum.Basics'
+import { OverlayTrigger, Popover } from "react-bootstrap"
+import { OverlayInjectedProps } from "react-bootstrap/esm/Overlay"
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
@@ -87,23 +90,52 @@ export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
 
   const isMobile = window.innerWidth < 768;
 
+  function PartialChartHelp(p: { injected: OverlayInjectedProps }): React.ReactElement {
+    return (
+      <Popover id="popover-basic" {...p.injected} style={{ ...p.injected.style, minWidth: 800 }}>
+        <Popover.Header as="h3"><strong>{PlannerHelpMessage.ControlHelp.niceToString()}</strong></Popover.Header>
+        <Popover.Body>
+          <div className="my-2"><strong>{PlannerHelpMessage.TimeLine.niceToString()}</strong></div>
+          <p>{PlannerHelpMessage.TimeLineDisplayIntro0.niceToString().formatHtml(<kbd>Zoom</kbd>)}</p>
+          <div className="my-2"><strong>{PlannerHelpMessage.ControllingTheTimeline.niceToString()}</strong></div>
+          <div className="my-3"><strong>{PlannerHelpMessage.ChangingTheView.niceToString()}</strong></div>
+          <p>{PlannerHelpMessage.TheTimeLineViewCanBeAdjustedUsingThe0Function.niceToString().formatHtml(<kbd>Zoom</kbd>)}
+            <ul>
+              <li>{PlannerHelpMessage.TimeLineZoomingIn0.niceToString().formatHtml(<strong>{PlannerHelpMessage._0In.niceToString(PlannerHelpMessage.Zooming.niceToString())}</strong>)}</li>
+              <li>{PlannerHelpMessage.TimeLineZoomingOut0.niceToString().formatHtml(<strong>{PlannerHelpMessage._0Out.niceToString(PlannerHelpMessage.Zooming.niceToString())}</strong>)}</li>
+            </ul>
+          </p>
+          <div className="my-3"><strong>{PlannerHelpMessage.MovingTheTimeline.niceToString()}</strong></div>
+          <p>{PlannerHelpMessage.TimeLineMoveHorizontally.niceToString()}</p>
+          <div className="my-2"><strong>{PlannerHelpMessage.AdditionalElements.niceToString()}</strong></div>
+          <p>{PlannerHelpMessage.MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline.niceToString()}
+            <ul>
+              <li>{PlannerHelpMessage.EventsAreDisplayedBelowTheTimelineAndHighlightedByALineMarkingInTheCorrespondingTimePeriod.niceToString()}</li>
+              <li>{PlannerHelpMessage.MileStoneFlag.niceToString()}</li>
+            </ul>
+          </p>
+        </Popover.Body>
+      </Popover>
+    );
+  }
+
   return (
     <div>
       <div className='d-flex border p-0'>
         <div className={classes("col-xs-12 col-sm-6")} >
           <div className='d-flex align-items-center' style={{ height: 80, backgroundColor: PLAN_HEADER_COLOR }}>
-            <div className="col-sm-8 d-flex justify-content-between">
+            <div className="col-sm-7 d-flex justify-content-between">
               <div className='ms-2' >{WorkPackageMessage.Name.niceToString()}</div>
-              <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 5, marginRight: 5, marginLeft: 5 }}></div>
+              <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 8, marginRight: 5, marginLeft: 5 }}></div>
             </div>
-            <div className="col-sm-4 d-flex justify-content-between">
+            <div className="col-sm-5 d-flex justify-content-between">
               <div className="d-flex justify-content-between" style={{ minWidth: 100 }}>
                 {ProjectWorkPackageEntity.nicePropertyName(wp => wp.startDate)}
-                <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 5, marginRight: 5, marginLeft: 5 }}></div>
+                <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 8, marginRight: 5, marginLeft: 5 }}></div>
               </div>
               <div className="d-flex justify-content-between" style={{ minWidth: 100 }}>
                 {ProjectWorkPackageEntity.nicePropertyName(wp => wp.endDate)}
-                <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 5, marginRight: 5, marginLeft: 5 }}></div>
+                <div style={{ height: 14, borderLeft: `2px solid #b9babb`, marginTop: 8, marginRight: 5, marginLeft: 5 }}></div>
               </div>
               {ProjectWorkPackageEntity.nicePropertyName(wp => wp.progress)}
             </div>
@@ -162,6 +194,9 @@ export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
           />)}
         </div>
         {!isMobile && <div className='p-0 col-xs-0 col-lg-6' ref={divRef} >
+          <div className="chart-control-help">
+            <VisualTipIcon visualTip={SearchVisualTip.ColumnHelp} content={props => <PartialChartHelp injected={props} />} />
+          </div>
           {nodes && divRef?.current != null && viewStartDate && viewEndDate && <PlanOverviewChart
             div={divRef.current!}
             startDate={viewStartDate}
