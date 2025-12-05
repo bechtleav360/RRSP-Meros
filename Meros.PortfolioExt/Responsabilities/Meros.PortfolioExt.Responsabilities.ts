@@ -59,6 +59,7 @@ export namespace DomainResponsibilityMessage {
   export const RemoveMemberFromRole: MessageKey = new MessageKey("DomainResponsibilityMessage", "RemoveMemberFromRole");
   export const RemoveParent: MessageKey = new MessageKey("DomainResponsibilityMessage", "RemoveParent");
   export const Add0ForReportingTo: MessageKey = new MessageKey("DomainResponsibilityMessage", "Add0ForReportingTo");
+  export const ParentIsNotSet: MessageKey = new MessageKey("DomainResponsibilityMessage", "ParentIsNotSet");
 }
 
 export namespace DomainResponsibilityOperation {

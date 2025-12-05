@@ -17,10 +17,11 @@ import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLA
 import { PlanOverviewChart } from './PlanOverviewChart'
 import { EntityLink } from '@framework/Search'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { VisualTipIcon } from '@framework/React/Basics/VisualTipIcon'
+import { VisualTipIcon } from '@framework/Basics/VisualTipIcon'
 import { SearchVisualTip } from '@framework/Signum.Basics'
 import { OverlayTrigger, Popover } from "react-bootstrap"
 import { OverlayInjectedProps } from "react-bootstrap/esm/Overlay"
+import { PlanOverviewClient, PlanOverviewInfo } from './PlanOverviewClient'
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
