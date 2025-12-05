@@ -318,7 +318,7 @@ public static class DomainRoleLogic
 
         domainQueryContext.Add(typeof(T), new DomainQueryContext
         {
-            AccessLevelPropertyRoute = PropertyRoute.Construct(getAccessLevel),
+            AccessLevelPropertyRoutes = GetPropertyRoutes(getAccessLevel),
             IsAllowed = dr =>
             {
                 var ta = TypeAuthLogic.GetAllowed(typeof(T));
@@ -352,21 +352,38 @@ public static class DomainRoleLogic
         });
     }
 
+    private static PropertyRoute[] GetPropertyRoutes(Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel)
+    {
+        if(getAccessLevel.Body.NodeType == ExpressionType.MemberAccess)
+            return [PropertyRoute.Construct(getAccessLevel)];
 
+        if(getAccessLevel.Body is ConditionalExpression ce)
+        {
+            return [
+                PropertyRoute.Construct(Expression.Lambda<Func<DomainRoleEntity, AccessLevel>>(ce.IfTrue, getAccessLevel.Parameters)),
+                PropertyRoute.Construct(Expression.Lambda<Func<DomainRoleEntity, AccessLevel>>(ce.IfFalse, getAccessLevel.Parameters)),
+            ];
+        }
+
+        throw new InvalidOperationException("Not implemented");
+    }
 
     class DomainQueryContext
     {
         public Implementations Implementations;
         public Func<DomainRoleEntity, bool> IsAllowed;
 
-        public PropertyRoute AccessLevelPropertyRoute;
+        public PropertyRoute[] AccessLevelPropertyRoutes;
     }
 
     static Dictionary<Type, DomainQueryContext> domainQueryContext = new Dictionary<Type, DomainQueryContext>();
 
     public static Dictionary<PropertyRoute, List<Type>> GetAffectedTypesByProperty()
     {
-        return domainQueryContext.GroupToDictionary(a => a.Value.AccessLevelPropertyRoute, a => a.Key);
+        return (from dqc in domainQueryContext
+                from pr in dqc.Value.AccessLevelPropertyRoutes
+                select new { dqc, pr })
+               .GroupToDictionary(a => a.pr, a => a.dqc.Key);
     }
 
     public static void RegisterDomain<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, bool compile = false, PropertyRoute? overridePr = null,

@@ -128,7 +128,8 @@ public static class InitiationRequestLogic
 
         WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
 
-        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.ParentDomain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
+        DomainRoleLogic.RegisterDomainByParents<InitiationRequestEntity>(ir => ir.ParentDomain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
+        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.FromDomain!, dr => dr.Level == DomainLevel.Project ? dr.Project : dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true);
         DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition);
     }
 
