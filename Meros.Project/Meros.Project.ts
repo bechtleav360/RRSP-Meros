@@ -100,7 +100,6 @@ export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
   name: string;
   level: DomainLevel;
-  isSteeringCommittee: boolean;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   project: AccessLevel;
   member: AccessLevel;
@@ -118,6 +117,7 @@ export namespace DomainRoleMessage {
   export const NotSupportedFor0: MessageKey = new MessageKey("DomainRoleMessage", "NotSupportedFor0");
   export const Affects0: MessageKey = new MessageKey("DomainRoleMessage", "Affects0");
   export const ReportingParents: MessageKey = new MessageKey("DomainRoleMessage", "ReportingParents");
+  export const NotDefined: MessageKey = new MessageKey("DomainRoleMessage", "NotDefined");
 }
 
 export namespace DomainRoleOperation {

@@ -12,7 +12,7 @@ import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Cust
 import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
-import { ColorCircle, getStatusColor, StatusReportClient} from '../StatusReportClient';
+import { ColorCircle, StatusReportClient} from '../StatusReportClient';
 import { classes } from '@framework/Globals';
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import SelectorModal from '@framework/SelectorModal';
@@ -20,6 +20,7 @@ import { AccessibleTable, AccessibleRow } from '../../../Framework/Signum/React/
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 import OrderPosition from '../../Meros.Project/Orders/Templates/OrderPosition';
 import { queryAllowedInContext, queryContexts } from '@framework/Reflection';
+import { ProjectClient } from '../../Meros.Project/ProjectClient';
 
 
 export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element {
@@ -350,7 +351,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
                 style={{
                   width: "20px",
                   height: "20px",
-                  backgroundColor: getStatusColor(ctx.value.status)
+                  backgroundColor: ProjectClient.getStatusColor(ctx.value.status)
                 }}
               />
             </label> :
@@ -431,7 +432,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
           style={{
             width: "20px",
             height: "20px",
-            backgroundColor: getStatusColor(ctx.value.tempReportingLastStatus)
+            backgroundColor: ProjectClient.getStatusColor(ctx.value.tempReportingLastStatus)
           }}
         />} </td>
         <td className="bg-tertiary py-1">

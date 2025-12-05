@@ -50,6 +50,7 @@ public static class SynchronizationLogic
             return;
 
         MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserSyncMixin));
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainSynchronizationMixin));
 
         sb.Include<SynchronizationEntity>()
           .WithExpressionFrom((ProjectEntity p) => p.Synchronizations())

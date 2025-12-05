@@ -115,6 +115,23 @@ export namespace StatusReportClient {
     });
 
     Finder.formatRules.push({
+      name: "DomainInfoProgress",
+      isApplicable: qt => qt.propertyRoute == "(StatusReport).OverallProgress.Progress",
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          const percentage = Math.round(cell * 100);
+          return cell ? <div className="progress" style={{ height: 18, width: 150 }} title={percentage.toString()}>
+            <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} style={{
+              fontSize: 12,
+              width: `${percentage}%`,
+              backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : '#2266ff'
+            }}>{percentage > 30 ? `${percentage}%` : null}</div>{percentage <= 30 ? <div style={{ marginLeft: 5 }}>{`${percentage}%`}</div> : null}
+          </div> : undefined
+        }, false, "centered-cell");
+      }
+    });
+
+    Finder.formatRules.push({
       name: "ProjectProgressStatusEmbedded",
       isApplicable: qt => qt.type.name == ProjectProgressStatusEmbedded.typeName,
       formatter: qt => {
@@ -171,11 +188,6 @@ export namespace StatusReportClient {
   }
 }
 
-export function getStatusColor(status: ProgressType | undefined): string {
-  return status == "Ok" ? "#6BB700" :
-    status == "Warning" ? "#FFAA44" :
-      status == "Danger" ? "#E4032E" : "white"
-}
 
 export interface ColorCircleProps extends React.HTMLAttributes<HTMLDivElement> {
   status: ProgressType | undefined;
@@ -193,7 +205,7 @@ export function ColorCircle({ status, inCombo,   ...props }: ColorCircleProps): 
       marginTop: inCombo ? "2px" : undefined,
       marginLeft: inCombo ? "auto" : undefined,
       marginRight: inCombo ? "auto" : undefined,
-      backgroundColor: getStatusColor(status),
+      backgroundColor: ProjectClient.getStatusColor(status),
       ...props.style
     }}
   />);
@@ -211,7 +223,7 @@ export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }): Re
           </div>
         </Tooltip>
       }>
-      <div style={{ display: "inline-block", color: getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
+      <div style={{ display: "inline-block", color: ProjectClient.getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
     </OverlayTrigger>
   );
 }
@@ -228,10 +240,10 @@ export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded, s
         </Tooltip>
       }>
       <div style={{ display: "inline-flex", alignItems: "center" }}>
-        <div style={{ color: getStatusColor(p.cell.status), marginRight: "4px", display: "flex" }}><FontAwesomeIcon aria-hidden={true} icon="circle" /></div>
+        <div style={{ color: ProjectClient.getStatusColor(p.cell.status), marginRight: "4px", display: "flex" }}><FontAwesomeIcon aria-hidden={true} icon="circle" /></div>
         <ProgressBar value={p.cell.progress} showPercentageInMessage={p.showPercentage ?? "P0"}
           containerHtmlAttributes={{ style: { width: "100px", height: "16px" } }}
-          progressHtmlAttributes={{ style: { fontSize: "10px", backgroundColor: getStatusColor(p.cell.status) } }}
+          progressHtmlAttributes={{ style: { fontSize: "10px", backgroundColor: ProjectClient.getStatusColor(p.cell.status) } }}
         />
       </div>
     </OverlayTrigger>
