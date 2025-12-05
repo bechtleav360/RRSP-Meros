@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Meros.PortfolioExt.InitiationRequest;
 
-class InitiationRequestController : ControllerBase
+public class InitiationRequestController : ControllerBase
 {
     [HttpGet("api/domain/customProperties/{liteKey}")]
     public List<InitiationRequestPropertyEntity> GetCustomProperties(string liteKey)

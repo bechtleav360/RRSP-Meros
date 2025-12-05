@@ -9,7 +9,7 @@ using System.Text;
 
 namespace Meros.PortfolioExt.Responsabilities;
 
-class DomainResponsabilityController : ControllerBase
+public class DomainResponsabilityController : ControllerBase
 {
 
     [HttpGet("api/domain/reportingParents/{liteKey}")]
