@@ -1,4 +1,6 @@
 using Meros.Project;
+using Microsoft.Graph.Models;
+using Signum.Authorization;
 
 namespace Meros.PlanningProject.PSC;
 
@@ -153,32 +155,35 @@ public static class GoalLogic
 
         private static void UpdateParentsData(List<GoalParentInfo> parentInfos)
         {
-            var parents = parentInfos.Select(i => i.parent).ToList();
-            var goals = Database.Query<GoalEntity>().Where(g => 
-                parents.Contains(g.ToLite()) ||
-                g.Parent != null && parents.Contains(g.Parent) ||
-                g.AppliesTo != null && parents.Contains(g.AppliesTo)).ToList();
-            var dic = goals.ToDictionary(g => g.ToLite());
-
-            List<GoalParentInfo> list = [];
-            foreach (var info in parentInfos.OrderBy(i => i.isParentDomainGoal)) 
+            using (AuthLogic.Disable())
             {
-                var children = goals.Where(g => g.Parent.Is(info.parent) || g.AppliesTo.Is(info.parent));
-                var goal = dic.GetOrThrow(info.parent);
-                var progress = children.Any() ? children.Average(g => g.Progress) : 0;
-                if(progress != goal.Progress)
-                {
-                    goal.Progress = progress.RoundTo(4);
-                    goal.Save();
+                var parents = parentInfos.Select(i => i.parent).ToList();
+                var goals = Database.Query<GoalEntity>().Where(g =>
+                    parents.Contains(g.ToLite()) ||
+                    g.Parent != null && parents.Contains(g.Parent) ||
+                    g.AppliesTo != null && parents.Contains(g.AppliesTo)).ToList();
+                var dic = goals.ToDictionary(g => g.ToLite());
 
-                    if (goal.Parent != null)
-                        list.Add(new GoalParentInfo { parent = goal.Parent, isParentDomainGoal = false });
-                    if(goal.AppliesTo != null)
-                        list.Add(new GoalParentInfo { parent = goal.AppliesTo, isParentDomainGoal = true});
+                List<GoalParentInfo> list = [];
+                foreach (var info in parentInfos.OrderBy(i => i.isParentDomainGoal))
+                {
+                    var children = goals.Where(g => g.Parent.Is(info.parent) || g.AppliesTo.Is(info.parent));
+                    var goal = dic.GetOrThrow(info.parent);
+                    var progress = children.Any() ? children.Average(g => g.Progress) : 0;
+                    if (progress != goal.Progress)
+                    {
+                        goal.Progress = progress.RoundTo(4);
+                        goal.Save();
+
+                        if (goal.Parent != null)
+                            list.Add(new GoalParentInfo { parent = goal.Parent, isParentDomainGoal = false });
+                        if (goal.AppliesTo != null)
+                            list.Add(new GoalParentInfo { parent = goal.AppliesTo, isParentDomainGoal = true });
+                    }
                 }
+                if (list.Count > 0)
+                    UpdateParentsData(list);
             }
-            if(list.Count > 0)
-                UpdateParentsData(list);
         }
     }
 }
