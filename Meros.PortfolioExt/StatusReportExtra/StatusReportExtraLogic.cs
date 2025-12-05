@@ -2,6 +2,7 @@ using Meros.Project;
 using Meros.Protocol;
 using Meros.Risk;
 using Meros.StatusReport;
+using Signum.API;
 
 namespace Meros.PortfolioExt.StatusReportExtra;
 
@@ -11,6 +12,11 @@ public static class StatusReportExtraLogic
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
+
+        ReflectionServer.RegisterLike(typeof(StatusReportExtraOperation), () =>
+        Schema.Current.IsAllowed(typeof(MilestoneEntity), true) == null ||
+        Schema.Current.IsAllowed(typeof(RiskEntity), true) == null
+        );
 
         new Graph<MilestoneEntity>.Execute(StatusReportExtraOperation.AddMilestoneToProjectStatusReport)
         {
