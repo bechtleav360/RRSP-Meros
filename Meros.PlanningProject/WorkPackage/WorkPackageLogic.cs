@@ -79,7 +79,18 @@ public static class WorkPackageLogic
 
         sb.Include<ProjectPlanEntity>()
             .WithConstruct(ProjectPlanOperation.Create)
-            .WithSave(ProjectPlanOperation.Save)
+            .WithSave(ProjectPlanOperation.Save, (pp, _) => {
+                pp.Save();
+                var project = pp.Project.Retrieve();
+                if (project.Mixin<ProjectPlanMixin>().DefaultPlan == null)
+                {
+                    using (OperationLogic.AllowSave<ProjectEntity>())
+                    {
+                        project.Mixin<ProjectPlanMixin>().DefaultPlan = pp.ToLite();
+                        project.Save();
+                    }
+                }
+            })
             .WithDelete(ProjectPlanOperation.Delete)
             .WithUniqueIndex(e => new { e.Project, e.Name })
             .WithQuery(() => e => new
