@@ -179,9 +179,10 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
               let column = gr.elements.length >= 3 ? 3 : gr.elements.length;
               const bgColors = ['#eff6ff', '#f0fdf4', '#fffbeb', '#fff7ed'];
               const borderColors = ['#93c5fd', '#86efac', '#fcd34d', '#fdba74'];
-
+              const levels = DomainResponsibilityLevel.values();
               return (
                 <div key={gr.key} className='my-3'>
+                  {<div className='w-100 my-3 text-center'><FontAwesomeIcon icon='arrow-down' /></div>}
                   <div className='d-flex my-2 justify-content-between'>
                     <strong >{DomainResponsibilityLevel.niceToString(gr.key)}</strong>
                     <div><small>{DomainResponsibilityMessage.Level.niceToString()} {DomainResponsibilityLevel.values().indexOf(gr.key) + 1}</small></div>
@@ -257,6 +258,7 @@ function Role(p: {
                 <h6 className="fw-bold">{p.responsibility.shortName}</h6>
                 <div className="text-muted" style={{ fontSize: '0.75rem', fontWeight: 700 }}>{p.responsibility.name}</div>
                 <div className="text-muted" style={{ fontSize: '0.75rem' }}>{p.responsibility.description}</div>
+                {p.responsibility.onlyOneMember && <div className="text-muted" style={{ fontSize: '0.75rem' }}>{DomainResponsibilityMessage.Max1Person.niceToString()}</div>}
               </div>
             </div>
             <div className="rounded ps-2 py-2" style={{ fontSize: '0.75rem', border: `1px solid ${DutyBorder}`, backgroundColor: DutyBackground }}>{p.responsibility.dutyDescription}</div>
