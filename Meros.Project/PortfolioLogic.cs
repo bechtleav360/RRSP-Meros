@@ -66,7 +66,7 @@ public static class PortfolioLogic
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ReportingParentsCache = null!;
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ChildrenCache = null!;
 
-    public static void Start(SchemaBuilder sb, bool domainReportingParent)
+    public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
@@ -215,13 +215,6 @@ public static class PortfolioLogic
         PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
            , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
 
-        DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
-        DomainRoleLogic.RegisterDomainByParents<ProgramEntity>(prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
-        DomainRoleLogic.RegisterDomainByParents<ProjectEntity>(prj => prj.ToLite(), dr => dr.Level == DomainLevel.Portfolio ? dr.Mixin<DomainRolePortfolioMixin>().Portfolio : dr.Mixin<DomainRolePortfolioMixin>().Program, true);
-        DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
-
-        if (domainReportingParent)
-        {
             sb.Include<DomainReportingParentEntity>()
               .WithSave(DomainReportingParentOperation.Save)
               .WithDelete(DomainReportingParentOperation.Delete)
@@ -234,10 +227,15 @@ public static class PortfolioLogic
                   e.Parent
               });
 
-            ReportingParentsCache = sb.GlobalLazy(() => Database.Query<DomainReportingParentEntity>().GroupBy(a => a.Child, a => a.Parent).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainReportingParentEntity)));
+        ReportingParentsCache = sb.GlobalLazy(() => Database.Query<DomainReportingParentEntity>().GroupBy(a => a.Child, a => a.Parent).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainReportingParentEntity)));
 
-            DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member, compile: true);
-        }
+        DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
+        DomainRoleLogic.RegisterDomainByParents<ProgramEntity>(prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomainByParents<ProjectEntity>(prj => prj.ToLite(), dr => dr.Level == DomainLevel.Portfolio ? dr.Mixin<DomainRolePortfolioMixin>().Portfolio : dr.Mixin<DomainRolePortfolioMixin>().Program, true);
+        DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
+        DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member, compile: true);
+        DomainRoleLogic.RegisterDomainByParents<DomainReportingParentEntity>(ir => ir.Parent, dr => dr.Member, compile: true);
+
     }
 
     private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity

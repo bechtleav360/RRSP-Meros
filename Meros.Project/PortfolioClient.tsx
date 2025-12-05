@@ -7,7 +7,7 @@ import { Lite } from '@framework/Signum.Entities';
 import {
   PortfolioEntity,
   ProgramEntity,
-  MemberEntity, ProjectMessage, ProjectPermission, 
+  MemberEntity, ProjectMessage, ProjectPermission, PortfolioQuery, 
 } from './Meros.Project';
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
@@ -54,5 +54,14 @@ export namespace PortfolioClient {
         })
       }
     }));
+
+
+    Finder.addSettings({
+      queryName: PortfolioQuery.Domains,
+      defaultFilters: [
+        { token: "Name", operation: "Contains", pinned: { active: "WhenHasValue", splitValue: true, column: 0 } },
+      ],
+      allowCreate: false,
+    });
   }
 }

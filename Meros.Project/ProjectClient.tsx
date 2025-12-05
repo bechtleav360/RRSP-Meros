@@ -19,7 +19,7 @@ import {
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
   DomainState, ProjectTab, StakeholderEmailRecipientsModel,
-  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity, DomainRoleMessage
+  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity, DomainRoleMessage, ProgressType
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
@@ -112,6 +112,18 @@ export namespace ProjectClient {
       });
       return acc;
     }
+
+
+    Finder.formatRules.push({
+      name: "ProjectProgressType",
+      isApplicable: qt => qt.type.name == ProgressType.typeName,
+      formatter: qt => {
+        return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}>
+          <FontAwesomeIcon icon={"circle"} title={cell} />
+        </div> : undefined, false, "centered-cell");
+      }
+    });
+
 
 
     DomainRoleOptions.register(d => d.project, ["Project"]);
@@ -260,6 +272,12 @@ export namespace ProjectClient {
 
     OrdersClient.start();
     CustomersClient.start();
+  }
+
+  export function getStatusColor(status: ProgressType | undefined): string {
+    return status == "Ok" ? "#6BB700" :
+      status == "Warning" ? "#FFAA44" :
+        status == "Danger" ? "#E4032E" : "white"
   }
 
   export function getUserAbbreviation(firstName: string, lastName: string): string {
@@ -592,7 +610,11 @@ export function AffectedTypes(p: { propHelp: ProjectClient.DomainRolePropertyHel
   }
 
   const affectedTypes = Object.values(p.propHelp.types)
-    .map(t => <span style={{ color: getColor(p.access && t.accessMapping[p.access]) }}>{t.niceName}</span>)
+    .map(t => {
+      var tab = p.access && t.accessMapping[p.access];
+      var title = t.niceName + ": " + (tab ? TypeAllowedBasic.niceToString(tab) : DomainRoleMessage.NotDefined.niceToString());
+      return <span style={{ color: getColor(tab) }} title={title} aria-label={title}>{t.niceName}</span>;
+    })
     .joinHtml(", ");
 
   return DomainRoleMessage.Affects0.niceToString().formatHtml(affectedTypes);

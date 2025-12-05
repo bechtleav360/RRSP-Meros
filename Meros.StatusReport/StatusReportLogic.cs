@@ -13,6 +13,7 @@ using System.Globalization;
 
 
 namespace Meros.StatusReport;
+
 public static class StatusReportLogic
 {
     static Func<Lite<WordTemplateEntity>?> getDefaultReportTemplate = null!;
