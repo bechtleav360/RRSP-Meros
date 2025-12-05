@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Tabs, Tab } from 'react-bootstrap';
-import './ProgramBusinessCase.css'
+import './ProgramCharter.css'
 import { RiskEntity } from '../../Meros.Risk/Meros.Risk';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { GoalEntity } from '../../Meros.PlanningProject/PSC/Meros.PlanningProject.PSC';
