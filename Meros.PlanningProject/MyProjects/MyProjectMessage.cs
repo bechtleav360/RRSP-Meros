@@ -2,7 +2,8 @@ namespace Meros.PlanningProject.MyProjects;
 
 public enum MyProjectsMessage
 {
-    NeedsAttention,
+    [Description("Needs Attention: {0} Element(s)")]
+    NeedsAttention0,
     ShowDashboard,
     DashboardNotFound,
     ProjectDashboardNotFound,

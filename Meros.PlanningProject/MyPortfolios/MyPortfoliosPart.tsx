@@ -150,7 +150,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
                           <span className='text-secondary'>{items} {MyPortfoliosMessage.Items.niceToString()}</span>
                           {needAttentions > 0 && <>
                             <span className='mx-5' >•</span>
-                            <strong className='text-danger'>{needAttentions} {MyPortfoliosMessage.NeedsAttention.niceToString()}</strong>
+                            <strong className='text-danger'>{MyPortfoliosMessage.NeedsAttention0.niceToString(needAttentions)}</strong>
                           </>}
                         </div>
                       </div>

@@ -7,7 +7,7 @@ import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 
 
 export namespace MyPortfoliosMessage {
-  export const NeedsAttention: MessageKey = new MessageKey("MyPortfoliosMessage", "NeedsAttention");
+  export const NeedsAttention0: MessageKey = new MessageKey("MyPortfoliosMessage", "NeedsAttention0");
   export const ShowDashboard: MessageKey = new MessageKey("MyPortfoliosMessage", "ShowDashboard");
   export const DashboardNotFound: MessageKey = new MessageKey("MyPortfoliosMessage", "DashboardNotFound");
   export const PortfolioDashboardNotFound: MessageKey = new MessageKey("MyPortfoliosMessage", "PortfolioDashboardNotFound");
