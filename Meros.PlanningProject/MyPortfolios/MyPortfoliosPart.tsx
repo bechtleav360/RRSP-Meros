@@ -18,6 +18,7 @@ import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 import { DomainState, MemberEntity, PortfolioEntity } from '../../Meros.Project/Meros.Project'
 import { MyPortfoliosMessage } from './Meros.PlanningProject.MyPortfolios'
+import { ProjectClient } from '../../Meros.Project/ProjectClient'
 interface TaskInfo {
   task: Lite<TaskEntity>;
   portfolioId: string | number;
@@ -168,7 +169,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
                   <FontAwesomeIcon icon="file-text" color='var(--bs-primary)' /> <strong className='ms-2' style={{ color: protocolPointColor }}>{ProtocolPointEntity.nicePluralName()} </strong>
                   <span style={{ color: protocolPointColor, fontSize: '1rem' }}>({portfolioProtocolPoints.length ?? 0})</span>
                 </div>
-                {portfolioProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={pp.title} dueDate={pp.dueDate} lite={pp.protocolPoint} />)}
+                {portfolioProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate} lite={pp.protocolPoint} />)}
 
                 <div className='mt-4'>
                   <FontAwesomeIcon icon="check-square" color='var(--bs-success)' /> <strong className='ms-2' style={{ color: taskColor }}>{TaskEntity.nicePluralName()}</strong>

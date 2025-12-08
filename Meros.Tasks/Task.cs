@@ -383,7 +383,8 @@ public enum TaskMessage
     [Description("This label is used in {0} task(s)")]
     ThisLabelIsUsedIn0Tasks,
     [Description("Do you still want to remove the label?")]
-    DoYouStillWantToRemoveTheLabel
+    DoYouStillWantToRemoveTheLabel,
+    TasksHaveChildren,
 }
 
 public enum NotificationType
