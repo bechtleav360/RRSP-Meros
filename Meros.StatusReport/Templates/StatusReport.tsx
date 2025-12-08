@@ -23,7 +23,7 @@ import { queryAllowedInContext, queryContexts } from '@framework/Reflection';
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
 
 
-export default function ProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element {
+export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
 

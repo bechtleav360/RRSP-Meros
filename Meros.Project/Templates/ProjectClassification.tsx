@@ -124,6 +124,7 @@ function ProjectClassificationWizard({ entity, onFinish }: { entity: ProjectClas
                   answer.answer = toLite(a.element);
                   answer.question = toLite(question);
                   answer.score = a.element.score;
+                  answer.modified = true;
                   forceUpdate();
                 }} />
               <span className='ms-1'><strong>{a.element.title}: </strong><HtmlViewer text={a.element.description} /></span>
@@ -138,6 +139,7 @@ function ProjectClassificationWizard({ entity, onFinish }: { entity: ProjectClas
             Operations.API.executeEntity(entity, ProjectClassificationOperation.Save).then(pack => {
               if (pack) {
                 Operations.notifySuccess();
+                
                 setShowArtifacts(true);
               }
             });

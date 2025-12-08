@@ -35,7 +35,7 @@ public class PlanOverviewController : ControllerBase
         }
         else if (lite is Lite<ProgramEntity> prg)
         {
-            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(prg))
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(prg)).DisableQueryFilter()
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -63,7 +63,7 @@ public class PlanOverviewController : ControllerBase
         }
         else if (lite is Lite<PortfolioEntity> portfolio)
         {
-            var portfolioInfos = Database.Query<PortfolioEntity>()
+            var portfolioInfos = Database.Query<PortfolioEntity>().DisableQueryFilter()
                 .Where(prtf => prtf.Is(portfolio) || prtf.ParentPortfolio.Is(portfolio))
                 .Select(prtf => new PlanOverviewInfo
                 {
@@ -76,7 +76,7 @@ public class PlanOverviewController : ControllerBase
                     Milestones = prtf.Milestones().ToList()
                 }).ToList().OrderBy(p => p.StartDate).ToList();
 
-            var projectInfos = Database.Query<ProjectEntity>()
+            var projectInfos = Database.Query<ProjectEntity>().DisableQueryFilter()
                 .Where(prj => prj.Mixin<ProjectPortfolioMixin>().ParentDomain!.Is(portfolio))
                 .Select(prj => new PlanOverviewInfo
                 {
@@ -90,7 +90,7 @@ public class PlanOverviewController : ControllerBase
                     Milestones = prj.Milestones().ToList()
                 }).OrderBy(p => p.StartDate).ToList();
 
-            var programInfos = Database.Query<ProgramEntity>()
+            var programInfos = Database.Query<ProgramEntity>().DisableQueryFilter()
                 .Where(prog => prog.Portfolio != null && prog.Portfolio!.Is(portfolio))
                 .Select(prog => new PlanOverviewInfo
                 {

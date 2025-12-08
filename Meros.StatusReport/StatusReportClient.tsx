@@ -8,7 +8,7 @@ import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueri
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine, TypeContext } from '@framework/Lines';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
-import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity, MemberEntity, DomainParentEntity, AccessLevel } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -24,20 +24,37 @@ import { Lite, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entit
 import { ajaxGet } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
+import { AuthAdminClient } from '../../Framework/Extensions/Signum.Authorization/AuthAdminClient'
+import { AuthClient } from '../../Framework/Extensions/Signum.Authorization/AuthClient'
 
 export namespace StatusReportClient {  
   export let HasBilling: boolean;
-  
+
+  export async function hasDirectStatusReportAccess(domain: Lite<IDomainEntity>): Promise<boolean> {
+    var count = await Finder.getQueryValue(MemberEntity, [
+      { token: MemberEntity.token(a => a.user), value: AuthClient.currentUser() },
+      { token: MemberEntity.token(a => a.domain), value: domain },
+      {
+        token: MemberEntity.token(a => a.entity.role).mixin(DomainRoleStatusReportMixin).append(a => a.statusReport), operation: "DistinctTo", value: AccessLevel.value("None")
+      },
+    ]);
+
+    return count >= 1;
+  }
+
   export function start(options: { routes: RouteObject[], hasBilling: boolean }): void {
     HasBilling = options.hasBilling;
 
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
 
-    Navigator.addSettings(new EntitySettings(StatusReportEntity, a => {
-      if (ProgramEntity.isLite(a.domain) || PortfolioEntity.isLite(a.domain))
-        return import('./Templates/CombinedStatusReport');
-      else
-        return import('../Meros.StatusReport/Templates/StatusReport');
+    
+    Navigator.addSettings(new EntitySettings(StatusReportEntity, async a => {
+      if (ProgramEntity.isLite(a.domain) || PortfolioEntity.isLite(a.domain)) {
+        if (StatusReportEntity.typeInfo().minTypeAllowed != "None" || await hasDirectStatusReportAccess(a.domain))
+          return import('./Templates/CombinedStatusReport');
+      }
+
+      return import('../Meros.StatusReport/Templates/StatusReport');
     }, { modalSize: "xl", stickyHeader: true }));
 
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));

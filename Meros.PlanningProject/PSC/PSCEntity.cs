@@ -33,7 +33,7 @@ public enum PSCMessage
     ImportFromExcel,
     ExportToExcel,
     [Description("{0} rows are imported.")]
-    _0RowsAreImported,
+    _0RowsWereImported,
     [Description("{0} rows have error and are not imported.")]
     _0RowsHaveErrorAndAreNotImported,
     [Description("{0} rows already exsit and are not imported.")]

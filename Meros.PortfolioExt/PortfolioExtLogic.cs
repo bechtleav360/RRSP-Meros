@@ -49,15 +49,7 @@ public static class PortfolioExtLogic
                 PortfolioProject = pro,
                 Month = ms.Date.ToDateOnly(),
             });
-
-
-
        
         QueryLogic.Expressions.Register((PortfolioEntity e) => e.Status());
-
-
     }
-
-
-
 }

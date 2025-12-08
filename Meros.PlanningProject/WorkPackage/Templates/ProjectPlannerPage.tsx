@@ -683,7 +683,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
                 size: 'lg',
                 title: "Import result",
                 message: <div className='p-2'>
-                  {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsAreImported.niceToString(res.importedCount)}</div>}
+                  {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsWereImported.niceToString(res.importedCount)}</div>}
                   {res.alreadyExistsCount > 0 && <div className='alert alert-warning'> {PSCMessage._0RowsAlreadyExistAndAreNotImported.niceToString(res.alreadyExistsCount)}</div>}
                   {res.errorCount > 0 && <div className='alert alert-danger'> {PSCMessage._0RowsHaveErrorAndAreNotImported.niceToString(res.errorCount)}</div>}
                   {res.errors.length > 0 && <div className='text-danger'><h5>Errors</h5><ul> {res.errors.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}

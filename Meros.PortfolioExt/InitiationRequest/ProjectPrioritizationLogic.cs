@@ -27,23 +27,6 @@ public static class ProjectPrioritizationLogic
         {
             GetState = f => f.State;
             
-            new ConstructFrom<PortfolioEntity>(ProjectPrioritizationOperation.PrioritzeProjects)
-            {
-                ToStates = { PrioritizationState.Created },
-                Construct = (portfolio, _) => {
-                    var lastCreated = Database.Query<ProjectPrioritizationEntity>().Where(p => p.Portfolio.Is(portfolio) && p.State == PrioritizationState.Created).SingleOrDefault();
-                    if (lastCreated != null)
-                        return lastCreated;
-
-                    return new ProjectPrioritizationEntity
-                    {
-                        Portfolio = portfolio.ToLite(),
-                        State = PrioritizationState.Created,
-                        Projects = portfolio.IncomingInitiationRequests().Select(p => p.ToLite()).ToMList()
-                    };
-                },
-            }.Register();
-
             new Execute(ProjectPrioritizationOperation.Save)
             {
                 FromStates = { PrioritizationState.Created },
