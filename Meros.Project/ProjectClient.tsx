@@ -5,7 +5,7 @@ import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey, isEntityPack } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey, isEntityPack, isLite } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
@@ -63,7 +63,7 @@ export namespace ProjectClient {
 
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
-      isViewableFunction: e => isEntityPack(e) ? e.entity.isNew || queryAllowedInContext(ProjectEntity, toLite(e.entity)) : queryAllowedInContext(ProjectEntity, e),
+      isViewableLite: lite => queryAllowedInContext(ProjectEntity, lite),
       modalMaxWidth: true,
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
