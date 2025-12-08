@@ -383,7 +383,7 @@ public static class TaskLogic
         sb.Schema.EntityEvents<TaskEntity>().PreUnsafeDelete += query =>
         {
             if (query.SelectMany(t => t.ChildTasks()).Any())
-                throw new InvalidOperationException("Some tasks have children");
+                throw new InvalidOperationException(TaskMessage.TasksHaveChildren.NiceToString());
 
             query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.FromTask.Is(a))).UnsafeDelete();
             query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.ToTask.Is(a))).UnsafeDelete();

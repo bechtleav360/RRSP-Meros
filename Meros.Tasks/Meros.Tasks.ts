@@ -474,6 +474,7 @@ export namespace TaskMessage {
   export const LabelInUse: MessageKey = new MessageKey("TaskMessage", "LabelInUse");
   export const ThisLabelIsUsedIn0Tasks: MessageKey = new MessageKey("TaskMessage", "ThisLabelIsUsedIn0Tasks");
   export const DoYouStillWantToRemoveTheLabel: MessageKey = new MessageKey("TaskMessage", "DoYouStillWantToRemoveTheLabel");
+  export const TasksHaveChildren: MessageKey = new MessageKey("TaskMessage", "TasksHaveChildren");
 }
 
 export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");
