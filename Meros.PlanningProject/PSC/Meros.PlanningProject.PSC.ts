@@ -285,7 +285,7 @@ export namespace PSCMessage {
   export const YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0: MessageKey = new MessageKey("PSCMessage", "YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0");
   export const ImportFromExcel: MessageKey = new MessageKey("PSCMessage", "ImportFromExcel");
   export const ExportToExcel: MessageKey = new MessageKey("PSCMessage", "ExportToExcel");
-  export const _0RowsAreImported: MessageKey = new MessageKey("PSCMessage", "_0RowsAreImported");
+  export const _0RowsWereImported: MessageKey = new MessageKey("PSCMessage", "_0RowsWereImported");
   export const _0RowsHaveErrorAndAreNotImported: MessageKey = new MessageKey("PSCMessage", "_0RowsHaveErrorAndAreNotImported");
   export const _0RowsAlreadyExistAndAreNotImported: MessageKey = new MessageKey("PSCMessage", "_0RowsAlreadyExistAndAreNotImported");
   export const ParentOf0NotFound: MessageKey = new MessageKey("PSCMessage", "ParentOf0NotFound");

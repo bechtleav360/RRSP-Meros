@@ -366,6 +366,7 @@
     <Member Name="Relationships" Description="Links" />
     <Member Name="SelectNewBillableLabel" Description="Neues Billable Label auswählen" />
     <Member Name="Synchronizing0WithTFS" Description="Synchronisiert {0} mit TFS" />
+    <Member Name="TasksHaveChildren" Description="Manche Aufgaben haben Kindselemente." />
     <Member Name="TasksModuleIsOnlyEditableInProjectDomain" Description="Das Aufgabenmodul kann nur in der Projektdomäne bearbeitet werden" />
     <Member Name="TheWorkLogsBelongToDifferentTasks0" Description="Die Arbeitsprotokolle gehören zu verschiedenen Aufgaben: {0}" />
     <Member Name="ThisLabelIsUsedIn0Tasks" Description="Dieses Label wird in {0} Aufgabe(n) verwendet" />
