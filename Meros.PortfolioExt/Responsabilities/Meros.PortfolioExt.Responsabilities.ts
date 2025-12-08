@@ -60,6 +60,7 @@ export namespace DomainResponsibilityMessage {
   export const RemoveParent: MessageKey = new MessageKey("DomainResponsibilityMessage", "RemoveParent");
   export const Add0ForReportingTo: MessageKey = new MessageKey("DomainResponsibilityMessage", "Add0ForReportingTo");
   export const ParentIsNotSet: MessageKey = new MessageKey("DomainResponsibilityMessage", "ParentIsNotSet");
+  export const Max1Person: MessageKey = new MessageKey("DomainResponsibilityMessage", "Max1Person");
 }
 
 export namespace DomainResponsibilityOperation {

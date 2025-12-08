@@ -82,6 +82,7 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
         <div className="row">
           <div className="col-sm-4">
             {!ctx.value.isNew && <SearchValueLine ctx={ctx} label={() => GoalMessage.UpdatingByGoals.niceToString()}
+              searchControlProps={{ create: false }}
               findOptions={{
                 queryName: GoalEntity,
                 filterOptions: [{ token: GoalEntity.token(g => g.entity.appliesTo), value: ctx.value, frozen: true }]
@@ -107,6 +108,7 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
         <div className="row">
           <div className="col-sm-4">
             <EntityLine ctx={ctx.subCtx(g => g.parent)} 
+              createOnFind={false}
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
                 queryName: GoalEntity,
@@ -114,7 +116,7 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
                 filterOptions: [
                   { token: GoalEntity.token(a => a.routeId), operation: "StartsWith", pinned: { active: "WhenHasValue", splitValue: true } },
                   { token: GoalEntity.token(g => g.domain), value: ctx.value.domain, frozen: true },
-                  { token: GoalEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true },
+                  ctx.value.routeId ? { token: GoalEntity.token(g => g.routeId), operation: 'NotStartsWith', value: ctx.value.routeId, frozen: true } : undefined,
                 ]
               }} />
           </div>

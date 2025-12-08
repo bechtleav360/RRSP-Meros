@@ -32,22 +32,23 @@
   </Type>
   <Type Name="DomainResponsibilityLevel" Description="Domänenverantwortungsebene">
     <Member Name="AdministrativeLevel" Description="Verwaltungsebene" />
-    <Member Name="ControlLevel" Description="Kontrollebene" />
+    <Member Name="ControlLevel" Description="Steuerungsebene" />
     <Member Name="ExecutionLevel" Description="Ausführungsebene" />
-    <Member Name="ManagementLevel" Description="Managementebene" />
+    <Member Name="ManagementLevel" Description="Geschäftsleitungsebene" />
     <Member Name="SteeringLevel" Description="Lenkungsebene" />
   </Type>
   <Type Name="DomainResponsibilityMessage">
-    <Member Name="_0ManagementLevelOptional" Description="{0} Managementebene (optional)" />
+    <Member Name="_0ManagementLevelOptional" Description="{0} Geschäftsleitungsebene (optional)" />
     <Member Name="Add0ForReportingTo" Description="Füge {0} zum Melden hinzu" />
     <Member Name="AdditionallyReportToTheFollowing0" Description="Berichten Sie zusätzlich an die folgenden {0}" />
     <Member Name="AGB" Description="AGB" />
-    <Member Name="AppropriateDecisionMakingBody" Description="Geeignete Entscheidungsinstanz" />
+    <Member Name="AppropriateDecisionMakingBody" Description="Angemessenes Entscheidungsgremium" />
     <Member Name="ConsolidatesProjectReportsFor0" Description="Konsolidiert Projektberichte für {0}" />
     <Member Name="GroupSelection" Description="Gruppenauswahl" />
     <Member Name="Level" Description="Ebene" />
-    <Member Name="LevelShouldNotBeManagementLevel" Description="Ebene sollte nicht die Managementebene sein" />
+    <Member Name="LevelShouldNotBeManagementLevel" Description="Ebene sollte nicht die Geschäftsleitungsebene sein" />
     <Member Name="MakesStrategicDecisions" Description="Trifft strategische Entscheidungen" />
+    <Member Name="Max1Person" Description="Max. 1 Person(en)" />
     <Member Name="OnlyActivateIfProjectStatusReportsAreToBePublished" Description="Nur aktivieren, wenn die Projektstatusberichte veröffentlicht werden sollen" />
     <Member Name="Optional" Description="Optional" />
     <Member Name="ParentIsNotSet" Description="Elternteil ist nicht festgelegt" />
@@ -115,6 +116,10 @@
     <Member Name="TotalScore" Description="Gesamtpunktzahl" />
     <Member Name="TypeOfDelivery" Description="Art der Lieferung" />
     <Member Name="Version" Description="Version" />
+  </Type>
+  <Type Name="InitiationRequestGlobalConfigurationEntity" Description="globale Konfiguration der Initiationsanforderung" PluralDescription="Globale Konfigurationen für Initiierungsanfragen">
+    <Member Name="EvaluationDimensions" Description="Bewertungsdimensionen" />
+    <Member Name="Unique" Description="Einzigartig" />
   </Type>
   <Type Name="InitiationRequestMessage">
     <Member Name="_0AlreadyHasActiveInitiationRequest" Description="'{0}' hat bereits aktive Einleitungsanforderungen" />
@@ -228,10 +233,6 @@
     <Member Name="Dimension" Description="Dimension" />
     <Member Name="Score" Description="Punktzahl" />
   </Type>
-  <Type Name="PortfolioDirectingGroupMemberEmbedded" Description="Portfolioleitungsgruppe-Mitglied  ">
-    <Member Name="IsChair" Description="Ist Vorsitz" />
-    <Member Name="Member" Description="Mitglied" />
-  </Type>
   <Type Name="PortfolioEvaluationCriteriaEntity" Description="Portfolio-Bewertungs-Kriterien" Gender="f">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Dimension" Description="Dimension" />
@@ -253,11 +254,6 @@
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Weight" Description="Gewicht" />
-  </Type>
-  <Type Name="PortfolioGlobalConfigurationEntity" Description="Globale Portfoliokonfiguration">
-    <Member Name="DirectingGroupMembers" Description="Portfolioleitungsgruppe (PfDG)" />
-    <Member Name="EvaluationDimensions" Description="Bewertungs-Dimensionen" />
-    <Member Name="Unique" Description="Einzigartig" />
   </Type>
   <Type Name="PortfolioGlobalConfigurationOperation">
     <Member Name="Save" Description="Speichern" />

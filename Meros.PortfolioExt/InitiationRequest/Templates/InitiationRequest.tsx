@@ -9,7 +9,7 @@ import { MeetingProtocolEntity, ProtocolPointEntity } from "../../../Meros.Proto
 import { is, JavascriptMessage, MList, translated, getToString, SearchMessage } from "@framework/Signum.Entities";
 import { StakeholderAffectednessType, StakeholderEntity, StakeholderMessage } from "../../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../../Meros.Stakeholder/Templates/StakeholderMap";
-import './ProjectInitiationRequest.css';
+import './InitiationRequest.css';
 import { EntityOperationContext, Operations } from "@framework/Operations";
 import { WizardHeader } from "../../../Meros.Project/Dashboard/WizardHeader";
 import { GoalEntity } from "../../../Meros.PlanningProject/PSC/Meros.PlanningProject.PSC";
