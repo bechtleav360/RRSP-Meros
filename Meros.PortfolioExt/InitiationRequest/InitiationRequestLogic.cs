@@ -1,6 +1,4 @@
-using Meros.PlanningProject.PSC;
 using Meros.Project;
-using Microsoft.Azure.Amqp.Framing;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Engine.Sync;

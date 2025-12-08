@@ -36,9 +36,5 @@
 		<ProjectReference Include="..\Meros.Tasks\Meros.Tasks.csproj" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <Folder Include="Templates\" />
-	</ItemGroup>
-
     
 </Project>
