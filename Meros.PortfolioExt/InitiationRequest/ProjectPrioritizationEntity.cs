@@ -49,7 +49,6 @@ public class ProjectPrioritizationEntity : Entity
 [AutoInit]
 public static class ProjectPrioritizationOperation
 {    
-    public static readonly ConstructSymbol<ProjectPrioritizationEntity>.From<PortfolioEntity> PrioritzeProjects;
     public static readonly ExecuteSymbol<ProjectPrioritizationEntity> Save;
     public static readonly ExecuteSymbol<ProjectPrioritizationEntity> Approve;
     public static readonly ExecuteSymbol<ProjectPrioritizationEntity> Decline;
