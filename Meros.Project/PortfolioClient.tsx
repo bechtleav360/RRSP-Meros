@@ -3,7 +3,7 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite } from '@framework/Signum.Entities';
+import { isEntityPack, isLite, Lite, toLite } from '@framework/Signum.Entities';
 import {
   PortfolioEntity,
   ProgramEntity,
@@ -11,6 +11,7 @@ import {
 } from './Meros.Project';
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
+import { queryAllowedInContext } from '@framework/Reflection'
 
 export namespace PortfolioClient {
 
@@ -18,6 +19,7 @@ export namespace PortfolioClient {
 
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
+      isViewableLite: lite => queryAllowedInContext(ProgramEntity, lite),
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProgramEntity,
@@ -37,6 +39,7 @@ export namespace PortfolioClient {
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
+      isViewableLite: lite => queryAllowedInContext(PortfolioEntity, lite),
       modalSize: "xl",
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({

@@ -5,7 +5,7 @@ import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey, isEntityPack, isLite } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
@@ -41,7 +41,7 @@ import CopyLinkButton from '../../Framework/Signum/React/Components/CopyLinkButt
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { JSX } from 'react/jsx-runtime';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
-import { getTypeInfos, Type } from '@framework/Reflection';
+import { getTypeInfos, queryAllowedInContext, Type } from '@framework/Reflection';
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 import { TypeBadge } from '../../Framework/Signum/React/Lines/AutoCompleteConfig';
 import { TypeAllowed, TypeAllowedBasic } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
@@ -63,6 +63,7 @@ export namespace ProjectClient {
 
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
+      isViewableLite: lite => queryAllowedInContext(ProjectEntity, lite),
       modalMaxWidth: true,
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
@@ -405,7 +406,6 @@ export namespace ProjectClient {
     icon?: IconProp;
     component: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
   }
-
 
   export function addProjectItem(phase: ProjectTab, item: ProjectItem): void {
     if (projectItems[phase] && projectItems[phase]!.some(pi => pi.title == item.title))

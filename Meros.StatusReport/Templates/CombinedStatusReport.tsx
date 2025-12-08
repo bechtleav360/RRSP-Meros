@@ -8,7 +8,7 @@ import { useAPI } from '@framework/Hooks';
 import { getToString, liteKey } from '@framework/Signum.Entities';
 import { toLuxonFormat } from '@framework/Reflection';
 import { ProjectStatusReportMessage, StatusReportEntity } from '../../Meros.StatusReport/Meros.StatusReport';
-import ProjectStatusReport from '../../Meros.StatusReport/Templates/StatusReport';
+import StatusReport from '../../Meros.StatusReport/Templates/StatusReport';
 import { StatusReportClient } from '../StatusReportClient';
 import { PortfolioEntity, ProgramEntity } from '../../Meros.Project/Meros.Project';
 
@@ -54,10 +54,10 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Statu
       }
       <Tabs id="appTabs">
         <Tab eventKey="parent" title={ProgramEntity.isLite(psr.domain) ? ProgramEntity.niceName() : PortfolioEntity.niceName()}>
-          <ProjectStatusReport ctx={p.ctx} children={children?.map(a => a.statusReport).notNull()} />
+          <StatusReport ctx={p.ctx} children={children?.map(a => a.statusReport).notNull()} />
         </Tab>
         {children?.filter(a => a.statusReport != null).map(a => <Tab eventKey={liteKey(a.domain)} title={<span> {a.isReportingChild && <FontAwesomeIcon icon='sitemap' className='me-1' />} {getToString(a.domain).etc(50)} </span>}>
-          <ProjectStatusReport ctx={TypeContext.root(a.statusReport!, { readOnly: true })} parentCtx={p.ctx} />
+          <StatusReport ctx={TypeContext.root(a.statusReport!, { readOnly: true })} parentCtx={p.ctx} />
         </Tab>)}
       </Tabs>
     </div>

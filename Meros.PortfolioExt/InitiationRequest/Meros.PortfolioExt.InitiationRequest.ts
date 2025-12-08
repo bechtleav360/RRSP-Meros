@@ -277,7 +277,6 @@ export interface ProjectPrioritizationEntity extends Entities.Entity {
 }
 
 export namespace ProjectPrioritizationOperation {
-  export const PrioritzeProjects : Operations.ConstructSymbol_From<ProjectPrioritizationEntity, Project.PortfolioEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.PrioritzeProjects");
   export const Save : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Save");
   export const Approve : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Approve");
   export const Decline : Operations.ExecuteSymbol<ProjectPrioritizationEntity> = registerSymbol("Operation", "ProjectPrioritizationOperation.Decline");

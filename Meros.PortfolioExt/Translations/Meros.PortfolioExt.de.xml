@@ -117,7 +117,7 @@
     <Member Name="TypeOfDelivery" Description="Art der Lieferung" />
     <Member Name="Version" Description="Version" />
   </Type>
-  <Type Name="InitiationRequestGlobalConfigurationEntity" Description="globale Konfiguration der Initiationsanforderung" PluralDescription="Globale Konfigurationen für Initiierungsanfragen">
+  <Type Name="InitiationRequestGlobalConfigurationEntity" Description="Globale Konfiguration für Initiierungsanträge" PluralDescription="Globale Konfigurationen für Initiierungsanträge">
     <Member Name="EvaluationDimensions" Description="Bewertungsdimensionen" />
     <Member Name="Unique" Description="Einzigartig" />
   </Type>

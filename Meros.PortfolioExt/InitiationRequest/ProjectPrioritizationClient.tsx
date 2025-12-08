@@ -22,15 +22,11 @@ export namespace ProjectPrioritizationClient {
 
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
 
-    Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.PrioritzeProjects, {
-      group: null,
-    }));
-
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.Approve, {
       hideOnCanExecute: true,
       icon: 'check',
       color: 'success',
-    }));
+    }))
 
     Operations.addSettings(new EntityOperationSettings(ProjectPrioritizationOperation.Decline, {
       hideOnCanExecute: true,
