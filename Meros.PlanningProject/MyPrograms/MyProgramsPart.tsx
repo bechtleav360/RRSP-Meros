@@ -151,7 +151,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                           <span className='text-secondary'>{items} {MyProgramsMessage.Items.niceToString()}</span>
                           {needAttentions > 0 && <>
                             <span className='mx-5' >•</span>
-                            <strong className='text-danger'>{needAttentions} {MyProgramsMessage.NeedsAttention.niceToString()}</strong>
+                            <strong className='text-danger'>{MyProgramsMessage.NeedsAttention0.niceToString(needAttentions)}</strong>
                           </>}
                         </div>
                       </div>
