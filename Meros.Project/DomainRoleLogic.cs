@@ -236,7 +236,32 @@ public static class DomainRoleLogic
             TypeConditionLogic.Register<T>(typeCondition, e => getDomains.Evaluate(e).Any(d => (AccessLevel?)getAccessLevel.Evaluate(d.Entity.MyMember()!.Role!.Entity) == accessLevel));
     }
 
-    public static void RegisterDomainByParents<T>(
+    public static void RegisterDomainByParent<T>(
+        Expression<Func<T, Lite<IDomainEntity>>> getParent,
+        Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
+        bool compile)
+        where T : Entity
+    {
+        if (compile)
+        {
+            var compiledAccessLevel = getAccessLevel.Compile();
+            var compiledParent = getParent.Compile();
+
+            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
+                e => ((AccessLevel?)getAccessLevel.Evaluate(getParent.Evaluate(e).Entity.MyMember()!.Role!.Entity)) > AccessLevel.None,
+                e =>
+                {
+                    var member = compiledParent(e).GetMyMember();
+                    return member != null && compiledAccessLevel(member.Role!.RetrieveFromCache()) != AccessLevel.None;
+                });
+        }
+        else
+        {
+            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain, e => ((AccessLevel?)getAccessLevel.Evaluate(getParent.Evaluate(e).Entity.MyMember()!.Role!.Entity)) > AccessLevel.None);
+        }
+    }
+
+    public static void RegisterDomainByAutoParents<T>(
         Expression<Func<T, Lite<IDomainEntity>>> getDomain,
         Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
         bool compile)

@@ -107,7 +107,7 @@ public static class InitiationRequestLogic
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
                 Responsible = p.Responsible,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, includeOrdersInSelect: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
 
             var programs = Database.Query<ProgramEntity>().DisableQueryFilter().Select(p => new InitParentInfo
             {
@@ -116,7 +116,7 @@ public static class InitiationRequestLogic
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, includeOrdersInSelect: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
          
             return (await portfolios).Concat(await programs)
                 .OrderBy(request.Orders)
@@ -152,7 +152,7 @@ public static class InitiationRequestLogic
 
         WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
 
-        DomainRoleLogic.RegisterDomainByParents<InitiationRequestEntity>(ir => ir.ParentDomain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
+        DomainRoleLogic.RegisterDomainByParent<InitiationRequestEntity>(ir => ir.ParentDomain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
         DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.FromDomain!, dr => dr.Level == DomainLevel.Project ? dr.Project : dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true);
         DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition);
 

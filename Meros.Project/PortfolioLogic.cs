@@ -164,7 +164,7 @@ public static class PortfolioLogic
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
                 Responsible = p.Responsible,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
 
             var programs = Database.Query<ProgramEntity>().Select(p => new DomainInfo
             {
@@ -174,7 +174,7 @@ public static class PortfolioLogic
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
 
             var projects = Database.Query<ProjectEntity>().Select(p => new DomainInfo
             {
@@ -184,7 +184,7 @@ public static class PortfolioLogic
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
 
             return (await portfolios).Concat(await projects).Concat(await programs)
                 .OrderBy(request.Orders)
@@ -230,11 +230,11 @@ public static class PortfolioLogic
         ReportingParentsCache = sb.GlobalLazy(() => Database.Query<DomainReportingParentEntity>().GroupBy(a => a.Child, a => a.Parent).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainReportingParentEntity)));
 
         DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
-        DomainRoleLogic.RegisterDomainByParents<ProgramEntity>(prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
-        DomainRoleLogic.RegisterDomainByParents<ProjectEntity>(prj => prj.ToLite(), dr => dr.Level == DomainLevel.Portfolio ? dr.Mixin<DomainRolePortfolioMixin>().Portfolio : dr.Mixin<DomainRolePortfolioMixin>().Program, true);
+        DomainRoleLogic.RegisterDomainByAutoParents<ProgramEntity>(prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
+        DomainRoleLogic.RegisterDomainByAutoParents<ProjectEntity>(prj => prj.ToLite(), dr => dr.Level == DomainLevel.Portfolio ? dr.Mixin<DomainRolePortfolioMixin>().Portfolio : dr.Mixin<DomainRolePortfolioMixin>().Program, true);
         DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
         DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member, compile: true);
-        DomainRoleLogic.RegisterDomainByParents<DomainReportingParentEntity>(ir => ir.Parent, dr => dr.Member, compile: true);
+        DomainRoleLogic.RegisterDomainByParent<DomainReportingParentEntity>(ir => ir.Parent, dr => dr.Member, compile: true);
 
     }
 
