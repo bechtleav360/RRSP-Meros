@@ -122,7 +122,7 @@
     <Member Name="Unique" Description="Einzigartig" />
   </Type>
   <Type Name="InitiationRequestMessage">
-    <Member Name="_0AlreadyHasActiveInitiationRequest" Description="Für das '{0}' befindet sich bereits ein Initiierungsantrag in Bearbeitung" />
+    <Member Name="_0AlreadyHasActiveInitiationRequest" Description="Für '{0}' befindet sich bereits ein Initiierungsantrag in Bearbeitung" />
     <Member Name="Criteria" Description="Kriterien" />
     <Member Name="Dimension" Description="Dimension" />
     <Member Name="ExtraProperty0" Description="Zusätzliche Eigenschaft '{0}'" />
