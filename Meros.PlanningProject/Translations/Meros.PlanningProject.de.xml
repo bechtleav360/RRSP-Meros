@@ -587,7 +587,7 @@
     <Member Name="Role" Description="Rolle" />
     <Member Name="Task" Description="Aufgabe" />
   </Type>
-  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" PluralDescription="RASCI-Matrizen" Gender="f">
+  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" PluralDescription="RASCI-Matrix" Gender="f">
     <Member Name="Domain" Description="Domain" />
     <Member Name="Name" Description="Name" />
     <Member Name="Roles" Description="Rollen" />
