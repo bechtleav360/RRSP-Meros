@@ -233,7 +233,6 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }
           marginLeft: row.depth * 20 + 5,
           marginRight: 5,
           visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
-          color: 'black'
         }}
           tabIndex={0}
           onClick={e => {
