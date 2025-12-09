@@ -22,7 +22,7 @@ public class PortfolioEvaluationDimensionEntity : Entity, ICanBeOrdered
     public MList<PortfolioEvaluationCriteriaEntity> EvaluationCriterias { get; set; } = [];
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Order + 1}. {Name}");
+    public override string ToString() => As.Expression(() => Name);
 }
 
 [EntityKind(EntityKind.SharedPart, EntityData.Master)]
