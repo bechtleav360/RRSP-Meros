@@ -7,7 +7,9 @@ import { isEntityPack, isLite, Lite, toLite } from '@framework/Signum.Entities';
 import {
   PortfolioEntity,
   ProgramEntity,
-  MemberEntity, ProjectMessage, ProjectPermission, PortfolioQuery, 
+  MemberEntity, ProjectMessage, ProjectPermission, PortfolioQuery,
+  PortfolioOperation,
+  ProgramOperation, 
 } from './Meros.Project';
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
@@ -58,9 +60,24 @@ export namespace PortfolioClient {
       }
     }));
 
+    Operations.addSettings(new EntityOperationSettings(PortfolioOperation.Delete, {
+      isVisible: e => false,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProgramOperation.Delete, {
+      isVisible: e => false,
+    }));
 
     Finder.addSettings({
       queryName: PortfolioQuery.Domains,
+      defaultFilters: [
+        { token: "Name", operation: "Contains", pinned: { active: "WhenHasValue", splitValue: true, column: 0 } },
+      ],
+      allowCreate: false,
+    });
+
+    Finder.addSettings({
+      queryName: PortfolioQuery.DomainChildren,
       defaultFilters: [
         { token: "Name", operation: "Contains", pinned: { active: "WhenHasValue", splitValue: true, column: 0 } },
       ],

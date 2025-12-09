@@ -159,8 +159,7 @@ export namespace ProjectClient {
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectOperation.Delete, {
-      hideOnCanExecute: true,
-      group: { key: "Delete", text: () => ProjectMessage.Delete.niceToString(), color: 'danger' }
+      isVisible: () => false,
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectOperation.DeleteWithAlternative, {
