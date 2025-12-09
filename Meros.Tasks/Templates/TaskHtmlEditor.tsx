@@ -55,9 +55,8 @@ export function TaskHtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAtt
 
 export class TaskImageHandler implements ImageHandlerBase {
 
-  pr: PropertyRoute;
-  constructor() {
-    this.pr = AttachmentEntity.propertyRouteAssert(a => a.file);
+  get pr(): PropertyRoute {
+    return AttachmentEntity.propertyRouteAssert(a => a.file);
   }
 
   toElement(val: ImageInfo): HTMLElement | undefined {

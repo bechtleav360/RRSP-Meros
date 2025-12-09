@@ -51,8 +51,10 @@ export function CustomHtmlViewer(p: { text: string; }): React.JSX.Element {
 
 export class VideoImageHandler implements ImageHandlerBase {
 
-  pr: PropertyRoute = DocumentationImageEntity.propertyRouteAssert(a => a.file);
-
+  get pr(): PropertyRoute {
+    return DocumentationImageEntity.propertyRouteAssert(a => a.file);
+  }
+  
   toElement(val: ImageInfo): HTMLElement | undefined {
     const img = document.createElement("img");
     if (val.binaryFile) {
