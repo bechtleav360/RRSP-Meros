@@ -107,7 +107,7 @@ public static class InitiationRequestLogic
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
                 Responsible = p.Responsible,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forConcat: true);
 
             var programs = Database.Query<ProgramEntity>().DisableQueryFilter().Select(p => new InitParentInfo
             {
@@ -116,7 +116,7 @@ public static class InitiationRequestLogic
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forConcat: true);
          
             return (await portfolios).Concat(await programs)
                 .OrderBy(request.Orders)

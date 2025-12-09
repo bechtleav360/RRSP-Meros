@@ -165,7 +165,7 @@ public static class PortfolioLogic
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
                 Responsible = p.Responsible,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forConcat: true);
 
             var programs = Database.Query<ProgramEntity>().Select(p => new DomainInfo
             {
@@ -175,7 +175,7 @@ public static class PortfolioLogic
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forConcat: true);
 
             var projects = Database.Query<ProjectEntity>().Select(p => new DomainInfo
             {
@@ -185,7 +185,7 @@ public static class PortfolioLogic
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forConcat: true);
 
             return (await portfolios).Concat(await projects).Concat(await programs)
                 .OrderBy(request.Orders)
@@ -232,7 +232,7 @@ public static class PortfolioLogic
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
                 Responsible = p.Responsible,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forConcat: true);
 
             var programs = Database.Query<ProgramEntity>().DisableQueryFilter().Where(p => p.Portfolio.Is(parent)).Select(p => new DomainInfo
             {
@@ -242,7 +242,7 @@ public static class PortfolioLogic
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forConcat: true);
 
             var projects = Database.Query<ProjectEntity>().DisableQueryFilter().Where(p => p.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(parent)).Select(p => new DomainInfo
             {
@@ -252,7 +252,7 @@ public static class PortfolioLogic
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
-            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forCombine: true);
+            }).ToDQueryable(descriptions).AllQueryOperationsAsync(request, token, forConcat: true);
 
             return (await portfolios).Concat(await projects).Concat(await programs)
                 .OrderBy(request.Orders)
