@@ -9,7 +9,7 @@ public class ProjectPrioritizationEntity : Entity
     
     public PrioritizationState State { get; set; }
 
-    [PreserveOrder, NoRepeatValidator]
+    [PreserveOrder, NoRepeatValidator, CountIsValidator(ComparisonType.GreaterThan, 1) ]
     public MList<Lite<InitiationRequestEntity>> Projects { get; set; } = [];
 
     [StringLengthValidator(MultiLine = true)]
