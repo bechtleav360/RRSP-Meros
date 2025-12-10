@@ -142,14 +142,14 @@ public static class RasciMatrixLogic
             {
                 Construct = (e, args) => 
                 {
-                    var project = args.GetArg<Lite<ProjectEntity>>();
-                    var projectRoles = Database.Query<RASCIRoleEntity>().Where(p => p.Domain.Is(project)).ToList();
-                    e.Roles.Where(r => !projectRoles.Any(pr => pr.Name == r.Name)).Select(r => new RASCIRoleEntity { Domain = project, Name = r.Name}).BulkInsertQueryIds(e => new {e.Domain, e.Name });
-                    var rolesDic = Database.Query<RASCIRoleEntity>().Where(p => p.Domain.Is(project)).ToDictionary(r => r.Name);
+                    var domain = args.GetArg<Lite<IDomainEntity>>();
+                    var roles = Database.Query<RASCIRoleEntity>().Where(p => p.Domain.Is(domain)).ToList();
+                    e.Roles.Where(r => !roles.Any(pr => pr.Name == r.Name)).Select(r => new RASCIRoleEntity { Domain = domain, Name = r.Name}).BulkInsertQueryIds(e => new {e.Domain, e.Name });
+                    var rolesDic = Database.Query<RASCIRoleEntity>().Where(p => p.Domain.Is(domain)).ToDictionary(r => r.Name);
 
                     return new RASCIMatrixEntity
                     {
-                        Domain = project,
+                        Domain = domain,
                         Name = e.Name,
                         Roles = e.Roles.Select(r => rolesDic.GetOrThrow(r.Name)).ToMList(),
                         Tasks = e.Tasks.Select(t => new RASCIMatrixTaskEntity { Task = t.Task, Description = t.Description, IsHeader = t.IsHeader, Roles = t.Roles.Select(r => new RASCIMatrixTaskRoleEmbedded { RASCI = r.RASCI, Role = rolesDic.GetOrThrow(r.Role.Name) }).ToMList() }).ToMList(),
