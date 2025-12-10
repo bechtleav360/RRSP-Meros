@@ -26,7 +26,7 @@ import SelectorModal from '@framework/SelectorModal';
 import { PlanningRoleEntity } from '../Meros.PlanningProject/Base/Meros.PlanningProject.Base';
 import { GoalEntity } from '../Meros.PlanningProject/PSC/Meros.PlanningProject.PSC';
 import { PlanLevel, ProjectPlanEntity, ProjectWorkPackageEntity } from '../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage';
-import { ProjectPrioritizationEntity } from './InitiationRequest/Meros.PortfolioExt.InitiationRequest';
+import { InitiationRequestEntity, ProjectPrioritizationEntity } from './InitiationRequest/Meros.PortfolioExt.InitiationRequest';
 import { PortfolioRelationshipEntity } from './PortfolioRelationship/Meros.PortfolioExt.PortfolioRelationship';
 import { PlannedBudgetEntity } from './PlannedBudget/Meros.PortfolioExt.PlannedBudget';
 
@@ -36,13 +36,9 @@ export namespace PortfolioExtClient {
 
     ChangeLogClient.registerChangeLogModule("Meros.Portfolio", () => import("./Changelog"));
 
-
-    DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.composition, ProjectPrioritizationEntity.tryPropertyRoute(a => a.portfolio));
+    DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.composition, InitiationRequestEntity.tryPropertyRoute(a => a.parentDomain));
     DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.definition, PortfolioRelationshipEntity.tryPropertyRoute(a => a.source));
     DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.realisation, PlannedBudgetEntity.tryPropertyRoute(a => a.domain));
-
-
-
 
     Finder.formatRules.push({
       name: "GoalProgresDTO",
