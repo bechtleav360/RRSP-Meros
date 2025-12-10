@@ -18,7 +18,7 @@ import * as AppContext from '@framework/AppContext'
 import { QueryString } from '@framework/QueryString'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Color, Gradient } from '@framework/Basics/Color'
-import "./Planning.css"
+import "./DayPlan.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { LabelEntity, LabelKind, LabelState } from '../../Meros.Tasks/Meros.Tasks'

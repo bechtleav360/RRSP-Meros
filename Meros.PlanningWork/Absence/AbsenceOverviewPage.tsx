@@ -11,7 +11,7 @@ import { Constructor } from '@framework/Constructor'
 import { classes } from '@framework/Globals'
 import { SearchValueLine } from '@framework/Search'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
-import "./Planning.css"
+import "./Absence.css"
 import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
@@ -210,7 +210,7 @@ function AbsenceOverview(p: {
       {usersAbsences && users && days && days.length > 0 &&
         <AccessibleTable
           aria-label={ResourcePlanMessage.AbsenceOverview.niceToString()}
-          className="table fix-header-first-column"
+          className="table fix-header-first-column-absence"
           style={{ width: "initial" }}
           multiselectable={false}>
           <thead className="align-middle text-center" >
