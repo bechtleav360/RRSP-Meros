@@ -400,6 +400,9 @@ function CalendarTable(p: {
                   var workLocation = p.workLocationLogs?.[dayFormatted]?.workLocation;
                   var canNotSetOlderThanTwoWeek = WorkLocationLogEntity.typeInfo().minTypeAllowed == "None" && day < DateTime.now().startOf('day').plus({ day: -13 });
                   var dayState = p.dayStates?.[dayFormatted];
+
+                  var canNotLock = dayState?.exceedsConsecutiveTime && dayState.userDayState?.locked != true;
+
                   return (
                     <td className={cellStyle(day)} data-day={dayFormatted}
                       onClick={() => setDaySelected(day)} onDoubleClick={() => handleDoubleClick(day)} key={monday.weekNumber.toString() + "_" + wd.toString()} >
@@ -424,9 +427,9 @@ function CalendarTable(p: {
                                 dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null ? WorkLogMessage.UnlockTheDay.niceToString() :
                                   dayState?.userDayState?.locked ? WorkLogMessage.UnlockTheDay.niceToString() : WorkLogMessage.LockTheDay.niceToString()}
 
-                              onClick={dayState?.exceedsConsecutiveTime ? undefined : e => handleLockDayClick(e, day)}
+                              onClick={canNotLock ? undefined : e => handleLockDayClick(e, day)}
                               onDoubleClick={e => { e.stopPropagation() }}
-                              style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: dayState?.exceedsConsecutiveTime ? 'not-allowed' : undefined }}
+                              style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: canNotLock ? 'not-allowed' : undefined }}
                             >
                               <FontAwesomeIcon aria-hidden={true} icon={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
                                 color={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "var(--bs-body-color)" : "var(--bs-warning)"} />
