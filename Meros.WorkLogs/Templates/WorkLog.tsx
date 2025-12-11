@@ -154,10 +154,13 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
     queryName: TaskEntity,
     filterOptions: [
       { token: TaskEntity.token(a => a.entity.domain!.entity).cast(ProjectEntity).append(p => p.state), value: DomainState.value("Active") },
-      { token: dateToken, operation: "DistinctTo" },
     ],
     orderOptions: ([
       p.withAlwaysOnTop ? { token: TaskEntity.token(a => a.entity).mixin(TaskWorkLogMixin).append(a => a.alwaysOnTop), orderType: "Descending" } as OrderOption : undefined,
+      {
+        token: dateToken.hasValue(),
+        orderType: "Descending"
+      },
       {
         token: dateToken,
         orderType: "Descending"
@@ -1253,13 +1256,9 @@ export function CallBlock({ className, call, x, y, width, height, onButtonClick 
   var iconHight = Math.min(height - 2, width - 2, 16);
   var iconHight2 = Math.min(height - 2, width - 2, 12);
 
-  var iconY2 = y;
-
   var oid = getMixin(AuthClient.currentUser(), UserAzureADMixin).oID;
 
-  const userStarted = oid != null && call.participants.findIndex(p => p.endsWith(oid!)) == 0;
-
-  const users = useAPI(() => Promise.all(call.participants.filter(p => !p.endsWith(oid!)).map(p => getUserLite(p))), [call]);
+  const users = useAPI(() => Promise.all(call.participants.notNull().filter(p => !p.endsWith(oid!)).map(p => getUserLite(p))), [call]);
 
   var usersText = (users?.map(a => typeof a == "string" ? a : getToString(a)).join("\n") ?? JavascriptMessage.loading.niceToString()); 
 
