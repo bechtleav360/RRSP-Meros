@@ -333,7 +333,8 @@ public enum WorkPackageMessage
     Options,
     TotalItems,
     TotalItemsNeedingAttention,
-    ItemsOnTrack
+    ItemsOnTrack, 
+    ProgressFromPlanner,
 }
 
 public class SavePlanModel : ModelEntity

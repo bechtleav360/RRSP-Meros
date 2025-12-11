@@ -307,6 +307,7 @@ export namespace WorkPackageMessage {
   export const TotalItems: MessageKey = new MessageKey("WorkPackageMessage", "TotalItems");
   export const TotalItemsNeedingAttention: MessageKey = new MessageKey("WorkPackageMessage", "TotalItemsNeedingAttention");
   export const ItemsOnTrack: MessageKey = new MessageKey("WorkPackageMessage", "ItemsOnTrack");
+  export const ProgressFromPlanner: MessageKey = new MessageKey("WorkPackageMessage", "ProgressFromPlanner");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

@@ -22,6 +22,7 @@ import { SearchVisualTip } from '@framework/Signum.Basics'
 import { OverlayTrigger, Popover } from "react-bootstrap"
 import { OverlayInjectedProps } from "react-bootstrap/esm/Overlay"
 import { PlanOverviewClient, PlanOverviewInfo } from './PlanOverviewClient'
+import { ProjectStatusReportMessage } from '../../Meros.StatusReport/Meros.StatusReport'
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
@@ -223,17 +224,17 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }
   var children = nodes.filter(n => n.parent && liteKey(n.parent) == liteKey(row.lite));
   var isExpanded = expandedNodes.contains(liteKey(row.lite));
   return <>
-  <div key={liteKey(row.lite)} className={classes('d-flex align-items-center')}
+    <div key={liteKey(row.lite)} className={classes('d-flex align-items-center')}
       style={{ minHeight: 50, borderBottom: `1px solid ${PLAN_LINE_COLOR}`, whiteSpace: 'nowrap' }}>
       <div className="col-sm-8" style={{ overflow: 'hidden' }} title={getToString(row.lite)}>
         <LinkButton
           title={isExpanded ? WorkPackageMessage.Collapse.niceToString() : WorkPackageMessage.Expand.niceToString()}
 
           style={{
-          marginLeft: row.depth * 20 + 5,
-          marginRight: 5,
-          visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
-        }}
+            marginLeft: row.depth * 20 + 5,
+            marginRight: 5,
+            visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
+          }}
           tabIndex={0}
           onClick={e => {
             setExpanded(row);
@@ -244,7 +245,11 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }
       <div className="col-sm-4 d-flex">
         <div style={{ minWidth: 100 }} >{row.startDate && DateTime.fromISO(row.startDate).toLocaleString()}</div>
         <div style={{ minWidth: 100 }}>{row.endDate && DateTime.fromISO(row.endDate).toLocaleString()}</div>
-        <div style={{ marginLeft: 'auto' }}>{toNumberFormat("p").format(row.progress)}</div>
+        <div style={{ marginLeft: 'auto' }}
+          title={PlanLevel.index(row.level) <= PlanLevel.index('Project') ? ProjectStatusReportMessage.ProgressFromLastStatusReport.niceToString() : WorkPackageMessage.ProgressFromPlanner.niceToString()}
+        >
+          {toNumberFormat("p").format(row.progress)}
+        </div>
       </div>
     </div>
     {isExpanded && children.map(child => <PlanOverviewRow key={child.lite.id} mainRootKey={mainRootKey} row={child} nodes={nodes} setExpanded={setExpanded} expandedNodes={expandedNodes} />)}

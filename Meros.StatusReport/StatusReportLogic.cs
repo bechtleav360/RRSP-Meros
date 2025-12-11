@@ -30,6 +30,11 @@ public static class StatusReportLogic
         Database.Query<StatusReportEntity>().Where(psr => psr.Domain.Is(e) && psr.IsLast).FirstOrDefault());
 
     [AutoExpressionField]
+    public static decimal Progress(this IDomainEntity e) =>
+        As.Expression(() => (e.LastStatusReport() != null ? e.LastStatusReport()!.OverallProgress.Progress : 0));
+
+
+    [AutoExpressionField]
     public static decimal ProgressFromLast(this StatusReportEntity e) =>
         As.Expression(() => e.OverallProgress.Progress - e.LastOverallProgress.Progress);
 
@@ -125,6 +130,7 @@ public static class StatusReportLogic
         QueryLogic.Expressions.Register((StatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
         QueryLogic.Expressions.Register((StatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
         QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Progress(), ProjectStatusReportMessage.Progress);
 
         FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
 

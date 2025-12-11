@@ -132,6 +132,8 @@ export namespace ProjectStatusReportMessage {
   export const Reason: MessageKey = new MessageKey("ProjectStatusReportMessage", "Reason");
   export const Simple: MessageKey = new MessageKey("ProjectStatusReportMessage", "Simple");
   export const Full: MessageKey = new MessageKey("ProjectStatusReportMessage", "Full");
+  export const Progress: MessageKey = new MessageKey("ProjectStatusReportMessage", "Progress");
+  export const ProgressFromLastStatusReport: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProgressFromLastStatusReport");
 }
 
 export const RiskOrIssueEmbedded: Type<RiskOrIssueEmbedded> = new Type<RiskOrIssueEmbedded>("RiskOrIssueEmbedded");

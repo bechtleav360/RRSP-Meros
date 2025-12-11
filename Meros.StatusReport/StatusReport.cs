@@ -338,7 +338,9 @@ public enum ProjectStatusReportMessage
     AggregateChildrens,
     Reason,
     Simple,
-    Full
+    Full,
+    Progress,
+    ProgressFromLastStatusReport
 }
 
 public enum SpecialUserQueryType
