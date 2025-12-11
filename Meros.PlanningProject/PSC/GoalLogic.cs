@@ -11,7 +11,7 @@ public static class GoalLogic
         As.Expression(() => Database.Query<GoalEntity>().Where(a => a.Domain.Is(e)));
 
     [AutoExpressionField]
-    public static decimal Progress(this IDomainEntity e) =>
+    public static decimal GoalsProgress(this IDomainEntity e) =>
         As.Expression(() => Database.Query<GoalEntity>().Where(g => g.Domain.Is(e) && g.Parent == null).Average(g =>  (decimal?)g.Progress) ?? 0);
 
     [AutoExpressionField]
@@ -44,7 +44,7 @@ public static class GoalLogic
             });
         GoalGraph.Register();
         QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoals(), GoalMessage.CompletedGoals);
-        QueryLogic.Expressions.Register((IDomainEntity g) => g.Progress(), GoalMessage.Progress);
+        QueryLogic.Expressions.Register((IDomainEntity g) => g.GoalsProgress(), GoalMessage.Progress);
         QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
 
         DomainRoleLogic.RegisterDomain<GoalEntity>(pg => pg.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
