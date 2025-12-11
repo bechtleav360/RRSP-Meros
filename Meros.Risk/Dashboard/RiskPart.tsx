@@ -57,13 +57,16 @@ export default function RiskPart(p: CustomPartProps<IDomainEntity>): React.JSX.E
                     onClick={controller.handleClick}
                     title={RiskEntity.nicePluralName()}
                     style={{
-                      textAlign: "center",
                       width: "25px",
                       height: "25px",
                       marginLeft: "auto",
                       marginRight: "auto",
                       border: "1px solid gray",
                       backgroundColor: "mintcream",
+                      padding: "0",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <small>{val}</small>
                   </button>
