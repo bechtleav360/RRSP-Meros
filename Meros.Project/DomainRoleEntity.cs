@@ -85,8 +85,6 @@ public class MemberEntity : Entity, IDomainMember
 
     public bool OnlyForAccess { get; set; }
 
-    public bool HideInMyWork { get; set; }
-
     [Description("Don't delete on Sync")]
     public bool DontDeleteOnSync { get; set; }
 

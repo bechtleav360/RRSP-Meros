@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
-import { ProjectEntity, ProjectMessage, ProjectTab } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity, ProjectMessage, ProjectTab } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { OrderPositionEntity, OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts';
@@ -13,11 +13,11 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }): 
   return (<fieldset>
     <legend>{ProjectTab.niceToString("Billing")}</legend>
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-      findOptions={{ queryName: CustomerEntity, filterOptions: [{ token: CustomerEntity.token(e => e.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value }] }}
+      findOptions={{ queryName: CustomerEntity, filterOptions: [{ token: CustomerEntity.token(e => e.entity).expression<IDomainEntity[]>("Domains").any(), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-      findOptions={{ queryName: OrderProjectEntity, filterOptions: [{ token: OrderProjectEntity.token(e => e.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value }] }}
+      findOptions={{ queryName: OrderProjectEntity, filterOptions: [{ token: OrderProjectEntity.token(e => e.entity.domains).any(), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create

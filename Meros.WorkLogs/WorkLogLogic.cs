@@ -139,10 +139,6 @@ public static class WorkLogLogic
     public static bool HasRejectedWorkLogs(this UserEntity u) => 
         As.Expression(() => u.WorkLogs().Any(wl => wl.Date > Clock.Today.AddMonths(-3) && wl.State == WorkLogState.Rejected));
 
-    [AutoExpressionField]
-    public static bool WorkLogCommentMandatory(this IDomainEntity domain) =>
-        As.Expression(() => domain.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory);
-
     public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
     public static void Start(SchemaBuilder sb, Func<bool> getDisplayWarningConfig)
@@ -155,6 +151,11 @@ public static class WorkLogLogic
 
         foreach (var domain in sb.Schema.FindImplementations((TaskEntity r) => r.Domain).Types)
             MixinDeclarations.AssertDeclared(domain, typeof(DomainWorkLogMixin));
+
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().ShareWorkLogsBetweenMembers);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AlignNewWorklogsToSlotsOf15Mins);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask);
 
         getWarningConfig = getDisplayWarningConfig;
 
@@ -369,7 +370,6 @@ public static class WorkLogLogic
         QueryLogic.Expressions.Register((UserEntity u) => u.ThisYearBillableAndProductive()).ForceUnit = "hrs";
         QueryLogic.Expressions.Register((UserEntity u) => u.CurrentProgress()).ForceFormat = "p1";
         QueryLogic.Expressions.Register((UserEntity u) => u.HasRejectedWorkLogs());
-        QueryLogic.Expressions.Register((IDomainEntity u) => u.WorkLogCommentMandatory());
 
         QueryLogic.Expressions.Register((OrderPositionEntity op) => op.LastBillableWorkLog(), OrderMessage.LastBillableWorkLog);
 
