@@ -1272,13 +1272,9 @@ export function CallBlock({ className, call, x, y, width, height, onButtonClick 
   var iconHight = Math.min(height - 2, width - 2, 16);
   var iconHight2 = Math.min(height - 2, width - 2, 12);
 
-  var iconY2 = y;
-
   var oid = getMixin(AuthClient.currentUser(), UserADMixin).oID;
 
-  const userStarted = oid != null && call.participants.findIndex(p => p.endsWith(oid!)) == 0;
-
-  const users = useAPI(() => Promise.all(call.participants.filter(p => !p.endsWith(oid!)).map(p => getUserLite(p))), [call]);
+  const users = useAPI(() => Promise.all(call.participants.notNull().filter(p => !p.endsWith(oid!)).map(p => getUserLite(p))), [call]);
 
   var usersText = (users?.map(a => typeof a == "string" ? a : getToString(a)).join("\n") ?? JavascriptMessage.loading.niceToString()); 
 
