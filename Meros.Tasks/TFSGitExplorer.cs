@@ -112,7 +112,7 @@ public static class TFSGitExplorer
             Author = commiterEmail,
         };
 
-        var commits = project.Repositories.Skip(fromRepo).Take(numRepos).SelectMany(rep => gitClient.GetCommitsAsync(rep.Id, criteria).Result.Select(c => new TFSGitCommit
+        var commits = project.Repositories.Skip(fromRepo).Take(numRepos).Where(a=>a.IsDisabled != true).SelectMany(rep => gitClient.GetCommitsAsync(rep.Id, criteria).Result.Select(c => new TFSGitCommit
         {
             Date = c.Author.Date,
             Comment = c.Comment,
