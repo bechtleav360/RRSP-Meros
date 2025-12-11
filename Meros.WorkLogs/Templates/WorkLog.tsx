@@ -155,10 +155,13 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
     queryName: TaskEntity,
     filterOptions: [
       { token: TaskEntity.token(a => a.entity.project!.entity!.state), value: ProjectState.value("Active") },
-      { token: dateToken, operation: "DistinctTo" },      
     ],
     orderOptions: ([
       p.withAlwaysOnTop ? { token: TaskEntity.token(a => a.entity.alwaysOnTop), orderType: "Descending" } as OrderOption : undefined,
+      {
+        token: dateToken.hasValue(),
+        orderType: "Descending"
+      },
       {
         token: dateToken,
         orderType: "Descending"
