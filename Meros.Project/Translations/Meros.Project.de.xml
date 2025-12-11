@@ -398,6 +398,7 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PortfolioQuery">
+    <Member Name="DomainChildren" Description="Domänenkinder" />
     <Member Name="Domains" Description="Domänen" />
     <Member Name="PortfolioProjectStatusReports" Description="Portfolio-Projektstatusberichte" />
   </Type>
