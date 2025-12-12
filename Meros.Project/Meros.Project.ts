@@ -189,7 +189,6 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   company: Entities.Lite<CompanyEntity> | null;
   position: Entities.Lite<ProjectPositionEntity> | null;
   onlyForAccess: boolean;
-  hideInMyWork: boolean;
   dontDeleteOnSync: boolean;
 }
 
