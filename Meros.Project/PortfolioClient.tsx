@@ -3,8 +3,9 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { isEntityPack, isLite, Lite, toLite } from '@framework/Signum.Entities';
+import { isEntityPack, isLite, Lite, SearchMessage, toLite } from '@framework/Signum.Entities';
 import {
+DomainState,
   PortfolioEntity,
   ProgramEntity,
   MemberEntity, ProjectMessage, ProjectPermission, PortfolioQuery,
@@ -67,6 +68,46 @@ export namespace PortfolioClient {
     Operations.addSettings(new EntityOperationSettings(ProgramOperation.Delete, {
       isVisible: e => false,
     }));
+
+    Finder.addSettings({
+      queryName: PortfolioEntity,
+      defaultFilters: [
+        {
+          groupOperation: "Or",
+          pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
+          filters: [
+            { token: "Entity.Id", operation: "EqualTo" },
+            { token: "Entity.ToString", operation: "Contains" },
+            { token: PortfolioEntity.token(a => a.entity.name), operation: "Contains" },
+          ]
+        },
+        {
+          pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
+          token: PortfolioEntity.token(a => a.entity.state),
+          value: DomainState.value("Active"),
+        }
+      ]
+    });
+
+    Finder.addSettings({
+      queryName: ProgramEntity,
+      defaultFilters: [
+        {
+          groupOperation: "Or",
+          pinned: { label: SearchMessage.Search.niceToString(), splitValue: true, active: "WhenHasValue", column: 0 },
+          filters: [
+            { token: "Entity.Id", operation: "EqualTo" },
+            { token: "Entity.ToString", operation: "Contains" },
+            { token: ProgramEntity.token(a => a.entity.name), operation: "Contains" },
+          ]
+        },
+        {
+          pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
+          token: ProgramEntity.token(a => a.entity.state),
+          value: DomainState.value("Active"),
+        }
+      ]
+    });
 
     Finder.addSettings({
       queryName: PortfolioQuery.Domains,
