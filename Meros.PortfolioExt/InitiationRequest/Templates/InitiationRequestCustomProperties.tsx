@@ -113,7 +113,7 @@ export function CustomPropertyText(p: { property: InitiationRequestPropertyEntit
 
 export function CustomPropertySelect(p: { property: InitiationRequestPropertyEntity, ctx: TypeContext<string | null> }): JSX.Element {
   return (
-    <EnumLine ctx={p.ctx} label={p.property.displayName} helpText={p.property.helpText}
+    <EnumLine ctx={p.ctx} label={p.property.displayName} helpText={p.property.helpText} mandatory={p.property.isMandatory}
       optionItems={p.property.options.map<OptionItem>(o => ({ value: o.element.key, label: o.element.displayName }))} />
   );
 }
