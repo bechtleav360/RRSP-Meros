@@ -4,7 +4,7 @@ import { useAPI, useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
-import { GoalEntity, GoalMessage, GoalOperation } from '../Meros.PlanningProject.PSC'
+import { GoalEntity, GoalMessage, GoalOperation,RequirementEntity } from '../Meros.PlanningProject.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
@@ -80,7 +80,7 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
         </div>
 
         <div className="row">
-          <div className="col-sm-4">
+          <div className="col-sm-3">
             {!ctx.value.isNew && <SearchValueLine ctx={ctx} label={() => GoalMessage.UpdatingByGoals.niceToString()}
               searchControlProps={{ create: false }}
               findOptions={{
@@ -88,8 +88,9 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
                 filterOptions: [{ token: GoalEntity.token(g => g.entity.appliesTo), value: ctx.value, frozen: true }]
               }} />}
           </div>
-          <div className="col-sm-4">
+          <div className="col-sm-3">
             <EntityLine ctx={ctx.subCtx(r => r.appliesTo)}
+              itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }}
               createOnFind={false}
               readOnly={ctx.value.parent != null ? true : undefined}
               findOptions={{
@@ -100,13 +101,22 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
                 ]
             }} />
           </div>
-          <div className="col-sm-4">
+          <div className="col-sm-3">
             <AutoLine ctx={ctx.subCtx(r => r.progress)} />
+          </div>
+          <div className="col-sm-3">
+            {!ctx.value.isNew && <SearchValueLine ctx={ctx} label={() => RequirementEntity.nicePluralName()}
+              searchControlProps={{ create: false }}
+              findOptions={{
+                queryName: RequirementEntity,
+                filterOptions: [{ token: RequirementEntity.token(g => g.entity.targetGoals).any(), value: ctx.value, frozen: true }]
+              }} 
+            />}          
           </div>
         </div>
 
         <div className="row">
-          <div className="col-sm-4">
+          <div className="col-sm-3">
             <EntityLine ctx={ctx.subCtx(g => g.parent)} 
               createOnFind={false}
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
@@ -120,10 +130,10 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
                 ]
               }} />
           </div>
-          <div className="col-sm-4">
+          <div className="col-sm-3">
             <MemberLine ctx={ctx.subCtx(g => g.acceptedBy)} project={ctx.value.domain} />
           </div>
-          <div className="col-sm-4">
+          <div className="col-sm-3">
             <AutoLine ctx={ctx.subCtx(g => g.deadline)} />
           </div>
         </div>
