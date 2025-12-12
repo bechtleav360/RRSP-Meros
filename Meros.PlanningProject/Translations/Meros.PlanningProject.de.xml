@@ -840,7 +840,7 @@
     <Member Name="Planner" Description="Planer" />
     <Member Name="PlanOverview" Description="Übersicht über den Plan" />
     <Member Name="PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren" Description="Bitte bestätigen Sie, dass Sie das Arbeitspaket {0} mit allen Kindern löschen möchten!" />
-    <Member Name="ProgressFromPlanner" Description="Fortschritte vom Planer" />
+    <Member Name="ProgressFromPlanner" Description="Fortschritt gemäß Planer" />
     <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="PushToJira" Description="Push zu Jira" />

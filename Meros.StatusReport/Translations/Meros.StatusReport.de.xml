@@ -77,7 +77,7 @@
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ProgressFromLast" Description="Fortschritte vom letzten" />
-    <Member Name="ProgressFromLastStatusReport" Description="Fortschritt seit dem letzten Statusbericht" />
+    <Member Name="ProgressFromLastStatusReport" Description="Fortschritt gemäß letztem Statusbericht" />
     <Member Name="ProjectStatusOverview" Description="Überblick über den Projektstatus" />
     <Member Name="Reason" Description="Grund" />
     <Member Name="RecentMilestones" Description="Jüngste Meilensteine" />
