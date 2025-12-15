@@ -21,6 +21,9 @@ public static class ConstraintLogic
                 e.Domain,
             });
         ProjectConstrainGraph.Register();
+
+        DomainRoleLogic.RegisterDomain<ConstraintEntity>(pc => pc.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+
     }
 
     public class ProjectConstrainGraph : Graph<ConstraintEntity>

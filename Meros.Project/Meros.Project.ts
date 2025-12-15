@@ -60,8 +60,6 @@ export interface DescriptiveItemEmbedded extends Entities.EmbeddedEntity {
 export namespace DomainCondition {
   export const ByParentDomain : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByParentDomain");
   export const ByChildrenDomain : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByChildrenDomain");
-  export const ByParentProgram : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByParentProgram");
-  export const ByParentPortfolio : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.ByParentPortfolio");
   export const Domain_Read : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.Domain_Read");
   export const Domain_Write : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.Domain_Write");
   export const Domain_Admin : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "DomainCondition.Domain_Admin");
@@ -85,12 +83,23 @@ export namespace DomainParentOperation {
   export const Delete : Operations.DeleteSymbol<DomainParentEntity> = registerSymbol("Operation", "DomainParentOperation.Delete");
 }
 
+export const DomainReportingParentEntity: Type<DomainReportingParentEntity> = new Type<DomainReportingParentEntity>("DomainReportingParent");
+export interface DomainReportingParentEntity extends Entities.Entity {
+  Type: "DomainReportingParent";
+  child: Entities.Lite<IDomainEntity>;
+  parent: Entities.Lite<IDomainEntity>;
+}
+
+export namespace DomainReportingParentOperation {
+  export const Save : Operations.ExecuteSymbol<DomainReportingParentEntity> = registerSymbol("Operation", "DomainReportingParentOperation.Save");
+  export const Delete : Operations.DeleteSymbol<DomainReportingParentEntity> = registerSymbol("Operation", "DomainReportingParentOperation.Delete");
+}
+
 export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntity>("DomainRole");
 export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
   name: string;
   level: DomainLevel;
-  isSteeringCommittee: boolean;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   project: AccessLevel;
   member: AccessLevel;
@@ -106,6 +115,9 @@ export namespace DomainRoleMessage {
   export const Parent: MessageKey = new MessageKey("DomainRoleMessage", "Parent");
   export const Children: MessageKey = new MessageKey("DomainRoleMessage", "Children");
   export const NotSupportedFor0: MessageKey = new MessageKey("DomainRoleMessage", "NotSupportedFor0");
+  export const Affects0: MessageKey = new MessageKey("DomainRoleMessage", "Affects0");
+  export const ReportingParents: MessageKey = new MessageKey("DomainRoleMessage", "ReportingParents");
+  export const NotDefined: MessageKey = new MessageKey("DomainRoleMessage", "NotDefined");
 }
 
 export namespace DomainRoleOperation {
@@ -119,6 +131,11 @@ export interface DomainRolePortfolioMixin extends Entities.MixinEntity {
   portfolio: AccessLevel;
   program: AccessLevel;
 }
+
+export const DomainState: EnumType<DomainState> = new EnumType<DomainState>("DomainState");
+export type DomainState =
+  "Active" |
+  "Archived";
 
 export const ExternalMemberEntity: Type<ExternalMemberEntity> = new Type<ExternalMemberEntity>("ExternalMember");
 export interface ExternalMemberEntity extends Entities.Entity, IDomainMember {
@@ -142,6 +159,7 @@ export namespace ExternalProjectMemberOperation {
 
 export interface IDomainEntity extends Entities.Entity {
   averageDailyRate: number;
+  state: DomainState;
 }
 
 export interface IDomainMember extends Entities.Entity {
@@ -171,7 +189,6 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   company: Entities.Lite<CompanyEntity> | null;
   position: Entities.Lite<ProjectPositionEntity> | null;
   onlyForAccess: boolean;
-  hideInMyWork: boolean;
   dontDeleteOnSync: boolean;
 }
 
@@ -227,7 +244,7 @@ export const PlanningGroupEntity: Type<PlanningGroupEntity> = new Type<PlanningG
 export interface PlanningGroupEntity extends Entities.Entity {
   Type: "PlanningGroup";
   name: string;
-  projects: Entities.MList<Entities.Lite<ProjectEntity>>;
+  domains: Entities.MList<Entities.Lite<IDomainEntity>>;
   users: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
 }
 
@@ -240,6 +257,7 @@ export const PortfolioEntity: Type<PortfolioEntity> = new Type<PortfolioEntity>(
 export interface PortfolioEntity extends Entities.Entity, IDomainEntity {
   Type: "Portfolio";
   name: string;
+  state: DomainState;
   type: PortfolioType;
   parentPortfolio: Entities.Lite<PortfolioEntity> | null;
   purpose: string | null;
@@ -264,19 +282,6 @@ export interface PortfolioLiteModel extends Entities.ModelEntity {
   type: PortfolioType;
 }
 
-export const PortfolioMemberEntity: Type<PortfolioMemberEntity> = new Type<PortfolioMemberEntity>("PortfolioMember");
-export interface PortfolioMemberEntity extends Entities.Entity {
-  Type: "PortfolioMember";
-  portfolio: Entities.Lite<PortfolioEntity>;
-  user: Entities.Lite<Authorization.UserEntity>;
-  role: Entities.Lite<DomainRoleEntity>;
-}
-
-export namespace PortfolioMemberOperation {
-  export const Save : Operations.ExecuteSymbol<PortfolioMemberEntity> = registerSymbol("Operation", "PortfolioMemberOperation.Save");
-  export const Delete : Operations.DeleteSymbol<PortfolioMemberEntity> = registerSymbol("Operation", "PortfolioMemberOperation.Delete");
-}
-
 export namespace PortfolioMessage {
   export const Overview: MessageKey = new MessageKey("PortfolioMessage", "Overview");
   export const Scope: MessageKey = new MessageKey("PortfolioMessage", "Scope");
@@ -292,9 +297,12 @@ export namespace PortfolioMessage {
   export const PortfolioModuleIsOnlyUsableInPortfolioDomain: MessageKey = new MessageKey("PortfolioMessage", "PortfolioModuleIsOnlyUsableInPortfolioDomain");
   export const StartDate: MessageKey = new MessageKey("PortfolioMessage", "StartDate");
   export const EndDate: MessageKey = new MessageKey("PortfolioMessage", "EndDate");
+  export const ActivePortfolios: MessageKey = new MessageKey("PortfolioMessage", "ActivePortfolios");
 }
 
 export namespace PortfolioOperation {
+  export const Archive : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Archive");
+  export const Reactivate : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Save");
   export const Delete : Operations.DeleteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Delete");
 }
@@ -302,6 +310,7 @@ export namespace PortfolioOperation {
 export namespace PortfolioQuery {
   export const PortfolioProjectStatusReports: QueryKey = new QueryKey("PortfolioQuery", "PortfolioProjectStatusReports");
   export const Domains: QueryKey = new QueryKey("PortfolioQuery", "Domains");
+  export const DomainChildren: QueryKey = new QueryKey("PortfolioQuery", "DomainChildren");
 }
 
 export const PortfolioSteeringCommitteeMemberEmbedded: Type<PortfolioSteeringCommitteeMemberEmbedded> = new Type<PortfolioSteeringCommitteeMemberEmbedded>("PortfolioSteeringCommitteeMemberEmbedded");
@@ -335,6 +344,7 @@ export interface ProgramEntity extends Entities.Entity, IDomainEntity {
   Type: "Program";
   name: string;
   manager: Entities.Lite<Authorization.UserEntity> | null;
+  state: DomainState;
   phase: ProjectPhase | null;
   plannedStartDate: string /*DateOnly*/ | null;
   plannedEndDate: string /*DateOnly*/ | null;
@@ -342,7 +352,13 @@ export interface ProgramEntity extends Entities.Entity, IDomainEntity {
   averageDailyRate: number;
 }
 
+export namespace ProgramMessage {
+  export const ActivePrograms: MessageKey = new MessageKey("ProgramMessage", "ActivePrograms");
+}
+
 export namespace ProgramOperation {
+  export const Archive : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Archive");
+  export const Reactivate : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Delete");
 }
@@ -481,7 +497,7 @@ export interface ProjectEntity extends Entities.Entity, IDomainEntity {
   classificationType: ProjectClassificationType | null;
   manager: Entities.Lite<Authorization.UserEntity> | null;
   description: string | null;
-  state: ProjectState;
+  state: DomainState;
   phase: ProjectPhase | null;
   plannedStartDate: string /*DateOnly*/ | null;
   plannedEndDate: string /*DateOnly*/ | null;
@@ -609,11 +625,6 @@ export namespace ProjectPositionOperation {
   export const Save : Operations.ExecuteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Save");
   export const Delete : Operations.DeleteSymbol<ProjectPositionEntity> = registerSymbol("Operation", "ProjectPositionOperation.Delete");
 }
-
-export const ProjectState: EnumType<ProjectState> = new EnumType<ProjectState>("ProjectState");
-export type ProjectState =
-  "Active" |
-  "Archived";
 
 export const ProjectTab: EnumType<ProjectTab> = new EnumType<ProjectTab>("ProjectTab");
 export type ProjectTab =

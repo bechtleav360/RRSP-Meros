@@ -31,6 +31,7 @@ import { ValidationError } from '@framework/Services'
 import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { KeyNames } from '@framework/Components'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { getContrastingTextColor } from '../Templates/Label'
 
 export function Board(p: {
   boardInfo: TasksClient.BoardInfo,
@@ -190,7 +191,7 @@ export function Column(p: {
           <EntityLink lite={p.columnInfo.lite} onNavigated={() => { p.reloadBoardInfo(); p.reloadNotificationConfig(); }} />
         </h4>
         {p.columnInfo.archiveTasksOlderThan != null &&
-          <small style={{ marginLeft: "auto" }} className="text-muted">
+          <small style={{ marginLeft: "auto", marginTop: "-2px" }} className="text-muted">
             {BoardMessage.ArchivedAfter0Days.niceToString().formatHtml(<strong>{p.columnInfo.archiveTasksOlderThan}</strong>)}
           </small>
         }
@@ -356,7 +357,7 @@ export const Task: React.NamedExoticComponent<TaskProps> =
             {(ti.labels.length > 0) &&
               <ul className="task-tags">
                 {ti.labels.map((t) =>
-                  <li className="task-tag" style={{ backgroundColor: t.color || TasksClient.defaultGray, color: Color.parse(t.color || TasksClient.defaultGray).opositePole().toString() }} key={t.lite.id} title={getToString(t.lite)! + (t.labelType == null ? "" : " (" + getToString(t.labelType) + ")")}>{getToString(t.lite)!.etc(20)}</li>
+                  <li className="task-tag" style={{ backgroundColor: t.color || TasksClient.defaultGray, color: getContrastingTextColor(t.color ?? "#f8f9fa") }} key={t.lite.id} title={getToString(t.lite)! + (t.labelType == null ? "" : " (" + getToString(t.labelType) + ")")}>{getToString(t.lite)!.etc(20)}</li>
                 )}
               </ul>
             }

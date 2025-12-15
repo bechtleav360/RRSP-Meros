@@ -28,7 +28,7 @@ public static class TaskLogic
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this UserEntity u) =>
-        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.Active && (t.Domain is Lite<ProjectEntity> ? ((ProjectEntity)t.Domain.Entity).State == ProjectState.Active : true)));
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.Active && t.Domain.Entity.State == DomainState.Active ));
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
@@ -242,7 +242,9 @@ public static class TaskLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainTaskMixin));
+        foreach (var type in sb.Schema.FindImplementations((TaskEntity r) => r.Domain).Types)
+            MixinDeclarations.AssertDeclared(type, typeof(DomainTaskMixin));
+
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleTaskMixin));
 
         getConfig = getTaskConfig;
@@ -381,7 +383,7 @@ public static class TaskLogic
         sb.Schema.EntityEvents<TaskEntity>().PreUnsafeDelete += query =>
         {
             if (query.SelectMany(t => t.ChildTasks()).Any())
-                throw new InvalidOperationException("Some tasks have children");
+                throw new InvalidOperationException(TaskMessage.TasksHaveChildren.NiceToString());
 
             query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.FromTask.Is(a))).UnsafeDelete();
             query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.ToTask.Is(a))).UnsafeDelete();
@@ -409,50 +411,22 @@ public static class TaskLogic
 
         if (sb.WebServerBuilder != null)
             DomainServer.Start(sb.WebServerBuilder);
-    }
 
-    public static void RegisterTypeConditions()
-    {
-        RegisterDomainWithFullSync<BoardEntity>(b => b.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<ColumnEntity>(c => c.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
-        RegisterDomainWithFullSync<LabelEntity>(l => l.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
-        RegisterDomainWithFullSync<TaskEntity>(t => t.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+       
+        SynchronizationLogic.RegisterDomainWithFullSync<LabelEntity>(l => l.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        SynchronizationLogic.RegisterDomainWithFullSync<TaskEntity>(t => t.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Admin) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Admin));
-        TypeConditionLogic.Register(SyncCondition.FullSynchronization, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(SyncCondition.FullSynchronization) || tr.ToTask.Entity.InCondition(SyncCondition.FullSynchronization));
-        RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<AttachmentEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<SynchronizationEntity>(a => a.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+
+        if (MixinDeclarations.IsDeclared(typeof(ProjectEntity), typeof(DomainSynchronizationMixin))) 
+            TypeConditionLogic.Register(SyncCondition.FullSynchronization, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(SyncCondition.FullSynchronization) || tr.ToTask.Entity.InCondition(SyncCondition.FullSynchronization));
+        
+        SynchronizationLogic.RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        SynchronizationLogic.RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
     }
 
-    public static void RegisterDomainWithFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, bool compile = false, PropertyRoute? overridePr = null,
-        Func<T, Lite<IDomainEntity>>? getDomainFunc = null)
-        where T : Entity
-    {
-        DomainRoleLogic.RegisterDomainCondition<T>(DomainCondition.Domain_Read, getDomain, getAccessLevel, compile, getDomainFunc, AccessLevel.Read);
-        DomainRoleLogic.RegisterDomainCondition<T>(DomainCondition.Domain_Write, getDomain, getAccessLevel, compile, getDomainFunc, AccessLevel.Write);
-        DomainRoleLogic.RegisterDomainCondition<T>(DomainCondition.Domain_Admin, getDomain, getAccessLevel, compile, getDomainFunc, AccessLevel.Admin);
-
-        var pr = overridePr ?? PropertyRoute.Construct(getDomain);
-        DomainRoleLogic.RegisterDomainQueryContext<T>(pr, getAccessLevel);
-
-        RegisterFullSync(getDomain, compile);
-    }
-
-    static void RegisterFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool registerCompile) where T : Entity
-    {
-        if (registerCompile)
-            TypeConditionLogic.Register(SyncCondition.FullSynchronization,
-                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null,
-                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<DomainTaskMixin>().SyncIntegration != null
-                );
-        else
-            TypeConditionLogic.Register(SyncCondition.FullSynchronization,
-                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainTaskMixin>().SyncIntegration != null);
-    }
+ 
 
     public static TaskEntity SetTaskNumberAndRoute(this TaskEntity t)
     {

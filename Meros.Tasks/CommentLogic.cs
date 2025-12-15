@@ -47,8 +47,9 @@ public static class CommentLogic
             query.SelectMany(q => q.Comments()).UnsafeDelete();
             return null;
         };
-    }
 
+        SynchronizationLogic.RegisterDomainWithFullSync<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+    }
 
     public class CommentGraph : Graph<CommentEntity>
     {

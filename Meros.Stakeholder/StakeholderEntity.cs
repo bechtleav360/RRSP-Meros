@@ -8,7 +8,6 @@ namespace Meros.Stakeholder;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StakeholderEntity : Entity
 {
-    [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
@@ -186,9 +185,9 @@ public class StakeholderStrategyEmbedded : EmbeddedEntity
 }
 
 
-public class ProjectStakeholderMixin : MixinEntity
+public class DomainStakeholderMixin : MixinEntity
 {
-    ProjectStakeholderMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    DomainStakeholderMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }

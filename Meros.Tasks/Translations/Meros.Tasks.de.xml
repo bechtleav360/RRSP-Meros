@@ -123,10 +123,12 @@
   <Type Name="DomainRoleTaskMixin">
     <Member Name="Tasks" Description="Aufgaben" />
   </Type>
+  <Type Name="DomainSynchronizationMixin">
+    <Member Name="SyncIntegration" Description="Sync-Integration" />
+    <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
+  </Type>
   <Type Name="DomainTaskMixin">
     <Member Name="AddNewUsersAutomatically" Description="Neue Benutzer automatisch hinzufügen" />
-    <Member Name="AlignNewWorklogsToSlotsOf15Mins" Description="Ausrichten neuer WorkLogs an Slots von 15 Minuten" />
-    <Member Name="AllowCreateWorkLogOnClosedTask" Description="Erstellen eines Arbeitsprotokolls für geschlossene Aufgabe zulassen" />
     <Member Name="ComplexTaskCreate" Description="Erstellen komplexer Aufgaben" />
     <Member Name="DontShowInMyWorkDropDownMenu" Description="Nicht im Dropdown-Menü &quot;MyWork&quot; anzeigen" />
     <Member Name="DueDateDanger" Description="Gefahr des Fälligkeitsdatums" />
@@ -134,11 +136,7 @@
     <Member Name="HidePriority" Description="Priorität ausblenden" />
     <Member Name="LabelTypes" Description="Labeltype" />
     <Member Name="Prefix" Description="Präfix" />
-    <Member Name="ShareWorkLogsBetweenMembers" Description="Gemeinsame Nutzung von Arbeitsprotokollen durch Mitglieder" />
-    <Member Name="SyncIntegration" Description="Sync-Integration" />
-    <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
     <Member Name="TrackTaskAssignedLogs" Description="Verfolgen von Protokollen für zugewiesene Aufgaben" />
-    <Member Name="WorkLogCommentMandatory" Description="Arbeitsprotokollkommentar obligatorisch" />
   </Type>
   <Type Name="DueDateState" Description="Fälligkeitsdatum Status">
     <Member Name="Danger" Description="Gefahr" />
@@ -309,12 +307,9 @@
     <Member Name="TFSGitUrl" Description="TFS git url" />
   </Type>
   <Type Name="TaskEntity" Description="Aufgabe">
-    <Member Name="AlwaysOnTop" Description="Immer an der Spitze" />
     <Member Name="ArchivedOn" Description="Archiviert auf" />
     <Member Name="AssignedTo" Description="Zugewiesen an" />
-    <Member Name="AvoidConsecutiveWorkLimit" Description="Konsekutivarbeitsgrenze vermeiden" />
     <Member Name="Column" Description="Spalte" />
-    <Member Name="CommentList" Description="Kommentarliste" />
     <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Description" Description="Beschreibung" />
@@ -329,7 +324,6 @@
     <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Route" Description="Route" />
-    <Member Name="SelectWorkLogCommentFromList" Description="Arbeitsprotokollkommentar aus Liste auswählen" />
     <Member Name="State" Description="Status" />
     <Member Name="TaskCode" Description="Aufgabencode" />
     <Member Name="TaskNumber" Description="Aufgabennummer" />
@@ -372,6 +366,7 @@
     <Member Name="Relationships" Description="Links" />
     <Member Name="SelectNewBillableLabel" Description="Neues Billable Label auswählen" />
     <Member Name="Synchronizing0WithTFS" Description="Synchronisiert {0} mit TFS" />
+    <Member Name="TasksHaveChildren" Description="Manche Aufgaben haben Kindselemente." />
     <Member Name="TasksModuleIsOnlyEditableInProjectDomain" Description="Das Aufgabenmodul kann nur in der Projektdomäne bearbeitet werden" />
     <Member Name="TheWorkLogsBelongToDifferentTasks0" Description="Die Arbeitsprotokolle gehören zu verschiedenen Aufgaben: {0}" />
     <Member Name="ThisLabelIsUsedIn0Tasks" Description="Dieses Label wird in {0} Aufgabe(n) verwendet" />

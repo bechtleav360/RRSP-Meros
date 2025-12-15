@@ -105,6 +105,15 @@ export interface DomainRoleWorkLogMixin extends Entities.MixinEntity {
   workLogs: Project.AccessLevel;
 }
 
+export const DomainWorkLogMixin: Type<DomainWorkLogMixin> = new Type<DomainWorkLogMixin>("DomainWorkLogMixin");
+export interface DomainWorkLogMixin extends Entities.MixinEntity {
+  Type: "DomainWorkLogMixin";
+  workLogCommentMandatory: boolean;
+  shareWorkLogsBetweenMembers: boolean;
+  alignNewWorklogsToSlotsOf15Mins: boolean;
+  allowCreateWorkLogOnClosedTask: boolean;
+}
+
 export const OulookEventInfoEmbedded: Type<OulookEventInfoEmbedded> = new Type<OulookEventInfoEmbedded>("OulookEventInfoEmbedded");
 export interface OulookEventInfoEmbedded extends Entities.EmbeddedEntity {
   Type: "OulookEventInfoEmbedded";
@@ -158,6 +167,10 @@ export interface TaskWorkLogMixin extends Entities.MixinEntity {
   budget: TaskBudgetEmbedded | null;
   onlyAllowedUsers: boolean;
   allowedUsers: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
+  selectWorkLogCommentFromList: boolean;
+  avoidConsecutiveWorkLimit: boolean;
+  alwaysOnTop: boolean;
+  commentList: string | null;
 }
 
 export const TypicalDayEmbedded: Type<TypicalDayEmbedded> = new Type<TypicalDayEmbedded>("TypicalDayEmbedded");

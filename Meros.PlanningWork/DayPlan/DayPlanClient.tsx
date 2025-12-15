@@ -1,7 +1,7 @@
 import { RouteObject } from 'react-router'
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
 import { ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
-import { AzureADClient } from '../../../Framework/Extensions/Signum.Authorization.ActiveDirectory/Azure/AzureADClient';
+import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
 import { DayPlanEntity, ResourcePlanRequest } from './Meros.PlanningWork.DayPlan';
 import { MemberEntity } from '../../Meros.Project/Meros.Project';
 import { Lite, liteKey } from '@framework/Signum.Entities';
@@ -37,12 +37,12 @@ export namespace DayPlanClient {
 
   export function syncOutlookEvents(): null | undefined {
 
-    if (AzureADClient.getMsalAccount() == null) {
+    if (AzureADAuthenticator.getCurrentMsalAccount() == null) {
       console.log("No MSAL account. Sync Outlook vacations skipped");
       return null;
     }
 
-    AzureADClient.getAccessToken()
+    AzureADAuthenticator.getAccessToken()
       .then(at => API.syncOutlookVacations(at))
       .then(message => {
         console.log(message);

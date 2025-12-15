@@ -13,7 +13,7 @@ import {
   CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation,
   DocumentTypeCriteriaEntity, DomainRoleIsoMixin, ISO9001SettingsEmbedded, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, OrderProjectIsoMixin,  
 } from './Meros.ISO'
-import { ProjectEntity, ProjectMessage, ProjectState, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProjectMessage, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
 import { DomainRoleOptions, ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -39,7 +39,7 @@ export namespace ISOClient {
     Navigator.addSettings(new EntitySettings(DocumentQMCommentEntity, t => import('./Templates/DocumentQMComment')));
     Navigator.addSettings(new EntitySettings(ISODocumentSettingEntity, t => import('./Templates/ISODocumentSetting')));
 
-    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.iso, OrderProjectEntity.tryPropertyRoute(a => a.projects[0]));
+    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.iso, OrderProjectEntity.tryPropertyRoute(a => a.domains[0]));
     DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.documentQM, DocumentQMEntity.tryPropertyRoute(a => a.source));
 
     Operations.addSettings(new EntityOperationSettings(DocumentQMOperation.CreateISODocuments, {
@@ -93,10 +93,10 @@ export namespace ISOClient {
     Operations.addSettings(new EntityOperationSettings(CommunicationLetterOperation.SendEmail, {
       icon: "envelope",
       onClick: async eoc => {
-        if (!eoc.entity.orderProject)
+        if (!eoc.entity.project)
           return;
 
-        Navigator.view(StakeholderEmailRecipientsModel.New({ orderProject: eoc.entity.orderProject }))
+        Navigator.view(StakeholderEmailRecipientsModel.New({ domain: eoc.entity.project }))
           .then(m => {
             if (m && m.accessToken && m.stakeholders.length > 0) {
               Operations.API.executeEntity(eoc.entity, eoc.operationInfo.key, m)

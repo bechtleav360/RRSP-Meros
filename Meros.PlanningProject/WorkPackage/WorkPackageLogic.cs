@@ -79,7 +79,18 @@ public static class WorkPackageLogic
 
         sb.Include<ProjectPlanEntity>()
             .WithConstruct(ProjectPlanOperation.Create)
-            .WithSave(ProjectPlanOperation.Save)
+            .WithSave(ProjectPlanOperation.Save, (pp, _) => {
+                pp.Save();
+                var project = pp.Project.Retrieve();
+                if (project.Mixin<ProjectPlanMixin>().DefaultPlan == null)
+                {
+                    using (OperationLogic.AllowSave<ProjectEntity>())
+                    {
+                        project.Mixin<ProjectPlanMixin>().DefaultPlan = pp.ToLite();
+                        project.Save();
+                    }
+                }
+            })
             .WithDelete(ProjectPlanOperation.Delete)
             .WithUniqueIndex(e => new { e.Project, e.Name })
             .WithQuery(() => e => new
@@ -200,10 +211,7 @@ public static class WorkPackageLogic
                 wp.Execute(ProjectWorkPackageOperation.Save);
             }
         };
-    }
 
-    public static void RegisterTypeConditions()
-    {
         DomainRoleLogic.RegisterDomain<ProjectPlanEntity>(pp => pp.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<PlanBaselineEntity>(pb => pb.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<ProjectWorkPackageEntity>(wp => wp.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);

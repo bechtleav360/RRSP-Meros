@@ -14,20 +14,38 @@ public class StatusReportController : ControllerBase
         if(parentDomainKey.IsNullOrEmpty())
             throw new ArgumentNullException(nameof(parentDomainKey));
 
-        using (AuthLogic.Disable())
+        //using (AuthLogic.Disable())
         {
             var parentDomain = Lite.Parse<IDomainEntity>(parentDomainKey);
             var date = DateOnly.ParseExact(maxDate, "yyyy-MM-dd");
-            var result = Database.Query<DomainParentEntity>()
+            var result = Administrator.QueryDisableAssertAllowed<DomainParentEntity>()
                 .Where(a => a.Parent.Is(parentDomain))
                 .Select(a => new ChildProjectStatusReport
                 {
                     Domain = a.Child,
                     StatusReport = a.Child.Entity.StatusReports().Where(a => a.ReportDate <= date).OrderByDescending(a => a.ReportDate).FirstOrDefault(),
                     MaxReportDate = (DateOnly?)a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ReportDate,
-                    MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite()
+                    MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite(),
+                    IsReportingChild = false,
                 })
                 .ToList();
+
+            if (Schema.Current.Tables.ContainsKey(typeof(DomainReportingParentEntity)))
+            {
+                var reportingChilds = Database.Query<DomainReportingParentEntity>()
+                   .Where(a => a.Parent.Is(parentDomain))
+                   .Select(a => new ChildProjectStatusReport
+                   {
+                       Domain = a.Child,
+                       StatusReport = a.Child.Entity.StatusReports().Where(a => a.ReportDate <= date).OrderByDescending(a => a.ReportDate).FirstOrDefault(),
+                       MaxReportDate = (DateOnly?)a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ReportDate,
+                       MaxReport = a.Child.Entity.StatusReports().OrderByDescending(a => a.ReportDate).FirstOrDefault()!.ToLite(),
+                       IsReportingChild = true
+                   })
+                   .ToList();
+
+                result.AddRange(reportingChilds);
+            }
 
             return result;
         }
@@ -40,4 +58,5 @@ public class ChildProjectStatusReport
     public StatusReportEntity? StatusReport { get; set; }
     public DateOnly? MaxReportDate { get; set; }
     public Lite<StatusReportEntity>? MaxReport { get; set; }
+    public bool IsReportingChild { get; set; }
 }

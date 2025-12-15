@@ -1,14 +1,11 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityStrip, EntityTable, EntityLine } from '@framework/Lines'
-import { SearchControl } from '../../../../Framework/Signum/React/Search';
+import { TypeContext, AutoLine, EntityTable, EntityLine } from '@framework/Lines'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import { DefaultWeeklyProjectPlanEntity, PlanningRoleEntity, PlanningRoleMessage, UserWeeklyPlanModel } from '../Meros.PlanningProject.Base';
 import { useAPI, useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
 import { Finder } from '../../../../Framework/Signum/React/Finder';
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
-import { JavascriptMessage, Lite, getToString, is, liteKey } from '@framework/Signum.Entities';
-import { softCast } from '../../../../Framework/Signum/React/Globals';
+import { JavascriptMessage, Lite, is, liteKey } from '@framework/Signum.Entities';
 import { toNumberFormat } from '@framework/Reflection';
 import { BaseClient } from '../BaseClient';
 
@@ -54,7 +51,7 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
               template: ectx => <EntityLine ctx={ectx.subCtx(m => m.user)} findOptions={{
                 queryName: UserEntity,
                 filterOptions: [
-                  { token: UserEntity.token(u => u.entity).expression("Projects").any(), value: ctx.value.project, frozen: true },
+                  { token: UserEntity.token(u => u.entity).expression("Domains").any(), value: ctx.value.project, frozen: true },
                   { token: UserEntity.token(u => u.entity), operation: 'IsNotIn', value: ctx.value.users.map(m => m.element.user).notNull(), frozen: true },
                 ]
               }} onChange={() => setRefreshCount(a => a + 1)}

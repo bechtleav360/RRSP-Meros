@@ -160,7 +160,7 @@ export interface OrderProjectEntity extends Entities.Entity {
   creationDate: string /*DateTime*/;
   state: OrderState;
   navisionOrderNumber: string | null;
-  projects: Entities.MList<Entities.Lite<Project.ProjectEntity>>;
+  domains: Entities.MList<Entities.Lite<Project.IDomainEntity>>;
   orderDesignation: string | null;
   signatureEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;
   overrideAccountingEmailReceiver: Entities.Lite<Authorization.UserEntity> | null;

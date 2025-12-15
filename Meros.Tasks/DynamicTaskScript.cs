@@ -11,7 +11,6 @@ public class DynamicTaskScriptEntity : Entity
 
     public int Order { get; set; }
 
-    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [BindParent]

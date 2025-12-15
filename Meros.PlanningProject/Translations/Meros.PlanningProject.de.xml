@@ -291,17 +291,39 @@
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
   </Type>
+  <Type Name="MyPortfoliosMessage">
+    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="Items" Description="Artikel" />
+    <Member Name="NeedsAttention0" Description="Erfordert Aufmerksamkeit: {0} Element(e)" />
+    <Member Name="PortfolioDashboardNotFound" Description="Portfolio-Dashboard nicht gefunden" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
+    <Member Name="ViewDetail" Description="Details anzeigen" />
+    <Member Name="YourPortfolios" Description="Ihre Portfolios" />
+    <Member Name="YourRole" Description="Ihre Rolle" />
+  </Type>
+  <Type Name="MyProgramsMessage">
+    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="Items" Description="Artikel" />
+    <Member Name="NeedsAttention0" Description="Erfordert Aufmerksamkeit: {0} Element(e)" />
+    <Member Name="ProgramDashboardNotFound" Description="Programm-Dashboard nicht gefunden" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
+    <Member Name="ViewDetail" Description="Details anzeigen" />
+    <Member Name="YourPrograms" Description="Ihre Programme" />
+    <Member Name="YourRole" Description="Ihre Rolle" />
+  </Type>
   <Type Name="MyProjectsMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
     <Member Name="GoodAfternoon0" Description="Guten Nachmittag, {0}!" />
     <Member Name="GoodMorning0" Description="Guten Morgen, {0}!" />
     <Member Name="HeresYourWorkOverviewForToday" Description="Hier ist Ihr Arbeitsüberblick für heute" />
     <Member Name="Items" Description="Artikel" />
-    <Member Name="NeedsAttention" Description="Braucht Aufmerksamkeit" />
+    <Member Name="NeedsAttention0" Description="Erfordert Aufmerksamkeit: {0} Element(e)" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ProjectDashboardNotFound" Description="Projekt-Dashboard nicht gefunden" />
     <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
-    <Member Name="ViewDetail" Description="Detail ansehen" />
+    <Member Name="ViewDetail" Description="Details anzeigen" />
     <Member Name="YourProjects" Description="Ihre Projekte" />
     <Member Name="YourRole" Description="Ihre Rolle" />
   </Type>
@@ -332,6 +354,26 @@
   </Type>
   <Type Name="PlanLevelColorConfigOperation">
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="PlannerHelpMessage">
+    <Member Name="_0In" Description="Hinein {0}" />
+    <Member Name="_0Out" Description="Heraus {0}" />
+    <Member Name="AdditionalElements" Description="Zusätzliche Elemente" />
+    <Member Name="ChangingTheView" Description="Änderung der Ansicht" />
+    <Member Name="ControlHelp" Description="Steuerungshilfe" />
+    <Member Name="ControllingTheTimeline" Description="Steuerung der Zeitachse" />
+    <Member Name="EventsAreDisplayedBelowTheTimelineAndHighlightedByALineMarkingInTheCorrespondingTimePeriod" Description="Events werden unterhalb der Zeitachse dargestellt und durch eine Linien-Markierung im entsprechenden Zeitraum hervorgehoben." />
+    <Member Name="MileStoneFlag" Description="Für Meilensteine erscheint eine Flagge mit gestrichelter Linie, die sich über die gesamte Höhe der Zeitachse und der dargestellten Arbeitspakete erstreckt." />
+    <Member Name="MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline" Description="Auf der Zeitachse können ergänzend Meilensteine und Events visualisiert werden:" />
+    <Member Name="MovingTheTimeline" Description="Bewegung der Zeitachse" />
+    <Member Name="TheTimeLineViewCanBeAdjustedUsingThe0Function" Description="Die Ansicht des Zeitstrahls kann über die {0}-Funktion angepasst werden." />
+    <Member Name="TimeLine" Description="Zeitachse" />
+    <Member Name="TimeLineDisplayIntro0" Description="Die Zeitachse bildet den aktuellen Projektzeitraum ab und passt seine Darstellung automatisch an die verfügbare Bildschirmbreite an. Je nach {0}-stufe kann er in verschiedenen Ansichten dargestellt werden: Quartals-, Monats-, Kalenderwochen- oder Tagesansicht." />
+    <Member Name="TimeLineEnlarge0Reduce1" Description="Über die Schaltfäche {0} links der Zeitachse kann diese vergrößert werden. Ist die Zeitachse bereits vergrößert kann sie über die Schaltfäche {1} wieder verkleinert werden." />
+    <Member Name="TimeLineMoveHorizontally" Description="Durch Halten der linken Maustaste kann die Zeitachse horizontal verschoben werden. Eine Bewegung der Maus nach links oder rechts ermöglicht das Vor- und Zurücknavigieren im Zeitverlauf." />
+    <Member Name="TimeLineZoomingIn0" Description="{0} ermöglicht eine zunehmend detaillierte Darstellung bis hin zur Tagesansicht." />
+    <Member Name="TimeLineZoomingOut0" Description="{0} führt zu einer übergeordneten Übersicht, wie der Quartalsansicht, die einen größeren Zeitraum abbildet." />
+    <Member Name="Zooming" Description="Zoomen" />
   </Type>
   <Type Name="PlannerView" Description="Planer-Ansicht">
     <Member Name="Baseline" Description="Grundlinie" />
@@ -495,8 +537,8 @@
   </Type>
   <Type Name="PSCMessage">
     <Member Name="_0RowsAlreadyExistAndAreNotImported" Description="{0} Zeilen sind bereits vorhanden und werden nicht importiert." />
-    <Member Name="_0RowsAreImported" Description="{0} Zeilen werden importiert." />
     <Member Name="_0RowsHaveErrorAndAreNotImported" Description="{0} Zeilen sind fehlerhaft und werden nicht importiert." />
+    <Member Name="_0RowsWereImported" Description="{0} Zeilen wurden importiert." />
     <Member Name="AccomplishedGoals" Description="Erreichte Ziele" />
     <Member Name="AddChild" Description="Kind hinzufügen" />
     <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
@@ -545,7 +587,7 @@
     <Member Name="Role" Description="Rolle" />
     <Member Name="Task" Description="Aufgabe" />
   </Type>
-  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" PluralDescription="RASCI-Matrizen" Gender="f">
+  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" PluralDescription="RASCI-Matrix" Gender="f">
     <Member Name="Domain" Description="Domain" />
     <Member Name="Name" Description="Name" />
     <Member Name="Roles" Description="Rollen" />
@@ -798,6 +840,7 @@
     <Member Name="Planner" Description="Planer" />
     <Member Name="PlanOverview" Description="Übersicht über den Plan" />
     <Member Name="PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren" Description="Bitte bestätigen Sie, dass Sie das Arbeitspaket {0} mit allen Kindern löschen möchten!" />
+    <Member Name="ProgressFromPlanner" Description="Fortschritt gemäß Planer" />
     <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="PushToJira" Description="Push zu Jira" />

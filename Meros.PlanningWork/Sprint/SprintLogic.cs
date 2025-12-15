@@ -1,3 +1,4 @@
+using Meros.PlanningProject.PSC;
 using Meros.Project;
 using Meros.Tasks;
 using Microsoft.AspNetCore.Http;
@@ -77,6 +78,10 @@ public static class SprintLogic
                   e.Id,
                   e.Project
               });
+
+        DomainRoleLogic.RegisterDomain<SprintWeekEntity>(sw => sw.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<SprintDayEntity>(sd => sd.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectTopicEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
     }
 
 

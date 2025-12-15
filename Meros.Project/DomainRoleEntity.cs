@@ -12,9 +12,7 @@ public class DomainRoleEntity : Entity
     public string Name { get; set; }
 
     public DomainLevel Level { get; set; }
-    public bool IsSteeringCommittee { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
-
     public AccessLevel Project { get; set; }
     public AccessLevel Member { get; set; }
 
@@ -87,8 +85,6 @@ public class MemberEntity : Entity, IDomainMember
 
     public bool OnlyForAccess { get; set; }
 
-    public bool HideInMyWork { get; set; }
-
     [Description("Don't delete on Sync")]
     public bool DontDeleteOnSync { get; set; }
 
@@ -129,7 +125,6 @@ public enum ProjectAccessType
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ExternalMemberEntity : Entity, IDomainMember
 {
-    [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [StringLengthValidator(Max = 100)]
@@ -203,7 +198,11 @@ public enum DomainRoleMessage
     Parent,
     Children,
     [Description("Not supported for {0}")]
-    NotSupportedFor0
+    NotSupportedFor0,
+    [Description("Affects: {0}")]
+    Affects0,
+    ReportingParents,
+    NotDefined,
 }
 
 public class MissingMembersModel : ModelEntity
@@ -277,8 +276,6 @@ public static class DomainCondition
 {
     public static TypeConditionSymbol ByParentDomain;
     public static TypeConditionSymbol ByChildrenDomain;
-    public static TypeConditionSymbol ByParentProgram;
-    public static TypeConditionSymbol ByParentPortfolio;
     public static TypeConditionSymbol Domain_Read;
     public static TypeConditionSymbol Domain_Write;
     public static TypeConditionSymbol Domain_Admin;

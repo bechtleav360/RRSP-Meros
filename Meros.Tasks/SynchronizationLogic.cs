@@ -1,11 +1,12 @@
 using Meros.Project;
-using Signum.Authorization.Rules;
 using Signum.Authorization;
+using Signum.Authorization.AzureAD;
+using Signum.Authorization.Rules;
 using Signum.Processes;
 using Signum.Scheduler;
 using System.Collections.Concurrent;
+using System.Linq.Expressions;
 using System.Text.Json.Serialization;
-using Signum.Authorization.AzureAD;
 
 namespace Meros.Tasks;
 
@@ -38,24 +39,18 @@ public static class SynchronizationLogic
 {
     public static ConcurrentDictionary<Lite<ProjectEntity>, SyncState> CurrentSyncs = new ConcurrentDictionary<Lite<ProjectEntity>, SyncState>();
 
-    static Func<AzureADConfigurationEmbedded> getConfig = null!;
-    public static AzureADConfigurationEmbedded ActiveDirectoryConfig
-    {
-        get { return getConfig(); }
-    }
 
     [AutoExpressionField]
     public static IQueryable<SynchronizationEntity> Synchronizations(this ProjectEntity p) =>
     As.Expression(() => Database.Query<SynchronizationEntity>().Where(a => a.Project.Is(p)));
 
-    public static void Start(SchemaBuilder sb, Func<AzureADConfigurationEmbedded> getActiveDirectoryConfig)
+    public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
         MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserSyncMixin));
-
-        getConfig = getActiveDirectoryConfig;
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainSynchronizationMixin));
 
         sb.Include<SynchronizationEntity>()
           .WithExpressionFrom((ProjectEntity p) => p.Synchronizations())
@@ -84,7 +79,7 @@ public static class SynchronizationLogic
 
         new Graph<SynchronizationEntity>.ConstructFrom<ProjectEntity>(ProjectWorkingOperation.Sync)
         {
-            CanConstruct = pro => pro.Mixin<DomainTaskMixin>().SyncIntegration == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => pro.Mixin<DomainTaskMixin>().SyncIntegration)) : null,
+            CanConstruct = pro => pro.Mixin<DomainSynchronizationMixin>().SyncIntegration == null ? ValidationMessage._0IsNotSet.NiceToString(ModifiableEntity.NicePropertyName(() => pro.Mixin<DomainSynchronizationMixin>().SyncIntegration)) : null,
                             
             Construct = (pro, args) =>
             {
@@ -103,17 +98,17 @@ public static class SynchronizationLogic
                         Project = pro.ToLite()
                     };
 
-                    if (pro.Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
+                    if (pro.Mixin<DomainSynchronizationMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
                     {
                         TFSSynchronizer importer = new TFSSynchronizer(pro.ToLite());
                         sync.NumChanges = importer.SyncTFS(minDate, sync.MaxDate);
                     }
-                    else if (pro.Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.JIRA)
+                    else if (pro.Mixin<DomainSynchronizationMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.JIRA)
                     {
                         JIRASynchronizer importer = new JIRASynchronizer(pro.ToLite());
                         sync.NumChanges = importer.SyncJIRA(minDate, sync.MaxDate);
                     }
-                    else if (pro.Mixin<DomainTaskMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.GITLAB)
+                    else if (pro.Mixin<DomainSynchronizationMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.GITLAB)
                     {
                         GitLabSynchronizer importer = new GitLabSynchronizer(pro.ToLite());
                         sync.NumChanges = importer.SyncGitLab(minDate, sync.MaxDate);
@@ -127,7 +122,7 @@ public static class SynchronizationLogic
         SimpleTaskLogic.Register(DevelopmentTask.SyncProjects, stc =>
         {
             var toUpdate = (from t in Database.Query<ProjectEntity>()
-                            where t.State == ProjectState.Active && t.Mixin<DomainTaskMixin>().SyncIntegration != null
+                            where t.State == DomainState.Active && t.Mixin<DomainSynchronizationMixin>().SyncIntegration != null
                             select t);
 
             if (toUpdate.IsEmpty())
@@ -136,6 +131,32 @@ public static class SynchronizationLogic
             return ProcessLogic.Create(DevelopmentProcess.SyncProjects, new PackageEntity().CreateLinesQuery(toUpdate)).Execute(ProcessOperation.Execute).ToLite();
         });
 
+        RegisterDomainWithFullSync<SynchronizationEntity>(a => a.Project, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+    }
+
+    public static void RegisterDomainWithFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, bool compile = false, PropertyRoute? overridePr = null,
+     Func<T, Lite<IDomainEntity>>? getDomainFunc = null)
+     where T : Entity
+    {
+        DomainRoleLogic.RegisterDomain<T>(getDomain, getAccessLevel, compile, overridePr, getDomainFunc);
+
+
+        RegisterFullSync(getDomain, compile);
+    }
+
+    static void RegisterFullSync<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool registerCompile) where T : Entity
+    {
+        if (!MixinDeclarations.IsDeclared(typeof(ProjectEntity), typeof(DomainSynchronizationMixin)))
+            return;
+
+        if (registerCompile)
+            TypeConditionLogic.Register(SyncCondition.FullSynchronization,
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainSynchronizationMixin>().SyncIntegration != null,
+                (T entity) => (getDomain.Evaluate(entity) as Lite<ProjectEntity>)?.RetrieveFromCache().Mixin<DomainSynchronizationMixin>().SyncIntegration != null
+                );
+        else
+            TypeConditionLogic.Register(SyncCondition.FullSynchronization,
+                (T entity) => ((ProjectEntity)getDomain.Evaluate(entity).Entity).Mixin<DomainSynchronizationMixin>().SyncIntegration != null);
     }
 
 }

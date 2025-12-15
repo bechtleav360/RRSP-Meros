@@ -69,6 +69,8 @@ export function ProjectPlannerRow(p: {
   const [disableAutoFocus, setDisableAutoFocus] = React.useState(node.milestone != null);
   const [duration, setDuration] = React.useState<number | string>(workingDaysBetween(node.startDate, node.endDate) ?? '');
 
+  const buttonFontSize = 16;
+
   useEffect(() => {
     var nd = workingDaysBetween(node.startDate, node.endDate) ?? '';
     setDuration(nd);
@@ -447,7 +449,7 @@ export function ProjectPlannerRow(p: {
                     onDragStart={handleDragStart}
                     onDragEnd={handleDragEnd}
                     style={{ cursor: 'move' }}
-                  ><FontAwesomeIcon fontSize={'small'} icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
+                  ><FontAwesomeIcon fontSize={buttonFontSize} icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
                 </div>
                 <div className='ms-1 text-center'>
                   <LinkButton className='' title={WorkPackageMessage.OpenDetailView.niceToString()}
@@ -457,7 +459,7 @@ export function ProjectPlannerRow(p: {
                         setDisableAutoFocus(false);
                       });
                     }}>
-                    <FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"arrow-up-right-from-square"} color='var(--bs-body-color)' />
+                    <FontAwesomeIcon aria-hidden={true} fontSize={buttonFontSize} icon={"arrow-up-right-from-square"} color='var(--bs-body-color)' />
                   </LinkButton>
                 </div>
                 {node.milestone == null && <div className='ms-1 text-center'>
@@ -469,7 +471,7 @@ export function ProjectPlannerRow(p: {
                     var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
                     p.nodes.insertAt(newChildIndex, { node: child, source: toLite(node), level: nodeInfo.level + 1, newMode: 'child' });
                     p.onFocus(child);
-                  }}><FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"diagram-subtask"} color='var(--bs-body-color)' />
+                  }}><FontAwesomeIcon aria-hidden={true} fontSize={buttonFontSize} icon={"diagram-subtask"} color='var(--bs-body-color)' />
                   </LinkButton>
                 </div>}
                 <div className='ms-1 text-center'>
@@ -477,13 +479,13 @@ export function ProjectPlannerRow(p: {
                     var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
                     p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node), level: nodeInfo.level, newMode: 'sibling' });
                     p.onFocus(newSibling);
-                  }}><FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"diagram-next"} color='var(--bs-body-color)' />
+                  }}><FontAwesomeIcon aria-hidden={true} fontSize={buttonFontSize} icon={"diagram-next"} color='var(--bs-body-color)' />
                   </LinkButton>
                 </div>
                 <div className='ms-1 text-center'>
                   <LinkButton className='' title={EntityControlMessage.Remove.niceToString()}
                     onClick={e => handleDelete(e, node, ProjectWorkPackageOperation.Delete.key, p.connections, p.nodes.map(n => n.node))}>
-                    <FontAwesomeIcon aria-hidden={true} fontSize={'small'} icon={"trash-can"} color='var(--bs-body-color)' />
+                    <FontAwesomeIcon aria-hidden={true} fontSize={buttonFontSize} icon={"trash-can"} color='var(--bs-body-color)' />
                   </LinkButton>
                 </div>
               </div>}

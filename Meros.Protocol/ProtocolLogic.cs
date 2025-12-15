@@ -121,7 +121,7 @@ public static class ProtocolLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectProtocolMixin));
+        MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainProtocolMixin));
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleProtocolMixin));
 
         getExcelTemplate = getExcelTemplateConfig;
@@ -265,19 +265,17 @@ public static class ProtocolLogic
         {
             ProtocolServer.Start(sb.WebServerBuilder);
         }
-    }
 
-    public static void RegisterTypeConditions()
-    {
+        DomainRoleLogic.RegisterDomain<ProtocolTemplateEntity>(pt => pt.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
+
         DomainRoleLogic.RegisterDomain<MeetingProtocolEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
         DomainRoleLogic.RegisterDomain<ProtocolPointEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
-        DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
-        DomainRoleLogic.RegisterDomain<ProtocolTemplateEntity>(pt => pt.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
 
         TypeConditionLogic.Register(ProtocolCondition.Confidential, (MeetingProtocolEntity pro) => pro.IsConfidential && !pro.Participants.Any(p => p.Member is MemberEntity && ((MemberEntity)p.Member).User.Is(UserEntity.Current)));
         TypeConditionLogic.Register(ProtocolCondition.Confidential, (ProtocolPointEntity pp) => pp.MeetingProtocol != null && pp.MeetingProtocol.Entity.InCondition(ProtocolCondition.Confidential));
 
         TypeConditionLogic.Register(ProtocolCondition.Private, (ProtocolPointEntity pp) => pp.IsPrivate && !pp.CreatedBy.Is(UserEntity.Current) && (pp.Responsible != null && pp.Responsible.Entity is MemberEntity && !((MemberEntity)pp.Responsible.Entity).User.Is(UserEntity.Current)));
+    
     }
 
     public class ProtocolPointGraph : Graph<ProtocolPointEntity>
@@ -731,13 +729,13 @@ public static class ProtocolLogic
             new Execute(MeetingProtocolOperation.SendToConfluence)
             {
                 CanExecute = (pr) => pr.Domain is Lite<ProjectEntity> ? (
-                    ((Lite<ProjectEntity>)pr.Domain).Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
+                    ((Lite<ProjectEntity>)pr.Domain).Retrieve().Mixin<DomainProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
                         pr.Domain is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null) : 
                     ProjectMessage.NeedsAProject.NiceToString(),
 
                 Execute = (pr, _) =>
                 {
-                    var syncConfig = ((Lite<Signum.Entities.Entity>)pr.Domain).Retrieve().Mixin<ProjectProtocolMixin>().PushConfluence!;
+                    var syncConfig = ((Lite<Signum.Entities.Entity>)pr.Domain).Retrieve().Mixin<DomainProtocolMixin>().PushConfluence!;
                     AccessTokenEntity? pat = GetAccessToken(pr);
 
                     if (pat == null)
@@ -790,8 +788,8 @@ public static class ProtocolLogic
             {
                 CanExecute = (pr) => pr.Domain is Lite<ProjectEntity> ? (
                     pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                         ((Lite<ProjectEntity>)pr.Domain).InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || 
-                            pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ?
+                         ((Lite<ProjectEntity>)pr.Domain).InDB(pr => pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || 
+                            pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ?
                             ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null) : 
                   ProjectMessage.NeedsAProject.NiceToString(),
 
@@ -809,8 +807,8 @@ public static class ProtocolLogic
                         var emailModel = new MeetingProtocolEmailModel(pr, recipients);
 
                         var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ?
-                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate) :
-                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate);
+                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate) :
+                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate);
                         var emails = EmailTemplateLogic.CreateEmailMessage(template, pr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                         emails.ForEach(email =>
                         {
@@ -835,6 +833,7 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.FixIndexes)
             {
+                CanBeModified = true,
                 Execute = (pr, _) =>
                 {
                     var mapping = pr.Agenda.Select((a, i) =>  new { from = a.Index, to = i + 1 }).ToDictionary(a => a.from, a => a.to);
@@ -1009,8 +1008,8 @@ public static class ProtocolLogic
     {
         var project = ((Lite<ProjectEntity>)model.Protocol.InDB(p => p.Domain)).RetrieveFromCache();
         var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ?
-            project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate :
-            project.Mixin<ProjectProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate;
+            project.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate :
+            project.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate;
 
         var protocol = model.Protocol.Retrieve();
         var user = UserEntity.Current.Retrieve();

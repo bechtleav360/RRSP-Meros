@@ -13,7 +13,6 @@ public class MeetingProtocolEntity : Entity
 
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
-    [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<CustomerEntity>? Customer { get; set; }

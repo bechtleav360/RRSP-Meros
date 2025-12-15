@@ -7,7 +7,7 @@ import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 
 
 export namespace MyProjectsMessage {
-  export const NeedsAttention: MessageKey = new MessageKey("MyProjectsMessage", "NeedsAttention");
+  export const NeedsAttention0: MessageKey = new MessageKey("MyProjectsMessage", "NeedsAttention0");
   export const ShowDashboard: MessageKey = new MessageKey("MyProjectsMessage", "ShowDashboard");
   export const DashboardNotFound: MessageKey = new MessageKey("MyProjectsMessage", "DashboardNotFound");
   export const ProjectDashboardNotFound: MessageKey = new MessageKey("MyProjectsMessage", "ProjectDashboardNotFound");

@@ -1,0 +1,22 @@
+﻿
+.fix-header-first-column-absence tr>td:first-child
+{
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    
+}
+
+.fix-header-first-column-absence thead th {
+    position: sticky;
+    top: 0px;
+    z-index: 1;
+}
+
+    .fix-header-first-column-absence thead th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+    }
+
+

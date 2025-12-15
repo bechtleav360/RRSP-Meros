@@ -50,6 +50,8 @@ public static class ProjectClassificationLogic
                   e.ArtifactGroup,
                   e.Artifact
               });
+
+        DomainRoleLogic.RegisterDomain<ProjectClassificationEntity>(pc => pc.Project, dr => dr.Project);
     }
 
 
@@ -63,7 +65,7 @@ public static class ProjectClassificationLogic
                 CanBeModified = true,
                 Execute = (e, _) => 
                 {
-                    e.Project.InDB().UnsafeUpdatePart(e => e).Set(p => p.ClassificationType, p => e.Classification).Execute();
+                    e.Project.InDB().UnsafeUpdate(p => p.ClassificationType, p => e.Classification);
                 },
             }.Register();
 
@@ -154,7 +156,7 @@ public static class ProjectClassificationLogic
             Title = "Gesamtkosten",
             Description = "Die Projektkosten bestimmen das finanzielle Risiko und den erforderlichen Grad der Kostenkontrolle und Genehmigungsverfahren.",
             Answers = [
-                new ProjectClassificationAnswerEntity { Score = 1, Title = "< 500.000 €:", Description = "Überschaubare Kosten, die in der Regel innerhalb normaler Budgetzyklen genehmigt werden können. Beispiel: Anschaffung neuer Software-Lizenzen für eine Abteilung - 150.000 € für 50 Arbeitsplätze."},
+                new ProjectClassificationAnswerEntity { Score = 1, Title = "< 500.000 €", Description = "Überschaubare Kosten, die in der Regel innerhalb normaler Budgetzyklen genehmigt werden können. Beispiel: Anschaffung neuer Software-Lizenzen für eine Abteilung - 150.000 € für 50 Arbeitsplätze."},
                 new ProjectClassificationAnswerEntity { Score = 2, Title = "500.000 € bis 10 Mio. €", Description = "Erhebliche Investitionen, die spezielle Genehmigungsverfahren und engmaschige Kostenkontrolle erfordern. Beispiel: Modernisierung der Netzwerkinfrastruktur eines Standorts - 2,5 Mio. € für Hardware, Software und Dienstleistungen."},
                 new ProjectClassificationAnswerEntity { Score = 3, Title = "> 10 Mio. €", Description = "Große Investitionen mit erheblichem finanziellem Risiko und höchsten Anforderungen an Controlling und Governance. Beispiel: Neubau und Ausstattung eines digitalen Bürgerservicezentrums - 25 Mio. € für Gebäude, IT-Infrastruktur und Erstausstattung."},
                 ]

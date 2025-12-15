@@ -50,19 +50,19 @@ export namespace ScriptsClient {
               { token: BillingRuleEntity.token(a => a.entity.ifLabels).separatedByNewLine() },
               { token: BillingRuleEntity.token(a => a.ifTask) },
               { token: BillingRuleEntity.token(a => a.ifUserGroup) },
-              { token: BillingRuleEntity.token(a => a.billingScript!.entity?.project) },
+              { token: BillingRuleEntity.token(a => a.billingScript!.entity!.domain) },
             ]
           }}
           create
           onCreate={async () => {
 
-            var projects = await Finder.useInDBList(ctx.value.order, OrderProjectEntity.token(o => o.entity.projects).element());
+            var projects = await Finder.useInDBList(ctx.value.order, OrderProjectEntity.token(o => o.entity.domains).element());
             if (!projects)
               return;
             var proj = await SelectorModal.chooseLite(ProjectEntity, projects);
             var billingScript = await Finder.fetchEntities({
               queryName: BillingScriptEntity,
-              filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: proj }],
+              filterOptions: [{ token: BillingScriptEntity.token(a => a.domain), value: proj }],
             });
             if (billingScript.length == 0)
               return Promise.resolve(null);
@@ -110,7 +110,7 @@ export namespace ScriptsClient {
     var hasBillingAccess = BillingScriptEntity.tryTypeInfo() != null;
     var billingScript = useAPI(() => !hasBillingAccess ? Promise.resolve(null) : Finder.fetchEntities({
       queryName: BillingScriptEntity,
-      filterOptions: [{ token: BillingScriptEntity.token(a => a.project), value: ctx.value.domain }],
+      filterOptions: [{ token: BillingScriptEntity.token(a => a.domain), value: ctx.value.domain }],
     }), [ctx.value.domain])?.firstOrNull(); // for standard user with billing: could have access to type but not in this project
   
     if (ctx.value.isNew || !hasBillingAccess)

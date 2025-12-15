@@ -111,11 +111,12 @@ public class ProjectController : ControllerBase
             .OrderByDescending(a => a.Count()).Select(a => a.Key)
             .FirstEx();
 
-        Dictionary<AccessLevel, TypeConditionSymbol> accessToTypeCondition = new Dictionary<AccessLevel, TypeConditionSymbol>
+        var accessToTypeCondition = new Dictionary<AccessLevel, TypeConditionSymbol?>
         {
             { AccessLevel.Admin , DomainCondition.Domain_Admin },
             { AccessLevel.Write , DomainCondition.Domain_Write },
             { AccessLevel.Read , DomainCondition.Domain_Read },
+            { AccessLevel.None , null },
         };
 
         var affectedTypes = typesByProperty.Values.SelectMany(a => a).ToHashSet();
@@ -123,7 +124,7 @@ public class ProjectController : ControllerBase
         var typesDic = TypeAuthLogic.GetTypeRules(standarUser).Rules
             .Where(a => affectedTypes.Contains(TypeLogic.ToType(a.Resource)))
             .ToDictionary(a => TypeLogic.ToType(a.Resource), a =>
-                    accessToTypeCondition.ToDictionary(kvp => kvp.Key, kvp => a.Allowed.ConditionRules.LastOrDefault(a => a.TypeConditions.Only().Is(kvp.Value))?.Allowed.GetUI() ?? a.Allowed.Fallback.GetUI())
+                    accessToTypeCondition.ToDictionary(kvp => kvp.Key, kvp => kvp.Value == null ? a.Allowed.Fallback.GetUI() : a.Allowed.ConditionRules.LastOrDefault(a => a.TypeConditions.Only().Is(kvp.Value))?.Allowed.GetUI() ?? a.Allowed.Fallback.GetUI())
             );
 
         return PropertyRoute.GenerateRoutes(typeof(DomainRoleEntity))

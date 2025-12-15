@@ -388,7 +388,7 @@ public partial class JIRASynchronizer
 
         while (totalIssues >= readIssues)
         {
-            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<DomainTaskMixin>().SyncIntegration!.ProjectName
+            issueList = await GetJson<JiraIssueList>(baseURL + "/rest/api/2/search?jql=project='" + this.project.Mixin<DomainSynchronizationMixin>().SyncIntegration!.ProjectName
                 + "' and updated >= " + minDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) 
                 + " and updated <= " + maxDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "&startAt=" + readIssues + "&maxResults=100&fields=*all");
 

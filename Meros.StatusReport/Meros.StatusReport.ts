@@ -43,6 +43,12 @@ export interface DomainRoleStatusReportMixin extends Entities.MixinEntity {
   statusReport: Project.AccessLevel;
 }
 
+export const DomainStatusReportMixin: Type<DomainStatusReportMixin> = new Type<DomainStatusReportMixin>("DomainStatusReportMixin");
+export interface DomainStatusReportMixin extends Entities.MixinEntity {
+  Type: "DomainStatusReportMixin";
+  statusReportEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
+}
+
 export const MilestoneEmbedded: Type<MilestoneEmbedded> = new Type<MilestoneEmbedded>("MilestoneEmbedded");
 export interface MilestoneEmbedded extends Entities.EmbeddedEntity {
   Type: "MilestoneEmbedded";
@@ -126,12 +132,8 @@ export namespace ProjectStatusReportMessage {
   export const Reason: MessageKey = new MessageKey("ProjectStatusReportMessage", "Reason");
   export const Simple: MessageKey = new MessageKey("ProjectStatusReportMessage", "Simple");
   export const Full: MessageKey = new MessageKey("ProjectStatusReportMessage", "Full");
-}
-
-export const ProjectStatusReportMixin: Type<ProjectStatusReportMixin> = new Type<ProjectStatusReportMixin>("ProjectStatusReportMixin");
-export interface ProjectStatusReportMixin extends Entities.MixinEntity {
-  Type: "ProjectStatusReportMixin";
-  statusReportEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity> | null;
+  export const Progress: MessageKey = new MessageKey("ProjectStatusReportMessage", "Progress");
+  export const ProgressFromLastStatusReport: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProgressFromLastStatusReport");
 }
 
 export const RiskOrIssueEmbedded: Type<RiskOrIssueEmbedded> = new Type<RiskOrIssueEmbedded>("RiskOrIssueEmbedded");

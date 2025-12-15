@@ -11,8 +11,8 @@ public static class PlanningGroupLogic
             As.Expression(() => Database.Query<PlanningGroupEntity>().Where(a => a.Users.Contains(u.ToLite())));
 
     [AutoExpressionField]
-    public static IQueryable<PlanningGroupEntity> PlanningGroups(this ProjectEntity u) =>
-            As.Expression(() => Database.Query<PlanningGroupEntity>().Where(a => a.Projects.Contains(u.ToLite())));
+    public static IQueryable<PlanningGroupEntity> PlanningGroups(this IDomainEntity u) =>
+            As.Expression(() => Database.Query<PlanningGroupEntity>().Where(a => a.Domains.Contains(u.ToLite())));
 
     public static void Start(SchemaBuilder sb)
     {
@@ -21,7 +21,7 @@ public static class PlanningGroupLogic
 
         sb.Include<PlanningGroupEntity>()
             .WithExpressionFrom((UserEntity u) => u.PlanningGroups())
-            .WithExpressionFrom((ProjectEntity p) => p.PlanningGroups())
+            .WithExpressionFrom((IDomainEntity p) => p.PlanningGroups())
             .WithSave(PlanningGroupOperation.Save)
             .WithDelete(PlanningGroupOperation.Delete)
             .WithQuery(() => e => new
@@ -32,5 +32,8 @@ public static class PlanningGroupLogic
             });
 
         FilterValueConverter.SpecificConverters.Insert(0, new FirstPlanningGroupValueConverter());
+
+        DomainRoleLogic.RegisterDomains<PlanningGroupEntity>(pg => pg.Domains, dr => dr.Project, overridePr: PropertyRoute.Construct((PlanningGroupEntity p) => p.Domains[0]));
+
     }
 }

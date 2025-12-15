@@ -26,8 +26,8 @@ import { useDayDragAndDrop } from '../useDragAndDropDay'
 import { OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
 import { useDoubleTap } from '../useDoubleTap'
-import { OulookEventInfoEmbedded, SortTasksBy, TaskBudgetMessage, TaskWorkLogMixin, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
-import { ProjectEntity, ProjectState } from '../../Meros.Project/Meros.Project'
+import { DomainWorkLogMixin, OulookEventInfoEmbedded, SortTasksBy, TaskBudgetMessage, TaskWorkLogMixin, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
+import { DomainState, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { DomainTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
 import { CurrentBillableRule, getOrderPositionTypeToColor, RenderWorkLogState, WorkLogsClient } from '../WorkLogsClient'
@@ -40,6 +40,7 @@ import { LocalStorageCall, TeamsImporterModal } from './TeamCallsImporter'
 import SelectorModal from '@framework/SelectorModal'
 import { LinkButton } from '@framework/Basics/LinkButton'
 import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator'
+import { UserAzureADMixin } from '@extensions/Signum.Authorization.AzureAD/Signum.Authorization.AzureAD'
 
 export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.JSX.Element {
 
@@ -54,7 +55,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
   const workedHours = Finder.useInDB(ctx.value.task, TaskEntity.token(t => t.entity).expression<number>("WorkedHours"), [ctx.value.task]);
 
   const project = task?.domain;
-  const workLogCommentMandatory = Finder.useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory));
+  const workLogCommentMandatory = Finder.useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(DomainWorkLogMixin).append(p => p.workLogCommentMandatory));
 
   const tfsProjects = useAPI(() => p.ctx.value.user == null ? Promise.resolve(null) : TasksClient.TFS_API.tfsProjects(p.ctx.value.user).then(res => res ?? null), [p.ctx.value.user?.id]);
 
@@ -86,11 +87,11 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
   const { size, setContainer } = useSize({ initialTimeout: 100, resizeTimeout: 100});
 
-  const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: AzureADAuthenticator.getMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
+  const workDayModel = React.useMemo(() => WorkDayModel.New({ showEvents: AzureADAuthenticator.getCurrentMsalAccount() != null && is(ctx.value.user, AuthClient.currentUser()) }), []);
   const ctxOtherWorkday = TypeContext.root(workDayModel, { formGroupStyle: "Basic" });
 
   React.useEffect(() => {
-    if ((!is(ctx.value.user, AuthClient.currentUser()) || AzureADAuthenticator.getMsalAccount() == null) && workDayModel.showEvents) {
+    if ((!is(ctx.value.user, AuthClient.currentUser()) || AzureADAuthenticator.getCurrentMsalAccount() == null) && workDayModel.showEvents) {
       workDayModel.showEvents = false;
       forceUpdate();
     }
@@ -152,11 +153,14 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
   const fo: (p: { withAlwaysOnTop: boolean }) => FindOptions = p => ({
     queryName: TaskEntity,
     filterOptions: [
-      { token: TaskEntity.token(a => a.entity.domain!.entity).cast(ProjectEntity).append(p => p.state), value: ProjectState.value("Active") },
-      { token: dateToken, operation: "DistinctTo" },      
+      { token: TaskEntity.token(a => a.entity.domain!.entity).cast(ProjectEntity).append(p => p.state), value: DomainState.value("Active") },
     ],
     orderOptions: ([
-      p.withAlwaysOnTop ? { token: TaskEntity.token(a => a.entity.alwaysOnTop), orderType: "Descending" } as OrderOption : undefined,
+      p.withAlwaysOnTop ? { token: TaskEntity.token(a => a.entity).mixin(TaskWorkLogMixin).append(a => a.alwaysOnTop), orderType: "Descending" } as OrderOption : undefined,
+      {
+        token: dateToken.hasValue(),
+        orderType: "Descending"
+      },
       {
         token: dateToken,
         orderType: "Descending"
@@ -195,10 +199,10 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         onChange={async (e) => {
 
           var info = !ctx.value.task ? null : await Finder.inDBMany(ctx.value.task, {
-            align15Mins: TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.alignNewWorklogsToSlotsOf15Mins),
-            commentMandatory: TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory),
+            align15Mins: TaskEntity.token(a => a.entity.domain.entity).mixin(DomainWorkLogMixin).append(p => p.alignNewWorklogsToSlotsOf15Mins),
+            commentMandatory: TaskEntity.token(a => a.entity.domain.entity).mixin(DomainWorkLogMixin).append(p => p.workLogCommentMandatory),
             title: TaskEntity.token(a => a.entity.title),
-            hasCommentList: TaskEntity.token(a => a.entity.selectWorkLogCommentFromList)
+            hasCommentList: TaskEntity.token(a => a.entity).mixin(TaskWorkLogMixin).append(a=>a.selectWorkLogCommentFromList)
           });
 
           ctx.value.align15Mins = Boolean(info?.align15Mins);
@@ -270,8 +274,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         <div className="col-sm-6">
         </div>
       </div>
-      {task?.selectWorkLogCommentFromList ? <EnumLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
-        optionItems={task?.commentList?.split('\n').map(l => l)}
+      {task && getMixin(task, TaskWorkLogMixin).selectWorkLogCommentFromList ? <EnumLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
+        optionItems={getMixin(task, TaskWorkLogMixin).commentList?.split('\n').map(l => l)}
         extraButtons={() =>
           <button type="button" onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
             <FontAwesomeIcon aria-hidden={true} icon={"language"} />
@@ -335,7 +339,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       </div>
       <div className="row mt-2">
         <div className="col-sm-5 offset-sm-1 pt-1 pb-1">
-          {AzureADAuthenticator.getMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
+          {AzureADAuthenticator.getCurrentMsalAccount() != null && <CheckboxLine ctx={ctxOtherWorkday.subCtx(w => w.showEvents)}
             readOnly={!is(ctx.value.user, AuthClient.currentUser())}
             label={<span>Show {<FontAwesomeIcon aria-hidden={true} icon={"calendar-days"} style={{ fontSize: "16px", color: "#1177cf" }} />} Outlook Events</span>}
             onChange={() => { workDayModel.compareWithUser = null; workDayModel.showGitCommits = false; workDayModel.showTeamsCalls = false; forceUpdate(); }} inlineCheckbox />
@@ -755,7 +759,7 @@ export function WorkDayDiagram(p: {
     promise.then(task => {
 
       var mandatory = task == null ? Promise.resolve(true) :
-        Finder.inDB(task, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory));
+        Finder.inDB(task, TaskEntity.token(a => a.entity.domain.entity).mixin(DomainWorkLogMixin).append(p => p.workLogCommentMandatory));
 
       var comment = (c.comment.tryBefore("\n") ?? c.comment)?.trim();
 
@@ -1252,13 +1256,9 @@ export function CallBlock({ className, call, x, y, width, height, onButtonClick 
   var iconHight = Math.min(height - 2, width - 2, 16);
   var iconHight2 = Math.min(height - 2, width - 2, 12);
 
-  var iconY2 = y;
-
   var oid = getMixin(AuthClient.currentUser(), UserAzureADMixin).oID;
 
-  const userStarted = oid != null && call.participants.findIndex(p => p.endsWith(oid!)) == 0;
-
-  const users = useAPI(() => Promise.all(call.participants.filter(p => !p.endsWith(oid!)).map(p => getUserLite(p))), [call]);
+  const users = useAPI(() => Promise.all(call.participants.notNull().filter(p => !p.endsWith(oid!)).map(p => getUserLite(p))), [call]);
 
   var usersText = (users?.map(a => typeof a == "string" ? a : getToString(a)).join("\n") ?? JavascriptMessage.loading.niceToString()); 
 

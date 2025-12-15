@@ -98,7 +98,6 @@ class DayPlanController : ControllerBase
         {
             var entity = member.Retrieve();
             entity.OnlyForAccess = true;
-            entity.HideInMyProject = true;
             entity.Execute(MemberOperation.Save);
         }
     }

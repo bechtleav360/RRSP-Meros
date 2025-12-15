@@ -14,6 +14,8 @@ import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 import { DateTime } from 'luxon'
+import { SearchValueLine } from '@framework/Search';
+import { ProjectWorkPackageEntity } from '../../WorkPackage/Meros.PlanningProject.WorkPackage';
 
 
 export default function RequirementsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -101,7 +103,7 @@ export default function RequirementsPSC(p: { domain: Lite<IDomainEntity>, innerR
           await MessageModal.show({
             title: "Import result",
             message: <div className='p-2'>
-              {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsAreImported.niceToString(res.importedCount)}</div>}
+              {res.importedCount > 0 && <div className='alert alert-success'>{PSCMessage._0RowsWereImported.niceToString(res.importedCount)}</div>}
               {res.alreadyExistsCount > 0 && <div className='alert alert-warning'> {PSCMessage._0RowsAlreadyExistAndAreNotImported.niceToString(res.alreadyExistsCount)}</div>}
               {res.errorCount > 0 && <div className='alert alert-danger'> {PSCMessage._0RowsHaveErrorAndAreNotImported.niceToString(res.errorCount)}</div>}
               {res.errors.length > 0 && <div className='text-danger'><h5>Errors</h5><ul> {res.errors.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
@@ -155,10 +157,23 @@ export default function RequirementsPSC(p: { domain: Lite<IDomainEntity>, innerR
               <AutoLine ctx={ctx.subCtx(r => r.order)} />
             </div>
           </div>
-          <EntityStrip ctx={ctx.subCtx(r => r.targetGoals)} findOptions={{
-            queryName: GoalEntity,
-            filterOptions: [{ token: GoalEntity.token(pg => pg.domain), value: p.domain, frozen: true }]
-          }} />
+          <div className='row'>
+            <div className="col-sm-4">
+              {!ctx.value.isNew && <SearchValueLine ctx={ctx} label={() => ProjectWorkPackageEntity.nicePluralName()}
+                searchControlProps={{ create: false }}
+                findOptions={{
+                  queryName: ProjectWorkPackageEntity,
+                  filterOptions: [{ token: ProjectWorkPackageEntity.token(g => g.entity.requirements).any(), value: ctx.value, frozen: true }]
+                }} 
+              />}          
+            </div>
+            <div className="col-sm-8">
+              <EntityStrip ctx={ctx.subCtx(r => r.targetGoals)} findOptions={{
+                queryName: GoalEntity,
+                filterOptions: [{ token: GoalEntity.token(pg => pg.domain), value: p.domain, frozen: true }]
+              }} />
+            </div>
+          </div>
           <EntityStrip ctx={ctx.subCtx(r => r.dependencies)} findOptions={{
             queryName: RequirementEntity,
             filterOptions: [{ token: RequirementEntity.token(pg => pg.domain), value: p.domain, frozen: true }]

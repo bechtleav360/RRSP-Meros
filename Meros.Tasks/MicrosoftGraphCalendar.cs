@@ -9,8 +9,6 @@ public class MicrosoftGraphCalendar
 {
     public static async Task<List<OutlookEvent>> GetEvents(DateOnly date, string accessToken, CancellationToken token)
     {
-        var config = SynchronizationLogic.ActiveDirectoryConfig;
-        
         GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
 
         if (UserAzureADMixin.CurrentOID == null)
@@ -42,8 +40,6 @@ public class MicrosoftGraphCalendar
 
     public static async Task<List<OutlookEvent>> SyncOutlookVacations(string accessToken, CancellationToken token)
     {
-        var config = SynchronizationLogic.ActiveDirectoryConfig;
-
         GraphServiceClient graphClient = new GraphServiceClient(new AccessTokenCredential(accessToken));
 
         if (UserAzureADMixin.CurrentOID == null)

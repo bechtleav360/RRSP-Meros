@@ -1,3 +1,4 @@
+using Meros.PlanningProject.Base;
 using Meros.Project;
 using Meros.Tasks;
 using Signum.Authorization;
@@ -16,7 +17,7 @@ public class DayPlanEntity : Entity
     public decimal AvailableTime { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<ProjectPlanEmbedded> ProjectPlans { get; set; } = new MList<ProjectPlanEmbedded>();
+    public MList<DomainPlanEmbedded> DomainPlans { get; set; } = new MList<DomainPlanEmbedded>();
 
     public bool IsHolidayFromCalendar { get; set; }
 
@@ -33,12 +34,12 @@ public class DayPlanEntity : Entity
 
     [AutoExpressionField]
     public decimal CalculateReminingTime => As.Expression(() => 
-        IsHolidayFromCalendar ? 0 : AvailableTime - OutlookAbsenceTime - OtherAbsenceTime - UpcomingProjectsTime - ProjectPlans.Sum(a => a.Time));
+        IsHolidayFromCalendar ? 0 : AvailableTime - OutlookAbsenceTime - OtherAbsenceTime - UpcomingProjectsTime - DomainPlans.Sum(a => a.Time));
 
     protected override void PreSaving(PreSavingContext ctx)
     {
         if(IsHolidayFromCalendar || OutlookAbsenceTime + OtherAbsenceTime >= AvailableTime)
-            ProjectPlans.Clear();
+            DomainPlans.Clear();
 
         if(IsHolidayFromCalendar)
         {
@@ -52,12 +53,12 @@ public class DayPlanEntity : Entity
     }
 }
 
-public class ProjectPlanEmbedded : EmbeddedEntity
+public class DomainPlanEmbedded : EmbeddedEntity
 {
     [Unit("Hours"), NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 0)]
     public decimal Time { get; set; }
 
-    public Lite<ProjectEntity> Project { get; set; }
+    public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<LabelEntity>? Label { get; set; }
 }
@@ -241,5 +242,3 @@ public static class PublicHolidayTask
 {
     public static SimpleTaskSymbol SyncWorkLogs;
 }
-
-

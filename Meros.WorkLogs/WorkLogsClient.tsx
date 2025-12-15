@@ -19,9 +19,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
 import { ProjectClient } from '../Meros.Project/ProjectClient';
-import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, SyncWorkPlanModel, TaskWorkLogMixin, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
+import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, DomainWorkLogMixin, SyncWorkPlanModel, TaskWorkLogMixin, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
-import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
+import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState, DomainSynchronizationMixin } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { ProjectEntity, MemberEntity, ProjectMessage, IDomainEntity } from '../Meros.Project/Meros.Project';
@@ -388,7 +388,7 @@ export namespace WorkLogsClient {
 
     Constructor.registerConstructor(WorkLogEntity, async (props) => {
       var comment = !props?.task ? null :
-        await Finder.inDB(props.task, TaskEntity.token(t => t.domain.entity).mixin(DomainTaskMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
+        await Finder.inDB(props.task, TaskEntity.token(t => t.domain.entity).mixin(DomainWorkLogMixin).append(p => p.workLogCommentMandatory)) ? null : getToString(props.task);
 
       return WorkLogEntity.New({
         date: DateTime.local().startOf("day").toISODate()!,
@@ -590,7 +590,9 @@ export namespace WorkLogsClient {
         var task = await Finder.find<TaskEntity>({
           queryName: TaskEntity,
           filterOptions: [{ token: TaskEntity.token(a => a.state), value: TaskState.value("Active") },
-          { token: TaskEntity.token(a => a.entity.avoidConsecutiveWorkLimit), value: true }],
+          {
+            token: TaskEntity.token(a => a.entity).mixin(TaskWorkLogMixin).append(a => a.avoidConsecutiveWorkLimit), value: true
+          }],
           includeDefaultFilters: false,
         }, {
           message: `Bitte wählen Sie einen Task aus aus`,
@@ -656,7 +658,7 @@ export namespace WorkLogsClient {
         var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project"))?.value ?? coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))!;
         var task = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task))!;
         var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]"));
-        var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(p => p.syncIntegration!.synchronizationType));
+        var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(DomainSynchronizationMixin).append(p => p.syncIntegration!.synchronizationType));
 
         return Finder.getResultTable({
           queryName: LabelEntity,
@@ -1008,7 +1010,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
   var findOptions: FindOptions = {
     queryName: BillingRuleEntity,
     filterOptions: [
-      { token: BillingRuleEntity.token(a => a.billingScript.entity!.project), value: p.task.domain },
+      { token: BillingRuleEntity.token(a => a.billingScript.entity!.domain), value: p.task.domain },
       {
         groupOperation: "Or",
         filters: [
@@ -1071,11 +1073,11 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
         <div className={classes(p.ctx.formControlClass, "sf-entity-line-entity")}>…</div> :
         <LinkButton id={inputId} onClick={e => {
 
-            Finder.explore(findOptions);
-            Navigator
-              .view(billingScript!, { extraProps: { test: { user: p.user, task: toLite(p.task) }, billableRule: result!.rule } })
-              .then(() => p.setRefreshCount());
-          }}
+          Finder.explore(findOptions);
+          Navigator
+            .view(billingScript!, { extraProps: { test: { user: p.user, task: toLite(p.task) }, billableRule: result!.rule } })
+            .then(() => p.setRefreshCount());
+        }}
           className={classes(p.ctx.formControlClass, "sf-entity-line-entity")}
           title={p.ctx.titleLabels ? JavascriptMessage.navigate.niceToString() : undefined}>
           {result.rule ? getToString(result.rule) : BillingRuleMessage.NoRuleFound.niceToString()}
@@ -1090,7 +1092,7 @@ export function CurrentBillableRulePickUser(p: { ctx: StyleContext, task: TaskEn
 
   var countUserGroup = useAPI(() => Finder.getQueryValue(BillingRuleEntity,
     [
-      { token: BillingRuleEntity.token(br => br.billingScript.entity!.project), value: p.task.domain },
+      { token: BillingRuleEntity.token(br => br.billingScript.entity!.domain), value: p.task.domain },
       { token: BillingRuleEntity.token(br => br.ifUserGroup), operation: "DistinctTo", value: null },
     ]), [p.task]);
 

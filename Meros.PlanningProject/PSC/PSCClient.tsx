@@ -15,7 +15,7 @@ import HtmlViewer from '../../Meros.Project/Templates/HtmlViewer';
 import * as AppContext from '@framework/AppContext'
 import { HelpIcon } from '../../../Framework/Extensions/Signum.Help/HelpWidget';
 import { TypeHelpEntity } from '../../../Framework/Extensions/Signum.Help/Signum.Help';
-import { MemberInfo, Type } from '@framework/Reflection';
+import { MemberInfo, Type, toNumberFormat } from '@framework/Reflection';
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { CollectionMessage } from '../../../Framework/Signum/React/Signum.External';
 import { RiskEntity } from '../../Meros.Risk/Meros.Risk';
@@ -30,6 +30,7 @@ export namespace PSCClient {
 
 
   export function start(options: { routes: RouteObject[] }): void {
+
     options.routes.push({ path: "/goals/:key", element: <ImportComponent onImport={() => import("./Templates/GoalPage")} /> });
     options.routes.push({ path: "/requirements/:key", element: <ImportComponent onImport={() => import("./Templates/RequirementsPage")} /> });
     options.routes.push({ path: "/assumptions/:key", element: <ImportComponent onImport={() => import("./Templates/AssumptionsPage")} /> });
@@ -117,6 +118,45 @@ export namespace PSCClient {
       customValue: p => <ActiveGoalsCounter project={p.entity!} />,
       customMessage: p => <GoalsCustomMessage project={p.entity!} />
     });
+
+
+    Finder.formatRules.push({
+      name: "CompletedGoals",
+      isApplicable: qt => qt.type.name == "CompletedGoals",
+
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          const ct = cell as { completed: number, total: number };
+          var formatter = toNumberFormat("P");
+          const percentage = ct.total > 0 ? Math.round(ct.completed / ct.total * 100) : 0;
+          return cell ? <div className="progress" style={{ height: 18 }} title={formatter.format(percentage)}>
+            <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} style={{
+              width: `${percentage}%`,
+              fontSize: 12,
+              backgroundColor: ct.completed < 0 ? 'red' : percentage > 100 ? 'purple' : '#2266ff'
+            }} >{percentage > 0.3 ? `${ct.completed}/${ct.total}` : null}</div>{percentage <= 30 ? <div style={{ marginLeft: 5 }}>{`${ct.completed}/${ct.total}`}</div> : null}
+          </div> : undefined
+        }, false, "centered-cell");
+      }
+    });
+
+
+    Finder.formatRules.push({
+      name: "OKRProgress",
+      isApplicable: qt => qt.propertyRoute == "(Goal).Progress" && qt.type.name == "number",
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          const percentage = Math.round(cell * 100);
+          return cell ? <div className="progress" style={{ height: 13 }} title={percentage.toString()}>
+            <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={1} style={{
+              width: `${percentage}%`,
+              backgroundColor: cell < 0 ? 'red' : cell > 1 ? 'var(--bs-info)' : 'var(--bs-success)'
+            }} >{percentage}%</div>
+          </div> : undefined
+        }, false, "centered-cell");
+      }
+    });
+
   }
 
   export namespace API {

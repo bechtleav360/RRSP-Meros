@@ -68,8 +68,9 @@ public static class ProjectLogic
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> ActiveProjects(this UserEntity e) =>
-        As.Expression(() => e.Domains().Where(d => d is ProjectEntity && ((ProjectEntity)d).State == ProjectState.Active).Select(d => (ProjectEntity)d));
-
+        As.Expression(() => e.Domains().Where(d => d is ProjectEntity && ((ProjectEntity)d).State == DomainState.Active).Select(d => (ProjectEntity)d));
+    
+  
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
@@ -164,36 +165,11 @@ public static class ProjectLogic
         OrganizationalUnitLogic.Start(sb);
         ProjectClassificationLogic.Start(sb);
         DomainRoleLogic.Start(sb);
-    }
-
-    public static void RegisterTypeConditions()
-    {
-        DomainRoleLogic.RegisterDomain<MemberEntity>(m => m.Domain, dr => dr.Member, compile: true);
-        DomainRoleLogic.RegisterDomain<ExternalMemberEntity>(em => em.Domain, dr => dr.Member);
 
         DomainRoleLogic.RegisterDomain<ProjectEntity>(prj => prj.ToLite(), dr => dr.Project, compile: true, overridePr: PropertyRoute.Root(typeof(ProjectEntity)));
-        DomainRoleLogic.RegisterDomain<ProjectClassificationEntity>(pc => pc.Project, dr => dr.Project);
-        DomainRoleLogic.RegisterDomains<PlanningGroupEntity>(pg => pg.Projects, dr => dr.Project, overridePr: PropertyRoute.Construct((PlanningGroupEntity p) => p.Projects[0]));
-        DomainRoleLogic.RegisterDomains<CustomerEntity>(c => c.Projects().Select(a => a.ToLite()), dr => dr.Project, overridePr: PropertyRoute.Construct((CustomerProjectEntity p) => p.Project),
-            getDomainsFunc: c => c.ToLite().GetProjects());
-        DomainRoleLogic.RegisterDomain<CustomerProjectEntity>(cp => cp.Project, dr => dr.Project, compile: true);
 
-        TypeConditionLogic.Register(DomainCondition.Domain_Read,
-            (CustomerGroupEntity cg) => Database.Query<CustomerProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Read) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Read))
-            );
-        TypeConditionLogic.Register(DomainCondition.Domain_Write,
-            (CustomerGroupEntity cg) => Database.Query<CustomerProjectEntity>().Any(o => o.InCondition(DomainCondition.Domain_Write) && o.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Write))
-            );
-        TypeConditionLogic.Register(DomainCondition.Domain_Admin,
-            (CustomerGroupEntity cg) => Database.Query<CustomerProjectEntity>().Any(cp => cp.InCondition(DomainCondition.Domain_Admin) && cp.Customer.Entity.Groups.Contains(cg)),
-            (CustomerGroupEntity cg) => cg.ToLite().GetCustomersFromCache().Any(c => c.InCondition(DomainCondition.Domain_Admin))
-            );
-
-        DomainRoleLogic.RegisterDomains<UserEntity>(u => u.Domains().Select(p => p.ToLite()), dr => dr.Project, overridePr: PropertyRoute.Construct((MemberEntity p) => p.Domain),
-            getDomainsFunc: u => u.ToLite().GetMembers().Select(a => a.Value.Domain));
     }
+
 
     static ResetLazy<FrozenDictionary<Lite<ProjectEntity>, ProjectEntity>> ProjectCache = null!;
     public static ProjectEntity RetrieveFromCache(this Lite<ProjectEntity> project)
@@ -201,7 +177,7 @@ public static class ProjectLogic
         return ProjectCache.Value.GetOrThrow(project);
     }
 
-    public class ProjectGraph : Graph<ProjectEntity, ProjectState>
+    public class ProjectGraph : Graph<ProjectEntity, DomainState>
     {
         public static void Register()
         {
@@ -209,8 +185,8 @@ public static class ProjectLogic
 
             new Execute(ProjectOperation.Save)
             {
-                FromStates = { ProjectState.Active },
-                ToStates = { ProjectState.Active },
+                FromStates = { DomainState.Active },
+                ToStates = { DomainState.Active },
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (proj, _) => 
@@ -221,29 +197,29 @@ public static class ProjectLogic
 
             new Execute(ProjectOperation.Archive)
             {
-                FromStates = { ProjectState.Active },
-                ToStates = { ProjectState.Archived },
+                FromStates = { DomainState.Active },
+                ToStates = { DomainState.Archived },
                 Execute = (proj, _) =>
                 {
-                    proj.State = ProjectState.Archived;
+                    proj.State = DomainState.Archived;
                     proj.Phase = null;
                 },
             }.Register();
 
             new Execute(ProjectOperation.Reactivate)
             {
-                FromStates = { ProjectState.Archived },
-                ToStates = { ProjectState.Active },
+                FromStates = { DomainState.Archived },
+                ToStates = { DomainState.Active },
                 Execute = (proj, _) =>
                 {
-                    proj.State = ProjectState.Active;
+                    proj.State = DomainState.Active;
                     proj.Phase = ProjectPhase.Closing;
                 },
             }.Register();
 
             new Delete(ProjectOperation.Delete)
             {
-                FromStates = { ProjectState.Archived },
+                FromStates = { DomainState.Archived },
                 Delete = (e, _) =>
                 {
                     NotificationConfigLogic.DeleteAllConfigs(e.ToLite());
@@ -253,7 +229,7 @@ public static class ProjectLogic
 
             new Delete(ProjectOperation.DeleteWithAlternative)
             {
-                FromStates = { ProjectState.Archived },
+                FromStates = { DomainState.Archived },
                 Delete = (toDelete, args) =>
                 {
                     NotificationConfigLogic.DeleteAllConfigs(toDelete.ToLite());

@@ -3,9 +3,9 @@ using Signum.Mailing.Templates;
 namespace Meros.Protocol;
 
 
-public class ProjectProtocolMixin : MixinEntity
+public class DomainProtocolMixin : MixinEntity
 {
-    ProjectProtocolMixin(ModifiableEntity mainEntity, MixinEntity? next)
+    DomainProtocolMixin(ModifiableEntity mainEntity, MixinEntity? next)
         : base(mainEntity, next)
     {
     }

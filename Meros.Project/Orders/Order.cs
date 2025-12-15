@@ -23,7 +23,7 @@ public class OrderProjectEntity : Entity
     public string? NavisionOrderNumber { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectEntity>> Projects { get; set; } = [];
+    public MList<Lite<IDomainEntity>> Domains { get; set; } = [];
 
     [StringLengthValidator(Max = 200)]
     public string? OrderDesignation { get; set; }
@@ -191,7 +191,7 @@ public class DomainRoleBillingMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Billing) && Billing != AccessLevel.None)
-            return dr.CompatibleWith(pi, (OrderProjectEntity op) => op.Projects[0]);
+            return dr.CompatibleWith(pi, (OrderProjectEntity op) => op.Domains[0]);
 
         return base.PropertyValidation(pi);
     }

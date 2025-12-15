@@ -10,8 +10,6 @@
 
 	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
-		<PackageReference Include="Microsoft.SqlServer.Types" Version="160.1000.6" />
-		<PackageReference Include="Microsoft.TeamFoundationServer.Client" Version="16.205.1" />
 		
 		<PackageReference Include="Signum.Analyzer" Version="3.2.0" />
 		<PackageReference Include="Signum.MSBuildTask" Version="10.0.0" />
@@ -20,7 +18,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Alerts\Signum.Alerts.csproj" />
-		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization.ActiveDirectory\Signum.Authorization.ActiveDirectory.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization\Signum.Authorization.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Files\Signum.Files.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Mailing\Signum.Mailing.csproj" />

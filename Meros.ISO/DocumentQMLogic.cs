@@ -131,6 +131,10 @@ public static class DocumentQMLogic
                     }).BulkInsertQueryIds(a => new { a.Source, a.Type });
             },
         }.Register();
+
+        DomainRoleLogic.RegisterDomainDomains<DocumentQMEntity>(d => (Lite<ProjectEntity>)d.Source, d => ((Lite<OrderProjectEntity>)d.Source).Entity.Domains, dr => dr.Mixin<DomainRoleIsoMixin>().DocumentQM, PropertyRoute.Root(typeof(ProjectEntity)));
+        DomainRoleLogic.RegisterDomainDomains<DocumentQMCommentEntity>(d => (Lite<ProjectEntity>)d.Document.Entity.Source, d => ((Lite<OrderProjectEntity>)d.Document.Entity.Source).Entity.Domains, dr => dr.Mixin<DomainRoleIsoMixin>().DocumentQM, PropertyRoute.Root(typeof(ProjectEntity)));
+        DomainRoleLogic.RegisterDomainDomains<DocumentQMCriteriaEntity>(d => (Lite<ProjectEntity>)d.Document.Entity.Source, d => ((Lite<OrderProjectEntity>)d.Document.Entity.Source).Entity.Domains, dr => dr.Mixin<DomainRoleIsoMixin>().DocumentQM, PropertyRoute.Root(typeof(ProjectEntity)));
     }
 
     public class DocumentQMGraph : Graph<DocumentQMEntity>

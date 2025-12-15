@@ -3,7 +3,7 @@ import { TypeContext, CheckboxLine, ChangeEvent } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { AccessLevel, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { getMixin, toLite } from '@framework/Signum.Entities';
-import { MeetingProtocolEntity, ProjectProtocolMixin, ProtocolPointEntity } from '../Meros.Protocol';
+import { MeetingProtocolEntity, ProtocolPointEntity } from '../Meros.Protocol';
 
 
 export default function ProjectProtocol(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: AccessLevel }): React.JSX.Element {

@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.Packaging;
 using Meros.PlanningProject.WorkPackage;
+using Meros.Project;
 using Signum.Excel;
 using Signum.Utilities.Reflection;
 using System.IO;
@@ -38,6 +39,9 @@ public static class RequirementLogic
                   e.Min,
                   e.Max
               });
+
+        DomainRoleLogic.RegisterDomain<RequirementEntity>(pr => pr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+
     }
 
     public class RequirementGraph : Graph<RequirementEntity>

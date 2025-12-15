@@ -5,7 +5,7 @@ using Meros.Tasks;
 using Meros.WorkLogs;
 using Signum.Alerts;
 using Signum.Authorization;
-using Signum.Authorization.ActiveDirectory.Azure;
+using Signum.Authorization.AzureAD;
 using Signum.Engine.Sync;
 using Signum.Files;
 using Signum.Mailing;
@@ -158,7 +158,7 @@ public static class AbsenceTimeLogic
                                 Date = d,
                                 StartTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Afternoon ? "12:00" : "8:00"),
                                 EndTime = TimeOnly.Parse(e.IsHalfDay && e.HalfDay == HalfDayType.Morning ? "12:00" : "16:00"),
-                                Comment = e.Type == AbsenceTimeType.Other ? e.Comment! : AbsenceTimeTask!.Retrieve().CommentList?.Split("\n")[(int)e.Type!.Value] ?? e.Type!.NiceToString(),
+                                Comment = e.Type == AbsenceTimeType.Other ? e.Comment! : AbsenceTimeTask!.Retrieve().Mixin<TaskWorkLogMixin>().CommentList?.Split("\n")[(int)e.Type!.Value] ?? e.Type!.NiceToString(),
                                 CreatedByAbsenceTime = true,
                             }.Execute(WorkLogOperation.Save);
                         }
@@ -167,7 +167,7 @@ public static class AbsenceTimeLogic
                     SyncPlans(e);
 
                     var user = e.User.Retrieve();
-                    user.Projects().Where(p => p.State == ProjectState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeCreated,
+                    user.Projects().Where(p => p.State == DomainState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeCreated,
                         textArguments: new[] { e.User.ToString(), e.StartDate.ToString("D"), e.EndDate.ToString("D")},
                         
                         recipient: project.Manager, groupTarget: project.ToLite()));
@@ -251,7 +251,7 @@ public static class AbsenceTimeLogic
                     });
 
                     var user = e.User.Retrieve();
-                    user.Projects().Where(p => p.State == ProjectState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeDeleted,
+                    user.Projects().Where(p => p.State == DomainState.Active).ToList().ForEach(project => user.CreateAlert(AbsenceTimeAlert.AbsenceTimeDeleted,
                         textArguments: new[] { e.User.ToString(), e.StartDate.ToString("D"), e.EndDate.ToString("D") },
                         recipient: project.Manager, groupTarget: project.ToLite()));
                 },
@@ -296,7 +296,7 @@ public static class AbsenceTimeLogic
                     if(!o.IsHolidayFromCalendar)
                     {
                         o.OtherAbsenceTime = o.AvailableTime;
-                        o.ProjectPlans.Clear();
+                        o.DomainPlans.Clear();
                     }
                     o.Execute(DayPlanOperation.Save);
                 });

@@ -172,12 +172,17 @@ export interface DomainRoleTaskMixin extends Entities.MixinEntity {
   tasks: Project.AccessLevel;
 }
 
+export const DomainSynchronizationMixin: Type<DomainSynchronizationMixin> = new Type<DomainSynchronizationMixin>("DomainSynchronizationMixin");
+export interface DomainSynchronizationMixin extends Entities.MixinEntity {
+  Type: "DomainSynchronizationMixin";
+  tfsLegacyId: string /*Guid*/ | null;
+  syncIntegration: SyncIntegrationEmbedded | null;
+}
+
 export const DomainTaskMixin: Type<DomainTaskMixin> = new Type<DomainTaskMixin>("DomainTaskMixin");
 export interface DomainTaskMixin extends Entities.MixinEntity {
   Type: "DomainTaskMixin";
   prefix: string;
-  tfsLegacyId: string /*Guid*/ | null;
-  syncIntegration: SyncIntegrationEmbedded | null;
   labelTypes: Entities.MList<LabelTypeEntity>;
   addNewUsersAutomatically: boolean;
   hidePriority: boolean;
@@ -469,6 +474,7 @@ export namespace TaskMessage {
   export const LabelInUse: MessageKey = new MessageKey("TaskMessage", "LabelInUse");
   export const ThisLabelIsUsedIn0Tasks: MessageKey = new MessageKey("TaskMessage", "ThisLabelIsUsedIn0Tasks");
   export const DoYouStillWantToRemoveTheLabel: MessageKey = new MessageKey("TaskMessage", "DoYouStillWantToRemoveTheLabel");
+  export const TasksHaveChildren: MessageKey = new MessageKey("TaskMessage", "TasksHaveChildren");
 }
 
 export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");

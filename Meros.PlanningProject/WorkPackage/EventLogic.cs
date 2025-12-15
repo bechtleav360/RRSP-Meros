@@ -28,13 +28,10 @@ public static class EventLogic
             });
 
         EventGraph.Register();
-    }
 
-    public static void RegisterTypeCondition()
-    {
         DomainRoleLogic.RegisterDomain<EventEntity>(e => e.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-
     }
+
 
     public class EventGraph : Graph<EventEntity>
     {

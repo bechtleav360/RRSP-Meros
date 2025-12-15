@@ -35,6 +35,13 @@ export interface AgendaPointEmbedded extends Entities.EmbeddedEntity {
   description: string;
 }
 
+export const DomainProtocolMixin: Type<DomainProtocolMixin> = new Type<DomainProtocolMixin>("DomainProtocolMixin");
+export interface DomainProtocolMixin extends Entities.MixinEntity {
+  Type: "DomainProtocolMixin";
+  pushConfluence: PushConfluenceEmbedded | null;
+  emailTemplate: ProjectEmailTemplateEmbedded | null;
+}
+
 export const DomainRoleProtocolMixin: Type<DomainRoleProtocolMixin> = new Type<DomainRoleProtocolMixin>("DomainRoleProtocolMixin");
 export interface DomainRoleProtocolMixin extends Entities.MixinEntity {
   Type: "DomainRoleProtocolMixin";
@@ -138,13 +145,6 @@ export interface ProjectEmailTemplateEmbedded extends Entities.EmbeddedEntity {
   Type: "ProjectEmailTemplateEmbedded";
   meetingProtocolInternalEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity>;
   meetingProtocolExternalEmailTemplate: Entities.Lite<Templates.EmailTemplateEntity>;
-}
-
-export const ProjectProtocolMixin: Type<ProjectProtocolMixin> = new Type<ProjectProtocolMixin>("ProjectProtocolMixin");
-export interface ProjectProtocolMixin extends Entities.MixinEntity {
-  Type: "ProjectProtocolMixin";
-  pushConfluence: PushConfluenceEmbedded | null;
-  emailTemplate: ProjectEmailTemplateEmbedded | null;
 }
 
 export namespace ProjectProtocolOperation {

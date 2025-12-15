@@ -8,7 +8,7 @@ import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueri
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine, TypeContext } from '@framework/Lines';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
-import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity, MemberEntity, DomainParentEntity, AccessLevel } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -24,20 +24,37 @@ import { Lite, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entit
 import { ajaxGet } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
+import { AuthAdminClient } from '../../Framework/Extensions/Signum.Authorization/AuthAdminClient'
+import { AuthClient } from '../../Framework/Extensions/Signum.Authorization/AuthClient'
 
 export namespace StatusReportClient {  
   export let HasBilling: boolean;
-  
+
+  export async function hasDirectStatusReportAccess(domain: Lite<IDomainEntity>): Promise<boolean> {
+    var count = await Finder.getQueryValue(MemberEntity, [
+      { token: MemberEntity.token(a => a.user), value: AuthClient.currentUser() },
+      { token: MemberEntity.token(a => a.domain), value: domain },
+      {
+        token: MemberEntity.token(a => a.entity.role).mixin(DomainRoleStatusReportMixin).append(a => a.statusReport), operation: "DistinctTo", value: AccessLevel.value("None")
+      },
+    ]);
+
+    return count >= 1;
+  }
+
   export function start(options: { routes: RouteObject[], hasBilling: boolean }): void {
     HasBilling = options.hasBilling;
 
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
 
-    Navigator.addSettings(new EntitySettings(StatusReportEntity, a => {
-      if (ProgramEntity.isLite(a.domain) || PortfolioEntity.isLite(a.domain))
-        return import('./Templates/CombinedStatusReport');
-      else
-        return import('../Meros.StatusReport/Templates/StatusReport');
+    
+    Navigator.addSettings(new EntitySettings(StatusReportEntity, async a => {
+      if (ProgramEntity.isLite(a.domain) || PortfolioEntity.isLite(a.domain)) {
+        if (StatusReportEntity.typeInfo().minTypeAllowed != "None" || await hasDirectStatusReportAccess(a.domain))
+          return import('./Templates/CombinedStatusReport');
+      }
+
+      return import('../Meros.StatusReport/Templates/StatusReport');
     }, { modalSize: "xl", stickyHeader: true }));
 
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
@@ -115,6 +132,23 @@ export namespace StatusReportClient {
     });
 
     Finder.formatRules.push({
+      name: "DomainInfoProgress",
+      isApplicable: qt => qt.propertyRoute == "(StatusReport).OverallProgress.Progress",
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          const percentage = Math.round(cell * 100);
+          return cell ? <div className="progress" style={{ height: 18, width: 150 }} title={percentage.toString()}>
+            <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} style={{
+              fontSize: 12,
+              width: `${percentage}%`,
+              backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : '#2266ff'
+            }}>{percentage > 30 ? `${percentage}%` : null}</div>{percentage <= 30 ? <div style={{ marginLeft: 5 }}>{`${percentage}%`}</div> : null}
+          </div> : undefined
+        }, false, "centered-cell");
+      }
+    });
+
+    Finder.formatRules.push({
       name: "ProjectProgressStatusEmbedded",
       isApplicable: qt => qt.type.name == ProjectProgressStatusEmbedded.typeName,
       formatter: qt => {
@@ -159,6 +193,7 @@ export namespace StatusReportClient {
     statusReport?: StatusReportEntity;
     maxReportDate?: string;
     maxReport?: Lite<StatusReportEntity>;
+    isReportingChild: boolean;
   }
 
   export namespace Options {
@@ -170,11 +205,6 @@ export namespace StatusReportClient {
   }
 }
 
-export function getStatusColor(status: ProgressType | undefined): string {
-  return status == "Ok" ? "#6BB700" :
-    status == "Warning" ? "#FFAA44" :
-      status == "Danger" ? "#E4032E" : "white"
-}
 
 export interface ColorCircleProps extends React.HTMLAttributes<HTMLDivElement> {
   status: ProgressType | undefined;
@@ -192,7 +222,7 @@ export function ColorCircle({ status, inCombo,   ...props }: ColorCircleProps): 
       marginTop: inCombo ? "2px" : undefined,
       marginLeft: inCombo ? "auto" : undefined,
       marginRight: inCombo ? "auto" : undefined,
-      backgroundColor: getStatusColor(status),
+      backgroundColor: ProjectClient.getStatusColor(status),
       ...props.style
     }}
   />);
@@ -210,7 +240,7 @@ export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }): Re
           </div>
         </Tooltip>
       }>
-      <div style={{ display: "inline-block", color: getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
+      <div style={{ display: "inline-block", color: ProjectClient.getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
     </OverlayTrigger>
   );
 }
@@ -227,10 +257,10 @@ export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded, s
         </Tooltip>
       }>
       <div style={{ display: "inline-flex", alignItems: "center" }}>
-        <div style={{ color: getStatusColor(p.cell.status), marginRight: "4px", display: "flex" }}><FontAwesomeIcon aria-hidden={true} icon="circle" /></div>
+        <div style={{ color: ProjectClient.getStatusColor(p.cell.status), marginRight: "4px", display: "flex" }}><FontAwesomeIcon aria-hidden={true} icon="circle" /></div>
         <ProgressBar value={p.cell.progress} showPercentageInMessage={p.showPercentage ?? "P0"}
           containerHtmlAttributes={{ style: { width: "100px", height: "16px" } }}
-          progressHtmlAttributes={{ style: { fontSize: "10px", backgroundColor: getStatusColor(p.cell.status) } }}
+          progressHtmlAttributes={{ style: { fontSize: "10px", backgroundColor: ProjectClient.getStatusColor(p.cell.status) } }}
         />
       </div>
     </OverlayTrigger>

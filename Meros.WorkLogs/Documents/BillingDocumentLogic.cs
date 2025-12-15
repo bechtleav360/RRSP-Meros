@@ -1,14 +1,15 @@
 using Aspose.Pdf;
 using DocumentFormat.OpenXml.Wordprocessing;
-using Meros.Project.Orders;
 using Meros.Project;
+using Meros.Project.Orders;
+using Meros.Tasks;
+using Meros.WorkLogs;
+using Meros.WorkLogs.Scripts;
 using Signum.Authorization;
 using Signum.Files;
 using Signum.Mailing;
 using Signum.Word;
 using System.IO;
-using Meros.WorkLogs;
-using Meros.Tasks;
 
 namespace Meros.WorkLogs.Documents;
 
@@ -101,6 +102,9 @@ public static class BillingDocumentLogic
         BillingDocumentGraph.Register();
         FileTypeLogic.Register(BillingDocumentFileType.BillingDocument, billingDocumentFolder);
         FileTypeLogic.Register(BillingDocumentFileType.BillingDocumentWeak, billingDocumentWeak);
+
+        DomainRoleLogic.RegisterDomains<BillingDocumentEntity>(bd => bd.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
+        DomainRoleLogic.RegisterDomains<BillingDocumentFileEntity>(bd => bd.BillingDocument.Entity.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
     }
 
     public static FileContent CombineDocuments(List<Lite<BillingDocumentEntity>> documents)

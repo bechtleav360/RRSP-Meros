@@ -3,7 +3,7 @@ import { TypeContext, EntityStrip, EntityDetail, AutoLine } from '@framework/Lin
 import { SearchControl, SearchValueLine } from '@framework/Search'
 import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { getMixin } from '@framework/Signum.Entities';
-import { ProjectStakeholderMixin, StakeholderEntity, StakeholderStrategyEmbedded } from '../Meros.Stakeholder';
+import { DomainStakeholderMixin, StakeholderEntity, StakeholderStrategyEmbedded } from '../Meros.Stakeholder';
 import { Finder } from '@framework/Finder'
 
 export default function StakeholderMixin(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | null {
@@ -14,7 +14,7 @@ export default function StakeholderMixin(p: { ctx: TypeContext<ProjectEntity> })
     return null;
 
   return (
-    <EntityDetail ctx={ctx.subCtx(ProjectStakeholderMixin).subCtx(p => p.stakeholderStrategies)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
+    <EntityDetail ctx={ctx.subCtx(DomainStakeholderMixin).subCtx(p => p.stakeholderStrategies)} avoidFieldSet onChange={() => ctx.frame?.frameComponent.forceUpdate()}
       getComponent={rctx => {
         return (
           <div style={{ overflowX: 'hidden' }}>

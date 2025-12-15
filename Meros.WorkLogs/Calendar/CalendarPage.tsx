@@ -19,7 +19,7 @@ import { Navigator } from '@framework/Navigator'
 import * as AppContext from '@framework/AppContext'
 import { hoursToDuration } from '../Templates/DurationLine'
 import { renderWorkLocationIcon } from '../Templates/WorkLog'
-import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState, UserWorkLogMixin } from '../Meros.WorkLogs'
+import { CalendarModelEntiy, WorkLocationLogEntity, WorkLocationLogOperation, WorkLocationLogMessage, WorkLogEntity, WorkLogMessage, UserDayStateEntity, UserDayStateOperation, DayLogWarning, WorklogPermission, WorkLocation, WorkLogState, UserWorkLogMixin, WorkLogUserOperation } from '../Meros.WorkLogs'
 import { WorkLogsClient, RenderWorkLogState, getOrderPositionTypeToColor } from '../WorkLogsClient'
 import { BillingDocumentEntity } from '../Documents/Meros.WorkLogs.Documents'
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders'
@@ -89,6 +89,7 @@ export default function CalendarPage(): React.JSX.Element {
       queryName: UserEntity,
       filterOptions: filterOperation ? [
         { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: "Deactivated" },
+        { token: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(a => a.contract?.entity?.averageWorkDay), operation: 'GreaterThan', value: 0 },
         { token: UserEntity.token(a => a.id), operation: filterOperation, value: filterValue }
       ] : [],
       orderOptions: [{ token: UserEntity.token(a => a.id), orderType }],
@@ -399,6 +400,9 @@ function CalendarTable(p: {
                   var workLocation = p.workLocationLogs?.[dayFormatted]?.workLocation;
                   var canNotSetOlderThanTwoWeek = WorkLocationLogEntity.typeInfo().minTypeAllowed == "None" && day < DateTime.now().startOf('day').plus({ day: -13 });
                   var dayState = p.dayStates?.[dayFormatted];
+
+                  var canNotLock = dayState?.exceedsConsecutiveTime && dayState.userDayState?.locked != true;
+
                   return (
                     <td className={cellStyle(day)} data-day={dayFormatted}
                       onClick={() => setDaySelected(day)} onDoubleClick={() => handleDoubleClick(day)} key={monday.weekNumber.toString() + "_" + wd.toString()} >
@@ -423,9 +427,9 @@ function CalendarTable(p: {
                                 dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null ? WorkLogMessage.UnlockTheDay.niceToString() :
                                   dayState?.userDayState?.locked ? WorkLogMessage.UnlockTheDay.niceToString() : WorkLogMessage.LockTheDay.niceToString()}
 
-                              onClick={dayState?.exceedsConsecutiveTime ? undefined : e => handleLockDayClick(e, day)}
+                              onClick={canNotLock ? undefined : e => handleLockDayClick(e, day)}
                               onDoubleClick={e => { e.stopPropagation() }}
-                              style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: dayState?.exceedsConsecutiveTime ? 'not-allowed' : undefined }}
+                              style={{ width: "20px", display: "inline-block", textAlign: "center", cursor: canNotLock ? 'not-allowed' : undefined }}
                             >
                               <FontAwesomeIcon aria-hidden={true} icon={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "lock" : "lock-open"}
                                 color={(dayState?.userDayState == null && day.weekday >= 6 && p.workingLogs?.[dayFormatted] == null) || dayState?.userDayState?.locked ? "var(--bs-body-color)" : "var(--bs-warning)"} />

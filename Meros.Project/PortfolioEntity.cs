@@ -8,6 +8,8 @@ public class PortfolioEntity : Entity, IDomainEntity
     [StringLengthValidator(Max = 100), UniqueIndex]
     public string Name { get; set; }
 
+    public DomainState State { get; set; }
+
     public PortfolioType Type { get; set; }
 
     public Lite<PortfolioEntity>? ParentPortfolio { get; set; }
@@ -56,6 +58,8 @@ public class PortfolioEntity : Entity, IDomainEntity
 [AutoInit]
 public static class PortfolioOperation
 {
+    public static readonly ExecuteSymbol<PortfolioEntity> Archive;
+    public static readonly ExecuteSymbol<PortfolioEntity> Reactivate;
     public static readonly ExecuteSymbol<PortfolioEntity> Save;
     public static readonly DeleteSymbol<PortfolioEntity> Delete;
 }
@@ -87,62 +91,6 @@ public class DescriptiveItemEmbedded : EmbeddedEntity
     public string? Description { get; set; }
 }
 
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class PortfolioMemberEntity : Entity
-{
-    public Lite<PortfolioEntity> Portfolio { get; set; }
-    public Lite<UserEntity> User { get; set; }
-    public Lite<DomainRoleEntity> Role { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User} - {Portfolio} - {Role}");
-}
-
-[AutoInit]
-public static class PortfolioMemberOperation
-{
-    public static readonly ExecuteSymbol<PortfolioMemberEntity> Save;
-    public static readonly DeleteSymbol<PortfolioMemberEntity> Delete;
-}
-
-[EntityKind(EntityKind.Main, EntityData.Master)]
-public class ProgramEntity : Entity, IDomainEntity
-{
-    [UniqueIndex]
-    [StringLengthValidator(Min = 3, Max = 100)]
-    public string Name { get; set; }
-
-    public Lite<UserEntity>? Manager { get; set; }
-
-    public ProjectPhase? Phase { get; set; }
-
-    public DateOnly? PlannedStartDate { get; set; }
-
-    public DateOnly? PlannedEndDate { get; set; }
-
-    public Lite<PortfolioEntity>? Portfolio { get; set; }
-
-    public decimal AverageDailyRate { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => Name);
-
-    protected override bool IsPropertyReadonly(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(Portfolio))
-            return true;
-
-        return base.IsPropertyReadonly(pi);
-    }
-}
-
-[AutoInit]
-public static class ProgramOperation
-{
-    public static readonly ExecuteSymbol<ProgramEntity> Save;
-    public static readonly DeleteSymbol<ProgramEntity> Delete;
-}
-
 public enum PortfolioType
 {
     Portfolio,
@@ -153,6 +101,12 @@ public enum PortfolioQuery
 {
     PortfolioProjectStatusReports,
     Domains,
+    DomainChildren,
+}
+
+public enum ProgramMessage
+{ 
+    ActivePrograms,
 }
 
 public enum PortfolioMessage
@@ -170,7 +124,8 @@ public enum PortfolioMessage
     ProgramModuleIsNotUsableInProjectDomain,
     PortfolioModuleIsOnlyUsableInPortfolioDomain,
     StartDate,
-    EndDate
+    EndDate,
+    ActivePortfolios
 }
 
 public class PortfolioLiteModel : ModelEntity
@@ -245,4 +200,18 @@ public static class DomainParentOperation
 {
     public static readonly ExecuteSymbol<DomainParentEntity> Save;
     public static readonly DeleteSymbol<DomainParentEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class DomainReportingParentEntity : Entity
+{
+    public Lite<IDomainEntity> Child { get; set; }
+    public Lite<IDomainEntity> Parent { get; set; }
+}
+
+[AutoInit]
+public static class DomainReportingParentOperation
+{
+    public static readonly ExecuteSymbol<DomainReportingParentEntity> Save;
+    public static readonly DeleteSymbol<DomainReportingParentEntity> Delete;
 }

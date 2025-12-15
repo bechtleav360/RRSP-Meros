@@ -17,7 +17,6 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     [NotNullValidator(DisabledInModelBinder = true)]
     public Lite<UserEntity> CreatedBy { get; set; }
 
-    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     [StringLengthValidator(Max = 10), HiddenProperty]
@@ -384,7 +383,8 @@ public enum TaskMessage
     [Description("This label is used in {0} task(s)")]
     ThisLabelIsUsedIn0Tasks,
     [Description("Do you still want to remove the label?")]
-    DoYouStillWantToRemoveTheLabel
+    DoYouStillWantToRemoveTheLabel,
+    TasksHaveChildren,
 }
 
 public enum NotificationType

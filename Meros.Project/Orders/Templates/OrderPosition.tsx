@@ -10,8 +10,8 @@ import SelectorModal from '@framework/SelectorModal';
 import { Modal } from 'react-bootstrap';
 import { IModalProps, openModal } from '@framework/Modals';
 import { ExternalBillableConceptEntity, OrderProjectEntity, OrderMessage, OrderPositionEntity } from '../Meros.Project.Orders';
-import StackedProgressBar from '../../../Meros.Project/Templates/StackedProgressBar';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import StackedProgressBar from '../../Templates/StackedProgressBar';
 
 export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity> }): React.JSX.Element {
   const ctx = p.ctx;

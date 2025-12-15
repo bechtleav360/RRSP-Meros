@@ -15,7 +15,6 @@ public class ProtocolPointEntity : Entity
     }
 
     [NotNullValidator(DisabledInModelBinder = true)]
-    [ImplementedBy(typeof(ProjectEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
     public Lite<MeetingProtocolEntity>? MeetingProtocol { get; set; }

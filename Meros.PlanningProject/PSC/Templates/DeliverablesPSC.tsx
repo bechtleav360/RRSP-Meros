@@ -13,6 +13,8 @@ import DeliverablesChart from './DeliverablesChart'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
+import { SearchValueLine } from '@framework/Search';
+import { ProjectWorkPackageEntity } from '../../WorkPackage/Meros.PlanningProject.WorkPackage';
 
 
 export default function DeliverablesPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -83,7 +85,7 @@ export default function DeliverablesPSC(p: { domain: Lite<IDomainEntity>, innerR
           </div>
         </div>
         <div className="row">
-          <div className="col-sm-6">
+          <div className="col-sm-4">
             <EntityLine ctx={ctx.subCtx(g => g.parent)}
               itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'clip' } }}
               findOptions={{
@@ -96,8 +98,17 @@ export default function DeliverablesPSC(p: { domain: Lite<IDomainEntity>, innerR
                 ]
               }} />
           </div>
-          <div className="col-sm-6">
+          <div className="col-sm-4">
             <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.domain} />
+          </div>
+          <div className="col-sm-4">
+            {!ctx.value.isNew && <SearchValueLine ctx={ctx} label={() => ProjectWorkPackageEntity.nicePluralName()}
+              searchControlProps={{ create: false }}
+              findOptions={{
+                queryName: ProjectWorkPackageEntity,
+                filterOptions: [{ token: ProjectWorkPackageEntity.token(g => g.entity.deliverables).any(), value: ctx.value, frozen: true }]
+              }} 
+            />}          
           </div>
         </div>
         <HtmlEditorLine ctx={ctx.subCtx(g => g.description)}

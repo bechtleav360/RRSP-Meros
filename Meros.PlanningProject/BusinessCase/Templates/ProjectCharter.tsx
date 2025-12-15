@@ -186,7 +186,7 @@ export default function ProjectCharter(p: { ctx: TypeContext<CharterEntity> }): 
                 label={ProjectCharterMessage.ExpectedTotalCosts.niceToString()}
                 findOptions={{
                   queryName: OrderPositionEntity,
-                  filterOptions: [{ token: OrderPositionEntity.token(op => op.order.entity!.projects).any(), value: ctx.value.domain }],
+                  filterOptions: [{ token: OrderPositionEntity.token(op => op.order.entity!.domains).any(), value: ctx.value.domain }],
                   groupResults: true
                 }}
                 valueToken={OrderPositionEntity.token(op => op.entity.totalPrice).sum()}
