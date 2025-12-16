@@ -6,9 +6,9 @@ import { Constructor } from '@framework/Constructor'
 import { Operations, EntityOperationContext, EntityOperationSettings } from '@framework/Operations'
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
 import SelectorModal from '@framework/SelectorModal';
-import { AutoLine, TypeContext } from '@framework/Lines';
+import { AutoLine, CheckboxLine, TypeContext } from '@framework/Lines';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
-import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity, MemberEntity, DomainParentEntity, AccessLevel } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity, MemberEntity, DomainParentEntity, AccessLevel, DomainRoleEntity } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -67,7 +67,15 @@ export namespace StatusReportClient {
           readOnly={ctx.readOnly || !isPermissionAuthorized(SpecialUserQueryPermission.ChangeSpecialUserQuery)} />,
       ]);
     });
-  
+
+    Navigator.getSettings(DomainRoleEntity)!.overrideView((rep) => {
+      if (rep.ctx.value.level == 'Project')
+        return;
+      rep.insertAfterLine(dr => dr.onlyFor, ctx => [
+        <CheckboxLine ctx={ctx.subCtx(DomainRoleStatusReportMixin).subCtx(drm => drm.alertForNewChildStatusReport)} inlineCheckbox />,
+      ]);
+    });
+
     Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
       
       var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AddStatusReport);

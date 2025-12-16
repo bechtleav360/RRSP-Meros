@@ -12,6 +12,7 @@ import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Protocol from '../Meros.Protocol/Meros.Protocol'
+import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 
 export const CompletedActivityEmbedded: Type<CompletedActivityEmbedded> = new Type<CompletedActivityEmbedded>("CompletedActivityEmbedded");
@@ -41,6 +42,7 @@ export const DomainRoleStatusReportMixin: Type<DomainRoleStatusReportMixin> = ne
 export interface DomainRoleStatusReportMixin extends Entities.MixinEntity {
   Type: "DomainRoleStatusReportMixin";
   statusReport: Project.AccessLevel;
+  alertForNewChildStatusReport: boolean;
 }
 
 export const DomainStatusReportMixin: Type<DomainStatusReportMixin> = new Type<DomainStatusReportMixin>("DomainStatusReportMixin");
@@ -156,6 +158,14 @@ export namespace SpecialUserQueryPermission {
 export const SpecialUserQueryType: EnumType<SpecialUserQueryType> = new EnumType<SpecialUserQueryType>("SpecialUserQueryType");
 export type SpecialUserQueryType =
   "StatusReport";
+
+export namespace StatusReportAlert {
+  export const NewStatusReportIsCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "StatusReportAlert.NewStatusReportIsCreated");
+}
+
+export namespace StatusReportAlertMessage {
+  export const NewStatusReportForTargetIsAvailable: MessageKey = new MessageKey("StatusReportAlertMessage", "NewStatusReportForTargetIsAvailable");
+}
 
 export const StatusReportEntity: Type<StatusReportEntity> = new Type<StatusReportEntity>("StatusReport");
 export interface StatusReportEntity extends Entities.Entity {

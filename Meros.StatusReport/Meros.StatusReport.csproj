@@ -17,6 +17,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Alerts\Signum.Alerts.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Authorization\Signum.Authorization.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Files\Signum.Files.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Mailing\Signum.Mailing.csproj" />

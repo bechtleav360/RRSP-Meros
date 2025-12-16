@@ -2,6 +2,7 @@ using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Project.Orders;
 using Meros.Protocol;
+using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.AzureAD;
 using Signum.Files;
@@ -131,6 +132,8 @@ public static class StatusReportLogic
         QueryLogic.Expressions.Register((StatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
         QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Progress(), ProjectStatusReportMessage.Progress);
+
+        AlertLogic.RegisterAlertType(StatusReportAlert.NewStatusReportIsCreated, StatusReportAlertMessage.NewStatusReportForTargetIsAvailable);
 
         FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
 
@@ -306,6 +309,16 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 if (e.IsNew)
                 {
                     CalculateTimeAndCost(e);
+
+                    var parents = e.Domain.ReportingParents().ToList();
+                    if (e.Domain.Parent() != null)
+                        parents.Add(e.Domain.Parent()!);
+                    var members = Database.Query<MemberEntity>()
+                        .Where(m => parents.Contains(m.Domain) && m.Role.Entity.Mixin<DomainRoleStatusReportMixin>().AlertForNewChildStatusReport)
+                        .Select(m => m.User).ToList();
+
+                    foreach (var member in members)
+                        e.CreateAlert(StatusReportAlert.NewStatusReportIsCreated, recipient: member);
                 }
 
                 StatusReportLogic.FixIsLastEntity(e);
