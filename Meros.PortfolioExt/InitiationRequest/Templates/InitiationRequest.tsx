@@ -189,9 +189,9 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       <div className="pmflex-progress-container" style={{ marginRight: ctx.value.state == "Draft" ? "10%" : undefined }}>
         <WizardHeader currentIndex={currentStep - 1} values={Array.from(steps.values()).map(a => a.title)} onStepClick={(index) => goToStep(index + 1)} />
       </div>
-      {ctx.value.state == "Draft" && ctx.value.messageForManager && <div className="alert alert-warning mb-5">
-        <div className="pmflex-section-title text-warning">{ctx.niceName(a => a.messageForManager)}</div>
-        <div className="pmflex-section-description"><strong>{Navigator.renderLite(ctx.value.messageForManagerFrom!)}:</strong> {ctx.value.messageForManager}</div>
+      {ctx.value.state == "Draft" && ctx.value.messageForRequester && <div className="alert alert-warning mb-5">
+        <div className="pmflex-section-title text-warning">{ctx.niceName(a => a.messageForRequester)}</div>
+        <div className="pmflex-section-description"><strong>{Navigator.renderLite(ctx.value.messageForRequesterFrom!)}:</strong> {ctx.value.messageForRequester}</div>
       </div>
       }
 
