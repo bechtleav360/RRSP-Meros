@@ -99,7 +99,7 @@ public static class StatusReportLogic
 
 
         sb.Schema.EntityEvents<StatusReportEntity>().PreUnsafeDelete += query =>
-        {                
+        {
             var pairs = query.Select(psr => new { psr.Domain, psr.Customer }).Distinct().ToList();
 
             return new Disposable(() =>
@@ -144,7 +144,7 @@ public static class StatusReportLogic
             CanBeModified = true,
             CanExecute = e =>
             {
-                if(e.Domain is Lite<ProjectEntity> prj)
+                if (e.Domain is Lite<ProjectEntity> prj)
                 {
                     var psr = prj.RetrieveFromCache().LastStatusReport();
                     if (psr == null)
@@ -170,7 +170,7 @@ public static class StatusReportLogic
         DomainRoleLogic.RegisterDomain<StatusReportTemplateEntity>(srt => srt.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport);
         DomainRoleLogic.RegisterDomainByAutoParents<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport, compile: true);
     }
-    
+
 
     internal static void FixIsLast(Lite<IDomainEntity> domain, Lite<CustomerEntity>? customer)
     {
@@ -295,7 +295,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 TopRisksAndIssues = e.TopRisksAndIssues.Select(a => a.Clone()).ToMList(),
                 RecentMilestones = e.RecentMilestones.Select(a => a.Clone()).ToMList(),
 
-                LastImportantActivities = e.NextImportantActivities.Select(a =>  new CompletedActivityEmbedded { Activity = a.Activity, CompletedOn = a.TargetDate ?? Clock.Today }).ToMList(),
+                LastImportantActivities = e.NextImportantActivities.Select(a => new CompletedActivityEmbedded { Activity = a.Activity, CompletedOn = a.TargetDate ?? Clock.Today }).ToMList(),
                 PendingDecisions = e.PendingDecisions.Select(a => a.Clone()).ToMList(),
             },
         }.Register();
@@ -310,15 +310,18 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 {
                     CalculateTimeAndCost(e);
 
-                    var parents = e.Domain.ReportingParents().ToList();
-                    if (e.Domain.Parent() != null)
-                        parents.Add(e.Domain.Parent()!);
-                    var members = Database.Query<MemberEntity>()
-                        .Where(m => parents.Contains(m.Domain) && m.Role.Entity.Mixin<DomainRoleStatusReportMixin>().AlertForNewChildStatusReport)
-                        .Select(m => m.User).ToList();
+                    using (AuthLogic.Disable())
+                    {
+                        var parents = e.Domain.ReportingParents().ToList();
+                        if (e.Domain.Parent() != null)
+                            parents.Add(e.Domain.Parent()!);
+                        var members = Database.Query<MemberEntity>()
+                            .Where(m => parents.Contains(m.Domain) && m.Role.Entity.Mixin<DomainRoleStatusReportMixin>().AlertForNewChildStatusReport)
+                            .Select(m => m.User).ToList();
 
-                    foreach (var member in members)
-                        e.CreateAlert(StatusReportAlert.NewStatusReportIsCreated, recipient: member);
+                        foreach (var member in members)
+                            e.CreateAlert(StatusReportAlert.NewStatusReportIsCreated, recipient: member);
+                    }
                 }
 
                 StatusReportLogic.FixIsLastEntity(e);
