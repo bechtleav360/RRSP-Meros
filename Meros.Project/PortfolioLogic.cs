@@ -22,12 +22,11 @@ public static class PortfolioLogic
 
     [AutoExpressionField]
     public static IQueryable<ProgramEntity> ActivePrograms(this UserEntity e) =>
-        As.Expression(() => e.Domains().Where(d => d is ProgramEntity && ((ProgramEntity)d).State == DomainState.Active).Select(d => (ProgramEntity)d));
+        As.Expression(() => e.Domains().Where(d => d is ProgramEntity && d.State == DomainState.Active).Select(d => (ProgramEntity)d));
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> ActivePortfolios(this UserEntity e) =>
-        As.Expression(() => e.Domains().Where(d => d is PortfolioEntity && ((PortfolioEntity)d).State == DomainState.Active).Select(d => (PortfolioEntity)d));
-
+        As.Expression(() => e.Domains().Where(d => d is PortfolioEntity && d.State == DomainState.Active).Select(d => (PortfolioEntity)d));
 
     static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ChildrenExpression = (IDomainEntity p) =>
        Administrator.QueryDisableAssertAllowed<DomainParentEntity>().Where(a => a.Parent.Is(p)).Select(a => a.Child);
@@ -104,8 +103,6 @@ public static class PortfolioLogic
                 e.Parent,
             });
 
-
-
         RegisterEvents<ProjectEntity>(sb);
         RegisterEvents<ProgramEntity>(sb);
         RegisterEvents<PortfolioEntity>(sb);
@@ -128,8 +125,8 @@ public static class PortfolioLogic
             e.ForceIsAllowed = () => null;
         });
 
-        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), PortfolioMessage.ActivePortfolios);
-        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), ProgramMessage.ActivePrograms);
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), PortfolioMessage.ActivePortfolios);
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), ProgramMessage.ActivePrograms);
 
         ParentCache = sb.GlobalLazy(() => Database.Query<DomainParentEntity>().ToFrozenDictionaryEx(a => a.Child, a => a.Parent), new InvalidateWith(typeof(DomainParentEntity)));
         ChildrenCache = sb.GlobalLazy(() => ParentCache.Value.GroupBy(a=>a.Value, a=>a.Key).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainParentEntity)));

@@ -38,6 +38,11 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
   const user = AuthClient.currentUser();
   const [version, updateVersion] = useVersion(); 
 
+  Navigator.useEntityChanged(ProgramEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(TaskEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
+
   React.useEffect(() => {
     p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
   }, [p.partEmbedded]);
@@ -50,7 +55,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
     queryName: ProgramEntity,
     filterOptions: [
       { token: ProgramEntity.token(prg => prg.entity).expression("InvolvedUsers").any(), value: user },
-      { token: ProgramEntity.token(prg => prg.entity.state), operation: "IsIn", value: [DomainState.value("Active")] }
+      { token: ProgramEntity.token(prg => prg.entity.state), value: DomainState.value("Active") }
     ]
   }, {
     program: ProgramEntity.token(p => p.entity),

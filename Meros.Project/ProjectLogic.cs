@@ -68,8 +68,7 @@ public static class ProjectLogic
 
     [AutoExpressionField]
     public static IQueryable<ProjectEntity> ActiveProjects(this UserEntity e) =>
-        As.Expression(() => e.Domains().Where(d => d is ProjectEntity && ((ProjectEntity)d).State == DomainState.Active).Select(d => (ProjectEntity)d));
-    
+        As.Expression(() => e.Domains().Where(d => d is ProjectEntity && d.State == DomainState.Active).Select(d => (ProjectEntity)d));    
   
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>

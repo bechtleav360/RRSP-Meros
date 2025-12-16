@@ -48,9 +48,16 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
   const user = AuthClient.currentUser();
   const [version, updateVersion] = useVersion(); 
 
+  Navigator.useEntityChanged(ProjectEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(TaskEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(ProjectWorkPackageEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
+
   React.useEffect(() => {
     p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
   }, [p.partEmbedded]);
+
   const projectDashboard = Finder.useFetchLites({
     queryName: DashboardEntity,
     filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProjectEntity.typeName }]
@@ -60,7 +67,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
     queryName: ProjectEntity,
     filterOptions: [
       { token: ProjectEntity.token(prj => prj.entity).expression("InvolvedUsers").any(), value: user },
-      { token: ProjectEntity.token(prj => prj.entity.state), operation: "IsIn", value: [DomainState.value("Active")] }
+      { token: ProjectEntity.token(prj => prj.entity.state), value: DomainState.value("Active") }
     ]
   }, {
     project: ProjectEntity.token(p => p.entity),

@@ -38,6 +38,11 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
   const user = AuthClient.currentUser();
   const [version, updateVersion] = useVersion(); 
 
+  Navigator.useEntityChanged(PortfolioEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(TaskEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
+
   React.useEffect(() => {
     p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
   }, [p.partEmbedded]);
@@ -50,7 +55,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
     queryName: PortfolioEntity,
     filterOptions: [
       { token: PortfolioEntity.token(prg => prg.entity).expression("InvolvedUsers").any(), value: user },
-      { token: PortfolioEntity.token(prg => prg.entity.state), operation: "IsIn", value: [DomainState.value("Active")] }
+      { token: PortfolioEntity.token(prg => prg.entity.state), value: DomainState.value("Active") }
     ]
   }, {
     portfolio: PortfolioEntity.token(p => p.entity),

@@ -54,7 +54,7 @@ public static class WorkPackageLogic
 
     [AutoExpressionField]
     public static IQueryable<ProjectWorkPackageEntity> Children(this ProjectWorkPackageEntity e) =>
-        As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(wp => !wp.Is(e) && wp.RouteId!.StartsWith(e.RouteId!)));
+        As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.ProjectPlan.Is(e.ProjectPlan) && !wp.Is(e) && wp.RouteId!.StartsWith(e.RouteId!)));
 
     [AutoExpressionField]
     public static bool HasChild(this ProjectWorkPackageEntity e) =>
