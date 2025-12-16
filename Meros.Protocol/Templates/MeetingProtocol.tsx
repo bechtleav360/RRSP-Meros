@@ -12,7 +12,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { classes } from '@framework/Globals';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import { ExternalMemberEntity, ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
+import { ExternalMemberEntity, ProjectEntity, MemberEntity, IDomainMember } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import OutlookEventSelectorModal from './OutlookEventSelectorModal';
@@ -21,6 +21,9 @@ import { useSignalRConnection } from '../../../Framework/Signum/React/useSignalR
 import { ProtocolPointTable } from './ProtocolPointTable';
 import { IHasChanges } from '../../../Framework/Signum/React/TypeContext';
 import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { Navigator } from '../../../Framework/Signum/React/Navigator';
+import Member from '../../Meros.Project/Templates/Member';
 
 
 export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEntity>, initiallyFocused?: Lite<ProtocolPointEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -147,7 +150,29 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
         </div>
       </div>
 
-      <EntityTable ctx={ctx.subCtx(p => p.participants)} columns={[
+      <EntityTable ctx={ctx.subCtx(p => p.participants)}
+        label={<span>
+          {MeetingProtocolEntity.nicePropertyName(mp => mp.participants)}
+          {ctx.value.domain && <LinkButton className='ms-2 sf-inline-button' title={MemberEntity.nicePluralName()} onClick={async e => {
+            var lites = await Finder.findMany<MemberEntity>({
+              queryName: MemberEntity,
+              filterOptions: [
+                { token: MemberEntity.token(m => m.domain), value: ctx.value.domain },
+                { token: MemberEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.participants.map(m => m.element.member) }
+              ]
+            });
+            if (!lites || lites.length == 0)
+              return;
+            var members = await Finder.fetchEntities({
+              queryName: MemberEntity,
+              filterOptions: [{ token: MemberEntity.token(m => m.entity), operation: 'IsIn', value: lites }]
+            });
+            members?.forEach(m => ctx.value.participants.push(newMListElement<ParticipantEmbedded>(ParticipantEmbedded.New({ member: m, state: 'Present' }))));
+            ctx.value.modified = true;
+            forceUpdate();
+          }}><FontAwesomeIcon icon='magnifying-glass' /></LinkButton>}
+        </span>}
+        columns={[
         {
           property: p => p.member,
           template: (ectx, row) => <MemberLine ctx={ectx.subCtx(p => p.member)} project={ctx.value.domain}
