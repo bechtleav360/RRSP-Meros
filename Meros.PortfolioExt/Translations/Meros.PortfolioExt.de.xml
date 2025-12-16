@@ -99,8 +99,8 @@
     <Member Name="IsLast" Description="Ist letzte" />
     <Member Name="LegalBasis" Description="Rechtsgrundlage" />
     <Member Name="Manager" Description="Manager" />
-    <Member Name="MessageForManager" Description="Nachricht an Manager/in" />
-    <Member Name="MessageForManagerFrom" Description="Nachricht an Manager/in von" />
+    <Member Name="MessageForRequester" Description="Nachricht an Antragssteller" />
+    <Member Name="MessageForRequesterFrom" Description="Nachricht an Antragssteller von" />
     <Member Name="OrganizationUnit" Description="Organisation / Einheit" />
     <Member Name="Outcomes" Description="Ergebnisse" />
     <Member Name="Owner" Description="Eigentümer" />
@@ -352,7 +352,7 @@
     <Member Name="HighLevel" Description="High level" />
     <Member Name="ImpactPlaceholder" Description="Beschreiben Sie auf übergeordneter Ebene aus der internen Perspektive der Organisation die Auswirkungen, welche die derzeitige Situation und/oder die angestrebte Lösung haben wird (Auswirkungen auf Prozesse, Mitarbeiter, Kultur) und wie sich die Situation und/oder die Lösung auf die externen Stakeholderinnen und Stakeholder der Organisation auswirken kann." />
     <Member Name="InitiatorPlaceholder" Description="Die Organisation, die das Projekt finanziert und der Hauptnutzenträger der Ergebnisse des Projekts ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des Projekts, die Projekteignerin bzw. den Projekteigner (PO)." />
-    <Member Name="IsThereAnyInformationYouWouldLikeToShareWithTheManager" Description="Gibt es Informationen, die Sie mit dem Manager teilen möchten?" />
+    <Member Name="IsThereAnyInformationYouWouldLikeToShareWithTheRequester" Description="Gibt es Informationen, die Sie mit dem Antragssteller teilen möchten?" />
     <Member Name="LegalBasisPlaceholder" Description="Benennen Sie, falls vorhanden, die Rechtsgrundlage für den Projektinitiierungsantrag. Stellen Sie die Verbindung zu den strategischen Zielen der Organisation dar. Kann in Form einer Weisung durch die Behörden- oder Geschäftsleitung der Organisation vorliegen." />
     <Member Name="Manager" Description="Manager" />
     <Member Name="Next" Description="Weiter" />

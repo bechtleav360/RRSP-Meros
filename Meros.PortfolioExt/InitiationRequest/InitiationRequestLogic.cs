@@ -336,9 +336,9 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
             CanBeModified = true,
             Execute = (e, args) =>
             {
-                e.MessageForManager = args.TryGetArgC<string>();
-                if (e.MessageForManager != null)
-                    e.MessageForManagerFrom = UserEntity.Current;
+                e.MessageForRequester = args.TryGetArgC<string>();
+                if (e.MessageForRequester != null)
+                    e.MessageForRequesterFrom = UserEntity.Current;
 
                 e.State = InitiationRequestState.Draft;
             },

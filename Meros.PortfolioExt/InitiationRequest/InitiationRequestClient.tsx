@@ -82,8 +82,8 @@ export namespace InitiationRequestClient {
       outline: true,
       commonOnClick: async oc => {
         var message = await AutoLineModal.show({
-          message: ProjectInitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheManager.niceToString(),
-          propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.messageForManager),
+          message: ProjectInitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheRequester.niceToString(),
+          propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.messageForRequester),
         });
         return oc.defaultClick(message);
       }

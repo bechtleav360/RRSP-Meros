@@ -83,8 +83,8 @@ public class InitiationRequestEntity : Entity
 
 
     [StringLengthValidator(MultiLine = true)]
-    public string? MessageForManager { get; set; }
-    public Lite<UserEntity>? MessageForManagerFrom { get; set; }
+    public string? MessageForRequester { get; set; }
+    public Lite<UserEntity>? MessageForRequesterFrom { get; set; }
 
     [PreserveOrder, NoRepeatValidator, BindParent]
     public MList<InitiationRequestCustomPropertyEmbedded> CustomProperties { get; set; } = new MList<InitiationRequestCustomPropertyEmbedded>();
@@ -346,8 +346,8 @@ public enum ProjectInitiationMessage
     NoParentDomainSelected,
     NoCustomProperties,
     PleaseSelectTheParentDomainToRevealTheCustomProperties,
-    [Description("Is there any information you would like to share with the manager?")]  
-    IsThereAnyInformationYouWouldLikeToShareWithTheManager,
+    [Description("Is there any information you would like to share with the requester?")]  
+    IsThereAnyInformationYouWouldLikeToShareWithTheRequester,
 }
 
 public class InitiationRequestCustomPropertyEmbedded : EmbeddedEntity
