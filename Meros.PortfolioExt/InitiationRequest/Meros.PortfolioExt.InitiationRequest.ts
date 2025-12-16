@@ -94,7 +94,7 @@ export namespace InitiationRequestOperation {
   export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
   export const Save : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Request");
-  export const BackToManager : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.BackToManager");
+  export const BackToRequester : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.BackToRequester");
   export const Rollback : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Rollback");
   export const StartEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.StartEvaluation");
   export const FinishEvaluation : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.FinishEvaluation");

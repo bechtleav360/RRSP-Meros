@@ -133,7 +133,7 @@
   </Type>
   <Type Name="InitiationRequestOperation">
     <Member Name="Approve" Description="Genehmigen" />
-    <Member Name="BackToManager" Description="Zurück zum Manager" />
+    <Member Name="BackToRequester" Description="Zurück zum Antragssteller" />
     <Member Name="CreateInitiationRequestFromProgram" Description="Initiierungsanforderung aus Programm erstellen" />
     <Member Name="CreateInitiationRequestFromProject" Description="Erstellen einer Initiierungsanforderung aus dem Projekt" />
     <Member Name="Decline" Description="Ablehnen" />

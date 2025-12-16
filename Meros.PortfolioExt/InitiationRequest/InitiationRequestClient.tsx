@@ -75,7 +75,7 @@ export namespace InitiationRequestClient {
       color: 'warning',
     }));
 
-    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.BackToManager, {
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.BackToRequester, {
       hideOnCanExecute: true,
       icon: <FontAwesomeIcon icon='paper-plane' flip={"horizontal"} className="fa-fw icon" />,
       color: 'warning',

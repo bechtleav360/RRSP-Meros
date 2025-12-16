@@ -326,7 +326,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
             },
         }.Register();
 
-        new Execute(InitiationRequestOperation.BackToManager)
+        new Execute(InitiationRequestOperation.BackToRequester)
         {
             FromToStates =
             {
