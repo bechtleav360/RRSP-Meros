@@ -17,11 +17,8 @@ export default function ProjectTask(p: { ctx: TypeContext<ProjectEntity> }): Rea
         findOptions={{ queryName: BoardEntity, filterOptions: [{ token: BoardEntity.token(a => a.domain), value: ctx.value }] }}
         create={syncMixin?.syncIntegration == null}
     />
-    <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-      findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.domain), value: ctx.value }] }}
-    />
-    <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-      findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value }] }}
+      <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
+        findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value }], includeDefaultFilters: false }}
         create={syncMixin?.syncIntegration == null}
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}

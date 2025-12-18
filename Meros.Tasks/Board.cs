@@ -19,11 +19,26 @@ public class BoardEntity : Entity
     [UniqueIndex]
     public string? JiraLegacyId { get; set; }
 
+    [Ignore, QueryableProperty]
     [NoRepeatValidator, PreserveOrder]
-    public MList<Lite<ColumnEntity>> Columns { get; set; } = new MList<Lite<ColumnEntity>>();
+    public MList<ColumnEntity> Columns { get; set; } = new MList<ColumnEntity>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Domain} > {Name}");
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(Columns))
+        {
+            if(!Columns.Where(c => c.TaskState == TaskState.Open).Any())
+                return BoardMessage.AtLeastForOneColumnTaskStateShouldBeSetTo0.NiceToString(TaskState.Open.NiceToString());
+
+            if (!Columns.Where(c => c.TaskState == TaskState.Done).Any())
+                return BoardMessage.AtLeastForOneColumnTaskStateShouldBeSetTo0.NiceToString(TaskState.Done.NiceToString());
+        }
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 public enum BoardState
@@ -31,7 +46,6 @@ public enum BoardState
     Active,
     Discarded,
 }
-
 
 [AutoInit]
 public static class BoardOperation
@@ -77,5 +91,7 @@ public enum BoardMessage
     AllTasks,
     BillableTasks,
     NotBillableTasks,
-    Close
+    Close,
+    [Description("At least for one column task state should be set to {0}")]
+    AtLeastForOneColumnTaskStateShouldBeSetTo0
 }

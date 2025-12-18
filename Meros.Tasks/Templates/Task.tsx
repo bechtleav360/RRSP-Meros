@@ -48,9 +48,9 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
 
   const dueDateState = Finder.useInDB(p.ctx.value.dueDate == null ? null : p.ctx.value, TaskEntity.token(a => a.entity).expression<DueDateState>("DueDateState"), [p.ctx.value.ticks], { avoidReset: true });
 
-  const columns = Finder.useFetchLites({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.domain), value: p.ctx.value.domain }] }, []);
+  const columns = Finder.useFetchLites({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.board.entity!.domain), value: p.ctx.value.domain }] }, []);
 
-  var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Active" ? undefined : true });
+  var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Open" || p.ctx.value.state == 'InProgress' ? undefined : true});
 
   var ctx4 = ctx.subCtx({ labelColumns: 4 });
 
@@ -106,7 +106,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
           <Tabs id="appTabs">
             <Tab eventKey="basic" title="Basic" >
               <EntityLine ctx={ctx4.subCtx(t => t.domain)} readOnly={true} onChange={forceUpdate} />
-              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.domain), value: ctx.value.domain }] }}
+              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.board.entity!.domain), value: ctx.value.domain }] }}
                 extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && <LinkButton className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
                   e.preventDefault();
                   var newColumn = await SelectorModal.chooseLite(ColumnEntity, columns);
@@ -254,7 +254,7 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
       { token: TaskRelationshipEntity.token(a => a.toTask) },
       { token: TaskRelationshipEntity.token(a => a.toTask.entity?.state) },
       { token: TaskRelationshipEntity.token(a => a.toTask.entity?.column) },
-      { token: TaskRelationshipEntity.token(a => a.toTask.entity?.column?.archiveTasksOlderThan) },
+      { token: TaskRelationshipEntity.token(a => a.toTask.entity?.column?.taskState) },
     ],
     columnOptionsMode: "ReplaceAll",
     pagination: { mode: "All" },
@@ -314,7 +314,7 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
         task: row.columns[1] as Lite<TaskEntity>,
         state: row.columns[2] as TaskState,
         column: row.columns[3] as Lite<ColumnEntity>,
-        inDoneColumn: row.columns[4] != null,
+        inDoneColumn: row.columns[4] == TaskState.value('Done'),
       }))
     .orderBy(a => TaskRelationshipType.values().indexOf(a.key));
 
@@ -334,7 +334,7 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
       {groups.map(gr => <div key={gr.key}>
         <span className="lead" style={{ fontSize: "1.05rem" }}>{TaskRelationshipType.niceToString(gr.key)} {gr.elements.length > 1 ? `(${gr.elements.length})` : ""}</span>
         <ul className="task-rels">
-          {gr.elements.map(row => <li key={row.rel!.id} style={{ opacity: row.state == "ArchivedDiscarded" ? .5 : undefined }}>
+          {gr.elements.map(row => <li key={row.rel!.id} style={{ opacity: row.state == "Rejected" ? .5 : undefined }}>
             <input type="checkbox" disabled checked={row.state == "ArchivedDone" || row.inDoneColumn} className="form-check-input me-2" title={row.inDoneColumn ? getToString(row.column) : TaskState.niceToString(row.state)} style={{ pointerEvents: "initial" }} />
             <EntityLink className="task-link" lite={row.task} onNavigated={() => handleChanged()} />
             {!p.ctx.readOnly && <LinkButton className={classes("sf-line-button", "sf-remove")}

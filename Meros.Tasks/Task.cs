@@ -96,14 +96,14 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 
         if (pi.Name == nameof(Column))
         {
-            if (Column != null && !Column.Domain.Is(Domain))
+            if (Column != null && !Column.Board.RetrieveFromCache().Domain.Is(Domain))
                 return "Column belongs to another project";
 
-            return (pi, Column).IsSetOnlyWhen(State == TaskState.Active);
+            return (pi, Column).IsSetOnlyWhen(State != TaskState.Rejected && State != TaskState.ArchivedDone);
         }
 
         if(pi.Name == nameof(Order) && !Validator.InModelBinder)
-            return (pi, Order).IsSetOnlyWhen(State == TaskState.Active);
+            return (pi, Order).IsSetOnlyWhen(State != TaskState.Rejected && State != TaskState.ArchivedDone);
 
         if (pi.Name == nameof(Labels))
         {
@@ -114,7 +114,7 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 
         if(pi.Name == nameof(ArchivedOn))
         {
-            return (pi, ArchivedOn).IsSetOnlyWhen(State == TaskState.ArchivedDiscarded || State == TaskState.ArchivedDone);
+            return (pi, ArchivedOn).IsSetOnlyWhen(State == TaskState.Rejected || State == TaskState.ArchivedDone);
         }
 
         if(pi.Name == nameof(AssignedTo))
@@ -139,11 +139,12 @@ public enum DueDateState
 
 public enum TaskState
 {
-    Active,
+    Open,
+    InProgress,
+    Done,
     [Description("Archived (done)")]
     ArchivedDone,
-    [Description("Archived (discarded)")]
-    ArchivedDiscarded,
+    Rejected,
 }
 
 [AutoInit]
@@ -151,8 +152,7 @@ public static class TaskOperation
 {
     public static readonly ExecuteSymbol<TaskEntity> Save;
 
-    [Description("Archive (discarded)")]
-    public static readonly ExecuteSymbol<TaskEntity> ArchiveDiscard;
+    public static readonly ExecuteSymbol<TaskEntity> Reject;
  
     [Description("Archive (done)")]
     public static readonly ExecuteSymbol<TaskEntity> ArchiveDone;

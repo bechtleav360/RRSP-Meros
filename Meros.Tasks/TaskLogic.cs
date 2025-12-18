@@ -28,7 +28,7 @@ public static class TaskLogic
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this UserEntity u) =>
-        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.Active && t.Domain.Entity.State == DomainState.Active ));
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.InProgress && t.Domain.Entity.State == DomainState.Active ));
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
@@ -151,7 +151,7 @@ public static class TaskLogic
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> ActiveChildTasks(this TaskEntity e) =>
-        As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity).Where(t => t.State == TaskState.Active));
+        As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity).Where(t => t.State == TaskState.InProgress));
 
     [AutoExpressionField]
     public static TaskEntity? ParentTask(this TaskEntity e) =>
@@ -207,7 +207,7 @@ public static class TaskLogic
 
     public static void EnsureNotificationConfig(this Lite<TaskEntity> task, TaskState state, Lite<IDomainEntity> domain, Lite<ColumnEntity>? column, Lite<UserEntity>? user = null)
     {
-        if (state != TaskState.Active)
+        if (state != TaskState.InProgress)
             return;
 
         using (AuthLogic.Disable())
@@ -556,19 +556,20 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new ConstructFrom<ColumnEntity>(TaskOperation.CreateTaskFromColumn)
         {
-            ToStates = { TaskState.Active },
+            ToStates = { TaskState.Open, TaskState.InProgress, TaskState.Done },
             Construct = (c, args) => new TaskEntity
             {
                 Column = c,
-                Domain = c.Domain,
+                Domain = c.Board.RetrieveFromCache().Domain,
                 Title = args.TryGetArgC<string>()!,
+                State = c.TaskState,
             }.ExecuteDynamicScripts(TaskOperation.CreateTaskFromColumn.Symbol)
         }.Register();
 
         new ConstructFrom<TaskEntity>(TaskOperation.CreateTaskFromTask)
         {
             CanBeModified = true,
-            ToStates = { TaskState.Active },
+            ToStates = { TaskState.Open },
             Construct = (task, args) => new TaskEntity
             {
                 Domain = task.Domain,
@@ -582,8 +583,8 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
         {
             CanBeModified = true,
             CanBeNew = true,
-            FromStates = { TaskState.Active },
-            ToStates = { TaskState.Active },
+            FromStates = { TaskState.InProgress, TaskState.Open },
+            ToStates = { TaskState.InProgress, TaskState.Open },
             Execute = (t, args) =>
             {
                 if (t.IsNew)
@@ -697,10 +698,10 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
         }.Register();
 
 
-        new Execute(TaskOperation.ArchiveDiscard)
+        new Execute(TaskOperation.Reject)
         {
-            FromStates = { TaskState.Active },
-            ToStates = { TaskState.ArchivedDiscarded },
+            FromStates = { TaskState.InProgress, TaskState.Open },
+            ToStates = { TaskState.Rejected },
             CanExecute = e => e.Column!= null && e.Column.ArchiveTasksOlderThan == null ? null : TaskMessage.Column0ArchivesTasksAsDone.NiceToString(e.Column), 
             Execute = (t, _) =>
             {
@@ -720,7 +721,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 t.Column = null;
                 t.Order = null;
                 t.ArchivedOn = Clock.Now;
-                t.State = TaskState.ArchivedDiscarded;
+                t.State = TaskState.Rejected;
 
                 new TaskTransitionEntity
                 {
@@ -736,13 +737,13 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 UpdateTaskAssignedLog(t);
                 NotificationConfigLogic.DeleteAllConfigs(t.ToLite());
 
-                t.ExecuteDynamicScripts(TaskOperation.ArchiveDiscard.Symbol);
+                t.ExecuteDynamicScripts(TaskOperation.Reject.Symbol);
             }
         }.Register();
 
         new Execute(TaskOperation.ArchiveDone)
         {
-            FromStates = { TaskState.Active },
+            FromStates = { TaskState.InProgress },
             ToStates = { TaskState.ArchivedDone },
             CanExecute = e => e.Column != null && e.Column.ArchiveTasksOlderThan != null ? null : TaskMessage.Column0ArchivesTasksAsDiscarded.NiceToString(e.Column),
             Execute = (t, _) =>
@@ -775,11 +776,11 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Execute(TaskOperation.Reactivate)
         {
-            FromStates = { TaskState.ArchivedDiscarded, TaskState.ArchivedDone },
-            ToStates = { TaskState.Active },
+            FromStates = { TaskState.Rejected, TaskState.ArchivedDone },
+            ToStates = { TaskState.InProgress },
             Execute = (t, args) =>
             {
-                t.State = TaskState.Active;
+                t.State = TaskState.InProgress;
                 t.ArchivedOn = null;
                 t.Column = args.GetArg<Lite<ColumnEntity>>().RetrieveAndRemember();
                 t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
@@ -813,7 +814,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Delete(TaskOperation.Delete)
         {
-            FromStates = { TaskState.ArchivedDone, TaskState.ArchivedDiscarded, TaskState.Active },
+            FromStates = { TaskState.ArchivedDone, TaskState.Rejected, TaskState.InProgress },
             Delete = (t, _) =>
             {
                 t.ExecuteDynamicScripts(TaskOperation.Delete.Symbol);
@@ -836,7 +837,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Delete(TaskOperation.DeleteWithAlternative)
         {
-            FromStates = { TaskState.ArchivedDone, TaskState.ArchivedDiscarded, TaskState.Active },
+            FromStates = { TaskState.ArchivedDone, TaskState.Rejected, TaskState.InProgress },
             Delete = (t, args) =>
             {
                 var alternative = args.GetArg<Lite<TaskEntity>>();
@@ -869,8 +870,8 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Execute(TaskOperation.Move)
         {
-            FromStates = { TaskState.Active },
-            ToStates = { TaskState.Active },
+            FromStates = { TaskState.Open, TaskState.InProgress, TaskState.Done },
+            ToStates = { TaskState.Open, TaskState.InProgress, TaskState.Done },
             Execute = (t, args) =>
             {
                 var oldColumn = t.Column;
@@ -878,7 +879,8 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 var ops = args.GetArg<TaskMoveOptionsModel>();
 
-                t.Column = ops.Column.Retrieve();
+                t.Column = ops.Column.RetrieveFromCache();
+                t.State = t.Column.TaskState;
                 if(t.Column.AutomaticallyAssignTo != null && !t.AssignedTo.Is(t.Column.AutomaticallyAssignTo))
                 {
                     var oldAssigned = t.AssignedTo;

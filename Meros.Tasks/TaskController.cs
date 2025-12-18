@@ -22,17 +22,6 @@ public class TaskController : ControllerBase
         return history.Cast<object>().ToList();
     }
 
-    [HttpPost("api/firstColumn")]
-    public ColumnEntity? GetFirstColumn([FromBody, Required] Lite<IDomainEntity> proj)
-    {
-        return Database.Query<BoardEntity>().Where(b => b.Domain.Is(proj))
-            .OrderBy(a => a.State == BoardState.Active ? 0 : 1)
-            .SelectMany(a => a.Columns)
-            .Select(c => c.Entity)
-            .FirstOrDefault() ??
-            Database.Query<ColumnEntity>().Where(c => c.Domain.Is(proj)).FirstOrDefault();
-    }
-
     [HttpGet("api/syncState")]
     public SyncState? GetSyncState(int projectId)
     {
@@ -66,7 +55,7 @@ public class TaskController : ControllerBase
 
         if (target is Lite<ColumnEntity> col)
         {
-            var c = col.InDB(a => a.Domain);
+            var c = col.RetrieveFromCache().Board.RetrieveFromCache().Domain;
 
             var config = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is((Lite<Entity>)c) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
@@ -104,7 +93,7 @@ public class TaskController : ControllerBase
         var projConfig = Database.Query<NotificationConfigEntity>().Where(a => a.Target.Is((Lite<Entity>)board.Domain) && a.User.Is(UserEntity.Current)).SingleOrDefault();
 
         var columnConfigs = Database.Query<NotificationConfigEntity>()
-            .Where(a => board.Columns.Contains(a.Target) && a.User.Is(UserEntity.Current))
+            .Where(a => board.Columns.Any(c => c.Is(a.Target)) && a.User.Is(UserEntity.Current))
             .ToDictionary(a => ((Lite<ColumnEntity>)a.Target).Id, a => a.ReceiveNotifications);
 
         var defaultColumn = projConfig == null ? new WorkingNotificationResult() : new WorkingNotificationResult { ReceiveNotifications = projConfig.ReceiveNotifications };
@@ -125,7 +114,7 @@ public class TaskController : ControllerBase
         {
             var current = target switch
             {
-                Lite<ColumnEntity> c => c.InDB(a => a.Domain) is var p && (Database.Query<NotificationConfigEntity>().SingleOrDefault(a => a.Target.Is((Lite<Entity>)p) && a.User.Is(UserEntity.Current))?.ReceiveNotifications ?? false),
+                Lite<ColumnEntity> c => c.RetrieveFromCache().Board.RetrieveFromCache().Domain is var p && (Database.Query<NotificationConfigEntity>().SingleOrDefault(a => a.Target.Is((Lite<Entity>)p) && a.User.Is(UserEntity.Current))?.ReceiveNotifications ?? false),
                 Lite<TaskEntity> t => t.InDB(a => a.Domain) is var p && (Database.Query<NotificationConfigEntity>().SingleOrDefault(a => a.Target.Is((Lite<Entity>)p) && a.User.Is(UserEntity.Current))?.ReceiveNotifications ?? false),
                 _ => throw new UnexpectedValueException(target)
             };

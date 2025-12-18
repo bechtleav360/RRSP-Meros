@@ -7,7 +7,7 @@ import { SearchValue, EntityLink, FindOptions } from '@framework/Search'
 import { useAPIWithReload } from '@framework/Hooks'
 import { TasksClient } from '../TasksClient'
 import { getMixin, getToString, JavascriptMessage, liteKey, SearchMessage } from '@framework/Signum.Entities'
-import { Board } from './Board'
+import { BoardViewer } from './BoardViewer'
 import { BoardFilterModel } from '../Meros.Tasks'
 import { LabelCombo, ExtraLabelsStrip } from '../Templates/LabelBuilder'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
@@ -124,12 +124,12 @@ export default function BoardPage(): React.JSX.Element {
           </div>
         }
       </div>
-      <Board boardInfo={boardInfo} reloadBoardInfo={reloadBoardInfo} reloadNotificationConfig={reloadNotificationConfig} boardNotification={boardNotificationConfig} filter={bf} />
+      <BoardViewer boardInfo={boardInfo} reloadBoardInfo={reloadBoardInfo} reloadNotificationConfig={reloadNotificationConfig} boardNotification={boardNotificationConfig} filter={bf} />
       <p className="text-muted mt-2 text-center">
         {BoardMessage.ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23.niceToString()
           .formatHtml(
             getSearchValue(bf, boardInfo, "ArchivedDone", "success", reloadBoardInfo),
-            getSearchValue(bf, boardInfo, "ArchivedDiscarded", "warning", reloadBoardInfo),
+            getSearchValue(bf, boardInfo, "Rejected", "warning", reloadBoardInfo),
             hasFilters ? <strong>{BoardMessage.MachingTheFilters.niceToString()}</strong> : "",
             <EntityLink lite={boardInfo.domain} />
           )}

@@ -3,11 +3,18 @@ using Signum.Authorization;
 
 namespace Meros.Tasks;
 
-[EntityKind(EntityKind.Shared, EntityData.Master)]
-public class ColumnEntity : Entity
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class ColumnEntity : Entity, ICanBeOrdered
 {
-    [StringLengthValidator(Min = 2, Max = 100)]
+    [NotNullValidator(Disabled = true)] 
+    public Lite<BoardEntity> Board { get; set; }
+
+    [StringLengthValidator(Min = 2, Max = 100)]    
     public string Name { get; set; }
+
+    public TaskState TaskState { get; set; }
+
+    public int Order { get; set; }
 
     [UniqueIndex]
     public Guid? TfsLegacyId { get; set; }
@@ -18,9 +25,6 @@ public class ColumnEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string? LegacyWorkItemType { get; set; }
 
-    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity))]
-    public Lite<IDomainEntity> Domain { get; set; }
-
     [Unit("days"), Description("Archive (done) tasks older than")]
     public int? ArchiveTasksOlderThan { get; set; }
 
@@ -30,6 +34,19 @@ public class ColumnEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(TaskState) )
+        {
+            if(TaskState == TaskState.ArchivedDone)
+                return ValidationMessage._0IsNotAllowed.NiceToString(TaskState.ArchivedDone.NiceToString());
+            else if (TaskState == TaskState.Rejected)
+                return ValidationMessage._0IsNotAllowed.NiceToString(TaskState.Rejected.NiceToString());
+        }
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 [AutoInit]
@@ -39,3 +56,4 @@ public static class ColumnOperation
     public static readonly ExecuteSymbol<ColumnEntity> ArchiveAllTasks;
     public static readonly DeleteSymbol<ColumnEntity> Delete;
 }
+

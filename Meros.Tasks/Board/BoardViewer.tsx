@@ -33,7 +33,7 @@ import { KeyNames } from '@framework/Components'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 import { getContrastingTextColor } from '../Templates/Label'
 
-export function Board(p: {
+export function BoardViewer(p: {
   boardInfo: TasksClient.BoardInfo,
   filter: BoardFilterModel,
   boardNotification: TasksClient.BoardNotificationResult | undefined;

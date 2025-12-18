@@ -68,7 +68,7 @@ export interface BoardEntity extends Entities.Entity {
   domain: Entities.Lite<Project.IDomainEntity>;
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
-  columns: Entities.MList<Entities.Lite<ColumnEntity>>;
+  columns: Entities.MList<ColumnEntity>;
 }
 
 export const BoardFilterModel: Type<BoardFilterModel> = new Type<BoardFilterModel>("BoardFilterModel");
@@ -94,6 +94,7 @@ export namespace BoardMessage {
   export const BillableTasks: MessageKey = new MessageKey("BoardMessage", "BillableTasks");
   export const NotBillableTasks: MessageKey = new MessageKey("BoardMessage", "NotBillableTasks");
   export const Close: MessageKey = new MessageKey("BoardMessage", "Close");
+  export const AtLeastForOneColumnTaskStateShouldBeSetTo0: MessageKey = new MessageKey("BoardMessage", "AtLeastForOneColumnTaskStateShouldBeSetTo0");
 }
 
 export namespace BoardOperation {
@@ -113,11 +114,13 @@ export type BoardState =
 export const ColumnEntity: Type<ColumnEntity> = new Type<ColumnEntity>("Column");
 export interface ColumnEntity extends Entities.Entity {
   Type: "Column";
+  board: Entities.Lite<BoardEntity>;
   name: string;
+  taskState: TaskState;
+  order: number;
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
   legacyWorkItemType: string | null;
-  domain: Entities.Lite<Project.IDomainEntity>;
   archiveTasksOlderThan: number | null;
   assignedToMandatory: boolean;
   automaticallyAssignTo: Entities.Lite<Authorization.UserEntity> | null;
@@ -494,7 +497,7 @@ export interface TaskMoveProjectOptionsModel extends Entities.ModelEntity {
 
 export namespace TaskOperation {
   export const Save : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.Save");
-  export const ArchiveDiscard : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ArchiveDiscard");
+  export const Reject : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.Reject");
   export const ArchiveDone : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ArchiveDone");
   export const Reactivate : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.Reactivate");
   export const Delete : Operations.DeleteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.Delete");
@@ -537,9 +540,11 @@ export type TaskRelationshipType =
 
 export const TaskState: EnumType<TaskState> = new EnumType<TaskState>("TaskState");
 export type TaskState =
-  "Active" |
+  "Open" |
+  "InProgress" |
+  "Done" |
   "ArchivedDone" |
-  "ArchivedDiscarded";
+  "Rejected";
 
 export const TaskTransitionEntity: Type<TaskTransitionEntity> = new Type<TaskTransitionEntity>("TaskTransition");
 export interface TaskTransitionEntity extends Entities.Entity {
