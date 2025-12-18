@@ -413,17 +413,14 @@ public static class TaskLogic
             DomainServer.Start(sb.WebServerBuilder);
 
        
-        SynchronizationLogic.RegisterDomainWithFullSync<LabelEntity>(l => l.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
-        SynchronizationLogic.RegisterDomainWithFullSync<TaskEntity>(t => t.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<LabelEntity>(l => l.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        DomainRoleLogic.RegisterDomain<TaskEntity>(t => t.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Admin) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Admin));
-
-        if (MixinDeclarations.IsDeclared(typeof(ProjectEntity), typeof(DomainSynchronizationMixin))) 
-            TypeConditionLogic.Register(SyncCondition.FullSynchronization, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(SyncCondition.FullSynchronization) || tr.ToTask.Entity.InCondition(SyncCondition.FullSynchronization));
-        
-        SynchronizationLogic.RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        SynchronizationLogic.RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+      
+        DomainRoleLogic.RegisterDomain<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
     }
 
  

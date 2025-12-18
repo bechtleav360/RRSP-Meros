@@ -49,10 +49,6 @@ public static class WorkPackageLogic
             .FirstOrDefault());
 
     [AutoExpressionField]
-    public static WPSyncConfigurationEntity? WorkPackageSyncConfiguration(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<WPSyncConfigurationEntity>().Where(a => a.Project.Is(e) || a.Project == null).OrderByDescending(s => s.Project).FirstOrDefault());
-
-    [AutoExpressionField]
     public static IQueryable<ProjectWorkPackageEntity> Children(this ProjectWorkPackageEntity e) =>
         As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.ProjectPlan.Is(e.ProjectPlan) && !wp.Is(e) && wp.RouteId!.StartsWith(e.RouteId!)));
 
@@ -147,29 +143,7 @@ public static class WorkPackageLogic
                 e.Template
             });
 
-        sb.Include<WorkPackageSyncEntity>()
-              .WithSave(WorkPackageSyncOperation.Save)
-              .WithDelete(WorkPackageSyncOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Project,
-                  e.SyncTime
-              });
-
         QueryLogic.Expressions.Register((ProjectWorkPackageEntity e) => e.ReportTemplate());
-
-        sb.Include<WPSyncConfigurationEntity>()
-              .WithSave(WPSyncConfigurationOperation.Save)
-              .WithDelete(WPSyncConfigurationOperation.Delete)
-              .WithExpressionFrom((ProjectEntity prj) => prj.WorkPackageSyncConfiguration())
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Project
-              });
 
         FileTypeLogic.Register(WorkPackageFileType.ReportFile, workPackageReportFileFolder);
         FileTypeLogic.Register(WorkPackageFileType.Attachment, workPackageAttachmentFileFolder);
@@ -189,14 +163,6 @@ public static class WorkPackageLogic
                     .Set(wp => wp.EffectiveDuration, wp => WorkingDaysBetween(item.StartDate, item.EndDate))
                     .Execute();
                 }
-            },
-        }.Register();
-
-        new Graph<ProjectEntity>.Execute(ProjectWorkPackageOperation.SyncWorkPackages)
-        {
-            Execute = (e, args) =>
-            {
-                WorkPackageLogicHelpers.SyncWorkPackages(e, args);
             },
         }.Register();
 

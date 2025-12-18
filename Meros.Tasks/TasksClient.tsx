@@ -81,7 +81,6 @@ export namespace TasksClient {
         return lite.EntityType;
       }
     }));
-    Navigator.addSettings(new EntitySettings(SyncIntegrationEmbedded, t => import('./Templates/SyncIntegration')));
 
     Navigator.addSettings(new EntitySettings(DynamicTaskScriptEntity, t => import('./Templates/DynamicTaskScript')));
     Constructor.registerConstructor(DynamicTaskScriptEntity, props => DynamicTaskScriptEntity.New({
@@ -601,12 +600,7 @@ export namespace TasksClient {
     export function getWorkItemTypes(projectId: string | number): Promise<string[]> {
       return ajaxGet({ url: `/api/getWorkItemTypes?` + QueryString.stringify({ projectId }) });
     }
-  
-  
-    export function cancelSync(projectId: string | number): Promise<boolean> {
-      return ajaxPost({ url: `/api/cancelSync?` + QueryString.stringify({ projectId }) }, null);
-    }
-  
+   
     export function workingNotificationConfig(target: Lite<TaskEntity | ColumnEntity>): Promise<WorkingNotificationResult> {
       return ajaxPost({ url: `/api/workingNotificationConfig` }, target);
     }

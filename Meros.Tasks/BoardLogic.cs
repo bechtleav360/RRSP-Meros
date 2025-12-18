@@ -115,8 +115,8 @@ public static class BoardLogic
 
         BoardGraph.Register();
 
-        SynchronizationLogic.RegisterDomainWithFullSync<BoardEntity>(b => b.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
-        SynchronizationLogic.RegisterDomainWithFullSync<ColumnEntity>(c => c.Board.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        DomainRoleLogic.RegisterDomain<BoardEntity>(b => b.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        DomainRoleLogic.RegisterDomain<ColumnEntity>(c => c.Board.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
     }
 
     public static BoardEntity RetrieveFromCache(this Lite<BoardEntity> board)

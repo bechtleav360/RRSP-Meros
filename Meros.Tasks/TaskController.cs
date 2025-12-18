@@ -22,27 +22,6 @@ public class TaskController : ControllerBase
         return history.Cast<object>().ToList();
     }
 
-    [HttpGet("api/syncState")]
-    public SyncState? GetSyncState(int projectId)
-    {
-        if (SynchronizationLogic.CurrentSyncs.TryGetValue(Lite.Create<ProjectEntity>(projectId), out var state))
-            return state;
-
-        return null;
-    }
-
-    [HttpPost("api/cancelSync")]
-    public bool CancelSync(int projectId)
-    {
-        if (SynchronizationLogic.CurrentSyncs.TryGetValue(Lite.Create<ProjectEntity>(projectId), out var state))
-        {
-            state.CancellationTokenSource.Cancel();
-            return true;
-        }
-
-        return false;
-    }
-
     [HttpPost("api/workingNotificationConfig")]
     public WorkingNotificationResult GetWorkingNotificationConfig([FromBody, Required] Lite<Entity> target)
     {

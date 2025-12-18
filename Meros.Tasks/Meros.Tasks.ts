@@ -6,7 +6,6 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Eval from '../../Framework/Extensions/Signum.Eval/Signum.Eval'
@@ -15,12 +14,6 @@ import * as Processes from '../../Framework/Extensions/Signum.Processes/Signum.P
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 export interface IDynamicTaskScript {}
-
-export namespace AccessTokenTask {
-  export const TFS : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.TFS");
-  export const JIRA : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.JIRA");
-  export const GitLab : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.GitLab");
-}
 
 export namespace AttachmentAlert {
   export const AttachmentCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AttachmentAlert.AttachmentCreated");
@@ -160,12 +153,10 @@ export namespace CommentOperation {
 }
 
 export namespace DevelopmentProcess {
-  export const SyncProjects : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "DevelopmentProcess.SyncProjects");
   export const ArchiveTasks : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "DevelopmentProcess.ArchiveTasks");
 }
 
 export namespace DevelopmentTask {
-  export const SyncProjects : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.SyncProjects");
   export const ArchiveTasks : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.ArchiveTasks");
 }
 
@@ -173,13 +164,6 @@ export const DomainRoleTaskMixin: Type<DomainRoleTaskMixin> = new Type<DomainRol
 export interface DomainRoleTaskMixin extends Entities.MixinEntity {
   Type: "DomainRoleTaskMixin";
   tasks: Project.AccessLevel;
-}
-
-export const DomainSynchronizationMixin: Type<DomainSynchronizationMixin> = new Type<DomainSynchronizationMixin>("DomainSynchronizationMixin");
-export interface DomainSynchronizationMixin extends Entities.MixinEntity {
-  Type: "DomainSynchronizationMixin";
-  tfsLegacyId: string /*Guid*/ | null;
-  syncIntegration: SyncIntegrationEmbedded | null;
 }
 
 export const DomainTaskMixin: Type<DomainTaskMixin> = new Type<DomainTaskMixin>("DomainTaskMixin");
@@ -304,10 +288,6 @@ export type ProjectSynchronizationType =
   "JIRA" |
   "GITLAB";
 
-export namespace ProjectWorkingOperation {
-  export const Sync : Operations.ConstructSymbol_From<SynchronizationEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkingOperation.Sync");
-}
-
 export const SupervisedUserEntity: Type<SupervisedUserEntity> = new Type<SupervisedUserEntity>("SupervisedUser");
 export interface SupervisedUserEntity extends Entities.Entity {
   Type: "SupervisedUser";
@@ -318,23 +298,6 @@ export interface SupervisedUserEntity extends Entities.Entity {
 export namespace SupervisedUserOperation {
   export const Save : Operations.ExecuteSymbol<SupervisedUserEntity> = registerSymbol("Operation", "SupervisedUserOperation.Save");
   export const Delete : Operations.DeleteSymbol<SupervisedUserEntity> = registerSymbol("Operation", "SupervisedUserOperation.Delete");
-}
-
-export namespace SyncCondition {
-  export const FullSynchronization : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "SyncCondition.FullSynchronization");
-}
-
-export const SynchronizationEntity: Type<SynchronizationEntity> = new Type<SynchronizationEntity>("Synchronization");
-export interface SynchronizationEntity extends Entities.Entity {
-  Type: "Synchronization";
-  maxDate: string /*DateOnly*/;
-  transactionStart: string /*DateTime*/;
-  project: Entities.Lite<Project.ProjectEntity>;
-  numChanges: number | null;
-}
-
-export namespace SynchronizationMessage {
-  export const ApplicationConfigurationEntity: MessageKey = new MessageKey("SynchronizationMessage", "ApplicationConfigurationEntity");
 }
 
 export const SyncIntegrationEmbedded: Type<SyncIntegrationEmbedded> = new Type<SyncIntegrationEmbedded>("SyncIntegrationEmbedded");
@@ -569,11 +532,5 @@ export interface TeamMemberEntity extends Entities.Entity {
 export namespace TeamMemberOperation {
   export const Save : Operations.ExecuteSymbol<TeamMemberEntity> = registerSymbol("Operation", "TeamMemberOperation.Save");
   export const Delete : Operations.DeleteSymbol<TeamMemberEntity> = registerSymbol("Operation", "TeamMemberOperation.Delete");
-}
-
-export const UserSyncMixin: Type<UserSyncMixin> = new Type<UserSyncMixin>("UserSyncMixin");
-export interface UserSyncMixin extends Entities.MixinEntity {
-  Type: "UserSyncMixin";
-  legacyIds: Entities.MList<string /*Guid*/>;
 }
 

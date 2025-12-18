@@ -1,3 +1,4 @@
+using Meros.Project;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Files;
@@ -48,7 +49,7 @@ public static class CommentLogic
             return null;
         };
 
-        SynchronizationLogic.RegisterDomainWithFullSync<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
     }
 
     public class CommentGraph : Graph<CommentEntity>

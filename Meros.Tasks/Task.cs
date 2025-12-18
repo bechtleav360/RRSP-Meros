@@ -2,6 +2,8 @@ using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Processes;
+using Signum.Scheduler;
 using Signum.Utilities.Reflection;
 
 namespace Meros.Tasks;
@@ -466,4 +468,16 @@ public class DomainRoleTaskMixin : MixinEntity
 
         return base.PropertyValidation(pi);
     }
+}
+
+[AutoInit]
+public static class DevelopmentProcess
+{
+    public static readonly ProcessAlgorithmSymbol ArchiveTasks;
+}
+
+[AutoInit]
+public static class DevelopmentTask
+{
+    public static readonly SimpleTaskSymbol ArchiveTasks;
 }
