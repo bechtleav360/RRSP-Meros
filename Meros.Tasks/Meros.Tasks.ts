@@ -88,6 +88,10 @@ export namespace BoardMessage {
   export const NotBillableTasks: MessageKey = new MessageKey("BoardMessage", "NotBillableTasks");
   export const Close: MessageKey = new MessageKey("BoardMessage", "Close");
   export const AtLeastForOneColumnTaskStateShouldBeSetTo0: MessageKey = new MessageKey("BoardMessage", "AtLeastForOneColumnTaskStateShouldBeSetTo0");
+  export const _0TasksInPool: MessageKey = new MessageKey("BoardMessage", "_0TasksInPool");
+  export const Show: MessageKey = new MessageKey("BoardMessage", "Show");
+  export const Hide: MessageKey = new MessageKey("BoardMessage", "Hide");
+  export const AllTypes: MessageKey = new MessageKey("BoardMessage", "AllTypes");
 }
 
 export namespace BoardOperation {
@@ -377,6 +381,7 @@ export const TaskEntity: Type<TaskEntity> = new Type<TaskEntity>("Task");
 export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Task";
   creationDate: string /*DateTime*/;
+  createdFrom: Entities.Lite<Entities.Entity> | null;
   createdBy: Entities.Lite<Authorization.UserEntity>;
   domain: Entities.Lite<Project.IDomainEntity>;
   taskNumber: number;
@@ -471,6 +476,13 @@ export namespace TaskOperation {
   export const ChangeAssignedTo : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ChangeAssignedTo");
   export const ChangePriority : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ChangePriority");
   export const MigrateToExistingProject : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.MigrateToExistingProject");
+}
+
+export const TaskPoolFilterModel: Type<TaskPoolFilterModel> = new Type<TaskPoolFilterModel>("TaskPoolFilterModel");
+export interface TaskPoolFilterModel extends Entities.ModelEntity {
+  Type: "TaskPoolFilterModel";
+  search: string | null;
+  type: string | null;
 }
 
 export const TaskPriority: EnumType<TaskPriority> = new EnumType<TaskPriority>("TaskPriority");

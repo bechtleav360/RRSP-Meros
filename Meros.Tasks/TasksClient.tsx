@@ -671,6 +671,7 @@ export namespace TasksClient {
     priority?: TaskPriority;
     taskTicks: number;
     assignedToTicks?: number;
+    createdFrom?: Lite<Entity>;
     hashCode: number; //Calculated
   }
   
@@ -702,6 +703,7 @@ export namespace TasksClient {
     columns: Array<ColumnInfo>;
     complexTaskCreate: boolean;
     hidePriority: boolean;
+    taskPool: Array<TaskInfo>;
   }
   
   

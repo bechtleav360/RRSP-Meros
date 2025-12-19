@@ -151,7 +151,7 @@ public class ProtocolPointTypeEntity : Entity
     public bool IsDefault { get; set; }
 
     public bool RequiresDate { get; set; }
-
+    
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Name}");
 }

@@ -104,6 +104,7 @@ public static class TaskLogic
         .Select(a => a.File)
         .FirstOrDefault(),
         TaskTicks = t.Ticks,
+        CreatedFrom = t.CreatedFrom,
         AssignedToTicks = t.AssignedTo == null ? 0 : t.AssignedTo.Entity.Ticks,
     });
 
@@ -423,7 +424,28 @@ public static class TaskLogic
         DomainRoleLogic.RegisterDomain<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
     }
 
- 
+    public static TaskEntity CreateTask(this IEntity e, 
+        Lite<IDomainEntity> domain,
+        string title, 
+        string? description = null, 
+        Lite<UserEntity>? assignedTo = null, 
+        DateTime? dueDate = null,
+        TaskState? state = null, 
+        TaskPriority? priority = null)
+    {
+        return new TaskEntity
+        {
+            Domain = domain,
+            Title = title,
+            Description = description,
+            AssignedTo = assignedTo,
+            State = state ?? TaskState.Open,
+            DueDate = dueDate,
+            Priority = priority,
+            CreatedBy = UserEntity.Current,
+            CreatedFrom = (Lite<Entity>)e.ToLite(),
+        }.Execute(TaskOperation.Save);
+    }
 
     public static TaskEntity SetTaskNumberAndRoute(this TaskEntity t)
     {
@@ -653,11 +675,11 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     TaskLogic.CheckBudget?.Invoke(t);
 
                     t.EnsureNotificationConfig();
-                    var oldAssigned = t.InDB(a => a.AssignedTo);
+                    var oldData = t.InDB(a => new { a.AssignedTo, a.Column, Position = a.Column != null ? a.Column!.Tasks().Count(ct => ct.Order < a.Order) : (int?)null });
 
-                    if (oldAssigned.Is(t.AssignedTo))
+                    if (oldData.AssignedTo.Is(t.AssignedTo))
                     {
-                        if (oldAssigned != null && !oldAssigned.Is(UserEntity.Current))
+                        if (oldData.AssignedTo != null && !oldData.AssignedTo.Is(UserEntity.Current))
                         {
                             t.DeleteUnattendedAlerts(TaskAlert.YourTaskHasBeenModified, recipient: t.AssignedTo);
                             t.CreateAlert(TaskAlert.YourTaskHasBeenModified, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
@@ -671,7 +693,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     else
                     {
                         t.EnsureNotificationConfig(t.AssignedTo);
-                        ChangeAssignedToAlerts(t, oldAssigned);
+                        ChangeAssignedToAlerts(t, oldData.AssignedTo);
                     }
 
                     TaskLogic.BillableChange?.Invoke(t, args);
@@ -682,9 +704,9 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     {
                         Task = t.ToLite(),
                         User = UserEntity.Current,
-                        From = t.Column!.ToLite(),
-                        FromPosition = pos,
-                        To = t.Column!.ToLite(),
+                        From = oldData.Column?.ToLite(),
+                        FromPosition = oldData.Position,
+                        To = t.Column?.ToLite(),
                         ToPosition = pos,
                         NotificationType = NotificationType.Modified,
                     }.Save();
@@ -876,9 +898,9 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 var ops = args.GetArg<TaskMoveOptionsModel>();
 
-                t.Column = ops.Column.RetrieveFromCache();
-                t.State = t.Column.TaskState;
-                if(t.Column.AutomaticallyAssignTo != null && !t.AssignedTo.Is(t.Column.AutomaticallyAssignTo))
+                t.Column = ops.Column?.RetrieveFromCache();
+                t.State = t.Column?.TaskState ?? TaskState.Open;
+                if(t.Column?.AutomaticallyAssignTo != null && !t.AssignedTo.Is(t.Column.AutomaticallyAssignTo))
                 {
                     var oldAssigned = t.AssignedTo;
                     t.AssignedTo = t.Column.AutomaticallyAssignTo;
@@ -887,7 +909,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 }
 
                 if(ops.SetAsLastTask)
-                    t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
+                    t.Order = (t.Column?.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
                 else
                     SetOrder(t, ops);
 
@@ -895,9 +917,9 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 {
                     Task = t.ToLite(),
                     User = UserEntity.Current,
-                    From = oldColumn!.ToLite(),
+                    From = oldColumn?.ToLite(),
                     FromPosition = oldPosition,
-                    To = t.Column!.ToLite(),
+                    To = t.Column?.ToLite(),
                     ToPosition = Position(t),
                     NotificationType = NotificationType.Moved,
                 }.Save();
@@ -906,12 +928,12 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
                 {
-                    t.CreateAlert(TaskAlert.YourTaskHasBeenMoved, textArguments: new[] { t.Column.ToString() }, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
+                    t.CreateAlert(TaskAlert.YourTaskHasBeenMoved, textArguments: new[] { t.Column?.ToString() }, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
-                foreach (var user in t.ToLite().UsersToNotify(t.Domain, new[] { oldColumn?.ToLite(), t.Column.ToLite() }).Except(new[] { t.AssignedTo }))
+                foreach (var user in t.ToLite().UsersToNotify(t.Domain, new[] { oldColumn?.ToLite(), t.Column?.ToLite() }).Except(new[] { t.AssignedTo }))
                 {
-                    t.CreateAlert(TaskAlert.TaskHasBeenMoved, textArguments: new[] { t.Column.ToString() }, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
+                    t.CreateAlert(TaskAlert.TaskHasBeenMoved, textArguments: new[] { t.Column?.ToString() }, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 t.ExecuteDynamicScripts(TaskOperation.Move.Symbol, oldColumn);
@@ -1106,6 +1128,7 @@ public class TaskInfo
 
     public long TaskTicks;
     public long AssignedToTicks;
+    public Lite<Entity>? CreatedFrom;
 
     [JsonExtensionData]
     public Dictionary<string, object?> Extension { get; set; } = new Dictionary<string, object?>();

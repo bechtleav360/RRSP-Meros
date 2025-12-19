@@ -13,6 +13,9 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 {
     public DateTime CreationDate { get; set; } = Clock.Now;
 
+    [ImplementedBy()]
+    public Lite<Entity>? CreatedFrom { get; set; }
+
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
 
@@ -100,12 +103,10 @@ public class TaskEntity : Entity, ITextWithImagesEntity
         {
             if (Column != null && !Column.Board.RetrieveFromCache().Domain.Is(Domain))
                 return "Column belongs to another project";
-
-            return (pi, Column).IsSetOnlyWhen(State != TaskState.Rejected && State != TaskState.ArchivedDone);
         }
 
-        if(pi.Name == nameof(Order) && !Validator.InModelBinder)
-            return (pi, Order).IsSetOnlyWhen(State != TaskState.Rejected && State != TaskState.ArchivedDone);
+        //if(pi.Name == nameof(Order) && !Validator.InModelBinder)
+        //    return (pi, Order).IsSetOnlyWhen(State != TaskState.Rejected && State != TaskState.ArchivedDone);
 
         if (pi.Name == nameof(Labels))
         {
@@ -124,7 +125,6 @@ public class TaskEntity : Entity, ITextWithImagesEntity
             if (AssignedTo == null && Column != null && Column.AssignedToMandatory && !Validator.InModelBinder)
                 return ValidationMessage._0IsNecessaryOnState1.NiceToString(pi.NiceName(), Column);
         }
-
 
         return base.PropertyValidation(pi);
     }

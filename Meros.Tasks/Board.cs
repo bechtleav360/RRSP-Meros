@@ -70,9 +70,16 @@ public class BoardFilterModel : ModelEntity
     public string? ParentTaskRoute { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<LabelEntity> Labels { get; set; } = new MList<LabelEntity>(); 
+    public MList<LabelEntity> Labels { get; set; } = new MList<LabelEntity>();
 }
 
+public class TaskPoolFilterModel : ModelEntity
+{
+    [StringLengthValidator(Max = 200)]
+    public string? Search { get; set; }
+
+    public string? Type { get; set; }
+}
 
 public enum BoardMessage
 {
@@ -93,5 +100,10 @@ public enum BoardMessage
     NotBillableTasks,
     Close,
     [Description("At least for one column task state should be set to {0}")]
-    AtLeastForOneColumnTaskStateShouldBeSetTo0
+    AtLeastForOneColumnTaskStateShouldBeSetTo0,
+    [Description("{0} tasks in pool")]
+    _0TasksInPool,
+    Show,
+    Hide,
+    AllTypes
 }

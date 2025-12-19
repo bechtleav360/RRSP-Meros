@@ -196,7 +196,7 @@ public class BoardGraph : Graph<BoardEntity, BoardState>
 
         new Delete(BoardOperation.Delete)
         {
-            CanDelete = b => b.Columns.Count == 0 ? null : "Remove all columns first",
+            //CanDelete = b => b.Columns.Count == 0 ? null : "Remove all columns first",
             FromStates = { BoardState.Discarded },
             Delete = (b, args) => b.Delete()
         }.Register();
@@ -222,6 +222,7 @@ public class BoardInfo
     public List<ColumnInfo> Columns;
     public bool ComplexTaskCreate;
     public bool HidePriority;
+    public List<TaskInfo> TaskPool;
 }
 #pragma warning restore CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.
 

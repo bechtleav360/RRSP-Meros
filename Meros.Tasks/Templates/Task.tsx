@@ -109,10 +109,10 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
               <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.board.entity!.domain), value: ctx.value.domain }] }}
                 extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && <LinkButton className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
                   e.preventDefault();
-                  var newColumn = await SelectorModal.chooseLite(ColumnEntity, columns);
-                  if (newColumn) {
+                  var moveToColumn = await SelectorModal.chooseLite(ColumnEntity, columns);
+                  if (moveToColumn) {
                     var model = TaskMoveOptionsModel.New({
-                      column: newColumn,
+                      column: moveToColumn,
                       setAsLastTask: true,
                     });
 

@@ -386,7 +386,6 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
 
                 WorkPackageLogic.SetPlannedEffort(e);
 
-
                 if (isNew)
                 {
                     e.SetRoute();
@@ -412,6 +411,9 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                 }
 
                 e.Save();
+
+                if(isNew)
+                    e.CreateTask(domain: e.ProjectPlan.InDB(pp => pp.Project), title: e.Title, description: e.Description);
 
                 if (isNew && e.Parent != null)
                 {                    

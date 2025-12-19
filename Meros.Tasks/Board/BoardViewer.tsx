@@ -2,12 +2,12 @@ import { DateTime } from 'luxon'
 import * as React from 'react'
 import {
   TaskMessage, TaskEntity, CommentEntity, AttachmentEntity, ColumnEntity, TaskOperation, TaskMoveOptionsModel,
-  BoardEntity, BoardFilterModel, BoardMessage, DueDateState
+  BoardEntity, BoardFilterModel, BoardMessage, DueDateState, TaskPoolFilterModel
 } from '../Meros.Tasks'
 import { EntityLink } from '@framework/Search'
 import { Finder } from '@framework/Finder'
 import { TasksClient } from '../TasksClient'
-import { Lite, is, newMListElement, toLite, getToString } from '@framework/Signum.Entities'
+import { Lite, is, newMListElement, toLite, getToString, SearchMessage } from '@framework/Signum.Entities'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { FileImage } from '@extensions/Signum.Files/Files'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
@@ -16,7 +16,7 @@ import './board.css'
 import { Operations } from '@framework/Operations'
 import { Navigator } from '@framework/Navigator'
 import { classes, ifError } from '@framework/Globals'
-import { EntityLine, TypeContext, EntityCombo, Binding } from '@framework/Lines'
+import { EntityLine, TypeContext, EntityCombo, Binding, AutoLine } from '@framework/Lines'
 import { Color } from '@framework/Basics/Color'
 import {
   DragDropContext, Draggable, Droppable, DroppableProvided, DraggableLocation, DropResult, DroppableStateSnapshot,
@@ -32,16 +32,22 @@ import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { KeyNames } from '@framework/Components'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 import { getContrastingTextColor } from '../Templates/Label'
+import { CreatedFromSelector } from './CreatedFromSelector'
+
+const TASK_POOL = "TaskPool";
 
 export function BoardViewer(p: {
   boardInfo: TasksClient.BoardInfo,
   filter: BoardFilterModel,
   boardNotification: TasksClient.BoardNotificationResult | undefined;
   reloadBoardInfo: () => void,
-  reloadNotificationConfig: () => void,
+  reloadNotificationConfig: () => void
 }): React.JSX.Element {
   const [createOpen, setCreateOpen] = React.useState<Lite<ColumnEntity> | null>(null);
+  const [showPool, setShowPool] = React.useState(false);
   const forceUpdate = useForceUpdate();
+  const tpFilter = React.useMemo(() => TaskPoolFilterModel.New({}), []);
+  var ctx = TypeContext.root(tpFilter, { labelColumns: 3, formSize: 'xs' });
 
   const users = Finder.useFetchLites({
     queryName: UserEntity,
@@ -52,9 +58,7 @@ export function BoardViewer(p: {
     orderOptions: [{ token: UserEntity.token(a => a.entity).getToString(), orderType: "Ascending" }],
   });
 
-
   const forMe = React.useRef<boolean>(false);
-
 
   function handleDragEnd(result: DropResult, provided: ResponderProvided) {
 
@@ -63,7 +67,7 @@ export function BoardViewer(p: {
       return;
 
     if (source.droppableId == destination.droppableId) {
-      if (source.index == destination.index)
+      if (source.index == destination.index || source.droppableId == TASK_POOL)
         return;
 
       var col = p.boardInfo.columns.single(a => a.lite.id == source.droppableId);
@@ -90,23 +94,29 @@ export function BoardViewer(p: {
         .then(() => p.reloadBoardInfo(), error => { p.reloadBoardInfo(); throw error; });
     } else {
 
-      const sourceCol = p.boardInfo.columns.single(a => a.lite.id == source.droppableId);
-      const destinationCol = p.boardInfo.columns.single(a => a.lite.id == destination.droppableId);
+      const sourceCol = source.droppableId == TASK_POOL ? TASK_POOL : p.boardInfo.columns.single(a => a.lite.id == source.droppableId);
+      const destinationCol = destination.droppableId == TASK_POOL ? TASK_POOL : p.boardInfo.columns.single(a => a.lite.id == destination.droppableId);
 
       var model = TaskMoveOptionsModel.New({
-        column: destinationCol.lite,
-        previous: destinationCol.tasks[destination.index - 1]?.lite,
-        next: destinationCol.tasks[destination.index]?.lite,
+        column: destinationCol == TASK_POOL ? undefined : destinationCol.lite,
+        previous: destinationCol == TASK_POOL ? undefined : destinationCol.tasks[destination.index - 1]?.lite,
+        next: destinationCol == TASK_POOL ? undefined : destinationCol.tasks[destination.index]?.lite,
       });
 
-      const sourceTasks = [...sourceCol.tasks];
-      const destTasks = [...destinationCol.tasks];
+      const sourceTasks = sourceCol == TASK_POOL ? [...p.boardInfo.taskPool] : [...sourceCol.tasks];
+      const destTasks = destinationCol == TASK_POOL ? [...p.boardInfo.taskPool] : [...destinationCol.tasks];
 
       const [removed] = sourceTasks.splice(source.index, 1);
       destTasks.splice(destination.index, 0, removed);
 
-      sourceCol.tasks = sourceTasks;
-      destinationCol.tasks = destTasks;
+      if (sourceCol != TASK_POOL)
+        sourceCol.tasks = sourceTasks;
+      else
+        p.boardInfo.taskPool = sourceTasks;
+      if (destinationCol != TASK_POOL)
+        destinationCol.tasks = destTasks;
+      else
+        p.boardInfo.taskPool = destTasks;
 
       forceUpdate();
 
@@ -117,7 +127,7 @@ export function BoardViewer(p: {
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div className={classes("board-columns")}>
+      <div className={classes("board-columns")} style={{ height: showPool ? 'calc(78vh - 280px)' : 'calc(100vh - 280px)' }}>
         {p.boardInfo.columns.map(c =>
           <div className="board-column-container" key={c.lite.id}>
             <Column columnInfo={c} reloadBoardInfo={p.reloadBoardInfo} reloadNotificationConfig={p.reloadNotificationConfig} notificationConfig={p.boardNotification?.columns[c.lite.id as number]}
@@ -126,8 +136,52 @@ export function BoardViewer(p: {
           </div>
         )}
       </div>
+      <div style={{ margin: 5, height: showPool ? `calc(22vh + 40px)` : 40, overflowY: showPool ? 'auto' : 'hidden', overflowX: 'hidden' }}>
+        <div className='mb-2 row' style={{ height: 40, alignItems: 'center' }}>
+          <div className="col-sm-2">
+            <LinkButton href='#' title={showPool ? BoardMessage.Hide.niceToString() : BoardMessage.Show.niceToString()}
+              onClick={e => {
+                e.preventDefault();
+                setShowPool(a => !a);
+              }}
+            ><FontAwesomeIcon className='' icon={showPool ? 'chevron-down' : 'chevron-right'} /></LinkButton>
+            <strong className='ms-2'>{BoardMessage._0TasksInPool.niceToString(p.boardInfo.taskPool?.length)}</strong>
+          </div>
+          <div className="col-sm-2">
+            {showPool && <div className='mt-2'><AutoLine ctx={ctx.subCtx(f => f.search)} onChange={forceUpdate} /></div>}
+          </div>
+          <div className="col-sm-4">
+            {showPool && <div className='d-flex align-items-center'><small>{TaskEntity.nicePropertyName(t => t.createdFrom)}</small><CreatedFromSelector model={tpFilter} onChange={forceUpdate} /></div>}
+          </div>
+        </div>
+        {showPool && <Droppable droppableId={TASK_POOL}>
+          {(provided: DroppableProvided, snapshot: DroppableStateSnapshot) => (
+            <div className={classes("task-pool", snapshot.isDraggingOver && "")} ref={provided.innerRef} {...provided.droppableProps} >
+              {p.boardInfo.taskPool?.map((t, i) => !matchesInPool(t, tpFilter) ? null : <TaskInPool key={t.lite.id} task={t} index={i} />)}
+            </div>
+          )}
+        </Droppable>}
+      </div>
     </DragDropContext>
   );
+}
+
+function matchesInPool(task: TasksClient.TaskInfo, filter: TaskPoolFilterModel) {
+
+  if (filter.type) {
+    return task.createdFrom?.EntityType == filter.type;
+  }
+
+  var parts = (filter.search ?? "").toLowerCase().split(" ").filter(s => s.length > 0);
+
+  var lowerTitle = task.title.toLowerCase();
+  var taskCode = task.taskCode.toLowerCase();
+
+  if (!parts.every(p => lowerTitle.contains(p) || taskCode.contains(p)))
+    return false;
+
+
+  return true;
 }
 
 function matches(task: TasksClient.TaskInfo, filter: BoardFilterModel) {
@@ -287,7 +341,7 @@ export function CreateNewTextArea(p: {
       })
       .then(() => {
         p.onClose();
-      });  
+      });
   }
 
 
@@ -388,3 +442,23 @@ export const Task: React.NamedExoticComponent<TaskProps> =
     //is(prev.taskInfo.lite, prev.drag.draggingTask) == is(next.taskInfo.lite, next.drag.draggingTask)
   );
 
+function TaskInPool(p: { task: TasksClient.TaskInfo, index: number }) {
+  const forceUpdate = useForceUpdate();
+  const ti = p.task;
+
+  return (
+    <Draggable draggableId={p.task.lite.id!.toString()} index={p.index}>
+      {(providedDraggable: DraggableProvided, snapshotDraggable: DraggableStateSnapshot) => (
+        <div className={classes("task-in-pool")} draggable={true}
+          onClick={e => Navigator.view(p.task.lite)}
+          ref={providedDraggable.innerRef}
+          {...providedDraggable.draggableProps}
+          {...providedDraggable.dragHandleProps}
+        >
+          <span style={{ overflow: 'hidden' }}>{ti.title}</span>
+        </div >
+      )}
+    </Draggable>
+  );
+
+}
