@@ -133,14 +133,6 @@ export namespace SpecialResourceTask {
   export const ClearExpiredSpecialResource : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "SpecialResourceTask.ClearExpiredSpecialResource");
 }
 
-export const SyncWorkPlanModel: Type<SyncWorkPlanModel> = new Type<SyncWorkPlanModel>("SyncWorkPlanModel");
-export interface SyncWorkPlanModel extends Entities.ModelEntity {
-  Type: "SyncWorkPlanModel";
-  task: Entities.Lite<Tasks.TaskEntity>;
-  creationDate: string /*DateTime*/;
-  minDate: string /*DateOnly*/;
-}
-
 export namespace TaskBudgetAlert {
   export const TaskBudgetWarning : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskBudgetAlert.TaskBudgetWarning");
   export const TaskBudgetExceedsLimit : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "TaskBudgetAlert.TaskBudgetExceedsLimit");
@@ -381,7 +373,7 @@ export namespace WorkLogOperation {
   export const CloneForDates : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.CloneForDates");
   export const RecalculateBillable : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.RecalculateBillable");
   export const SetOrderPosition : Operations.ExecuteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.SetOrderPosition");
-  export const SyncWorkPlans : Operations.ExecuteSymbol<Scheduler.HolidayCalendarEntity> = registerSymbol("Operation", "WorkLogOperation.SyncWorkPlans");
+  export const SyncWorkLogs : Operations.ExecuteSymbol<Scheduler.HolidayCalendarEntity> = registerSymbol("Operation", "WorkLogOperation.SyncWorkLogs");
   export const Delete : Operations.DeleteSymbol<WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.Delete");
   export const SetBillableLabelAndRecalculate : Operations.ConstructSymbol_FromMany<Tasks.TaskEntity, WorkLogEntity> = registerSymbol("Operation", "WorkLogOperation.SetBillableLabelAndRecalculate");
 }

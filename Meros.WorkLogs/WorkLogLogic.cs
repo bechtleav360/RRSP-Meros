@@ -18,6 +18,12 @@ namespace Meros.WorkLogs;
 
 public static class WorkLogLogic
 {
+    static Func<Lite<TaskEntity>?> getHolidayTask = null!;
+    public static Lite<TaskEntity>? HolidayTask
+    {
+        get { return getHolidayTask(); }
+    }
+
     static Func<bool> getWarningConfig = null!;
     public static bool WorkLogWarningConfig
     {
@@ -141,10 +147,12 @@ public static class WorkLogLogic
 
     public static ResetLazy<FrozenDictionary<Lite<UserEntity>, List<Lite<UserEntity>>>> SupervisedUsersCache = null!;
 
-    public static void Start(SchemaBuilder sb, Func<bool> getDisplayWarningConfig)
+    public static void Start(SchemaBuilder sb, Func<bool> getDisplayWarningConfig, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
+
+        getHolidayTask = getHolidyTaskConfig;
 
         MixinDeclarations.AssertDeclared(typeof(UserEntity), typeof(UserWorkLogMixin));
         MixinDeclarations.AssertDeclared(typeof(TaskEntity), typeof(TaskWorkLogMixin));
@@ -309,24 +317,7 @@ public static class WorkLogLogic
                 if (label != null)
                     task.Labels.Add(label);
 
-                using (TypeAuthLogic.OverrideTypeAllowed<TaskEntity>(a => a.WithoutCondition(SyncCondition.FullSynchronization)))
-                {
-                    task.Save();
-                }
-
-
-                var proj = task.Domain.RetrieveFromCache();
-                if (((Entity)proj).Mixin<DomainSynchronizationMixin>().SyncIntegration != null)
-                {
-                    if (((Entity)proj).Mixin<DomainSynchronizationMixin>().SyncIntegration!.SynchronizationType == ProjectSynchronizationType.TFS)
-                    {
-                        var tfsSync = new TFSSynchronizer(((Lite<ProjectEntity>)task.Domain));
-
-                        tfsSync.SetAndRemoveLabels(task, label, proj.Labels().Where(a => a.Type!.Kind == LabelKind.Billable).ToList());
-                    }
-                    else
-                        throw new NotImplementedException();
-                }
+                task.Save();
 
                 foreach (var item in worklogs)
                 {
@@ -338,12 +329,13 @@ public static class WorkLogLogic
         }.Register();
 
 
-        new Graph<HolidayCalendarEntity>.Execute(WorkLogOperation.SyncWorkPlans)
+        new Graph<HolidayCalendarEntity>.Execute(WorkLogOperation.SyncWorkLogs)
         {
+            CanExecute = e => HolidayTask == null ? "Holiday task not set" : null,
             Execute = (e, args) =>
             {
-                var syncPlanModel = args![0] as SyncWorkPlanModel;
-                SyncWorkLog(e, syncPlanModel!.Task, syncPlanModel.CreationDate, syncPlanModel.MinDate);
+                var minDate = args.GetArg<DateOnly>();
+                SyncWorkLog(e, HolidayTask!, minDate);
             },
         }.Register();
 
@@ -583,15 +575,17 @@ public static class WorkLogLogic
                 }).ToList();
     }
 
-    public static void SyncWorkLog(HolidayCalendarEntity e, Lite<TaskEntity> task, DateTime creationDate, DateOnly minDate)
+    public static void SyncWorkLog(HolidayCalendarEntity e, Lite<TaskEntity> task, DateOnly minDate)
     {
         var holidays = e.InDB().SelectMany(e => e.Holidays)
            .Where(h => h.Date.DayOfWeek != DayOfWeek.Saturday && h.Date.DayOfWeek != DayOfWeek.Sunday && h.Date >= minDate);
 
         var userDays = Database.Query<WorkLogEntity>().Where(wl => holidays.Any(h => h.Date == wl.Date) && wl.Task.Is(task)).Select(wl => new { date = wl.Date, user = wl.User }).ToHashSet();
 
-        var should = Database.Query<UserEntity>().Where(u => u.Mixin<UserWorkLogMixin>().Contract != null && u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay > 0
-                                                        && u.State == UserState.Active)
+        var creationDate = Clock.Now;
+
+        var should = Database.Query<UserEntity>()
+                .Where(u => u.Mixin<UserWorkLogMixin>().Contract != null && u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay > 0 && u.State == UserState.Active)
                 .SelectMany(u => holidays.Select(h => new WorkLogEntity
                 {
                     User = u.ToLite(),
@@ -636,7 +630,7 @@ public static class WorkLogLogic
                     if(tm.OnlyAllowedUsers && !tm.AllowedUsers.Contains(wl.User))
                         throw new InvalidOperationException(WorkLogMessage.OnlyAllowedUsersCanCreateWorkLogOnSelectedTask.NiceToString());
 
-                    if (task.State != TaskState.Active && !((Entity)task.Domain.RetrieveFromCache()).Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask)
+                    if (task.State is not (TaskState.InProgress or TaskState.Open) && !((Entity)task.Domain.RetrieveFromCache()).Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask)
                         throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
 
                     if (tm.Budget != null)
