@@ -433,6 +433,9 @@ public static class TaskLogic
         TaskState? state = null, 
         TaskPriority? priority = null)
     {
+        var column = state == null || state == TaskState.Open ? null : 
+            domain.RetrieveFromCache().Boards().FirstOrDefault()?.Columns.FirstOrDefault(c => c.TaskState == state);
+        
         return new TaskEntity
         {
             Domain = domain,
@@ -444,6 +447,7 @@ public static class TaskLogic
             Priority = priority,
             CreatedBy = UserEntity.Current,
             CreatedFrom = (Lite<Entity>)e.ToLite(),
+            Column = column,
         }.Execute(TaskOperation.Save);
     }
 
@@ -833,7 +837,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Delete(TaskOperation.Delete)
         {
-            FromStates = { TaskState.ArchivedDone, TaskState.Rejected, TaskState.InProgress },
+            FromStates = { TaskState.Open, TaskState.ArchivedDone, TaskState.Rejected, TaskState.InProgress },
             Delete = (t, _) =>
             {
                 t.ExecuteDynamicScripts(TaskOperation.Delete.Symbol);

@@ -1,5 +1,9 @@
+using Meros.PlanningProject.PSC;
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Meros.Protocol;
+using Meros.Tasks;
+using Signum.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,6 +11,18 @@ using System.Text;
 namespace Meros.PlanningProject.TaskManagement;
 public static class TaskManagementLogic
 {
+    [AutoExpressionField]
+    public static TaskEntity? Task(this ProtocolPointEntity e) =>
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.CreatedFrom.Is(e)).SingleOrDefault());
+
+    [AutoExpressionField]
+    public static TaskEntity? Task(this ProjectWorkPackageEntity e) =>
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.CreatedFrom.Is(e)).SingleOrDefault());
+
+    [AutoExpressionField]
+    public static TaskEntity? ChainTask(this ProtocolPointEntity e) =>
+        As.Expression(() => Database.Query<ProtocolPointEntity>().Where(pp => pp.ChainId.Equals(e.ChainId) && pp.Task() != null).Select(pp => pp.Task()).SingleOrDefault());
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
@@ -14,6 +30,110 @@ public static class TaskManagementLogic
 
         MixinDeclarations.AssertDeclared(typeof(ProtocolPointTypeEntity), typeof(ProtocolPointTypeTaskMixin));
 
+        QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.Task());
+        QueryLogic.Expressions.Register((ProjectWorkPackageEntity wp) => wp.Task());
 
+        Schema.Current.EntityEvents<ProtocolPointEntity>().Saved += (e, args) =>
+        {
+            var task = e.ChainTask();
+            if (e.Type.Mixin<ProtocolPointTypeTaskMixin>().CreateTask)
+            {
+                if (task == null)
+                {
+                    var title = PSCLogic.ConvertHtmlToPlainText(e.Description).Split('\n').First();
+                    var assignedTo = e.Responsible is Lite<MemberEntity> m ? 
+                        e.Domain.RetrieveFromCache().Members().Single(dm => dm.Is(m)).User :
+                            e.MeetingProtocol != null ? 
+                                (Lite<UserEntity>)e.MeetingProtocol.Retrieve().OperationLogs().First().User : 
+                                    (Lite<UserEntity>?)null;
+                    e.CreateTask(domain: e.Domain, title: title, description: e.Description, assignedTo: assignedTo, dueDate: e.Deadline.ToDateTime(),
+                        state: e.DoneOn.HasValue ? TaskState.Done : ProtocolPointStateToTaskState(e.State));
+
+                    return;
+                }
+
+                if (e.DoneOn.HasValue)
+                {
+                    if (task.Column == null)
+                        return;
+
+                    if(task.State != TaskState.Done)
+                    {
+                        var doneColumn = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == TaskState.Done);
+                        task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = doneColumn.ToLite() });
+                        return;
+                    }
+                }
+                return;
+            }
+            
+            task?.InDB().UnsafeUpdate(t => t.CreatedFrom, t => null);
+        };
+
+        Schema.Current.EntityEvents<ProtocolPointEntity>().PreUnsafeDelete += query =>
+        {
+            query.Where(pp => pp.Task() != null).Select(pp => pp.Task()!).UnsafeUpdate(t => t.CreatedFrom, t => null);
+            return null;
+        };
+
+        Schema.Current.EntityEvents<ProjectWorkPackageEntity>().Saved += (e, args) =>
+        {
+            var task = e.Task();
+            if (task == null)
+            {
+                e.CreateTask(domain: e.ProjectPlan.InDB(pp => pp.Project), title: e.Title, description: e.Description, dueDate: e.EndDate,
+                    state: WorkPackageProgressToTaskState(e.Progress));
+                return;
+            }
+        };
+
+        Schema.Current.EntityEvents<TaskEntity>().Saved += (e, args) =>
+        {
+            if(e.State != TaskState.InProgress && e.CreatedFrom is Lite<ProjectWorkPackageEntity> lite)
+            {
+                var currentProgress = lite.InDB(a => a.Progress);
+                var progress = e.State == TaskState.Done || e.State == TaskState.ArchivedDone ? 1 : 0;
+                if (progress == currentProgress)
+                    return;
+
+                var wp = lite.Retrieve();
+                wp.Progress = progress;
+                wp.Execute(ProjectWorkPackageOperation.Save);
+            }
+        };
+
+        Schema.Current.EntityEvents<ProjectWorkPackageEntity>().PreUnsafeDelete += query =>
+        {
+            query.Where(wp => wp.Task() != null).Select(wp => wp.Task()!).UnsafeUpdate(t => t.CreatedFrom, t => null);
+            return null;
+        };
+    }
+
+    public static TaskState ProtocolPointStateToTaskState(ProtocolPointState state)
+    {
+        switch (state)
+        {
+            case ProtocolPointState.Open:
+                return TaskState.Open;
+            case ProtocolPointState.InProgress:
+                return TaskState.InProgress;
+            case ProtocolPointState.Done:
+                return TaskState.Done;
+            case ProtocolPointState.OnHold:
+                return TaskState.Rejected;
+            default:
+                return TaskState.Open;
+        }
+    }
+
+    public static TaskState WorkPackageProgressToTaskState(decimal progress)
+    {
+        if (progress <= 0)
+            return TaskState.Open;
+
+        if (progress >= 1)
+            return TaskState.Done;
+
+        return TaskState.InProgress;
     }
 }

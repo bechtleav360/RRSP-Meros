@@ -2,9 +2,16 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { DashboardClient } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient';
 import { Navigator } from '../../../Framework/Signum/React/Navigator';
-import { ProtocolPointTypeEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { ProtocolPointEntity, ProtocolPointTypeEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { AutoLine } from '../../../Framework/Signum/React/Lines';
 import { ProtocolPointTypeTaskMixin } from '../Meros.PlanningProject.TaskManagement';
+import { useAPI } from '../../../Framework/Signum/React/Hooks';
+import { JavascriptMessage, getMixin, toLite } from '@framework/Signum.Entities';
+import { Finder } from '../../../Framework/Signum/React/Finder';
+import { TaskEntity, TaskState } from '../../Meros.Tasks/Meros.Tasks';
+import { EntityLink } from '../../../Framework/Signum/React/Search';
+import { ProtocolClient } from '../../Meros.Protocol/ProtocolClient'
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
 export namespace TaskManagementClient {
 
@@ -13,5 +20,41 @@ export namespace TaskManagementClient {
     Navigator.getSettings(ProtocolPointTypeEntity)!.overrideView(vr => {
       vr.insertAfterLine(p => p.requiresDate, ctx => [<AutoLine ctx={vr.ctx.subCtx(ProtocolPointTypeTaskMixin).subCtx(p => p.createTask)} />]);
     });
+
+    ProtocolClient.Options.protocolPointTypeExtension = (pp) => <ProtocolPointTask protocolPoint={pp} />;
+  }
+}
+
+function ProtocolPointTask(p: { protocolPoint: ProtocolPointEntity }) {
+  var pp = p.protocolPoint;
+  var mixin = getMixin(pp.type, ProtocolPointTypeTaskMixin);
+  const task = useAPI(() => pp.isNew || !mixin.createTask ? Promise.resolve(null) :
+    Finder.fetchEntities({
+      queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(t => t.entity.createdFrom).cast(ProtocolPointEntity).append(pp => pp.chainId), value: pp.chainId }]
+    }).then(list => list?.firstOrNull()), [pp]);
+
+  if (task === undefined)
+    return JavascriptMessage.loading.niceToString();
+  if (task === null)
+    return null;
+  return (<div>
+    <LinkButton href='#' onClick={e => Navigator.view(task)} title={undefined}><small>{TaskEntity.niceName()}</small></LinkButton> <span className='rounded-circle border-1' title={TaskState.niceToString(task.state)} style={{ display: 'inline-block', width: 10, height: 10, backgroundColor: taskStateToColor(task.state) }}></span>
+  </div>);
+}
+
+function taskStateToColor(state: TaskState): string {
+  switch (state) {
+    case 'Open':
+      return 'gray'; 
+    case 'InProgress':
+      return 'gold';
+    case 'Done':
+      return 'success';
+    case 'Rejected':
+      return 'danger'; 
+    case 'ArchivedDone':
+      return 'primary'; 
+    default:
+      return 'black'; 
   }
 }

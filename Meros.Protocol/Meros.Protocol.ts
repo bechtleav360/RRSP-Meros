@@ -307,6 +307,7 @@ export interface ProtocolPointEntity extends Entities.Entity {
   print: boolean;
   state: ProtocolPointState;
   previous: Entities.Lite<ProtocolPointEntity> | null;
+  chainId: string /*Guid*/;
   confluence: boolean;
   milestone: Entities.Lite<MilestoneEntity> | null;
   attachment: Files.FilePathEmbedded | null;

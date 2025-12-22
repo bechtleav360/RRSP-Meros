@@ -56,6 +56,8 @@ public class ProtocolPointEntity : Entity
     
     public Lite<ProtocolPointEntity>? Previous { get; set; }
 
+    public Guid ChainId { get; set; }
+
     public bool Confluence { get; set; }
 
     public Lite<MilestoneEntity>? Milestone { get; set; }
