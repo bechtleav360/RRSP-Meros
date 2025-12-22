@@ -253,7 +253,7 @@ public static class WorkLogOperation
     public static readonly ExecuteSymbol<WorkLogEntity> RecalculateBillable;
     public static readonly ExecuteSymbol<WorkLogEntity> SetOrderPosition;
 
-    public static readonly ExecuteSymbol<HolidayCalendarEntity> SyncWorkPlans;
+    public static readonly ExecuteSymbol<HolidayCalendarEntity> SyncWorkLogs;
 
     public static readonly DeleteSymbol<WorkLogEntity> Delete;
 
@@ -322,13 +322,6 @@ public enum BillingMessage
 public enum BillingQuery
 {
     LogsByUserAndDate,
-}
-
-public class SyncWorkPlanModel : ModelEntity
-{
-    public Lite<TaskEntity> Task { get; set; }
-    public DateTime CreationDate { get; set; }
-    public DateOnly MinDate { get; set; }
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members | DescriptionOptions.Description)]

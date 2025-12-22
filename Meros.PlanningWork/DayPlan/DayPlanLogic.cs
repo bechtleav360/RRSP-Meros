@@ -26,11 +26,7 @@ namespace Meros.PlanningWork.DayPlan;
 
 public static class DayPlanLogic
 {
-    static Func<Lite<TaskEntity>?> getHolidayTask = null!;
-    public static Lite<TaskEntity>? HolidayTask
-    {
-        get { return getHolidayTask(); }
-    }
+
 
     [AutoExpressionField]
     public static bool IsAbsence(this DayPlanEntity e) => As.Expression(() => e.IsHolidayFromCalendar || e.OutlookAbsenceTime > 0 || e.OtherAbsenceTime > 0);
@@ -42,14 +38,14 @@ public static class DayPlanLogic
     public static bool HasArchivedProject(this DayPlanEntity e) => As.Expression(() => 
         e.DomainPlans.Any(pp => ((ProjectEntity)pp.Domain.Entity).State == DomainState.Archived && ((ProjectEntity)pp.Domain.Entity).LastOperationLog()!.Start.ToDateOnly() < e.Date));
 
-    public static void Start(SchemaBuilder sb, Func<Lite<TaskEntity>?> getHolidyTaskConfig)
+    public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePlanningMixin));
 
-        getHolidayTask = getHolidyTaskConfig;
+   
 
         sb.Include<DayPlanEntity>()
             .WithUniqueIndex(dp => new { dp.User, dp.Date })
@@ -124,8 +120,8 @@ public static class DayPlanLogic
 
                 SyncPlans(yearCalendar);
 
-                if (HolidayTask != null)
-                    WorkLogLogic.SyncWorkLog(yearCalendar, HolidayTask, Clock.Now, Clock.Now.YearStart().ToDateOnly());
+                if (WorkLogLogic.HolidayTask != null)
+                    WorkLogLogic.SyncWorkLog(yearCalendar, WorkLogLogic.HolidayTask, Clock.Now.YearStart().ToDateOnly());
             }
             return null;
         });

@@ -82,7 +82,7 @@ export default class TaskFilter extends React.Component<TaskFilterProps, { refre
           <EntityCombo ctx={ctx.subCtx(f => f.column)}
             findOptions={{
               queryName: ColumnEntity,
-              filterOptions: [{ token: ColumnEntity.token(c => c.domain), value: ctx.value.project, frozen: true }]
+              filterOptions: [{ token: ColumnEntity.token(c => c.board.entity!.domain), value: ctx.value.project, frozen: true }]
             }}
             onChange={() => {
               this.props.onChange();

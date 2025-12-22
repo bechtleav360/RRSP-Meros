@@ -19,9 +19,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
 import { ProjectClient } from '../Meros.Project/ProjectClient';
-import { BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin, DomainWorkLogMixin, SyncWorkPlanModel, TaskWorkLogMixin, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState } from './Meros.WorkLogs';
+import {
+  BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin,
+  DomainWorkLogMixin, TaskWorkLogMixin, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity,
+  WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState
+} from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
-import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState, DomainSynchronizationMixin } from '../Meros.Tasks/Meros.Tasks';
+import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { ProjectEntity, MemberEntity, ProjectMessage, IDomainEntity } from '../Meros.Project/Meros.Project';
@@ -584,44 +588,15 @@ export namespace WorkLogsClient {
       contextualFromMany: { isVisible: coc => true },
     }));
 
-    Operations.addSettings(new EntityOperationSettings(WorkLogOperation.SyncWorkPlans, {
+    Operations.addSettings(new EntityOperationSettings(WorkLogOperation.SyncWorkLogs, {
       hideOnCanExecute: true,
       onClick: async (coc) => {
-        var task = await Finder.find<TaskEntity>({
-          queryName: TaskEntity,
-          filterOptions: [{ token: TaskEntity.token(a => a.state), value: TaskState.value("Active") },
-          {
-            token: TaskEntity.token(a => a.entity).mixin(TaskWorkLogMixin).append(a => a.avoidConsecutiveWorkLimit), value: true
-          }],
-          includeDefaultFilters: false,
-        }, {
-          message: `Bitte wählen Sie einen Task aus aus`,
-          searchControlProps: {
-            showFilters: false,
-            create: false,
-            showFilterButton: false,
-            showBarExtension: false,
-            showFooter: false,
-            showSelectedButton: false
-          },
-          autoSelectIfOne: true
-        });
-
-        if (task == undefined)
-          return;
-
         var date = await AutoLineModal.show({ type: { name: "DateOnly" }, message: "Minimaldatum wählen", title: "Minimaldatum", initialValue: DateTime.local().toISODate()! });
 
         if (date == undefined)
           return;
 
-        var plan = SyncWorkPlanModel.New({
-          task: task,
-          creationDate: DateTime.local().toISO()!,
-          minDate: date,
-        });
-
-        await coc.defaultClick(plan);
+        await coc.defaultClick(date);
       }
     }));
 
@@ -658,7 +633,6 @@ export namespace WorkLogsClient {
         var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project"))?.value ?? coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))!;
         var task = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task))!;
         var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]"));
-        var synchronizationTypePromise = Finder.inDB(project, ProjectEntity.token(a => a.entity).mixin(DomainSynchronizationMixin).append(p => p.syncIntegration!.synchronizationType));
 
         return Finder.getResultTable({
           queryName: LabelEntity,
@@ -680,7 +654,7 @@ export namespace WorkLogsClient {
             var lites = table.rows.map(a => a.entity!);
             lites.push(clear);
 
-            return synchronizationTypePromise.then(st => SelectorModal.chooseLite(LabelEntity, lites, {
+            return SelectorModal.chooseLite(LabelEntity, lites, {
               title: TaskMessage.SelectNewBillableLabel.niceToString(),
               buttonDisplay: lite => {
 
@@ -699,12 +673,10 @@ export namespace WorkLogsClient {
                 {TaskMessage.PleaseSelectALabelForTask0.niceToString().formatHtml(<EntityLink lite={task} />)}
                 <ul>
                   <li>{TaskMessage.ChangeTheLabelInTheLocalTask.niceToString()}</li>
-                  {st == "TFS" && <li>{TaskMessage.ChangeTheLabelInAzureDevOpsWotkItem.niceToString()}</li>}
                   <li>{TaskMessage.RecalculateBillableForAllSelectedWorkLogs.niceToString()}</li>
                 </ul>
               </p>
-            })
-            ).then(res => {
+            }).then(res => {
               if (res == null)
                 return;
 
