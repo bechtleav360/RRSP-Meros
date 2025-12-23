@@ -1,25 +1,23 @@
 import * as React from 'react'
 import { useParams } from "react-router-dom"
-import { useAPI, useForceUpdate, useVersion } from '@framework/Hooks'
-import { Entity, getToString, is, JavascriptMessage, liteKey, parseLite, toLite } from '@framework/Signum.Entities'
+import { useAPI, useVersion } from '@framework/Hooks'
+import { getToString, JavascriptMessage, liteKey, parseLite } from '@framework/Signum.Entities'
 import { classes, softCast } from '@framework/Globals'
 import './ProjectPlanner.css'
 import { DateTime } from 'luxon'
 import { useEffect } from 'react'
 import { toNumberFormat } from '@framework/Reflection'
 import { FontAwesomeIcon } from '@framework/Lines'
-import * as AppContext from "@framework/AppContext"
-import { Navigator } from "@framework/Navigator"
 import { Finder } from '@framework/Finder'
 import { PlanLevel, PlannerHelpMessage, ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage'
 import { ProjectEntity } from '../../Meros.Project/Meros.Project'
-import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_DEPENDENCY, PLAN_PREVIOUS, PLAN_WEEK_DAY, PLAN_WP_DONE, PLAN_WP_LACK_OF_RESOURCE } from '../../Meros.PlanningProject/WorkPackage/Templates/ProjectPlannerChart'
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR } from '../../Meros.PlanningProject/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanOverviewChart } from './PlanOverviewChart'
 import { EntityLink } from '@framework/Search'
 import { LinkButton } from '@framework/Basics/LinkButton'
 import { VisualTipIcon } from '@framework/Basics/VisualTipIcon'
 import { SearchVisualTip } from '@framework/Signum.Basics'
-import { OverlayTrigger, Popover } from "react-bootstrap"
+import { Popover } from "react-bootstrap"
 import { OverlayInjectedProps } from "react-bootstrap/esm/Overlay"
 import { PlanOverviewClient, PlanOverviewInfo } from './PlanOverviewClient'
 import { ProjectStatusReportMessage } from '../../Meros.StatusReport/Meros.StatusReport'
@@ -226,25 +224,27 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }
   return <>
     <div key={liteKey(row.lite)} className={classes('d-flex align-items-center')}
       style={{ minHeight: 50, borderBottom: `1px solid ${PLAN_LINE_COLOR}`, whiteSpace: 'nowrap' }}>
-      <div className="col-sm-8" style={{ overflow: 'hidden' }} title={getToString(row.lite)}>
-        <LinkButton
-          title={isExpanded ? WorkPackageMessage.Collapse.niceToString() : WorkPackageMessage.Expand.niceToString()}
+      <div className="col-sm-7" title={getToString(row.lite)}>
+        <div className='pe-1' style={{ overflow: 'clip', textOverflow: 'ellipsis' }}>
+          <LinkButton
+            title={isExpanded ? WorkPackageMessage.Collapse.niceToString() : WorkPackageMessage.Expand.niceToString()}
 
-          style={{
-            marginLeft: row.depth * 20 + 5,
-            marginRight: 5,
-            visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
-          }}
-          tabIndex={0}
-          onClick={e => {
-            setExpanded(row);
-          }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} />
-        </LinkButton>
-        {mainRootKey == liteKey(row.lite) ? getToString(row.lite) : <EntityLink lite={row.lite} />}
+            style={{
+              marginLeft: row.depth * 20 + 5,
+              marginRight: 5,
+              visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
+            }}
+            tabIndex={0}
+            onClick={e => {
+              setExpanded(row);
+            }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} />
+          </LinkButton>
+          {mainRootKey == liteKey(row.lite) ? getToString(row.lite) : <EntityLink lite={row.lite} />}
+        </div>
       </div>
-      <div className="col-sm-4 d-flex">
+      <div className="col-sm-5 d-flex">
         <div style={{ minWidth: 100 }} >{row.startDate && DateTime.fromISO(row.startDate).toLocaleString()}</div>
-        <div style={{ minWidth: 100 }}>{row.endDate && DateTime.fromISO(row.endDate).toLocaleString()}</div>
+        <div style={{ marginLeft:5, minWidth: 100 }}>{row.endDate && DateTime.fromISO(row.endDate).toLocaleString()}</div>
         <div style={{ marginLeft: 'auto' }}
           title={PlanLevel.index(row.level) <= PlanLevel.index('Project') ? ProjectStatusReportMessage.ProgressFromLastStatusReport.niceToString() : WorkPackageMessage.ProgressFromPlanner.niceToString()}
         >
