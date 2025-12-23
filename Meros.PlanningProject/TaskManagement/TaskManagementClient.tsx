@@ -14,11 +14,6 @@ import { ICreateTask } from '../../Meros.Project/Meros.Project';
 export namespace TaskManagementClient {
 
   export function start(options: { routes: RouteObject[] }): void {
-
-    Navigator.getSettings(ProtocolPointTypeEntity)!.overrideView(vr => {
-      vr.insertAfterLine(p => p.requiresDate, ctx => [<AutoLine ctx={vr.ctx.subCtx(ProtocolPointTypeTaskMixin).subCtx(p => p.createTask)} />]);
-    });
-
     ProtocolClient.Options.protocolPointTypeExtension = (pp) => <ProtocolPointTask protocolPoint={pp} />;
   }
 }
