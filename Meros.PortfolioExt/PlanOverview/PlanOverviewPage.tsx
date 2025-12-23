@@ -21,6 +21,7 @@ import { Popover } from "react-bootstrap"
 import { OverlayInjectedProps } from "react-bootstrap/esm/Overlay"
 import { PlanOverviewClient, PlanOverviewInfo } from './PlanOverviewClient'
 import { ProjectStatusReportMessage } from '../../Meros.StatusReport/Meros.StatusReport'
+import * as AppContext from '@framework/AppContext';
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };

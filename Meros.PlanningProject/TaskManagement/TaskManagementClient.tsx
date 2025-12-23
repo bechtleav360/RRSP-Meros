@@ -35,7 +35,7 @@ function ProtocolPointTask(p: { protocolPoint: ProtocolPointEntity }) {
   </div>);
 }
 
-export function CreatedTask(p: { entity: ICreateTask }) {
+export function CreatedTask(p: { entity: ICreateTask }): React.JSX.Element | string | null {
   const task = useAPI(() => p.entity.isNew ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: TaskEntity,
     filterOptions: [{ token: TaskEntity.token(t => t.entity.createdFrom), value: p.entity }]

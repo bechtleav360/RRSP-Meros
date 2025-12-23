@@ -25,6 +25,7 @@ import PortfolioHtmlEditor from "../../PortfolioHtmlEditor";
 import { PlannedCapacityEntity } from "../../PlannedCapacity/Meros.PortfolioExt.PlannedCapacity";
 import { PortfolioRelationshipEntity } from "../../PortfolioRelationship/Meros.PortfolioExt.PortfolioRelationship";
 import { PlannedBudgetEntity } from "../../PlannedBudget/Meros.PortfolioExt.PlannedBudget";
+import * as AppContext from '@framework/AppContext';
 
 export interface WizardStepInfo {
   id: number;
