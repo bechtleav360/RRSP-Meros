@@ -12,16 +12,9 @@ namespace Meros.PlanningProject.TaskManagement;
 public static class TaskManagementLogic
 {
     [AutoExpressionField]
-    public static TaskEntity? Task(this ProtocolPointEntity e) =>
-        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.CreatedFrom.Is(e)).SingleOrDefault());
-
-    [AutoExpressionField]
-    public static TaskEntity? Task(this ProjectWorkPackageEntity e) =>
-        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.CreatedFrom.Is(e)).SingleOrDefault());
-
-    [AutoExpressionField]
     public static TaskEntity? ChainTask(this ProtocolPointEntity e) =>
-        As.Expression(() => Database.Query<ProtocolPointEntity>().Where(pp => pp.ChainId.Equals(e.ChainId) && pp.Task() != null).Select(pp => pp.Task()).SingleOrDefault());
+        As.Expression(() => Database.Query<ProtocolPointEntity>().Where(pp => pp.ChainId.Equals(e.ChainId) && pp.Task() != null)
+        .Select(pp => pp.Task()).SingleOrDefault());
 
     public static void Start(SchemaBuilder sb)
     {
@@ -30,14 +23,12 @@ public static class TaskManagementLogic
 
         MixinDeclarations.AssertDeclared(typeof(ProtocolPointTypeEntity), typeof(ProtocolPointTypeTaskMixin));
 
-        QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.Task());
-        QueryLogic.Expressions.Register((ProjectWorkPackageEntity wp) => wp.Task());
-
         Schema.Current.EntityEvents<ProtocolPointEntity>().Saved += (e, args) =>
         {
             var task = e.ChainTask();
             if (e.Type.Mixin<ProtocolPointTypeTaskMixin>().CreateTask)
             {
+                var state = e.DoneOn.HasValue ? TaskState.Done : ProtocolPointStateToTaskState(e.State);
                 if (task == null)
                 {
                     var title = PSCLogic.ConvertHtmlToPlainText(e.Description).Split('\n').First();
@@ -47,22 +38,24 @@ public static class TaskManagementLogic
                                 (Lite<UserEntity>)e.MeetingProtocol.Retrieve().OperationLogs().First().User : 
                                     (Lite<UserEntity>?)null;
                     e.CreateTask(domain: e.Domain, title: title, description: e.Description, assignedTo: assignedTo, dueDate: e.Deadline.ToDateTime(),
-                        state: e.DoneOn.HasValue ? TaskState.Done : ProtocolPointStateToTaskState(e.State));
+                        state: state);
 
                     return;
                 }
 
-                if (e.DoneOn.HasValue)
+                if (task.State != state)
                 {
-                    if (task.Column == null)
-                        return;
-
-                    if(task.State != TaskState.Done)
-                    {
-                        var doneColumn = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == TaskState.Done);
-                        task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = doneColumn.ToLite() });
+                    Transaction.UserData["UpdatedTask"] = task.Id;
+                    if (task.Column != null)
+                    {                        
+                        var column = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == state);
+                        task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite() });
                         return;
                     }
+
+                    task.State = state;
+                    task.Execute(TaskOperation.Save);
+                    return;
                 }
                 return;
             }
@@ -77,18 +70,37 @@ public static class TaskManagementLogic
         };
 
         Schema.Current.EntityEvents<ProjectWorkPackageEntity>().Saved += (e, args) =>
-        {
+        {            
             var task = e.Task();
+            var state = WorkPackageProgressToTaskState(e.Progress);
             if (task == null)
             {
                 e.CreateTask(domain: e.ProjectPlan.InDB(pp => pp.Project), title: e.Title, description: e.Description, dueDate: e.EndDate,
-                    state: WorkPackageProgressToTaskState(e.Progress));
+                    state: state);
+                return;
+            }
+
+            if (task.State != state)
+            {
+                Transaction.UserData["UpdatedTask"] = task.Id;
+                if (task.Column != null)
+                {
+                    var column = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == state);
+                    task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite() });
+                    return;
+                }
+
+                task.State = state;
+                task.Execute(TaskOperation.Save);
                 return;
             }
         };
 
         Schema.Current.EntityEvents<TaskEntity>().Saved += (e, args) =>
         {
+            if (Transaction.UserData.TryGetValue("UpdatedTask", out var t) && e.Id.Equals(t))
+                return;
+
             if(e.State != TaskState.InProgress && e.CreatedFrom is Lite<ProjectWorkPackageEntity> lite)
             {
                 var currentProgress = lite.InDB(a => a.Progress);

@@ -1,17 +1,15 @@
-import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { DashboardClient } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient';
 import { Navigator } from '../../../Framework/Signum/React/Navigator';
 import { ProtocolPointEntity, ProtocolPointTypeEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { AutoLine } from '../../../Framework/Signum/React/Lines';
 import { ProtocolPointTypeTaskMixin } from '../Meros.PlanningProject.TaskManagement';
 import { useAPI } from '../../../Framework/Signum/React/Hooks';
-import { JavascriptMessage, getMixin, toLite } from '@framework/Signum.Entities';
+import { JavascriptMessage, getMixin } from '@framework/Signum.Entities';
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { TaskEntity, TaskState } from '../../Meros.Tasks/Meros.Tasks';
-import { EntityLink } from '../../../Framework/Signum/React/Search';
 import { ProtocolClient } from '../../Meros.Protocol/ProtocolClient'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { ICreateTask } from '../../Meros.Project/Meros.Project';
 
 export namespace TaskManagementClient {
 
@@ -42,6 +40,21 @@ function ProtocolPointTask(p: { protocolPoint: ProtocolPointEntity }) {
   </div>);
 }
 
+export function CreatedTask(p: { entity: ICreateTask }) {
+  const task = useAPI(() => p.entity.isNew ? Promise.resolve(null) : Finder.fetchEntities({
+    queryName: TaskEntity,
+    filterOptions: [{ token: TaskEntity.token(t => t.entity.createdFrom), value: p.entity }]
+  }).then(list => list?.firstOrNull()), [p.entity]);
+
+  if (task === undefined)
+    return JavascriptMessage.loading.niceToString();
+  if (task === null)
+    return null;
+  return (<div>
+    <LinkButton href='#' onClick={e => Navigator.view(task)} title={undefined}><small>{TaskEntity.niceName()}</small></LinkButton> <span className='rounded-circle border-1' title={TaskState.niceToString(task.state)} style={{ display: 'inline-block', width: 10, height: 10, backgroundColor: taskStateToColor(task.state) }}></span>
+  </div>);
+}
+
 function taskStateToColor(state: TaskState): string {
   switch (state) {
     case 'Open':
@@ -49,11 +62,11 @@ function taskStateToColor(state: TaskState): string {
     case 'InProgress':
       return 'gold';
     case 'Done':
-      return 'success';
+      return 'green';
     case 'Rejected':
-      return 'danger'; 
+      return 'red'; 
     case 'ArchivedDone':
-      return 'primary'; 
+      return 'blue'; 
     default:
       return 'black'; 
   }

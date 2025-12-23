@@ -11,7 +11,6 @@ import * as Base from '../Base/Meros.PlanningProject.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Protocol from '../../Meros.Protocol/Meros.Protocol'
-import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 
 export interface ProjectWorkPackageEntity {
@@ -133,7 +132,7 @@ export namespace ProjectPlanOperation {
 }
 
 export const ProjectWorkPackageEntity: Type<ProjectWorkPackageEntity> = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
-export interface ProjectWorkPackageEntity extends Entities.Entity {
+export interface ProjectWorkPackageEntity extends Entities.Entity, Project.ICreateTask {
   Type: "ProjectWorkPackage";
   projectPlan: Entities.Lite<ProjectPlanEntity>;
   parent: Entities.Lite<ProjectWorkPackageEntity> | null;
@@ -163,7 +162,6 @@ export interface ProjectWorkPackageEntity extends Entities.Entity {
   issueKey: string | null;
   color: string | null;
   milestone: Entities.Lite<Protocol.MilestoneEntity> | null;
-  task: Entities.Lite<Tasks.TaskEntity> | null;
 }
 
 export namespace ProjectWorkPackageOperation {

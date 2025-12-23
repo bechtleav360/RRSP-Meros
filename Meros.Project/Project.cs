@@ -293,3 +293,8 @@ public enum ProjectClassificationType
     Medium,
     Large
 }
+
+public interface ICreateTask : IEntity
+{
+
+}

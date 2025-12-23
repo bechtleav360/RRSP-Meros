@@ -25,6 +25,9 @@ public static class TaskLogic
     
     public static Action<TaskEntity> CheckBudget = null!;
 
+    [AutoExpressionField]
+    public static TaskEntity? Task(this ICreateTask e) =>
+    As.Expression(() => Database.Query<TaskEntity>().Where(t => t.CreatedFrom.Is(e)).SingleOrDefault());
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this UserEntity u) =>
@@ -288,6 +291,8 @@ public static class TaskLogic
         QueryLogic.Expressions.Register((TaskEntity t) => t.AncestorsBillableLabels());
         QueryLogic.Expressions.Register((TaskEntity t) => t.InheritedLabelsWithType(), TaskMessage.InheritedLabelsWithType);
         QueryLogic.Expressions.Register((TaskEntity t) => t.InheritedLabelsWithoutType(), TaskMessage.InheritedLabelsWithoutType);
+        
+        QueryLogic.Expressions.Register((ICreateTask e) => e.Task());
 
         QueryUtils.OrderAdapters.Add(qt =>
         {
@@ -424,7 +429,7 @@ public static class TaskLogic
         DomainRoleLogic.RegisterDomain<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
     }
 
-    public static TaskEntity CreateTask(this IEntity e, 
+    public static TaskEntity CreateTask(this ICreateTask e, 
         Lite<IDomainEntity> domain,
         string title, 
         string? description = null, 
@@ -446,7 +451,7 @@ public static class TaskLogic
             DueDate = dueDate,
             Priority = priority,
             CreatedBy = UserEntity.Current,
-            CreatedFrom = (Lite<Entity>)e.ToLite(),
+            CreatedFrom = e.ToLite(),
             Column = column,
         }.Execute(TaskOperation.Save);
     }
@@ -606,8 +611,8 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
         {
             CanBeModified = true,
             CanBeNew = true,
-            FromStates = { TaskState.InProgress, TaskState.Open },
-            ToStates = { TaskState.InProgress, TaskState.Open },
+            FromStates = { TaskState.InProgress, TaskState.Open, TaskState.Done },
+            ToStates = { TaskState.InProgress, TaskState.Open, TaskState.Done },
             Execute = (t, args) =>
             {
                 if (t.IsNew)
@@ -1132,7 +1137,7 @@ public class TaskInfo
 
     public long TaskTicks;
     public long AssignedToTicks;
-    public Lite<Entity>? CreatedFrom;
+    public Lite<ICreateTask>? CreatedFrom;
 
     [JsonExtensionData]
     public Dictionary<string, object?> Extension { get; set; } = new Dictionary<string, object?>();

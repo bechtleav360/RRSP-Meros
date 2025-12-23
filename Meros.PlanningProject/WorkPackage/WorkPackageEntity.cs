@@ -76,7 +76,7 @@ public static class PlanBaselineOperation
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectWorkPackageEntity : Entity
+public class ProjectWorkPackageEntity : Entity, ICreateTask
 {   
     public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
 
@@ -153,8 +153,6 @@ public class ProjectWorkPackageEntity : Entity
     public string? Color { get; set; }
 
     public Lite<MilestoneEntity>? Milestone { get; set; }
-
-    public Lite<TaskEntity>? Task { get; set; }
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"WP.{RouteId}");

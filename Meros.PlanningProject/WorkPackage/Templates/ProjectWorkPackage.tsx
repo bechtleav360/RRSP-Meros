@@ -4,12 +4,13 @@ import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from 
 import { MultiFileLine, FileLine } from "../../../../Framework/Extensions/Signum.Files/Files";
 import HtmlEditorLine from "../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine";
 import { Finder } from "../../../../Framework/Signum/React/Finder";
-import { useAPI, useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
+import { useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
 import { RiskEntity } from "../../../Meros.Risk/Meros.Risk";
 import { PlanningRoleEntity } from "../../Base/Meros.PlanningProject.Base";
 import { RequirementEntity, DeliverableEntity } from "../../PSC/Meros.PlanningProject.PSC";
 import { DateTime } from 'luxon'
 import { Navigator } from '@framework/Navigator'
+import { CreatedTask } from "../../TaskManagement/TaskManagementClient";
 
 interface SprintInfo {
   id: number | null;
@@ -50,7 +51,7 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
           <AutoLine ctx={ctx.subCtx(r => r.routeId)} label={ProjectWorkPackageEntity.nicePropertyName(r => r.id)} readOnly />
         </div>
         <div className="col-sm-10">
-          <AutoLine ctx={ctx.subCtx(r => r.title)} readOnly={ctx.value.milestone ? true : undefined} />
+          <AutoLine ctx={ctx.subCtx(r => r.title)} readOnly={ctx.value.milestone ? true : undefined} helpText={<CreatedTask entity={ctx.value} />} />
         </div>
       </div>
       <div className="row">

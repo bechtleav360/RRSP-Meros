@@ -381,7 +381,7 @@ export const TaskEntity: Type<TaskEntity> = new Type<TaskEntity>("Task");
 export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Task";
   creationDate: string /*DateTime*/;
-  createdFrom: Entities.Lite<Entities.Entity> | null;
+  createdFrom: Entities.Lite<Project.ICreateTask> | null;
   createdBy: Entities.Lite<Authorization.UserEntity>;
   domain: Entities.Lite<Project.IDomainEntity>;
   taskNumber: number;
