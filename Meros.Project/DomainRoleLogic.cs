@@ -3,6 +3,7 @@ using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Entities.Reflection;
 using Signum.Security;
+using Signum.Utilities.Reflection;
 using Signum.Word;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
@@ -46,6 +47,14 @@ public static class DomainRoleLogic
     [AutoExpressionField]
     public static IQueryable<UserEntity> InvolvedUsers(this IDomainEntity proj) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(proj.ToLite()) && !pm.Deleted && pm.OnlyForAccess == false).Select(a => a.User.Entity));
+
+
+    [AutoExpressionField]
+    public static Lite<UserEntity>? ManagerOrResponsible(this IDomainEntity domain) => As.Expression(() => 
+    domain is ProjectEntity ? ((ProjectEntity)domain).Manager : 
+    domain is ProgramEntity ? ((ProgramEntity)domain).Manager : 
+    domain is PortfolioEntity? ((PortfolioEntity)domain).Responsible :
+    null);
 
     public static void Start(SchemaBuilder sb)
     {
@@ -133,6 +142,8 @@ public static class DomainRoleLogic
         QueryLogic.Expressions.Register((UserEntity u) => u.Domains(), DomainRoleMessage.Domains);
         QueryLogic.Expressions.Register((IDomainEntity domain) => domain.Users(), DomainRoleMessage.Users);
         QueryLogic.Expressions.Register((IDomainEntity domain) => domain.MyMember(), DomainRoleMessage.MyDomainMember);
+        QueryLogic.Expressions.Register((IDomainEntity domain) => domain.ManagerOrResponsible(), DomainRoleMessage.ManagerOrResponsible)
+            .ForceImplementations = Implementations.By(typeof(UserEntity));
 
         QueryLogic.Queries.AllowedContexts.Add(typeof(PortfolioEntity), query => GetAllowedContext(query, typeof(PortfolioEntity)));
         QueryLogic.Queries.AllowedContexts.Add(typeof(ProgramEntity), query => GetAllowedContext(query, typeof(ProgramEntity)));

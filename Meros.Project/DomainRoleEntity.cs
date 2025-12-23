@@ -203,6 +203,7 @@ public enum DomainRoleMessage
     Affects0,
     ReportingParents,
     NotDefined,
+    ManagerOrResponsible,
 }
 
 public class MissingMembersModel : ModelEntity
