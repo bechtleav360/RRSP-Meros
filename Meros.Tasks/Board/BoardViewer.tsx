@@ -45,6 +45,8 @@ export function BoardViewer(p: {
 }): React.JSX.Element {
   const [createOpen, setCreateOpen] = React.useState<Lite<ColumnEntity> | null>(null);
   const [showPool, setShowPool] = React.useState(false);
+  const [poolHeight, setPoolHeight] = React.useState(200); // Default pool height in pixels
+  const [isResizing, setIsResizing] = React.useState(false);
   const forceUpdate = useForceUpdate();
   const tpFilter = React.useMemo(() => TaskPoolFilterModel.New({}), []);
   var ctx = TypeContext.root(tpFilter, { labelColumns: 3, formSize: 'xs' });
@@ -59,6 +61,40 @@ export function BoardViewer(p: {
   });
 
   const forMe = React.useRef<boolean>(false);
+
+  // Handle resize dragging
+  const startResizeRef = React.useRef<number>(0);
+  const startHeightRef = React.useRef<number>(0);
+
+  const handleMouseDown = React.useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsResizing(true);
+    startResizeRef.current = e.clientY;
+    startHeightRef.current = poolHeight;
+  }, [poolHeight]);
+
+  React.useEffect(() => {
+    if (!isResizing) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const delta = startResizeRef.current - e.clientY;
+      const maxHeight = window.innerHeight - 340; // Leave space for header and controls to prevent scrollbar
+      const newHeight = Math.max(100, Math.min(maxHeight, startHeightRef.current + delta));
+      setPoolHeight(newHeight);
+    };
+
+    const handleMouseUp = () => {
+      setIsResizing(false);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isResizing]);
 
   function handleDragEnd(result: DropResult, provided: ResponderProvided) {
 
@@ -127,40 +163,61 @@ export function BoardViewer(p: {
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div className={classes("board-columns")} style={{ height: showPool ? 'calc(78vh - 280px)' : 'calc(100vh - 280px)' }}>
-        {p.boardInfo.columns.map(c =>
-          <div className="board-column-container" key={c.lite.id}>
-            <Column columnInfo={c} reloadBoardInfo={p.reloadBoardInfo} reloadNotificationConfig={p.reloadNotificationConfig} notificationConfig={p.boardNotification?.columns[c.lite.id as number]}
-              domain={p.boardInfo.domain} createOpen={createOpen} setCreateOpen={setCreateOpen} filter={p.filter} users={users ?? undefined} forMe={forMe}
-              hidePriority={p.boardInfo.hidePriority} complexTaskCreate={p.boardInfo.complexTaskCreate} />
-          </div>
-        )}
-      </div>
-      <div style={{ margin: 5, height: showPool ? `calc(22vh + 40px)` : 40, overflowY: showPool ? 'auto' : 'hidden', overflowX: 'hidden' }}>
-        <div className='mb-2 row' style={{ height: 40, alignItems: 'center' }}>
-          <div className="col-sm-2">
-            <LinkButton href='#' title={showPool ? BoardMessage.Hide.niceToString() : BoardMessage.Show.niceToString()}
-              onClick={e => {
-                e.preventDefault();
-                setShowPool(a => !a);
-              }}
-            ><FontAwesomeIcon className='' icon={showPool ? 'chevron-down' : 'chevron-right'} /></LinkButton>
-            <strong className='ms-2'>{BoardMessage._0TasksInPool.niceToString(p.boardInfo.taskPool?.length)}</strong>
-          </div>
-          <div className="col-sm-2">
-            {showPool && <div className='mt-2'><AutoLine ctx={ctx.subCtx(f => f.search)} onChange={forceUpdate} /></div>}
-          </div>
-          <div className="col-sm-4">
-            {showPool && <div className='d-flex align-items-center'><small>{TaskEntity.nicePropertyName(t => t.createdFrom)}</small><CreatedFromSelector model={tpFilter} onChange={forceUpdate} /></div>}
-          </div>
-        </div>
-        {showPool && <Droppable droppableId={TASK_POOL}>
-          {(provided: DroppableProvided, snapshot: DroppableStateSnapshot) => (
-            <div className={classes("task-pool", snapshot.isDraggingOver && "")} ref={provided.innerRef} {...provided.droppableProps} >
-              {p.boardInfo.taskPool?.map((t, i) => !matchesInPool(t, tpFilter) ? null : <TaskInPool key={t.lite.id} task={t} index={i} />)}
+      <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 280px)' }}>
+        <div className={classes("board-columns")} style={{ flex: showPool ? '1 1 auto' : '1 1 auto', minHeight: 0, overflow: 'auto' }}>
+          {p.boardInfo.columns.map(c =>
+            <div className="board-column-container" key={c.lite.id}>
+              <Column columnInfo={c} reloadBoardInfo={p.reloadBoardInfo} reloadNotificationConfig={p.reloadNotificationConfig} notificationConfig={p.boardNotification?.columns[c.lite.id as number]}
+                domain={p.boardInfo.domain} createOpen={createOpen} setCreateOpen={setCreateOpen} filter={p.filter} users={users ?? undefined} forMe={forMe}
+                hidePriority={p.boardInfo.hidePriority} complexTaskCreate={p.boardInfo.complexTaskCreate} />
             </div>
           )}
-        </Droppable>}
+        </div>
+        <div style={{ flex: showPool ? `0 0 ${poolHeight + 40}px` : '0 0 40px', marginLeft: 5, marginRight: 5, display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
+          {showPool && (
+            <div
+              onMouseDown={handleMouseDown}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                height: '8px',
+                cursor: 'ns-resize',
+                backgroundColor: isResizing ? '#0d6efd' : 'transparent',
+                transition: isResizing ? 'none' : 'background-color 0.2s',
+                zIndex: 10,
+                borderTop: '1px solid #dee2e6'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#0d6efd33'}
+              onMouseLeave={(e) => { if (!isResizing) e.currentTarget.style.backgroundColor = 'transparent'; }}
+            />
+          )}
+          <div className='mb-2 row' style={{ flex: '0 0 40px', alignItems: 'center', marginLeft: 0, marginRight: 0 }}>
+            <div className="col-sm-2">
+              <LinkButton href='#' title={showPool ? BoardMessage.Hide.niceToString() : BoardMessage.Show.niceToString()}
+                onClick={e => {
+                  e.preventDefault();
+                  setShowPool(a => !a);
+                }}
+              ><FontAwesomeIcon className='' icon={showPool ? 'chevron-down' : 'chevron-right'} /></LinkButton>
+              <strong className='ms-2'>{BoardMessage._0TasksInPool.niceToString(p.boardInfo.taskPool?.length)}</strong>
+            </div>
+            <div className="col-sm-2">
+              {showPool && <div className='mt-2'><AutoLine ctx={ctx.subCtx(f => f.search)} onChange={forceUpdate} /></div>}
+            </div>
+            <div className="col-sm-4">
+              {showPool && <div className='d-flex align-items-center'><small>{TaskEntity.nicePropertyName(t => t.createdFrom)}</small><CreatedFromSelector model={tpFilter} onChange={forceUpdate} /></div>}
+            </div>
+          </div>
+          {showPool && <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}><Droppable droppableId={TASK_POOL}>
+            {(provided: DroppableProvided, snapshot: DroppableStateSnapshot) => (
+              <div className={classes("task-pool", snapshot.isDraggingOver && "")} ref={provided.innerRef} {...provided.droppableProps} >
+                {p.boardInfo.taskPool?.map((t, i) => !matchesInPool(t, tpFilter) ? null : <TaskInPool key={t.lite.id} task={t} index={i} />)}
+              </div>
+            )}
+          </Droppable></div>}
+        </div>
       </div>
     </DragDropContext>
   );
