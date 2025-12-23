@@ -289,16 +289,16 @@ export function ProtocolPointTable(p: {
         find={!p.isReadOnly}
         onCreate={() => {
           var agendaIndex = p.model.protocolPoints?.lastOrNull()?.element.agendaIndex ?? p.meetingProtocol.agenda.firstOrNull()?.element.index;
-          return Promise.resolve(ProtocolPointEntity.New({
-            meetingProtocol: toLite(p.meetingProtocol),
-            domain: p.meetingProtocol.domain,
-            meetingType: toLite(p.meetingProtocol.meetingType),
-            date: p.meetingProtocol.date,
-            agendaIndex: agendaIndex,
-            type: types?.filter(a => a.isDefault).firstOrNull()!,
-            state: "Open",
-            subIndex: (p.model.protocolPoints?.filter(l => l.element.agendaIndex == agendaIndex).lastOrNull()?.element.subIndex ?? 0) + 1
-          }));
+          return Operations.API.constructFromEntity(p.meetingProtocol, ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol).then(pack => {
+            if (!pack)
+              return;
+            var pp = pack.entity;
+            pp.agendaIndex = agendaIndex!;
+            pp.type = types?.filter(a => a.isDefault).firstOrNull()!;
+            pp.state = "Open";
+            pp.subIndex = (p.model.protocolPoints?.filter(l => l.element.agendaIndex == agendaIndex).lastOrNull()?.element.subIndex ?? 0) + 1;
+            return pp;
+          });
         }}
         onMove={(e, oldIndex, newIndex) => {
           Operations.API.executeLite(toLite(p.model.protocolPoints[oldIndex].element), ProtocolPointOperation.Move, ProtocolPointMoveModel.New({ oldIndex: oldIndex, newIndex: newIndex.index }))
@@ -327,7 +327,7 @@ export function ProtocolPointTable(p: {
               p.model.protocolPoints.remove(mle);
               recalculateNewNodesSubIndex(p.model);
               forceUpdate();
-              return Promise.resolve(false);            
+              return Promise.resolve(false);
             }
 
             Operations.API.deleteLite(toLite(e), ProtocolPointOperation.Delete).then(() => {
@@ -338,7 +338,7 @@ export function ProtocolPointTable(p: {
           return Promise.resolve(false);
         }}
         onRowHtmlAttributes={(ctx: TypeContext<ProtocolPointEntity>, row: EntityTableRowHandle<ProtocolPointEntity>) => ({
-         
+
           onFocus: e => {
             var tr = DomUtils.closest(e.target, "tr")!;
 
@@ -441,7 +441,7 @@ export function ProtocolPointTable(p: {
                     initiallyFocused={ectx.value.isNew ? 300 : false}
                     handleKeybindings={e => {
                       if (e.ctrlKey) {
-                        if(e.key == 's' || e.key == 'S') {
+                        if (e.key == 's' || e.key == 'S') {
                           handleSaveAndKeepLock(ectx.value);
                           eocSaveMP?.click();
                           return true;
@@ -450,7 +450,7 @@ export function ProtocolPointTable(p: {
                           tableRef.current!.createLastRow();
                           return true;
                         }
-                      } 
+                      }
                       return false;
                     }}
 
@@ -489,9 +489,11 @@ export function ProtocolPointTable(p: {
           },
           {
             property: p => p.type,
-            template: (ectx, row) => <EntityCombo ctx={ectx.subCtx(p => p.type)} data={types?.map(t => toLite(t)) ?? []} onChange={() => row.forceUpdate()}
+            template: (ectx, row) => <div><EntityCombo ctx={ectx.subCtx(p => p.type)} data={types?.map(t => toLite(t)) ?? []} onChange={() => row.forceUpdate()}
               helpText={errorMsg(ectx.value, ProtocolPointEntity.memberInfo(pp => pp.type))}
-              readOnly={isReadOnly(ectx.value)} />,
+              readOnly={isReadOnly(ectx.value)} />
+              {ProtocolClient.Options.protocolPointTypeExtension?.(ectx.value)}
+            </div>,
             headerHtmlAttributes: { style: { width: "5%" } },
           },
           {
@@ -503,17 +505,19 @@ export function ProtocolPointTable(p: {
           },
           {
             property: p => p.deadline,
-            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.deadline)} mandatory={ectx.value.type?.requiresDate ? "warning" : undefined} readOnly={isReadOnly(ectx.value)}
+            template: (ectx) => <div>
+              <AutoLine ctx={ectx.subCtx(p => p.deadline)} mandatory={ectx.value.type?.requiresDate ? "warning" : undefined} readOnly={isReadOnly(ectx.value)}
               helpText={errorMsg(ectx.value, ProtocolPointEntity.memberInfo(pp => pp.deadline))}
-            />,
-            headerHtmlAttributes: { style: { width: "8%" } },
-          },
-          {
-            property: p => p.doneOn,
-            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.doneOn)} readOnly={isReadOnly(ectx.value)}
-              helpText={errorMsg(ectx.value, ProtocolPointEntity.memberInfo(pp => pp.doneOn))}
-            />,
-            headerHtmlAttributes: { style: { width: "8%" } },
+              />
+              <AutoLine ctx={ectx.subCtx(p => p.doneOn)} readOnly={isReadOnly(ectx.value)}
+                helpText={errorMsg(ectx.value, ProtocolPointEntity.memberInfo(pp => pp.doneOn))}
+              />
+            </div>,
+            header: <div>
+              <div>{ProtocolPointEntity.nicePropertyName(pp => pp.deadline)}</div>
+              <div>{ProtocolPointEntity.nicePropertyName(pp => pp.doneOn)}</div>
+            </div>,
+            headerHtmlAttributes: {style: { width: "8%" } },
           },
           {
             property: p => p.state,

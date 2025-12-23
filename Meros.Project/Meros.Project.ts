@@ -158,6 +158,9 @@ export namespace ExternalProjectMemberOperation {
   export const Delete : Operations.DeleteSymbol<ExternalMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.Delete");
 }
 
+export interface ICreateTask extends Entities.Entity {
+}
+
 export interface IDomainEntity extends Entities.Entity {
   averageDailyRate: number;
   state: DomainState;

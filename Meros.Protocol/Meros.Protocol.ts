@@ -288,7 +288,7 @@ export namespace ProtocolPointDecisionOperation {
 }
 
 export const ProtocolPointEntity: Type<ProtocolPointEntity> = new Type<ProtocolPointEntity>("ProtocolPoint");
-export interface ProtocolPointEntity extends Entities.Entity {
+export interface ProtocolPointEntity extends Entities.Entity, Project.ICreateTask {
   Type: "ProtocolPoint";
   domain: Entities.Lite<Project.IDomainEntity>;
   meetingProtocol: Entities.Lite<MeetingProtocolEntity> | null;
@@ -307,6 +307,7 @@ export interface ProtocolPointEntity extends Entities.Entity {
   print: boolean;
   state: ProtocolPointState;
   previous: Entities.Lite<ProtocolPointEntity> | null;
+  chainId: string /*Guid*/;
   confluence: boolean;
   milestone: Entities.Lite<MilestoneEntity> | null;
   attachment: Files.FilePathEmbedded | null;

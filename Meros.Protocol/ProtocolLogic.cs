@@ -300,6 +300,7 @@ public static class ProtocolLogic
                         AgendaIndex = 0,
                         SubIndex = GetNextSubIndex(pr.ToLite()),
                         Type = Database.Query<ProtocolPointTypeEntity>().FirstOrDefault(a => a.IsDefault)!,
+                        ChainId = Guid.NewGuid(),
                         Milestone = milestone,
                     };
                 },
@@ -313,6 +314,7 @@ public static class ProtocolLogic
                     Domain = pp.Domain,
                     SubIndex = GetNextSubIndex(pp.Domain),
                     Previous = pp.ToLite(),
+                    ChainId = pp.ChainId,
                     AgendaIndex = 0,
                     MeetingProtocol = null,
                     MeetingType = null!,
@@ -518,6 +520,7 @@ public static class ProtocolLogic
             Domain = mp.Domain,
             MeetingType = mp.MeetingType.ToLite(),
             Date = mp.Date,
+            ChainId = Guid.NewGuid(),
         };
     }
 
@@ -642,6 +645,7 @@ public static class ProtocolLogic
                             Confluence = pp.Confluence,
                             IsAll = pp.IsAll,
                             Previous = pp.ToLite(),
+                            ChainId = pp.ChainId,
                         }).SaveList();
                     return mp;
                 },
