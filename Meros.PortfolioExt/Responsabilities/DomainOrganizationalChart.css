@@ -2,27 +2,27 @@
     font-weight: 700;
     font-size: 1rem;
     line-height: 1.5rem;
-    color: #1e293b;
+    color: #1f2937 !important;
 }
 
 .dom-resp-subtitle {
     font-weight: 500;
     font-size: 0.75rem;
     line-height: 1rem;
-    color: #475569;
+    color: #4b5563 !important;
 }
 
 .dom-resp-duty {
     font-weight: 700;
     font-size: 1rem;
     line-height: 1.5rem;
-    color: #1e293b;
+    color: var(--bs-body-color);
 }
 
 .dom-resp-member {
     border: 2px solid;
-    border-color: #e2e8f0;
-    background-color: #f8fafc;
+    border-color: var(--bs-border-color);
+    background-color: var(--bs-tertiary-bg);
 }
 
 .dom-resp-member.dragging {
@@ -31,12 +31,72 @@
 
 .dom-resp-member-name {
     font-size: 0.875rem;
-    color: #1e293b;
+    color: var(--bs-body-color);
 }
 
 .dom-resp-member-role {
     font-size: 0.75rem;
-    color: #64748b;
+    color: var(--bs-secondary-color);
+}
+
+/* Force dark text in colored responsibility boxes for readability */
+.rounded.p-2[style*="backgroundColor"] .text-muted,
+.rounded.p-2[style*="background-color"] .text-muted {
+    color: #374151 !important;
+}
+
+.rounded.p-2[style*="backgroundColor"] .fw-bold,
+.rounded.p-2[style*="background-color"] .fw-bold {
+    color: #1f2937 !important;
+}
+
+/* Force dark text in duty description boxes */
+.rounded.ps-2.py-2[style*="backgroundColor"],
+.rounded.ps-2.py-2[style*="background-color"] {
+    color: #374151 !important;
+}
+
+/* Force dark text and icon colors in Level 1 boxes (with light backgrounds) */
+[style*="backgroundColor: rgb(250, 245, 255)"],
+[style*="backgroundColor:#faf5ff"],
+[style*="backgroundColor: rgb(239, 246, 255)"],
+[style*="backgroundColor:#eff6ff"] {
+    color: #1f2937 !important;
+}
+
+[style*="backgroundColor: rgb(250, 245, 255)"] .text-muted,
+[style*="backgroundColor:#faf5ff"] .text-muted,
+[style*="backgroundColor: rgb(239, 246, 255)"] .text-muted,
+[style*="backgroundColor:#eff6ff"] .text-muted {
+    color: #6b7280 !important;
+}
+
+[style*="backgroundColor: rgb(250, 245, 255)"] .fw-bold,
+[style*="backgroundColor:#faf5ff"] .fw-bold,
+[style*="backgroundColor: rgb(239, 246, 255)"] .fw-bold,
+[style*="backgroundColor:#eff6ff"] .fw-bold {
+    color: #111827 !important;
+}
+
+/* Ensure icons in ALL colored boxes are visible with dark color */
+.flex-fill.rounded.p-2[style*="background"] svg,
+.rounded.p-2[style*="background"] svg,
+.rounded.ps-2.py-2[style*="background"] svg {
+    color: #374151 !important;
+}
+
+/* More specific icon targeting for different background colors */
+[style*="#faf5ff"] svg,
+[style*="#eff6ff"] svg,
+[style*="#f0fdf4"] svg,
+[style*="#fffbeb"] svg,
+[style*="#fff7ed"] svg,
+[style*="rgb(250, 245, 255)"] svg,
+[style*="rgb(239, 246, 255)"] svg,
+[style*="rgb(240, 253, 244)"] svg,
+[style*="rgb(255, 251, 235)"] svg,
+[style*="rgb(255, 247, 237)"] svg {
+    color: #374151 !important;
 }
 
 
