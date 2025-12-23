@@ -43,7 +43,7 @@ public static class TaskManagementLogic
                     return;
                 }
 
-                if (task.State != state)
+                if (state == TaskState.Done && task.State != state)
                 {
                     Transaction.UserData["UpdatedTask"] = task.Id;
                     if (task.Column != null)
