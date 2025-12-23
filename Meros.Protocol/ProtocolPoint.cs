@@ -53,9 +53,10 @@ public class ProtocolPointEntity : Entity, ICreateTask
     public bool Print { get; set; }
 
     public ProtocolPointState State { get; set; }
-    
+
     public Lite<ProtocolPointEntity>? Previous { get; set; }
 
+    [Index]
     public Guid ChainId { get; set; }
 
     public bool Confluence { get; set; }
