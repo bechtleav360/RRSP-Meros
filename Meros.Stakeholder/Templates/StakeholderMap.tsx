@@ -11,8 +11,12 @@ export function StakeholderMap(p: {
   cellContent: (cc: CellContext) => React.ReactNode;
 }): React.JSX.Element {
 
-  var influenceLevels = StakeholderDegreeOfAffectedness.values();
-  var affectednessLevels = StakeholderDegreeOfAffectedness.values();
+  var influenceLevels = React.useMemo(() => StakeholderDegreeOfAffectedness.values().toReversed(), []);
+  var affectednessLevels = React.useMemo(() => StakeholderDegreeOfAffectedness.values(), []);
+  let yellow = "#fef445";
+  let green = "#cee741";
+  let red = "#f24726";
+  let orange = "#fac710";
 
   return (
     <div >
@@ -28,13 +32,13 @@ export function StakeholderMap(p: {
             </th>
           </tr>
           {
-            influenceLevels.reverse().map((influence, i) => <tr key={i} >
+            influenceLevels.map((influence, i) => <tr key={i} >
               <th className="text-end" scope="row" style={{ borderWidth: "0px" }}>
                 <small>{influence}</small>
               </th>
               {affectednessLevels.map((affectedness, j) => {
-                var color = i < 3 && j < 3 ? "#fef445" : i >= 3 && j < 3 ? "#cee741" :
-                  i < 3 && j >= 3 ? "#f24726" : i >= 3 && j >= 3 ? "#fac710" : "gray";
+                var color = i < 3 && j < 3 ? yellow : i >= 3 && j < 3 ? green :
+                  i < 3 && j >= 3 ? red : i >= 3 && j >= 3 ? orange : "gray";
                 return (
                   <td key={j} className="text-center" scope="col" style={{ backgroundColor: color, width:"14%", borderWidth: "1px", opacity: p.isNegative ? "0.5" : "1" }}>
                     {p.cellContent({

@@ -67,13 +67,16 @@ export default function StakeholderMatrix(p: { ctx: TypeContext<ProjectEntity> }
             onClick={controller.handleClick}
             title={StakeholderEntity.nicePluralName()}
             style={{
-              textAlign: "center",
               width: "25px",
               height: "25px",
               marginLeft: "auto",
               marginRight: "auto",
               border: "1px solid gray",
               backgroundColor: "mintcream",
+              padding: "0",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}>
             <small>{val}</small>
           </button>
