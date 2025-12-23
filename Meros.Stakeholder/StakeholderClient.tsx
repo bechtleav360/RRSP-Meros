@@ -9,6 +9,7 @@ import { ProjectEntity, StakeholderEmailRecipientsModel } from '../Meros.Project
 import { ajaxGet } from '@framework/Services'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
+import { Constructor } from '../../Framework/Signum/React/Constructor'
 
 export namespace StakeholderClient {
   
@@ -22,6 +23,8 @@ export namespace StakeholderClient {
     Navigator.addSettings(new EntitySettings(StakeholderLogEntity, a => import('./Templates/StakeholderLog')));
     Navigator.addSettings(new EntitySettings(StakeholderTemplateEntity, a => import('./Templates/StakeholderTemplate')));
     DomainRoleOptions.registerMixin(DomainRoleStakeholderMixin, b => b.stakeholder, StakeholderEntity.tryPropertyRoute(a => a.domain));
+
+    Constructor.registerConstructor(StakeholderEntity, (props) => StakeholderEntity.New({ contactGroup: 'Internal', ...props }));
   }
   
   export namespace API { 
