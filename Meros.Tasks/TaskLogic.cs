@@ -82,6 +82,9 @@ public static class TaskLogic
                              select mle.Element).FirstOrDefault());
 
     [AutoExpressionField]
+    public static bool IsActive(this TaskState taskState) => As.Expression(() => taskState == TaskState.Open || taskState == TaskState.InProgress);
+
+    [AutoExpressionField]
     public static TaskInfo ToTaskInfo(this TaskEntity t) => As.Expression(() => new TaskInfo
     {
         Lite = t.ToLite(),
@@ -272,6 +275,7 @@ public static class TaskLogic
               c.Domain,
           });
 
+        QueryLogic.Expressions.Register((TaskState ts) => ts.IsActive(), TaskMessage.IsActive);
 
         ProjectLogic.OnSave += proj => {
             if (proj.IsNew)
