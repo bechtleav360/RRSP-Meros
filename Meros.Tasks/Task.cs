@@ -387,6 +387,7 @@ public enum TaskMessage
     [Description("Do you still want to remove the label?")]
     DoYouStillWantToRemoveTheLabel,
     TasksHaveChildren,
+    IsActive,
 }
 
 public enum NotificationType

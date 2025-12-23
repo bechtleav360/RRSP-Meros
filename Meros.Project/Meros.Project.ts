@@ -118,6 +118,7 @@ export namespace DomainRoleMessage {
   export const Affects0: MessageKey = new MessageKey("DomainRoleMessage", "Affects0");
   export const ReportingParents: MessageKey = new MessageKey("DomainRoleMessage", "ReportingParents");
   export const NotDefined: MessageKey = new MessageKey("DomainRoleMessage", "NotDefined");
+  export const ManagerOrResponsible: MessageKey = new MessageKey("DomainRoleMessage", "ManagerOrResponsible");
 }
 
 export namespace DomainRoleOperation {
