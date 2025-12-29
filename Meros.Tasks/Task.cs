@@ -388,6 +388,8 @@ public enum TaskMessage
     DoYouStillWantToRemoveTheLabel,
     TasksHaveChildren,
     IsActive,
+    [Description("Can not migrate, is created from {0}")]
+    CanNotMigrateIsCreatedFrom0,
 }
 
 public enum NotificationType

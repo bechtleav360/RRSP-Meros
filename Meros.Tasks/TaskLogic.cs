@@ -1019,6 +1019,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Graph<TaskEntity>.Execute(TaskOperation.MigrateToExistingProject)
         {
+            CanExecute = t => t.CreatedFrom != null ? TaskMessage.CanNotMigrateIsCreatedFrom0.NiceToString(t.CreatedFrom.ToString()) : null,
             Execute = (t, args) =>
             {
                 throw new NotImplementedException();
