@@ -48,7 +48,7 @@
   <Type Name="BoardMessage">
     <Member Name="_0TasksInPool" Description="{0} Aufgaben im Pool" />
     <Member Name="AllTasks" Description="Alle Aufgaben" />
-    <Member Name="AllTypes" Description="Alle Typen" />
+    <Member Name="AllTypes" Description="Allen Arten" />
     <Member Name="ArchivedAfter0Days" Description="nach {0} Tagen archiviert" />
     <Member Name="AtLeastForOneColumnTaskStateShouldBeSetTo0" Description="Mindestens für eine Spalte sollte der Aufgabenzustand auf {0} gesetzt werden." />
     <Member Name="BillableTasks" Description="Fakturierbare Aufgaben" />
@@ -410,7 +410,7 @@
   </Type>
   <Type Name="TaskState" Description="Aufgabenstatus">
     <Member Name="ArchivedDone" Description="Archiviert (erledigt)" />
-    <Member Name="Done" Description="Fertig" />
+    <Member Name="Done" Description="Erledigt" />
     <Member Name="InProgress" Description="In Bearbeitung" />
     <Member Name="Open" Description="Offen" />
     <Member Name="Rejected" Description="Abgelehnt" />
