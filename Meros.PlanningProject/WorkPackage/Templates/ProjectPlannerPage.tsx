@@ -724,7 +724,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
           {projectPlan && wpInfos && model.selectedView == 'Baseline' && <button type="button" className="btn btn-sm btn-outline-secondary me-2 py-0" style={{ height: 31 }} onClick={async e => {
             e.preventDefault();
-            var baseline = await Operations.API.constructFromEntity(projectPlan, PlanBaselineOperation.Create);
+            var baseline = await Operations.API.constructFromEntity(projectPlan, PlanBaselineOperation.NewPlanBaseLine);
             if (!baseline)
               return;
             Navigator.view(baseline).then(r => reloadPreviousVersion());

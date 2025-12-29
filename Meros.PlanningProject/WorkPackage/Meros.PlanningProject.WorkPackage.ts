@@ -42,7 +42,7 @@ export interface PlanBaselineEntity extends Entities.Entity {
 }
 
 export namespace PlanBaselineOperation {
-  export const Create : Operations.ConstructSymbol_From<PlanBaselineEntity, ProjectPlanEntity> = registerSymbol("Operation", "PlanBaselineOperation.Create");
+  export const NewPlanBaseLine : Operations.ConstructSymbol_From<PlanBaselineEntity, ProjectPlanEntity> = registerSymbol("Operation", "PlanBaselineOperation.NewPlanBaseLine");
   export const Save : Operations.ExecuteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Save");
   export const Delete : Operations.DeleteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Delete");
 }

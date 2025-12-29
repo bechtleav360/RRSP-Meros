@@ -298,7 +298,7 @@ public class PlanBaselineGraph : Graph<PlanBaselineEntity>
 {
     public static void Register()
     {
-        new ConstructFrom<ProjectPlanEntity>(PlanBaselineOperation.Create)
+        new ConstructFrom<ProjectPlanEntity>(PlanBaselineOperation.NewPlanBaseLine)
         {
             Construct = (plan, arg) =>
             {

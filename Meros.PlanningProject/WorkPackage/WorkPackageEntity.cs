@@ -70,7 +70,7 @@ public class PlanBaselineEntity : Entity
 [AutoInit]
 public static class PlanBaselineOperation
 {
-    public static readonly ConstructSymbol<PlanBaselineEntity>.From<ProjectPlanEntity> Create;
+    public static readonly ConstructSymbol<PlanBaselineEntity>.From<ProjectPlanEntity> NewPlanBaseLine;
     public static readonly ExecuteSymbol<PlanBaselineEntity> Save;
     public static readonly DeleteSymbol<PlanBaselineEntity> Delete;
 }
