@@ -14,7 +14,7 @@ public class PlanOverviewController : ControllerBase
     [HttpGet("api/wp/getPlanOverviewInfo/{liteKey}")]
     public List<PlanOverviewInfo> GetPlanOverviewInfo(string liteKey)
     {
-        var lite = (Lite<IDomainEntity>)Lite.Parse(liteKey); // to fill model
+        var lite = (Lite<IDomainEntity>)Lite.Parse(liteKey).InDB(a => a.ToLite()); // to fill model
         if (lite == null)
             return [];
 
