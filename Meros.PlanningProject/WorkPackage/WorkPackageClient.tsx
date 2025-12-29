@@ -44,10 +44,10 @@ export namespace WorkPackageClient {
     Finder.addSettings({
       queryName: ProjectPlanEntity,
       formatters: {
-        "Planner": new Finder.CellFormatter((val, ctx) => {
+        "Plan": new Finder.CellFormatter((val, ctx) => {
           var project = ctx.row.columns[ctx.columns.indexOf('Project')];
           return (
-            val && project && <LinkButton title={undefined} onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${liteKey(project)}/${val}`, e)}>{WorkPackageMessage.Planner.niceToString()} </LinkButton>
+            val && project && <LinkButton title={undefined} onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${liteKey(project)}/${val}`, e)}>Plan </LinkButton>
           );
         }, true)
       },

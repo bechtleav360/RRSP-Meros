@@ -97,7 +97,7 @@ public static class WorkPackageLogic
                 e.StartDate,
                 e.EndDate,
                 e.Project,
-                Planner = e.Id.ToString()
+                Plan = e.Id.ToString()
             });
 
         sb.Include<PlanBaselineEntity>()
