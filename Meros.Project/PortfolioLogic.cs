@@ -157,8 +157,8 @@ public static class PortfolioLogic
             {
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
                 Parent = p.ParentPortfolio,
-                Name = p.Name,
-               
+                Name = p.Name,                
+                TypeNiceName = p.GetType().NiceName(),               
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
                 Responsible = p.Responsible,
@@ -169,6 +169,7 @@ public static class PortfolioLogic
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
                 Parent = p.Portfolio,
                 Name = p.Name,
+                TypeNiceName = p.GetType().NiceName(),
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
@@ -179,6 +180,7 @@ public static class PortfolioLogic
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
                 Parent = p.Mixin<ProjectPortfolioMixin>().ParentDomain,
                 Name = p.Name,
+                TypeNiceName = p.GetType().NiceName(),
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
@@ -211,7 +213,7 @@ public static class PortfolioLogic
         PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
         PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
         PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
-           , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
+           , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));        
 
         QueryLogic.Queries.Register(PortfolioQuery.DomainChildren, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
         {
@@ -225,7 +227,7 @@ public static class PortfolioLogic
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
                 Parent = p.ParentPortfolio,
                 Name = p.Name,
-
+                TypeNiceName = p.GetType().NiceName(),
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
                 Responsible = p.Responsible,
@@ -236,6 +238,7 @@ public static class PortfolioLogic
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
                 Parent = p.Portfolio,
                 Name = p.Name,
+                TypeNiceName = p.GetType().NiceName(),
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
@@ -246,6 +249,7 @@ public static class PortfolioLogic
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
                 Parent = p.Mixin<ProjectPortfolioMixin>().ParentDomain,
                 Name = p.Name,
+                TypeNiceName = p.GetType().NiceName(),
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
                 Responsible = p.Manager,
@@ -497,6 +501,7 @@ public class DomainInfo
     public DateOnly? StartDate;
     public DateOnly? EndDate;
     public Lite<UserEntity>? Responsible;
+    public string TypeNiceName;
 }
 
 
