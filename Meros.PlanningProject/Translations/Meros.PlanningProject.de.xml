@@ -4,7 +4,7 @@
     <Member Name="Deadline" Description="Stichtag" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
-    <Member Name="IsRisk" Description="Ist das Risiko" />
+    <Member Name="IsRisk" Description="Ist ein Risiko" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Route" Description="Route" />
@@ -603,7 +603,7 @@
   <Type Name="RASCIMatrixTaskEntity" Description="RASCI-Matrix-Aufgabe">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="IsHeader" Description="Ist Kopfzeile" />
-    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Roles" Description="Rollen" />
     <Member Name="Task" Description="Aufgabe" />
@@ -629,7 +629,7 @@
   <Type Name="RASCIMatrixTemplateTaskEntity" Description="RASCI-Matrix-Vorlagenaufgabe" PluralDescription="Aufgaben der RASCI-Matrixvorlage">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="IsHeader" Description="Ist Kopfzeile" />
-    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Roles" Description="Rollen" />
     <Member Name="Task" Description="Aufgabe" />
@@ -662,7 +662,7 @@
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="InOut" Description="EIN / AUS" />
-    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Route" Description="Route" />

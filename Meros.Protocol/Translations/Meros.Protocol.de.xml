@@ -25,7 +25,7 @@
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Date" Description="Datum" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="EndTime" Description="Endzeit" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="Index" Description="Index" />
@@ -217,7 +217,7 @@
     <Member Name="Deadline" Description="Erledigen bis" />
     <Member Name="Decision" Description="Entscheidung" />
     <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="DoneOn" Description="Erledigt am" />
     <Member Name="FileLocationLink" Description="Link zum Dateispeicherort" />
     <Member Name="IsAll" Description="Ist alles" />
@@ -271,7 +271,7 @@
   </Type>
   <Type Name="ProtocolTemplateEntity" Description="Protokollvorlage">
     <Member Name="Customer" Description="Kunde" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Template" Description="Vorlage" />
   </Type>
   <Type Name="ProtocolTemplateOperation">
