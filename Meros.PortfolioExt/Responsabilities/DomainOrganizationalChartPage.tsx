@@ -264,22 +264,27 @@ function Role(p: {
             <div className="rounded ps-2 py-2" style={{ fontSize: '0.75rem', border: `1px solid ${DutyBorder}`, backgroundColor: DutyBackground }}>{p.responsibility.dutyDescription}</div>
             {provided.placeholder}
             {members.orderBy(mr => mr.responsibilityGroup)
-              .map(m => <div key={m.id} className={classes("dom-resp-member rounded p-2 mt-2")}>
-                <LinkButton href='#' title={DomainResponsibilityMessage.RemoveMemberFromRole.niceToString()}
-                  style={{ position: 'absolute', right: 22, display: hovering ? 'inline-block' : 'none' }}
-                  onClick={e => {
-                    e.preventDefault();
-                    Operations.API.deleteLite(toLite(m), MemberResponsibilityOperation.Delete).then(() => {
-                      p.memRes.remove(m);
-                      p.onRemove();
-                    });
-                  }}>
-                  <FontAwesomeIcon icon='xmark-circle' />
-                </LinkButton>
-                <div className="dom-resp-member-name">{getToString(p.membersMap.get(m.member.id!.toString())!.user)} {m.responsibilityGroup ? `[${getToString(m.responsibilityGroup)}]` : ''}</div>
-                <div className="dom-resp-member-role">{getToString(p.membersMap.get(m.member.id!.toString())!.role)}
+              .map(m => {
+                var member = p.membersMap.get(m.member.id!.toString());
+                if (member == null)
+                  return null;
+                return <div key={m.id} className={classes("dom-resp-member rounded p-2 mt-2")}>
+                  <LinkButton href='#' title={DomainResponsibilityMessage.RemoveMemberFromRole.niceToString()}
+                    style={{ position: 'absolute', right: 22, display: hovering ? 'inline-block' : 'none' }}
+                    onClick={e => {
+                      e.preventDefault();
+                      Operations.API.deleteLite(toLite(m), MemberResponsibilityOperation.Delete).then(() => {
+                        p.memRes.remove(m);
+                        p.onRemove();
+                      });
+                    }}>
+                    <FontAwesomeIcon icon='xmark-circle' />
+                  </LinkButton>
+                  <div className="dom-resp-member-name">{getToString(member.user)} {m.responsibilityGroup ? `[${getToString(m.responsibilityGroup)}]` : ''}</div>
+                  <div className="dom-resp-member-role">{getToString(member.role)}
+                  </div>
                 </div>
-              </div>)}
+              })}
           </div>)}
       </Droppable>
     </div>);
