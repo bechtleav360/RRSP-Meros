@@ -291,7 +291,7 @@ export function PlanOverviewChart(p: {
 
     if (!row.startDate || !row.endDate)
       return (
-        <g key={"wp" + wp.id} >
+        <g key={"wp" + liteKey(wp)} >
           <g transform={translate(0, wpStartY)} className="animated-rect">
             <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} strokeWidth={1} stroke={PLAN_LINE_COLOR} />
           </g>
