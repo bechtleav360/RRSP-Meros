@@ -512,7 +512,6 @@
     <Member Name="Generate" Description="Generieren" />
     <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
-    <Member Name="SyncWorkPackages" Description="Arbeitspakete synchronisieren" />
     <Member Name="UpdateDependentWorkPackages" Description="Abhängige Arbeitspakete aktualisieren" />
     <Member Name="UpdateManualByEffort" Description="Manuelles Update nach Aufwand" />
   </Type>
@@ -523,6 +522,9 @@
   <Type Name="ProjectWorkPackageTemplateOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProtocolPointTypeTaskMixin">
+    <Member Name="CreateTask" Description="Aufgabe erstellen" />
   </Type>
   <Type Name="PSCImportModel" Description="PSC-Import">
     <Member Name="Domain" Description="Domäne" />
@@ -587,7 +589,7 @@
     <Member Name="Role" Description="Rolle" />
     <Member Name="Task" Description="Aufgabe" />
   </Type>
-  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" PluralDescription="RASCI-Matrix" Gender="f">
+  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" Gender="f">
     <Member Name="Domain" Description="Domain" />
     <Member Name="Name" Description="Name" />
     <Member Name="Roles" Description="Rollen" />
@@ -773,11 +775,6 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="SyncSource" Description="Sync-Quelle">
-    <Member Name="Agile360" Description="Agile360" />
-    <Member Name="JIRA" Description="JIRA" />
-    <Member Name="TFS" Description="TFS" />
-  </Type>
   <Type Name="UserWeeklyPlanModel" Description="Benutzer-Wochenplan">
     <Member Name="Avialable" Description="Verfügbar" />
     <Member Name="OtherProjects" Description="Andere Projekte" />
@@ -889,60 +886,14 @@
     <Member Name="InProgress" Description="In Bearbeitung" />
     <Member Name="Open" Description="Offen" />
   </Type>
-  <Type Name="WorkPackageSyncEntity" Description="Arbeitspaket-Synchronisation">
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="SyncTime" Description="Synchronisationszeit" />
-  </Type>
-  <Type Name="WorkPackageSyncModel" Description="Synchronisierung von Arbeitspaketen">
-    <Member Name="Conflicts" Description="Konflikte" />
-    <Member Name="LastSyncTime" Description="Letzte Synchronisationszeit" />
-    <Member Name="StartTime" Description="Startzeit" />
-    <Member Name="SyncType" Description="Sync-Typ" />
-  </Type>
-  <Type Name="WorkPackageSyncOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="WorkPackageType" Description="Art des Arbeitspakets">
     <Member Name="Epic" Description="Epic" />
     <Member Name="Feature" Description="Feature" />
     <Member Name="Task" Description="Aufgabe" />
     <Member Name="UserStory" Description="User story" />
   </Type>
-  <Type Name="WPCustomFieldConfigurationEmbedded" Description="WP benutzerdefinierte Feldkonfiguration">
-    <Member Name="EndDateField" Description="Feld Enddatum" />
-    <Member Name="IsWorkPackageField" Description="Ist Arbeitspaketfeld" />
-    <Member Name="ProgressField" Description="Feld Fortschritt" />
-    <Member Name="PurposeField" Description="Feld Zweck" />
-    <Member Name="StartDateField" Description="Feld Startdatum" />
-    <Member Name="WorkPackageIDField" Description="Feld Arbeitspaket-ID" />
-    <Member Name="WPTypes" Description="WP-Typen" />
-  </Type>
   <Type Name="WPMoveModel" Description="WP-Umzug">
     <Member Name="MoveTo" Description="Verschieben nach" />
     <Member Name="Sibling" Description="Geschwister" />
-  </Type>
-  <Type Name="WPSyncConfigurationEntity" Description="WP-Sync-Konfiguration">
-    <Member Name="GitLab" Description="GitLab" />
-    <Member Name="JIRA" Description="JIRA" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="ProjectPlan" Description="Projektplan" />
-    <Member Name="TFS" Description="TFS" />
-  </Type>
-  <Type Name="WPSyncConfigurationOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="WPSyncConflictEmbedded" Description="WP-Synchronisationskonflikt">
-    <Member Name="IssueKey" Description="Ausgabeschlüssel" />
-    <Member Name="IssueUpdatedOn" Description="Ausgabe aktualisiert am" />
-    <Member Name="Source" Description="Quelle" />
-    <Member Name="WorkPackage" Description="Arbeitspaket" />
-    <Member Name="WPUpdatedOn" Description="WP aktualisiert am" />
-  </Type>
-  <Type Name="WPTypeMapEmbedded" Description="WP-Typenkarte">
-    <Member Name="IsNotMapped" Description="Wird nicht abgebildet" />
-    <Member Name="MappedTo" Description="Abgebildet auf" />
-    <Member Name="WorkPackageType" Description="Art des Arbeitspakets" />
   </Type>
 </Translations>

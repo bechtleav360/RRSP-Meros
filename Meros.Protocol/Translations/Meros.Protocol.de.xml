@@ -210,6 +210,7 @@
   <Type Name="ProtocolPointEntity" Description="Protokollpunkt" PluralDescription="Protokollpunkte" Gender="m">
     <Member Name="AgendaIndex" Description="Agenda-Index" />
     <Member Name="Attachment" Description="Anhang" />
+    <Member Name="ChainId" Description="Ketten-ID" />
     <Member Name="Confluence" Description="Confluence" />
     <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="Date" Description="Datum" />

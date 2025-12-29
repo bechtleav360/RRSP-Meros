@@ -15,6 +15,7 @@
     <Member Name="MaxTime" Description="Maximale Zeit" />
   </Type>
   <Type Name="DomainRoleStatusReportMixin">
+    <Member Name="AlertForNewChildStatusReport" Description="Benachrichtigung für den Status eines neuen Kindes" />
     <Member Name="StatusReport" Description="Statusbericht" />
   </Type>
   <Type Name="DomainStatusReportMixin">
@@ -106,6 +107,12 @@
   </Type>
   <Type Name="SpecialUserQueryType" Description="Spezieller Benutzerabfragetyp">
     <Member Name="StatusReport" Description="Statusbericht" />
+  </Type>
+  <Type Name="StatusReportAlert">
+    <Member Name="NewStatusReportIsCreated" Description="Ein neuer Statusbericht wird erstellt" />
+  </Type>
+  <Type Name="StatusReportAlertMessage">
+    <Member Name="NewStatusReportForTargetIsAvailable" Description="Ein neuer Statusbericht für [Target] ist verfügbar." />
   </Type>
   <Type Name="StatusReportEntity" Description="Statusbericht" PluralDescription="Statusberichte" Gender="m">
     <Member Name="AddOrderPositionsToReport" Description="Auftragspositionen zum Bericht hinzufügen" />

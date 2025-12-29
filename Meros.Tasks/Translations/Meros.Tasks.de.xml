@@ -1,10 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
-  <Type Name="AccessTokenTask">
-    <Member Name="GitLab" Description="GitLab" />
-    <Member Name="JIRA" Description="JIRA" />
-    <Member Name="TFS" Description="TFS" />
-  </Type>
   <Type Name="AttachmentAlert">
     <Member Name="AttachmentCreated" Description="Anhang erstellt" />
     <Member Name="AttachmentDeleted" Description="Anhang gelöscht" />
@@ -51,16 +46,21 @@
     <Member Name="Search" Description="Suche" />
   </Type>
   <Type Name="BoardMessage">
+    <Member Name="_0TasksInPool" Description="{0} Aufgaben im Pool" />
     <Member Name="AllTasks" Description="Alle Aufgaben" />
+    <Member Name="AllTypes" Description="Alle Typen" />
     <Member Name="ArchivedAfter0Days" Description="nach {0} Tagen archiviert" />
+    <Member Name="AtLeastForOneColumnTaskStateShouldBeSetTo0" Description="Mindestens für eine Spalte sollte der Aufgabenzustand auf {0} gesetzt werden." />
     <Member Name="BillableTasks" Description="Fakturierbare Aufgaben" />
     <Member Name="Close" Description="Schließen" />
     <Member Name="CreateTaskWithMeAsOwner" Description="Aufgabe mit mir als Besitzer erstellen" />
+    <Member Name="Hide" Description="Verstecken" />
     <Member Name="MachingTheFilters" Description=", die den Filtern entsprechen," />
     <Member Name="NoBoardsMaybeThe0IsDiscardedOrYouAreNotMemberOFThe1" Description="Keine Boards? Vielleicht wird die {0} verworfen, oder Sie sind nicht Mitglied der {1}." />
     <Member Name="None" Description="Keine" />
     <Member Name="NoOne" Description="Keine" />
     <Member Name="NotBillableTasks" Description="Nicht fakturierbare Aufgaben" />
+    <Member Name="Show" Description="Zeigen" />
     <Member Name="ShowOnlyBillableTasks" Description="Nur fakturierbare Aufgaben anzeigen" />
     <Member Name="ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23" Description="Es gibt {0} als erledigt archivierte Aufgaben und {1} als verworfen archivierte Aufgaben{2} in {3}." />
   </Type>
@@ -80,10 +80,12 @@
     <Member Name="ArchiveTasksOlderThan" Description="Archivieren (erledigte) Aufgaben älter als" />
     <Member Name="AssignedToMandatory" Description="Zugewiesen an obligatorisch" />
     <Member Name="AutomaticallyAssignTo" Description="Automatische Zuweisung an" />
-    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Board" Description="Board" />
     <Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
     <Member Name="LegacyWorkItemType" Description="Legacy-WorkItemType" />
     <Member Name="Name" Description="Name" />
+    <Member Name="Order" Description="Bestellung" />
+    <Member Name="TaskState" Description="Aufgabenstatus" />
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
   </Type>
   <Type Name="ColumnOperation">
@@ -114,18 +116,12 @@
   </Type>
   <Type Name="DevelopmentProcess">
     <Member Name="ArchiveTasks" Description="Aufgaben archivieren" />
-    <Member Name="SyncProjects" Description="Sync-Projekte" />
   </Type>
   <Type Name="DevelopmentTask">
     <Member Name="ArchiveTasks" Description="Aufgaben archivieren" />
-    <Member Name="SyncProjects" Description="Sync-Projekte" />
   </Type>
   <Type Name="DomainRoleTaskMixin">
     <Member Name="Tasks" Description="Aufgaben" />
-  </Type>
-  <Type Name="DomainSynchronizationMixin">
-    <Member Name="SyncIntegration" Description="Sync-Integration" />
-    <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
   </Type>
   <Type Name="DomainTaskMixin">
     <Member Name="AddNewUsersAutomatically" Description="Neue Benutzer automatisch hinzufügen" />
@@ -220,9 +216,6 @@
     <Member Name="JIRA" Description="Jira" />
     <Member Name="TFS" Description="Tfs" />
   </Type>
-  <Type Name="ProjectWorkingOperation">
-    <Member Name="Sync" Description="Sync" />
-  </Type>
   <Type Name="SupervisedUserEntity" Description="überwachte Benutzer" PluralDescription="Beaufsichtigte Benutzer" Gender="m">
     <Member Name="Supervisor" Description="Betreuer" />
     <Member Name="User" Description="Benutzer" />
@@ -230,18 +223,6 @@
   <Type Name="SupervisedUserOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="SyncCondition">
-    <Member Name="FullSynchronization" Description="Vollständige Synchronisierung" />
-  </Type>
-  <Type Name="SynchronizationEntity" Description="Synchronisierung">
-    <Member Name="MaxDate" Description="Max Datum" />
-    <Member Name="NumChanges" Description="Zahl Änderungen" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="TransactionStart" Description="Transaktionsstart" />
-  </Type>
-  <Type Name="SynchronizationMessage">
-    <Member Name="ApplicationConfigurationEntity" Description="Entität zur Anwendungskonfiguration" />
   </Type>
   <Type Name="SyncIntegrationEmbedded" Description="Sync-Integration">
     <Member Name="Domain" Description="Domain" />
@@ -311,6 +292,7 @@
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Column" Description="Spalte" />
     <Member Name="CreatedBy" Description="Erstellt von" />
+    <Member Name="CreatedFrom" Description="Erstellt aus" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="DisableOrderIndex" Description="Orderindex deaktivieren" />
@@ -335,6 +317,7 @@
     <Member Name="AncestorTasks" Description="Vorfahren Aufgaben" />
     <Member Name="AreYouSureYouWantoToArchiveAllTheTasksIn0" Description="Möchten Sie wirklich alle Aufgaben in {0} archivieren?" />
     <Member Name="BilledTask" Description="Fakturierte Aufgabe" />
+    <Member Name="CanNotMigrateIsCreatedFrom0" Description="Kann nicht migrieren, wird aus {0} erstellt" />
     <Member Name="Change" Description="Veränderung" />
     <Member Name="ChangeTheLabelInAzureDevOpsWotkItem" Description="Ändern der Label in Azure DevOps WorkItem" />
     <Member Name="ChangeTheLabelInTheLocalTask" Description="Ändern der Label in der lokalen Aufgabe" />
@@ -350,6 +333,7 @@
     <Member Name="InheritedLabel" Description="Vererbtes Label" />
     <Member Name="InheritedLabelsWithoutType" Description="Vererbte Labels ohne Typ" />
     <Member Name="InheritedLabelsWithType" Description="Vererbte Label mit Typ" />
+    <Member Name="IsActive" Description="Ist aktiv" />
     <Member Name="Label" Description="Label" />
     <Member Name="LabelInUse" Description="Label verwendet" />
     <Member Name="Migrate" Description="Migrieren..." />
@@ -385,7 +369,6 @@
     <Member Name="Project" Description="Projekt" />
   </Type>
   <Type Name="TaskOperation">
-    <Member Name="ArchiveDiscard" Description="Archiv (verworfen)" />
     <Member Name="ArchiveDone" Description="Archiv (erledigt)" />
     <Member Name="ChangeAssignedTo" Description="Änderung zugewiesen an" />
     <Member Name="ChangePriority" Description="Priorität ändern" />
@@ -396,7 +379,12 @@
     <Member Name="MigrateToExistingProject" Description="Migrieren zu einem vorhandenen Projekt" />
     <Member Name="Move" Description="Verschieben" />
     <Member Name="Reactivate" Description="Reaktivieren" />
+    <Member Name="Reject" Description="Ablehnen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="TaskPoolFilterModel" Description="Aufgabenpool-Filter">
+    <Member Name="Search" Description="Suche" />
+    <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="TaskPriority" Description="Priorität der Aufgabe">
     <Member Name="High" Description="Hoch" />
@@ -421,9 +409,11 @@
     <Member Name="Previous" Description="Vorherige" />
   </Type>
   <Type Name="TaskState" Description="Aufgabenstatus">
-    <Member Name="Active" Description="Aktiv" />
-    <Member Name="ArchivedDiscarded" Description="Archiviert (verworfen)" />
     <Member Name="ArchivedDone" Description="Archiviert (erledigt)" />
+    <Member Name="Done" Description="Fertig" />
+    <Member Name="InProgress" Description="In Bearbeitung" />
+    <Member Name="Open" Description="Offen" />
+    <Member Name="Rejected" Description="Abgelehnt" />
   </Type>
   <Type Name="TaskTransitionEntity" Description="Aufgabenübergang" Gender="m">
     <Member Name="CreationDate" Description="Erstellungsdatum" />
@@ -442,8 +432,5 @@
   <Type Name="TeamMemberOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="UserSyncMixin">
-    <Member Name="LegacyIds" Description="Legacy-IDs" />
   </Type>
 </Translations>

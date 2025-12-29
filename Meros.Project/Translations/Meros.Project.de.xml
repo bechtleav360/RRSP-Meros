@@ -104,6 +104,7 @@
     <Member Name="Children" Description="Untergeordnete" />
     <Member Name="DomainMembers" Description="Domain-Mitglieder" />
     <Member Name="Domains" Description="Domains" />
+    <Member Name="ManagerOrResponsible" Description="Manager oder Verantwortlicher" />
     <Member Name="ModulesAccessLevel" Description="Zugriffsebene für Module" />
     <Member Name="MyDomainMember" Description="Mein Domain-Mitglied" />
     <Member Name="NotDefined" Description="Nicht definiert" />
@@ -176,7 +177,6 @@
     <Member Name="Domain" Description="Domain" />
     <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
     <Member Name="HasBillingAccess" Description="Verfügt über Abrechnungszugriff" />
-    <Member Name="HideInMyWork" Description="In meiner Arbeit verstecken" />
     <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
     <Member Name="OnlySamePractice" Description="Nur gleiche Praxis" />
     <Member Name="Position" Description="Position" />
