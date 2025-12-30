@@ -309,6 +309,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 if (e.IsNew)
                 {
                     CalculateTimeAndCost(e);
+                    e.Save();
 
                     using (AuthLogic.Disable())
                     {
