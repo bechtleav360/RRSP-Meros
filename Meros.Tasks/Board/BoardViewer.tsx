@@ -513,6 +513,11 @@ function TaskInPool(p: { task: TasksClient.TaskInfo, index: number }) {
           {...providedDraggable.dragHandleProps}
         >
           <span style={{ overflow: 'hidden' }}>{ti.title}</span>
+          {p.task.createdFrom && (
+            <div className="task-type-icon">
+              {TasksClient.TaskTypeIcon[p.task.createdFrom.EntityType]}
+            </div>
+          )}
         </div >
       )}
     </Draggable>

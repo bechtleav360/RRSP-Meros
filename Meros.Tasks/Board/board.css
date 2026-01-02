@@ -30,6 +30,13 @@
     font-size: 0.75rem;
     overflow-x: hidden;
 }
+.task-type-icon {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    display: flex;
+    align-items: center;
+}
 
 .board-columns {
     display: flex;

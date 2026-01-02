@@ -715,9 +715,12 @@ export namespace TasksClient {
     export function tfsCommits(request: TFSCommitsRequest, signal: AbortSignal): Promise<TFSGitCommit[]> {
       return ajaxPost({ url: `/api/tfsCommits`, signal }, request);
     }
-  
   }
-  
+
+
+  export const TaskTypeIcon: { [createdFromType: string]: React.ReactNode } = {};
+
+
   export interface TFSProjects {
     emailAddress: string;
     projectGuids: { [guid: string]: number };
