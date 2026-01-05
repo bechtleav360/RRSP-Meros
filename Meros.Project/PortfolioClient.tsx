@@ -27,6 +27,9 @@ export namespace PortfolioClient {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProgramEntity,
           includeDefaultFilters: true,
+          orderOptions: [
+            { token: "Entity.ToString", orderType: "Ascending" }
+          ],
           filterOptions: [str ? null : {
             token: ProgramEntity.token(a => a.entity).expression<Lite<MemberEntity>>("MyMember"),
             operation: "DistinctTo",
@@ -48,6 +51,9 @@ export namespace PortfolioClient {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: PortfolioEntity,
           includeDefaultFilters: true,
+          orderOptions: [
+            { token: "Entity.ToString", orderType: "Ascending" }
+          ],
           filterOptions: [str ? null : {
             token: PortfolioEntity.token(a => a.entity).expression<Lite<MemberEntity>>("MyMember"),
             operation: "DistinctTo",

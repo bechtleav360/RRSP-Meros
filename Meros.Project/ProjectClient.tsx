@@ -69,6 +69,9 @@ export namespace ProjectClient {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProjectEntity,
           includeDefaultFilters: true,
+          orderOptions: [
+            { token: "Entity.ToString", orderType: "Ascending" }
+          ],
           filterOptions: [str ? null : {
             token: ProjectEntity.token(a => a.entity).expression<Lite<MemberEntity>>("MyMember"),
             operation: "DistinctTo",
