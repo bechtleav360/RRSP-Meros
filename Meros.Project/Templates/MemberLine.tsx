@@ -6,12 +6,21 @@ import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity } from
 import { EntityLineProps } from "../../../Framework/Signum/React/Lines/EntityLine";
 import { OrderProjectEntity } from "../Orders/Meros.Project.Orders";
 
-export default function MemberLine<T extends IDomainMember | Lite<IDomainMember> | null>({ project, ...p }: EntityLineProps<T> & { project: Lite<Entity> }): React.JSX.Element {
+export default function MemberLine<T extends IDomainMember | Lite<IDomainMember> | null>({ project, selectedMembers, ...p }: EntityLineProps<T> & { project: Lite<Entity>, selectedMembers?: Lite<MemberEntity>[] }): React.JSX.Element {
   return (
     <EntityLine {...p as EntityLineProps<T>}
       findOptionsDictionary={{
-        [MemberEntity.typeName]: { queryName: MemberEntity, filterOptions: [{ token: MemberEntity.token(a => a.domain), value: project, frozen: true }] },
-        [ExternalMemberEntity.typeName]: { queryName: ExternalMemberEntity, filterOptions: [{ token: ExternalMemberEntity.token(a => a.domain), value: project, frozen: true },] },
+        [MemberEntity.typeName]: {
+          queryName: MemberEntity,
+          filterOptions: [
+            { token: MemberEntity.token(a => a.domain), value: project, frozen: true },
+            { token: MemberEntity.token(a => a.entity), operation: 'IsNotIn', value: selectedMembers }
+          ]
+        },
+        [ExternalMemberEntity.typeName]: {
+          queryName: ExternalMemberEntity,
+          filterOptions: [{ token: ExternalMemberEntity.token(a => a.domain), value: project, frozen: true },]
+        },
       }}
     />
   );

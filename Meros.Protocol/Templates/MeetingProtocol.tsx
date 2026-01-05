@@ -32,7 +32,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   var projectSetting = useAPI(() => ProjectEntity.isLite(p.ctx.value.domain) == false ? Promise.resolve(null) : Finder.inDBMany(ctx.value.domain, {
     pushConfluence: ProjectEntity.token(p => p.entity).mixin(DomainProtocolMixin).append(p => p.pushConfluence),
     isEncrypted: ProjectEntity.token(p => p.entity.enableEncryption)
-  }), [ctx.value.domain], { avoidReset: true });     
+  }), [ctx.value.domain], { avoidReset: true });
 
   const forceUpdate = useForceUpdate();
   const conn = useSignalRConnection("/api/protocolhub");
@@ -173,49 +173,52 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           }}><FontAwesomeIcon icon='magnifying-glass' /></LinkButton>}
         </span>}
         columns={[
-        {
-          property: p => p.member,
-          template: (ectx, row) => <MemberLine ctx={ectx.subCtx(p => p.member)} project={ctx.value.domain}
-            onChange={() => {
-              Finder.getResultTable({
-                queryName: MeetingProtocolEntity,
-                columnOptions: [{ token: MeetingProtocolEntity.token(a => a.entity.participants).element().append(a => a.position) }],
-                columnOptionsMode: "ReplaceAll",
-                filterOptions: [{ token: MeetingProtocolEntity.token(a => a.entity.participants).element().append(a => a.member), value: ectx.value.member }],
-                orderOptions: [{ token: MeetingProtocolEntity.token(a => a.entity.creationDate), orderType: "Descending" }],
-                pagination: { mode: "Firsts", elementsPerPage: 1 }
-              }).then(rt => {
-                ectx.value.position = rt.rows[0]?.columns[0];
-                ectx.value.modified = true;
+          {
+            property: p => p.member,
+            template: (ectx, row) => <MemberLine
+              ctx={ectx.subCtx(p => p.member)}
+              project={ctx.value.domain}
+              selectedMembers={ctx.value.participants.filter(p => MemberEntity.isInstance(p.element.member)).map(p => toLite(p.element.member) as Lite<MemberEntity>)}
+              onChange={() => {
+                Finder.getResultTable({
+                  queryName: MeetingProtocolEntity,
+                  columnOptions: [{ token: MeetingProtocolEntity.token(a => a.entity.participants).element().append(a => a.position) }],
+                  columnOptionsMode: "ReplaceAll",
+                  filterOptions: [{ token: MeetingProtocolEntity.token(a => a.entity.participants).element().append(a => a.member), value: ectx.value.member }],
+                  orderOptions: [{ token: MeetingProtocolEntity.token(a => a.entity.creationDate), orderType: "Descending" }],
+                  pagination: { mode: "Firsts", elementsPerPage: 1 }
+                }).then(rt => {
+                  ectx.value.position = rt.rows[0]?.columns[0];
+                  ectx.value.modified = true;
+                  forceUpdate();
+                });
                 forceUpdate();
-              });
-              forceUpdate();
-            }}
-          />,
-          headerHtmlAttributes: { style: { width: "30%" } },
-        },
-        {
-          header: MemberEntity.nicePropertyName(a => a.abbreviation),
-          template: (ectx) => MemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(MemberEntity).subCtx(a => a.abbreviation)} readOnly /> :
-            ExternalMemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(ExternalMemberEntity).subCtx(a => a.abbreviation)} readOnly /> : null,
-          headerHtmlAttributes: { style: { width: "8%" } },
-        },
-        {
-          property: p => p.position,
-          template: (ectx) => <EntityLine ctx={ectx.subCtx(p => p.position)} readonlyAsPlainText />,
-          headerHtmlAttributes: { style: { width: "20%" } },
-        },
-        {
-          header: MemberEntity.nicePropertyName(a => a.company),
-          template: (ectx) =>
-            MemberEntity.isInstance(ectx.value.member) ? <EntityLine ctx={ectx.subCtx(p => p.member).cast(MemberEntity).subCtx(a => a.company)} readOnly /> :
-              ExternalMemberEntity.isInstance(ectx.value.member) ? <EntityLine ctx={ectx.subCtx(p => p.member).cast(ExternalMemberEntity).subCtx(a => a.company)} readOnly /> : null,
-          headerHtmlAttributes: { style: { width: "16%" } },
-        },
-        {
-          property: p => p.state,
-        },
-      ]}
+              }}
+            />,
+            headerHtmlAttributes: { style: { width: "30%" } },
+          },
+          {
+            header: MemberEntity.nicePropertyName(a => a.abbreviation),
+            template: (ectx) => MemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(MemberEntity).subCtx(a => a.abbreviation)} readOnly /> :
+              ExternalMemberEntity.isInstance(ectx.value.member) ? <AutoLine ctx={ectx.subCtx(p => p.member).cast(ExternalMemberEntity).subCtx(a => a.abbreviation)} readOnly /> : null,
+            headerHtmlAttributes: { style: { width: "8%" } },
+          },
+          {
+            property: p => p.position,
+            template: (ectx) => <EntityLine ctx={ectx.subCtx(p => p.position)} readonlyAsPlainText />,
+            headerHtmlAttributes: { style: { width: "20%" } },
+          },
+          {
+            header: MemberEntity.nicePropertyName(a => a.company),
+            template: (ectx) =>
+              MemberEntity.isInstance(ectx.value.member) ? <EntityLine ctx={ectx.subCtx(p => p.member).cast(MemberEntity).subCtx(a => a.company)} readOnly /> :
+                ExternalMemberEntity.isInstance(ectx.value.member) ? <EntityLine ctx={ectx.subCtx(p => p.member).cast(ExternalMemberEntity).subCtx(a => a.company)} readOnly /> : null,
+            headerHtmlAttributes: { style: { width: "16%" } },
+          },
+          {
+            property: p => p.state,
+          },
+        ]}
         onCreate={() => Promise.resolve(ParticipantEmbedded.New({ state: 'Present' }))}
       />
 
@@ -254,26 +257,26 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
               mandatory={true}
             /> :
               projectSetting === undefined || ctx.value.domain == null ? undefined : <DecryptCtx
-              ctx={ectx.subCtx(t => t.description)}
-              project={ctx.value.domain}
-            >
-              {opt => {
-                if (opt.isLoading)
-                  return <div>{JavascriptMessage.loading.niceToString()}</div>;
+                ctx={ectx.subCtx(t => t.description)}
+                project={ctx.value.domain}
+              >
+                {opt => {
+                  if (opt.isLoading)
+                    return <div>{JavascriptMessage.loading.niceToString()}</div>;
 
-                return (
-                  <div className="d-flex align-items-baseline">
-                    {opt.isEncryped && <LockedContent project={ctx.value.domain as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
-                    {opt.ctx && <div style={{ flexGrow: 1 }}><HtmlEditorLine
-                      ctx={opt.ctx}
-                      small
-                      readOnly={ectx.readOnly}
-                      mandatory={true}
-                    /></div>}
-                  </div>
-                );
-              }}
-            </DecryptCtx>,
+                  return (
+                    <div className="d-flex align-items-baseline">
+                      {opt.isEncryped && <LockedContent project={ctx.value.domain as Lite<ProjectEntity>} unlocked={opt.ctx !== undefined} />}
+                      {opt.ctx && <div style={{ flexGrow: 1 }}><HtmlEditorLine
+                        ctx={opt.ctx}
+                        small
+                        readOnly={ectx.readOnly}
+                        mandatory={true}
+                      /></div>}
+                    </div>
+                  );
+                }}
+              </DecryptCtx>,
             headerHtmlAttributes: { style: { width: "100%" } },
             header: <span>{ctx.niceName(a => a.agenda[0].element.description)} <HTMLEditorHelp /> </span>
           },
