@@ -26,6 +26,7 @@ import { PlannedCapacityEntity } from "../../PlannedCapacity/Meros.PortfolioExt.
 import { PortfolioRelationshipEntity } from "../../PortfolioRelationship/Meros.PortfolioExt.PortfolioRelationship";
 import { PlannedBudgetEntity } from "../../PlannedBudget/Meros.PortfolioExt.PlannedBudget";
 import * as AppContext from '@framework/AppContext';
+import { PortfolioEntity, ProgramEntity, ProjectEntity } from "../../../Meros.Project/Meros.Project";
 
 export interface WizardStepInfo {
   id: number;
@@ -126,7 +127,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     count: StakeholderEntity.token().count(),
   }).then(list => list.groupToMap(a => `${a.typeOfAffectedness}-${a.degreeOfInfluence}-${a.typeOfAffectedness}`, a => a.count)), [ctx.value.isNew, stakeholderVersion]);
 
-  const nextStep = async  () => {
+  const nextStep = async () => {
     if (currentStep < totalSteps) {
       if (ctx.value.state == "Draft") {
         await EntityOperationContext.fromTypeContext(ctx, InitiationRequestOperation.Save)?.defaultClick();
@@ -198,8 +199,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
 
       <div className={classes("pmflex-status",
-        ctx.value.state == "EvaluationFinished" || ctx.value.state == "InEvaluation" ? "text-info": 
-        ctx.value.state == "Approved" ? "text-success" : ctx.value.state == "Declined" ? "text-danger" : undefined)}>
+        ctx.value.state == "EvaluationFinished" || ctx.value.state == "InEvaluation" ? "text-info" :
+          ctx.value.state == "Approved" ? "text-success" : ctx.value.state == "Declined" ? "text-danger" : undefined)}>
         {InitiationRequestState.niceToString(ctx.value.state)}
       </div>
 
@@ -228,22 +229,26 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               <AutoLine ctx={ctx.subCtx(a => a.version)} />
             </div>
             <div className="pmflex-form-group">
-              <EntityLine ctx={ctxD.subCtx(a => a.parentDomain)} mandatory="warning" onChange={forceUpdate} findOptions={{
-                queryName: InitiationRequestQuery.InitRequestParents,
-                includeDefaultFilters: false,
-                filterOptions: [
-                  {
-                    pinned: { column: 0, label: SearchMessage.Search.niceToString(), active: "WhenHasValue", splitValue: true },
-                    token: "Name",
-                    operation: "Contains"
-                  }
-                ],
-                orderOptions: [ /*For AutoComplete*/
-                  { token: "Name", orderType: "Ascending" },
-                ]
-              }} />
+              <EntityLine ctx={ctxD.subCtx(a => a.parentDomain)} mandatory="warning" onChange={forceUpdate}
+                createOnFind={false}
+                findOptions={{
+                  queryName: InitiationRequestQuery.InitRequestParents,
+                  includeDefaultFilters: false,
+
+                  filterOptions: [
+                    ProgramEntity.isLite(ctx.value.fromDomain) ? { token: "Type", value: PortfolioEntity.niceName() } : undefined,
+                    {
+                      pinned: { column: 0, label: SearchMessage.Search.niceToString(), active: "WhenHasValue", splitValue: true },
+                      token: "Name",
+                      operation: "Contains"
+                    }
+                  ],
+                  orderOptions: [ /*For AutoComplete*/
+                    { token: "Name", orderType: "Ascending" },
+                  ]
+                }} />
             </div>
-          
+
           </div>
 
           <div className="pmflex-section-header">
@@ -388,8 +393,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
             parentDomain == null ?
               <div className="pmflex-section-header">
                 <div className="pmflex-section-title text-warning"><FontAwesomeIcon icon="hand" /> {ProjectInitiationMessage.NoParentDomainSelected.niceToString()}</div>
-            <div className="pmflex-section-description">{ProjectInitiationMessage.PleaseSelectTheParentDomainToRevealTheCustomProperties.niceToString()}</div>
-          </div>
+                <div className="pmflex-section-description">{ProjectInitiationMessage.PleaseSelectTheParentDomainToRevealTheCustomProperties.niceToString()}</div>
+              </div>
               :
               properties == undefined ?
                 <div className="pmflex-section-header">
@@ -397,7 +402,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 </div>
                 :
                 properties.length == 0 ?
-                 <div className="pmflex-section-header">
+                  <div className="pmflex-section-header">
                     <div className="pmflex-section-title text-success"><FontAwesomeIcon icon="check" /> {ProjectInitiationMessage.NoCustomProperties.niceToString()}</div>
                     <div className="pmflex-section-description">
                       {
@@ -406,7 +411,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                           .formatHtml(getTypeInfo(ctx.value.parentDomain!.EntityType).niceName, <strong>{getToString(ctx.value.parentDomain)}</strong>)
                       }
                     </div>
-                </div> :
+                  </div> :
 
                   <div>
                     <InitiationRequestCustomProperties ctx={ctxD} properties={properties} />
@@ -525,12 +530,12 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           </button>
           }</div>
           <div>
-          {currentStep < totalSteps && <button
-            type="button"
-            className="pmflex-btn pmflex-btn-primary"
+            {currentStep < totalSteps && <button
+              type="button"
+              className="pmflex-btn pmflex-btn-primary"
               onClick={nextStep}>
               {ProjectInitiationMessage.Next.niceToString()} <FontAwesomeIcon icon={"arrow-right"} />
-          </button>
+            </button>
             }
           </div>
         </div>
@@ -566,7 +571,7 @@ function ProjectEvaluationCriteria(p: { ctx: TypeContext<InitiationRequestEntity
   }
 
   return <div>
-    {scores.map(d => dicCriteriaValues.get(d.value.dimension.id)!  && <EvaluationDimentions key={d.value.dimension.id}
+    {scores.map(d => dicCriteriaValues.get(d.value.dimension.id)! && <EvaluationDimentions key={d.value.dimension.id}
       scoreCtx={d} critCtxs={dicCriteriaValues.get(d.value.dimension.id)!} dim={dicDimensionsMaster.get(d.value.dimension.id)!}
       onChange={recalculateTotalScore}
     />)}

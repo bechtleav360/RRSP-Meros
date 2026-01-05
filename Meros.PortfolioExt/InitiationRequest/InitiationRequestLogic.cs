@@ -103,6 +103,7 @@ public static class InitiationRequestLogic
             var portfolios = Database.Query<PortfolioEntity>().DisableQueryFilter().Select(p => new InitParentInfo
             {
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
+                Type = p.GetType().NiceName(),
                 Name = p.Name,
                 StartDate = p.StartYear == null ? null : new DateOnly(p.StartYear.Value, 1, 1),
                 EndDate = p.EndYear == null ? null : new DateOnly(p.EndYear.Value, 12, 31),
@@ -112,6 +113,7 @@ public static class InitiationRequestLogic
             var programs = Database.Query<ProgramEntity>().DisableQueryFilter().Select(p => new InitParentInfo
             {
                 Entity = (Lite<IDomainEntity>)p.ToLite(),
+                Type = p.GetType().NiceName(),
                 Name = p.Name,
                 StartDate = p.PlannedStartDate,
                 EndDate = p.PlannedEndDate,
@@ -131,7 +133,7 @@ public static class InitiationRequestLogic
         .ColumnDisplayName(a => a.StartDate, PortfolioMessage.StartDate)
         .ColumnProperyRoutes(a => a.EndDate,
             PropertyRoute.Construct((PortfolioEntity p) => p.EndYear))
-        
+
         .ColumnDisplayName(a => a.EndDate, PortfolioMessage.EndDate)
         .ColumnProperyRoutes(a => a.Responsible,
             PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
@@ -490,6 +492,7 @@ public class GoalProgresDTO
 public class InitParentInfo
 {
     public Lite<IDomainEntity> Entity;
+    public string Type;
     public string Name;
     public DateOnly? StartDate;
     public DateOnly? EndDate;
