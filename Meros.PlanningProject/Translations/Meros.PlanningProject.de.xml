@@ -334,8 +334,8 @@
     <Member Name="Version" Description="Version" />
   </Type>
   <Type Name="PlanBaselineOperation">
-    <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="NewPlanBaseLine" Description="Neue Planbasislinie" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PlanLevel" Description="Plan-Ebene">

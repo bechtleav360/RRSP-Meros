@@ -41,8 +41,8 @@
   <Type Name="BoardFilterModel" Description="Board filter">
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Labels" Description="Label" />
-    <Member Name="ParentTask" Description="übergeordnete Aufgabe" />
-    <Member Name="ParentTaskRoute" Description="übergeordnete Aufgabenroute" />
+    <Member Name="ParentTask" Description="Übergeordnete Aufgabe" />
+    <Member Name="ParentTaskRoute" Description="Übergeordnete Aufgabenroute" />
     <Member Name="Search" Description="Suche" />
   </Type>
   <Type Name="BoardMessage">
@@ -353,6 +353,7 @@
     <Member Name="TasksHaveChildren" Description="Manche Aufgaben haben Kindselemente." />
     <Member Name="TasksModuleIsOnlyEditableInProjectDomain" Description="Das Aufgabenmodul kann nur in der Projektdomäne bearbeitet werden" />
     <Member Name="TheWorkLogsBelongToDifferentTasks0" Description="Die Arbeitsprotokolle gehören zu verschiedenen Aufgaben: {0}" />
+    <Member Name="ThisCommentIsNotCreatedByYou" Description="Dieser Kommentar wurde nicht von Ihnen erstellt" />
     <Member Name="ThisLabelIsUsedIn0Tasks" Description="Dieses Label wird in {0} Aufgabe(n) verwendet" />
     <Member Name="ThisRuleWillApplyToNewWorkLogs" Description="Diese Regel gilt für neue WorkLogs" />
     <Member Name="ThisRuleWillApplyToNewWorkLogsFrom01" Description="Diese Regel gilt für neue WorkLogs von {0} ({1})" />
