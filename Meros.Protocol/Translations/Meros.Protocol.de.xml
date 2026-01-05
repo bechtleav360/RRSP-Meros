@@ -30,7 +30,7 @@
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="Index" Description="Index" />
     <Member Name="IsConfidential" Description="Ist vertraulich" />
-    <Member Name="MeetingType" Description="Meetingart" />
+    <Member Name="MeetingType" Description="Besprechungstyp" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="StartTime" Description="Startzeit" />
@@ -57,7 +57,7 @@
     <Member Name="ForProtocolPoint" Description="Für Protokollpunkt" />
     <Member Name="Name" Description="Name" />
   </Type>
-  <Type Name="MilestoneEntity" Description="Meilenstein" PluralDescription="Meilensteine" Gender="m">
+  <Type Name="MilestoneEntity" Description="Ecktermin" PluralDescription="Ecktermine" Gender="m">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Name" Description="Name" />
@@ -223,7 +223,7 @@
     <Member Name="IsAll" Description="Ist alles" />
     <Member Name="IsPrivate" Description="Ist privat" />
     <Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
-    <Member Name="MeetingType" Description="Meetingart" />
+    <Member Name="MeetingType" Description="Besprechungstyp" />
     <Member Name="Milestone" Description="Meilensteine" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Print" Description="Drucken" />

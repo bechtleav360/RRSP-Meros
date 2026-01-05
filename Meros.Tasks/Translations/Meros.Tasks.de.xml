@@ -41,8 +41,8 @@
   <Type Name="BoardFilterModel" Description="Board filter">
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Labels" Description="Label" />
-    <Member Name="ParentTask" Description="Parent Aufgabe" />
-    <Member Name="ParentTaskRoute" Description="Parent Aufgabenroute" />
+    <Member Name="ParentTask" Description="übergeordnete Aufgabe" />
+    <Member Name="ParentTaskRoute" Description="übergeordnete Aufgabenroute" />
     <Member Name="Search" Description="Suche" />
   </Type>
   <Type Name="BoardMessage">
@@ -126,7 +126,7 @@
   <Type Name="DomainTaskMixin">
     <Member Name="AddNewUsersAutomatically" Description="Neue Benutzer automatisch hinzufügen" />
     <Member Name="ComplexTaskCreate" Description="Erstellen komplexer Aufgaben" />
-    <Member Name="DontShowInMyWorkDropDownMenu" Description="Nicht im Dropdown-Menü &quot;MyWork&quot; anzeigen" />
+    <Member Name="DontShowInMyWorkDropDownMenu" Description="Nicht im Dropdown-Menü „Meine Arbeit“ anzeigen" />
     <Member Name="DueDateDanger" Description="Gefahr des Fälligkeitsdatums" />
     <Member Name="DueDateWarning" Description="Warnung vor dem Fälligkeitsdatum" />
     <Member Name="HidePriority" Description="Priorität ausblenden" />

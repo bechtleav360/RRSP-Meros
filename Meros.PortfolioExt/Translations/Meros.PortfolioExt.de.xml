@@ -167,7 +167,7 @@
     <Member Name="Text" Description="Text" />
   </Type>
   <Type Name="InitiationRequestQuery">
-    <Member Name="InitRequestParents" Description="Init-Anforderung Eltern" />
+    <Member Name="InitRequestParents" Description="Übergeordnete Domäne auswählen" />
   </Type>
   <Type Name="InitiationRequestState" Description="Status der Initiierungsantrag">
     <Member Name="Approved" Description="Genehmigt" />

@@ -93,7 +93,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ChangeRequestEntity" Description="Änderungsantrag" PluralDescription="Änderungsanträge" Gender="m">
+  <Type Name="ChangeRequestEntity" Description="Änderungsantrag" PluralDescription="Änderungsregister" Gender="m">
     <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
     <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
     <Member Name="Attachments" Description="Anhänge" />
@@ -553,7 +553,7 @@
     <Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
     <Member Name="Expand" Description="Expandieren" />
     <Member Name="ExpandLevel0" Description="Ebene {0} erweitern " />
-    <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="Hide" Description="Verstecken" />
     <Member Name="HideDetail" Description="Detail ausblenden" />
     <Member Name="Id0InFollowingRowsIsRepeated1" Description="Die Id {0} wird in den folgenden Zeilen wiederholt. {1}" />
