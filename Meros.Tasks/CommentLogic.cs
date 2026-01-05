@@ -60,6 +60,7 @@ public static class CommentLogic
             {
                 CanBeNew = true,
                 CanBeModified = true,
+                CanExecute = com => com.IsNew || com.User.Is(UserEntity.Current) ? null : TaskMessage.ThisCommentIsNotCreatedByYou.NiceToString(),
                 Execute = (com, _) =>
                 {
                     var isNew = com.IsNew;
