@@ -41,7 +41,7 @@ export namespace PSCClient {
 
     DomainRoleOptions.registerMixin(DomainRolePlanningMixin, b => b.planning, GoalEntity.propertyRouteAssert(a => a.domain));
 
-    Navigator.addSettings(new EntitySettings(GoalEntity, m => import('./Templates/Goal')));
+    Navigator.addSettings(new EntitySettings(GoalEntity, m => import('./Templates/Goal'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(RequirementEntity, m => import('./Templates/Requirement')));
     Navigator.addSettings(new EntitySettings(ConstraintEntity, m => import('./Templates/Constraint')));
     Navigator.addSettings(new EntitySettings(AssumptionEntity, m => import('./Templates/Assumption')));
