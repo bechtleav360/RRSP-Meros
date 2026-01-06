@@ -13,6 +13,7 @@ export default function Goal(p: { ctx: TypeContext<GoalEntity> }): React.JSX.Ele
       <AutoLine ctx={ctx.subCtx(s => s.title)} />
       <AutoLine ctx={ctx.subCtx(s => s.deadline)} />
       <AutoLine ctx={ctx.subCtx(s => s.acceptedBy)} />
+      <AutoLine ctx={ctx.subCtx(s => s.progress)} />
       {renderBorderedHtml(ctx.subCtx(s => s.description), () => null, { minHeight: 52 })}
       {renderBorderedHtml(ctx.subCtx(s => s.keyResults), () => null, { minHeight: 52 })}
       {renderBorderedHtml(ctx.subCtx(s => s.otherInformation), () => null, { minHeight: 52 })}
