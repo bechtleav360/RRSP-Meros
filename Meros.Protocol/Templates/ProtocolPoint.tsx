@@ -72,7 +72,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         {ctx.value.domain && !ProjectEntity.isLite(ctx.value.domain) && <div style={{ flexGrow: 1 }}><HtmlEditorLine
           ctx={ctx.subCtx(pp => pp.description, { formGroupStyle: 'None' })}
           small
-          htmlAttributes={{ style: { width: "100%", backgroundColor: ctx.readOnly ? "#e9ecef" : "" } }}
+          htmlAttributes={{ style: { width: "100%", backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : "" } }}
           readOnly={ctx.readOnly}
           toolbarButtons={() => <div />}
           mandatory
@@ -88,7 +88,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
               {opt.ctx !== undefined && <div style={{ flexGrow: 1 }}><HtmlEditorLine
                 ctx={opt.ctx.subCtx({ formGroupStyle: 'None' })}
                 small
-                htmlAttributes={{ style: { width: "100%", backgroundColor: opt.ctx.readOnly ? "#e9ecef" : "" } }}
+                htmlAttributes={{ style: { width: "100%", backgroundColor: opt.ctx.readOnly ? "var(--bs-secondary-bg)" : "" } }}
                 readOnly={opt.ctx.readOnly}
                 toolbarButtons={() => <div />}
                 mandatory
@@ -113,7 +113,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
         onRender={v =>  <ShowFormattedDescription
           data={v}
           project={ctx.value.domain}
-          htmlAttributes={{ style: { width: "100%", padding: "0 10px", border: "1px solid #ddd", backgroundColor: ctx.readOnly ? "#e9ecef" : "" } }}
+          htmlAttributes={{ style: { width: "100%", padding: "0 10px", border: "1px solid var(--bs-secondary-bg)", backgroundColor: ctx.readOnly ? "var(--bs-secondary-bg)" : "" } }}
         />}
       />}
 
