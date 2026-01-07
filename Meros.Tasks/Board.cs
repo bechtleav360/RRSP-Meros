@@ -30,16 +30,10 @@ public class BoardEntity : Entity
     {
         if(pi.Name == nameof(Columns))
         {
-            string? needsOpen = null;
-            string? needsDone = null;
-            if(!Columns.Where(c => c.TaskState == TaskState.Open).Any())
-                needsOpen = BoardMessage.AtLeastForOneColumnTaskStateShouldBeSetTo0.NiceToString(TaskState.Open.NiceToString());
-
-            if (!Columns.Where(c => c.TaskState == TaskState.Done).Any())
-                needsDone = BoardMessage.AtLeastForOneColumnTaskStateShouldBeSetTo0.NiceToString(TaskState.Done.NiceToString());
-            
-            if (needsOpen != null || needsDone != null)
-                return string.Join("\r\n", new[] { needsOpen, needsDone }.Where(s => s != null));
+            if(!Columns.Where(c => c.TaskState == TaskState.Open).Any() || 
+                !Columns.Where(c => c.TaskState == TaskState.InProgress).Any() || 
+                    !Columns.Where(c => c.TaskState == TaskState.Done).Any())
+                return BoardMessage.AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone.NiceToString();
         }
 
         return base.PropertyValidation(pi);
@@ -104,8 +98,8 @@ public enum BoardMessage
     BillableTasks,
     NotBillableTasks,
     Close,
-    [Description("At least for one column task state should be set to {0}")]
-    AtLeastForOneColumnTaskStateShouldBeSetTo0,
+    [Description("At least for one column, task state should be set to 'Open', 'In Progress' and 'Done'.")]
+    AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone,
     [Description("{0} tasks in pool")]
     _0TasksInPool,
     Show,
