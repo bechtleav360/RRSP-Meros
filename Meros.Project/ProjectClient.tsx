@@ -14,8 +14,7 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
 import {
   AccessLevel,
-  AccessTokenEntity, CompanyEntity, DomainRoleEntity, ExternalMemberEntity, ExternalProjectMemberOperation, IDomainEntity, PlanningGroupEntity,
-
+  CompanyEntity, DomainRoleEntity, ExternalMemberEntity, ExternalProjectMemberOperation, IDomainEntity, PlanningGroupEntity,
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
   DomainState, ProjectTab, StakeholderEmailRecipientsModel,
@@ -58,8 +57,6 @@ export namespace ProjectClient {
   export function start(options: { routes: RouteObject[] }): void {
 
     ChangeLogClient.registerChangeLogModule("Meros.Project", () => import("./Changelog"));
-
-    Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
 
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',

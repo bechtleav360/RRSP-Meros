@@ -24,10 +24,6 @@ export interface ProtocolPointEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export namespace AccessTokenProtocol {
-  export const Confluence : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenProtocol.Confluence");
-}
-
 export const AgendaPointEmbedded: Type<AgendaPointEmbedded> = new Type<AgendaPointEmbedded>("AgendaPointEmbedded");
 export interface AgendaPointEmbedded extends Entities.EmbeddedEntity {
   Type: "AgendaPointEmbedded";

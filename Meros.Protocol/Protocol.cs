@@ -287,12 +287,6 @@ public enum MeetingProtocolEmailTemplateType
 }
 
 
-[AutoInit]
-public static class AccessTokenProtocol
-{
-    public static readonly AccessTokenTypeSymbol Confluence;
-}
-
 public class ProtocolModel : ModelEntity
 {
     [PreserveOrder, NoRepeatValidator]
