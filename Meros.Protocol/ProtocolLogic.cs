@@ -334,6 +334,7 @@ public static class ProtocolLogic
 
             new ConstructFrom<MeetingProtocolEntity>(ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol)
             {
+                CanBeModified = true,
                 Construct = (mp, _) => ProtocolPointFromMeetingProtocol(mp),
             }.Register();
 
