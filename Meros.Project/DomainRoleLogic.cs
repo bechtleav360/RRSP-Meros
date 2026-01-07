@@ -79,6 +79,7 @@ public static class DomainRoleLogic
             .WithExpressionFrom((UserEntity u) => u.Members())
             .WithExpressionFrom((Lite<UserEntity> u) => u.Members())
             .WithUniqueIndex(m => new { m.User, m.Domain })
+            .WithUniqueIndex(m => new { m.Domain, m.Abbreviation }, m => m.Abbreviation != null)
             .WithQuery(() => e => new
             {
                 Entity = e,
