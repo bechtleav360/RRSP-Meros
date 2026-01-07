@@ -541,7 +541,6 @@
     <Member Name="_0RowsAlreadyExistAndAreNotImported" Description="{0} Zeilen sind bereits vorhanden und werden nicht importiert." />
     <Member Name="_0RowsHaveErrorAndAreNotImported" Description="{0} Zeilen sind fehlerhaft und werden nicht importiert." />
     <Member Name="_0RowsWereImported" Description="{0} Zeilen wurden importiert." />
-    <Member Name="AccomplishedGoals" Description="Erreichte Ziele" />
     <Member Name="AddChild" Description="Kind hinzufügen" />
     <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
     <Member Name="Chart" Description="Diagramm" />
@@ -554,6 +553,7 @@
     <Member Name="Expand" Description="Expandieren" />
     <Member Name="ExpandLevel0" Description="Ebene {0} erweitern " />
     <Member Name="ExportToExcel" Description="Als Excel exportieren" />
+    <Member Name="Goals" Description="Ziele" />
     <Member Name="Hide" Description="Verstecken" />
     <Member Name="HideDetail" Description="Detail ausblenden" />
     <Member Name="Id0InFollowingRowsIsRepeated1" Description="Die Id {0} wird in den folgenden Zeilen wiederholt. {1}" />

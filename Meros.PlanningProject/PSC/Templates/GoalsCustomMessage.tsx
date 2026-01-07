@@ -7,7 +7,7 @@ import { JavascriptMessage, Lite } from "../../../../Framework/Signum/React/Sign
 import { useAPI } from "../../../../Framework/Signum/React/Hooks";
 
 export default function GoalsCustomMessage(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
-  return <span className="text-muted">{PSCMessage.AccomplishedGoals.niceToString()}</span>;
+  return <span className="text-muted">{PSCMessage.Goals.niceToString()}</span>;
 }
 export function ActiveGoalsCounter(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
   const count = useAPI(() => Finder.getQueryValue(
@@ -25,5 +25,5 @@ export function ActiveGoalsCounter(p: { project: Lite<ProjectEntity> }): React.J
     ],
   ), [p.project]);
 
-  return <>{completeGoals ?? "…"}/{count ?? "…"}</>;
+  return <> {completeGoals ?? "…"}/{count ?? "…"}</>;
 }
