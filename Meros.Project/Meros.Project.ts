@@ -4,8 +4,8 @@
 
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
-import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
+import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
@@ -19,25 +19,6 @@ export type AccessLevel =
   "Read" |
   "Write" |
   "Admin";
-
-export const AccessTokenEntity: Type<AccessTokenEntity> = new Type<AccessTokenEntity>("AccessToken");
-export interface AccessTokenEntity extends Entities.Entity {
-  Type: "AccessToken";
-  accessTokenType: AccessTokenTypeSymbol;
-  project: Entities.Lite<ProjectEntity> | null;
-  personalAccessToken: string;
-  email: string | null;
-}
-
-export namespace AccessTokenOperation {
-  export const Save : Operations.ExecuteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Save");
-  export const Delete : Operations.DeleteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Delete");
-}
-
-export const AccessTokenTypeSymbol: Type<AccessTokenTypeSymbol> = new Type<AccessTokenTypeSymbol>("AccessTokenType");
-export interface AccessTokenTypeSymbol extends Basics.Symbol {
-  Type: "AccessTokenType";
-}
 
 export const CompanyEntity: Type<CompanyEntity> = new Type<CompanyEntity>("Company");
 export interface CompanyEntity extends Entities.Entity {

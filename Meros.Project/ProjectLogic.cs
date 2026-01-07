@@ -160,7 +160,6 @@ public static class ProjectLogic
         AlertLogic.RegisterAlertType(ProjectAlert.ProjectMemberRemoved, ProjectAlertMessage._0HaveBeenRemovedAsMemberOfTarget);
 
         ProjectGraph.Register();
-        AccessTokenLogic.Start(sb);
         OrganizationalUnitLogic.Start(sb);
         ProjectClassificationLogic.Start(sb);
         DomainRoleLogic.Start(sb);

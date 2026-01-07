@@ -33,7 +33,7 @@ import { TaskHtmlViewer } from './Templates/TaskHtmlEditor';
 import * as Widgets from '@framework/Frames/Widgets';
 import WorkingNotificationConfigWidget from './Templates/WorkingNotificationConfigWidget';
 import { ProjectClient, SyncTypeIcon } from '../Meros.Project/ProjectClient'
-import { AccessTokenEntity, IDomainEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 
@@ -134,12 +134,6 @@ export namespace TasksClient {
 
       return undefined;
     });
-
-    Finder.registerPropertyFormatter(AccessTokenEntity.tryPropertyRoute(s => s.accessTokenType), new Finder.CellFormatter((a, ctx) => {
-      if (!a)
-        return undefined;
-      return (<span > <SyncTypeIcon syncType={getToString(a)} /> {getToString(a)} </span>);
-    }, false));
 
     var boardGroup: QuickLinkGroup = {
       color: "info",

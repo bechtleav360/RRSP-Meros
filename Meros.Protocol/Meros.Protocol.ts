@@ -24,10 +24,6 @@ export interface ProtocolPointEntity {
   saving?: Promise<void> | "saved" | "error";
 }
 
-export namespace AccessTokenProtocol {
-  export const Confluence : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenProtocol.Confluence");
-}
-
 export const AgendaPointEmbedded: Type<AgendaPointEmbedded> = new Type<AgendaPointEmbedded>("AgendaPointEmbedded");
 export interface AgendaPointEmbedded extends Entities.EmbeddedEntity {
   Type: "AgendaPointEmbedded";
@@ -38,7 +34,6 @@ export interface AgendaPointEmbedded extends Entities.EmbeddedEntity {
 export const DomainProtocolMixin: Type<DomainProtocolMixin> = new Type<DomainProtocolMixin>("DomainProtocolMixin");
 export interface DomainProtocolMixin extends Entities.MixinEntity {
   Type: "DomainProtocolMixin";
-  pushConfluence: PushConfluenceEmbedded | null;
   emailTemplate: ProjectEmailTemplateEmbedded | null;
 }
 
@@ -86,7 +81,6 @@ export namespace MeetingProtocolOperation {
   export const MigrateToAnotherProject : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.MigrateToAnotherProject");
   export const Save : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Save");
   export const Generate : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.Generate");
-  export const SendToConfluence : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendToConfluence");
   export const SendEmail : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.SendEmail");
   export const FixIndexes : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.FixIndexes");
   export const ImportFromExcel : Operations.ExecuteSymbol<MeetingProtocolEntity> = registerSymbol("Operation", "MeetingProtocolOperation.ImportFromExcel");
@@ -207,7 +201,7 @@ export namespace ProtocolMessage {
   export const AddMembers: MessageKey = new MessageKey("ProtocolMessage", "AddMembers");
   export const ImportFromOutlookEvent: MessageKey = new MessageKey("ProtocolMessage", "ImportFromOutlookEvent");
   export const PleaseFirstGenerateTheReportFile: MessageKey = new MessageKey("ProtocolMessage", "PleaseFirstGenerateTheReportFile");
-  export const ProjectEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProtocolMessage", "ProjectEmailTemplateIsNotConfigured");
+  export const DomainEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProtocolMessage", "DomainEmailTemplateIsNotConfigured");
   export const MeetingProtocolEmailRecipients: MessageKey = new MessageKey("ProtocolMessage", "MeetingProtocolEmailRecipients");
   export const PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists: MessageKey = new MessageKey("ProtocolMessage", "PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists");
   export const SendEmails: MessageKey = new MessageKey("ProtocolMessage", "SendEmails");
@@ -380,14 +374,6 @@ export namespace ProtocolTemplateOperation {
 export namespace ProtocolTypeOperation {
   export const Save : Operations.ExecuteSymbol<MeetingTypeEntity> = registerSymbol("Operation", "ProtocolTypeOperation.Save");
   export const Delete : Operations.DeleteSymbol<MeetingTypeEntity> = registerSymbol("Operation", "ProtocolTypeOperation.Delete");
-}
-
-export const PushConfluenceEmbedded: Type<PushConfluenceEmbedded> = new Type<PushConfluenceEmbedded>("PushConfluenceEmbedded");
-export interface PushConfluenceEmbedded extends Entities.EmbeddedEntity {
-  Type: "PushConfluenceEmbedded";
-  url: string;
-  spaceKey: string;
-  parentPageId: string;
 }
 
 export const WatchedProtocolPointEntity: Type<WatchedProtocolPointEntity> = new Type<WatchedProtocolPointEntity>("WatchedProtocolPoint");

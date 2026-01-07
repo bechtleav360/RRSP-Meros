@@ -7,7 +7,10 @@ import { Navigator } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';
 import { EntityOperationContext, Operations } from '@framework/Operations';
 import { useAPI, useAPIWithReload, useForceUpdate, useVersion } from '@framework/Hooks';
-import { AgendaPointEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState, ProtocolExcelImportModel, MeetingProtocolOperation, ProtocolModel, ProtocolPointOperation, ProtocolPointMoveModel, ProtocolPointTypeEntity, PushConfluenceEmbedded } from '../Meros.Protocol';
+import {
+  AgendaPointEmbedded, MeetingProtocolEntity, ProtocolMessage, ProtocolPointDecisionEntity, ProtocolPointEntity, ProtocolPointState,
+  ProtocolExcelImportModel, MeetingProtocolOperation, ProtocolModel, ProtocolPointOperation, ProtocolPointMoveModel, ProtocolPointTypeEntity
+} from '../Meros.Protocol';
 import { EntityTableColumn, EntityTableController, EntityTableRowHandle } from '@framework/Lines/EntityTable';
 import { ProtocolClient, HTMLEditorHelp } from '../ProtocolClient';
 import { GraphExplorer, MemberInfo, PropertyRoute, newLite } from '@framework/Reflection';
@@ -33,7 +36,6 @@ export function ProtocolPointTable(p: {
   meetingProtocol: MeetingProtocolEntity,
   isEncrypted: boolean,
   isReadOnly: boolean,
-  confluence: PushConfluenceEmbedded | null,
   extraColumns?: EntityTableColumn<ProtocolPointEntity, unknown>[]
 }): React.JSX.Element {
   const conn = p.hubConnection;
@@ -548,17 +550,7 @@ export function ProtocolPointTable(p: {
             template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.print)} onChange={forceUpdate} readOnly={isReadOnly(ectx.value)} />,
             headerHtmlAttributes: { style: { width: "2%" } },
           },
-          ...p.extraColumns ?? [],
-          p.confluence ? {
-            property: p => p.confluence,
-            header: <label style={{ whiteSpace: "nowrap" }}><input type="checkbox" checked={modelCtx.value.protocolPoints?.every(a => a.element.confluence)} className="form-check-input" onChange={() => {
-              var checked = modelCtx.value.protocolPoints?.every(a => a.element.confluence);
-              modelCtx.value.protocolPoints?.forEach(a => { a.element.confluence = !checked; a.element.modified = true; });
-              forceUpdate();
-            }} /> {ProtocolPointEntity.nicePropertyName(pp => pp.confluence).firstUpper()[0]} </label>,
-            template: (ectx) => <AutoLine ctx={ectx.subCtx(p => p.confluence)} readOnly={isReadOnly(ectx.value)} />,
-            headerHtmlAttributes: { style: { width: "2%" } },
-          } : undefined,
+          ...p.extraColumns ?? [],          
         ]}
       />
     </div>

@@ -30,7 +30,6 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
 
   var projectSetting = useAPI(() => ProjectEntity.isLite(p.ctx.value.domain) == false ? Promise.resolve(null) : Finder.inDBMany(ctx.value.domain, {
-    pushConfluence: ProjectEntity.token(p => p.entity).mixin(DomainProtocolMixin).append(p => p.pushConfluence),
     isEncrypted: ProjectEntity.token(p => p.entity.enableEncryption)
   }), [ctx.value.domain], { avoidReset: true });
 
@@ -282,8 +281,8 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
         ]}
       />
-      {ctx.value.isNew || (ProjectEntity.isLite(ctx.value.domain) && projectSetting?.isEncrypted == null) || conn?.state != 'Connected' || <ProtocolPointTable ctx={ctx} model={model} hubConnection={conn}
-        meetingProtocol={ctx.value} isEncrypted={ProjectEntity.isLite(ctx.value.domain) ? projectSetting!.isEncrypted : false} isReadOnly={ctx.readOnly} confluence={ProjectEntity.isLite(ctx.value.domain) ? projectSetting!.pushConfluence : null} />}
+      {ctx.value.isNew || ctx.value.agenda.length == 0 || (ProjectEntity.isLite(ctx.value.domain) && projectSetting?.isEncrypted == null) || conn?.state != 'Connected' || < ProtocolPointTable ctx={ctx} model={model} hubConnection={conn}
+        meetingProtocol={ctx.value} isEncrypted={ProjectEntity.isLite(ctx.value.domain) ? projectSetting!.isEncrypted : false} isReadOnly={ctx.readOnly} />}
     </div>
   );
 }
