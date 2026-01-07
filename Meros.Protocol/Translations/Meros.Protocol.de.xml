@@ -144,7 +144,7 @@
     <Member Name="MeetingProtocolEmailRecipients" Description="E-Mail-Empfänger des Besprechungsprotokolls" />
     <Member Name="MeetingProtocolTemplateNotFound" Description="Vorlage für Besprechungsprotokoll nicht gefunden" />
     <Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
-    <Member Name="Milestone" Description="Meilensteine" />
+    <Member Name="Milestone" Description="Ecktermin" />
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
     <Member Name="OpenLink" Description="Link öffnen" />
     <Member Name="OpenProtocolPoints" Description="Offene Punkte" />
@@ -224,7 +224,7 @@
     <Member Name="IsPrivate" Description="Ist privat" />
     <Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
     <Member Name="MeetingType" Description="Besprechungstyp" />
-    <Member Name="Milestone" Description="Meilensteine" />
+    <Member Name="Milestone" Description="Ecktermin" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Print" Description="Drucken" />
     <Member Name="Priority" Description="Priorität" />

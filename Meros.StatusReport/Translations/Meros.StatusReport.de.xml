@@ -62,7 +62,7 @@
     <Member Name="Full" Description="Voll" />
     <Member Name="ImportantActivitiesInTheLastTwoWeeks" Description="Wichtige Aktivitäten in den letzten zwei Wochen" />
     <Member Name="ImportantActivitiesInTheNextTwoWeeks" Description="Wichtige Aktivitäten in den nächsten zwei Wochen" />
-    <Member Name="ImportFromMilestones" Description="Import aus Meilensteinen" />
+    <Member Name="ImportFromMilestones" Description="Import aus Ecktermine" />
     <Member Name="ImportFromProjectRisks" Description="Import aus Projektrisiken" />
     <Member Name="ImportFromProtocolPoints" Description="Import aus Protokollpunkten" />
     <Member Name="InvalidPresentationFormat" Description="Ungültiges Präsentationsformat" />
@@ -81,7 +81,7 @@
     <Member Name="ProgressFromLastStatusReport" Description="Fortschritt gemäß letztem Statusbericht" />
     <Member Name="ProjectStatusOverview" Description="Überblick über den Projektstatus" />
     <Member Name="Reason" Description="Grund" />
-    <Member Name="RecentMilestones" Description="Jüngste Meilensteine" />
+    <Member Name="RecentMilestones" Description="Jüngste Ecktermine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="ReportTemplate" Description="Berichtsvorlage" />
     <Member Name="Simple" Description="Einfach" />
@@ -130,7 +130,7 @@
     <Member Name="NextImportantActivities" Description="Nächste wichtige Aktivitäten" />
     <Member Name="OverallProgress" Description="Gesamtfortschritt" />
     <Member Name="PendingDecisions" Description="Ausstehende Entscheidungen" />
-    <Member Name="RecentMilestones" Description="Jüngste Meilensteine" />
+    <Member Name="RecentMilestones" Description="Jüngste Ecktermine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="Resources" Description="Ressourcen" />
     <Member Name="RisksAndIssues" Description="Risiken und Probleme" />
