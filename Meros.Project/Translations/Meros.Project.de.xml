@@ -535,7 +535,7 @@
     <Member Name="Selected" Description="Ausgewählt" />
     <Member Name="Source" Description="Quelle" />
   </Type>
-  <Type Name="ProjectEntity" Description="Projekt" Gender="n">
+  <Type Name="ProjectEntity" Description="Projekt" PluralDescription="Projekte" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="ClassificationType" Description="Art der Klassifizierung" />
     <Member Name="Description" Description="Beschreibung" />
