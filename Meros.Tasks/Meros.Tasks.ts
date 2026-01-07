@@ -87,7 +87,7 @@ export namespace BoardMessage {
   export const BillableTasks: MessageKey = new MessageKey("BoardMessage", "BillableTasks");
   export const NotBillableTasks: MessageKey = new MessageKey("BoardMessage", "NotBillableTasks");
   export const Close: MessageKey = new MessageKey("BoardMessage", "Close");
-  export const AtLeastForOneColumnTaskStateShouldBeSetTo0: MessageKey = new MessageKey("BoardMessage", "AtLeastForOneColumnTaskStateShouldBeSetTo0");
+  export const AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone: MessageKey = new MessageKey("BoardMessage", "AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone");
   export const _0TasksInPool: MessageKey = new MessageKey("BoardMessage", "_0TasksInPool");
   export const Show: MessageKey = new MessageKey("BoardMessage", "Show");
   export const Hide: MessageKey = new MessageKey("BoardMessage", "Hide");
