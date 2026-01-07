@@ -194,7 +194,7 @@ public enum ProtocolMessage
     AddMembers,
     ImportFromOutlookEvent,
     PleaseFirstGenerateTheReportFile,
-    ProjectEmailTemplateIsNotConfigured,
+    DomainEmailTemplateIsNotConfigured,
     MeetingProtocolEmailRecipients,
     PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists,
     SendEmails,

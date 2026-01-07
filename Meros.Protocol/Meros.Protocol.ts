@@ -201,7 +201,7 @@ export namespace ProtocolMessage {
   export const AddMembers: MessageKey = new MessageKey("ProtocolMessage", "AddMembers");
   export const ImportFromOutlookEvent: MessageKey = new MessageKey("ProtocolMessage", "ImportFromOutlookEvent");
   export const PleaseFirstGenerateTheReportFile: MessageKey = new MessageKey("ProtocolMessage", "PleaseFirstGenerateTheReportFile");
-  export const ProjectEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProtocolMessage", "ProjectEmailTemplateIsNotConfigured");
+  export const DomainEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProtocolMessage", "DomainEmailTemplateIsNotConfigured");
   export const MeetingProtocolEmailRecipients: MessageKey = new MessageKey("ProtocolMessage", "MeetingProtocolEmailRecipients");
   export const PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists: MessageKey = new MessageKey("ProtocolMessage", "PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists");
   export const SendEmails: MessageKey = new MessageKey("ProtocolMessage", "SendEmails");

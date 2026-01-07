@@ -20,12 +20,9 @@ using Signum.Utilities.Reflection;
 using Signum.Word;
 using System.Globalization;
 using System.IO;
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text.Json;
+
 using System.Text.Json.Serialization;
-using Filter = Signum.DynamicQuery.Filter;
+
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 namespace Meros.Protocol;
 
@@ -731,12 +728,10 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.SendEmail)
             {
-                CanExecute = (pr) => pr.Domain is Lite<ProjectEntity> ? (
-                    pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                         ((Lite<ProjectEntity>)pr.Domain).InDB(pr => pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || 
-                            pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ?
-                            ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null) : 
-                  ProjectMessage.NeedsAProject.NiceToString(),
+                CanExecute = (pr) => pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
+                         pr.Domain.RetrieveFromCache().Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || 
+                            pr.Domain.RetrieveFromCache().Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null ?
+                            ProtocolMessage.DomainEmailTemplateIsNotConfigured.NiceToString() : null,
 
                 Execute = (pr, args) =>
                 {
@@ -750,10 +745,9 @@ public static class ProtocolLogic
                     {
                         var recipients = model.Participants.Where(p => p.Selected).ToList().Concat(model.Stakeholders.Where(s => s.Selected).ToList()).ToList();
                         var emailModel = new MeetingProtocolEmailModel(pr, recipients);
-
+                        var config = pr.Domain.RetrieveFromCache().Mixin<DomainProtocolMixin>().EmailTemplate!;
                         var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ?
-                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate) :
-                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate);
+                            config.MeetingProtocolInternalEmailTemplate : config.MeetingProtocolExternalEmailTemplate;
                         var emails = EmailTemplateLogic.CreateEmailMessage(template, pr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                         emails.ForEach(email =>
                         {
