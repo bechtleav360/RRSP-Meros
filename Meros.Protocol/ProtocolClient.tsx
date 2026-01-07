@@ -24,7 +24,7 @@ import { decryptData, EncryptedProjectStringFormatter, LockedContent, LockedIcon
 import { useAPI } from '@framework/Hooks'
 import {
   MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
-  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, PushConfluenceEmbedded,
+  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, 
   DomainRoleProtocolMixin,
   ProjectProtocolOperation,
   MeetingTypeEntity,
@@ -47,9 +47,6 @@ export namespace ProtocolClient {
   export function start(options: { routes: RouteObject[] }): void { 
   
     ChangeLogClient.registerChangeLogModule("Meros.Protocol", () => import("./Changelog"));
-    
-    Navigator.addSettings(new EntitySettings(PushConfluenceEmbedded, t => import('./Templates/PushConfluence')));
-  
   
     Navigator.addSettings(new EntitySettings(MeetingTypeEntity, undefined, { allowWrapEntityLink: true }));
     Navigator.addSettings(new EntitySettings(ProtocolPointTypeEntity, undefined, { allowWrapEntityLink: true }));

@@ -10,21 +10,7 @@ public class DomainProtocolMixin : MixinEntity
     {
     }
 
-    public PushConfluenceEmbedded? PushConfluence { get; set; }
-
     public ProjectEmailTemplateEmbedded? EmailTemplate { get; set; }
-}
-
-public class PushConfluenceEmbedded : EmbeddedEntity
-{
-    [StringLengthValidator(Max = 200)]
-    public string Url { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string SpaceKey { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string ParentPageId { get; set; }
 }
 
 public class ProjectEmailTemplateEmbedded : EmbeddedEntity

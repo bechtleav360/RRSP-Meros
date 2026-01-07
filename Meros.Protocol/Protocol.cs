@@ -74,7 +74,6 @@ public static class MeetingProtocolOperation
     public static readonly ExecuteSymbol<MeetingProtocolEntity> MigrateToAnotherProject;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> Save;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> Generate;
-    public static readonly ExecuteSymbol<MeetingProtocolEntity> SendToConfluence;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendEmail;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> FixIndexes;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> ImportFromExcel;

@@ -730,64 +730,6 @@ public static class ProtocolLogic
                 },
             }.Register();
 
-            new Execute(MeetingProtocolOperation.SendToConfluence)
-            {
-                CanExecute = (pr) => pr.Domain is Lite<ProjectEntity> ? (
-                    ((Lite<ProjectEntity>)pr.Domain).Retrieve().Mixin<DomainProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
-                        pr.Domain is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null) : 
-                    ProjectMessage.NeedsAProject.NiceToString(),
-
-                Execute = (pr, _) =>
-                {
-                    var syncConfig = ((Lite<Signum.Entities.Entity>)pr.Domain).Retrieve().Mixin<DomainProtocolMixin>().PushConfluence!;
-                    AccessTokenEntity? pat = GetAccessToken(pr);
-
-                    if (pat == null)
-                        throw new ApplicationException($"No {typeof(AccessTokenEntity).NiceName()} found for user {UserEntity.Current} compatible with project {pr.Domain}");
-
-                    string tokenDecoded = $"{pat.Email}:{pat.PersonalAccessToken}";
-                    byte[] data = ASCIIEncoding.ASCII.GetBytes(tokenDecoded);
-                    var accessToken = Convert.ToBase64String(data);
-
-                    var bodyHtml = GetMeetingProtocolHtml(pr);
-
-                    var confPage = new ConfluencPage
-                    {
-                        title = $"{pr.Title} {pr.Date.ToShortDateString()} - {pr.Domain} ({pr.Version})",
-                        type = "page",
-                        space = new Space
-                        {
-                            key = syncConfig.SpaceKey
-                        },
-                        ancestors = new Ancestor[] { new Ancestor { id = syncConfig.ParentPageId ?? "" } },
-                        body = new Body
-                        {
-                            bodyFormat = new BodyFormat
-                            {
-                                representation = "storage",
-                                value = bodyHtml
-                            }
-                        },
-                        version = new Version
-                        {
-                            number = 1
-                        }
-                    };
-
-                    if (pr.ConfluenceId.HasValue)
-                    {
-                        confPage.id = pr.ConfluenceId.ToString()!;
-                        var resultUpdated = UpdateConfluencePage(syncConfig.Url, accessToken, confPage).Result;
-                    }
-                    else
-                    {
-                        var confluenceId = CreateConfluencePage(syncConfig.Url, accessToken, confPage).Result;
-                        pr.ConfluenceId = confluenceId;
-                        pr.Execute(MeetingProtocolOperation.Save);
-                    }
-                },
-            }.Register();
-
             new Execute(MeetingProtocolOperation.SendEmail)
             {
                 CanExecute = (pr) => pr.Domain is Lite<ProjectEntity> ? (
