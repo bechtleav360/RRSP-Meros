@@ -50,7 +50,7 @@
     <Member Name="AllTasks" Description="Alle Aufgaben" />
     <Member Name="AllTypes" Description="Allen Arten" />
     <Member Name="ArchivedAfter0Days" Description="nach {0} Tagen archiviert" />
-    <Member Name="AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone" Description="Mindestens für eine Spalte sollte der Aufgabenstatus auf &quot;Offen&quot;, &quot;In Bearbeitung&quot; und &quot;Erledigt&quot; gesetzt werden." />
+    <Member Name="AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone" Description="Für mindestens eine Spalte sollte der Aufgabenstatus auf &quot;Offen&quot;, &quot;In Bearbeitung&quot; und &quot;Erledigt&quot; gesetzt werden." />
     <Member Name="BillableTasks" Description="Fakturierbare Aufgaben" />
     <Member Name="Close" Description="Schließen" />
     <Member Name="CreateTaskWithMeAsOwner" Description="Aufgabe mit mir als Besitzer erstellen" />

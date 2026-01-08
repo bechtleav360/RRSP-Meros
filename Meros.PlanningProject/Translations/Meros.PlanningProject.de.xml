@@ -335,7 +335,7 @@
   </Type>
   <Type Name="PlanBaselineOperation">
     <Member Name="Delete" Description="Löschen" />
-    <Member Name="NewPlanBaseLine" Description="Neue Planbasislinie" />
+    <Member Name="NewPlanBaseLine" Description="Neue Plan-Baseline" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PlanLevel" Description="Plan-Ebene">
