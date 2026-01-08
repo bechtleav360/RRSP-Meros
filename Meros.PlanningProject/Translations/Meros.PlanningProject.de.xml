@@ -662,7 +662,7 @@
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="InOut" Description="EIN / AUS" />
-    <Member Name="Order" Description="Reihenfolge" />
+    <Member Name="Order" Description="Auftrag" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Route" Description="Route" />
