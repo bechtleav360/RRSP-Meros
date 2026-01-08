@@ -30,10 +30,8 @@ public static class LessonsLearnedLogic
         DomainRoleLogic.RegisterDomain<LessonsLearnedEntity>(ll => ll.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
 
         TypeConditionLogic.Register(LessonsLearnedCondition.OnlyMe, (LessonsLearnedEntity ll) => ll.Visibility == LessonsLearnedVisibility.ForMe && ll.CreatedBy.Is(UserEntity.Current));
+        TypeConditionLogic.Register(LessonsLearnedCondition.Private, (LessonsLearnedEntity ll) => ll.Visibility == LessonsLearnedVisibility.ForMe && !ll.CreatedBy.Is(UserEntity.Current));
         TypeConditionLogic.Register(LessonsLearnedCondition.EveryOne, (LessonsLearnedEntity ll) => ll.Visibility == LessonsLearnedVisibility.ForEveryOne);       
-        TypeConditionLogic.Register(LessonsLearnedCondition.Members, 
-            (LessonsLearnedEntity ll) => ll.Visibility == LessonsLearnedVisibility.ForCurrentMembers && ll.Domain.Entity.Members().Any(m => m.User.Is(UserEntity.Current)),
-            (LessonsLearnedEntity ll) => ll.Visibility == LessonsLearnedVisibility.ForCurrentMembers && ll.Domain.GetMyMember() != null);
     }
 }
 

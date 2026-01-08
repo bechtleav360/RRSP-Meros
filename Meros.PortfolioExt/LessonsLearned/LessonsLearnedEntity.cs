@@ -52,7 +52,6 @@ public enum LessonsLearnedType
 public enum LessonsLearnedVisibility
 {
     ForMe,
-    ForCurrentMembers,
     ForEveryOne
 }
 
@@ -60,6 +59,6 @@ public enum LessonsLearnedVisibility
 public static class LessonsLearnedCondition
 {
     public static TypeConditionSymbol EveryOne;
-    public static TypeConditionSymbol Members;
+    public static TypeConditionSymbol Private;
     public static TypeConditionSymbol OnlyMe;
 }
