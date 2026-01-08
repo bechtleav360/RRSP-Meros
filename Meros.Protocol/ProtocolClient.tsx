@@ -24,10 +24,11 @@ import { decryptData, EncryptedProjectStringFormatter, LockedContent, LockedIcon
 import { useAPI } from '@framework/Hooks'
 import {
   MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
-  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, PushConfluenceEmbedded,
+  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, 
   DomainRoleProtocolMixin,
   ProjectProtocolOperation,
-  MeetingTypeEntity
+  MeetingTypeEntity,
+  ProtocolPointTypeEntity
 } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { AccessLevel, MemberEntity, ExternalMemberEntity, IDomainMember, MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
@@ -46,11 +47,9 @@ export namespace ProtocolClient {
   export function start(options: { routes: RouteObject[] }): void { 
   
     ChangeLogClient.registerChangeLogModule("Meros.Protocol", () => import("./Changelog"));
-    
-    Navigator.addSettings(new EntitySettings(PushConfluenceEmbedded, t => import('./Templates/PushConfluence')));
-  
   
     Navigator.addSettings(new EntitySettings(MeetingTypeEntity, undefined, { allowWrapEntityLink: true }));
+    Navigator.addSettings(new EntitySettings(ProtocolPointTypeEntity, undefined, { allowWrapEntityLink: true }));
   
     Navigator.addSettings(new EntitySettings(MeetingProtocolEntity, a => import('./Templates/MeetingProtocol'), {
       modalSize: "xl", allowWrapEntityLink: true, stickyHeader: true,
@@ -454,6 +453,11 @@ export namespace ProtocolClient {
       ]
     });
   }  
+
+  export namespace Options {
+    export let protocolPointTypeExtension: (pp: ProtocolPointEntity) => React.ReactElement | undefined;
+  }
+
   export namespace API {
     export function getMissingMembers(request: MissingMemberRequest): Promise<MissingMembersModel> {
       return ajaxPost({ url: "/api/protocol/getMissingMembers" }, request);

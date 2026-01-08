@@ -63,7 +63,7 @@ export default function RasciMatrix(p: { ctx: TypeContext<RASCIMatrixEntity> }):
             setTaskHasFocus(false);
             RASCIClient.API.exportRASCIToExcel(toLite(ctx.value));
           }}>
-            <FontAwesomeIcon aria-hidden={true} icon="download" /> Download Excel
+            <FontAwesomeIcon aria-hidden={true} icon="download" />{PSCMessage.ExportToExcel.niceToString()}
           </button>
         </div>
       </div>

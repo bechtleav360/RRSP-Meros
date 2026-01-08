@@ -1,13 +1,13 @@
 import * as React from 'react'
 import { Navigator } from '@framework/Navigator'
-import { useLocation, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { BoardEntity, BoardMessage, DomainTaskMixin, TaskEntity, TaskState } from '../Meros.Tasks'
-import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Lines'
 import { SearchValue, EntityLink, FindOptions } from '@framework/Search'
 import { useAPIWithReload } from '@framework/Hooks'
 import { TasksClient } from '../TasksClient'
 import { getMixin, getToString, JavascriptMessage, liteKey, SearchMessage } from '@framework/Signum.Entities'
-import { Board } from './Board'
+import { BoardViewer } from './BoardViewer'
 import { BoardFilterModel } from '../Meros.Tasks'
 import { LabelCombo, ExtraLabelsStrip } from '../Templates/LabelBuilder'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
@@ -18,9 +18,8 @@ import { FilterConditionOption } from '@framework/FindOptions'
 import { classes } from '@framework/Globals'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { newLite } from '@framework/Reflection'
-import { WorkingNotificationConfigIcon } from '../Templates/WorkingNotificationConfigWidget'
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '@framework/useSignalR'
-import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { IDomainEntity } from '../../Meros.Project/Meros.Project'
 import { NotificationConfigIcon } from '../../Meros.Project/Templates/NotificationConfigWidget'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 
@@ -32,6 +31,8 @@ export default function BoardPage(): React.JSX.Element {
   const [onlyBillable, setOnlyBillable] = React.useState<boolean | undefined>(undefined);
 
   let [boardInfo, reloadBoardInfo] = useAPIWithReload(() => TasksClient.API.board(url.boardId, onlyBillable), [url.boardId, onlyBillable], { avoidReset: true });
+  const bf = React.useMemo(() => BoardFilterModel.New({ }), [url.boardId]);
+
   if (boardInfo && boardInfo.lite.id!.toString().toLowerCase() != url.boardId!.toString().toLowerCase())
     boardInfo = undefined;
 
@@ -57,7 +58,6 @@ export default function BoardPage(): React.JSX.Element {
   useTitle(boardInfo?.name ?? url.boardName ?? `Board ${url.boardId}`);
 
   const [_filterChanges, setFilterChanges] = React.useState(0);
-  const bf = React.useMemo(() => BoardFilterModel.New({}), [url.boardId]);
 
   var proj = Navigator.useFetchInState(boardInfo && boardInfo.domain);
 
@@ -92,8 +92,7 @@ export default function BoardPage(): React.JSX.Element {
             </button>
             <AutoLine ctx={ctx.subCtx(a => a.search)}
               onChange={() => setFilterChanges(a => a + 1)} />
-          </div>
- 
+          </div> 
         </div>
         <div className="col-sm-2">
           <EntityLine ctx={ctx.subCtx(a => a.assignedTo)}
@@ -124,12 +123,12 @@ export default function BoardPage(): React.JSX.Element {
           </div>
         }
       </div>
-      <Board boardInfo={boardInfo} reloadBoardInfo={reloadBoardInfo} reloadNotificationConfig={reloadNotificationConfig} boardNotification={boardNotificationConfig} filter={bf} />
+      <BoardViewer boardInfo={boardInfo} reloadBoardInfo={reloadBoardInfo} reloadNotificationConfig={reloadNotificationConfig} boardNotification={boardNotificationConfig} filter={bf} />
       <p className="text-muted mt-2 text-center">
         {BoardMessage.ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23.niceToString()
           .formatHtml(
             getSearchValue(bf, boardInfo, "ArchivedDone", "success", reloadBoardInfo),
-            getSearchValue(bf, boardInfo, "ArchivedDiscarded", "warning", reloadBoardInfo),
+            getSearchValue(bf, boardInfo, "Rejected", "warning", reloadBoardInfo),
             hasFilters ? <strong>{BoardMessage.MachingTheFilters.niceToString()}</strong> : "",
             <EntityLink lite={boardInfo.domain} />
           )}

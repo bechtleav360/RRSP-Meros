@@ -285,7 +285,7 @@ export namespace PSCMessage {
   export const YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0: MessageKey = new MessageKey("PSCMessage", "YouCanNotDeleteThisNodeBecauseSomeChildOfThisNodeAreLockedByOtherUsersLockedNodeRouteIdAre0");
   export const ImportFromExcel: MessageKey = new MessageKey("PSCMessage", "ImportFromExcel");
   export const ExportToExcel: MessageKey = new MessageKey("PSCMessage", "ExportToExcel");
-  export const _0RowsAreImported: MessageKey = new MessageKey("PSCMessage", "_0RowsAreImported");
+  export const _0RowsWereImported: MessageKey = new MessageKey("PSCMessage", "_0RowsWereImported");
   export const _0RowsHaveErrorAndAreNotImported: MessageKey = new MessageKey("PSCMessage", "_0RowsHaveErrorAndAreNotImported");
   export const _0RowsAlreadyExistAndAreNotImported: MessageKey = new MessageKey("PSCMessage", "_0RowsAlreadyExistAndAreNotImported");
   export const ParentOf0NotFound: MessageKey = new MessageKey("PSCMessage", "ParentOf0NotFound");
@@ -314,7 +314,6 @@ export namespace PSCMessage {
   export const Row0GoalNodeWithId1NotFound: MessageKey = new MessageKey("PSCMessage", "Row0GoalNodeWithId1NotFound");
   export const Row0DependentNodeWithId1NotFound: MessageKey = new MessageKey("PSCMessage", "Row0DependentNodeWithId1NotFound");
   export const Id0InFollowingRowsIsRepeated1: MessageKey = new MessageKey("PSCMessage", "Id0InFollowingRowsIsRepeated1");
-  export const AccomplishedGoals: MessageKey = new MessageKey("PSCMessage", "AccomplishedGoals");
   export const Expand: MessageKey = new MessageKey("PSCMessage", "Expand");
   export const Collapse: MessageKey = new MessageKey("PSCMessage", "Collapse");
 }

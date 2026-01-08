@@ -74,7 +74,6 @@ public static class MeetingProtocolOperation
     public static readonly ExecuteSymbol<MeetingProtocolEntity> MigrateToAnotherProject;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> Save;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> Generate;
-    public static readonly ExecuteSymbol<MeetingProtocolEntity> SendToConfluence;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> SendEmail;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> FixIndexes;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> ImportFromExcel;
@@ -195,7 +194,7 @@ public enum ProtocolMessage
     AddMembers,
     ImportFromOutlookEvent,
     PleaseFirstGenerateTheReportFile,
-    ProjectEmailTemplateIsNotConfigured,
+    DomainEmailTemplateIsNotConfigured,
     MeetingProtocolEmailRecipients,
     PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists,
     SendEmails,
@@ -287,12 +286,6 @@ public enum MeetingProtocolEmailTemplateType
     External
 }
 
-
-[AutoInit]
-public static class AccessTokenProtocol
-{
-    public static readonly AccessTokenTypeSymbol Confluence;
-}
 
 public class ProtocolModel : ModelEntity
 {

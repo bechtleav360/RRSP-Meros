@@ -11,11 +11,11 @@
 	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 		<PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
-		<PackageReference Include="Markdig" Version="0.43.0" />
+		<PackageReference Include="Markdig" Version="0.44.0" />
 		
 		<PackageReference Include="Signum.Analyzer" Version="3.2.0" />
 		<PackageReference Include="Signum.MSBuildTask" Version="10.0.0" />
-		<PackageReference Include="Signum.TSGenerator" Version="10.0.1" />
+		<PackageReference Include="Signum.TSGenerator" Version="10.0.3" />
 	</ItemGroup>
 
 	<ItemGroup>

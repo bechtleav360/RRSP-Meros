@@ -25,10 +25,13 @@ public static class TaskLogic
     
     public static Action<TaskEntity> CheckBudget = null!;
 
+    [AutoExpressionField]
+    public static TaskEntity? Task(this ICreateTask e) =>
+    As.Expression(() => Database.Query<TaskEntity>().Where(t => t.CreatedFrom.Is(e)).SingleOrDefault());
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this UserEntity u) =>
-        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.Active && t.Domain.Entity.State == DomainState.Active ));
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.InProgress && t.Domain.Entity.State == DomainState.Active ));
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
@@ -82,6 +85,9 @@ public static class TaskLogic
                              select mle.Element).FirstOrDefault());
 
     [AutoExpressionField]
+    public static bool IsActive(this TaskState taskState) => As.Expression(() => taskState == TaskState.Open || taskState == TaskState.InProgress);
+
+    [AutoExpressionField]
     public static TaskInfo ToTaskInfo(this TaskEntity t) => As.Expression(() => new TaskInfo
     {
         Lite = t.ToLite(),
@@ -104,6 +110,7 @@ public static class TaskLogic
         .Select(a => a.File)
         .FirstOrDefault(),
         TaskTicks = t.Ticks,
+        CreatedFrom = t.CreatedFrom,
         AssignedToTicks = t.AssignedTo == null ? 0 : t.AssignedTo.Entity.Ticks,
     });
 
@@ -151,7 +158,7 @@ public static class TaskLogic
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> ActiveChildTasks(this TaskEntity e) =>
-        As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity).Where(t => t.State == TaskState.Active));
+        As.Expression(() => e.Relationships().Where(r => r.Type == TaskRelationshipType.Child).Select(r => r.ToTask.Entity).Where(t => t.State == TaskState.InProgress));
 
     [AutoExpressionField]
     public static TaskEntity? ParentTask(this TaskEntity e) =>
@@ -207,7 +214,7 @@ public static class TaskLogic
 
     public static void EnsureNotificationConfig(this Lite<TaskEntity> task, TaskState state, Lite<IDomainEntity> domain, Lite<ColumnEntity>? column, Lite<UserEntity>? user = null)
     {
-        if (state != TaskState.Active)
+        if (state != TaskState.InProgress)
             return;
 
         using (AuthLogic.Disable())
@@ -271,6 +278,7 @@ public static class TaskLogic
               c.Domain,
           });
 
+        QueryLogic.Expressions.Register((TaskState ts) => ts.IsActive(), TaskMessage.IsActive);
 
         ProjectLogic.OnSave += proj => {
             if (proj.IsNew)
@@ -287,6 +295,8 @@ public static class TaskLogic
         QueryLogic.Expressions.Register((TaskEntity t) => t.AncestorsBillableLabels());
         QueryLogic.Expressions.Register((TaskEntity t) => t.InheritedLabelsWithType(), TaskMessage.InheritedLabelsWithType);
         QueryLogic.Expressions.Register((TaskEntity t) => t.InheritedLabelsWithoutType(), TaskMessage.InheritedLabelsWithoutType);
+        
+        QueryLogic.Expressions.Register((ICreateTask e) => e.Task());
 
         QueryUtils.OrderAdapters.Add(qt =>
         {
@@ -383,7 +393,7 @@ public static class TaskLogic
         sb.Schema.EntityEvents<TaskEntity>().PreUnsafeDelete += query =>
         {
             if (query.SelectMany(t => t.ChildTasks()).Any())
-                throw new InvalidOperationException("Some tasks have children");
+                throw new InvalidOperationException(TaskMessage.TasksHaveChildren.NiceToString());
 
             query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.FromTask.Is(a))).UnsafeDelete();
             query.SelectMany(a => Database.Query<TaskRelationshipEntity>().Where(r => r.ToTask.Is(a))).UnsafeDelete();
@@ -413,17 +423,42 @@ public static class TaskLogic
             DomainServer.Start(sb.WebServerBuilder);
 
        
-        SynchronizationLogic.RegisterDomainWithFullSync<LabelEntity>(l => l.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
-        SynchronizationLogic.RegisterDomainWithFullSync<TaskEntity>(t => t.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<LabelEntity>(l => l.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        DomainRoleLogic.RegisterDomain<TaskEntity>(t => t.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Admin) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Admin));
-        TypeConditionLogic.Register(SyncCondition.FullSynchronization, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(SyncCondition.FullSynchronization) || tr.ToTask.Entity.InCondition(SyncCondition.FullSynchronization));
-        SynchronizationLogic.RegisterDomainWithFullSync<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        SynchronizationLogic.RegisterDomainWithFullSync<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+      
+        DomainRoleLogic.RegisterDomain<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
     }
 
- 
+    public static TaskEntity CreateTask(this ICreateTask e, 
+        Lite<IDomainEntity> domain,
+        string title, 
+        string? description = null, 
+        Lite<UserEntity>? assignedTo = null, 
+        DateTime? dueDate = null,
+        TaskState? state = null, 
+        TaskPriority? priority = null)
+    {
+        var column = state == null || state == TaskState.Open ? null : 
+            domain.RetrieveFromCache().Boards().FirstOrDefault()?.Columns.FirstOrDefault(c => c.TaskState == state);
+        
+        return new TaskEntity
+        {
+            Domain = domain,
+            Title = title,
+            Description = description,
+            AssignedTo = assignedTo,
+            State = state ?? TaskState.Open,
+            DueDate = dueDate,
+            Priority = priority,
+            CreatedBy = UserEntity.Current,
+            CreatedFrom = e.ToLite(),
+            Column = column,
+        }.Execute(TaskOperation.Save);
+    }
 
     public static TaskEntity SetTaskNumberAndRoute(this TaskEntity t)
     {
@@ -553,19 +588,20 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new ConstructFrom<ColumnEntity>(TaskOperation.CreateTaskFromColumn)
         {
-            ToStates = { TaskState.Active },
+            ToStates = { TaskState.Open, TaskState.InProgress, TaskState.Done },
             Construct = (c, args) => new TaskEntity
             {
                 Column = c,
-                Domain = c.Domain,
+                Domain = c.Board.RetrieveFromCache().Domain,
                 Title = args.TryGetArgC<string>()!,
+                State = c.TaskState,
             }.ExecuteDynamicScripts(TaskOperation.CreateTaskFromColumn.Symbol)
         }.Register();
 
         new ConstructFrom<TaskEntity>(TaskOperation.CreateTaskFromTask)
         {
             CanBeModified = true,
-            ToStates = { TaskState.Active },
+            ToStates = { TaskState.Open },
             Construct = (task, args) => new TaskEntity
             {
                 Domain = task.Domain,
@@ -579,8 +615,8 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
         {
             CanBeModified = true,
             CanBeNew = true,
-            FromStates = { TaskState.Active },
-            ToStates = { TaskState.Active },
+            FromStates = { TaskState.InProgress, TaskState.Open, TaskState.Done },
+            ToStates = { TaskState.InProgress, TaskState.Open, TaskState.Done },
             Execute = (t, args) =>
             {
                 if (t.IsNew)
@@ -652,11 +688,11 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     TaskLogic.CheckBudget?.Invoke(t);
 
                     t.EnsureNotificationConfig();
-                    var oldAssigned = t.InDB(a => a.AssignedTo);
+                    var oldData = t.InDB(a => new { a.AssignedTo, a.Column, Position = a.Column != null ? a.Column!.Tasks().Count(ct => ct.Order < a.Order) : (int?)null });
 
-                    if (oldAssigned.Is(t.AssignedTo))
+                    if (oldData.AssignedTo.Is(t.AssignedTo))
                     {
-                        if (oldAssigned != null && !oldAssigned.Is(UserEntity.Current))
+                        if (oldData.AssignedTo != null && !oldData.AssignedTo.Is(UserEntity.Current))
                         {
                             t.DeleteUnattendedAlerts(TaskAlert.YourTaskHasBeenModified, recipient: t.AssignedTo);
                             t.CreateAlert(TaskAlert.YourTaskHasBeenModified, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
@@ -670,7 +706,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     else
                     {
                         t.EnsureNotificationConfig(t.AssignedTo);
-                        ChangeAssignedToAlerts(t, oldAssigned);
+                        ChangeAssignedToAlerts(t, oldData.AssignedTo);
                     }
 
                     TaskLogic.BillableChange?.Invoke(t, args);
@@ -681,9 +717,9 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                     {
                         Task = t.ToLite(),
                         User = UserEntity.Current,
-                        From = t.Column!.ToLite(),
-                        FromPosition = pos,
-                        To = t.Column!.ToLite(),
+                        From = oldData.Column?.ToLite(),
+                        FromPosition = oldData.Position,
+                        To = t.Column?.ToLite(),
                         ToPosition = pos,
                         NotificationType = NotificationType.Modified,
                     }.Save();
@@ -694,10 +730,10 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
         }.Register();
 
 
-        new Execute(TaskOperation.ArchiveDiscard)
+        new Execute(TaskOperation.Reject)
         {
-            FromStates = { TaskState.Active },
-            ToStates = { TaskState.ArchivedDiscarded },
+            FromStates = { TaskState.InProgress, TaskState.Open },
+            ToStates = { TaskState.Rejected },
             CanExecute = e => e.Column!= null && e.Column.ArchiveTasksOlderThan == null ? null : TaskMessage.Column0ArchivesTasksAsDone.NiceToString(e.Column), 
             Execute = (t, _) =>
             {
@@ -717,7 +753,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 t.Column = null;
                 t.Order = null;
                 t.ArchivedOn = Clock.Now;
-                t.State = TaskState.ArchivedDiscarded;
+                t.State = TaskState.Rejected;
 
                 new TaskTransitionEntity
                 {
@@ -733,13 +769,13 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 UpdateTaskAssignedLog(t);
                 NotificationConfigLogic.DeleteAllConfigs(t.ToLite());
 
-                t.ExecuteDynamicScripts(TaskOperation.ArchiveDiscard.Symbol);
+                t.ExecuteDynamicScripts(TaskOperation.Reject.Symbol);
             }
         }.Register();
 
         new Execute(TaskOperation.ArchiveDone)
         {
-            FromStates = { TaskState.Active },
+            FromStates = { TaskState.InProgress },
             ToStates = { TaskState.ArchivedDone },
             CanExecute = e => e.Column != null && e.Column.ArchiveTasksOlderThan != null ? null : TaskMessage.Column0ArchivesTasksAsDiscarded.NiceToString(e.Column),
             Execute = (t, _) =>
@@ -772,11 +808,11 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Execute(TaskOperation.Reactivate)
         {
-            FromStates = { TaskState.ArchivedDiscarded, TaskState.ArchivedDone },
-            ToStates = { TaskState.Active },
+            FromStates = { TaskState.Rejected, TaskState.ArchivedDone },
+            ToStates = { TaskState.InProgress },
             Execute = (t, args) =>
             {
-                t.State = TaskState.Active;
+                t.State = TaskState.InProgress;
                 t.ArchivedOn = null;
                 t.Column = args.GetArg<Lite<ColumnEntity>>().RetrieveAndRemember();
                 t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
@@ -810,7 +846,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Delete(TaskOperation.Delete)
         {
-            FromStates = { TaskState.ArchivedDone, TaskState.ArchivedDiscarded, TaskState.Active },
+            FromStates = { TaskState.Open, TaskState.ArchivedDone, TaskState.Rejected, TaskState.InProgress },
             Delete = (t, _) =>
             {
                 t.ExecuteDynamicScripts(TaskOperation.Delete.Symbol);
@@ -833,7 +869,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Delete(TaskOperation.DeleteWithAlternative)
         {
-            FromStates = { TaskState.ArchivedDone, TaskState.ArchivedDiscarded, TaskState.Active },
+            FromStates = { TaskState.ArchivedDone, TaskState.Rejected, TaskState.InProgress },
             Delete = (t, args) =>
             {
                 var alternative = args.GetArg<Lite<TaskEntity>>();
@@ -866,8 +902,8 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Execute(TaskOperation.Move)
         {
-            FromStates = { TaskState.Active },
-            ToStates = { TaskState.Active },
+            FromStates = { TaskState.Open, TaskState.InProgress, TaskState.Done },
+            ToStates = { TaskState.Open, TaskState.InProgress, TaskState.Done },
             Execute = (t, args) =>
             {
                 var oldColumn = t.Column;
@@ -875,8 +911,9 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 var ops = args.GetArg<TaskMoveOptionsModel>();
 
-                t.Column = ops.Column.Retrieve();
-                if(t.Column.AutomaticallyAssignTo != null && !t.AssignedTo.Is(t.Column.AutomaticallyAssignTo))
+                t.Column = ops.Column?.RetrieveFromCache();
+                t.State = t.Column?.TaskState ?? TaskState.Open;
+                if(t.Column?.AutomaticallyAssignTo != null && !t.AssignedTo.Is(t.Column.AutomaticallyAssignTo))
                 {
                     var oldAssigned = t.AssignedTo;
                     t.AssignedTo = t.Column.AutomaticallyAssignTo;
@@ -885,7 +922,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 }
 
                 if(ops.SetAsLastTask)
-                    t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
+                    t.Order = (t.Column?.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
                 else
                     SetOrder(t, ops);
 
@@ -893,9 +930,9 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 {
                     Task = t.ToLite(),
                     User = UserEntity.Current,
-                    From = oldColumn!.ToLite(),
+                    From = oldColumn?.ToLite(),
                     FromPosition = oldPosition,
-                    To = t.Column!.ToLite(),
+                    To = t.Column?.ToLite(),
                     ToPosition = Position(t),
                     NotificationType = NotificationType.Moved,
                 }.Save();
@@ -904,12 +941,12 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
                 if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))
                 {
-                    t.CreateAlert(TaskAlert.YourTaskHasBeenMoved, textArguments: new[] { t.Column.ToString() }, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
+                    t.CreateAlert(TaskAlert.YourTaskHasBeenMoved, textArguments: new[] { t.Column?.ToString() }, recipient: t.AssignedTo, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
-                foreach (var user in t.ToLite().UsersToNotify(t.Domain, new[] { oldColumn?.ToLite(), t.Column.ToLite() }).Except(new[] { t.AssignedTo }))
+                foreach (var user in t.ToLite().UsersToNotify(t.Domain, new[] { oldColumn?.ToLite(), t.Column?.ToLite() }).Except(new[] { t.AssignedTo }))
                 {
-                    t.CreateAlert(TaskAlert.TaskHasBeenMoved, textArguments: new[] { t.Column.ToString() }, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
+                    t.CreateAlert(TaskAlert.TaskHasBeenMoved, textArguments: new[] { t.Column?.ToString() }, recipient: user, groupTarget: (Lite<Entity>)t.Domain);
                 }
 
                 t.ExecuteDynamicScripts(TaskOperation.Move.Symbol, oldColumn);
@@ -982,6 +1019,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Graph<TaskEntity>.Execute(TaskOperation.MigrateToExistingProject)
         {
+            CanExecute = t => t.CreatedFrom != null ? TaskMessage.CanNotMigrateIsCreatedFrom0.NiceToString(t.CreatedFrom.ToString()) : null,
             Execute = (t, args) =>
             {
                 throw new NotImplementedException();
@@ -1104,6 +1142,7 @@ public class TaskInfo
 
     public long TaskTicks;
     public long AssignedToTicks;
+    public Lite<ICreateTask>? CreatedFrom;
 
     [JsonExtensionData]
     public Dictionary<string, object?> Extension { get; set; } = new Dictionary<string, object?>();

@@ -33,11 +33,7 @@ public static class OrderLogic
         As.Expression(() => Database.Query<OrderPositionEntity>().Where(op => op.Order.Is(o)));
 
     [AutoExpressionField]
-    public static IQueryable<ProjectEntity> Projects(this OrderProjectEntity o) =>
-        As.Expression(() => Database.Query<ProjectEntity>().Where(p => p.OrdersPositions().Any(op => op.Order.Is(o))));
-
-    [AutoExpressionField]
-    public static IQueryable<OrderPositionEntity> OrdersPositions(this ProjectEntity p) =>
+    public static IQueryable<OrderPositionEntity> OrdersPositions(this IDomainEntity p) =>
         As.Expression(() => Database.Query<OrderPositionEntity>().Where(op => op.Order.Entity.Domains.Contains(p.ToLite())));
 
     [AutoExpressionField]
@@ -173,7 +169,6 @@ public static class OrderLogic
         sb.Include<OrderProjectEntity>()
             .WithVirtualMList((OrderProjectEntity o) => o.TimeCategories, cat => cat.Order)
             .WithExpressionFrom((CustomerEntity e) => e.Orders())
-            .WithExpressionTo(o => o.Projects())
             .WithQuery(() => DynamicQueryCore.Auto(
                 from e in Database.Query<OrderProjectEntity>()
                 select new
@@ -211,7 +206,6 @@ public static class OrderLogic
 
         sb.Include<OrderPositionEntity>()
             .WithUniqueIndex(a => new { a.Order, a.Role, a.OrderReference })
-            .WithExpressionFrom((ProjectEntity e) => e.OrdersPositions())
             .WithExpressionFrom((OrderProjectEntity o) => o.OrderPositions())
             .WithQuery(() => DynamicQueryCore.FromSelector((OrderPositionEntity e) => new
             {
@@ -255,6 +249,7 @@ public static class OrderLogic
          () => OrderCache.Value.Values.GroupBy(a => a.Customer).ToFrozenDictionary(gr => gr.Key, gr => gr.ToReadOnly()),
          new InvalidateWith(typeof(OrderProjectEntity)));
 
+        QueryLogic.Expressions.Register((IDomainEntity op) => op.OrdersPositions(), ()=> typeof(OrderPositionEntity).NicePluralName());
         QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedTime(), OrderMessage.ConsumedTime);
         QueryLogic.Expressions.Register((OrderPositionEntity op) => op.ConsumedCost(), OrderMessage.ConsumedCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
         QueryLogic.Expressions.Register((OrderPositionEntity op) => op.BilledCost(), OrderMessage.BilledCost).Do(ex => { ex.ForceUnit = "€"; ex.ForceFormat = "N2"; });
@@ -317,9 +312,9 @@ public static class OrderLogic
 
         DomainRoleLogic.RegisterDomains<OrderProjectEntity>(op => op.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
         DomainRoleLogic.RegisterDomains<OrderPositionEntity>(op => op.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
-            getDomainsFunc: op => op.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
+            getDomainsFunc: op => op.Order.RetrieveFromCache().Domains);
         DomainRoleLogic.RegisterDomains<OrderTimeCategoryEntity>(otc => otc.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
-            getDomainsFunc: otc => otc.Order.RetrieveFromCache().Projects().Select(a => a.ToLite()));
+            getDomainsFunc: otc => otc.Order.RetrieveFromCache().Domains);
 
         DomainRoleLogic.RegisterDomains<ExternalBillableConceptEntity>(eb => eb.OrderPosition.Entity.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
     }

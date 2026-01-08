@@ -1,15 +1,11 @@
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { EventEntity, PlanBaselineEntity, PlanLevelColorConfigEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage, WorkPackageSyncModel, WPSyncConfigurationEntity } from './Meros.PlanningProject.WorkPackage';
+import { EventEntity, PlanBaselineEntity, PlanLevelColorConfigEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage } from './Meros.PlanningProject.WorkPackage';
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
-import { Lite, liteKey, toLite } from '@framework/Signum.Entities';
+import { Lite, liteKey } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { ajaxGet, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
-import { TypeContext } from '../../../Framework/Signum/React/Lines';
-import WorkPackageSync from './Templates/WorkPackageSyncModel';
+import { ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import * as AppContext from "@framework/AppContext"
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
@@ -21,7 +17,6 @@ export namespace WorkPackageClient {
 
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageEntity, m => import('./Templates/ProjectWorkPackage'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(ProjectWorkPackageTemplateEntity, m => import('./Templates/ProjectWorkPackageTemplate')));
-    Navigator.addSettings(new EntitySettings(WPSyncConfigurationEntity, m => import('./Templates/WPSyncConfiguration')));
     Navigator.addSettings(new EntitySettings(ProjectPlanEntity, m => import('./Templates/ProjectPlan')));
     Navigator.addSettings(new EntitySettings(PlanBaselineEntity, m => import('./Templates/PlanBaseline'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(WorkPackageImportModel, m => import('./Templates/WorkPackageImportModel'), { modalSize: 'md' }));
@@ -45,35 +40,14 @@ export namespace WorkPackageClient {
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.CreateSibling, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.UpdateManualByEffort, { isVisible: e => false}));
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Move, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.SyncWorkPackages,
-      {
-        isVisible: e => false,
-        onClick: async eoc => {
-          var model = await API.getConflicts(eoc.getLite());
-
-          if (model.conflicts.length == 0) {
-            Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
-            return;
-          }
-
-          var result = await MessageModal.show({
-            size: 'lg',
-            buttons: 'ok_cancel',
-            title: WorkPackageMessage.SelectSyncSource.niceToString(),
-            message: <WorkPackageSync ctx={TypeContext.root(model)} />
-          });
-          if (result == 'ok')
-            Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key, model).then(r => Operations.notifySuccess());
-        },
-      }));
-
+    
     Finder.addSettings({
       queryName: ProjectPlanEntity,
       formatters: {
-        "Planner": new Finder.CellFormatter((val, ctx) => {
+        "Plan": new Finder.CellFormatter((val, ctx) => {
           var project = ctx.row.columns[ctx.columns.indexOf('Project')];
           return (
-            val && project && <LinkButton title={undefined} onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${liteKey(project)}/${val}`, e)}>{WorkPackageMessage.Planner.niceToString()} </LinkButton>
+            val && project && <LinkButton title={undefined} onClick={e => AppContext.pushOrOpenInTab(`/projectPlanner/${liteKey(project)}/${val}`, e)}>Plan </LinkButton>
           );
         }, true)
       },
@@ -84,14 +58,6 @@ export namespace WorkPackageClient {
     export function exportWorkPackagesToExcel(projectPlan: Lite<ProjectPlanEntity>): void {
       ajaxPostRaw({ url: `/api/wp/exportWorkPackagesToExcel` }, projectPlan)
         .then(response => saveFile(response));
-    }
-
-    export function getConflicts(project: Lite<ProjectEntity>): Promise<WorkPackageSyncModel> {
-      return ajaxGet({ url: "/api/wp/getConflicts/" + project.id });
-    }
-
-    export function getCustomFields(project: Lite<ProjectEntity>): Promise<JiraField[]> {
-      return ajaxGet({ url: "/api/wp/getCustomFields/"+ project.id });
     }
 
     export function importFromExcel(model: WorkPackageImportModel): Promise<WorkPackageImportResultModel> {

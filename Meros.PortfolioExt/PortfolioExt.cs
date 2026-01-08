@@ -18,7 +18,7 @@ public class DomainRolePortfolioExtMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Composition) && Composition != AccessLevel.None)
-            return dr.CompatibleWith(pi, typeof(PortfolioEntity));
+            return dr.CompatibleWith(pi, [typeof(PortfolioEntity), typeof(ProgramEntity)]);
 
         if (pi.Name == nameof(Definition) && Definition != AccessLevel.None)
             return dr.CompatibleWith(pi, typeof(PortfolioEntity));

@@ -4,7 +4,7 @@
     <Member Name="Deadline" Description="Stichtag" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
-    <Member Name="IsRisk" Description="Ist das Risiko" />
+    <Member Name="IsRisk" Description="Ist ein Risiko" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Route" Description="Route" />
@@ -44,7 +44,7 @@
     <Member Name="ExpectedNegativeSideEffect" Description="Erwarteter negativer Nebeneffekt" />
     <Member Name="InvestmentCalculation" Description="Investitionsrechnung" />
     <Member Name="MainRisks" Description="Hauptrisiken" />
-    <Member Name="Milestons" Description="Meilensteine" />
+    <Member Name="Milestons" Description="Ecktermin" />
     <Member Name="Options" Description="Optionen" />
     <Member Name="ReasonGoals" Description="Grund Ziele" />
     <Member Name="Reasons" Description="Gründe" />
@@ -73,7 +73,7 @@
     <Member Name="ProjectTimeFrame" Description="Zeitrahmen des Projekts" />
     <Member Name="ReasonsForTheProject" Description="Gründe für das Projekt" />
     <Member Name="RiskAssessment" Description="Risikobewertung" />
-    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
+    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Ecktermine" />
     <Member Name="Schedules" Description="Zeitpläne" />
     <Member Name="ShowAdvancedFields" Description="Erweiterte Felder anzeigen" />
     <Member Name="StakeholdersAndGovernance" Description="Stakeholder und Governance" />
@@ -93,7 +93,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="ChangeRequestEntity" Description="Änderungsantrag" PluralDescription="Änderungsanträge" Gender="m">
+  <Type Name="ChangeRequestEntity" Description="Änderungsantrag" PluralDescription="Änderungsregister" Gender="m">
     <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
     <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
     <Member Name="Attachments" Description="Anhänge" />
@@ -164,7 +164,7 @@
     <Member Name="Domain" Description="Domain" />
     <Member Name="InScopeRequirements" Description="Anforderungen im Geltungsbereich" />
     <Member Name="Method" Description="Methode" />
-    <Member Name="Milestons" Description="Meilensteine" />
+    <Member Name="Milestons" Description="Ecktermine" />
     <Member Name="OutOfScopeRequirements" Description="Anforderungen außerhalb des Geltungsbereichs" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="Requirement" Description="Anforderung" />
@@ -294,7 +294,7 @@
   <Type Name="MyPortfoliosMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
     <Member Name="Items" Description="Artikel" />
-    <Member Name="NeedsAttention" Description="Erfordert Aufmerksamkeit" />
+    <Member Name="NeedsAttention0" Description="Erfordert Aufmerksamkeit: {0} Element(e)" />
     <Member Name="PortfolioDashboardNotFound" Description="Portfolio-Dashboard nicht gefunden" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
@@ -305,7 +305,7 @@
   <Type Name="MyProgramsMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
     <Member Name="Items" Description="Artikel" />
-    <Member Name="NeedsAttention" Description="Erfordert Aufmerksamkeit" />
+    <Member Name="NeedsAttention0" Description="Erfordert Aufmerksamkeit: {0} Element(e)" />
     <Member Name="ProgramDashboardNotFound" Description="Programm-Dashboard nicht gefunden" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
@@ -319,7 +319,7 @@
     <Member Name="GoodMorning0" Description="Guten Morgen, {0}!" />
     <Member Name="HeresYourWorkOverviewForToday" Description="Hier ist Ihr Arbeitsüberblick für heute" />
     <Member Name="Items" Description="Artikel" />
-    <Member Name="NeedsAttention" Description="Braucht Aufmerksamkeit" />
+    <Member Name="NeedsAttention0" Description="Erfordert Aufmerksamkeit: {0} Element(e)" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ProjectDashboardNotFound" Description="Projekt-Dashboard nicht gefunden" />
     <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
@@ -334,8 +334,8 @@
     <Member Name="Version" Description="Version" />
   </Type>
   <Type Name="PlanBaselineOperation">
-    <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="NewPlanBaseLine" Description="Neue Plan-Baseline" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="PlanLevel" Description="Plan-Ebene">
@@ -363,8 +363,8 @@
     <Member Name="ControlHelp" Description="Steuerungshilfe" />
     <Member Name="ControllingTheTimeline" Description="Steuerung der Zeitachse" />
     <Member Name="EventsAreDisplayedBelowTheTimelineAndHighlightedByALineMarkingInTheCorrespondingTimePeriod" Description="Events werden unterhalb der Zeitachse dargestellt und durch eine Linien-Markierung im entsprechenden Zeitraum hervorgehoben." />
-    <Member Name="MileStoneFlag" Description="Für Meilensteine erscheint eine Flagge mit gestrichelter Linie, die sich über die gesamte Höhe der Zeitachse und der dargestellten Arbeitspakete erstreckt." />
-    <Member Name="MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline" Description="Auf der Zeitachse können ergänzend Meilensteine und Events visualisiert werden:" />
+    <Member Name="MileStoneFlag" Description="Für Ecktermin erscheint eine Flagge mit gestrichelter Linie, die sich über die gesamte Höhe der Zeitachse und der dargestellten Arbeitspakete erstreckt." />
+    <Member Name="MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline" Description="Auf der Zeitachse können ergänzend Ecktermine und Events visualisiert werden:" />
     <Member Name="MovingTheTimeline" Description="Bewegung der Zeitachse" />
     <Member Name="TheTimeLineViewCanBeAdjustedUsingThe0Function" Description="Die Ansicht des Zeitstrahls kann über die {0}-Funktion angepasst werden." />
     <Member Name="TimeLine" Description="Zeitachse" />
@@ -420,7 +420,7 @@
     <Member Name="Procedure" Description="Verfahren" />
     <Member Name="Resources" Description="Ressourcen" />
     <Member Name="RiskAssessment" Description="Risikobewertung" />
-    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
+    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Ecktermine" />
     <Member Name="Scope" Description="Umfang" />
     <Member Name="Summary" Description="Zusammenfassung" />
     <Member Name="ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in Chartas verwendet, wenn Sie ihn ändern, wird er überall geändert." />
@@ -506,13 +506,12 @@
     <Member Name="WeekNumber" Description="Wochennummer" />
   </Type>
   <Type Name="ProjectWorkPackageOperation">
-    <Member Name="CreateMilestones" Description="Erstellen von Meilensteinen" />
+    <Member Name="CreateMilestones" Description="Erstellen von Ecktermine" />
     <Member Name="CreateSibling" Description="Geschwister erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Generate" Description="Generieren" />
     <Member Name="Move" Description="Bewegen" />
     <Member Name="Save" Description="Speichern" />
-    <Member Name="SyncWorkPackages" Description="Arbeitspakete synchronisieren" />
     <Member Name="UpdateDependentWorkPackages" Description="Abhängige Arbeitspakete aktualisieren" />
     <Member Name="UpdateManualByEffort" Description="Manuelles Update nach Aufwand" />
   </Type>
@@ -523,6 +522,9 @@
   <Type Name="ProjectWorkPackageTemplateOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProtocolPointTypeTaskMixin">
+    <Member Name="CreateTask" Description="Aufgabe erstellen" />
   </Type>
   <Type Name="PSCImportModel" Description="PSC-Import">
     <Member Name="Domain" Description="Domäne" />
@@ -537,9 +539,8 @@
   </Type>
   <Type Name="PSCMessage">
     <Member Name="_0RowsAlreadyExistAndAreNotImported" Description="{0} Zeilen sind bereits vorhanden und werden nicht importiert." />
-    <Member Name="_0RowsAreImported" Description="{0} Zeilen werden importiert." />
     <Member Name="_0RowsHaveErrorAndAreNotImported" Description="{0} Zeilen sind fehlerhaft und werden nicht importiert." />
-    <Member Name="AccomplishedGoals" Description="Erreichte Ziele" />
+    <Member Name="_0RowsWereImported" Description="{0} Zeilen wurden importiert." />
     <Member Name="AddChild" Description="Kind hinzufügen" />
     <Member Name="Because0IsARootNodeAndIsMissedImportProcessCannotContinuedAndIsStopped" Description="Da {0} ein Stammknoten ist und übersehen wird, kann der Importvorgang nicht fortgesetzt werden und wird gestoppt." />
     <Member Name="Chart" Description="Diagramm" />
@@ -551,7 +552,8 @@
     <Member Name="ExcelTemplateIsNotDefined" Description="Excel-Vorlage ist nicht definiert" />
     <Member Name="Expand" Description="Expandieren" />
     <Member Name="ExpandLevel0" Description="Ebene {0} erweitern " />
-    <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
+    <Member Name="Goals" Description="Ziele" />
     <Member Name="Hide" Description="Verstecken" />
     <Member Name="HideDetail" Description="Detail ausblenden" />
     <Member Name="Id0InFollowingRowsIsRepeated1" Description="Die Id {0} wird in den folgenden Zeilen wiederholt. {1}" />
@@ -587,7 +589,7 @@
     <Member Name="Role" Description="Rolle" />
     <Member Name="Task" Description="Aufgabe" />
   </Type>
-  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" PluralDescription="RASCI-Matrizen" Gender="f">
+  <Type Name="RASCIMatrixEntity" Description="RASCI-Matrix" Gender="f">
     <Member Name="Domain" Description="Domain" />
     <Member Name="Name" Description="Name" />
     <Member Name="Roles" Description="Rollen" />
@@ -601,7 +603,7 @@
   <Type Name="RASCIMatrixTaskEntity" Description="RASCI-Matrix-Aufgabe">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="IsHeader" Description="Ist Kopfzeile" />
-    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Roles" Description="Rollen" />
     <Member Name="Task" Description="Aufgabe" />
@@ -627,7 +629,7 @@
   <Type Name="RASCIMatrixTemplateTaskEntity" Description="RASCI-Matrix-Vorlagenaufgabe" PluralDescription="Aufgaben der RASCI-Matrixvorlage">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="IsHeader" Description="Ist Kopfzeile" />
-    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Roles" Description="Rollen" />
     <Member Name="Task" Description="Aufgabe" />
@@ -660,7 +662,7 @@
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Estimation" Description="Schätzung" />
     <Member Name="InOut" Description="EIN / AUS" />
-    <Member Name="Order" Description="Bestellung" />
+    <Member Name="Order" Description="Reihenfolge" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Route" Description="Route" />
@@ -773,11 +775,6 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="SyncSource" Description="Sync-Quelle">
-    <Member Name="Agile360" Description="Agile360" />
-    <Member Name="JIRA" Description="JIRA" />
-    <Member Name="TFS" Description="TFS" />
-  </Type>
   <Type Name="UserWeeklyPlanModel" Description="Benutzer-Wochenplan">
     <Member Name="Avialable" Description="Verfügbar" />
     <Member Name="OtherProjects" Description="Andere Projekte" />
@@ -840,6 +837,7 @@
     <Member Name="Planner" Description="Planer" />
     <Member Name="PlanOverview" Description="Übersicht über den Plan" />
     <Member Name="PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren" Description="Bitte bestätigen Sie, dass Sie das Arbeitspaket {0} mit allen Kindern löschen möchten!" />
+    <Member Name="ProgressFromPlanner" Description="Fortschritt gemäß Planer" />
     <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="PushToJira" Description="Push zu Jira" />
@@ -888,60 +886,14 @@
     <Member Name="InProgress" Description="In Bearbeitung" />
     <Member Name="Open" Description="Offen" />
   </Type>
-  <Type Name="WorkPackageSyncEntity" Description="Arbeitspaket-Synchronisation">
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="SyncTime" Description="Synchronisationszeit" />
-  </Type>
-  <Type Name="WorkPackageSyncModel" Description="Synchronisierung von Arbeitspaketen">
-    <Member Name="Conflicts" Description="Konflikte" />
-    <Member Name="LastSyncTime" Description="Letzte Synchronisationszeit" />
-    <Member Name="StartTime" Description="Startzeit" />
-    <Member Name="SyncType" Description="Sync-Typ" />
-  </Type>
-  <Type Name="WorkPackageSyncOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="WorkPackageType" Description="Art des Arbeitspakets">
     <Member Name="Epic" Description="Epic" />
     <Member Name="Feature" Description="Feature" />
     <Member Name="Task" Description="Aufgabe" />
     <Member Name="UserStory" Description="User story" />
   </Type>
-  <Type Name="WPCustomFieldConfigurationEmbedded" Description="WP benutzerdefinierte Feldkonfiguration">
-    <Member Name="EndDateField" Description="Feld Enddatum" />
-    <Member Name="IsWorkPackageField" Description="Ist Arbeitspaketfeld" />
-    <Member Name="ProgressField" Description="Feld Fortschritt" />
-    <Member Name="PurposeField" Description="Feld Zweck" />
-    <Member Name="StartDateField" Description="Feld Startdatum" />
-    <Member Name="WorkPackageIDField" Description="Feld Arbeitspaket-ID" />
-    <Member Name="WPTypes" Description="WP-Typen" />
-  </Type>
   <Type Name="WPMoveModel" Description="WP-Umzug">
     <Member Name="MoveTo" Description="Verschieben nach" />
     <Member Name="Sibling" Description="Geschwister" />
-  </Type>
-  <Type Name="WPSyncConfigurationEntity" Description="WP-Sync-Konfiguration">
-    <Member Name="GitLab" Description="GitLab" />
-    <Member Name="JIRA" Description="JIRA" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="ProjectPlan" Description="Projektplan" />
-    <Member Name="TFS" Description="TFS" />
-  </Type>
-  <Type Name="WPSyncConfigurationOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="WPSyncConflictEmbedded" Description="WP-Synchronisationskonflikt">
-    <Member Name="IssueKey" Description="Ausgabeschlüssel" />
-    <Member Name="IssueUpdatedOn" Description="Ausgabe aktualisiert am" />
-    <Member Name="Source" Description="Quelle" />
-    <Member Name="WorkPackage" Description="Arbeitspaket" />
-    <Member Name="WPUpdatedOn" Description="WP aktualisiert am" />
-  </Type>
-  <Type Name="WPTypeMapEmbedded" Description="WP-Typenkarte">
-    <Member Name="IsNotMapped" Description="Wird nicht abgebildet" />
-    <Member Name="MappedTo" Description="Abgebildet auf" />
-    <Member Name="WorkPackageType" Description="Art des Arbeitspakets" />
   </Type>
 </Translations>

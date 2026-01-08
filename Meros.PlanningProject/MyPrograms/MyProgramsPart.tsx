@@ -18,6 +18,7 @@ import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 import { DomainState, MemberEntity, ProgramEntity } from '../../Meros.Project/Meros.Project'
 import { MyProgramsMessage } from './Meros.PlanningProject.MyPrograms'
+import { ProjectClient } from '../../Meros.Project/ProjectClient'
 interface TaskInfo {
   task: Lite<TaskEntity>;
   programId: string | number;
@@ -37,6 +38,11 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
   const user = AuthClient.currentUser();
   const [version, updateVersion] = useVersion(); 
 
+  Navigator.useEntityChanged(ProgramEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(TaskEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
+
   React.useEffect(() => {
     p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
   }, [p.partEmbedded]);
@@ -49,7 +55,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
     queryName: ProgramEntity,
     filterOptions: [
       { token: ProgramEntity.token(prg => prg.entity).expression("InvolvedUsers").any(), value: user },
-      { token: ProgramEntity.token(prg => prg.entity.state), operation: "IsIn", value: [DomainState.value("Active")] }
+      { token: ProgramEntity.token(prg => prg.entity.state), value: DomainState.value("Active") }
     ]
   }, {
     program: ProgramEntity.token(p => p.entity),
@@ -64,7 +70,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
     filterOptions: [
       { token: TaskEntity.token(t => t.entity.assignedTo), value: user },
       { token: TaskEntity.token(t => t.entity.domain), operation: 'IsIn', value: programs.map(p => p.program) },
-      { token: TaskEntity.token(t => t.state), value: TaskState.value('Active') },
+      { token: TaskEntity.token(t => t.state), operation: 'IsIn', value: [TaskState.value('Open'), TaskState.value('InProgress')] },
       //{ token: TaskEntity.token(t => t.dueDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() }
     ],
     orderOptions: [{ token: TaskEntity.token(t => t.dueDate), orderType: 'Ascending' }]
@@ -150,7 +156,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                           <span className='text-secondary'>{items} {MyProgramsMessage.Items.niceToString()}</span>
                           {needAttentions > 0 && <>
                             <span className='mx-5' >•</span>
-                            <strong className='text-danger'>{needAttentions} {MyProgramsMessage.NeedsAttention.niceToString()}</strong>
+                            <strong className='text-danger'>{MyProgramsMessage.NeedsAttention0.niceToString(needAttentions)}</strong>
                           </>}
                         </div>
                       </div>
@@ -169,7 +175,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                   <FontAwesomeIcon icon="file-text" color='var(--bs-primary)' /> <strong className='ms-2' style={{ color: protocolPointColor }}>{ProtocolPointEntity.nicePluralName()} </strong>
                   <span style={{ color: protocolPointColor, fontSize: '1rem' }}>({programProtocolPoints.length ?? 0})</span>
                 </div>
-                {programProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={pp.title} dueDate={pp.dueDate} lite={pp.protocolPoint} />)}
+                {programProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate} lite={pp.protocolPoint} />)}
 
                 <div className='mt-4'>
                   <FontAwesomeIcon icon="check-square" color='var(--bs-success)' /> <strong className='ms-2' style={{ color: taskColor }}>{TaskEntity.nicePluralName()}</strong>

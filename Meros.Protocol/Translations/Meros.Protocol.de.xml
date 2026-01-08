@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
-  <Type Name="AccessTokenProtocol">
-    <Member Name="Confluence" Description="Confluence" />
-  </Type>
   <Type Name="AgendaPointEmbedded" Description="Agendapunkt">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Index" Description="Index" />
+  </Type>
+  <Type Name="DomainProtocolMixin">
+    <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
   </Type>
   <Type Name="DomainRoleProtocolMixin">
     <Member Name="Protocol" Description="Protokoll" />
@@ -21,12 +21,12 @@
     <Member Name="CreationDate" Description="Erstellungsdatum" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Date" Description="Datum" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="EndTime" Description="Endzeit" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="Index" Description="Index" />
     <Member Name="IsConfidential" Description="Ist vertraulich" />
-    <Member Name="MeetingType" Description="Meetingart" />
+    <Member Name="MeetingType" Description="Besprechungstyp" />
     <Member Name="Participants" Description="Teilnehmer" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="StartTime" Description="Startzeit" />
@@ -47,13 +47,12 @@
     <Member Name="MigrateToAnotherProject" Description="Migrieren zu einem anderen Projekt" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SendEmail" Description="E-Mail senden" />
-    <Member Name="SendToConfluence" Description="Senden an Confluence" />
   </Type>
   <Type Name="MeetingTypeEntity" Description="Meeting-Typ" PluralDescription="Tagungsarten" Gender="m">
     <Member Name="ForProtocolPoint" Description="Für Protokollpunkt" />
     <Member Name="Name" Description="Name" />
   </Type>
-  <Type Name="MilestoneEntity" Description="Meilenstein" PluralDescription="Meilensteine" Gender="m">
+  <Type Name="MilestoneEntity" Description="Ecktermin" PluralDescription="Ecktermine" Gender="m">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Name" Description="Name" />
@@ -84,10 +83,6 @@
   <Type Name="ProjectEmailTemplateEmbedded" Description="Projekt-E-Mail-Vorlage">
     <Member Name="MeetingProtocolExternalEmailTemplate" Description="Besprechungsprotokoll externe E-Mail-Vorlage" />
     <Member Name="MeetingProtocolInternalEmailTemplate" Description="Besprechungsprotokoll interne E-Mail-Vorlage" />
-  </Type>
-  <Type Name="ProjectProtocolMixin">
-    <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
-    <Member Name="PushConfluence" Description="Push-Confluence" />
   </Type>
   <Type Name="ProjectProtocolOperation">
     <Member Name="ChangeEncryptionPassword" Description="Verschlüsselungskennwort ändern" />
@@ -124,6 +119,7 @@
     <Member Name="AutoSortByAgendaIndex" Description="Automatische Sortierung nach Agenda-Index" />
     <Member Name="CurrentUserEmailIsEmpty" Description="Aktuelle Benutzer-E-Mail-Adresse ist leer" />
     <Member Name="Date" Description="Datum" />
+    <Member Name="DomainEmailTemplateIsNotConfigured" Description="Die Domain-E-Mail-Vorlage ist nicht konfiguriert" />
     <Member Name="DownloadTemplate" Description="Vorlage herunterladen" />
     <Member Name="DoYouWantToCreateAFollowUpMeetingProtocol" Description="Möchten Sie ein Protokoll für ein Folgetreffen erstellen?" />
     <Member Name="DoYouWantToIncludeTheAgendaItemToo" Description="Möchten Sie auch den folgenden Agenda punkte aufnehmen:" />
@@ -144,7 +140,7 @@
     <Member Name="MeetingProtocolEmailRecipients" Description="E-Mail-Empfänger des Besprechungsprotokolls" />
     <Member Name="MeetingProtocolTemplateNotFound" Description="Vorlage für Besprechungsprotokoll nicht gefunden" />
     <Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
-    <Member Name="Milestone" Description="Meilensteine" />
+    <Member Name="Milestone" Description="Ecktermin" />
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
     <Member Name="OpenLink" Description="Link öffnen" />
     <Member Name="OpenProtocolPoints" Description="Offene Punkte" />
@@ -152,7 +148,6 @@
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
     <Member Name="PleaseSelectTheEmailRecipientsFromParticipantsAndStakeholdersLists" Description="Bitte wählen Sie die E-Mail-Empfänger aus den Teilnehmer- und Stakeholder-Listen aus." />
     <Member Name="ProjectConfluenceSettingIsNotConfigured" Description="ProjektConfluence-Einstellung ist nicht konfiguriert" />
-    <Member Name="ProjectEmailTemplateIsNotConfigured" Description="Projekt-E-Mail-Vorlage ist nicht konfiguriert" />
     <Member Name="ProtocolDetails" Description="Protokolldetails" />
     <Member Name="ProtocolPointIsOnlyVisibleForCreatorAndResponsible" Description="Protokollpunkt ist nur für Ersteller und Verantwortlichen sichtbar" />
     <Member Name="ProtocolPointRisk" Description="Protokollpunkt Risiko" />
@@ -210,20 +205,21 @@
   <Type Name="ProtocolPointEntity" Description="Protokollpunkt" PluralDescription="Protokollpunkte" Gender="m">
     <Member Name="AgendaIndex" Description="Agenda-Index" />
     <Member Name="Attachment" Description="Anhang" />
+    <Member Name="ChainId" Description="Ketten-ID" />
     <Member Name="Confluence" Description="Confluence" />
     <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="Date" Description="Datum" />
     <Member Name="Deadline" Description="Erledigen bis" />
     <Member Name="Decision" Description="Entscheidung" />
     <Member Name="Description" Description="Beschreibung" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="DoneOn" Description="Erledigt am" />
     <Member Name="FileLocationLink" Description="Link zum Dateispeicherort" />
     <Member Name="IsAll" Description="Ist alles" />
     <Member Name="IsPrivate" Description="Ist privat" />
     <Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
-    <Member Name="MeetingType" Description="Meetingart" />
-    <Member Name="Milestone" Description="Meilensteine" />
+    <Member Name="MeetingType" Description="Besprechungstyp" />
+    <Member Name="Milestone" Description="Ecktermin" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Print" Description="Drucken" />
     <Member Name="Priority" Description="Priorität" />
@@ -270,7 +266,7 @@
   </Type>
   <Type Name="ProtocolTemplateEntity" Description="Protokollvorlage">
     <Member Name="Customer" Description="Kunde" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Template" Description="Vorlage" />
   </Type>
   <Type Name="ProtocolTemplateOperation">
@@ -280,11 +276,6 @@
   <Type Name="ProtocolTypeOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="PushConfluenceEmbedded" Description="Push-Confluence">
-    <Member Name="ParentPageId" Description="ID der übergeordneten Seite" />
-    <Member Name="SpaceKey" Description="Raum Bezeichnung" />
-    <Member Name="Url" Description="URL" />
   </Type>
   <Type Name="WatchedProtocolPointEntity" Description="Überwachte Protokollpunkt" PluralDescription="Überwachte Protokollpunkte" Gender="m">
     <Member Name="ProtocolPoint" Description="Protokollpunkt" />

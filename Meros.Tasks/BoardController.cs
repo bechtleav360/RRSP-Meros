@@ -33,6 +33,12 @@ public class BoardController : ControllerBase
 
         boardInfo.Columns.ForEach(a => a.Tasks = taskGroups.TryGetC(a.Lite) ?? new List<TaskInfo>());
 
+        boardInfo.TaskPool = Database.Query<TaskEntity>()
+        .Where(t => t.Domain.Is(boardInfo.Domain) && t.Column == null && t.State == TaskState.Open)
+        .Select(t => t.ToTaskInfo())
+        .OrderBy(t => t.Title)
+        .ToList();
+
         return boardInfo;
     }
 }

@@ -15,7 +15,11 @@
     <Member Name="MaxTime" Description="Maximale Zeit" />
   </Type>
   <Type Name="DomainRoleStatusReportMixin">
+    <Member Name="AlertForNewChildStatusReport" Description="Benachrichtigung für den Status eines neuen Kindes" />
     <Member Name="StatusReport" Description="Statusbericht" />
+  </Type>
+  <Type Name="DomainStatusReportMixin">
+    <Member Name="StatusReportEmailTemplate" Description="Statusbericht-E-Mail-Vorlage" />
   </Type>
   <Type Name="MilestoneEmbedded" Description="Meilenstein">
     <Member Name="ActualDate" Description="Tatsächliches Datum" />
@@ -58,7 +62,7 @@
     <Member Name="Full" Description="Voll" />
     <Member Name="ImportantActivitiesInTheLastTwoWeeks" Description="Wichtige Aktivitäten in den letzten zwei Wochen" />
     <Member Name="ImportantActivitiesInTheNextTwoWeeks" Description="Wichtige Aktivitäten in den nächsten zwei Wochen" />
-    <Member Name="ImportFromMilestones" Description="Import aus Meilensteinen" />
+    <Member Name="ImportFromMilestones" Description="Import aus Ecktermine" />
     <Member Name="ImportFromProjectRisks" Description="Import aus Projektrisiken" />
     <Member Name="ImportFromProtocolPoints" Description="Import aus Protokollpunkten" />
     <Member Name="InvalidPresentationFormat" Description="Ungültiges Präsentationsformat" />
@@ -72,10 +76,12 @@
     <Member Name="PendingDecisionsOpenItemsInformation" Description="Anhängige Entscheidungen / Offene Punkte / Informationen" />
     <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
     <Member Name="Previous" Description="Vorherige" />
+    <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ProgressFromLast" Description="Fortschritte vom letzten" />
+    <Member Name="ProgressFromLastStatusReport" Description="Fortschritt gemäß letztem Statusbericht" />
     <Member Name="ProjectStatusOverview" Description="Überblick über den Projektstatus" />
     <Member Name="Reason" Description="Grund" />
-    <Member Name="RecentMilestones" Description="Jüngste Meilensteine" />
+    <Member Name="RecentMilestones" Description="Jüngste Ecktermine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="ReportTemplate" Description="Berichtsvorlage" />
     <Member Name="Simple" Description="Einfach" />
@@ -86,9 +92,6 @@
     <Member Name="TheStatusReportFileIsNotGenerated" Description="Die Statusberichtsdatei wird nicht erstellt" />
     <Member Name="TopRisksAndIssues" Description="Wichtigste Risiken und Probleme" />
     <Member Name="UpdateInTheFutureAvailable" Description="Update in Zukunft verfügbar" />
-  </Type>
-  <Type Name="ProjectStatusReportMixin">
-    <Member Name="StatusReportEmailTemplate" Description="E-Mail-Vorlage für Statusberichte" />
   </Type>
   <Type Name="RiskOrIssueEmbedded" Description="Risiko oder Problem">
     <Member Name="MitigationMeasure" Description="Maßnahme zur Risikominderung" />
@@ -104,6 +107,12 @@
   </Type>
   <Type Name="SpecialUserQueryType" Description="Spezieller Benutzerabfragetyp">
     <Member Name="StatusReport" Description="Statusbericht" />
+  </Type>
+  <Type Name="StatusReportAlert">
+    <Member Name="NewStatusReportIsCreated" Description="Ein neuer Statusbericht wird erstellt" />
+  </Type>
+  <Type Name="StatusReportAlertMessage">
+    <Member Name="NewStatusReportForTargetIsAvailable" Description="Ein neuer Statusbericht für [Target] ist verfügbar." />
   </Type>
   <Type Name="StatusReportEntity" Description="Statusbericht" PluralDescription="Statusberichte" Gender="m">
     <Member Name="AddOrderPositionsToReport" Description="Auftragspositionen zum Bericht hinzufügen" />
@@ -121,7 +130,7 @@
     <Member Name="NextImportantActivities" Description="Nächste wichtige Aktivitäten" />
     <Member Name="OverallProgress" Description="Gesamtfortschritt" />
     <Member Name="PendingDecisions" Description="Ausstehende Entscheidungen" />
-    <Member Name="RecentMilestones" Description="Jüngste Meilensteine" />
+    <Member Name="RecentMilestones" Description="Jüngste Ecktermine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="Resources" Description="Ressourcen" />
     <Member Name="RisksAndIssues" Description="Risiken und Probleme" />

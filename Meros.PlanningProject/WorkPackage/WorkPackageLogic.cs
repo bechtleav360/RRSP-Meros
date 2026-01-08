@@ -49,12 +49,8 @@ public static class WorkPackageLogic
             .FirstOrDefault());
 
     [AutoExpressionField]
-    public static WPSyncConfigurationEntity? WorkPackageSyncConfiguration(this ProjectEntity e) =>
-        As.Expression(() => Database.Query<WPSyncConfigurationEntity>().Where(a => a.Project.Is(e) || a.Project == null).OrderByDescending(s => s.Project).FirstOrDefault());
-
-    [AutoExpressionField]
     public static IQueryable<ProjectWorkPackageEntity> Children(this ProjectWorkPackageEntity e) =>
-        As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(wp => !wp.Is(e) && wp.RouteId!.StartsWith(e.RouteId!)));
+        As.Expression(() => Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.ProjectPlan.Is(e.ProjectPlan) && !wp.Is(e) && wp.RouteId!.StartsWith(e.RouteId!)));
 
     [AutoExpressionField]
     public static bool HasChild(this ProjectWorkPackageEntity e) =>
@@ -79,7 +75,18 @@ public static class WorkPackageLogic
 
         sb.Include<ProjectPlanEntity>()
             .WithConstruct(ProjectPlanOperation.Create)
-            .WithSave(ProjectPlanOperation.Save)
+            .WithSave(ProjectPlanOperation.Save, (pp, _) => {
+                pp.Save();
+                var project = pp.Project.Retrieve();
+                if (project.Mixin<ProjectPlanMixin>().DefaultPlan == null)
+                {
+                    using (OperationLogic.AllowSave<ProjectEntity>())
+                    {
+                        project.Mixin<ProjectPlanMixin>().DefaultPlan = pp.ToLite();
+                        project.Save();
+                    }
+                }
+            })
             .WithDelete(ProjectPlanOperation.Delete)
             .WithUniqueIndex(e => new { e.Project, e.Name })
             .WithQuery(() => e => new
@@ -90,7 +97,7 @@ public static class WorkPackageLogic
                 e.StartDate,
                 e.EndDate,
                 e.Project,
-                Planner = e.Id.ToString()
+                Plan = e.Id.ToString()
             });
 
         sb.Include<PlanBaselineEntity>()
@@ -136,29 +143,7 @@ public static class WorkPackageLogic
                 e.Template
             });
 
-        sb.Include<WorkPackageSyncEntity>()
-              .WithSave(WorkPackageSyncOperation.Save)
-              .WithDelete(WorkPackageSyncOperation.Delete)
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Project,
-                  e.SyncTime
-              });
-
         QueryLogic.Expressions.Register((ProjectWorkPackageEntity e) => e.ReportTemplate());
-
-        sb.Include<WPSyncConfigurationEntity>()
-              .WithSave(WPSyncConfigurationOperation.Save)
-              .WithDelete(WPSyncConfigurationOperation.Delete)
-              .WithExpressionFrom((ProjectEntity prj) => prj.WorkPackageSyncConfiguration())
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Project
-              });
 
         FileTypeLogic.Register(WorkPackageFileType.ReportFile, workPackageReportFileFolder);
         FileTypeLogic.Register(WorkPackageFileType.Attachment, workPackageAttachmentFileFolder);
@@ -178,14 +163,6 @@ public static class WorkPackageLogic
                     .Set(wp => wp.EffectiveDuration, wp => WorkingDaysBetween(item.StartDate, item.EndDate))
                     .Execute();
                 }
-            },
-        }.Register();
-
-        new Graph<ProjectEntity>.Execute(ProjectWorkPackageOperation.SyncWorkPackages)
-        {
-            Execute = (e, args) =>
-            {
-                WorkPackageLogicHelpers.SyncWorkPackages(e, args);
             },
         }.Register();
 
@@ -321,7 +298,7 @@ public class PlanBaselineGraph : Graph<PlanBaselineEntity>
 {
     public static void Register()
     {
-        new ConstructFrom<ProjectPlanEntity>(PlanBaselineOperation.Create)
+        new ConstructFrom<ProjectPlanEntity>(PlanBaselineOperation.NewPlanBaseLine)
         {
             Construct = (plan, arg) =>
             {
@@ -408,7 +385,6 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                 }
 
                 WorkPackageLogic.SetPlannedEffort(e);
-
 
                 if (isNew)
                 {

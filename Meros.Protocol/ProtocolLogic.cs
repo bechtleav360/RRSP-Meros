@@ -20,12 +20,9 @@ using Signum.Utilities.Reflection;
 using Signum.Word;
 using System.Globalization;
 using System.IO;
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text.Json;
+
 using System.Text.Json.Serialization;
-using Filter = Signum.DynamicQuery.Filter;
+
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 namespace Meros.Protocol;
 
@@ -155,8 +152,6 @@ public static class ProtocolLogic
 
         QueryLogic.Expressions.Register((IDomainEntity p) => p.UsersWithProtocolAccess(), ProtocolMessage.UsersWithProtocolAccess);
         QueryLogic.Expressions.Register((IDomainEntity p) => p.UsersWithProtocolAccessWrite(), ProtocolMessage.UsersWithProtocolAccessWrite);
-
-        AccessTokenLogic.RegisterAccessTokenType(AccessTokenProtocol.Confluence);
 
         MeetingProtocolGraph.Register();
 
@@ -300,6 +295,7 @@ public static class ProtocolLogic
                         AgendaIndex = 0,
                         SubIndex = GetNextSubIndex(pr.ToLite()),
                         Type = Database.Query<ProtocolPointTypeEntity>().FirstOrDefault(a => a.IsDefault)!,
+                        ChainId = Guid.NewGuid(),
                         Milestone = milestone,
                     };
                 },
@@ -313,6 +309,7 @@ public static class ProtocolLogic
                     Domain = pp.Domain,
                     SubIndex = GetNextSubIndex(pp.Domain),
                     Previous = pp.ToLite(),
+                    ChainId = pp.ChainId,
                     AgendaIndex = 0,
                     MeetingProtocol = null,
                     MeetingType = null!,
@@ -332,6 +329,7 @@ public static class ProtocolLogic
 
             new ConstructFrom<MeetingProtocolEntity>(ProtocolPointOperation.CreateProtocolPointFromMeetingProtocol)
             {
+                CanBeModified = true,
                 Construct = (mp, _) => ProtocolPointFromMeetingProtocol(mp),
             }.Register();
 
@@ -518,6 +516,7 @@ public static class ProtocolLogic
             Domain = mp.Domain,
             MeetingType = mp.MeetingType.ToLite(),
             Date = mp.Date,
+            ChainId = Guid.NewGuid(),
         };
     }
 
@@ -642,6 +641,7 @@ public static class ProtocolLogic
                             Confluence = pp.Confluence,
                             IsAll = pp.IsAll,
                             Previous = pp.ToLite(),
+                            ChainId = pp.ChainId,
                         }).SaveList();
                     return mp;
                 },
@@ -726,72 +726,12 @@ public static class ProtocolLogic
                 },
             }.Register();
 
-            new Execute(MeetingProtocolOperation.SendToConfluence)
-            {
-                CanExecute = (pr) => pr.Domain is Lite<ProjectEntity> ? (
-                    ((Lite<ProjectEntity>)pr.Domain).Retrieve().Mixin<DomainProtocolMixin>().PushConfluence == null ? ProtocolMessage.ProjectConfluenceSettingIsNotConfigured.NiceToString() :
-                        pr.Domain is Lite<ProjectEntity> pe && pe.IsEncrypted() ? ProtocolMessage.YouCanNotGenerateFileForEncryptedProtocol.NiceToString() : null) : 
-                    ProjectMessage.NeedsAProject.NiceToString(),
-
-                Execute = (pr, _) =>
-                {
-                    var syncConfig = ((Lite<Signum.Entities.Entity>)pr.Domain).Retrieve().Mixin<DomainProtocolMixin>().PushConfluence!;
-                    AccessTokenEntity? pat = GetAccessToken(pr);
-
-                    if (pat == null)
-                        throw new ApplicationException($"No {typeof(AccessTokenEntity).NiceName()} found for user {UserEntity.Current} compatible with project {pr.Domain}");
-
-                    string tokenDecoded = $"{pat.Email}:{pat.PersonalAccessToken}";
-                    byte[] data = ASCIIEncoding.ASCII.GetBytes(tokenDecoded);
-                    var accessToken = Convert.ToBase64String(data);
-
-                    var bodyHtml = GetMeetingProtocolHtml(pr);
-
-                    var confPage = new ConfluencPage
-                    {
-                        title = $"{pr.Title} {pr.Date.ToShortDateString()} - {pr.Domain} ({pr.Version})",
-                        type = "page",
-                        space = new Space
-                        {
-                            key = syncConfig.SpaceKey
-                        },
-                        ancestors = new Ancestor[] { new Ancestor { id = syncConfig.ParentPageId ?? "" } },
-                        body = new Body
-                        {
-                            bodyFormat = new BodyFormat
-                            {
-                                representation = "storage",
-                                value = bodyHtml
-                            }
-                        },
-                        version = new Version
-                        {
-                            number = 1
-                        }
-                    };
-
-                    if (pr.ConfluenceId.HasValue)
-                    {
-                        confPage.id = pr.ConfluenceId.ToString()!;
-                        var resultUpdated = UpdateConfluencePage(syncConfig.Url, accessToken, confPage).Result;
-                    }
-                    else
-                    {
-                        var confluenceId = CreateConfluencePage(syncConfig.Url, accessToken, confPage).Result;
-                        pr.ConfluenceId = confluenceId;
-                        pr.Execute(MeetingProtocolOperation.Save);
-                    }
-                },
-            }.Register();
-
             new Execute(MeetingProtocolOperation.SendEmail)
             {
-                CanExecute = (pr) => pr.Domain is Lite<ProjectEntity> ? (
-                    pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                         ((Lite<ProjectEntity>)pr.Domain).InDB(pr => pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || 
-                            pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null) ?
-                            ProtocolMessage.ProjectEmailTemplateIsNotConfigured.NiceToString() : null) : 
-                  ProjectMessage.NeedsAProject.NiceToString(),
+                CanExecute = (pr) => pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
+                         pr.Domain.RetrieveFromCache().Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || 
+                            pr.Domain.RetrieveFromCache().Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null ?
+                            ProtocolMessage.DomainEmailTemplateIsNotConfigured.NiceToString() : null,
 
                 Execute = (pr, args) =>
                 {
@@ -805,10 +745,9 @@ public static class ProtocolLogic
                     {
                         var recipients = model.Participants.Where(p => p.Selected).ToList().Concat(model.Stakeholders.Where(s => s.Selected).ToList()).ToList();
                         var emailModel = new MeetingProtocolEmailModel(pr, recipients);
-
+                        var config = pr.Domain.RetrieveFromCache().Mixin<DomainProtocolMixin>().EmailTemplate!;
                         var template = model.EmailTemplateType == MeetingProtocolEmailTemplateType.Internal ?
-                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate) :
-                            ((Lite<Signum.Entities.Entity>)pr.Domain).InDB(pr => pr.Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate);
+                            config.MeetingProtocolInternalEmailTemplate : config.MeetingProtocolExternalEmailTemplate;
                         var emails = EmailTemplateLogic.CreateEmailMessage(template, pr, emailModel, CultureInfo.GetCultureInfo("de-DE")).ToList();
                         emails.ForEach(email =>
                         {
@@ -833,6 +772,7 @@ public static class ProtocolLogic
 
             new Execute(MeetingProtocolOperation.FixIndexes)
             {
+                CanBeModified = true,
                 Execute = (pr, _) =>
                 {
                     var mapping = pr.Agenda.Select((a, i) =>  new { from = a.Index, to = i + 1 }).ToDictionary(a => a.from, a => a.to);
@@ -884,12 +824,6 @@ public static class ProtocolLogic
                     e.Delete();
                 },
             }.Register();
-
-            static AccessTokenEntity? GetAccessToken(MeetingProtocolEntity pr)
-            {
-                using (AuthLogic.Disable())
-                    return Database.Query<AccessTokenEntity>().Where(a => (a.Project.Is(pr.Domain) || a.Project == null) && a.AccessTokenType.Is(AccessTokenProtocol.Confluence)).OrderBy(a => a.Project == null ? 1 : 0).FirstOrDefault();
-            }
         }
     }
 
@@ -900,107 +834,6 @@ public static class ProtocolLogic
 
         if (e.Responsible != null && e.Responsible is Lite<MemberEntity> member && !e.Responsible.Is(prevResponsible))
             e.CreateAlert(ProtocolPointAlert.NewProtocolPointAssignedToYou, recipient: member.InDB(m => m.User), groupTarget: (Lite<Signum.Entities.Entity>)e.Domain);
-    }
-
-    private static string GetMeetingProtocolHtml(MeetingProtocolEntity pr)
-    {
-        QueryDescription qd = QueryLogic.Queries.QueryDescription(typeof(MeetingProtocolEntity));
-
-        List<QueryToken> tokens = new List<QueryToken>();
-
-        ProtocolTemplate.Value.FillQueryTokens(tokens);
-
-        var columns = tokens.Distinct().Select(qt => new Signum.DynamicQuery.Column(qt, null)).ToList();
-
-        var filters = new List<Filter> { new FilterCondition(QueryUtils.Parse("Entity", qd, 0), FilterOperation.EqualTo, pr.ToLite()) };
-
-        var orders = new List<Order>();
-
-        orders.Add(new Order(QueryUtils.Parse("Entity.Participants.Element.RowOrder", qd, SubTokensOptions.CanElement), OrderType.Ascending));
-        orders.Add(new Order(QueryUtils.Parse("Entity.Agenda.Element.Index", qd, SubTokensOptions.CanElement), OrderType.Ascending));
-        orders.Add(new Order(QueryUtils.Parse("Entity.ProtocolPoints.Element.Order", qd, SubTokensOptions.CanElement), OrderType.Ascending));
-
-
-        var table = QueryLogic.Queries.ExecuteQuery(new QueryRequest
-        {
-            QueryName = qd.QueryName,
-            Columns = columns,
-            Pagination = new Pagination.All(),
-            Filters = filters,
-            Orders = orders,
-        });
-
-        var columnTokens = table.Columns.ToDictionary(a => a.Token);
-
-        string html = ProtocolTemplate.Value.Print(new TextTemplateParameters(pr, CultureInfo.GetCultureInfo("de-DE"), new QueryContext(qd, table))
-        {
-            IsHtml = true,
-            Model = new MeetingProtocolHtmlModel(pr),
-        });
-
-        return html;
-    }
-
-    private static async Task<int> CreateConfluencePage(string url, string token, ConfluencPage page)
-    {
-        using (HttpClient client = new HttpClient())
-        {
-            client.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"Basic {token}");
-            client.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
-            client.DefaultRequestHeaders.TryAddWithoutValidation("Content-Type", "application/json");
-            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-            var jsonConvert = JsonSerializer.Serialize(page);
-
-            StringContent content = new StringContent(jsonConvert, Encoding.UTF8, "application/json");
-
-            var response = await client.PostAsync(url, content);
-            response.EnsureSuccessStatusCode();
-
-            var parameters = $"?spaceKey={page.space.key}&title={page.title.Replace(' ', '+')}&type=page&expand=body.storage,version";
-
-            response = await client.GetAsync(url + parameters);
-            response.EnsureSuccessStatusCode();
-
-            var contents = await response.Content.ReadAsStringAsync();
-
-            PageResult jsonObject = JsonSerializer.Deserialize<PageResult>(contents)!;
-
-            var id = jsonObject.results.First().id.ToInt();
-            if (id == null)
-                throw new ApplicationException("Invalid confluence Id");
-            return id.Value;
-        }
-    }
-
-    private static async Task<HttpStatusCode> UpdateConfluencePage(string url, string token, ConfluencPage page)
-    {
-        using (HttpClient client = new HttpClient())
-        {
-            client.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"Basic {token}");
-            client.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
-
-            if (url.EndsWith('/'))
-                url = url.RemoveEnd(1);
-
-            var response = await client.GetAsync($"{url}/{page.id}?spaceKey={page.space.key}&type=page&expand=body.storage,version");
-            response.EnsureSuccessStatusCode();
-
-            var result = await response.Content.ReadAsStringAsync();
-
-            ConfluencPage resultPage = JsonSerializer.Deserialize<ConfluencPage>(result)!;
-
-            page.version = new Version { number = resultPage.version.number + 1 };
-
-            var jsonConvert = JsonSerializer.Serialize(page);
-            StringContent content = new StringContent(jsonConvert, Encoding.UTF8, "application/json");
-
-            response = await client.PutAsync($"{url}/{page.id}", content);
-            response.EnsureSuccessStatusCode();
-
-            return response.StatusCode;
-        }
-
     }
 
     public static string? GetProtocolEmailBody(ProtocolEmailRecipientsModel model)

@@ -568,7 +568,7 @@ function SprintDay(p: {
                   },
 
                   { token: TaskEntity.token(t => t.domain), value: p.project, frozen: true },
-                  { token: TaskEntity.token(t => t.state), value: TaskState.value('Active'), frozen: true },
+                  { token: TaskEntity.token(t => t.state), operation: "IsIn", value: [TaskState.value('Open'), TaskState.value('InProgress')], frozen: true },
                   p.sprintDay ? { token: TaskEntity.token(t => t.entity).expression("SprintDays").all(), operation: 'DistinctTo', value: p.sprintDay, frozen: true } : undefined,
                 ]
               }, {

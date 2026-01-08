@@ -7,8 +7,11 @@ import { EntityLink } from '../../../Framework/Signum/React/Search';
 import ProjectClassificationModal from './ProjectClassification';
 import { JavascriptMessage, toLite } from '../../../Framework/Signum/React/Signum.Entities';
 import { Finder } from '../../../Framework/Signum/React/Finder';
+import { useForceUpdate } from '../../../Framework/Signum/React/Hooks';
+import { Navigator } from '../../../Framework/Signum/React/Navigator';
 
 export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | string {
+  const forceUpdate = useForceUpdate();
 
   const info = Finder.useInDBMany(p.ctx.value, {
     isAdmin: ProjectEntity.token(prj => prj.entity).expression("IsAdmin"),
@@ -33,9 +36,11 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
             <div className="col-sm-6">
               <EnumLine ctx={ctxBasic.subCtx(a => a.classificationType)} readOnly extraButtons={c => [
                 <button className='btn btn-sm btn-outline-secondary' type="button" disabled={info?.isAdmin ? undefined : true}
-                  onClick={e => {
+                  onClick={async e => {
                     e.preventDefault();
-                    ProjectClassificationModal.show(toLite(ctx.value));
+                    await ProjectClassificationModal.show(toLite(ctx.value));
+                    var pack = await Navigator.API.fetchEntityPack(toLite(ctx.value));
+                    ctx.frame!.onReload(pack);
                   }}>
                   {ProjectClassificationEntity.niceName()}
                 </button>

@@ -5,7 +5,7 @@ import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey, isEntityPack, isLite } from '@framework/Signum.Entities';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
@@ -14,12 +14,11 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import * as Widgets from '@framework/Frames/Widgets';
 import {
   AccessLevel,
-  AccessTokenEntity, CompanyEntity, DomainRoleEntity, ExternalMemberEntity, ExternalProjectMemberOperation, IDomainEntity, PlanningGroupEntity,
-
+  CompanyEntity, DomainRoleEntity, ExternalMemberEntity, ExternalProjectMemberOperation, IDomainEntity, PlanningGroupEntity,
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
   DomainState, ProjectTab, StakeholderEmailRecipientsModel,
-  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity, DomainRoleMessage
+  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity, DomainRoleMessage, ProgressType
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
@@ -41,7 +40,7 @@ import CopyLinkButton from '../../Framework/Signum/React/Components/CopyLinkButt
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { JSX } from 'react/jsx-runtime';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
-import { getTypeInfos, Type } from '@framework/Reflection';
+import { getTypeInfos, queryAllowedInContext, Type } from '@framework/Reflection';
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 import { TypeBadge } from '../../Framework/Signum/React/Lines/AutoCompleteConfig';
 import { TypeAllowed, TypeAllowedBasic } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
@@ -59,15 +58,17 @@ export namespace ProjectClient {
 
     ChangeLogClient.registerChangeLogModule("Meros.Project", () => import("./Changelog"));
 
-    Navigator.addSettings(new EntitySettings(AccessTokenEntity, t => import('./Templates/AccessToken')));
-
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
+      isViewableLite: lite => queryAllowedInContext(ProjectEntity, lite),
       modalMaxWidth: true,
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProjectEntity,
           includeDefaultFilters: true,
+          orderOptions: [
+            { token: "Entity.ToString", orderType: "Ascending" }
+          ],
           filterOptions: [str ? null : {
             token: ProjectEntity.token(a => a.entity).expression<Lite<MemberEntity>>("MyMember"),
             operation: "DistinctTo",
@@ -114,6 +115,18 @@ export namespace ProjectClient {
     }
 
 
+    Finder.formatRules.push({
+      name: "ProjectProgressType",
+      isApplicable: qt => qt.type.name == ProgressType.typeName,
+      formatter: qt => {
+        return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}>
+          <FontAwesomeIcon icon={"circle"} title={cell} />
+        </div> : undefined, false, "centered-cell");
+      }
+    });
+
+
+
     DomainRoleOptions.register(d => d.project, ["Project"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.portfolio, ["Portfolio"]);
     DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.program, ["Program"]);
@@ -146,8 +159,7 @@ export namespace ProjectClient {
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectOperation.Delete, {
-      hideOnCanExecute: true,
-      group: { key: "Delete", text: () => ProjectMessage.Delete.niceToString(), color: 'danger' }
+      isVisible: () => false,
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectOperation.DeleteWithAlternative, {
@@ -262,6 +274,12 @@ export namespace ProjectClient {
     CustomersClient.start();
   }
 
+  export function getStatusColor(status: ProgressType | undefined): string {
+    return status == "Ok" ? "#6BB700" :
+      status == "Warning" ? "#FFAA44" :
+        status == "Danger" ? "#E4032E" : "white"
+  }
+
   export function getUserAbbreviation(firstName: string, lastName: string): string {
 
     var firstName = firstName.trim().toUpperCase().substring(0, 1);
@@ -305,7 +323,7 @@ export namespace ProjectClient {
   export function getProjectCustomers(proj: Lite<ProjectEntity>): Promise<Lite<CustomerEntity>[]> {
     return Finder.fetchLites({
       queryName: CustomerEntity,
-      filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: proj }]
+      filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: proj }]
     });
   }
 
@@ -388,7 +406,6 @@ export namespace ProjectClient {
     component: (ctx: TypeContext<ProjectEntity>) => React.ReactElement | null;
   }
 
-
   export function addProjectItem(phase: ProjectTab, item: ProjectItem): void {
     if (projectItems[phase] && projectItems[phase]!.some(pi => pi.title == item.title))
       return;
@@ -440,7 +457,7 @@ export namespace ProjectClient {
           Finder.find<UserEntity>({
             queryName: UserEntity,
             filterOptions: [{
-              token: UserEntity.token(a => a.entity).expression("Projects").notAny(),
+              token: UserEntity.token(a => a.entity).expression("Domains").notAny(),
               value: ctx.value,
             }]
           }).then(u => Navigator.view(MemberEntity.New({
@@ -592,7 +609,11 @@ export function AffectedTypes(p: { propHelp: ProjectClient.DomainRolePropertyHel
   }
 
   const affectedTypes = Object.values(p.propHelp.types)
-    .map(t => <span style={{ color: getColor(p.access && t.accessMapping[p.access]) }}>{t.niceName}</span>)
+    .map(t => {
+      var tab = p.access && t.accessMapping[p.access];
+      var title = t.niceName + ": " + (tab ? TypeAllowedBasic.niceToString(tab) : DomainRoleMessage.NotDefined.niceToString());
+      return <span style={{ color: getColor(tab) }} title={title} aria-label={title}>{t.niceName}</span>;
+    })
     .joinHtml(", ");
 
   return DomainRoleMessage.Affects0.niceToString().formatHtml(affectedTypes);

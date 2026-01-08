@@ -6,7 +6,7 @@ import { ProjectEntity } from "../../Meros.Project/Meros.Project";
 import { MilestoneEntity, ProtocolMessage } from "../Meros.Protocol";
 
 export default function MilestoneCustomMessage(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
-  return <span className="text-muted">{ProtocolMessage.Milestone.niceToString()}</span>;
+  return <span className="text-muted">{MilestoneEntity.nicePluralName()}</span>;
 }
 export function ActiveMilestoneCounter(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
   const totalMilestones = useAPI(() => Finder.getQueryValue(

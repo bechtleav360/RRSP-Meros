@@ -101,6 +101,7 @@ public enum PortfolioQuery
 {
     PortfolioProjectStatusReports,
     Domains,
+    DomainChildren,
 }
 
 public enum ProgramMessage

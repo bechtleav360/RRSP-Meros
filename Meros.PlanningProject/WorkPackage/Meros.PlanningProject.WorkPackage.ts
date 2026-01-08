@@ -12,7 +12,6 @@ import * as Risk from '../../Meros.Risk/Meros.Risk'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Protocol from '../../Meros.Protocol/Meros.Protocol'
 import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
-import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 
 export interface ProjectWorkPackageEntity {
   saving?: Promise<void> | "saved" | "error";
@@ -43,7 +42,7 @@ export interface PlanBaselineEntity extends Entities.Entity {
 }
 
 export namespace PlanBaselineOperation {
-  export const Create : Operations.ConstructSymbol_From<PlanBaselineEntity, ProjectPlanEntity> = registerSymbol("Operation", "PlanBaselineOperation.Create");
+  export const NewPlanBaseLine : Operations.ConstructSymbol_From<PlanBaselineEntity, ProjectPlanEntity> = registerSymbol("Operation", "PlanBaselineOperation.NewPlanBaseLine");
   export const Save : Operations.ExecuteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Save");
   export const Delete : Operations.DeleteSymbol<PlanBaselineEntity> = registerSymbol("Operation", "PlanBaselineOperation.Delete");
 }
@@ -133,7 +132,7 @@ export namespace ProjectPlanOperation {
 }
 
 export const ProjectWorkPackageEntity: Type<ProjectWorkPackageEntity> = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
-export interface ProjectWorkPackageEntity extends Entities.Entity {
+export interface ProjectWorkPackageEntity extends Entities.Entity, Project.ICreateTask {
   Type: "ProjectWorkPackage";
   projectPlan: Entities.Lite<ProjectPlanEntity>;
   parent: Entities.Lite<ProjectWorkPackageEntity> | null;
@@ -173,7 +172,6 @@ export namespace ProjectWorkPackageOperation {
   export const Generate : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Generate");
   export const UpdateDependentWorkPackages : Operations.ExecuteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.UpdateDependentWorkPackages");
   export const UpdateManualByEffort : Operations.ExecuteSymbol<ProjectPlanEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.UpdateManualByEffort");
-  export const SyncWorkPackages : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.SyncWorkPackages");
   export const Delete : Operations.DeleteSymbol<ProjectWorkPackageEntity> = registerSymbol("Operation", "ProjectWorkPackageOperation.Delete");
 }
 
@@ -196,12 +194,6 @@ export interface SavePlanModel extends Entities.ModelEntity {
   startDate: string /*DateTime*/;
   endDate: string /*DateTime*/;
 }
-
-export const SyncSource: EnumType<SyncSource> = new EnumType<SyncSource>("SyncSource");
-export type SyncSource =
-  "Agile360" |
-  "JIRA" |
-  "TFS";
 
 export namespace WorkPackageFileType {
   export const ReportFile : Files.FileTypeSymbol = registerSymbol("FileType", "WorkPackageFileType.ReportFile");
@@ -307,6 +299,7 @@ export namespace WorkPackageMessage {
   export const TotalItems: MessageKey = new MessageKey("WorkPackageMessage", "TotalItems");
   export const TotalItemsNeedingAttention: MessageKey = new MessageKey("WorkPackageMessage", "TotalItemsNeedingAttention");
   export const ItemsOnTrack: MessageKey = new MessageKey("WorkPackageMessage", "ItemsOnTrack");
+  export const ProgressFromPlanner: MessageKey = new MessageKey("WorkPackageMessage", "ProgressFromPlanner");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");
@@ -315,27 +308,6 @@ export type WorkPackageStatus =
   "InProgress" |
   "Done";
 
-export const WorkPackageSyncEntity: Type<WorkPackageSyncEntity> = new Type<WorkPackageSyncEntity>("WorkPackageSync");
-export interface WorkPackageSyncEntity extends Entities.Entity {
-  Type: "WorkPackageSync";
-  project: Entities.Lite<Project.ProjectEntity>;
-  syncTime: string /*DateTime*/;
-}
-
-export const WorkPackageSyncModel: Type<WorkPackageSyncModel> = new Type<WorkPackageSyncModel>("WorkPackageSyncModel");
-export interface WorkPackageSyncModel extends Entities.ModelEntity {
-  Type: "WorkPackageSyncModel";
-  startTime: string /*DateTime*/;
-  lastSyncTime: string /*DateTime*/;
-  syncType: Tasks.ProjectSynchronizationType;
-  conflicts: Entities.MList<WPSyncConflictEmbedded>;
-}
-
-export namespace WorkPackageSyncOperation {
-  export const Save : Operations.ExecuteSymbol<WorkPackageSyncEntity> = registerSymbol("Operation", "WorkPackageSyncOperation.Save");
-  export const Delete : Operations.DeleteSymbol<WorkPackageSyncEntity> = registerSymbol("Operation", "WorkPackageSyncOperation.Delete");
-}
-
 export const WorkPackageType: EnumType<WorkPackageType> = new EnumType<WorkPackageType>("WorkPackageType");
 export type WorkPackageType =
   "Epic" |
@@ -343,55 +315,10 @@ export type WorkPackageType =
   "UserStory" |
   "Task";
 
-export const WPCustomFieldConfigurationEmbedded: Type<WPCustomFieldConfigurationEmbedded> = new Type<WPCustomFieldConfigurationEmbedded>("WPCustomFieldConfigurationEmbedded");
-export interface WPCustomFieldConfigurationEmbedded extends Entities.EmbeddedEntity {
-  Type: "WPCustomFieldConfigurationEmbedded";
-  workPackageIDField: string;
-  isWorkPackageField: string;
-  purposeField: string;
-  progressField: string;
-  startDateField: string;
-  endDateField: string;
-  wPTypes: Entities.MList<WPTypeMapEmbedded>;
-}
-
 export const WPMoveModel: Type<WPMoveModel> = new Type<WPMoveModel>("WPMoveModel");
 export interface WPMoveModel extends Entities.ModelEntity {
   Type: "WPMoveModel";
   moveTo: PSC.PSCMoveTo;
   sibling: Entities.Lite<ProjectWorkPackageEntity>;
-}
-
-export const WPSyncConfigurationEntity: Type<WPSyncConfigurationEntity> = new Type<WPSyncConfigurationEntity>("WPSyncConfiguration");
-export interface WPSyncConfigurationEntity extends Entities.Entity {
-  Type: "WPSyncConfiguration";
-  project: Entities.Lite<Project.ProjectEntity>;
-  projectPlan: Entities.Lite<ProjectPlanEntity>;
-  jIRA: WPCustomFieldConfigurationEmbedded | null;
-  tFS: WPCustomFieldConfigurationEmbedded | null;
-  gitLab: WPCustomFieldConfigurationEmbedded | null;
-}
-
-export namespace WPSyncConfigurationOperation {
-  export const Save : Operations.ExecuteSymbol<WPSyncConfigurationEntity> = registerSymbol("Operation", "WPSyncConfigurationOperation.Save");
-  export const Delete : Operations.DeleteSymbol<WPSyncConfigurationEntity> = registerSymbol("Operation", "WPSyncConfigurationOperation.Delete");
-}
-
-export const WPSyncConflictEmbedded: Type<WPSyncConflictEmbedded> = new Type<WPSyncConflictEmbedded>("WPSyncConflictEmbedded");
-export interface WPSyncConflictEmbedded extends Entities.EmbeddedEntity {
-  Type: "WPSyncConflictEmbedded";
-  workPackage: Entities.Lite<ProjectWorkPackageEntity>;
-  wPUpdatedOn: string /*DateTime*/;
-  issueKey: string;
-  issueUpdatedOn: string /*DateTime*/;
-  source: SyncSource;
-}
-
-export const WPTypeMapEmbedded: Type<WPTypeMapEmbedded> = new Type<WPTypeMapEmbedded>("WPTypeMapEmbedded");
-export interface WPTypeMapEmbedded extends Entities.EmbeddedEntity {
-  Type: "WPTypeMapEmbedded";
-  workPackageType: WorkPackageType;
-  isNotMapped: boolean;
-  mappedTo: string | null;
 }
 

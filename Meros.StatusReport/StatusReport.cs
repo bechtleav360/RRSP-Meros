@@ -1,6 +1,7 @@
 using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Protocol;
+using Signum.Alerts;
 using Signum.Files;
 using Signum.Mailing.Templates;
 using Signum.Word;
@@ -338,7 +339,21 @@ public enum ProjectStatusReportMessage
     AggregateChildrens,
     Reason,
     Simple,
-    Full
+    Full,
+    Progress,
+    ProgressFromLastStatusReport,
+}
+
+[AutoInit]
+public static class StatusReportAlert
+{
+    public static readonly AlertTypeSymbol NewStatusReportIsCreated;
+}
+
+public enum StatusReportAlertMessage
+{
+    [Description("New status report for [Target] is available.")]
+    NewStatusReportForTargetIsAvailable,
 }
 
 public enum SpecialUserQueryType
@@ -381,6 +396,7 @@ public class DomainRoleStatusReportMixin : MixinEntity
     }
 
     public AccessLevel StatusReport { get; set; }
+    public bool AlertForNewChildStatusReport { get; set; }
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
@@ -392,3 +408,4 @@ public class DomainRoleStatusReportMixin : MixinEntity
         return base.PropertyValidation(pi);
     }
 }
+

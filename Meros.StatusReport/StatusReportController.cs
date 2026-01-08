@@ -14,11 +14,11 @@ public class StatusReportController : ControllerBase
         if(parentDomainKey.IsNullOrEmpty())
             throw new ArgumentNullException(nameof(parentDomainKey));
 
-        using (AuthLogic.Disable())
+        //using (AuthLogic.Disable())
         {
             var parentDomain = Lite.Parse<IDomainEntity>(parentDomainKey);
             var date = DateOnly.ParseExact(maxDate, "yyyy-MM-dd");
-            var result = Database.Query<DomainParentEntity>()
+            var result = Administrator.QueryDisableAssertAllowed<DomainParentEntity>()
                 .Where(a => a.Parent.Is(parentDomain))
                 .Select(a => new ChildProjectStatusReport
                 {

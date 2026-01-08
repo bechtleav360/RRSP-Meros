@@ -3,6 +3,7 @@ using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Entities.Reflection;
 using Signum.Security;
+using Signum.Utilities.Reflection;
 using Signum.Word;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
@@ -47,6 +48,14 @@ public static class DomainRoleLogic
     public static IQueryable<UserEntity> InvolvedUsers(this IDomainEntity proj) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(pm => pm.Domain.Is(proj.ToLite()) && !pm.Deleted && pm.OnlyForAccess == false).Select(a => a.User.Entity));
 
+
+    [AutoExpressionField]
+    public static Lite<UserEntity>? ManagerOrResponsible(this IDomainEntity domain) => As.Expression(() => 
+    domain is ProjectEntity ? ((ProjectEntity)domain).Manager : 
+    domain is ProgramEntity ? ((ProgramEntity)domain).Manager : 
+    domain is PortfolioEntity? ((PortfolioEntity)domain).Responsible :
+    null);
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
@@ -70,6 +79,7 @@ public static class DomainRoleLogic
             .WithExpressionFrom((UserEntity u) => u.Members())
             .WithExpressionFrom((Lite<UserEntity> u) => u.Members())
             .WithUniqueIndex(m => new { m.User, m.Domain })
+            .WithUniqueIndex(m => new { m.Domain, m.Abbreviation }, m => m.Abbreviation != null)
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -133,6 +143,8 @@ public static class DomainRoleLogic
         QueryLogic.Expressions.Register((UserEntity u) => u.Domains(), DomainRoleMessage.Domains);
         QueryLogic.Expressions.Register((IDomainEntity domain) => domain.Users(), DomainRoleMessage.Users);
         QueryLogic.Expressions.Register((IDomainEntity domain) => domain.MyMember(), DomainRoleMessage.MyDomainMember);
+        QueryLogic.Expressions.Register((IDomainEntity domain) => domain.ManagerOrResponsible(), DomainRoleMessage.ManagerOrResponsible)
+            .ForceImplementations = Implementations.By(typeof(UserEntity));
 
         QueryLogic.Queries.AllowedContexts.Add(typeof(PortfolioEntity), query => GetAllowedContext(query, typeof(PortfolioEntity)));
         QueryLogic.Queries.AllowedContexts.Add(typeof(ProgramEntity), query => GetAllowedContext(query, typeof(ProgramEntity)));
@@ -236,7 +248,32 @@ public static class DomainRoleLogic
             TypeConditionLogic.Register<T>(typeCondition, e => getDomains.Evaluate(e).Any(d => (AccessLevel?)getAccessLevel.Evaluate(d.Entity.MyMember()!.Role!.Entity) == accessLevel));
     }
 
-    public static void RegisterDomainByParents<T>(
+    public static void RegisterDomainByParent<T>(
+        Expression<Func<T, Lite<IDomainEntity>>> getParent,
+        Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
+        bool compile)
+        where T : Entity
+    {
+        if (compile)
+        {
+            var compiledAccessLevel = getAccessLevel.Compile();
+            var compiledParent = getParent.Compile();
+
+            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
+                e => ((AccessLevel?)getAccessLevel.Evaluate(getParent.Evaluate(e).Entity.MyMember()!.Role!.Entity)) > AccessLevel.None,
+                e =>
+                {
+                    var member = compiledParent(e).GetMyMember();
+                    return member != null && compiledAccessLevel(member.Role!.RetrieveFromCache()) != AccessLevel.None;
+                });
+        }
+        else
+        {
+            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain, e => ((AccessLevel?)getAccessLevel.Evaluate(getParent.Evaluate(e).Entity.MyMember()!.Role!.Entity)) > AccessLevel.None);
+        }
+    }
+
+    public static void RegisterDomainByAutoParents<T>(
         Expression<Func<T, Lite<IDomainEntity>>> getDomain,
         Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
         bool compile)
@@ -318,7 +355,7 @@ public static class DomainRoleLogic
 
         domainQueryContext.Add(typeof(T), new DomainQueryContext
         {
-            AccessLevelPropertyRoute = PropertyRoute.Construct(getAccessLevel),
+            AccessLevelPropertyRoutes = GetPropertyRoutes(getAccessLevel),
             IsAllowed = dr =>
             {
                 var ta = TypeAuthLogic.GetAllowed(typeof(T));
@@ -352,21 +389,38 @@ public static class DomainRoleLogic
         });
     }
 
+    private static PropertyRoute[] GetPropertyRoutes(Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel)
+    {
+        if(getAccessLevel.Body.NodeType == ExpressionType.MemberAccess)
+            return [PropertyRoute.Construct(getAccessLevel)];
 
+        if(getAccessLevel.Body is ConditionalExpression ce)
+        {
+            return [
+                PropertyRoute.Construct(Expression.Lambda<Func<DomainRoleEntity, AccessLevel>>(ce.IfTrue, getAccessLevel.Parameters)),
+                PropertyRoute.Construct(Expression.Lambda<Func<DomainRoleEntity, AccessLevel>>(ce.IfFalse, getAccessLevel.Parameters)),
+            ];
+        }
+
+        throw new InvalidOperationException("Not implemented");
+    }
 
     class DomainQueryContext
     {
         public Implementations Implementations;
         public Func<DomainRoleEntity, bool> IsAllowed;
 
-        public PropertyRoute AccessLevelPropertyRoute;
+        public PropertyRoute[] AccessLevelPropertyRoutes;
     }
 
     static Dictionary<Type, DomainQueryContext> domainQueryContext = new Dictionary<Type, DomainQueryContext>();
 
     public static Dictionary<PropertyRoute, List<Type>> GetAffectedTypesByProperty()
     {
-        return domainQueryContext.GroupToDictionary(a => a.Value.AccessLevelPropertyRoute, a => a.Key);
+        return (from dqc in domainQueryContext
+                from pr in dqc.Value.AccessLevelPropertyRoutes
+                select new { dqc, pr })
+               .GroupToDictionary(a => a.pr, a => a.dqc.Key);
     }
 
     public static void RegisterDomain<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, bool compile = false, PropertyRoute? overridePr = null,

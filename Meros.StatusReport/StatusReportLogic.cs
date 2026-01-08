@@ -2,6 +2,7 @@ using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Project.Orders;
 using Meros.Protocol;
+using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.AzureAD;
 using Signum.Files;
@@ -13,6 +14,7 @@ using System.Globalization;
 
 
 namespace Meros.StatusReport;
+
 public static class StatusReportLogic
 {
     static Func<Lite<WordTemplateEntity>?> getDefaultReportTemplate = null!;
@@ -27,6 +29,11 @@ public static class StatusReportLogic
     [AutoExpressionField]
     public static StatusReportEntity? LastStatusReport(this IDomainEntity e) => As.Expression(() =>
         Database.Query<StatusReportEntity>().Where(psr => psr.Domain.Is(e) && psr.IsLast).FirstOrDefault());
+
+    [AutoExpressionField]
+    public static decimal Progress(this IDomainEntity e) =>
+        As.Expression(() => (e.LastStatusReport() != null ? e.LastStatusReport()!.OverallProgress.Progress : 0));
+
 
     [AutoExpressionField]
     public static decimal ProgressFromLast(this StatusReportEntity e) =>
@@ -92,7 +99,7 @@ public static class StatusReportLogic
 
 
         sb.Schema.EntityEvents<StatusReportEntity>().PreUnsafeDelete += query =>
-        {                
+        {
             var pairs = query.Select(psr => new { psr.Domain, psr.Customer }).Distinct().ToList();
 
             return new Disposable(() =>
@@ -124,6 +131,9 @@ public static class StatusReportLogic
         QueryLogic.Expressions.Register((StatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
         QueryLogic.Expressions.Register((StatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
         QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Progress(), ProjectStatusReportMessage.Progress);
+
+        AlertLogic.RegisterAlertType(StatusReportAlert.NewStatusReportIsCreated, StatusReportAlertMessage.NewStatusReportForTargetIsAvailable);
 
         FileTypeLogic.Register(ProjectStatusReportFileType.ProjectStatusReport, projectStatusReportFolder);
 
@@ -134,7 +144,7 @@ public static class StatusReportLogic
             CanBeModified = true,
             CanExecute = e =>
             {
-                if(e.Domain is Lite<ProjectEntity> prj)
+                if (e.Domain is Lite<ProjectEntity> prj)
                 {
                     var psr = prj.RetrieveFromCache().LastStatusReport();
                     if (psr == null)
@@ -156,11 +166,11 @@ public static class StatusReportLogic
             },
         }.Register();
 
-        DomainRoleLogic.RegisterDomain<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport);
+        DomainRoleLogic.RegisterDomain<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport, compile: true);
         DomainRoleLogic.RegisterDomain<StatusReportTemplateEntity>(srt => srt.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport);
-        DomainRoleLogic.RegisterDomainByParents<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport, compile: true);
+        DomainRoleLogic.RegisterDomainByAutoParents<StatusReportEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRoleStatusReportMixin>().StatusReport, compile: true);
     }
-    
+
 
     internal static void FixIsLast(Lite<IDomainEntity> domain, Lite<CustomerEntity>? customer)
     {
@@ -285,7 +295,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 TopRisksAndIssues = e.TopRisksAndIssues.Select(a => a.Clone()).ToMList(),
                 RecentMilestones = e.RecentMilestones.Select(a => a.Clone()).ToMList(),
 
-                LastImportantActivities = e.NextImportantActivities.Select(a =>  new CompletedActivityEmbedded { Activity = a.Activity, CompletedOn = a.TargetDate ?? Clock.Today }).ToMList(),
+                LastImportantActivities = e.NextImportantActivities.Select(a => new CompletedActivityEmbedded { Activity = a.Activity, CompletedOn = a.TargetDate ?? Clock.Today }).ToMList(),
                 PendingDecisions = e.PendingDecisions.Select(a => a.Clone()).ToMList(),
             },
         }.Register();
@@ -299,6 +309,20 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
                 if (e.IsNew)
                 {
                     CalculateTimeAndCost(e);
+                    e.Save();
+
+                    using (AuthLogic.Disable())
+                    {
+                        var parents = e.Domain.ReportingParents().ToList();
+                        if (e.Domain.Parent() != null)
+                            parents.Add(e.Domain.Parent()!);
+                        var members = Database.Query<MemberEntity>()
+                            .Where(m => parents.Contains(m.Domain) && m.Role.Entity.Mixin<DomainRoleStatusReportMixin>().AlertForNewChildStatusReport)
+                            .Select(m => m.User).ToList();
+
+                        foreach (var member in members)
+                            e.CreateAlert(StatusReportAlert.NewStatusReportIsCreated, recipient: member);
+                    }
                 }
 
                 StatusReportLogic.FixIsLastEntity(e);

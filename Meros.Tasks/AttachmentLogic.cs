@@ -1,3 +1,4 @@
+using Meros.Project;
 using Signum.Alerts;
 using Signum.Files;
 
@@ -48,7 +49,7 @@ public static class AttachmentLogic
         Schema.Current.EntityEvents<TaskEntity>().PreUnsafeDelete += query => { query.SelectMany(q => q.Attachments()).UnsafeDelete(); return null; };
         Schema.Current.EntityEvents<CommentEntity>().PreUnsafeDelete += query => { query.SelectMany(q => q.Attachments()).UnsafeDelete(); return null; };
 
-        SynchronizationLogic.RegisterDomainWithFullSync<AttachmentEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<AttachmentEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
         
     }
 

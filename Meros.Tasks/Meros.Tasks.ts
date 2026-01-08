@@ -6,7 +6,6 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Project from '../Meros.Project/Meros.Project'
 import * as Eval from '../../Framework/Extensions/Signum.Eval/Signum.Eval'
@@ -15,12 +14,6 @@ import * as Processes from '../../Framework/Extensions/Signum.Processes/Signum.P
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 export interface IDynamicTaskScript {}
-
-export namespace AccessTokenTask {
-  export const TFS : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.TFS");
-  export const JIRA : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.JIRA");
-  export const GitLab : Project.AccessTokenTypeSymbol = registerSymbol("AccessTokenType", "AccessTokenTask.GitLab");
-}
 
 export namespace AttachmentAlert {
   export const AttachmentCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AttachmentAlert.AttachmentCreated");
@@ -68,7 +61,7 @@ export interface BoardEntity extends Entities.Entity {
   domain: Entities.Lite<Project.IDomainEntity>;
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
-  columns: Entities.MList<Entities.Lite<ColumnEntity>>;
+  columns: Entities.MList<ColumnEntity>;
 }
 
 export const BoardFilterModel: Type<BoardFilterModel> = new Type<BoardFilterModel>("BoardFilterModel");
@@ -94,6 +87,11 @@ export namespace BoardMessage {
   export const BillableTasks: MessageKey = new MessageKey("BoardMessage", "BillableTasks");
   export const NotBillableTasks: MessageKey = new MessageKey("BoardMessage", "NotBillableTasks");
   export const Close: MessageKey = new MessageKey("BoardMessage", "Close");
+  export const AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone: MessageKey = new MessageKey("BoardMessage", "AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone");
+  export const _0TasksInPool: MessageKey = new MessageKey("BoardMessage", "_0TasksInPool");
+  export const Show: MessageKey = new MessageKey("BoardMessage", "Show");
+  export const Hide: MessageKey = new MessageKey("BoardMessage", "Hide");
+  export const AllTypes: MessageKey = new MessageKey("BoardMessage", "AllTypes");
 }
 
 export namespace BoardOperation {
@@ -113,11 +111,13 @@ export type BoardState =
 export const ColumnEntity: Type<ColumnEntity> = new Type<ColumnEntity>("Column");
 export interface ColumnEntity extends Entities.Entity {
   Type: "Column";
+  board: Entities.Lite<BoardEntity>;
   name: string;
+  taskState: TaskState;
+  order: number;
   tfsLegacyId: string /*Guid*/ | null;
   jiraLegacyId: string | null;
   legacyWorkItemType: string | null;
-  domain: Entities.Lite<Project.IDomainEntity>;
   archiveTasksOlderThan: number | null;
   assignedToMandatory: boolean;
   automaticallyAssignTo: Entities.Lite<Authorization.UserEntity> | null;
@@ -157,12 +157,10 @@ export namespace CommentOperation {
 }
 
 export namespace DevelopmentProcess {
-  export const SyncProjects : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "DevelopmentProcess.SyncProjects");
   export const ArchiveTasks : Processes.ProcessAlgorithmSymbol = registerSymbol("ProcessAlgorithm", "DevelopmentProcess.ArchiveTasks");
 }
 
 export namespace DevelopmentTask {
-  export const SyncProjects : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.SyncProjects");
   export const ArchiveTasks : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.ArchiveTasks");
 }
 
@@ -170,13 +168,6 @@ export const DomainRoleTaskMixin: Type<DomainRoleTaskMixin> = new Type<DomainRol
 export interface DomainRoleTaskMixin extends Entities.MixinEntity {
   Type: "DomainRoleTaskMixin";
   tasks: Project.AccessLevel;
-}
-
-export const DomainSynchronizationMixin: Type<DomainSynchronizationMixin> = new Type<DomainSynchronizationMixin>("DomainSynchronizationMixin");
-export interface DomainSynchronizationMixin extends Entities.MixinEntity {
-  Type: "DomainSynchronizationMixin";
-  tfsLegacyId: string /*Guid*/ | null;
-  syncIntegration: SyncIntegrationEmbedded | null;
 }
 
 export const DomainTaskMixin: Type<DomainTaskMixin> = new Type<DomainTaskMixin>("DomainTaskMixin");
@@ -301,10 +292,6 @@ export type ProjectSynchronizationType =
   "JIRA" |
   "GITLAB";
 
-export namespace ProjectWorkingOperation {
-  export const Sync : Operations.ConstructSymbol_From<SynchronizationEntity, Project.ProjectEntity> = registerSymbol("Operation", "ProjectWorkingOperation.Sync");
-}
-
 export const SupervisedUserEntity: Type<SupervisedUserEntity> = new Type<SupervisedUserEntity>("SupervisedUser");
 export interface SupervisedUserEntity extends Entities.Entity {
   Type: "SupervisedUser";
@@ -315,23 +302,6 @@ export interface SupervisedUserEntity extends Entities.Entity {
 export namespace SupervisedUserOperation {
   export const Save : Operations.ExecuteSymbol<SupervisedUserEntity> = registerSymbol("Operation", "SupervisedUserOperation.Save");
   export const Delete : Operations.DeleteSymbol<SupervisedUserEntity> = registerSymbol("Operation", "SupervisedUserOperation.Delete");
-}
-
-export namespace SyncCondition {
-  export const FullSynchronization : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "SyncCondition.FullSynchronization");
-}
-
-export const SynchronizationEntity: Type<SynchronizationEntity> = new Type<SynchronizationEntity>("Synchronization");
-export interface SynchronizationEntity extends Entities.Entity {
-  Type: "Synchronization";
-  maxDate: string /*DateOnly*/;
-  transactionStart: string /*DateTime*/;
-  project: Entities.Lite<Project.ProjectEntity>;
-  numChanges: number | null;
-}
-
-export namespace SynchronizationMessage {
-  export const ApplicationConfigurationEntity: MessageKey = new MessageKey("SynchronizationMessage", "ApplicationConfigurationEntity");
 }
 
 export const SyncIntegrationEmbedded: Type<SyncIntegrationEmbedded> = new Type<SyncIntegrationEmbedded>("SyncIntegrationEmbedded");
@@ -411,6 +381,7 @@ export const TaskEntity: Type<TaskEntity> = new Type<TaskEntity>("Task");
 export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Task";
   creationDate: string /*DateTime*/;
+  createdFrom: Entities.Lite<Project.ICreateTask> | null;
   createdBy: Entities.Lite<Authorization.UserEntity>;
   domain: Entities.Lite<Project.IDomainEntity>;
   taskNumber: number;
@@ -474,6 +445,10 @@ export namespace TaskMessage {
   export const LabelInUse: MessageKey = new MessageKey("TaskMessage", "LabelInUse");
   export const ThisLabelIsUsedIn0Tasks: MessageKey = new MessageKey("TaskMessage", "ThisLabelIsUsedIn0Tasks");
   export const DoYouStillWantToRemoveTheLabel: MessageKey = new MessageKey("TaskMessage", "DoYouStillWantToRemoveTheLabel");
+  export const TasksHaveChildren: MessageKey = new MessageKey("TaskMessage", "TasksHaveChildren");
+  export const IsActive: MessageKey = new MessageKey("TaskMessage", "IsActive");
+  export const CanNotMigrateIsCreatedFrom0: MessageKey = new MessageKey("TaskMessage", "CanNotMigrateIsCreatedFrom0");
+  export const ThisCommentIsNotCreatedByYou: MessageKey = new MessageKey("TaskMessage", "ThisCommentIsNotCreatedByYou");
 }
 
 export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");
@@ -493,7 +468,7 @@ export interface TaskMoveProjectOptionsModel extends Entities.ModelEntity {
 
 export namespace TaskOperation {
   export const Save : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.Save");
-  export const ArchiveDiscard : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ArchiveDiscard");
+  export const Reject : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.Reject");
   export const ArchiveDone : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ArchiveDone");
   export const Reactivate : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.Reactivate");
   export const Delete : Operations.DeleteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.Delete");
@@ -504,6 +479,13 @@ export namespace TaskOperation {
   export const ChangeAssignedTo : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ChangeAssignedTo");
   export const ChangePriority : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.ChangePriority");
   export const MigrateToExistingProject : Operations.ExecuteSymbol<TaskEntity> = registerSymbol("Operation", "TaskOperation.MigrateToExistingProject");
+}
+
+export const TaskPoolFilterModel: Type<TaskPoolFilterModel> = new Type<TaskPoolFilterModel>("TaskPoolFilterModel");
+export interface TaskPoolFilterModel extends Entities.ModelEntity {
+  Type: "TaskPoolFilterModel";
+  search: string | null;
+  type: string | null;
 }
 
 export const TaskPriority: EnumType<TaskPriority> = new EnumType<TaskPriority>("TaskPriority");
@@ -536,9 +518,11 @@ export type TaskRelationshipType =
 
 export const TaskState: EnumType<TaskState> = new EnumType<TaskState>("TaskState");
 export type TaskState =
-  "Active" |
+  "Open" |
+  "InProgress" |
+  "Done" |
   "ArchivedDone" |
-  "ArchivedDiscarded";
+  "Rejected";
 
 export const TaskTransitionEntity: Type<TaskTransitionEntity> = new Type<TaskTransitionEntity>("TaskTransition");
 export interface TaskTransitionEntity extends Entities.Entity {
@@ -563,11 +547,5 @@ export interface TeamMemberEntity extends Entities.Entity {
 export namespace TeamMemberOperation {
   export const Save : Operations.ExecuteSymbol<TeamMemberEntity> = registerSymbol("Operation", "TeamMemberOperation.Save");
   export const Delete : Operations.DeleteSymbol<TeamMemberEntity> = registerSymbol("Operation", "TeamMemberOperation.Delete");
-}
-
-export const UserSyncMixin: Type<UserSyncMixin> = new Type<UserSyncMixin>("UserSyncMixin");
-export interface UserSyncMixin extends Entities.MixinEntity {
-  Type: "UserSyncMixin";
-  legacyIds: Entities.MList<string /*Guid*/>;
 }
 

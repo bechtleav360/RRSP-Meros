@@ -146,5 +146,5 @@ export interface LocalStorageCall {
   startTime: string;
   endTime: string;
   callState: string;
-  participants: string[];
+  participants: (string | null)[];
 }

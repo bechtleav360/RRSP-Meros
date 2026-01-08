@@ -19,11 +19,25 @@ public class BoardEntity : Entity
     [UniqueIndex]
     public string? JiraLegacyId { get; set; }
 
+    [Ignore, QueryableProperty]
     [NoRepeatValidator, PreserveOrder]
-    public MList<Lite<ColumnEntity>> Columns { get; set; } = new MList<Lite<ColumnEntity>>();
+    public MList<ColumnEntity> Columns { get; set; } = new MList<ColumnEntity>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Domain} > {Name}");
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(Columns))
+        {
+            if(!Columns.Where(c => c.TaskState == TaskState.Open).Any() || 
+                !Columns.Where(c => c.TaskState == TaskState.InProgress).Any() || 
+                    !Columns.Where(c => c.TaskState == TaskState.Done).Any())
+                return BoardMessage.AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone.NiceToString();
+        }
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 public enum BoardState
@@ -31,7 +45,6 @@ public enum BoardState
     Active,
     Discarded,
 }
-
 
 [AutoInit]
 public static class BoardOperation
@@ -56,9 +69,16 @@ public class BoardFilterModel : ModelEntity
     public string? ParentTaskRoute { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<LabelEntity> Labels { get; set; } = new MList<LabelEntity>(); 
+    public MList<LabelEntity> Labels { get; set; } = new MList<LabelEntity>();
 }
 
+public class TaskPoolFilterModel : ModelEntity
+{
+    [StringLengthValidator(Max = 200)]
+    public string? Search { get; set; }
+
+    public string? Type { get; set; }
+}
 
 public enum BoardMessage
 {
@@ -77,5 +97,12 @@ public enum BoardMessage
     AllTasks,
     BillableTasks,
     NotBillableTasks,
-    Close
+    Close,
+    [Description("At least for one column, task state should be set to 'Open', 'In Progress' and 'Done'.")]
+    AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone,
+    [Description("{0} tasks in pool")]
+    _0TasksInPool,
+    Show,
+    Hide,
+    AllTypes
 }

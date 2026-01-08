@@ -70,13 +70,13 @@ public class PlanBaselineEntity : Entity
 [AutoInit]
 public static class PlanBaselineOperation
 {
-    public static readonly ConstructSymbol<PlanBaselineEntity>.From<ProjectPlanEntity> Create;
+    public static readonly ConstructSymbol<PlanBaselineEntity>.From<ProjectPlanEntity> NewPlanBaseLine;
     public static readonly ExecuteSymbol<PlanBaselineEntity> Save;
     public static readonly DeleteSymbol<PlanBaselineEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectWorkPackageEntity : Entity
+public class ProjectWorkPackageEntity : Entity, ICreateTask
 {   
     public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
 
@@ -189,7 +189,6 @@ public static class ProjectWorkPackageOperation
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> Generate;
     public static readonly ExecuteSymbol<ProjectWorkPackageEntity> UpdateDependentWorkPackages;
     public static readonly ExecuteSymbol<ProjectPlanEntity> UpdateManualByEffort;
-    public static readonly ExecuteSymbol<ProjectEntity> SyncWorkPackages;
     public static readonly DeleteSymbol<ProjectWorkPackageEntity> Delete;
 }
 
@@ -333,7 +332,8 @@ public enum WorkPackageMessage
     Options,
     TotalItems,
     TotalItemsNeedingAttention,
-    ItemsOnTrack
+    ItemsOnTrack, 
+    ProgressFromPlanner,
 }
 
 public class SavePlanModel : ModelEntity
@@ -369,143 +369,6 @@ public static class ProjectWorkPackageTemplateOperation
 {
     public static readonly ExecuteSymbol<ProjectWorkPackageTemplateEntity> Save;
     public static readonly DeleteSymbol<ProjectWorkPackageTemplateEntity> Delete;
-}
-
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class WorkPackageSyncEntity : Entity
-{
-    public Lite<ProjectEntity> Project { get; set; }
-
-    public DateTime SyncTime { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Project} {SyncTime.ToShortDateString()}");
-}
-
-[AutoInit]
-public static class WorkPackageSyncOperation
-{
-    public static readonly ExecuteSymbol<WorkPackageSyncEntity> Save;
-    public static readonly DeleteSymbol<WorkPackageSyncEntity> Delete;
-}
-
-public class WorkPackageSyncModel : ModelEntity
-{
-    public DateTime StartTime { get; set; }
-    public DateTime LastSyncTime { get; set; }
-    public ProjectSynchronizationType SyncType { get; set; }
-    [PreserveOrder, NoRepeatValidator]
-    public MList<WPSyncConflictEmbedded> Conflicts { get; set; } = [];
-}
-
-public class WPSyncConflictEmbedded : EmbeddedEntity
-{
-    public Lite<ProjectWorkPackageEntity> WorkPackage { get; set; }
-    public DateTime WPUpdatedOn { get; set; }
-    public string IssueKey { get; set; }
-    public DateTime IssueUpdatedOn { get; set; }
-    public SyncSource Source { get; set; }
-}
-
-public enum SyncSource
-{
-    Agile360,
-    JIRA,    
-    TFS
-}
-
-[EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class WPSyncConfigurationEntity : Entity
-{
-    public WPSyncConfigurationEntity()
-    {
-        BindParent();
-    }
-
-    [UniqueIndex]
-    public Lite<ProjectEntity> Project { get; set; }
-
-    public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
-
-    [BindParent]
-    public WPCustomFieldConfigurationEmbedded? JIRA { get; set; }
-    [BindParent]
-    public WPCustomFieldConfigurationEmbedded? TFS { get; set; }
-    [BindParent]
-    public WPCustomFieldConfigurationEmbedded? GitLab { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(JIRA))
-        {
-            if(JIRA == null && TFS == null && GitLab == null)
-                return WorkPackageMessage.AllConfigurationAreEmptyAtLeastOneOfThemShouldBeSet.NiceToString();
-        }
-
-        return base.PropertyValidation(pi);
-    }
-}
-
-[AutoInit]
-public static class WPSyncConfigurationOperation
-{
-    public static readonly ExecuteSymbol<WPSyncConfigurationEntity> Save;
-    public static readonly DeleteSymbol<WPSyncConfigurationEntity> Delete;
-}
-
-public class WPCustomFieldConfigurationEmbedded : EmbeddedEntity
-{
-    [StringLengthValidator(Max = 100)]
-    public string WorkPackageIDField { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string IsWorkPackageField { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string PurposeField { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string ProgressField { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string StartDateField { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string EndDateField { get; set; }
-
-    [BindParent]
-    [PreserveOrder, NoRepeatValidator]
-    public MList<WPTypeMapEmbedded> WPTypes { get; set; } = [];
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if(pi.Name == nameof(WPTypes))
-        {
-            var types = Enum.GetValues<WorkPackageType>().Where(type => WPTypes.None(wpt => wpt.WorkPackageType == type)).ToList();
-            if(types.Count > 0)
-                return WorkPackageMessage.ThereIsNotAnyMappingFor0.NiceToString(types.ToString(", "));
-        }
-
-        return base.PropertyValidation(pi);
-    }
-}
-
-public class WPTypeMapEmbedded : EmbeddedEntity
-{
-    public WorkPackageType WorkPackageType { get; set; }
-    
-    public bool IsNotMapped { get; set; }
-
-    [StringLengthValidator(Max = 30)]
-    public string? MappedTo { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(MappedTo) && MappedTo.IsNullOrEmpty() && !IsNotMapped)
-            return ValidationMessage._0IsMandatoryWhen1IsNotSet.NiceToString(pi.NiceName(), ReflectionTools.GetPropertyInfo(() => IsNotMapped).NiceName());
-
-        return base.PropertyValidation(pi);
-    }
 }
 
 public class WPMoveModel : ModelEntity
@@ -547,7 +410,6 @@ public class WorkPackageImportResultModel : ModelEntity
 
     public List<string> Errors { get; set; } = [];
 }
-
 
 public class ProjectPlanMixin : MixinEntity
 {

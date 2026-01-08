@@ -18,19 +18,21 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
   const forceUpdate = useForceUpdate();
 
   async function refreshAbbreviation() {
-
+    let newAbbreviation: string | null;
     if (ctx.value.user == null)
-      ctx.value.abbreviation = null;
+      newAbbreviation = null;
     else {
       var user = await Navigator.API.fetch(ctx.value.user);
-
-      ctx.value.abbreviation = ProjectClient.getUserAbbreviation(
+      newAbbreviation = ProjectClient.getUserAbbreviation(
         getMixin(user, UserProjectMixin).firstName ?? "",
         getMixin(user, UserProjectMixin).lastName ?? "");
     }
 
-    ctx.value.modified = true;
-    forceUpdate();
+    if (ctx.value.abbreviation !== newAbbreviation) {
+      ctx.value.abbreviation = newAbbreviation;
+      ctx.value.modified = true;
+      forceUpdate();
+    }
   }
 
   var role = Finder.useInDB(ctx.value.user, UserEntity.token(a => a.role));
@@ -80,8 +82,6 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
           <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
           <AutoLine ctx={ctx.subCtx(w => w.dontDeleteOnSync)} />
           <AutoLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.TheProjectWontBeShownInYourBoardsListOrForPlanning.niceToString()} />
-          <AutoLine ctx={ctx.subCtx(w => w.hideInMyWork)} />
-
         </div>
       </div>
     </div>

@@ -14,7 +14,7 @@ import { EntityLink } from '@framework/Search'
 import * as AppContext from '@framework/AppContext'
 import { QueryString } from '@framework/QueryString'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
-import "./Planning.css"
+import "./DayPlan.css"
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
 import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'

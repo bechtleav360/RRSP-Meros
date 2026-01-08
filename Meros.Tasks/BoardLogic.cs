@@ -1,9 +1,14 @@
 using Meros.Project;
+using System.Collections.Frozen;
 
 namespace Meros.Tasks;
 
 public static class BoardLogic
 {
+    static ResetLazy<FrozenDictionary<Lite<ColumnEntity>, ColumnEntity>> ColumnCache = null!;
+    static ResetLazy<FrozenDictionary<Lite<BoardEntity>, BoardEntity>> BoardCache = null!;
+
+
     [AutoExpressionField]
     public static ColumnInfo ToColumnInfo(this ColumnEntity column) => As.Expression(() => new ColumnInfo
     {
@@ -20,30 +25,28 @@ public static class BoardLogic
         Lite = board.ToLite(),
         Domain = board.Domain,
         Name = board.Name,
-        Columns = board.MListElements(b => b.Columns).OrderBy(mle => mle.RowOrder).Select(c => c.Element.Entity.ToColumnInfo()).ToList(),
+        Columns = board.Columns.OrderBy(c => c.Order).Select(c => c.ToColumnInfo()).ToList(),
         ComplexTaskCreate = ((Entity)(board.Domain.Entity)).Mixin<DomainTaskMixin>().ComplexTaskCreate,
         HidePriority = ((Entity)(board.Domain.Entity)).Mixin<DomainTaskMixin>().HidePriority,
     });
-
 
     [AutoExpressionField]
     public static IQueryable<BoardEntity> Boards(this IDomainEntity p) =>
         As.Expression(() => Database.Query<BoardEntity>().Where(a => a.Domain.Is(p)));
 
-    [AutoExpressionField]
-    public static IQueryable<ColumnEntity> Columns(this ProjectEntity p) =>
-        As.Expression(() => Database.Query<ColumnEntity>().Where(a => a.Domain.Is(p)));
+    //[AutoExpressionField]
+    //public static IQueryable<ColumnEntity> Columns(this ProjectEntity p) =>
+    //    As.Expression(() => Database.Query<ColumnEntity>().Where(a => a.Domain.Is(p)));
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-
-
         sb.Include<BoardEntity>()
-             .WithUniqueIndex(b => new { b.Name, b.Domain })
-             .WithExpressionFrom((IDomainEntity pe) => pe.Boards())
+            .WithUniqueIndex(b => new { b.Name, b.Domain })
+            .WithExpressionFrom((IDomainEntity pe) => pe.Boards())
+            .WithVirtualMList(b => b.Columns, c => c.Board)
             .WithQuery(() => b => new 
             {
                 Entity = b,
@@ -52,6 +55,7 @@ public static class BoardLogic
                 b.State,
                 b.Domain,
             });
+        BoardCache = sb.GlobalLazy(() => Database.Query<BoardEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(BoardEntity)));
 
         ProjectLogic.OnDeleteWithAlternative += (ProjectEntity toDelete, Lite<ProjectEntity> alternative) =>
         {
@@ -66,15 +70,18 @@ public static class BoardLogic
         };
 
         sb.Include<ColumnEntity>()
-            .WithExpressionFrom((ProjectEntity pe) => pe.Columns())
+            .WithUniqueIndex(b => new { b.Name, b.Board })
             .WithQuery(() => c => new
             {
                 Entity = c,
                 c.Id,
                 c.Name,
-                c.Domain,
+                c.Board,
+                c.TaskState,
                 c.ArchiveTasksOlderThan,
             });
+
+        ColumnCache = sb.GlobalLazy(() => Database.Query<ColumnEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ColumnEntity)));
 
         new Graph<ColumnEntity>.Execute(ColumnOperation.Save)
         {
@@ -89,7 +96,7 @@ public static class BoardLogic
             Execute = (col, _) => {
 
                 var tasks = Database.Query<TaskEntity>().Where(a => a.Column.Is(col)).ToList();
-                var op = col.ArchiveTasksOlderThan.HasValue ? TaskOperation.ArchiveDone : TaskOperation.ArchiveDiscard;
+                var op = col.ArchiveTasksOlderThan.HasValue ? TaskOperation.ArchiveDone : TaskOperation.Reject;
                 foreach (var t in tasks)
                 {
                     t.Execute(op);
@@ -108,10 +115,21 @@ public static class BoardLogic
 
         BoardGraph.Register();
 
-        SynchronizationLogic.RegisterDomainWithFullSync<BoardEntity>(b => b.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        SynchronizationLogic.RegisterDomainWithFullSync<ColumnEntity>(c => c.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        DomainRoleLogic.RegisterDomain<BoardEntity>(b => b.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
+        DomainRoleLogic.RegisterDomain<ColumnEntity>(c => c.Board.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, getDomainFunc: c => c.Board.RetrieveFromCache().Domain);
+    }
+
+    public static BoardEntity RetrieveFromCache(this Lite<BoardEntity> board)
+    {
+        return BoardCache.Value.GetOrThrow(board);
+    }
+
+    public static ColumnEntity RetrieveFromCache(this Lite<ColumnEntity> column)
+    {
+        return ColumnCache.Value.GetOrThrow(column);
     }
 }
+
 
 public class BoardGraph : Graph<BoardEntity, BoardState>
 {
@@ -133,7 +151,11 @@ public class BoardGraph : Graph<BoardEntity, BoardState>
         {
             CanBeNew = true,
             CanBeModified = true,
-            Execute = (b, _) => { }
+            Execute = (b, _) => 
+            {
+                using (OperationLogic.AllowSave<ColumnEntity>())
+                    b.Save();
+            }
         }.Register();
 
         new Execute(BoardOperation.Discard)
@@ -166,15 +188,15 @@ public class BoardGraph : Graph<BoardEntity, BoardState>
                 b.Delete();
                 foreach (var c in cols)
                 {
-                    c.ExecuteLite(ColumnOperation.ArchiveAllTasks);
-                    c.DeleteLite(ColumnOperation.Delete);
+                    c.ToLite().ExecuteLite(ColumnOperation.ArchiveAllTasks);
+                    c.ToLite().DeleteLite(ColumnOperation.Delete);
                 }
             }
         }.Register();
 
         new Delete(BoardOperation.Delete)
         {
-            CanDelete = b => b.Columns.Count == 0 ? null : "Remove all columns first",
+            //CanDelete = b => b.Columns.Count == 0 ? null : "Remove all columns first",
             FromStates = { BoardState.Discarded },
             Delete = (b, args) => b.Delete()
         }.Register();
@@ -200,6 +222,7 @@ public class BoardInfo
     public List<ColumnInfo> Columns;
     public bool ComplexTaskCreate;
     public bool HidePriority;
+    public List<TaskInfo> TaskPool;
 }
 #pragma warning restore CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.
 

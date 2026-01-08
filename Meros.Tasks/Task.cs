@@ -2,6 +2,8 @@ using Meros.Project;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Processes;
+using Signum.Scheduler;
 using Signum.Utilities.Reflection;
 
 namespace Meros.Tasks;
@@ -10,6 +12,9 @@ namespace Meros.Tasks;
 public class TaskEntity : Entity, ITextWithImagesEntity
 {
     public DateTime CreationDate { get; set; } = Clock.Now;
+
+    [ImplementedBy()]
+    public Lite<ICreateTask>? CreatedFrom { get; set; }
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }
@@ -96,14 +101,12 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 
         if (pi.Name == nameof(Column))
         {
-            if (Column != null && !Column.Domain.Is(Domain))
+            if (Column != null && !Column.Board.RetrieveFromCache().Domain.Is(Domain))
                 return "Column belongs to another project";
-
-            return (pi, Column).IsSetOnlyWhen(State == TaskState.Active);
         }
 
-        if(pi.Name == nameof(Order) && !Validator.InModelBinder)
-            return (pi, Order).IsSetOnlyWhen(State == TaskState.Active);
+        //if(pi.Name == nameof(Order) && !Validator.InModelBinder)
+        //    return (pi, Order).IsSetOnlyWhen(State != TaskState.Rejected && State != TaskState.ArchivedDone);
 
         if (pi.Name == nameof(Labels))
         {
@@ -114,7 +117,7 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 
         if(pi.Name == nameof(ArchivedOn))
         {
-            return (pi, ArchivedOn).IsSetOnlyWhen(State == TaskState.ArchivedDiscarded || State == TaskState.ArchivedDone);
+            return (pi, ArchivedOn).IsSetOnlyWhen(State == TaskState.Rejected || State == TaskState.ArchivedDone);
         }
 
         if(pi.Name == nameof(AssignedTo))
@@ -122,7 +125,6 @@ public class TaskEntity : Entity, ITextWithImagesEntity
             if (AssignedTo == null && Column != null && Column.AssignedToMandatory && !Validator.InModelBinder)
                 return ValidationMessage._0IsNecessaryOnState1.NiceToString(pi.NiceName(), Column);
         }
-
 
         return base.PropertyValidation(pi);
     }
@@ -139,11 +141,12 @@ public enum DueDateState
 
 public enum TaskState
 {
-    Active,
+    Open,
+    InProgress,
+    Done,
     [Description("Archived (done)")]
     ArchivedDone,
-    [Description("Archived (discarded)")]
-    ArchivedDiscarded,
+    Rejected,
 }
 
 [AutoInit]
@@ -151,8 +154,7 @@ public static class TaskOperation
 {
     public static readonly ExecuteSymbol<TaskEntity> Save;
 
-    [Description("Archive (discarded)")]
-    public static readonly ExecuteSymbol<TaskEntity> ArchiveDiscard;
+    public static readonly ExecuteSymbol<TaskEntity> Reject;
  
     [Description("Archive (done)")]
     public static readonly ExecuteSymbol<TaskEntity> ArchiveDone;
@@ -383,7 +385,12 @@ public enum TaskMessage
     [Description("This label is used in {0} task(s)")]
     ThisLabelIsUsedIn0Tasks,
     [Description("Do you still want to remove the label?")]
-    DoYouStillWantToRemoveTheLabel
+    DoYouStillWantToRemoveTheLabel,
+    TasksHaveChildren,
+    IsActive,
+    [Description("Can not migrate, is created from {0}")]
+    CanNotMigrateIsCreatedFrom0,
+    ThisCommentIsNotCreatedByYou,
 }
 
 public enum NotificationType
@@ -465,4 +472,16 @@ public class DomainRoleTaskMixin : MixinEntity
 
         return base.PropertyValidation(pi);
     }
+}
+
+[AutoInit]
+public static class DevelopmentProcess
+{
+    public static readonly ProcessAlgorithmSymbol ArchiveTasks;
+}
+
+[AutoInit]
+public static class DevelopmentTask
+{
+    public static readonly SimpleTaskSymbol ArchiveTasks;
 }

@@ -3,7 +3,7 @@
   <Type Name="DomainRoleStakeholderMixin">
     <Member Name="Stakeholder" Description="Stakeholder" />
   </Type>
-  <Type Name="ProjectStakeholderMixin">
+  <Type Name="DomainStakeholderMixin">
     <Member Name="StakeholderStrategies" Description="Stakeholder-Strategien" />
   </Type>
   <Type Name="StakeholderAffectednessType" Description="Art der Betroffenheit der Stakeholder">
@@ -40,7 +40,7 @@
     <Member Name="ContactGroup" Description="Kontaktgruppe" />
     <Member Name="DegreeOfAffectedness" Description="Grad der Betroffenheit" />
     <Member Name="DegreeOfInfluenceOrPower" Description="Grad des Einflusses / der Macht" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Email" Description="E-Mail" />
     <Member Name="Email2" Description="E-Mail2" />
     <Member Name="Expectations" Description="Erwartungshaltung" />
@@ -83,7 +83,7 @@
     <Member Name="SupplierContacts" Description="Lieferantenkontakte" />
   </Type>
   <Type Name="StakeholderModel" Description="Stakeholder">
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
   </Type>
   <Type Name="StakeholderOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -99,7 +99,7 @@
     <Member Name="Satisfied" Description="Zufrieden stellen" />
   </Type>
   <Type Name="StakeholderTemplateEntity" Description="Stakeholder-Vorlage">
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Template" Description="Vorlage" />
   </Type>
   <Type Name="StakeholderTemplateOperation">

@@ -4,8 +4,8 @@
 
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
-import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
+import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
@@ -19,25 +19,6 @@ export type AccessLevel =
   "Read" |
   "Write" |
   "Admin";
-
-export const AccessTokenEntity: Type<AccessTokenEntity> = new Type<AccessTokenEntity>("AccessToken");
-export interface AccessTokenEntity extends Entities.Entity {
-  Type: "AccessToken";
-  accessTokenType: AccessTokenTypeSymbol;
-  project: Entities.Lite<ProjectEntity> | null;
-  personalAccessToken: string;
-  email: string | null;
-}
-
-export namespace AccessTokenOperation {
-  export const Save : Operations.ExecuteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Save");
-  export const Delete : Operations.DeleteSymbol<AccessTokenEntity> = registerSymbol("Operation", "AccessTokenOperation.Delete");
-}
-
-export const AccessTokenTypeSymbol: Type<AccessTokenTypeSymbol> = new Type<AccessTokenTypeSymbol>("AccessTokenType");
-export interface AccessTokenTypeSymbol extends Basics.Symbol {
-  Type: "AccessTokenType";
-}
 
 export const CompanyEntity: Type<CompanyEntity> = new Type<CompanyEntity>("Company");
 export interface CompanyEntity extends Entities.Entity {
@@ -100,7 +81,6 @@ export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
   name: string;
   level: DomainLevel;
-  isSteeringCommittee: boolean;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   project: AccessLevel;
   member: AccessLevel;
@@ -118,6 +98,8 @@ export namespace DomainRoleMessage {
   export const NotSupportedFor0: MessageKey = new MessageKey("DomainRoleMessage", "NotSupportedFor0");
   export const Affects0: MessageKey = new MessageKey("DomainRoleMessage", "Affects0");
   export const ReportingParents: MessageKey = new MessageKey("DomainRoleMessage", "ReportingParents");
+  export const NotDefined: MessageKey = new MessageKey("DomainRoleMessage", "NotDefined");
+  export const ManagerOrResponsible: MessageKey = new MessageKey("DomainRoleMessage", "ManagerOrResponsible");
 }
 
 export namespace DomainRoleOperation {
@@ -157,6 +139,9 @@ export namespace ExternalProjectMemberOperation {
   export const Delete : Operations.DeleteSymbol<ExternalMemberEntity> = registerSymbol("Operation", "ExternalProjectMemberOperation.Delete");
 }
 
+export interface ICreateTask extends Entities.Entity {
+}
+
 export interface IDomainEntity extends Entities.Entity {
   averageDailyRate: number;
   state: DomainState;
@@ -189,7 +174,6 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   company: Entities.Lite<CompanyEntity> | null;
   position: Entities.Lite<ProjectPositionEntity> | null;
   onlyForAccess: boolean;
-  hideInMyWork: boolean;
   dontDeleteOnSync: boolean;
 }
 
@@ -311,6 +295,7 @@ export namespace PortfolioOperation {
 export namespace PortfolioQuery {
   export const PortfolioProjectStatusReports: QueryKey = new QueryKey("PortfolioQuery", "PortfolioProjectStatusReports");
   export const Domains: QueryKey = new QueryKey("PortfolioQuery", "Domains");
+  export const DomainChildren: QueryKey = new QueryKey("PortfolioQuery", "DomainChildren");
 }
 
 export const PortfolioSteeringCommitteeMemberEmbedded: Type<PortfolioSteeringCommitteeMemberEmbedded> = new Type<PortfolioSteeringCommitteeMemberEmbedded>("PortfolioSteeringCommitteeMemberEmbedded");

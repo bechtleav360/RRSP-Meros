@@ -12,9 +12,7 @@ public class DomainRoleEntity : Entity
     public string Name { get; set; }
 
     public DomainLevel Level { get; set; }
-    public bool IsSteeringCommittee { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
-
     public AccessLevel Project { get; set; }
     public AccessLevel Member { get; set; }
 
@@ -86,8 +84,6 @@ public class MemberEntity : Entity, IDomainMember
     public Lite<ProjectPositionEntity>? Position { get; set; }
 
     public bool OnlyForAccess { get; set; }
-
-    public bool HideInMyWork { get; set; }
 
     [Description("Don't delete on Sync")]
     public bool DontDeleteOnSync { get; set; }
@@ -205,7 +201,9 @@ public enum DomainRoleMessage
     NotSupportedFor0,
     [Description("Affects: {0}")]
     Affects0,
-    ReportingParents
+    ReportingParents,
+    NotDefined,
+    ManagerOrResponsible,
 }
 
 public class MissingMembersModel : ModelEntity

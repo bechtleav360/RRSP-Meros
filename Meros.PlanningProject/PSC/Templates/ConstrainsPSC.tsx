@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { AutoLine, CheckboxLine, EntityLine } from '@framework/Lines'
-import { useAPIWithReload } from '@framework/Hooks'
+import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
@@ -12,6 +12,7 @@ import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 
 export default function ConstrainstPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
+  const forceUpdate = useForceUpdate();
 
   var hasWriteAccess = React.useMemo(() => ConstraintEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
@@ -89,8 +90,8 @@ export default function ConstrainstPSC(p: { domain: Lite<IDomainEntity>, innerRe
             <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.domain} />
           </div>
           <div className="col-sm-4">
-            <AutoLine ctx={ctx.subCtx(g => g.eventDate)} />
-            <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} readOnly={ctx.value.eventDate == null ? true : undefined} inlineCheckbox='block' />
+            <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} inlineCheckbox='block' onChange={forceUpdate}
+              helpText={ctx.value.isEvent && <AutoLine ctx={ctx.subCtx(g => g.eventDate, { formGroupStyle: 'None' })} />} />            
           </div>
         </div>
         <HtmlEditorLine ctx={ctx.subCtx(g => g.description)}

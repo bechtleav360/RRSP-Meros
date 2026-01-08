@@ -6,7 +6,7 @@ using Signum.Files;
 namespace Meros.Protocol;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProtocolPointEntity : Entity
+public class ProtocolPointEntity : Entity, ICreateTask
 {
     static ProtocolPointEntity()
     {
@@ -53,8 +53,11 @@ public class ProtocolPointEntity : Entity
     public bool Print { get; set; }
 
     public ProtocolPointState State { get; set; }
-    
+
     public Lite<ProtocolPointEntity>? Previous { get; set; }
+
+    [Index]
+    public Guid ChainId { get; set; }
 
     public bool Confluence { get; set; }
 
@@ -151,7 +154,7 @@ public class ProtocolPointTypeEntity : Entity
     public bool IsDefault { get; set; }
 
     public bool RequiresDate { get; set; }
-
+    
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Name}");
 }

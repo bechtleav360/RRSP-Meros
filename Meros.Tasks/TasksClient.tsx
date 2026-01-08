@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { DateTime } from 'luxon'
-import { ajaxPost, ajaxGet, ServiceError } from '@framework/Services';
+import { ajaxPost, ajaxGet } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Constructor } from '@framework/Constructor'
@@ -9,16 +9,16 @@ import { Operations, EntityOperationSettings, EntityOperationGroup } from '@fram
 import {
   BoardEntity, TaskEntity, ColumnEntity, LabelEntity, NotificationType, AttachmentType, TaskOperation, 
   TaskRelationshipType, LabelTypeEntity, TaskMessage, BoardOperation, ColumnOperation, SyncIntegrationEmbedded,
-  LabelOperation, TaskState, CommentEntity, SynchronizationEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
+  LabelOperation, TaskState, CommentEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
   CommentAlert, LabelState, BoardState, TaskPriority, DueDateState, DynamicTaskScriptEntity, DynamicTaskScriptEval,
-  LabelLiteModel, DomainTaskMixin, ProjectWorkingOperation,
+  LabelLiteModel, 
   DomainRoleTaskMixin, 
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
-import { Lite, Entity, toLite, getToString, SearchMessage, EntityPack, registerToString, getMixin, liteKey } from '@framework/Signum.Entities';
+import { Lite, Entity, toLite, getToString, SearchMessage, registerToString, liteKey } from '@framework/Signum.Entities';
 import { FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { QuickLink, QuickLinkClient, QuickLinkContext, QuickLinkLink, QuickLinkGroup } from '@framework/QuickLinkClient';
+import { QuickLinkClient, QuickLinkLink, QuickLinkGroup } from '@framework/QuickLinkClient';
 import SelectorModal from '@framework/SelectorModal';
 import MessageModal from '@framework/Modals/MessageModal';
 import { symbolNiceName } from '@framework/Reflection';
@@ -32,11 +32,8 @@ import { Color } from '@framework/Basics/Color';
 import { TaskHtmlViewer } from './Templates/TaskHtmlEditor';
 import * as Widgets from '@framework/Frames/Widgets';
 import WorkingNotificationConfigWidget from './Templates/WorkingNotificationConfigWidget';
-import { findIconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ProjectClient, SyncTypeIcon } from '../Meros.Project/ProjectClient'
-import { AccessTokenEntity, IDomainEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
-import { ProgressModal } from './Templates/ProgressModal';
-import { classes } from '@framework/Globals';
+import { IDomainEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 
@@ -84,7 +81,6 @@ export namespace TasksClient {
         return lite.EntityType;
       }
     }));
-    Navigator.addSettings(new EntitySettings(SyncIntegrationEmbedded, t => import('./Templates/SyncIntegration')));
 
     Navigator.addSettings(new EntitySettings(DynamicTaskScriptEntity, t => import('./Templates/DynamicTaskScript')));
     Constructor.registerConstructor(DynamicTaskScriptEntity, props => DynamicTaskScriptEntity.New({
@@ -138,12 +134,6 @@ export namespace TasksClient {
 
       return undefined;
     });
-
-    Finder.registerPropertyFormatter(AccessTokenEntity.tryPropertyRoute(s => s.accessTokenType), new Finder.CellFormatter((a, ctx) => {
-      if (!a)
-        return undefined;
-      return (<span > <SyncTypeIcon syncType={getToString(a)} /> {getToString(a)} </span>);
-    }, false));
 
     var boardGroup: QuickLinkGroup = {
       color: "info",
@@ -203,12 +193,11 @@ export namespace TasksClient {
       title: TaskMessage.ProjectForNewTask.niceToString(),
       message: TaskMessage.PleaseSelectTheProjectForTheNewTask.niceToString(),
     }))
-      .then(p => p && API.firstColumn(p).then(col => TaskEntity.New({
-        state: "Active",
+      .then(p => p && TaskEntity.New({
+        state: "Open",
         domain: p,
-        column: col,
         ...props
-      }))));
+      })));
   
     Operations.addSettings(new EntityOperationSettings(BoardOperation.Discard, {
       hideOnCanExecute: true,
@@ -333,7 +322,7 @@ export namespace TasksClient {
         .then(alt => alt && eoc.defaultClick(alt)),
     }));
   
-    Operations.addSettings(new EntityOperationSettings(TaskOperation.ArchiveDiscard, {
+    Operations.addSettings(new EntityOperationSettings(TaskOperation.Reject, {
       hideOnCanExecute: true,
       color: "warning",
     }));
@@ -446,7 +435,8 @@ export namespace TasksClient {
         {
           pinned: { label: () => TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 3 },
           token: TaskEntity.token(a => a.state),
-          value: TaskState.value("Active"),
+          operation: 'IsIn',
+          value: [TaskState.value("Open"), TaskState.value('InProgress')],
         }
       ],
       hiddenColumns: [
@@ -480,10 +470,8 @@ export namespace TasksClient {
       }
     }));
   
-   
-
     function findColumn(project: Lite<IDomainEntity>) {
-      return Finder.find({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.domain), value: project }] });
+      return Finder.find({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(a => a.board.entity!.domain), value: project }] });
     }
   
     taskCardElements.clear();
@@ -517,8 +505,8 @@ export namespace TasksClient {
       ti =>
         ti.subTasks.length > 0 &&
         <li className={"text-warning"} title={TaskMessage.ChildTasks.niceToString()} >
-          <FontAwesomeIcon aria-hidden={true} icon="clipboard-check" /> <span>
-            {ti.subTasks.filter(a => a.state == "ArchivedDone" || a.inDoneColumn).length} / {ti.subTasks.filter(a => a.state == "Active" || a.state == "ArchivedDone").length}
+            <FontAwesomeIcon aria-hidden={true} icon="clipboard-check" /> <span>
+              {ti.subTasks.filter(a => a.state == "ArchivedDone" || a.inDoneColumn).length} / {ti.subTasks.filter(a => a.state != "Rejected").length}
           </span>
         </li >
     );
@@ -538,7 +526,7 @@ export namespace TasksClient {
       count: 10,
       requiresInitialLoad: true,
       customRenderItem: (row, table, hl) => {
-        var closed = row.columns[1] != TaskState.value('Active');
+        var closed = row.columns[1] != TaskState.value('Open') && row.columns[1] != TaskState.value('InProgress');
         return (
           <span style={{ wordBreak: "break-all", color: closed ? '#bbb' : undefined }} title={getToString(row.entity) + " (" + getToString(row.columns[0] as Lite<ProjectEntity>) + ")"}>
             <u>{hl.highlight(getToString(row.entity)!.before(" - "))}</u>{" "}
@@ -602,20 +590,11 @@ export namespace TasksClient {
     export function historyInfo(taskId: string): Promise<HistoryInfoUnion[]> {
       return ajaxGet({ url: "/api/historyinfo/" + taskId });
     }
-
-    export function firstColumn(proj: Lite<IDomainEntity>): Promise<ColumnEntity> {
-      return ajaxPost({ url: "/api/firstColumn" }, proj);
-    }
   
     export function getWorkItemTypes(projectId: string | number): Promise<string[]> {
       return ajaxGet({ url: `/api/getWorkItemTypes?` + QueryString.stringify({ projectId }) });
     }
-  
-  
-    export function cancelSync(projectId: string | number): Promise<boolean> {
-      return ajaxPost({ url: `/api/cancelSync?` + QueryString.stringify({ projectId }) }, null);
-    }
-  
+   
     export function workingNotificationConfig(target: Lite<TaskEntity | ColumnEntity>): Promise<WorkingNotificationResult> {
       return ajaxPost({ url: `/api/workingNotificationConfig` }, target);
     }
@@ -686,6 +665,7 @@ export namespace TasksClient {
     priority?: TaskPriority;
     taskTicks: number;
     assignedToTicks?: number;
+    createdFrom?: Lite<Entity>;
     hashCode: number; //Calculated
   }
   
@@ -717,6 +697,7 @@ export namespace TasksClient {
     columns: Array<ColumnInfo>;
     complexTaskCreate: boolean;
     hidePriority: boolean;
+    taskPool: Array<TaskInfo>;
   }
   
   
@@ -728,9 +709,12 @@ export namespace TasksClient {
     export function tfsCommits(request: TFSCommitsRequest, signal: AbortSignal): Promise<TFSGitCommit[]> {
       return ajaxPost({ url: `/api/tfsCommits`, signal }, request);
     }
-  
   }
-  
+
+
+  export const TaskTypeIcon: { [createdFromType: string]: React.ReactNode } = {};
+
+
   export interface TFSProjects {
     emailAddress: string;
     projectGuids: { [guid: string]: number };
