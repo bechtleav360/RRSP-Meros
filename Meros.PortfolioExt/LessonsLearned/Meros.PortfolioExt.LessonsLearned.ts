@@ -13,7 +13,7 @@ import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 
 export namespace LessonsLearnedCondition {
   export const EveryOne : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "LessonsLearnedCondition.EveryOne");
-  export const Members : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "LessonsLearnedCondition.Members");
+  export const Private : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "LessonsLearnedCondition.Private");
   export const OnlyMe : Rules.TypeConditionSymbol = registerSymbol("TypeCondition", "LessonsLearnedCondition.OnlyMe");
 }
 
@@ -44,6 +44,5 @@ export type LessonsLearnedType =
 export const LessonsLearnedVisibility: EnumType<LessonsLearnedVisibility> = new EnumType<LessonsLearnedVisibility>("LessonsLearnedVisibility");
 export type LessonsLearnedVisibility =
   "ForMe" |
-  "ForCurrentMembers" |
   "ForEveryOne";
 
