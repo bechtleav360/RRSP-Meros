@@ -3,6 +3,7 @@ import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Line
 import { DomainRoleEntity, DomainRoleMessage } from '../Meros.Project';
 import { useAPI, useForceUpdate } from '../../../Framework/Signum/React/Hooks';
 import { DomainRoleOptions, ProjectClient } from '../ProjectClient';
+import { TypeAllowedBasic } from '../../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
 
 export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -34,6 +35,13 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
           .filter(([pr, a]) => a.isCompatible(ctx.value))
           .map(([pr, a]) => React.cloneElement(a.render(ctx, accessLevelData), { key: pr }))
         }
+      </fieldset>
+      <fieldset>
+        <legend>{DomainRoleMessage.AccessLevelLegend.niceToString()}:</legend>
+        {TypeAllowedBasic.niceToString("None")}: {TypeAllowedBasic.niceToString("None")[0]}<br/>
+        {TypeAllowedBasic.niceToString("Read")}: {TypeAllowedBasic.niceToString("Read")[0]}<br />
+        {TypeAllowedBasic.niceToString("Write")}: {TypeAllowedBasic.niceToString("Write")[0]}<br />
+        {DomainRoleMessage.NotDefined.niceToString()}: ND<br />
       </fieldset>
     </div>
   );

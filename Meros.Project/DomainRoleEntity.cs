@@ -204,6 +204,7 @@ public enum DomainRoleMessage
     ReportingParents,
     NotDefined,
     ManagerOrResponsible,
+    AccessLevelLegend,
 }
 
 public class MissingMembersModel : ModelEntity
