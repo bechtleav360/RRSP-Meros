@@ -182,6 +182,35 @@
     <Member Name="DisplayName" Description="Anzeigename" />
     <Member Name="Key" Description="Schlüssel" />
   </Type>
+  <Type Name="LessonsLearnedCondition">
+    <Member Name="EveryOne" Description="Jeder einzelne" />
+    <Member Name="Members" Description="Mitglieder" />
+    <Member Name="OnlyMe" Description="Nur ich" />
+  </Type>
+  <Type Name="LessonsLearnedEntity" Description="Lessons learned" Gender="n">
+    <Member Name="CreatedBy" Description="Erstellt von" />
+    <Member Name="Description" Description="Beschreibung" />
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Resolution" Description="Auflösung" />
+    <Member Name="Title" Description="Titel" />
+    <Member Name="Type" Description="Typ" />
+    <Member Name="Visibility" Description="Sichtbarkeit" />
+  </Type>
+  <Type Name="LessonsLearnedOperation">
+    <Member Name="CreateTaskFromLessonLearned" Description="Erstelle Aufgabe aus Lessons Learned" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="LessonsLearnedType" Description="Lessons learned Typ">
+    <Member Name="BestPractice" Description="Best Practice" />
+    <Member Name="Problem" Description="Problem" />
+    <Member Name="Suggestion" Description="Vorschlag" />
+  </Type>
+  <Type Name="LessonsLearnedVisibility" Description="Lessons learned Sichtbarkeit">
+    <Member Name="ForCurrentMembers" Description="Für aktuelle Mitglieder" />
+    <Member Name="ForEveryOne" Description="Für jeden einzelnen" />
+    <Member Name="ForMe" Description="Für mich" />
+  </Type>
   <Type Name="MemberResponsibilityEntity" Description="Verantwortung der Mitglieder" PluralDescription="Verantwortlichkeiten der Mitglieder" Gender="f">
     <Member Name="Member" Description="Mitglied" />
     <Member Name="Responsibility" Description="Verantwortung" />
@@ -393,7 +422,6 @@
     <Member Name="Approve" Description="Genehmigen" />
     <Member Name="Decline" Description="Ablehnen" />
     <Member Name="Delete" Description="Löschen" />
-    <Member Name="PrioritzeProjects" Description="Projekte priorisieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ReportingParentQuery">
