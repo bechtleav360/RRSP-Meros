@@ -75,6 +75,12 @@ public enum PlanningRoleMessage
     [Description("Requires at least {0} persons")]
     RequiresAtLeast0Persons,
     AllocatedCapacityOverwritesCapacityPerWeek,
+
+    //MarkdownLine
+    [Description("{0} is currently editable")]
+    _0IsCurrentlyEditable,
+    [Description("{0} is currently viewable only")]
+    _0IsCurrentlyViewableOnly,
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

@@ -7,6 +7,7 @@ import { TextAreaLineProps } from '../../../../Framework/Signum/React/Lines/Text
 import { AutoLine } from '../../../../Framework/Signum/React/Lines/AutoLine';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
+import { PlanningRoleMessage } from '../Meros.PlanningProject.Base';
 
 export interface MarkdownLineProps extends TextAreaLineProps {
   markdownOption?: Options;
@@ -19,7 +20,7 @@ export default function MarkdownLine({ ctx, markdownOption, readOnly, ...p }: Ma
     <ErrorBoundary>
       <div>
         <label>{ctx.niceName()}
-          <LinkButton className='ms-1' title={ctx.niceName()}
+          <LinkButton className='ms-1' title={!preview ? PlanningRoleMessage._0IsCurrentlyEditable.niceToString(ctx.niceName()) : PlanningRoleMessage._0IsCurrentlyViewableOnly.niceToString(ctx.niceName())}
             onClick={e => {
               setPreview(a => !a);
             }}>
