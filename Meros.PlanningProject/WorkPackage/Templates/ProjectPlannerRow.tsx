@@ -524,8 +524,8 @@ export function DateInput({ ctx, onChange, readOnly, errors, minDate, maxDate, r
   React.useEffect(() => {
     if (date) {
       var d = DateTime.fromFormat(date, format, { zone: 'utc' });
-      var mind = minDate ? DateTime.fromISO(minDate, { zone: 'utc' }).startOf('day') : undefined;
-      var maxd = maxDate ? DateTime.fromISO(maxDate, { zone: 'utc' }).startOf('day') : undefined;
+      var mind = DateTime.fromISO(minDate ?? '2000-01-03', { zone: 'utc' }).startOf('day');
+      var maxd = DateTime.fromISO(maxDate ?? '3000-12-31', { zone: 'utc' }).startOf('day');
       if (!d.isValid || d.weekday > 5)
         setDateError(`${WorkPackageMessage.DateIsInvalid.niceToString()} ${!d.isValid ? '' : ': ' + d.toFormat('DDDD')}`);
       else if (mind && d.startOf('day') < mind)
