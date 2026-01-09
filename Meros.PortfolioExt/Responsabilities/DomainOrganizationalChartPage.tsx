@@ -122,7 +122,7 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
       <DragDropContext onDragEnd={handleDragEnd}>
         <div className="row">
           <div className="col-sm-2">
-            <div className='card rounded p-2 sticky-top'>
+            <div className='card rounded p-2 member-card-position'>
               <span><FontAwesomeIcon icon='users' /> <strong className='ms-2'>{MemberEntity.nicePluralName()}</strong></span>
               <Droppable droppableId="members">
                 {(provided) => (

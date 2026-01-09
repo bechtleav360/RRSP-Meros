@@ -28,6 +28,11 @@
 .dom-resp-member.dragging {
     opacity: 0.5;
 }
+.member-card-position {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
 
 .dom-resp-member-name {
     font-size: 0.875rem;
