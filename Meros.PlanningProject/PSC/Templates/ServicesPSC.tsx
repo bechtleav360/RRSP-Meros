@@ -11,7 +11,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
 import { PlanningRoleEntity } from '../../Base/Meros.PlanningProject.Base'
-import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
+import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 
 export default function ServicesPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -49,7 +49,7 @@ export default function ServicesPSC(p: { domain: Lite<IDomainEntity>, innerRef?:
   }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => nodeHasChanges(a.node)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)

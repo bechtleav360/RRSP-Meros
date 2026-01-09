@@ -25,9 +25,10 @@ import GoalsCustomMessage, { ActiveGoalsCounter } from './Templates/GoalsCustomM
 import { Finder } from '../../../Framework/Signum/React/Finder';
 import { useAPI } from '../../../Framework/Signum/React/Hooks';
 import { DomainRoleOptions } from '../../Meros.Project/ProjectClient';
+import { Constructor } from '../../../Framework/Signum/React/Constructor';
+import { DateTime } from 'luxon'
 
 export namespace PSCClient {
-
 
   export function start(options: { routes: RouteObject[] }): void {
 
@@ -90,6 +91,8 @@ export namespace PSCClient {
     Operations.addSettings(new EntityOperationSettings(ChangeRequestOperation.Move, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ChangeRequestOperation.Save, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ChangeRequestOperation.Delete, { isVisible: e => false }));
+
+    Constructor.registerConstructor(RequirementEntity, props => RequirementEntity.New({ inOut: 'IN', creationDate: DateTime.now().toISO(), ...props }));
 
     Navigator.getSettings(RiskEntity)!.overrideView((rep) => {
       var ar = getMixin(rep.ctx.value, RiskAssumptionMixin);

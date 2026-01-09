@@ -7,7 +7,7 @@ import { IDomainEntity, ProjectMessage } from '../../../Meros.Project/Meros.Proj
 import { ChangeRequestMessage, ChangeRequestCommentEntity, ChangeRequestEntity, ChangeRequestOperation } from '../Meros.PlanningProject.PSC'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
+import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
 import { Constructor } from '../../../../Framework/Signum/React/Constructor'
 import { FileLine, MultiFileLine } from '../../../../Framework/Extensions/Signum.Files/Files'
 import { Operations } from '../../../../Framework/Signum/React/Operations'
@@ -57,7 +57,7 @@ export default function ChangeRequestsPSC(p: { domain: Lite<IDomainEntity>, inne
   }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => nodeHasChanges(a.node)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)

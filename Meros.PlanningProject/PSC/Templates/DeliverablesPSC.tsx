@@ -11,7 +11,7 @@ import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/H
 import PSCModal from './PSCModal'
 import DeliverablesChart from './DeliverablesChart'
 import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
-import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
+import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
 import { softCast } from '../../../../Framework/Signum/React/Globals'
 import { SearchValueLine } from '@framework/Search';
 import { ProjectWorkPackageEntity } from '../../WorkPackage/Meros.PlanningProject.WorkPackage';
@@ -50,7 +50,7 @@ export default function DeliverablesPSC(p: { domain: Lite<IDomainEntity>, innerR
   }), [p.domain], { avoidReset: true });
 
   React.useImperativeHandle(p.innerRef, () => ({
-    entityHasChanges: () => nodes?.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)) ? true : undefined
+    entityHasChanges: () => nodes?.some(a => nodeHasChanges(a.node)) ? true : undefined
   }), [p.innerRef, nodes]);
 
   if (nodes === undefined)

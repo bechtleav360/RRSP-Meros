@@ -14,13 +14,15 @@ import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorizatio
 import * as AppContext from '@framework/AppContext'
 import { PSCClient, CollaboratedUsers, isLockedByUser, handleDelete, errorMsg, isReadOnly } from '../PSCClient'
 import { SmallProfilePhoto } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto'
-import { ValidationError } from '../../../../Framework/Signum/React/Services'
+import { ValidationError, WebApiHttpError } from '../../../../Framework/Signum/React/Services'
 import { DomUtils, classes } from '../../../../Framework/Signum/React/Globals'
 import './PSCEditor.css'
 import { KeyNames } from '../../../../Framework/Signum/React/Components'
 import { AutoFocus } from '../../../../Framework/Signum/React/Components/AutoFocus'
 import { ValidationErrors } from '../../../../Framework/Signum/React/Frames/ValidationErrors'
 import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton'
+import ErrorModal from '../../../../Framework/Signum/React/Modals/ErrorModal'
+import { Constructor } from '../../../../Framework/Signum/React/Constructor'
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -87,8 +89,8 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   const [connections, reloadConnections] = useAPIWithReload(() => signalRConnection && signalRConnection.state == HubConnectionState.Connected ?
     signalRConnection?.invoke<PSCClient.PSCConnection[]>("GetConnections", hubKey) : null, [signalRConnection?.state, hubKey], { avoidReset: true });
 
-  useBeforeUnload(p.nodes.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)));
-  useLooseChanges(p.nodes.some(a => (a.node.saving == "error" || a.node.saving instanceof Promise)));
+  useBeforeUnload(p.nodes.some(a => nodeHasChanges(a.node)));
+  useLooseChanges(p.nodes.some(a => nodeHasChanges(a.node)));
 
   useSignalRGroup(signalRConnection, {
     enterGroup: co => co.send("EnterPSC", hubKey, user),
@@ -148,20 +150,24 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
 
     if (node.isNew || GraphExplorer.hasChanges(cloned)) {
       node.saving = Operations.API.executeEntity(cloned, ni.newMode == 'sibling' ? p.createSiblingOperationKey : p.saveOperationKey,
-          ni.newMode == 'sibling' ? toLite(ni.source!.node, ni.source!.node.isNew) : null).then(g => {
-        p.nodes.filter(n => n.source && is(n.source.node, node)).forEach(n => n.source!.node = g.entity as T);
-            node.saving = "saved";
-        forceUpdate();
-        if (lite.id) {
-          signalRConnection?.send("RemoveLock", hubKey, lite);
-        }
-      }, error => {
-        if (error instanceof ValidationError) {
-          GraphExplorer.setModelState(node, error.modelState, "");
-        }
-        node.saving = "error";
-        forceUpdate();
-      });
+        ni.newMode == 'sibling' ? toLite(ni.source!.node, ni.source!.node.isNew) : null).then(g => {
+          p.nodes.filter(n => n.source && is(n.source.node, node)).forEach(n => n.source!.node = g.entity as T);
+          node.saving = "saved";
+          forceUpdate();
+          if (lite.id) {
+            signalRConnection?.send("RemoveLock", hubKey, lite);
+          }
+        }, error => {
+          if (error instanceof ValidationError) {
+            GraphExplorer.setModelState(node, error.modelState, "");
+          }
+          else {
+            ErrorModal.showErrorModal(error);
+          }
+
+          node.saving = "error";
+          forceUpdate();
+        });
     } else {
       if (node.modified)
         node.modified = false;
@@ -459,8 +465,11 @@ function NodeWithChildren<T extends IProjectScope>(p: {
               <AutoFocus disabled={!is(node, p.focusedNode)}>
                 <AutoLine ctx={ctx.subCtx(g => g.title)} 
                   valueHtmlAttributes={{
-                    style: { cursor: ctx.readOnly ? 'not-allowed' : undefined },
-                    onKeyDown: key => {
+                    style: {
+                      cursor: ctx.readOnly ? 'not-allowed' : undefined,
+                      border: node.saving == 'error' ? '1px solid red' : undefined,
+                    },
+                    onKeyDown: async key => {
                       if (key.key == KeyNames.esc && nodeInfo.newMode != null) {
                         key.preventDefault();
                         key.stopPropagation();
@@ -475,7 +484,9 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                           p.onSaveAndRemoveLock(nodeInfo);
                         }
                         else if (!node.isNew || nodeInfo.source != null) {
-                          var newSibling = p.parentProps.type.New({ domain: node.domain, parent: node.parent } as T);
+                          var newSibling = await Constructor.construct<T>(p.parentProps.type, { domain: node.domain, parent: node.parent } as T);
+                          if (!newSibling)
+                            throw "Error in new siblings";
                           nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
                           p.onFocus(newSibling);
                         }
@@ -498,11 +509,14 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                 ><FontAwesomeIcon icon="arrows-up-down-left-right" title={EntityControlMessage.Move.niceToString()} /></div>
               </div>
               <div className='ms-1 text-center'>
-                <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={async e => {
                   e.preventDefault();
                   if (!expanded)
                     setExpanded(true);
-                  var child = p.parentProps.type.New({ domain: node.domain, parent: toLite(node) as Lite<IProjectScope> } as T);
+                  var child = await Constructor.construct(p.parentProps.type, { domain: node.domain, parent: toLite(node) as Lite<IProjectScope> } as T);
+                  console.log(child);
+                  if (!child)
+                    throw "Error in new child";
                   var lastChild = nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
                   var newChildIndex = (lastChild ? nodes.indexOf(lastChild) : index) + 1;
                   nodes.insertAt(newChildIndex, { node: child, source: nodeInfo, newMode: 'child' });
@@ -607,4 +621,8 @@ export function applyOldData<T extends IProjectScope>(nodeInfoList: NodeInfo<T>[
       nodeInfoList.insertAt(index + 1, prevChild);
   }
   return nodeInfoList;
+}
+
+export function nodeHasChanges<T extends IProjectScope>(node: T): boolean {
+  return node.isNew ? node.title != null : (node.saving == "error" || node.saving instanceof Promise);
 }
