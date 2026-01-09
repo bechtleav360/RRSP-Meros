@@ -9,7 +9,7 @@ using System.Text;
 namespace Meros.PortfolioExt.LessonsLearned;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-[PluralDescription("Lessons learned")]
+[Description("Lessons Learned"), PluralDescription("Lessons Learned")]
 public class LessonsLearnedEntity : Entity
 {
     [NotNullValidator(Disabled =true)]

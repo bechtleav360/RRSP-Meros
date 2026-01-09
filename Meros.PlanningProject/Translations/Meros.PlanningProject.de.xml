@@ -389,6 +389,8 @@
     <Member Name="Users" Description="Benutzer" />
   </Type>
   <Type Name="PlanningRoleMessage">
+    <Member Name="_0IsCurrentlyEditable" Description="{0} ist derzeit bearbeitbar" />
+    <Member Name="_0IsCurrentlyViewableOnly" Description="{0} ist derzeit nur einsehbar" />
     <Member Name="AllocatedCapacityOverwritesCapacityPerWeek" Description="Zugewiesene Kapazität überschreibt Kapazität pro Woche" />
     <Member Name="RequiresAtLeast0Persons" Description="Benötigt mindestens {0} Personen" />
   </Type>
@@ -483,7 +485,7 @@
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="IssueKey" Description="Ausgabeschlüssel" />
-    <Member Name="Milestone" Description="Meilenstein" />
+    <Member Name="Milestone" Description="Ecktermin" />
     <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
@@ -553,7 +555,6 @@
     <Member Name="Expand" Description="Expandieren" />
     <Member Name="ExpandLevel0" Description="Ebene {0} erweitern " />
     <Member Name="ExportToExcel" Description="Als Excel exportieren" />
-    <Member Name="Goals" Description="Ziele" />
     <Member Name="Hide" Description="Verstecken" />
     <Member Name="HideDetail" Description="Detail ausblenden" />
     <Member Name="Id0InFollowingRowsIsRepeated1" Description="Die Id {0} wird in den folgenden Zeilen wiederholt. {1}" />
@@ -808,6 +809,7 @@
     <Member Name="Days" Description="Tage" />
     <Member Name="DoYouWantDependentWorkPackagesToBeMovedByTheSameAmount" Description="Möchten Sie, dass abhängige Arbeitspakete um denselben Betrag verschoben werden?" />
     <Member Name="Duration" Description="Dauer (Wochen)" />
+    <Member Name="EndDateCanNotBeAfter3000" Description="Das Enddatum darf nicht nach 3000 liegen" />
     <Member Name="EndDateWithBuffer0" Description="Enddatum mit Puffer ({0})" />
     <Member Name="ErrorEndDateCanNotBeSmallerThan0" Description="Fehler: Enddatum kann nicht kleiner als {0} sein" />
     <Member Name="ErrorEndDateIsBiggerThanPlanEndDate0" Description="Fehler: Enddatum ist größer als Planenddatum {0}" />
@@ -851,6 +853,7 @@
     <Member Name="SecondRenderMode" Description="Zweiter Rendermodus" />
     <Member Name="SelectSyncSource" Description="Sync-Quelle auswählen" />
     <Member Name="Sprint0From1To2" Description="Sprint {0} von {1} nach {2}" />
+    <Member Name="StartDateCanNotBeBefore2000" Description="Startdatum darf nicht vor 2000 liegen" />
     <Member Name="Summary" Description="Zusammenfassung" />
     <Member Name="TFSProjectSettingsErrorCustomField0InWorkItemType1NotFound" Description="TFS Projekteinstellungen Fehler: Benutzerdefiniertes Feld {0} in Arbeitsaufgabe Typ {1} nicht gefunden." />
     <Member Name="TFSSettingInSyncConfigurationIsEmpty" Description="TFS-Einstellung in der Sync-Konfiguration ist leer" />
@@ -879,7 +882,7 @@
     <Member Name="WorkPackageTemplateNotFound" Description="Arbeitspaketvorlage nicht gefunden" />
     <Member Name="WorkPackageTypeIsNotDefined0" Description="Der Arbeitspakettyp ist nicht definiert. &#xA; {0} " />
     <Member Name="WorkPackageTypes0AreNotMappedIn1Settings2" Description="Arbeitspaket-Typen {0}, werden nicht in {1} abgebildet.&#xA; {2}" />
-    <Member Name="WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask" Description="Arbeitspaket (WP) Name mit Hierarchie (Projekt / Phase / Arbeitspaket (WP) / Meilenstein (MS) / User Story (US) / Aufgabe)" />
+    <Member Name="WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask" Description="Arbeitspaket (WP) Name mit Hierarchie (Projekt / Phase / Arbeitspaket (WP) / Ecktermin (MS) / User Story (US) / Aufgabe)" />
   </Type>
   <Type Name="WorkPackageStatus" Description="Status des Arbeitspakets">
     <Member Name="Done" Description="Fertig" />

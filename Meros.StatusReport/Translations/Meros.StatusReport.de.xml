@@ -21,9 +21,9 @@
   <Type Name="DomainStatusReportMixin">
     <Member Name="StatusReportEmailTemplate" Description="Statusbericht-E-Mail-Vorlage" />
   </Type>
-  <Type Name="MilestoneEmbedded" Description="Meilenstein">
+  <Type Name="MilestoneEmbedded" Description="Ecktermin">
     <Member Name="ActualDate" Description="Tatsächliches Datum" />
-    <Member Name="Milestone" Description="Meilenstein" />
+    <Member Name="Milestone" Description="Ecktermin" />
     <Member Name="TargetDate" Description="Zieldatum" />
   </Type>
   <Type Name="NextActivityEmbedded" Description="Nächste Aktivität">

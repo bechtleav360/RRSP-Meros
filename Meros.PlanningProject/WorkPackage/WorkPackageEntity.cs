@@ -42,6 +42,17 @@ public class ProjectPlanEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(StartDate) && StartDate.Year < 2000)
+            return WorkPackageMessage.StartDateCanNotBeBefore2000.NiceToString();
+
+        if (pi.Name == nameof(EndDate) && EndDate.Year > 3000)
+            return WorkPackageMessage.EndDateCanNotBeAfter3000.NiceToString();
+
+        return base.PropertyValidation(pi);
+    }
 }
 
 [AutoInit]
@@ -334,6 +345,8 @@ public enum WorkPackageMessage
     TotalItemsNeedingAttention,
     ItemsOnTrack, 
     ProgressFromPlanner,
+    StartDateCanNotBeBefore2000,
+    EndDateCanNotBeAfter3000
 }
 
 public class SavePlanModel : ModelEntity

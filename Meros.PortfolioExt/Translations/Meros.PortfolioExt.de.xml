@@ -184,10 +184,10 @@
   </Type>
   <Type Name="LessonsLearnedCondition">
     <Member Name="EveryOne" Description="Jeder einzelne" />
-    <Member Name="Members" Description="Mitglieder" />
     <Member Name="OnlyMe" Description="Nur ich" />
+    <Member Name="Private" Description="Privat" />
   </Type>
-  <Type Name="LessonsLearnedEntity" Description="Lessons learned" Gender="n">
+  <Type Name="LessonsLearnedEntity" Description="Lessons Learned" Gender="f">
     <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
@@ -201,13 +201,12 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="LessonsLearnedType" Description="Lessons learned Typ">
+  <Type Name="LessonsLearnedType" Description="Lessons Learned Typ">
     <Member Name="BestPractice" Description="Best Practice" />
     <Member Name="Problem" Description="Problem" />
     <Member Name="Suggestion" Description="Vorschlag" />
   </Type>
-  <Type Name="LessonsLearnedVisibility" Description="Lessons learned Sichtbarkeit">
-    <Member Name="ForCurrentMembers" Description="Für aktuelle Mitglieder" />
+  <Type Name="LessonsLearnedVisibility" Description="Lessons Learned Sichtbarkeit">
     <Member Name="ForEveryOne" Description="Für jeden einzelnen" />
     <Member Name="ForMe" Description="Für mich" />
   </Type>
@@ -429,7 +428,7 @@
     <Member Name="Programs" Description="Programme" />
   </Type>
   <Type Name="StatusReportExtraOperation">
-    <Member Name="AddMilestoneToProjectStatusReport" Description="Meilenstein zum Projektstatusbericht hinzufügen" />
+    <Member Name="AddMilestoneToProjectStatusReport" Description="Ecktermin zum Projektstatusbericht hinzufügen" />
     <Member Name="AddRiskToProjectStatusReport" Description="Risiko zum Projektstatusbericht hinzufügen" />
   </Type>
 </Translations>
