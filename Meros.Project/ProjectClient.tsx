@@ -612,7 +612,7 @@ export function AffectedTypes(p: { propHelp: ProjectClient.DomainRolePropertyHel
     .map(t => {
       var tab = p.access && t.accessMapping[p.access];
       var title = t.niceName + ": " + (tab ? TypeAllowedBasic.niceToString(tab) : DomainRoleMessage.NotDefined.niceToString());
-      return <span style={{ color: getColor(tab) }} title={title} aria-label={title}>{t.niceName}</span>;
+      return <span style={{ color: getColor(tab) }} title={title} aria-label={title}>{t.niceName}({tab ? TypeAllowedBasic.niceToString(tab)[0] : "ND"})</span>;
     })
     .joinHtml(", ");
 
