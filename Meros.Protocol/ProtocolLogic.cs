@@ -729,9 +729,10 @@ public static class ProtocolLogic
             new Execute(MeetingProtocolOperation.SendEmail)
             {
                 CanExecute = (pr) => pr.GeneratedFile == null ? ProtocolMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
+                    pr.Domain.RetrieveFromCache().Mixin<DomainProtocolMixin>().EmailTemplate == null ||
                          pr.Domain.RetrieveFromCache().Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolInternalEmailTemplate == null || 
                             pr.Domain.RetrieveFromCache().Mixin<DomainProtocolMixin>().EmailTemplate!.MeetingProtocolExternalEmailTemplate == null ?
-                            ProtocolMessage.DomainEmailTemplateIsNotConfigured.NiceToString() : null,
+                                ProtocolMessage.DomainEmailTemplateIsNotConfigured.NiceToString() : null,
 
                 Execute = (pr, args) =>
                 {
