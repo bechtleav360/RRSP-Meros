@@ -27,7 +27,7 @@ export default function ProjectProjectCharter(p: { ctx: TypeContext<ProjectEntit
     <div>
       <div>
         <label><strong>{ProjectCharterMessage.Summary.niceToString()}</strong></label>
-        <div className='form-control form-control-sm' style={{ overflow: 'auto', maxHeight: 350 }}><Markdown>{projectCharter.projectSummary}</Markdown></div>
+        <div className='form-control form-control-sm' style={{ overflow: 'auto', maxHeight: 350, backgroundColor: 'var(--bs-secondary-bg)'}}><Markdown>{projectCharter.projectSummary}</Markdown></div>
       </div>
       <button type="button" className='btn btn-sm btn-outline-secondary mt-2' onClick={async e => {
         e.preventDefault();

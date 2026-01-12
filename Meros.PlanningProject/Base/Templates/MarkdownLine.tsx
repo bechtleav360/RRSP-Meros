@@ -20,7 +20,7 @@ export default function MarkdownLine({ ctx, markdownOption, readOnly, ...p }: Ma
     <ErrorBoundary>
       <div>
         <label>{ctx.niceName()}
-          <LinkButton className='ms-1' title={!preview ? PlanningRoleMessage._0IsCurrentlyEditable.niceToString(ctx.niceName()) : PlanningRoleMessage._0IsCurrentlyViewableOnly.niceToString(ctx.niceName())}
+          <LinkButton className='ms-1' title={!preview ? PlanningRoleMessage._0IsCurrentlyEditable?.niceToString(ctx.niceName()) : PlanningRoleMessage._0IsCurrentlyViewableOnly?.niceToString(ctx.niceName())}
             onClick={e => {
               setPreview(a => !a);
             }}>
