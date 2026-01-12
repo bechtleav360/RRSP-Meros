@@ -1003,9 +1003,7 @@ public static class ProtocolLogic
 
     public static SpreadSheet.Cell? CellByAddress(this WorksheetPart worksheetPart, string cellAddress)
     {
-        return worksheetPart.Worksheet.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
         return worksheetPart.Worksheet!.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
-        return worksheetPart.Worksheet?.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
     }
 
     public class MeetingProtocolHtmlModel
