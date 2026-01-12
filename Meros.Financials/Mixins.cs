@@ -17,22 +17,8 @@ public class DomainRoleFinancialMixin : MixinEntity
         var dr = (DomainRoleEntity)MainEntity;
 
         if (pi.Name == nameof(Financial) && Financial != AccessLevel.None)
-            return dr.CompatibleWith(pi, (ForecastEntity r) => r.Project);
+            return dr.CompatibleWith(pi, (RevenueEntity r) => r.Project);
 
         return base.PropertyValidation(pi);
     }
-}
-
-public class ProjectFinancialMixin : MixinEntity
-{
-    ProjectFinancialMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    [Format("p"), DecimalsValidator(4)]
-    public decimal BudgetReserve { get; set; } = 0.05m;
-
-    [Format("p"), DecimalsValidator(4)]
-    public decimal EmergencyReserve { get; set; } = 0.05m;
 }

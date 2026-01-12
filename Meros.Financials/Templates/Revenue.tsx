@@ -9,24 +9,26 @@ export default function Revenue(p: { ctx: TypeContext<RevenueEntity> }): React.J
       <AutoLine ctx={ctx.subCtx(a => a.project)} readOnly={ctx.value.project != null} />
 
       <div className="row">
-        <div className="col-sm-8">
-      <AutoLine ctx={ctx.subCtx(a => a.title)} />
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(a => a.title)} />
         </div>
-        <div className="col-sm-4">
+        <div className="col-sm-3">
+          <AutoLine ctx={ctx.subCtx(a => a.type)} />
+        </div>
+        <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(a => a.amount)} />
         </div>
     </div>
 
       <div className="row">
-        <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.year)} />
+        <div className="col-sm-3">
+          <AutoLine ctx={ctx.subCtx(a => a.financialYear)} />
         </div>
-        <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(a => a.chapter)} />
+        <div className="col-sm-3">
+          <AutoLine ctx={ctx.subCtx(a => a.cameralisticAllocation)} />
         </div>
-        <div className="col-sm-4 pt-3">
-          <CheckboxLine ctx={ctx.subCtx(a => a.isTransferable)} inlineCheckbox="block" />
-          <CheckboxLine ctx={ctx.subCtx(a => a.eUCoFounding)} inlineCheckbox="block" />
+        <div className="col-sm-3">
+          <AutoLine ctx={ctx.subCtx(a => a.status)} />
         </div>
       </div>
     </div>
