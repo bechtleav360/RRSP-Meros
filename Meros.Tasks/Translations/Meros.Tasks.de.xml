@@ -62,7 +62,7 @@
     <Member Name="NotBillableTasks" Description="Nicht fakturierbare Aufgaben" />
     <Member Name="Show" Description="Zeigen" />
     <Member Name="ShowOnlyBillableTasks" Description="Nur fakturierbare Aufgaben anzeigen" />
-    <Member Name="ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23" Description="Es gibt {0} als erledigt archivierte Aufgaben und {1} als verworfen archivierte Aufgaben{2} in {3}." />
+    <Member Name="ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23" Description="Es gibt {0} als erledigt archivierte Aufgaben und {1} als abgelehnt archivierte Aufgaben{2} in {3}." />
   </Type>
   <Type Name="BoardOperation">
     <Member Name="ArchiveTasksAndDeleteAll" Description="Aufgaben archivieren und alle" />
