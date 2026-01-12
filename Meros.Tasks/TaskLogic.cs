@@ -809,12 +809,12 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
         new Execute(TaskOperation.Reactivate)
         {
             FromStates = { TaskState.Rejected, TaskState.ArchivedDone },
-            ToStates = { TaskState.InProgress },
+            ToStates = { TaskState.Open, TaskState.InProgress, TaskState.Done },
             Execute = (t, args) =>
             {
-                t.State = TaskState.InProgress;
                 t.ArchivedOn = null;
                 t.Column = args.GetArg<Lite<ColumnEntity>>().RetrieveAndRemember();
+                t.State = t.Column.TaskState;
                 t.Order = (t.Column.InDB().SelectMany(a => a.Tasks()).Max(a => (decimal?)a.Order) ?? -1) + 1;
 
                 if (t.AssignedTo != null && !t.AssignedTo.Is(UserEntity.Current))

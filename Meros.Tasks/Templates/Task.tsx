@@ -48,9 +48,12 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
 
   const dueDateState = Finder.useInDB(p.ctx.value.dueDate == null ? null : p.ctx.value, TaskEntity.token(a => a.entity).expression<DueDateState>("DueDateState"), [p.ctx.value.ticks], { avoidReset: true });
 
-  const columns = Finder.useFetchLites({ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.board.entity!.domain), value: p.ctx.value.domain }] }, []);
+  const columns = useAPI(() => ctx.value.column && Finder.fetchLites({
+    queryName: ColumnEntity,
+    filterOptions: [{ token: ColumnEntity.token(c => c.board), value: p.ctx.value.column?.board }]
+  }), [p.ctx.value.column]);
 
-  var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Open" || p.ctx.value.state == 'InProgress' ? undefined : true});
+  var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Open" || p.ctx.value.state == 'InProgress' ? undefined : true });
 
   var ctx4 = ctx.subCtx({ labelColumns: 4 });
 
@@ -106,7 +109,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
           <Tabs id="appTabs">
             <Tab eventKey="basic" title="Basic" >
               <EntityLine ctx={ctx4.subCtx(t => t.domain)} readOnly={true} onChange={forceUpdate} />
-              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={!ctx.value.isNew} findOptions={{ queryName: ColumnEntity, filterOptions: [{ token: ColumnEntity.token(c => c.board.entity!.domain), value: ctx.value.domain }] }}
+              <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={true}
                 extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && <LinkButton className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
                   e.preventDefault();
                   var moveToColumn = await SelectorModal.chooseLite(ColumnEntity, columns);
@@ -119,21 +122,22 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                     Operations.API.executeLite(toLite(ctx.value), TaskOperation.Move, model)
                       .then(pack => pack && ctx.frame?.onReload(pack));
                   }
-                }}><FontAwesomeIcon aria-hidden={true} icon='arrows-left-right' /></LinkButton>]}
+                }}><FontAwesomeIcon aria-hidden={true} icon='arrows-left-right' /></LinkButton>
+                ]}
               />
               <AutoLine ctx={ctx4.subCtx(t => t.state)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<IDomainEntity[]>("Domains").any(), value: ctx.value.domain }] }} />
               {!hidePriority && <EnumLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon aria-hidden={true} icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
               <DateTimeLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : TasksClient.dueDateStateClass(dueDateState) }}
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
-              
+
             </Tab>
             {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
               <AutoLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.createdBy)} readOnly />
-            
+
               <AutoLine ctx={ctx4.subCtx(t => t.effort)} />
-          
+
               {!ctx.value.isNew && <TaskOwnerLogsCounter ctx={ctx4} />}
             </Tab>
             }
@@ -160,7 +164,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
             {TaskMessage.DropHere.niceToString()}
           </div>
           <div className="drop-uploading" style={{ display: "none" }}>
-          <img src="/Content/spinner.gif" alt={TaskMessage.Uploading.niceToString()} />
+            <img src="/Content/spinner.gif" alt={TaskMessage.Uploading.niceToString()} />
             {TaskMessage.Uploading.niceToString()}...
           </div>
           {
@@ -326,7 +330,7 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
           {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelatedTask}>
             <FontAwesomeIcon aria-hidden={true} icon="plus" /> {TaskEntity.nicePluralName()}
           </button>}
-            {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelationship}>
+          {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelationship}>
             <FontAwesomeIcon aria-hidden={true} icon="link" /> {TaskRelationshipEntity.nicePluralName()}
           </button>}
         </div>
