@@ -10,7 +10,7 @@ import { toLite } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 export default function ProjectProjectCharter(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | null {
-  const ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });
+  const ctx = p.ctx.subCtx({ labelColumns: 4 });
   const [version, updateVersion] = useVersion();
 
   const projectCharter = useAPI(() => Finder.fetchEntities({
@@ -27,7 +27,7 @@ export default function ProjectProjectCharter(p: { ctx: TypeContext<ProjectEntit
     <div>
       <div>
         <label><strong>{ProjectCharterMessage.Summary.niceToString()}</strong></label>
-        <div className='form-control form-control-sm' style={{ overflow: 'auto', maxHeight: 350, backgroundColor: ctx.readOnly ? 'var(--bs-secondary-bg)' : undefined }}><Markdown>{projectCharter.projectSummary}</Markdown></div>
+        <div className='form-control form-control-sm' style={{ overflow: 'auto', maxHeight: 350, backgroundColor: 'var(--bs-secondary-bg)'}}><Markdown>{projectCharter.projectSummary}</Markdown></div>
       </div>
       <button type="button" className='btn btn-sm btn-outline-secondary mt-2' onClick={async e => {
         e.preventDefault();
