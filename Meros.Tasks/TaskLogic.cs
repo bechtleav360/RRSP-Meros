@@ -31,7 +31,8 @@ public static class TaskLogic
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this UserEntity u) =>
-        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.State == TaskState.InProgress && t.Domain.Entity.State == DomainState.Active ));
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && 
+            (t.State == TaskState.InProgress || t.State == TaskState.Open) && t.Domain.Entity.State == DomainState.Active ));
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
