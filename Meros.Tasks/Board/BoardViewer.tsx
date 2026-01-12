@@ -194,7 +194,7 @@ export function BoardViewer(p: {
             />
           )}
           <div className='mb-2 row' style={{ flex: '0 0 40px', alignItems: 'center', marginLeft: 0, marginRight: 0 }}>
-            <div className="col-sm-2">
+            <div className="col-sm-4">
               <LinkButton href='#' title={showPool ? BoardMessage.Hide.niceToString() : BoardMessage.Show.niceToString()}
                 onClick={e => {
                   e.preventDefault();
