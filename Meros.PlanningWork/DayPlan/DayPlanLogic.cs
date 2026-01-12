@@ -442,7 +442,7 @@ public static class DayPlanLogic
 
                 worksheetPart.Worksheet.Append(rows.ToSheetDataWithIndexes());
                 worksheetPart.Worksheet.Save();
-                workbookPart.Workbook.Save();
+                workbookPart.Workbook!.Save();
             }
             return stream.ToArray();
         }
@@ -568,7 +568,7 @@ public static class DayPlanLogic
 
                 worksheetPart.Worksheet.Append(rows.ToSheetDataWithIndexes());
                 worksheetPart.Worksheet.Save();
-                workbookPart.Workbook.Save();
+                workbookPart.Workbook!.Save();
             }
             return stream.ToArray();
         }

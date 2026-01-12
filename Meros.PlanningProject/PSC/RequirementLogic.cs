@@ -122,7 +122,7 @@ public static class RequirementLogic
 
             WorksheetPart wsPart = document.GetWorksheetPartBySheetName(typeof(RequirementEntity).NicePluralName());
 
-            var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            var data = wsPart.Worksheet!.Descendants<SpreadSheet.SheetData>().Single();
 
             var rows = data.Descendants<SpreadSheet.Row>().ToList();
             if (rows.Count < 2)
