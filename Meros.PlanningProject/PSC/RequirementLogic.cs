@@ -120,7 +120,11 @@ public static class RequirementLogic
         {
             WorkbookPart workbookPart = document.WorkbookPart!;
 
-            WorksheetPart wsPart = document.GetWorksheetPartBySheetName(typeof(RequirementEntity).NicePluralName());
+            var sheetName = typeof(RequirementEntity).NicePluralName();
+            WorksheetPart wsPart = document.GetWorksheetPartBySheetName(sheetName);
+            
+            if (wsPart.Worksheet == null)
+                throw new InvalidOperationException($"Worksheet with name '{sheetName}' not found!");
 
             var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 

@@ -860,6 +860,8 @@ public static class ProtocolLogic
             WorkbookPart workbookPart = document.WorkbookPart!;
 
             WorksheetPart wsPart = document.GetWorksheetPartBySheetName("Header");
+            if (wsPart.Worksheet == null)
+                return;
 
             var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 
@@ -879,8 +881,10 @@ public static class ProtocolLogic
 
             wsPart = document.GetWorksheetPartBySheetName("Participants");
 
-            data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            if (wsPart.Worksheet == null)
+                return;
 
+            data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
             var participants = data.Descendants<SpreadSheet.Row>().ToList();
 
             var internalMembersByAbb = Database.Query<MemberEntity>().Where(m => m.Domain.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
@@ -918,6 +922,8 @@ public static class ProtocolLogic
             }
 
             wsPart = document.GetWorksheetPartBySheetName("Agenda");
+            if (wsPart.Worksheet == null)
+                return;
 
             data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 
@@ -939,6 +945,8 @@ public static class ProtocolLogic
             protocol.Save();
 
             wsPart = document.GetWorksheetPartBySheetName("ProtocolPoints");
+            if (wsPart.Worksheet == null)
+                return;
 
             data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
 
@@ -998,7 +1006,7 @@ public static class ProtocolLogic
 
     public static SpreadSheet.Cell? CellByAddress(this WorksheetPart worksheetPart, string cellAddress)
     {
-        return worksheetPart.Worksheet.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
+        return worksheetPart.Worksheet?.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
     }
 
     public class MeetingProtocolHtmlModel

@@ -168,7 +168,10 @@ static class WorkPackageLogicHelpers
         {
             WorkbookPart workbookPart = document.WorkbookPart!;
 
-            WorksheetPart wsPart = document.GetWorksheetPartBySheetName(typeof(ProjectWorkPackageEntity).NicePluralName());
+            var sn = typeof(ProjectWorkPackageEntity).NicePluralName();
+            WorksheetPart wsPart = document.GetWorksheetPartBySheetName(sn);
+            if (wsPart.Worksheet == null)
+                throw new InvalidOperationException($"Worksheet with name '{sn}' not found!");
 
             var data = wsPart.Worksheet.Descendants<SheetData>().Single();
 
