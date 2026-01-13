@@ -10,7 +10,6 @@ using Signum.Authorization;
 using Signum.Authorization.AzureAD;
 using Signum.Authorization.AzureAD.Authorizer;
 using Signum.Authorization.Rules;
-using Signum.DynamicQuery.Tokens;
 using Signum.Excel;
 using Signum.Files;
 using Signum.Mailing;
@@ -863,7 +862,7 @@ public static class ProtocolLogic
             if (wsPart.Worksheet == null)
                 return;
 
-            var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            var data = wsPart.Worksheet!.Descendants<SpreadSheet.SheetData>().Single();
 
             var header = data.Descendants<SpreadSheet.Row>().ElementAt(1).Elements<SpreadSheet.Cell>().ToArray();
 
@@ -881,10 +880,8 @@ public static class ProtocolLogic
 
             wsPart = document.GetWorksheetPartBySheetName("Participants");
 
-            if (wsPart.Worksheet == null)
-                return;
+            data = wsPart.Worksheet!.Descendants<SpreadSheet.SheetData>().Single();
 
-            data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
             var participants = data.Descendants<SpreadSheet.Row>().ToList();
 
             var internalMembersByAbb = Database.Query<MemberEntity>().Where(m => m.Domain.Is(model.Project) && m.Abbreviation != null && m.Abbreviation.HasText()).ToDictionary(m => m.Abbreviation!, m => m.ToLite());
@@ -925,7 +922,7 @@ public static class ProtocolLogic
             if (wsPart.Worksheet == null)
                 return;
 
-            data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            data = wsPart.Worksheet!.Descendants<SpreadSheet.SheetData>().Single();
 
             var agendaRows = data.Descendants<SpreadSheet.Row>().ToList();
 
@@ -948,7 +945,7 @@ public static class ProtocolLogic
             if (wsPart.Worksheet == null)
                 return;
 
-            data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            data = wsPart.Worksheet!.Descendants<SpreadSheet.SheetData>().Single();
 
             var protocolPoints = data.Descendants<SpreadSheet.Row>().ToList();
 
@@ -1006,7 +1003,7 @@ public static class ProtocolLogic
 
     public static SpreadSheet.Cell? CellByAddress(this WorksheetPart worksheetPart, string cellAddress)
     {
-        return worksheetPart.Worksheet?.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
+        return worksheetPart.Worksheet!.Descendants<SpreadSheet.Cell>().Where(c => c.CellReference == cellAddress).FirstOrDefault();
     }
 
     public class MeetingProtocolHtmlModel

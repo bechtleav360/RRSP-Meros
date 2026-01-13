@@ -126,7 +126,7 @@ public static class RequirementLogic
             if (wsPart.Worksheet == null)
                 throw new InvalidOperationException($"Worksheet with name '{sheetName}' not found!");
 
-            var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            var data = wsPart.Worksheet!.Descendants<SpreadSheet.SheetData>().Single();
 
             var rows = data.Descendants<SpreadSheet.Row>().ToList();
             if (rows.Count < 2)
