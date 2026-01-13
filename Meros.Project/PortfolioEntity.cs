@@ -125,7 +125,8 @@ public enum PortfolioMessage
     PortfolioModuleIsOnlyUsableInPortfolioDomain,
     StartDate,
     EndDate,
-    ActivePortfolios
+    ActivePortfolios,
+    AllocatedBudget
 }
 
 public class PortfolioLiteModel : ModelEntity
