@@ -74,6 +74,7 @@ export namespace FinancialMessage {
   export const _0Bookings: MessageKey = new MessageKey("FinancialMessage", "_0Bookings");
   export const TotalAvailable: MessageKey = new MessageKey("FinancialMessage", "TotalAvailable");
   export const Utilization: MessageKey = new MessageKey("FinancialMessage", "Utilization");
+  export const OverviewByBudgetTitle: MessageKey = new MessageKey("FinancialMessage", "OverviewByBudgetTitle");
 }
 
 export const RevenueEntity: Type<RevenueEntity> = new Type<RevenueEntity>("Revenue");

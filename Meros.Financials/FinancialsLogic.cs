@@ -111,8 +111,8 @@ public static class FinancialsLogic
 
         RevenueCache = sb.GlobalLazy(() => Database.Query<RevenueEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(RevenueEntity)));
 
-        DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
-        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
+        DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true);
+        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true);
     }
 
     public static RevenueEntity RetrieveFromCache(this Lite<RevenueEntity> revenue)

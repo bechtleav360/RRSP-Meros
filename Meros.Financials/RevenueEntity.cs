@@ -70,5 +70,6 @@ public enum FinancialMessage
     [Description("{0} Bookings")]
     _0Bookings,
     TotalAvailable,
-    Utilization
+    Utilization,
+    OverviewByBudgetTitle
 }
