@@ -1,2 +1,2 @@
 [assembly: DefaultAssemblyCulture("en")]
-[assembly: AssemblySchemaName("stakeholder")]
+[assembly: AssemblySchemaName("finance")]
