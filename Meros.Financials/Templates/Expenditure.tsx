@@ -21,6 +21,9 @@ export default function Expenditure(p: { ctx: TypeContext<ExpenditureEntity> }):
 
       <div className="row">
         <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(a => a.title)} />
+        </div>
+        <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(a => a.partner)} />
         </div>
         <div className="col-sm-3">
