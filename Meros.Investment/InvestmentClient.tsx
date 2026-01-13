@@ -4,7 +4,7 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EntityLine, TextAreaLine } from '@framework/Lines';
-import { DomainRoleInvestmentMixin, InternalProjectModel, InvestmentEntity, InvestmentMessage, InvestmentOperation, InvestmentState, OrderPositionInvestmentMixin } from './Meros.Investment'
+import { InternalProjectModel, InvestmentEntity, InvestmentMessage, InvestmentOperation, InvestmentState, OrderPositionInvestmentMixin } from './Meros.Investment'
 import AutoLineModal from '@framework/AutoLineModal';
 import { DomainRoleOptions, ProjectClient } from '../Meros.Project/ProjectClient'
 import { OrderPositionEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
@@ -19,8 +19,6 @@ export namespace InvestmentClient {
 
     Navigator.addSettings(new EntitySettings(InvestmentEntity, b => import('./Templates/Investment')));
     Navigator.addSettings(new EntitySettings(InternalProjectModel, b => import('./Templates/InternalProjectModel'), { modalSize: 'md' }));
-
-    DomainRoleOptions.registerMixin(DomainRoleInvestmentMixin, b => b.investment, InvestmentEntity.tryPropertyRoute(a => a.project));
 
     Finder.addSettings({
       queryName: InvestmentEntity,

@@ -268,23 +268,3 @@ public static class InvestmentPermission
 {
     public static PermissionSymbol CreateOrderPositionMoreThanInvestment;
 }
-
-public class DomainRoleInvestmentMixin : MixinEntity
-{
-    DomainRoleInvestmentMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel Investment { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Investment) && Investment != AccessLevel.None)
-            return dr.CompatibleWith(pi, (InvestmentEntity i) => i.Project);
-
-        return base.PropertyValidation(pi);
-    }
-}
