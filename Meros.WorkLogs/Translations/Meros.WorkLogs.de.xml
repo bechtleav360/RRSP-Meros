@@ -21,12 +21,6 @@
     <Member Name="ModifyOnlyOpenWorkLogs" Description="Nur offene Arbeits-Protokolle ändern (blockiert bleiben)" />
     <Member Name="ModifyWorkLogsNotAlreadyBilled" Description="Ändern alle Arbeits-Protokolle, die noch nicht fakturiert wurden (Fakturierbares Protokoll hat kein Dokument)" />
   </Type>
-  <Type Name="TaskBudgetMessage">
-    <Member Name="_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit" Description="{0} können kein neues Arbeitsprotokoll für [Target] erstellen, da das Aufgabenbudgetlimit überschritten wird." />
-    <Member Name="AssignedWorkLogsDuraitonIsMoreThanBudget" Description="Zugewiesene Arbeitsprotokolle duraiton ist mehr als das Budget" />
-    <Member Name="Consumed0Of1TaskBudget2Rmaining" Description="Verbraucht {0} Stunden {1} Stunden Aufgabenbudget ({2} verbleibende Stunden)" />
-    <Member Name="Consumed0HoursOf1HoursThatAssignedToTarget" Description="Verbraucht {0} Stunden von {1} Stunden, die [Target] zugewiesen wurden" />
-  </Type>
   <Type Name="BillableChangeMessage">
     <Member Name="None" Description="- Keine - " />
     <Member Name="TheTaskWas0ButNowIs1WhatDoYouWantToDo" Description="Die Aufgabe war: {0}&#xA;aber jetzt ist: {1}&#xA;Was möchten Sie tun?" />
@@ -146,7 +140,7 @@
   </Type>
   <Type Name="BillingScriptEntity" Description="Abrechnungsskript" PluralDescription="Abrechnungsskripts" Gender="n">
     <Member Name="BillingRules" Description="Regeln für die Rechnungsstellung" />
-    <Member Name="Project" Description="Projekt" />
+    <Member Name="Domain" Description="Domäne" />
   </Type>
   <Type Name="BillingScriptMessage">
     <Member Name="_0DoesNotMatch" Description="{0} passt nicht" />
@@ -182,6 +176,12 @@
   </Type>
   <Type Name="DomainRoleWorkLogMixin">
     <Member Name="WorkLogs" Description="Arbeitsprotokolle" />
+  </Type>
+  <Type Name="DomainWorkLogMixin">
+    <Member Name="AlignNewWorklogsToSlotsOf15Mins" Description="Neue WorkLogs auf Zeitfenster von 15 Minuten ausrichten" />
+    <Member Name="AllowCreateWorkLogOnClosedTask" Description="Arbeitsprotokoll für abgeschlossene Aufgaben erlauben" />
+    <Member Name="ShareWorkLogsBetweenMembers" Description="Arbeitsprotokolle unter Mitgliedern teilen" />
+    <Member Name="WorkLogCommentMandatory" Description="Kommentar zum Arbeitsprotokoll verpflichtend" />
   </Type>
   <Type Name="OrderDocumentMixin">
     <Member Name="WordTemplate" Description="Word-Vorlage" />
@@ -240,10 +240,29 @@
   <Type Name="SpecialResourceTask">
     <Member Name="ClearExpiredSpecialResource" Description="Abgelaufene Spezialressource löschen" />
   </Type>
-  <Type Name="SyncWorkPlanModel" Description="Arbeitsplan synchronisieren">
-    <Member Name="CreationDate" Description="Erstellungsdatum" />
-    <Member Name="MinDate" Description="Min Datum" />
-    <Member Name="Task" Description="Aufgabe" />
+  <Type Name="TaskBudgetAlert">
+    <Member Name="TaskBudgetExceedsLimit" Description="Aufgabenbudget überschreitet das Limit" />
+    <Member Name="TaskBudgetWarning" Description="Warnung zum Aufgabenbudget" />
+  </Type>
+  <Type Name="TaskBudgetEmbedded" Description="Aufgabenbudget">
+    <Member Name="Creator" Description="Schöpfer" />
+    <Member Name="Hours" Description="Stunden" />
+    <Member Name="LimitWorkLogsToBudget" Description="Arbeitsprotokolle auf das Budget Begrenzen" />
+  </Type>
+  <Type Name="TaskBudgetMessage">
+    <Member Name="_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit" Description="{0} können kein neues Arbeitsprotokoll für [Target] erstellen, da das Aufgabenbudgetlimit überschritten wird." />
+    <Member Name="AssignedWorkLogsDuraitonIsMoreThanBudget" Description="Zugewiesene Arbeitsprotokolle duraiton ist mehr als das Budget" />
+    <Member Name="Consumed0HoursOf1HoursThatAssignedToTarget" Description="Verbraucht {0} Stunden von {1} Stunden, die [Target] zugewiesen wurden" />
+    <Member Name="Consumed0Of1TaskBudget2Rmaining" Description="Verbraucht {0} Stunden {1} Stunden Aufgabenbudget ({2} verbleibende Stunden)" />
+  </Type>
+  <Type Name="TaskWorkLogMixin">
+    <Member Name="AllowedUsers" Description="Erlaubte Benutzer" />
+    <Member Name="AlwaysOnTop" Description="Immer oben" />
+    <Member Name="AvoidConsecutiveWorkLimit" Description="Arbeitszeitlimit vermeiden" />
+    <Member Name="Budget" Description="Budget" />
+    <Member Name="CommentList" Description="Kommentarliste" />
+    <Member Name="OnlyAllowedUsers" Description="Nur erlaubte Nutzer" />
+    <Member Name="SelectWorkLogCommentFromList" Description="Arbeitsprotokollkommentar aus der Liste auswählen" />
   </Type>
   <Type Name="TypicalDayEmbedded" Description="Typischer Tag">
     <Member Name="EndLunchTime" Description="Ende der Mittagspause" />
@@ -416,7 +435,7 @@
     <Member Name="Save" Description="Speichern" />
     <Member Name="SetBillableLabelAndRecalculate" Description="Festlegen der abrechenbaren Bezeichnung und Neuberechnen" />
     <Member Name="SetOrderPosition" Description="Auftragsposition festlegen" />
-    <Member Name="SyncWorkPlans" Description="Arbeitspläne synchronisieren" />
+    <Member Name="SyncWorkLogs" Description="Arbeitsprotokolle synchronisieren" />
   </Type>
   <Type Name="WorklogPermission">
     <Member Name="AssessAllWorkLogs" Description="Bewertung aller Arbeitsprotokolle" />
