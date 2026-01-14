@@ -427,6 +427,7 @@ public enum TaskRelationshipType
     Child,
     Next,
     Previous,
+    Related
 }
 
 

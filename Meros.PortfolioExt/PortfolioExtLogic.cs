@@ -9,12 +9,11 @@ public static class PortfolioExtLogic
 {
     [AutoExpressionField]
     public static ProgressType? Status(this PortfolioEntity e) =>
-        As.Expression(() => (ProgressType?)(int?)(double?)Math.Round(e.Projects().Where(p => p.LastStatusReport() != null)
-            .Average(p => (int)p.LastStatusReport()!.OverallProgress.Status)));
+        As.Expression(() => e.LastStatusReport() != null ? (ProgressType?)e.LastStatusReport()!.OverallProgress.Status : 0);
 
     [AutoExpressionField]
     public static ProgressType? Risk(this PortfolioEntity e) =>
-        As.Expression(() => (ProgressType?)(int?)(double?)Math.Round(e.Projects().Average(p => (int)p.LastStatusReport()!.RisksAndIssues.Status)));
+        As.Expression(() => e.LastStatusReport() != null ? (ProgressType?)e.LastStatusReport()!.RisksAndIssues.Status : 0);
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> PortfolioAsRisk(this RiskCategoryTableEntity e) =>

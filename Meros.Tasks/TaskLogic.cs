@@ -570,6 +570,7 @@ public class TaskRelationshipGraph : Graph<TaskRelationshipEntity>
         TaskRelationshipType.Child => TaskRelationshipType.Parent,
         TaskRelationshipType.Next => TaskRelationshipType.Previous,
         TaskRelationshipType.Previous => TaskRelationshipType.Next,
+        TaskRelationshipType.Related => TaskRelationshipType.Related,
         _ => throw new UnexpectedValueException(relationship),
     };
 
