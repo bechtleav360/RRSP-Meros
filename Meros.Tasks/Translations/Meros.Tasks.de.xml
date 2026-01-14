@@ -408,6 +408,7 @@
     <Member Name="Next" Description="Nächste" />
     <Member Name="Parent" Description="Übergeordnete" />
     <Member Name="Previous" Description="Vorherige" />
+    <Member Name="Related" Description="Verknüpft" />
   </Type>
   <Type Name="TaskState" Description="Aufgabenstatus">
     <Member Name="ArchivedDone" Description="Archiviert (erledigt)" />

@@ -1,5 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="CameralisticAllocationEntity" Description="kameralistische Zuordnung" PluralDescription="Kameralistische Zuordnungen">
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="CameralisticAllocationOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="ContractualPartnerEntity" Description="Vertragspartner" Gender="m">
     <Member Name="EMail" Description="E-Mail" />
     <Member Name="Name" Description="Name" />
@@ -15,19 +22,13 @@
     <Member Name="Amount" Description="Betrag" />
     <Member Name="Date" Description="Datum" />
     <Member Name="Partner" Description="Partner" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="State" Description="Status" />
+    <Member Name="Revenue" Description="Einnahmen" />
+    <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="ExpenditureOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ExpenditureState" Description="Ausgabestatus">
-    <Member Name="ApplicationSubmitted" Description="Antrag gestellt" />
-    <Member Name="Approved" Description="Freigegeben" />
-    <Member Name="BudgetaryReview" Description="Haushaltsrechtliche Prüfung" />
-    <Member Name="TechnicalReview" Description="Fachliche Prüfung" />
   </Type>
   <Type Name="ExpenditureTypeEntity" Description="Ausgabetyp">
     <Member Name="Name" Description="Name" />
@@ -36,52 +37,39 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="FinancialsMessage">
-    <Member Name="ApprovedAmount" Description="Genehmigter Betrag" />
-    <Member Name="ApprovedRevenues" Description="Genehmigte Einnahmen" />
-    <Member Name="BudgetDeviation" Description="Abweichung vom Budget" />
-    <Member Name="CurrentRemainingAmount" Description="Aktuelle Restbetrag" />
-    <Member Name="Financials" Description="Finanzen" />
-    <Member Name="GroupBy" Description="Gruppe nach" />
-    <Member Name="Info" Description="Info" />
-    <Member Name="ProportionOfTheForecasteExpedituresThatCanStillBeConsumedToday" Description="Anteil der prognostizierten Expedituren, die heute noch konsumiert werden können" />
-    <Member Name="RevenuesForTheCurrentAndPreviousYears" Description="Einnahmen für die laufenden und vergangenen Jahre" />
-    <Member Name="TotalBudget" Description="Gesamtbudget" />
-    <Member Name="YouCanNotMix0And1ForTheSameYear" Description="Sie können {0} und {1} für dasselbe Jahr nicht mischen" />
-  </Type>
-  <Type Name="ForecastEntity" Description="Prognose">
-    <Member Name="Amount" Description="Menge" />
-    <Member Name="EndDate" Description="Enddatum (nicht inc)" />
-    <Member Name="Project" Description="Projekt" />
-    <Member Name="Quarter" Description="Quartal" />
-    <Member Name="StartDate" Description="Startdatum" />
-    <Member Name="Year" Description="Jahr" />
-  </Type>
-  <Type Name="ForecastOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ForecastQuarter" Description="Quartal-Prognose">
-    <Member Name="FullYear" Description="Gesamtjahr" />
-    <Member Name="Q1" Description="Q1" />
-    <Member Name="Q2" Description="Q2" />
-    <Member Name="Q3" Description="Q3" />
-    <Member Name="Q4" Description="Q4" />
-  </Type>
-  <Type Name="ProjectFinancialMixin">
-    <Member Name="BudgetReserve" Description="Haushaltsreserve" />
-    <Member Name="EmergencyReserve" Description="Notfallreserve" />
+  <Type Name="FinancialMessage">
+    <Member Name="_0Bookings" Description="{0} Buchungen" />
+    <Member Name="_0Title" Description="{0} Titel" />
+    <Member Name="FinanceManagement" Description="Finanzmanagement" />
+    <Member Name="IsPartOf0" Description="Ist Teil von {0}" />
+    <Member Name="OverviewByBudgetTitle" Description="Übersicht nach Haushaltstiteln" />
+    <Member Name="TotalAvailable" Description="Verfügbar gesamt " />
+    <Member Name="TotalExpenditure" Description="Ausgaben gesamt" />
+    <Member Name="TotalRevenue" Description="Einnahmen gesamt" />
+    <Member Name="Utilization" Description="Auslastung" />
+    <Member Name="YearShouldBe0" Description="Jahr sollte {0} sein" />
   </Type>
   <Type Name="RevenueEntity" Description="Einnahmen" Gender="f">
     <Member Name="Amount" Description="Betrag" />
-    <Member Name="Chapter" Description="Kapitel" />
-    <Member Name="EUCoFounding" Description="EU kofinanziert" />
-    <Member Name="IsTransferable" Description="Ist übertragbar" />
+    <Member Name="CameralisticAllocation" Description="Kameralistische Zuordnung" />
+    <Member Name="FinancialYear" Description="Haushaltsjahr" />
     <Member Name="Project" Description="Projekt" />
+    <Member Name="Status" Description="Status" />
     <Member Name="Title" Description="Titel" />
-    <Member Name="Year" Description="Jahr" />
+    <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="RevenueOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="RevenueStatus" Description="Einnahmestatus">
+    <Member Name="Active" Description="Aktiv" />
+    <Member Name="Inactive" Description="Inaktiv" />
+  </Type>
+  <Type Name="RevenueTypeEntity" Description="Einnahmeart" PluralDescription="Einnahme-Typen">
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="RevenueTypeOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
