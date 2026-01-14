@@ -74,6 +74,7 @@ public static class ResourceLedgerLogic
 
             new ConstructFrom<BillingDocumentEntity>(ResourceLedgerOperation.CreateResourceLedgerFromBillingDocument)
             {
+                CanConstruct = bd => bd.State.InState(BillingDocumentState.Generated),
                 ToStates = { ResourceLedgerState.Draft },
                 Construct = (doc, arg) => {
 
