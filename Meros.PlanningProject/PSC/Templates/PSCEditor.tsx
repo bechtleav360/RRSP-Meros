@@ -391,7 +391,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
       <div className='d-flex align-items-center'>
         <LinkButton
           title={isExpanded ? PSCMessage.Collapse.niceToString() : PSCMessage.Expand.niceToString()}
-          style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }}
+          style={{ minWidth:20, marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }}
           onClick={e => {
             setExpanded(a => !a);
           }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} /></LinkButton>
