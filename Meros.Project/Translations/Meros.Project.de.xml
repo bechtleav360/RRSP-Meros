@@ -366,6 +366,7 @@
   </Type>
   <Type Name="PortfolioMessage">
     <Member Name="ActivePortfolios" Description="Aktive Portfolios" />
+    <Member Name="AllocatedBudget" Description="Zugewiesenes Budget" />
     <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
     <Member Name="Components" Description="Komponenten" />
     <Member Name="EndDate" Description="Enddatum" />

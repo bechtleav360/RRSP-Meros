@@ -165,15 +165,16 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
                   </div> : <small><div className='alert alert-warning mt-2'>{DomainResponsibilityMessage.ParentIsNotSet.niceToString()}</div></small>}
                 </div>
               </div>
-
-              <div className="col-sm-4">
-                <ReportingParent type={ProgramEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
-              </div>
-
-              <div className="col-sm-4">
-                <ReportingParent type={PortfolioEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
-              </div>
-
+              {ProjectEntity.isLite(domain) && (
+                 <div className="col-sm-4">
+                   <ReportingParent type={ProgramEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
+                </div>
+              )}
+              {(ProjectEntity.isLite(domain) || ProgramEntity.isLite(domain)) && (
+                 <div className="col-sm-4">
+                   <ReportingParent type={PortfolioEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
+                 </div>
+              )}
             </div>
             {responsibilities.orderBy(r => DomainResponsibilityLevel.values().indexOf(r.level)).groupBy(r => r.level).map((gr, i) => {
               let column = gr.elements.length >= 3 ? 3 : gr.elements.length;

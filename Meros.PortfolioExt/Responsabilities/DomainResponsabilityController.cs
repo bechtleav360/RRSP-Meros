@@ -18,7 +18,7 @@ public class DomainResponsabilityController : ControllerBase
         var lite = Lite.Parse<IDomainEntity>(liteKey);
         List<ReportingParentInfo> list = [];
 
-        var parent = ((ProjectEntity)lite.RetrieveFromCache()).Mixin<ProjectPortfolioMixin>().ParentDomain?.RetrieveFromCache();
+        var parent = lite.RetrieveFromCache().Parent()?.RetrieveFromCache();
         if (parent != null)
             list.Add(new ReportingParentInfo
             {

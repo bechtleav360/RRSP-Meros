@@ -34,6 +34,9 @@ public static class StatusReportLogic
     public static decimal Progress(this IDomainEntity e) =>
         As.Expression(() => (e.LastStatusReport() != null ? e.LastStatusReport()!.OverallProgress.Progress : 0));
 
+    [AutoExpressionField]
+    public static decimal Budget(this IDomainEntity e) =>
+        As.Expression(() => (e.LastStatusReport() != null && e.LastStatusReport()!.ConsumedCost != null && e.LastStatusReport()!.ConsumedCost!.MaxCost != null ?  (decimal)e.LastStatusReport()!.ConsumedCost!.MaxCost! : 0));
 
     [AutoExpressionField]
     public static decimal ProgressFromLast(this StatusReportEntity e) =>
@@ -132,6 +135,7 @@ public static class StatusReportLogic
         QueryLogic.Expressions.Register((StatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
         QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Progress(), ProjectStatusReportMessage.Progress);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Budget(), ProjectStatusReportMessage.Budget).Do(p => p.ForceUnit = "€");
 
         AlertLogic.RegisterAlertType(StatusReportAlert.NewStatusReportIsCreated, StatusReportAlertMessage.NewStatusReportForTargetIsAvailable);
 

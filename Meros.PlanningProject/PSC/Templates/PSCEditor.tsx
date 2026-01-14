@@ -260,19 +260,6 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
               if (focusedNode)
                 handleFocus(focusedNode);
             }}
-
-            onKeyDown={key => {
-            //  if (focusedNode && key.ctrlKey && key.key == KeyNames.enter) {
-            //    key.preventDefault();
-            //    key.stopPropagation();
-            //    handleSaveAndRemoveLock(p.nodes?.single(n => is(n.node, focused)));
-            //    var sibling = p.type.New({ project: focusedNode.project, parent: focusedNode.parent, title: PSCMessage.SiblingOf0.niceToString(focusedNode.routeId) } as any);
-            //    Operations.API.executeEntity(sibling, p.createSiblingOperationKey, toLite(focusedNode)).then(g => {
-            //      p.reloadNodes();
-            //      handleFocus(g.entity);
-            //    });
-            //  }
-            }}
           >
             {!hideDetail && ctx && p.detailView?.(ctx)}
           </div>
@@ -404,9 +391,9 @@ function NodeWithChildren<T extends IProjectScope>(p: {
       <div className='d-flex align-items-center'>
         <LinkButton
           title={isExpanded ? PSCMessage.Collapse.niceToString() : PSCMessage.Expand.niceToString()}
-          style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }}
+          style={{ minWidth:20, marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }}
           onClick={e => {
-          setExpanded(a => !a);
+            setExpanded(a => !a);
           }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} /></LinkButton>
 
         <div ref={rowDiv} className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
@@ -463,7 +450,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             </div >
             <div style={{ flexGrow: 1, marginRight: 5 }}>
               <AutoFocus disabled={!is(node, p.focusedNode)}>
-                <AutoLine ctx={ctx.subCtx(g => g.title)} 
+                <AutoLine ctx={ctx.subCtx(g => g.title)}
                   valueHtmlAttributes={{
                     style: {
                       cursor: ctx.readOnly ? 'not-allowed' : undefined,
@@ -528,12 +515,15 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                 <LinkButton
                   className=''
                   title={PSCMessage.InsertSibling.niceToString()}
-                  onClick={e => {
-                  e.preventDefault();                 
-                  var newSibling = p.parentProps.type.New({ domain: node.domain, parent: node.parent } as T);
-                  nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
-                  p.onFocus(newSibling);
-                }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-next"} />
+                  onClick={async e => {
+                    e.preventDefault();
+                    var newSibling = await Constructor.construct<T>(p.parentProps.type, { domain: node.domain, parent: node.parent } as T);
+                    if (!newSibling)
+                      throw "Error in new siblings";
+
+                    nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                    p.onFocus(newSibling);
+                  }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-next"} />
                 </LinkButton>
               </div>
               <div className='mx-1 text-center'>

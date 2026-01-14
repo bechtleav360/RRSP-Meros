@@ -514,7 +514,8 @@ export type TaskRelationshipType =
   "Parent" |
   "Child" |
   "Next" |
-  "Previous";
+  "Previous" |
+  "Related";
 
 export const TaskState: EnumType<TaskState> = new EnumType<TaskState>("TaskState");
 export type TaskState =
