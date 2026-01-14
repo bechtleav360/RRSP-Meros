@@ -165,12 +165,12 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
                   </div> : <small><div className='alert alert-warning mt-2'>{DomainResponsibilityMessage.ParentIsNotSet.niceToString()}</div></small>}
                 </div>
               </div>
-              {domain.EntityType === "Project" && (
+              {ProjectEntity.isLite(domain) && (
                  <div className="col-sm-4">
                    <ReportingParent type={ProgramEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
                 </div>
               )}
-              {(domain.EntityType === "Project" || domain.EntityType === "Program") && (
+              {(ProjectEntity.isLite(domain) || ProgramEntity.isLite(domain)) && (
                  <div className="col-sm-4">
                    <ReportingParent type={PortfolioEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
                  </div>
