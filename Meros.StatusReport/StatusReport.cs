@@ -342,6 +342,7 @@ public enum ProjectStatusReportMessage
     Full,
     Progress,
     ProgressFromLastStatusReport,
+    Budget,
 }
 
 [AutoInit]

@@ -36,6 +36,7 @@ public static class PortfolioExtLogic
 
         QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
         QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
+        QueryLogic.Expressions.Register((PortfolioEntity e) => e.Risk());
 
         QueryLogic.Queries.Register(PortfolioQuery.PortfolioProjectStatusReports, () =>
             from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart().AddMonths(1), TimeSeriesUnit.Month.ToString(), 1)

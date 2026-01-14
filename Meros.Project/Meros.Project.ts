@@ -284,6 +284,7 @@ export namespace PortfolioMessage {
   export const StartDate: MessageKey = new MessageKey("PortfolioMessage", "StartDate");
   export const EndDate: MessageKey = new MessageKey("PortfolioMessage", "EndDate");
   export const ActivePortfolios: MessageKey = new MessageKey("PortfolioMessage", "ActivePortfolios");
+  export const AllocatedBudget: MessageKey = new MessageKey("PortfolioMessage", "AllocatedBudget");
 }
 
 export namespace PortfolioOperation {

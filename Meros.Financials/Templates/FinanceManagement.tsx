@@ -2,10 +2,10 @@ import * as React from 'react'
 import { useParams } from 'react-router'
 import { toNumberFormat, Type } from '@framework/Reflection';
 import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { ExpenditureEntity, FinancialMessage, RevenueEntity } from '../Meros.Financials';
-import { Entity, JavascriptMessage, Lite, SearchMessage, getToString, is, parseLite } from '@framework/Signum.Entities';
+import { ExpenditureEntity, FinancialMessage, RevenueEntity, RevenueStatus } from '../Meros.Financials';
+import { Entity, JavascriptMessage, Lite, SearchMessage, getToString, is, liteKey, parseLite, toLite } from '@framework/Signum.Entities';
 import { Accordion } from 'react-bootstrap'
-import { useAPI } from '../../../Framework/Signum/React/Hooks';
+import { useAPI, useAPIWithReload } from '../../../Framework/Signum/React/Hooks';
 import { FinancialInfo, FinancialsClient } from '../FinancialsClient';
 import { FontAwesomeIcon } from '../../../Framework/Signum/React/Lines';
 import ProgressBar from '../../../Framework/Signum/React/Components/ProgressBar';
@@ -16,8 +16,9 @@ import { Navigator } from '../../../Framework/Signum/React/Navigator';
 export default function FinanceManagement(): React.JSX.Element | string {
   const params = useParams() as { domainKey: string };
   var domain = React.useMemo(() => parseLite(params.domainKey) as Lite<IDomainEntity>, [params.domainKey]);
-
-  const financialInfos = useAPI(() => FinancialsClient.API.getFinancialInfos(params.domainKey), [params.domainKey]);
+  Navigator.useFillToString(domain);
+  const [financialInfos, reloadFinancialInfos] = useAPIWithReload(() => FinancialsClient.API.getFinancialInfos(params.domainKey),
+    [params.domainKey], { avoidReset: true });
 
   if (financialInfos === undefined)
     return JavascriptMessage.loading.niceToString();
@@ -25,8 +26,16 @@ export default function FinanceManagement(): React.JSX.Element | string {
   return (
     <div>
       <h3>{FinancialMessage.FinanceManagement.niceToString()}</h3>
-      <Accordion>
-        {financialInfos.map(f => <ProjectFinancialInfo key={f.lite.id} fi={f} editable={ProjectEntity.isLite(domain) && is(domain, f.lite)} />)}
+
+      {!ProjectEntity.isLite(domain) && <div className='alert alert-success'><FinanceSummary 
+        domain={domain}
+        sumRev={financialInfos.flatMap(f => f.revenues).sum(r => r.amount)}
+        revCount={financialInfos.flatMap(f => f.revenues).length}
+        sumExp={financialInfos.flatMap(f => f.expenditures).sum(r => r.amount)}
+        expCount={financialInfos.flatMap(f => f.expenditures).length}
+      /></div>}
+      <Accordion className='mt-5'>
+        {financialInfos.map(f => <ProjectFinancialInfo key={f.lite.id} fi={f} editable={ProjectEntity.isLite(domain) && is(domain, f.lite)} onRefresh={reloadFinancialInfos} />)}
       </Accordion>
     </div>
   );
@@ -40,7 +49,7 @@ function formatEuro(value: number | undefined | null) {
 }
 
 function formatPercentage(value: number | undefined) {
-  return value == undefined ? "…" : "(" + formatterPercentage.format(value) + ")";
+  return value == undefined ? "…" : formatterPercentage.format(value);
 }
 
 function createNewMessage(type: Type<Entity>) {
@@ -48,102 +57,145 @@ function createNewMessage(type: Type<Entity>) {
   return SearchMessage.CreateNew0_G.niceToString().forGenderAndNumber(ti.gender).formatWith(ti.niceName)
 }
 
-function ProjectFinancialInfo(p: { fi: FinancialInfo, editable: boolean }) {
+function ProjectFinancialInfo(p: { fi: FinancialInfo, editable: boolean, onRefresh: () => void }) {
   var project = p.fi.lite;
-  const sumRev = p.fi.revenues.sum(r => r.amount);
-  const sumExp = p.fi.expenditures.sum(r => r.amount);
-  const available = sumRev - sumExp;
-  const utilization = sumRev > 0 ? sumExp / sumRev : 0;
-  return <div>
-    <Accordion.Item key={project.id} className={"sf-accordion-element mb-3"} eventKey={project.id?.toString()!} >
-      <Accordion.Header>
-        <div style={{ flexGrow: 1 }}>
-          <div className=''>
-            <strong>{getToString(project)}</strong>
-            {p.fi.parent && <span>({FinancialMessage.IsPartOf0.niceToString(getToString(p.fi.parent))})</span>}
-          </div>
-          <div className="row mx-4 mt-2">
-            <div className="col-sm-3">
-              <div className="finance-card">
-                <div><FontAwesomeIcon icon="arrow-down" color='var(--bs-success)' fontSize='1.5rem' /></div>
-                <div style={{ fontWeight: 'bolder', color: 'var(--bs-success)' }}>{formatEuro(sumRev)}</div>
-                <div style={{ fontSize: '0.75rem' }} >{FinancialMessage.TotalRevenue.niceToString()}</div>
-                <div style={{ fontSize: '0.75rem' }} >{FinancialMessage._0Title.niceToString(p.fi.revenues.length)}</div>
-              </div>
-            </div>
-            <div className="col-sm-3">
-              <div className="finance-card">
-                <div><FontAwesomeIcon icon="arrow-up" color='var(--bs-danger)' fontSize='1.5rem' /></div>
-                <div style={{ fontWeight: 'bolder', color: 'var(--bs-danger)' }}>{formatEuro(sumExp)}</div>
-                <div style={{ fontSize: '0.75rem' }} >{FinancialMessage.TotalExpenditure.niceToString()}</div>
-                <div style={{ fontSize: '0.75rem' }} >{FinancialMessage._0Bookings.niceToString(p.fi.expenditures.length)}</div>
-              </div>
-            </div>
-            <div className="col-sm-3">
-              <div className="finance-card">
-                <div><FontAwesomeIcon icon="check-circle" color={available > 0 ? 'var(--bs-success)' : 'var(--bs-danger)'} fontSize='1.5rem' /></div>
-                <div style={{ fontWeight: 'bolder', color: available > 0 ? 'var(--bs-success)' : 'var(--bs-danger)' }}>{formatEuro(p.fi.expenditures.sum(r => r.amount))}</div>
-                <div style={{ fontSize: '0.75rem' }} >{FinancialMessage.TotalAvailable.niceToString()}</div>
-              </div>
-            </div>
-            <div className="col-sm-3">
-              <div className="finance-card">
-                <div><FontAwesomeIcon icon="percent" color={utilization <= 1 ? 'var(--bs-success)' : 'var(--bs-danger)'} fontSize='1.5rem' /></div>
-                <div style={{ fontWeight: 'bolder', color: available <= 1 ? 'var(--bs-success)' : 'var(--bs-danger)' }}>{formatPercentage(utilization)}</div>
-                <div style={{ fontSize: '0.75rem' }} >{FinancialMessage.Utilization.niceToString()}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Accordion.Header>
-      <Accordion.Body>
-        <div className='alert alert-info'>{FinancialMessage.OverviewByBudgetTitle.niceToString()}
-          {p.editable && <button className='btn btn-sm btn-secondary mx-4' onClick={e => {
-            e.preventDefault();
-            Navigator.view(RevenueEntity.New({ project: project as Lite<ProjectEntity> }))
-          }}>{createNewMessage(RevenueEntity)}</button>}
-          {p.editable && <button className='btn btn-sm btn-secondary '>{createNewMessage(ExpenditureEntity)}</button>}
-        </div>
-        {p.fi.revenues.map(r => <ProjectRevenue key={r.id} revenue={r} expenditures={p.fi.expenditures.filter(e => is(e.revenue, r))} editable={p.editable} />)}
-      </Accordion.Body>
-    </Accordion.Item>
-  </div>
+  
+  return (<Accordion.Item key={liteKey(project)} className={"mb-3"} eventKey={liteKey(project)} >
+    <Accordion.Header>
+      <FinanceSummary
+        domain={project}
+        parent={p.fi.parent}
+        sumRev={p.fi.revenues.sum(r => r.amount)}
+        revCount={p.fi.revenues.length}
+        sumExp={p.fi.expenditures.sum(r => r.amount)}
+        expCount={p.fi.expenditures.length}
+      />
+    </Accordion.Header>
+    <Accordion.Body>
+      <div className='mb-2'>
+        <FontAwesomeIcon icon='chart-bar' className='me-2' />
+        {FinancialMessage.OverviewByBudgetTitle.niceToString()}
+        {p.editable && <button className='btn btn-sm btn-outline-secondary ms-5' onClick={e => {
+          e.preventDefault();
+          Navigator.view(RevenueEntity.New({ project: project as Lite<ProjectEntity> })).then(r => p.onRefresh());
+        }}>{createNewMessage(RevenueEntity)}</button>}
+      </div>
+      <Accordion>
+        {p.fi.revenues.map(r => <ProjectRevenue key={r.id} revenue={r} expenditures={p.fi.expenditures.filter(e => is(e.revenue, r))} editable={p.editable} onRefresh={p.onRefresh} />)}
+      </Accordion>
+    </Accordion.Body>
+  </Accordion.Item>)
 }
 
-function ProjectRevenue(p: { revenue: RevenueEntity, expenditures: ExpenditureEntity[], editable: boolean }) {
+function FinanceSummary({ domain, parent, sumRev, revCount, sumExp, expCount }: {
+  domain: Lite<IDomainEntity>,
+  parent?: Lite<IDomainEntity>,
+  sumRev: number,
+  revCount: number,
+  sumExp: number,
+  expCount: number,  
+}) {
+  const available = sumRev - sumExp;
+  const utilization = sumRev > 0 ? sumExp / sumRev : 0;
+
+  return (
+    <div style={{ flexGrow: 1 }}>
+      <div className=''>
+        <strong>{getToString(domain)}</strong>
+        {parent && <span>({FinancialMessage.IsPartOf0.niceToString(getToString(parent))})</span>}
+      </div>
+      <div className="row mx-1 mt-2">
+        <div className="col-sm-3">
+          <div className="finance-card">
+            <div><FontAwesomeIcon icon="arrow-down" color='var(--bs-success)' fontSize='1.5rem' /></div>
+            <div style={{ fontWeight: 'bolder', color: 'var(--bs-success)' }}>{formatEuro(sumRev)}</div>
+            <div style={{ fontSize: '0.75rem' }} >{FinancialMessage.TotalRevenue.niceToString()}</div>
+            <div style={{ fontSize: '0.75rem' }} >{FinancialMessage._0Title.niceToString(revCount)}</div>
+          </div>
+        </div>
+        <div className="col-sm-3">
+          <div className="finance-card">
+            <div><FontAwesomeIcon icon="arrow-up" color='var(--bs-danger)' fontSize='1.5rem' /></div>
+            <div style={{ fontWeight: 'bolder', color: 'var(--bs-danger)' }}>{formatEuro(sumExp)}</div>
+            <div style={{ fontSize: '0.75rem' }} >{FinancialMessage.TotalExpenditure.niceToString()}</div>
+            <div style={{ fontSize: '0.75rem' }} >{FinancialMessage._0Bookings.niceToString(expCount)}</div>
+          </div>
+        </div>
+        <div className="col-sm-3">
+          <div className="finance-card">
+            <div><FontAwesomeIcon icon="check-circle" color={available > 0 ? 'var(--bs-success)' : 'var(--bs-danger)'} fontSize='1.5rem' /></div>
+            <div style={{ fontWeight: 'bolder', color: available > 0 ? 'var(--bs-success)' : 'var(--bs-danger)' }}>{formatEuro(available)}</div>
+            <div style={{ fontSize: '0.75rem' }} >{FinancialMessage.TotalAvailable.niceToString()}</div>
+          </div>
+        </div>
+        <div className="col-sm-3">
+          <div className="finance-card">
+            <div><FontAwesomeIcon icon="bars-progress" color={utilization <= 1 ? 'var(--bs-success)' : 'var(--bs-danger)'} fontSize='1.5rem' /></div>
+            <div style={{ fontWeight: 'bolder', color: available <= 1 ? 'var(--bs-success)' : 'var(--bs-danger)' }}>{formatPercentage(utilization)}</div>
+            <div style={{ fontSize: '0.75rem' }} >{FinancialMessage.Utilization.niceToString()}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+function ProjectRevenue(p: { revenue: RevenueEntity, expenditures: ExpenditureEntity[], editable: boolean, onRefresh: () => void }) {
   var rev = p.revenue;
   var sumExp = p.expenditures.sum(e => e.amount);
-  var utilization = sumExp / rev.amount;
-  return <div>
-    <Accordion.Item key={rev.id} className={"sf-accordion-element mb-3"} eventKey={rev.id?.toString()!} >
-      <Accordion.Header>
-        <div className='d-flex justify-content-between'>
-          <div className='alert alert-info'>{getToString(rev.cameralisticAllocation)}</div>
-          <div className='alert alert-success'>
-            <FontAwesomeIcon icon='check-circle' color='var(--bs-success)' />
-            {formatEuro(rev.amount)}
+  var utilization = rev.amount ? sumExp / rev.amount : 0;
+  return (<Accordion.Item key={liteKey(toLite(rev))} className={"mb-3"} eventKey={liteKey(toLite(rev))} >
+    <Accordion.Header>
+      <div className='w-100 me-2'>
+        <div className="row mb-2" style={{ fontSize: 16 }}>
+          <div className="col-sm-3">
+            <div className=''>{getToString(rev.cameralisticAllocation)}</div>
+            <div className=''>{rev.financialYear}</div>
+          </div>
+          <div className="col-sm-3">
+            <div className=''>{rev.title}</div>
+            <div className=''>{getToString(rev.type)}</div>
+          </div>
+          <div className="col-sm-3">
+            <div className=''>{RevenueStatus.niceToString(rev.status)}</div>
+          </div>
+          <div className="col-sm-3">
+            {p.editable && <button className='btn btn-sm btn-outline-secondary' style={{ fontSize: 14 }}
+              onClick={e => {
+                e.preventDefault();
+                Navigator.view(ExpenditureEntity.New({ revenue: toLite(rev) })).then(r => p.onRefresh());
+              }}>{createNewMessage(ExpenditureEntity)}</button>}
           </div>
         </div>
-        <ProgressBar value={utilization} message={formatEuro(rev.amount)} color={utilization > 1 ? 'danger' : 'success'} />
-        <div className='d-flex justify-content-between'>
-          <div><FontAwesomeIcon icon='arrow-down' color='var(--bs-success)' />{RevenueEntity.niceName()}: {formatEuro(rev.amount)}</div>
+        <ProgressBar value={utilization} message={formatEuro(rev.amount)}
+          color={utilization > 1 ? 'danger' : 'success'} />
+        <div className='d-flex justify-content-between mt-2' style={{ fontSize: 16 }}>
+          <div><FontAwesomeIcon icon='arrow-down' className='me-1' color='var(--bs-success)' />{RevenueEntity.niceName()}: {formatEuro(rev.amount)}</div>
           <div>{FinancialMessage.Utilization.niceToString()}: {formatPercentage(utilization)}</div>
-          <div><FontAwesomeIcon icon='arrow-up' color='var(--bs-danger)' />{ExpenditureEntity.niceName()}: {formatEuro(sumExp)}</div>
+          <div><FontAwesomeIcon icon='arrow-up' className='me-1' color='var(--bs-danger)' />{ExpenditureEntity.niceName()}: {formatEuro(sumExp)}</div>
         </div>
-      </Accordion.Header>
-      <Accordion.Body>
-        <div>{ExpenditureEntity.nicePluralName()} ({p.expenditures.length})</div>
-        {p.expenditures.map(exp => <div key={exp.id} className='mb-2 p-3'
-          style={{ backgroundColor: 'var(--bs-secondary)', borderLeft: '4px solid var(--bs-danger)', borderRadius: 5 }}>
-          <div>
-            <div><strong>{exp.title}</strong></div>
-            <FontAwesomeIcon icon='calendar' />
-            {DateTime.fromISO(exp.date).toLocaleString()}
-          </div>
-          <div className='text-danger'><strong>-{formatEuro(exp.amount)}</strong></div>
-        </div>)}
+      </div>
+    </Accordion.Header>
+    <Accordion.Body>
+      <div>{ExpenditureEntity.nicePluralName()} ({p.expenditures.length})</div>
+      {p.expenditures.map(exp => <div key={exp.id} className='mb-2 p-3 d-flex justify-content-between' 
+        onClick={p.editable ?  e => {
+          e.preventDefault();
+          Navigator.view(exp).then(() => p.onRefresh());
+        } : undefined}
+        style={{
+          cursor: p.editable ? 'pointer' : undefined,
+          backgroundColor: 'var(--bs-tertiary-bg)',
+          borderLeft: '4px solid var(--bs-danger)',
+        }}>
+        <div>
+          <div><strong><small>{exp.title}</small></strong></div>
+          <FontAwesomeIcon icon='calendar-alt' className='me-1' />
+          <small>{DateTime.fromISO(exp.date).toLocaleString()}</small>
+        </div>
+        <div className='text-danger'><strong>-{formatEuro(exp.amount)}</strong></div>
+      </div>)}
 
-      </Accordion.Body>
-    </Accordion.Item>
-  </div>
+    </Accordion.Body>
+  </Accordion.Item>)
+
 }

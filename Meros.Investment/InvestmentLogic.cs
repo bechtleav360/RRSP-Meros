@@ -85,7 +85,6 @@ public static class InvestmentLogic
             return;
 
         MixinDeclarations.AssertDeclared(typeof(OrderPositionEntity), typeof(OrderPositionInvestmentMixin));
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleInvestmentMixin));
 
         getInvestmentApprover = getInvestmentApproverConfig;
         getHRSupervisor = getHRSupervisorConfig;

@@ -1,3 +1,4 @@
+using HtmlAgilityPack;
 using Meros.Project;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
@@ -11,9 +12,11 @@ public class FinancialsController : ControllerBase
     [HttpGet("api/finance/getFinancialInfos/{liteKey}")]
     public List<FinancialInfo> GetFinancialInfo(string liteKey)
     {
-        var lite = (Lite<IDomainEntity>)Lite.Parse(liteKey).InDB(a => a.ToLite()); // to fill model
+        var lite = (Lite<IDomainEntity>)Lite.Parse(liteKey).InDB(a => a.ToLite());
         if (lite == null)
-            return [];        
+            return [];
+
+        lite.AssertAllowed(Signum.Authorization.Rules.TypeAllowedBasic.Read, inUserInterface: true, args: null!); 
 
         if (lite is Lite<ProjectEntity> prj)
         {
@@ -29,11 +32,7 @@ public class FinancialsController : ControllerBase
             ];
         }
         else
-        {
-            var member = lite.GetMyMember();
-            if (member == null || member.Role.RetrieveFromCache().Mixin<DomainRoleFinancialMixin>().Financial == AccessLevel.None)
-                return [];
-            
+        {           
             using (AuthLogic.Disable())
             {
                 var revenues = Database.Query<RevenueEntity>().Where(r => r.Project.Entity.Parent().Is(lite) || r.Project.Entity.Parent()!.Parent().Is(lite)).ToList();

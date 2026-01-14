@@ -6,17 +6,6 @@
     <Member Name="Read" Description="Lesen" />
     <Member Name="Write" Description="Schreiben" />
   </Type>
-  <Type Name="AccessTokenEntity" Description="Zugriffstoken" Gender="n">
-    <Member Name="AccessTokenType" Description="Zugriffstoken-Typ" />
-    <Member Name="Email" Description="E-Mail" />
-    <Member Name="PersonalAccessToken" Description="Persönliches Zugriffstoken" />
-    <Member Name="Project" Description="Projekt" />
-  </Type>
-  <Type Name="AccessTokenOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="AccessTokenTypeSymbol" Description="Typ des Zugangstokens" PluralDescription="Zugangstoken-Typen" Gender="m" />
   <Type Name="BillingTypeEntity" Description="Abrechnungsart">
     <Member Name="Name" Description="Name" />
     <Member Name="Type" Description="Typ" />
@@ -100,6 +89,7 @@
   </Type>
   <Type Name="DomainRoleMessage">
     <Member Name="_0CanNotBeSetFor1" Description="{0} kann nicht auf {1} eingestellt werden" />
+    <Member Name="AccessLevelLegend" Description="Zugangslevel-Legende" />
     <Member Name="Affects0" Description="Auswirkungen: {0}" />
     <Member Name="Children" Description="Untergeordnete" />
     <Member Name="DomainMembers" Description="Domain-Mitglieder" />
