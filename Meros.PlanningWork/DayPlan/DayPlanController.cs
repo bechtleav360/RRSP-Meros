@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Meros.PlanningWork.DayPlan;
 
-class DayPlanController : ControllerBase
+public class DayPlanController : ControllerBase
 {
 
     [HttpPost("api/planning/usersPlans")]
