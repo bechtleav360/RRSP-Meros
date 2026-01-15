@@ -27,6 +27,10 @@ export interface EventEntity extends Entities.Entity {
   description: string | null;
 }
 
+export namespace EventMessage {
+  export const At: MessageKey = new MessageKey("EventMessage", "At");
+}
+
 export namespace EventOperation {
   export const Save : Operations.ExecuteSymbol<EventEntity> = registerSymbol("Operation", "EventOperation.Save");
   export const Delete : Operations.DeleteSymbol<EventEntity> = registerSymbol("Operation", "EventOperation.Delete");

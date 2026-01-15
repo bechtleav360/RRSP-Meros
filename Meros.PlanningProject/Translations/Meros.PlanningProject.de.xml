@@ -254,6 +254,9 @@
     <Member Name="Name" Description="Name" />
     <Member Name="Project" Description="Projekt" />
   </Type>
+  <Type Name="EventMessage">
+    <Member Name="At" Description="am" />
+  </Type>
   <Type Name="EventOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
