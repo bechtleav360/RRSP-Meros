@@ -89,6 +89,13 @@ export interface RevenueEntity extends Entities.Entity {
   amount: number;
 }
 
+export const RevenueLiteModel: Type<RevenueLiteModel> = new Type<RevenueLiteModel>("RevenueLiteModel");
+export interface RevenueLiteModel extends Entities.ModelEntity {
+  Type: "RevenueLiteModel";
+  financialYear: number;
+  title: string;
+}
+
 export namespace RevenueOperation {
   export const Save : Operations.ExecuteSymbol<RevenueEntity> = registerSymbol("Operation", "RevenueOperation.Save");
   export const Delete : Operations.DeleteSymbol<RevenueEntity> = registerSymbol("Operation", "RevenueOperation.Delete");

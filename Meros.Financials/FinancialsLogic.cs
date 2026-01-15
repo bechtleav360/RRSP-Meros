@@ -12,8 +12,6 @@ namespace Meros.Financials;
 
 public static class FinancialsLogic
 {
-    static ResetLazy<FrozenDictionary<Lite<RevenueEntity>, RevenueEntity>> RevenueCache = null!;
-
     [AutoExpressionField]
     public static IQueryable<ExpenditureEntity> Expenditures(this RevenueEntity r) =>
         As.Expression(() => Database.Query<ExpenditureEntity>().Where(a => a.Revenue.Is(r)));
@@ -56,6 +54,7 @@ public static class FinancialsLogic
         sb.Include<RevenueEntity>()
             .WithSave(RevenueOperation.Save)
             .WithDelete(RevenueOperation.Delete)
+            .WithLiteModel(r => new RevenueLiteModel { Title = r.Title, FinancialYear = r.FinancialYear })
             .WithExpressionFrom((ProjectEntity p) => p.Revenues())
             .WithQuery(() => e => new
             {
@@ -109,14 +108,7 @@ public static class FinancialsLogic
                 e.EMail,
             });
 
-        RevenueCache = sb.GlobalLazy(() => Database.Query<RevenueEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(RevenueEntity)));
-
-        DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true);
-        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true);
-    }
-
-    public static RevenueEntity RetrieveFromCache(this Lite<RevenueEntity> revenue)
-    {
-        return RevenueCache.Value.GetOrThrow(revenue);
+        DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
+        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
     }
 }

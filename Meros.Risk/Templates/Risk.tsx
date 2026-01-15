@@ -15,6 +15,7 @@ import { RiskEntity, RiskMeasureEmbedded, DomainRiskMixin, RiskLibraryEntity, Ri
 import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import { RiskClient } from '../RiskClient';
+import HtmlViewer from '../../Meros.Project/Templates/HtmlViewer';
 
 export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -110,7 +111,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
                     <br />
                     <AutoLine ctx={mctx.subCtx(b => b.name)} />
                     <AutoLine ctx={mctx.subCtx(b => b.targetDate)} />
-                    <AutoLine ctx={mctx.subCtx(b => b.description)} />
+                    <HtmlViewer text={mctx.subCtx(b => b.description)} />
                   </div>
                 );
               }} />

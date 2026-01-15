@@ -12,6 +12,7 @@ import ProgressBar from '../../../Framework/Signum/React/Components/ProgressBar'
 import { DateTime } from 'luxon'
 import './FinanceManagement.css'
 import { Navigator } from '../../../Framework/Signum/React/Navigator';
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
 export default function FinanceManagement(): React.JSX.Element | string {
   const params = useParams() as { domainKey: string };
@@ -64,7 +65,7 @@ function ProjectFinancialInfo(p: { fi: FinancialInfo, editable: boolean, onRefre
     <Accordion.Header>
       <FinanceSummary
         domain={project}
-        parent={p.fi.parent}
+        parent={p.editable ? undefined : p.fi.parent}
         sumRev={p.fi.revenues.sum(r => r.amount)}
         revCount={p.fi.revenues.length}
         sumExp={p.fi.expenditures.sum(r => r.amount)}
@@ -148,7 +149,11 @@ function ProjectRevenue(p: { revenue: RevenueEntity, expenditures: ExpenditureEn
       <div className='w-100 me-2'>
         <div className="row mb-2" style={{ fontSize: 16 }}>
           <div className="col-sm-3">
-            <div className=''>{getToString(rev.cameralisticAllocation)}</div>
+            <div className=''>{getToString(rev.cameralisticAllocation)} <LinkButton className='ms-2' href='#' title={RevenueEntity.niceName()} onClick={e => {
+              e.preventDefault();
+              e.stopPropagation();
+              Navigator.view(p.revenue).then(p.onRefresh);
+            }}><FontAwesomeIcon icon='edit' /></LinkButton></div>
             <div className=''>{rev.financialYear}</div>
           </div>
           <div className="col-sm-3">

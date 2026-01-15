@@ -2,7 +2,7 @@ using Meros.Project;
 
 namespace Meros.Financials;
 
-[EntityKind(EntityKind.String, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class RevenueEntity : Entity
 {
     public Lite<ProjectEntity> Project { get; set; }
@@ -23,7 +23,7 @@ public class RevenueEntity : Entity
     public decimal Amount { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Title} - {CameralisticAllocation} - {Project}");
+    public override string ToString() => As.Expression(() => $"{Title}");
 }
 
 [AutoInit]
@@ -32,6 +32,19 @@ public static class RevenueOperation
     public static readonly ExecuteSymbol<RevenueEntity> Save;
     public static readonly DeleteSymbol<RevenueEntity> Delete;
 }
+
+public class RevenueLiteModel : ModelEntity
+{
+    [NumberBetweenValidator(2000, 3000)]
+    public int FinancialYear { get; set; }
+
+    [StringLengthValidator(Max = 300)]
+    public string Title { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => $"{Title}");
+}
+
 
 [EntityKind(EntityKind.String, EntityData.Master)]
 public class RevenueTypeEntity : Entity
