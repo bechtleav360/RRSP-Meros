@@ -1,16 +1,21 @@
 import * as React from 'react'
 import { EntityTable, TypeContext, AutoLine } from '@framework/Lines';
-import { useForceUpdate } from '@framework/Hooks';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { MList, MListElement, newMListElement } from '@framework/Signum.Entities';
+import { JavascriptMessage, MList, MListElement, newMListElement } from '@framework/Signum.Entities';
 import { toNumberFormat } from '@framework/Reflection';
 import { roundTwoDecimals } from '@framework/Globals';
 import { RiskCategoryEntity, RiskCategoryTableEntity, RiskCategoryTableMessage, RiskCellEmbedded, RiskRangeEmbedded } from '../Meros.Risk';
+import { Finder } from '../../../Framework/Signum/React/Finder';
 
-export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTableEntity> }): React.JSX.Element {
+export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTableEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
+  const isUsed = useAPI(() => p.ctx.value.isNew ? Promise.resolve(true) :
+    Finder.inDB<boolean>(p.ctx.value, RiskCategoryTableEntity.token(c => c.entity).expression("IsUsed")), [p.ctx.value]);
+  if (isUsed === undefined)
+    return JavascriptMessage.loading.niceToString();
 
-  var ctx = p.ctx;
+  var ctx = p.ctx.subCtx({ readOnly: isUsed ? true : undefined });
   return (
     <div>
       <AutoLine ctx={ctx.subCtx(c => c.name)} />
@@ -42,7 +47,7 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
         </div>
       </div>
 
-      <button type="button" className="btn btn-primary my-2" onClick={() => {
+      {!isUsed && <button type="button" className="btn btn-primary my-2" onClick={() => {
         var e = ctx.value;
         var maxPro = e.probabilityRanges.length - 1;
         var maxImp = e.impactRanges.length - 1;
@@ -63,7 +68,7 @@ export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTabl
           );
         ctx.value.modified = true;
         forceUpdate();
-      }}>{RiskCategoryTableMessage.CalculateCategories.niceToString()} </button>
+      }}>{RiskCategoryTableMessage.CalculateCategories.niceToString()} </button>}
 
 
       {!ctx.value.isNew && ctx.value.impactRanges.length >= 1 && ctx.value.probabilityRanges.length >= 1 && ctx.value.categories.length >= 1 &&
@@ -195,7 +200,7 @@ function RiskRangeEditor(p: { mlistCtx: TypeContext<MList<RiskRangeEmbedded>>, o
       {
         property: p => p.maxValue,
         template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.maxValue)}
-          readOnly={mlist.length <= 1 || row.props.index == (mlist.length - 1)}
+          readOnly={mlist.length <= 1 || row.props.index == (mlist.length - 1) ? true : undefined}
           onChange={val => {
             var next = mlist[row.props.index + 1];
 
