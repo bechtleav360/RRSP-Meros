@@ -209,7 +209,7 @@ public static class RiskLogic
         };
 
         ProtocolLogic.CreateRisk = e => {
-            if (e.Mixin<ProtocolRiskMixin>().Risk && e.ProtocolPointRisk() == null)
+            if (e.Mixin<ProtocolRiskMixin>().Risk && (e.IsNew || e.ProtocolPointRisk() == null))
             {
                 e.Save();
                 e.ConstructFrom(RiskOperation.CreateRiskFromProtocolPoint);
