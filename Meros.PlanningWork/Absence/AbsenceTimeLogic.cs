@@ -11,6 +11,7 @@ using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
 using Signum.UserAssets.Queries;
+using Signum.Utilities.Reflection;
 using System.Globalization;
 using static Signum.Alerts.AlertLogic;
 
@@ -263,16 +264,21 @@ public static class AbsenceTimeLogic
     {
         var current = Database.Query<DayPlanEntity>().Where(dp => dp.User.Is(e.User) && dp.Date >= e.StartDate && dp.Date <= e.EndDate).ToList();
 
-        var availableTime = e.User.InDB(u => u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay);
-        
-        var should = e.StartDate.To(e.EndDate.AddDays(1)).Where(d => d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday).Select(d => new DayPlanEntity
-            {
-                User = e.User,
-                Date = d,
-                IsHolidayFromCalendar = false,
-                OtherAbsenceTime = availableTime,
-                AvailableTime = availableTime,
-            }).ToList();
+        var availableTime = e.User.InDB(u => (decimal?)u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay);
+
+        if (availableTime == null)
+            throw new InvalidOperationException(ValidationMessage._0IsNotSetIn1.NiceToString(ReflectionTools.GetPropertyInfo((UserWorkLogMixin m) => m.Contract), e.User));
+
+        var should = e.StartDate.To(e.EndDate.AddDays(1))
+            .Where(d => d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday)
+            .Select(d => new DayPlanEntity
+        {
+            User = e.User,
+            Date = d,
+            IsHolidayFromCalendar = false,
+            OtherAbsenceTime = availableTime.Value,
+            AvailableTime = availableTime.Value,
+        }).ToList();
 
         using (Transaction tr = new Transaction())
         {
