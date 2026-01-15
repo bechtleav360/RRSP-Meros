@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityDetail, EntityLine, EntityTable, TypeContext, AutoLine, TextAreaLine } from '@framework/Lines';
+import { EntityDetail, EntityLine, EntityTable, TypeContext, AutoLine } from '@framework/Lines';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { Finder } from '@framework/Finder';
 import { EntityLink, SearchValueLine } from '@framework/Search';
@@ -15,7 +15,6 @@ import { RiskEntity, RiskMeasureEmbedded, DomainRiskMixin, RiskLibraryEntity, Ri
 import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import { RiskClient } from '../RiskClient';
-import HtmlViewer from '../../Meros.Project/Templates/HtmlViewer';
 
 export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
