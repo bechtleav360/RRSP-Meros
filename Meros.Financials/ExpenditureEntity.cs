@@ -2,7 +2,7 @@ using Meros.Project;
 
 namespace Meros.Financials;
 
-[EntityKind(EntityKind.String, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class ExpenditureEntity : Entity
 {
     public Lite<RevenueEntity> Revenue { get; set; }
@@ -24,8 +24,8 @@ public class ExpenditureEntity : Entity
 
     protected override string? PropertyValidation(PropertyInfo pi)
     {
-        if (pi.Name == nameof(Date) && Date.Year != Revenue.RetrieveFromCache().FinancialYear)
-            return FinancialMessage.YearShouldBe0.NiceToString(Revenue.RetrieveFromCache().FinancialYear);
+        if (pi.Name == nameof(Date) && Date.Year != ((RevenueLiteModel)Revenue.Model!).FinancialYear)
+            return FinancialMessage.YearShouldBe0.NiceToString(((RevenueLiteModel)Revenue.Model!).FinancialYear);
 
         return base.PropertyValidation(pi);
     }
