@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EntityDetail, EntityLine, EntityTable, TypeContext, AutoLine } from '@framework/Lines';
+import { EntityDetail, EntityLine, EntityTable, TypeContext, AutoLine, TextAreaLine } from '@framework/Lines';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { Finder } from '@framework/Finder';
 import { EntityLink, SearchValueLine } from '@framework/Search';
@@ -111,7 +111,12 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
                     <br />
                     <AutoLine ctx={mctx.subCtx(b => b.name)} />
                     <AutoLine ctx={mctx.subCtx(b => b.targetDate)} />
-                    <HtmlViewer text={mctx.subCtx(b => b.description)} />
+                    <HtmlEditorLine
+                      ctx={mctx.subCtx(b => b.description)}
+                      small
+                      readOnly
+                      toolbarButtons={() => <div />}
+                    />
                   </div>
                 );
               }} />
@@ -131,7 +136,6 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
                     <HtmlEditorLine
                       ctx={ppctx.subCtx(pp => pp.description, { formGroupStyle: 'Basic' })}
                       small
-                      htmlAttributes={{ style: { backgroundColor: "#e9ecef" } }}
                       readOnly
                       toolbarButtons={() => <div />}
                     />
