@@ -283,7 +283,7 @@ public class DomainRoleIsoMixin : MixinEntity
         if (pi.Name == nameof(Iso) && Iso != AccessLevel.None)
             return dr.CompatibleWith(pi, (OrderProjectEntity ir) => ir.Domains.FirstEx());
 
-        if (pi.Name == nameof(DocumentQM) && Iso != AccessLevel.None)
+        if (pi.Name == nameof(DocumentQM) && DocumentQM != AccessLevel.None)
             return dr.CompatibleWith(pi, (DocumentQMEntity ir) => ir.Source);
 
         return base.PropertyValidation(pi);
