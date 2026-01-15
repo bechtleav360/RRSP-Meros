@@ -20,7 +20,7 @@ public class EventEntity : Entity
     public string? Description { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Name} at {Date.ToShortDateString()}");
+    public override string ToString() => As.Expression(() => $"{Name} {EventMessage.At.NiceToString()} {Date.ToShortDateString()}");
 }
 
 [AutoInit]
@@ -28,4 +28,10 @@ public static class EventOperation
 {
     public static readonly ExecuteSymbol<EventEntity> Save;
     public static readonly DeleteSymbol<EventEntity> Delete;
+}
+
+public enum EventMessage
+{
+    [Description("at")]
+    At,
 }
