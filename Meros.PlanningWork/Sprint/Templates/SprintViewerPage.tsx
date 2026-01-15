@@ -61,7 +61,7 @@ export default function SprintViewerPage(): React.JSX.Element {
 
   const [model, setModel] = React.useState(SprintFilterModel.New());
   React.useEffect(() => {
-    var m = getSprintModelFromSearch(location.search, projectId);
+    var m = getSprintModelFromSearch(location.search);
     if (!m.sprint) {
       Finder.fetchLites({
         queryName: SprintEntity,
@@ -84,7 +84,7 @@ export default function SprintViewerPage(): React.JSX.Element {
     Finder.fetchEntities({
       queryName: MilestoneEntity,
       filterOptions: [
-        { token: MilestoneEntity.token(m => m.domain.id), value: projectId },
+        { token: MilestoneEntity.token(m => m.domain).cast(ProjectEntity).append(a => a.id), value: projectId },
       ]
     })
     , [projectId])?.groupBy(m => m.targetDate!).toObject(gr => gr.key, gr => gr.elements.length);
@@ -123,7 +123,7 @@ export default function SprintViewerPage(): React.JSX.Element {
 
   var roles = useAPI(signal => Finder.getResultTableTyped({
     queryName: RASCIRoleEntity,
-    filterOptions: [{ token: RASCIRoleEntity.token(s => s.domain!.id), value: projectId }]
+    filterOptions: [{ token: RASCIRoleEntity.token(s => s.domain).cast(ProjectEntity).append(a=>a.id), value: projectId }]
   }, {
     role: RASCIRoleEntity.token(t => t.entity),
     assignedTo: RASCIRoleEntity.token(t => t.entity.assignedTo).element().append(m => m)
@@ -137,7 +137,7 @@ export default function SprintViewerPage(): React.JSX.Element {
   const [sprint, reloadSprint] = useAPIWithReload(signal => model.sprint && Navigator.API.fetch(model.sprint), [model.sprint], { avoidReset: true });
 
   React.useEffect(() => {
-    var sm = getSprintModelFromSearch(location.search, projectId);
+    var sm = getSprintModelFromSearch(location.search);
     if (
       !is(model.sprint, sm.sprint) ||
       model.task != sm.task ||
@@ -365,7 +365,7 @@ export default function SprintViewerPage(): React.JSX.Element {
                               findOptions={{
                                 queryName: MilestoneEntity,
                                 filterOptions: [
-                                  { token: MilestoneEntity.token(a => a.domain.id), value: projectId, frozen: true },
+                                  { token: MilestoneEntity.token(a => a.domain).cast(ProjectEntity).append(a=>a.id), value: projectId, frozen: true },
                                   { token: MilestoneEntity.token(a => a.targetDate), value: wd, frozen: true },
                                 ],
                                 columnOptionsMode: "ReplaceAll",
@@ -686,7 +686,7 @@ function arrowStyle(isEnabled: boolean): React.CSSProperties {
   }
 }
 
-function getSprintModelFromSearch(search: string, projectId: string): SprintFilterModel {
+function getSprintModelFromSearch(search: string): SprintFilterModel {
   var p = QueryString.parse(search);
 
   var model = SprintFilterModel.New({

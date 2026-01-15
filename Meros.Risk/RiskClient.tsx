@@ -35,19 +35,17 @@ export namespace RiskClient {
     Navigator.addSettings(new EntitySettings(RiskManagementEmbedded, b => import('./Templates/RiskManagement')));
   
     Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
-      if (ProjectEntity.isLite(vr.ctx.value.domain))
-        vr.replaceElement(e => e.type == ProtocolPointTable, () => true, et => {
-
-          return [React.cloneElement(et, {
-            ...(et.props as any),
-            extraColumns: [
-              ({
-                header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
-                template: (ectx) => <AutoLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
-                headerHtmlAttributes: { style: { width: "2%" } },
-              } satisfies EntityTableColumn<ProtocolPointEntity, unknown>)]
-          })];
-        });
+      vr.replaceElement(e => e.type == ProtocolPointTable, () => true, et => {
+        return [React.cloneElement(et, {
+          ...(et.props as any),
+          extraColumns: [
+            ({
+              header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
+              template: (ectx) => <AutoLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
+              headerHtmlAttributes: { style: { width: "2%" } },
+            } satisfies EntityTableColumn<ProtocolPointEntity, unknown>)]
+        })];
+      });
     });
   
     Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {

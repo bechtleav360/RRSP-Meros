@@ -78,7 +78,7 @@ export namespace ISOClient {
             pinned: { active: "Always", column: 0 },
           }
         ],
-        extraButtons: scl => [scl.props.findOptions.filterOptions[0].value && {
+        extraButtons: scl => [scl.props.findOptions.filterOptions.firstOrNull()?.value && {
           order: 6,
           button: <button className="btn btn-outline-success"
             onClick={e => {

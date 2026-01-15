@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Signum.Authorization;
 using Signum.Utilities.ExpressionTrees;
+using Signum.Utilities.Reflection;
 using System.Collections.Frozen;
 using System.Linq.Expressions;
 
@@ -113,6 +114,7 @@ public static class PortfolioLogic
             e.ForceIsAllowed = () => null;
         });
 
+        QueryLogic.Expressions.Register((IDomainEntity a) => a.AverageDailyRate);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.ReportingParents(), DomainRoleMessage.ReportingParents).Do(e =>
         {
             e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
@@ -213,8 +215,9 @@ public static class PortfolioLogic
         PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
         PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
         PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
-           , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));        
+           , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
 
+        
         QueryLogic.Queries.Register(PortfolioQuery.DomainChildren, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
         {
             var filter = (FilterCondition?)request.Filters.Extract(f => f is FilterCondition fc && fc.Token.Key == "Parent" && fc.Operation == FilterOperation.EqualTo).SingleOrDefaultEx();

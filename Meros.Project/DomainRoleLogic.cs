@@ -409,9 +409,12 @@ public static class DomainRoleLogic
     {
         public Implementations Implementations;
         public Func<DomainRoleEntity, bool> IsAllowed;
+        public bool ForUserAssetsOwner;
 
         public PropertyRoute[] AccessLevelPropertyRoutes;
     }
+
+    public static HashSet<Type> DomainQueriesForOwner = new HashSet<Type>();
 
     static Dictionary<Type, DomainQueryContext> domainQueryContext = new Dictionary<Type, DomainQueryContext>();
 
@@ -458,6 +461,19 @@ public static class DomainRoleLogic
         RegisterDomainDomainsCondition<T>(DomainCondition.Domain_Admin, getDomain, getDomains, getAccessLevel, AccessLevel.Admin);
 
         RegisterDomainQueryContext<T>(pr, getAccessLevel);
+    }
+
+    public static HashSet<Lite<QueryEntity>> GetAllowedDomainQueriesForOwner()
+    {
+        var members = GetMembers(UserEntity.Current);
+
+        return DomainQueriesForOwner.Where(a =>
+        {
+            var isAllowed = domainQueryContext[a].IsAllowed;
+            return members.Any(m => isAllowed(m.Value.Role.RetrieveFromCache()));
+        })
+        .Select(a => QueryLogic.GetQueryEntity(a).ToLite())
+        .ToHashSet();
     }
 }
 

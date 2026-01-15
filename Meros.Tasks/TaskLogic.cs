@@ -449,7 +449,7 @@ public static class TaskLogic
         return new TaskEntity
         {
             Domain = domain,
-            Title = title,
+            Title = title.Trim().Etc(990),
             Description = description,
             AssignedTo = assignedTo,
             State = state ?? TaskState.Open,

@@ -43,6 +43,10 @@ export namespace DocumentsClient {
           }}
         />]);
     });
+
+    Operations.addSettings(new EntityOperationSettings(ResourceLedgerOperation.CreateResourceLedgerFromBillingDocument, {
+      isVisible: eoc => false,
+    }));
   
     Constructor.registerConstructor(ResourceLedgerEntity, async props => {
       var billingDocument = props?.billingDocument ?? await Finder.find({

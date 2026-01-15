@@ -13,7 +13,11 @@ public static class PortfolioExtLogic
 
     [AutoExpressionField]
     public static ProgressType? Risk(this PortfolioEntity e) =>
-        As.Expression(() => e.LastStatusReport() != null ? (ProgressType?)e.LastStatusReport()!.RisksAndIssues.Status : 0);
+        As.Expression(() => e.LastStatusReport() != null ? (ProgressType?)e.LastStatusReport()!.RisksAndIssues.Status : null);
+    
+    [AutoExpressionField]
+    public static decimal AllocatedBudget(this PortfolioEntity e) =>
+        As.Expression(() => e.SubPortfolios().Sum(a => a.Budget()) + e.Programs().Sum(b => b.Budget()) + e.Projects().Sum(b => b.Budget()));
 
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> PortfolioAsRisk(this RiskCategoryTableEntity e) =>
@@ -36,6 +40,7 @@ public static class PortfolioExtLogic
         QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsRisk());
         QueryLogic.Expressions.Register((RiskCategoryTableEntity e) => e.PortfolioAsChance());
         QueryLogic.Expressions.Register((PortfolioEntity e) => e.Risk());
+        QueryLogic.Expressions.Register((PortfolioEntity p) => p.AllocatedBudget(), PortfolioMessage.AllocatedBudget).Do(p => p.ForceUnit = "€");
 
         QueryLogic.Queries.Register(PortfolioQuery.PortfolioProjectStatusReports, () =>
             from ms in QueryTimeSeriesLogic.GetDatesInRange(Clock.Now.MonthStart().AddYears(-1), Clock.Now.MonthStart().AddMonths(1), TimeSeriesUnit.Month.ToString(), 1)

@@ -122,7 +122,9 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
                 e.preventDefault();
                 var nat = await Constructor.construct(AbsenceTimeEntity);
                 if (nat)
-                  Navigator.view(nat);
+                  await Navigator.view(nat);
+
+                updateAbsenceVersion();
               }}
             >
               <FontAwesomeIcon aria-hidden={true} icon='plus' className='me-1' />
