@@ -149,11 +149,11 @@ function ProjectRevenue(p: { revenue: RevenueEntity, expenditures: ExpenditureEn
       <div className='w-100 me-2'>
         <div className="row mb-2" style={{ fontSize: 16 }}>
           <div className="col-sm-3">
-            <div className=''>{getToString(rev.cameralisticAllocation)} <LinkButton className='ms-2' href='#' title={RevenueEntity.niceName()} onClick={e => {
+            <div className=''>{getToString(rev.cameralisticAllocation)} {p.editable && <LinkButton className='ms-2' href='#' title={RevenueEntity.niceName()} onClick={e => {
               e.preventDefault();
               e.stopPropagation();
               Navigator.view(p.revenue).then(p.onRefresh);
-            }}><FontAwesomeIcon icon='edit' /></LinkButton></div>
+            }}><FontAwesomeIcon icon='edit' /></LinkButton>}</div>
             <div className=''>{rev.financialYear}</div>
           </div>
           <div className="col-sm-3">
