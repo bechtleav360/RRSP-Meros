@@ -282,10 +282,9 @@ export function ProtocolPointTable(p: {
     return <div>{JavascriptMessage.loading.niceToString()}</div>;
   }
 
-
   return (
     <div>
-      <div className='d-flex'>{connections?.map((c, i) => <span className='me-1' key={i} style={{ opacity: c.locked.length > 1 ? 1 : 0.5 }}><SmallProfilePhoto user={c.user} /></span>)}</div>
+      <div className='d-flex'>{connections?.map((c, i) => <span className='me-1' key={c.user.id} style={{ opacity: c.locked.length > 1 ? 1 : 0.5 }}><SmallProfilePhoto user={c.user} /></span>)}</div>
       <EntityTable ref={tableRef} ctx={modelCtx.subCtx(p => p.protocolPoints, { formSize: "xs" })}
         customKey={pp => pp.id?.toString()}
         find={!p.isReadOnly}
