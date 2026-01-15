@@ -15,7 +15,6 @@ import { RiskEntity, RiskMeasureEmbedded, DomainRiskMixin, RiskLibraryEntity, Ri
 import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import { RiskClient } from '../RiskClient';
-import HtmlViewer from '../../Meros.Project/Templates/HtmlViewer';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 
 export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Element {
@@ -112,7 +111,12 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
                     <br />
                     <AutoLine ctx={mctx.subCtx(b => b.name)} />
                     <AutoLine ctx={mctx.subCtx(b => b.targetDate)} />
-                    <HtmlViewer text={mctx.value.description} />
+                    <HtmlEditorLine
+                      ctx={mctx.subCtx(b => b.description)}
+                      small
+                      readOnly
+                      toolbarButtons={() => <div />}
+                    />
                   </div>
                 );
               }} />
@@ -132,7 +136,6 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
                     <HtmlEditorLine
                       ctx={ppctx.subCtx(pp => pp.description, { formGroupStyle: 'Basic' })}
                       small
-                      htmlAttributes={{ style: { backgroundColor: "#e9ecef" } }}
                       readOnly
                       toolbarButtons={() => <div />}
                     />

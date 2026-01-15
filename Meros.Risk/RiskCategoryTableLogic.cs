@@ -6,7 +6,9 @@ public static class RiskCategoryTableLogic
 {
     [AutoExpressionField]
     public static bool IsUsed(this RiskCategoryTableEntity e) => As.Expression(() => !e.IsNew &&
-        Database.Query<ProjectEntity>().Any(p => p.Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)));
+        (Database.Query<ProjectEntity>().Any(p => p.Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)) ||
+        Database.Query<ProgramEntity>().Any(p => p.Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e)) ||
+        Database.Query<PortfolioEntity>().Any(p => p.Mixin<DomainRiskMixin>().RiskManagement!.RiskCategoryTable.Is(e))));
 
     static ResetLazy<FrozenDictionary<Lite<RiskCategoryTableEntity>, RiskCategoryTableEntity>> RiskCategoryTableCache = null!;
     public static RiskCategoryTableEntity RetrieveFromCache(this Lite<RiskCategoryTableEntity> rct)
@@ -27,6 +29,8 @@ public static class RiskCategoryTableLogic
                 e.Id,
                 e.Name
             });
+
+        QueryLogic.Expressions.Register( (RiskCategoryTableEntity rc) => rc.IsUsed());
 
         sb.Include<RiskCategoryEntity>()
               .WithSave(RiskCategoryOperation.Save)
