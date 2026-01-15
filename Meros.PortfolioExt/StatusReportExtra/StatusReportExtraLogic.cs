@@ -8,10 +8,6 @@ namespace Meros.PortfolioExt.StatusReportExtra;
 
 public static class StatusReportExtraLogic
 {
-    [AutoExpressionField]
-    public static decimal AllocatedBudget(this PortfolioEntity e) =>
-        As.Expression(() => e.SubPortfolios().Sum(a => a.Budget()) + e.Programs().Sum(b => b.Budget()) + e.Projects().Sum(b => b.Budget()));
-
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
@@ -21,8 +17,6 @@ public static class StatusReportExtraLogic
         Schema.Current.IsAllowed(typeof(MilestoneEntity), true) == null ||
         Schema.Current.IsAllowed(typeof(RiskEntity), true) == null
         );
-
-        QueryLogic.Expressions.Register((PortfolioEntity p) => p.AllocatedBudget(), PortfolioMessage.AllocatedBudget).Do(p => p.ForceUnit = "€");
 
         new Graph<MilestoneEntity>.Execute(StatusReportExtraOperation.AddMilestoneToProjectStatusReport)
         {
