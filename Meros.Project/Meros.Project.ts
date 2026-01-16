@@ -574,6 +574,7 @@ export namespace ProjectMessage {
   export const IsAdmin: MessageKey = new MessageKey("ProjectMessage", "IsAdmin");
   export const No0AssignedToYou: MessageKey = new MessageKey("ProjectMessage", "No0AssignedToYou");
   export const Select0: MessageKey = new MessageKey("ProjectMessage", "Select0");
+  export const UnableToMigrateTask0BecauseWAsCreatedFrom1: MessageKey = new MessageKey("ProjectMessage", "UnableToMigrateTask0BecauseWAsCreatedFrom1");
 }
 
 export namespace ProjectOperation {
