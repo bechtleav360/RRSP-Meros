@@ -161,7 +161,6 @@ public static class WorkLogLogic
             MixinDeclarations.AssertDeclared(domain, typeof(DomainWorkLogMixin));
 
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory);
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().ShareWorkLogsBetweenMembers);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AlignNewWorklogsToSlotsOf15Mins);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask);
 
