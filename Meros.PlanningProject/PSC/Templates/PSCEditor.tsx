@@ -541,7 +541,8 @@ function NodeWithChildren<T extends IProjectScope>(p: {
           </div>
         </div>
       </div>
-      {hasChild && isExpanded && children.map(n => <NodeWithChildren
+      {hasChild && isExpanded && children.map(n => <NodeWithChildren<T>
+        getDetailDiv={p.getDetailDiv}
         key={n.node.id ?? n.node.temporalId}
         parentProps={p.parentProps}
         pscTreeHandle={p.pscTreeHandle}
@@ -553,7 +554,6 @@ function NodeWithChildren<T extends IProjectScope>(p: {
         onSaveAndRemoveLock={p.onSaveAndRemoveLock}
         onFocus={e => p.onFocus(e)}
         connections={p.connections}
-        mouseIsInDetail={p.mouseIsInDetail}
       />)}
     </div>
   );
