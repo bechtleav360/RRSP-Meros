@@ -50,45 +50,16 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
     return "";
   }
 
-  var [interval, setInterval] = React.useState(false);
-  var [currency, setCurrency] = React.useState("€");
-  var [readOnly, setReadOnly] = React.useState(ctx.subCtx(a => a.contractname).isMemberReadOnly());
-  var [mandatory, setMandatory] = React.useState(!ctx.value.isNew || !(ctx.value.status == "Draft"));
-  var [hidden, setHidden] = React.useState(ctx.subCtx(a => a.optionalData).isMemberHidden());
-  var [lastUpdate, setLastUpdate] = React.useState<string | null>(null);
-  var [showAlert, setAlert] = React.useState<boolean>(false);
+  var interval = ctx.value.contractType == "Subscription" || ctx.value.contractType == "VolumeLicensing";
 
-  React.useEffect(() => {
-    ctx.value.notificationOnStatusChange = true;
-    updateIssuer();
-    //ContractClient.API.updateByLastUser(toLite(ctx.value)).then(u => setLastUpdate(u));
-    if (ctx.value.isNew || ctx.value.status == "Draft")
-      setAlert(true);
-  }, []);
+  var issuer = Navigator.useFetchInState(ctx.value.issuer);
 
-  React.useEffect(() => {
-    if (ctx.value.isNew || ctx.value.status == "Draft")
-      setAlert(true);
-    else
-      setAlert(false);
-  }, [ctx.value.status]);
-
-  React.useEffect(() => {
-    setInterval(ctx.value.contractType == "Subscription" || ctx.value.contractType == "VolumeLicensing");
-  }, [ctx.value.contractType]);
-
-  React.useEffect(() => {
-    getTerminationText();
-  }, [ctx.value.terminationPeriod, ctx.value.terminationPeriodUnit, ctx.value.orderDate, ctx.value.purchaseDateEqualsStartDate, ctx.value.startDate, ctx.value.runTime]);
-
-  function updateIssuer() {
-    if (ctx.value.issuer != null) {
-      Navigator.API.fetch(ctx.value.issuer)
-        .then(a => {
-          setCurrency(a.currency == "EUR" ? "€" : "$");
-      });
-    }
-  };
+  var currency = (!issuer ? "€" : issuer.currency == "EUR" ? "€" : "$");
+  var readOnly = ctx.subCtx(a => a.contractname).isMemberReadOnly();
+  var mandatory = !ctx.value.isNew || !(ctx.value.status == "Draft");
+  var hidden = ctx.subCtx(a => a.optionalData).isMemberHidden();
+  var showAlert = ctx.value.isNew || ctx.value.status == "Draft";
+  var lastUpdate = null; //TODO
 
   return (
     <Tabs unmountOnExit mountOnEnter>
@@ -109,7 +80,7 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
           </div>
           <div className="row">
             <div className="col-sm-6">
-              <AutoLine ctx={ctx.subCtx(a => a.issuer)} mandatory={mandatory} onChange={updateIssuer} readOnly={readOnly} />
+              <AutoLine ctx={ctx.subCtx(a => a.issuer)} mandatory={mandatory} onChange={forceUpdate} readOnly={readOnly} />
               <AutoLine ctx={ctx.subCtx(a => a.issuerEqualsContractPartner)} onChange={forceUpdate} readOnly={readOnly} />
               <AutoLine ctx={ctx.subCtx(a => a.orderDate)} mandatory={mandatory} readOnly={readOnly} />
               <AutoLine ctx={ctx.subCtx(a => a.purchaseDateEqualsStartDate)} onChange={forceUpdate} readOnly={readOnly} />
