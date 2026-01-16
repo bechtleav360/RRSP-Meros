@@ -68,7 +68,7 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
             filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
             }} onChange={forceUpdate} />}
         </div>
-        {isFull && (ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
+        {isFull && queryAllowedInContext(OrderPositionEntity.typeName, ctx.value.domain) && (ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
           <ConsumedTime ctx={ctx.subCtx(p => p.consumedTime)} />
           <br />
           {ctx.value.consumedCost && < ConsumedCost ctx={ctx.subCtx(p => p.consumedCost!)} />}

@@ -1,6 +1,7 @@
 using DocumentFormat.OpenXml.Drawing;
 using Meros.Project;
 using Meros.Project.Customers;
+using Signum.API;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Mailing;
@@ -54,7 +55,7 @@ public static class FinancialsLogic
         sb.Include<RevenueEntity>()
             .WithSave(RevenueOperation.Save)
             .WithDelete(RevenueOperation.Delete)
-            .WithLiteModel(r => new RevenueLiteModel { Title = r.Title, FinancialYear = r.FinancialYear })
+            .WithLiteModel(r => new RevenueLiteModel { Title = r.Title, Project = r.Project, FinancialYear = r.FinancialYear })
             .WithExpressionFrom((ProjectEntity p) => p.Revenues())
             .WithQuery(() => e => new
             {
@@ -108,7 +109,11 @@ public static class FinancialsLogic
                 e.EMail,
             });
 
-        DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
-        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial);
+        DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true);
+        DomainRoleLogic.RegisterDomainByParentAndParentOfParent<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true, null);
+        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true, 
+            getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
+        DomainRoleLogic.RegisterDomainByParentAndParentOfParent<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true,
+            getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
     }
 }

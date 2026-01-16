@@ -93,6 +93,7 @@ export const RevenueLiteModel: Type<RevenueLiteModel> = new Type<RevenueLiteMode
 export interface RevenueLiteModel extends Entities.ModelEntity {
   Type: "RevenueLiteModel";
   financialYear: number;
+  project: Entities.Lite<Project.ProjectEntity>;
   title: string;
 }
 
