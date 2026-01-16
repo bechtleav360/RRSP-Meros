@@ -360,7 +360,7 @@ public static class DomainRoleLogic
             {
                 var ta = TypeAuthLogic.GetAllowed(typeof(T));
                 if (ta.MinUI() > TypeAllowedBasic.None)
-                    throw new InvalidOperationException("Should not be called");
+                    return true; /*For user GetAllowedDomainQueriesForOwner*///throw new InvalidOperationException("Should not be called");
 
                 var al = accessLevel(dr);
 
