@@ -33,9 +33,9 @@ export namespace RiskClient {
   
     Navigator.addSettings(new EntitySettings(RiskTemplateEntity, b => import('./Templates/RiskTemplate')));
     Navigator.addSettings(new EntitySettings(RiskManagementEmbedded, b => import('./Templates/RiskManagement')));
-  
+
     Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
-      vr.replaceElement(e => e.type == ProtocolPointTable, () => true, et => {
+      vr.replaceElement(ProtocolPointTable, () => true, et => {
         return [React.cloneElement(et, {
           ...(et.props as any),
           extraColumns: [
