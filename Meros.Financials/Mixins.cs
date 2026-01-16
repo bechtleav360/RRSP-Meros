@@ -16,9 +16,6 @@ public class DomainRoleFinancialMixin : MixinEntity
     {
         var dr = (DomainRoleEntity)MainEntity;
 
-        if (pi.Name == nameof(Financial) && Financial != AccessLevel.None)
-            return dr.CompatibleWith(pi, (RevenueEntity r) => r.Project);
-
         return base.PropertyValidation(pi);
     }
 }

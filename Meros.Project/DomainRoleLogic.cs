@@ -307,6 +307,41 @@ public static class DomainRoleLogic
         }
     }
 
+    public static void RegisterDomainByParentAndParentOfParent<T>(
+    Expression<Func<T, Lite<IDomainEntity>>> getDomain,
+    Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
+    bool compile,
+    Func<T, Lite<IDomainEntity>>? getDomainFunc)
+    where T : Entity
+    {
+
+        if (compile || getDomainFunc != null)
+        {
+            var compiledAccessLevel = getAccessLevel.Compile();
+            var compiledDomain = getDomainFunc ?? getDomain.Compile();
+
+            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
+                e => ((AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None ||
+                    ((AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.Parent()!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None,
+                e =>
+                {
+                    var domain = compiledDomain(e);
+                    List<MemberEntity?> members = [
+                         domain.Parent()?.GetMyMember(),
+                         domain.Parent()?.Parent()?.GetMyMember()                         
+                    ];
+
+                    return members.NotNull().Any(m => compiledAccessLevel(m.Role!.RetrieveFromCache()) != AccessLevel.None);
+                });
+        }
+        else
+        {
+            TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain,
+                e => ((AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None ||
+                    ((AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.Parent()!.Entity.Parent()!.Entity.MyMember()!.Role!.Entity)) > AccessLevel.None);
+        }
+    }
+
     public static void RegisterDomainByChildren<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain,
     Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
     bool compile)
