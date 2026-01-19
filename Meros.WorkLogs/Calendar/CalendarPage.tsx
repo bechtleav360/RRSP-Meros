@@ -444,7 +444,7 @@ function CalendarTable(p: {
                           </div>
                         </div>
                       </div>
-                      <div>
+                      <div className="d-flex flex-column">
                         <div className="working-hour-day">
                           {p.workingLogs && hoursToDuration(p.workingLogs![dayFormatted])}
                         </div>
@@ -598,7 +598,7 @@ function MultiColorProgress(p: { billable: number, IBOF: number, microMacro: num
         type="button"
         className={classes("progress mt-3 mx-2 worklog-progress", p.onClick && "sf-pointer")}
         onClick={p.onClick}
-        style={{ width: "100%", padding: 0, border: "none", background: "none" }}
+        style={{ padding: 0, border: "none", background: "none" }}
       >
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.billable) + "%", backgroundColor: getOrderPositionTypeToColor("Billable") }} aria-valuenow={percent(p.billable)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.Billable.niceToString() + ": " + hoursToDuration(p.billable)}  ></div>
       <div className="progress-bar" role="progressbar" style={{ width: percent(p.IBOF) + "%", backgroundColor: getOrderPositionTypeToColor("IBOF") }} aria-valuenow={percent(p.IBOF)} aria-valuemin={0} aria-valuemax={100} title={WorkLogMessage.IBOF.niceToString() + ": " + hoursToDuration(p.IBOF)}  ></div>
