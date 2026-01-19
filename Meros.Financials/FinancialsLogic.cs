@@ -30,8 +30,6 @@ public static class FinancialsLogic
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleFinancialMixin));
-
         sb.Include<CameralisticAllocationEntity>()
             .WithSave(CameralisticAllocationOperation.Save)
             .WithDelete(CameralisticAllocationOperation.Delete)
@@ -109,11 +107,11 @@ public static class FinancialsLogic
                 e.EMail,
             });
 
-        DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true);
-        DomainRoleLogic.RegisterDomainByParentAndParentOfParent<RevenueEntity>(r => r.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true, null);
-        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true, 
+        DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, compile: true);
+        DomainRoleLogic.RegisterDomainByParentAndParentOfParent<RevenueEntity>(r => r.Project, compile: true, null);
+        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, compile: true, 
             getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
-        DomainRoleLogic.RegisterDomainByParentAndParentOfParent<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, dr => dr.Mixin<DomainRoleFinancialMixin>().Financial, compile: true,
+        DomainRoleLogic.RegisterDomainByParentAndParentOfParent<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, compile: true,
             getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
     }
 }

@@ -18,12 +18,6 @@ export interface DomainRiskMixin extends Entities.MixinEntity {
   riskManagement: RiskManagementEmbedded | null;
 }
 
-export const DomainRoleRiskMixin: Type<DomainRoleRiskMixin> = new Type<DomainRoleRiskMixin>("DomainRoleRiskMixin");
-export interface DomainRoleRiskMixin extends Entities.MixinEntity {
-  Type: "DomainRoleRiskMixin";
-  risk: Project.AccessLevel;
-}
-
 export const EscalationLevel: EnumType<EscalationLevel> = new EnumType<EscalationLevel>("EscalationLevel");
 export type EscalationLevel =
   "Project" |

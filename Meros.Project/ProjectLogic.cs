@@ -73,7 +73,7 @@ public static class ProjectLogic
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
-            dm.Role!.Entity.Project == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
+            dm.Role!.Entity.GetAccessLevel(typeof(ProjectEntity)) == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
 
     [AutoExpressionField]
     public static bool IsAdmin(this ProjectEntity proj) =>
@@ -164,7 +164,7 @@ public static class ProjectLogic
         ProjectClassificationLogic.Start(sb);
         DomainRoleLogic.Start(sb);
 
-        DomainRoleLogic.RegisterDomain<ProjectEntity>(prj => prj.ToLite(), dr => dr.Project, compile: true, overridePr: PropertyRoute.Root(typeof(ProjectEntity)));
+        DomainRoleLogic.RegisterDomain<ProjectEntity>(prj => prj.ToLite(), compile: true, overridePr: PropertyRoute.Root(typeof(ProjectEntity)));
 
     }
 

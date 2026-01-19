@@ -28,7 +28,7 @@ public static class MilestoneLogic
 
         MilestoneGraph.Register();
 
-        DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol, compile: true);
+        DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Domain, compile: true);
 
     }
 

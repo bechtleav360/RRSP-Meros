@@ -4,8 +4,8 @@
 
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
-import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
+import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
@@ -15,7 +15,6 @@ export interface IDynamicTaskScript {}
 
 export const AccessLevel: EnumType<AccessLevel> = new EnumType<AccessLevel>("AccessLevel");
 export type AccessLevel =
-  "None" |
   "Read" |
   "Write" |
   "Admin";
@@ -82,8 +81,7 @@ export interface DomainRoleEntity extends Entities.Entity {
   name: string;
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
-  project: AccessLevel;
-  member: AccessLevel;
+  types: Entities.MList<DomainRoleTypeEmbedded>;
 }
 
 export namespace DomainRoleMessage {
@@ -108,11 +106,11 @@ export namespace DomainRoleOperation {
   export const Delete : Operations.DeleteSymbol<DomainRoleEntity> = registerSymbol("Operation", "DomainRoleOperation.Delete");
 }
 
-export const DomainRolePortfolioMixin: Type<DomainRolePortfolioMixin> = new Type<DomainRolePortfolioMixin>("DomainRolePortfolioMixin");
-export interface DomainRolePortfolioMixin extends Entities.MixinEntity {
-  Type: "DomainRolePortfolioMixin";
-  portfolio: AccessLevel;
-  program: AccessLevel;
+export const DomainRoleTypeEmbedded: Type<DomainRoleTypeEmbedded> = new Type<DomainRoleTypeEmbedded>("DomainRoleTypeEmbedded");
+export interface DomainRoleTypeEmbedded extends Entities.EmbeddedEntity {
+  Type: "DomainRoleTypeEmbedded";
+  type: Basics.TypeEntity;
+  accessLevel: AccessLevel;
 }
 
 export const DomainState: EnumType<DomainState> = new EnumType<DomainState>("DomainState");

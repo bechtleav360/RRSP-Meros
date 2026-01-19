@@ -41,7 +41,6 @@ export interface ConsumedTimeStatisticsEmbedded extends Entities.EmbeddedEntity 
 export const DomainRoleStatusReportMixin: Type<DomainRoleStatusReportMixin> = new Type<DomainRoleStatusReportMixin>("DomainRoleStatusReportMixin");
 export interface DomainRoleStatusReportMixin extends Entities.MixinEntity {
   Type: "DomainRoleStatusReportMixin";
-  statusReport: Project.AccessLevel;
   alertForNewChildStatusReport: boolean;
 }
 

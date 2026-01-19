@@ -11,12 +11,6 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 
 
-export const DomainRoleStakeholderMixin: Type<DomainRoleStakeholderMixin> = new Type<DomainRoleStakeholderMixin>("DomainRoleStakeholderMixin");
-export interface DomainRoleStakeholderMixin extends Entities.MixinEntity {
-  Type: "DomainRoleStakeholderMixin";
-  stakeholder: Project.AccessLevel;
-}
-
 export const DomainStakeholderMixin: Type<DomainStakeholderMixin> = new Type<DomainStakeholderMixin>("DomainStakeholderMixin");
 export interface DomainStakeholderMixin extends Entities.MixinEntity {
   Type: "DomainStakeholderMixin";

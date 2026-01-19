@@ -13,8 +13,13 @@ public class DomainRoleEntity : Entity
 
     public DomainLevel Level { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
-    public AccessLevel Project { get; set; }
-    public AccessLevel Member { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<DomainRoleTypeEmbedded> Types { get; set; } = [];
+
+    [AutoExpressionField]
+    public AccessLevel? GetAccessLevel(Type type) =>
+        As.Expression(() => (AccessLevel?)this.Types.SingleOrDefaultEx(a => a.Type.Is(type.ToTypeEntity()))!.AccessLevel);
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -50,6 +55,12 @@ public static class DomainRoleOperation
 {
     public static readonly ExecuteSymbol<DomainRoleEntity> Save;
     public static readonly DeleteSymbol<DomainRoleEntity> Delete;
+}
+
+public class DomainRoleTypeEmbedded : EmbeddedEntity
+{
+    public TypeEntity Type { get; set; }
+    public AccessLevel AccessLevel { get; set; }
 }
 
 public interface IDomainMember : IEntity
@@ -180,10 +191,9 @@ public enum DomainLevel
 
 public enum AccessLevel
 {
-    None,
     Read,
     Write,
-    Admin
+    Admin,
 }
 
 public enum DomainRoleMessage

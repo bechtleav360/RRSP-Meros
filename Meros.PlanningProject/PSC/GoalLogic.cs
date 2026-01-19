@@ -47,9 +47,9 @@ public static class GoalLogic
         QueryLogic.Expressions.Register((IDomainEntity g) => g.GoalsProgress(), GoalMessage.Progress);
         QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
 
-        DomainRoleLogic.RegisterDomain<GoalEntity>(pg => pg.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomainByAutoParents<GoalEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning, compile: true);
-        DomainRoleLogic.RegisterDomainByChildren<GoalEntity>(sr => sr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning, compile: true);
+        DomainRoleLogic.RegisterDomain<GoalEntity>(pg => pg.Domain);
+        DomainRoleLogic.RegisterDomainByAutoParents<GoalEntity>(sr => sr.Domain, compile: true);
+        DomainRoleLogic.RegisterDomainByChildren<GoalEntity>(sr => sr.Domain, compile: true);
     }
 
     public class GoalGraph : Graph<GoalEntity>
