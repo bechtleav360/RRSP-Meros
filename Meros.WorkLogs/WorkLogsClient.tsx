@@ -338,6 +338,7 @@ export namespace WorkLogsClient {
                   operation: "EqualTo",
                   value: ctx.row.columns[fop.columnOptions.indexOf(c)]
                 }) as FilterConditionOption),
+              startsWithToken(qt, "WorkLogs") ? { token: WorkLogEntity.token(a => a.entity).expression<boolean>("IsExtension"), operation: 'EqualTo', value: false } : null,
               startsWithToken(qt, "InOffice") ? { token: WorkLocationLogEntity.token(a => a.workLocation), operation: 'DistinctTo', value: WorkLocation.value("Home") } : null
             ]
           });
