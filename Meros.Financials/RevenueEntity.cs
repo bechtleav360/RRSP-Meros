@@ -37,7 +37,7 @@ public class RevenueLiteModel : ModelEntity
 {
     [NumberBetweenValidator(2000, 3000)]
     public int FinancialYear { get; set; }
-
+    public Lite<ProjectEntity> Project { get; set; }
     [StringLengthValidator(Max = 300)]
     public string Title { get; set; }
 

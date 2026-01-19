@@ -18,7 +18,7 @@ import * as SolidSVG from '@fortawesome/free-solid-svg-icons'
 import * as RegularSVG from '@fortawesome/free-regular-svg-icons'
 import './WorkLog.css'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { GraphExplorer, QueryTokenString, toNumberFormat } from '@framework/Reflection'
+import { GraphExplorer, QueryTokenString, queryAllowedInContext, toNumberFormat, typeAllowedInContext } from '@framework/Reflection'
 import MessageModal from '@framework/Modals/MessageModal'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { classes, Dic, softCast } from '@framework/Globals'
@@ -64,8 +64,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
     ctx.subCtx(w => w.durationMinutes).value = (bh.startTime == null || bh.endTime == null) ? null! :
       from0To24(Duration.fromISOTime(bh.endTime)).minus(Duration.fromISOTime(bh.startTime)).as("minutes");
     forceUpdate();
-    }
-
+  }
 
   function handleUpdateEndDate() {
     var bh = ctx.value;
@@ -305,8 +304,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       </FormGroup>
       }
       <EnumLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlapping" ? "text-danger" : "text-warning" }} readOnly />
-      {task && BillingRuleEntity.tryTypeInfo() && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
-      {(ctx.value.billable || !ctx.value.isNew) && OrderPositionEntity.tryTypeInfo() &&
+      {task && typeAllowedInContext(BillingRuleEntity, task.domain) && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
+      {(ctx.value.billable || !ctx.value.isNew) && task && typeAllowedInContext(OrderPositionEntity, task.domain) &&
         <EntityDetail ctx={ctx.subCtx(wl => wl.billable, { formGroupStyle: 'Basic', formSize: 'xs' })}
           create={false}
           remove={false}
@@ -728,8 +727,6 @@ export function WorkDayDiagram(p: {
       Navigator.toEntityPack(newWorkLog)
         .then(ep => p.ctx.frame!.onReload(ep));
     }
-
-
   }
 
   function handleOnClickCommitClone(e: React.MouseEvent<SVGGElement>, c: TasksClient.TFSGitCommit) {

@@ -66,15 +66,6 @@ public class MemberEntity : Entity, IDomainMember
     public Lite<DomainRoleEntity> Role { get; set; }
     public bool Deleted { get; set; }
 
-    /*TODO DELETE BEING*/
-    public ProtocolAccess ProtocolAccess { get; set; }
-
-    public bool HasBillingAccess { get; set; }
-
-    public bool OnlySamePractice { get; set; }
-
-    public ProjectAccessType ProjectAccess { get; set; }
-    /*TODO DELETE END*/
 
     [StringLengthValidator(Max = 100)]
     public string? Abbreviation { get; set; }
@@ -106,20 +97,6 @@ public static class MemberOperation
     public static readonly ConstructSymbol<MemberEntity>.From<MemberEntity> CopyToAnotherProject;
     public static readonly ExecuteSymbol<MemberEntity> Save;
     public static readonly DeleteSymbol<MemberEntity> Delete;
-}
-
-public enum ProtocolAccess
-{
-    Read,
-    Write,
-    None,
-}
-
-public enum ProjectAccessType
-{
-    Read,
-    Write,
-    Admin,
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
