@@ -18,7 +18,7 @@ import * as SolidSVG from '@fortawesome/free-solid-svg-icons'
 import * as RegularSVG from '@fortawesome/free-regular-svg-icons'
 import './WorkLog.css'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { GraphExplorer, QueryTokenString, queryAllowedInContext, toNumberFormat, typeAllowedInContext } from '@framework/Reflection'
+import { GraphExplorer, QueryTokenString, toNumberFormat, typeAllowedInDomain } from '@framework/Reflection'
 import MessageModal from '@framework/Modals/MessageModal'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { classes, Dic, softCast } from '@framework/Globals'
@@ -304,8 +304,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       </FormGroup>
       }
       <EnumLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlapping" ? "text-danger" : "text-warning" }} readOnly />
-      {task && typeAllowedInContext(BillingRuleEntity, task.domain) && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
-      {(ctx.value.billable || !ctx.value.isNew) && task && typeAllowedInContext(OrderPositionEntity, task.domain) &&
+      {task && typeAllowedInDomain(BillingRuleEntity, task.domain) && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
+      {(ctx.value.billable || !ctx.value.isNew) && task && typeAllowedInDomain(OrderPositionEntity, task.domain) &&
         <EntityDetail ctx={ctx.subCtx(wl => wl.billable, { formGroupStyle: 'Basic', formSize: 'xs' })}
           create={false}
           remove={false}

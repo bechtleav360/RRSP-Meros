@@ -40,7 +40,7 @@ import CopyLinkButton from '../../Framework/Signum/React/Components/CopyLinkButt
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { JSX } from 'react/jsx-runtime';
 import { Constructor } from '../../Framework/Signum/React/Constructor';
-import { getTypeInfos, queryAllowedInContext, Type } from '@framework/Reflection';
+import { getTypeInfos, typeAllowedInDomain, Type } from '@framework/Reflection';
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 import { TypeBadge } from '../../Framework/Signum/React/Lines/AutoCompleteConfig';
 import { TypeAllowed, TypeAllowedBasic } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
@@ -60,7 +60,7 @@ export namespace ProjectClient {
 
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
-      isViewableLite: lite => queryAllowedInContext(ProjectEntity, lite),
+      isViewableLite: lite => typeAllowedInDomain(ProjectEntity, lite),
       modalMaxWidth: true,
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({

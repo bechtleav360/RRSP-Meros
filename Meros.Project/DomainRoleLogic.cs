@@ -1,4 +1,5 @@
 using Signum.Alerts;
+using Signum.API;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Entities.Reflection;
@@ -146,30 +147,27 @@ public static class DomainRoleLogic
         QueryLogic.Expressions.Register((IDomainEntity domain) => domain.ManagerOrResponsible(), DomainRoleMessage.ManagerOrResponsible)
             .ForceImplementations = Implementations.By(typeof(UserEntity));
 
-        QueryLogic.Queries.AllowedContexts.Add(typeof(PortfolioEntity), query => GetAllowedContext(query, typeof(PortfolioEntity)));
-        QueryLogic.Queries.AllowedContexts.Add(typeof(ProgramEntity), query => GetAllowedContext(query, typeof(ProgramEntity)));
-        QueryLogic.Queries.AllowedContexts.Add(typeof(ProjectEntity), query => GetAllowedContext(query, typeof(ProjectEntity)));
+        ReflectionServer.AllowedDomains.Add(typeof(PortfolioEntity), typeEntity => GetAllowedContext(typeEntity, typeof(PortfolioEntity)));
+        ReflectionServer.AllowedDomains.Add(typeof(ProgramEntity), typeEntity => GetAllowedContext(typeEntity, typeof(ProgramEntity)));
+        ReflectionServer.AllowedDomains.Add(typeof(ProjectEntity), typeEntity => GetAllowedContext(typeEntity, typeof(ProjectEntity)));
 
-        List<Lite<Entity>>? GetAllowedContext(object queryName, Type domainType)
+        Dictionary<Lite<Entity>, DomainAccess>? GetAllowedContext(Type typeEntity, Type domainType)
         {
-            var type = queryName as Type ?? QueryLogic.Queries.GetEntityImplementations(queryName).Types.Only();
-            if (type == null)
-                return null;
-
-            var dqc = domainQueryContext.TryGetC(type);
+            var dqc = domainQueryContext.TryGetC(typeEntity);
             if (dqc == null)
                 return null;
-
-
 
             if (!dqc.Implementations.Types.Contains(domainType))
                 return null;
 
-            var ta = TypeAuthLogic.GetAllowed(type);
+            var ta = TypeAuthLogic.GetAllowed(typeEntity);
             if (ta.MinUI() > TypeAllowedBasic.None || !ta.ConditionRules.Any(a => a.TypeConditions.Any(tc => tc.Key.Before(".") == nameof(DomainCondition))))
                 return null;
 
-            return UserEntity.Current.GetMembers().Where(a => a.Key.EntityType == domainType && dqc.IsAllowed(a.Value.Role!.RetrieveFromCache())).Select(a => (Lite<Entity>)a.Key).ToList();
+            return (from kvp in UserEntity.Current.GetMembers()
+                    where kvp.Key.EntityType == domainType && dqc.IsAllowed(kvp.Value.Role!.RetrieveFromCache())
+                    select KeyValuePair.Create((Lite<Entity>)kvp.Key, DomainAccess.Read))
+                    .ToDictionary();
         };
 
         DomainRoleLogic.RegisterDomain<MemberEntity>(m => m.Domain, dr => dr.Member, compile: true);
