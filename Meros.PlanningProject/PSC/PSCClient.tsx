@@ -40,7 +40,7 @@ export namespace PSCClient {
     options.routes.push({ path: "/services/:key", element: <ImportComponent onImport={() => import("./Templates/ServicesPage")} /> });
     options.routes.push({ path: "/changerequest/:key", element: <ImportComponent onImport={() => import("./Templates/ChangeRequestPage")} /> });
 
-    DomainRoleOptions.registerMixin(DomainRolePlanningMixin, b => b.planning, GoalEntity.propertyRouteAssert(a => a.domain));
+    DomainRoleOptions.registerMixin(DomainRolePlanningMixin, b => b.planning, GoalEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.addSettings(new EntitySettings(GoalEntity, m => import('./Templates/Goal'), { isCreable: 'Never' }));
     Navigator.addSettings(new EntitySettings(RequirementEntity, m => import('./Templates/Requirement')));
