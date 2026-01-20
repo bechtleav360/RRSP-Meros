@@ -9,6 +9,7 @@ import { BaseClient } from '../../Meros.PlanningProject/Base/BaseClient';
 import { Finder } from '@framework/Finder';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
+import { QueryString } from '@framework/QueryString';
 
 
 export namespace DayPlanClient {
@@ -17,6 +18,7 @@ export namespace DayPlanClient {
 
     options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./ResourcePlanningPage")} /> });
     options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./WorkLoadPage")} /> });
+    options.routes.push({ path: "/userPlanning/:userId?", element: <ImportComponent onImport={() => import("./UserPlanningPage")} /> });
 
     BaseClient.getWorkHoursPerDay = async users => {
 
@@ -33,6 +35,11 @@ export namespace DayPlanClient {
 
       return rows.toObject(r => liteKey(r.entity), r => r.averageWorkDay ?? 8);
     }
+  }
+
+  export function userQueryUrl(user?: Lite<UserEntity>, startDate?: string, endDate?: string): string {
+
+    return `/userPlanning/${user?.id ?? ""}?` + QueryString.stringify({ startDate, endDate });
   }
 
   export function syncOutlookEvents(): null | undefined {

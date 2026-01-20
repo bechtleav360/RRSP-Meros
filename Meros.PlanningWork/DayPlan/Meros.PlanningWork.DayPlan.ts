@@ -136,6 +136,14 @@ export type ResourcePlanViewType =
   "Weekly" |
   "Monthly";
 
+export const UserPlanningModel: Type<UserPlanningModel> = new Type<UserPlanningModel>("UserPlanningModel");
+export interface UserPlanningModel extends Entities.ModelEntity {
+  Type: "UserPlanningModel";
+  user: Entities.Lite<Authorization.UserEntity>;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+}
+
 export const UserWorkLoadModel: Type<UserWorkLoadModel> = new Type<UserWorkLoadModel>("UserWorkLoadModel");
 export interface UserWorkLoadModel extends Entities.ModelEntity {
   Type: "UserWorkLoadModel";
