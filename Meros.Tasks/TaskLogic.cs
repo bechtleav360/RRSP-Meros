@@ -777,7 +777,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Execute(TaskOperation.ArchiveDone)
         {
-            FromStates = { TaskState.InProgress },
+            FromStates = { TaskState.InProgress, TaskState.Done },
             ToStates = { TaskState.ArchivedDone },
             CanExecute = e => e.Column != null && e.Column.ArchiveTasksOlderThan != null ? null : TaskMessage.Column0ArchivesTasksAsDiscarded.NiceToString(e.Column),
             Execute = (t, _) =>
