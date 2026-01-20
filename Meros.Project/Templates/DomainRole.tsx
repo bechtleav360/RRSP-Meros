@@ -18,6 +18,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.name)} />
+          <EntityLine ctx={ctx.subCtx(b => b.minumumUserRole)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.level)} onChange={() => {

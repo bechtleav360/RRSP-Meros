@@ -1,6 +1,7 @@
 using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
+using Signum.Utilities;
 using System.Linq.Expressions;
 
 namespace Meros.Project;
@@ -10,6 +11,8 @@ public class DomainRoleEntity : Entity
 {
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
+
+    public Lite<RoleEntity>? MinumumUserRole { get; set; }
 
     public DomainLevel Level { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
@@ -84,7 +87,33 @@ public class MemberEntity : Entity, IDomainMember
         if (pi.Name == nameof(Domain) || pi.Name == nameof(User))
             return !this.IsNew;
 
+     
+
         return base.IsPropertyReadonly(pi);
+    }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Role) && this.Role != null && User != null)
+        {
+            var domainRole = this.Role.RetrieveFromCache();
+            if (domainRole.MinumumUserRole != null)
+            {
+                var roleLite = User.Retrieve().Role;
+                var role = AuthLogic.RolesByLite.Value.GetOrThrow(roleLite);
+
+                if (role.MergeStrategy == MergeStrategy.Intersection && role.InheritsFrom.IsEmpty())
+                    return null; // Super user
+
+                var roles = AuthLogic.IndirectlyRelated(roleLite);
+                if (roles.Contains(domainRole.MinumumUserRole))
+                    return null;
+
+                return DomainRoleMessage._0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3.NiceToString(domainRole, User, role, domainRole.MinumumUserRole);
+            }
+        }
+
+        return base.PropertyValidation(pi);
     }
 
     [AutoExpressionField]
@@ -172,6 +201,8 @@ public enum DomainRoleMessage
     MyDomainMember,
     [Description("{0} can not be set for {1}")]
     _0CanNotBeSetFor1,
+    [Description("'{0}' is not compatible with the role from '{1}' ('{2}') because does not inherit from '{3}'")]
+    _0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3,
     Parent,
     Children,
     [Description("Not supported for {0}")]

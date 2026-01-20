@@ -80,6 +80,7 @@ export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntit
 export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
   name: string;
+  minumumUserRole: Entities.Lite<Authorization.RoleEntity> | null;
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   project: AccessLevel;
@@ -93,6 +94,7 @@ export namespace DomainRoleMessage {
   export const Users: MessageKey = new MessageKey("DomainRoleMessage", "Users");
   export const MyDomainMember: MessageKey = new MessageKey("DomainRoleMessage", "MyDomainMember");
   export const _0CanNotBeSetFor1: MessageKey = new MessageKey("DomainRoleMessage", "_0CanNotBeSetFor1");
+  export const _0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3: MessageKey = new MessageKey("DomainRoleMessage", "_0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3");
   export const Parent: MessageKey = new MessageKey("DomainRoleMessage", "Parent");
   export const Children: MessageKey = new MessageKey("DomainRoleMessage", "Children");
   export const NotSupportedFor0: MessageKey = new MessageKey("DomainRoleMessage", "NotSupportedFor0");
