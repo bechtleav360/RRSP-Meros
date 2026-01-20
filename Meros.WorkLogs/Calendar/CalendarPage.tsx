@@ -507,6 +507,7 @@ function CalendarTable(p: {
                 })}
                 <td className="calendar-table-cell-sum-week">
                   {weekWorkingDays(monday).every(d => p.dayStates?.[d]?.state == 'Approved') && <RenderWorkLogState state={'Approved'} />}
+                  <div className="d-flex flex-column">
                   <div className="working-hour-week">
                     {p.workingLogs && formatNumber(weekDays(monday).sum(d => p.workingLogs![d] ?? 0))}
                   </div>
@@ -533,6 +534,7 @@ function CalendarTable(p: {
                       max={(averageWorkDay ?? 8 ) * 5}
                     />
                   }
+                  </div>
                 </td>
               </tr>
               {daySelected?.weekNumber == monday.weekNumber &&
