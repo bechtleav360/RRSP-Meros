@@ -79,6 +79,7 @@ export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntit
 export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
   name: string;
+  minumumUserRole: Entities.Lite<Authorization.RoleEntity> | null;
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   types: Entities.MList<DomainRoleTypeEmbedded>;
@@ -91,6 +92,7 @@ export namespace DomainRoleMessage {
   export const Users: MessageKey = new MessageKey("DomainRoleMessage", "Users");
   export const MyDomainMember: MessageKey = new MessageKey("DomainRoleMessage", "MyDomainMember");
   export const _0CanNotBeSetFor1: MessageKey = new MessageKey("DomainRoleMessage", "_0CanNotBeSetFor1");
+  export const _0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3: MessageKey = new MessageKey("DomainRoleMessage", "_0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3");
   export const Parent: MessageKey = new MessageKey("DomainRoleMessage", "Parent");
   export const Children: MessageKey = new MessageKey("DomainRoleMessage", "Children");
   export const NotSupportedFor0: MessageKey = new MessageKey("DomainRoleMessage", "NotSupportedFor0");
@@ -167,10 +169,6 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   domain: Entities.Lite<IDomainEntity>;
   role: Entities.Lite<DomainRoleEntity>;
   deleted: boolean;
-  protocolAccess: ProtocolAccess;
-  hasBillingAccess: boolean;
-  onlySamePractice: boolean;
-  projectAccess: ProjectAccessType;
   abbreviation: string | null;
   company: Entities.Lite<CompanyEntity> | null;
   position: Entities.Lite<ProjectPositionEntity> | null;
@@ -355,12 +353,6 @@ export type ProgressType =
   "Ok" |
   "Warning" |
   "Danger";
-
-export const ProjectAccessType: EnumType<ProjectAccessType> = new EnumType<ProjectAccessType>("ProjectAccessType");
-export type ProjectAccessType =
-  "Read" |
-  "Write" |
-  "Admin";
 
 export namespace ProjectAlert {
   export const AddedAsMemberOfProject : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.AddedAsMemberOfProject");
@@ -574,6 +566,7 @@ export namespace ProjectMessage {
   export const IsAdmin: MessageKey = new MessageKey("ProjectMessage", "IsAdmin");
   export const No0AssignedToYou: MessageKey = new MessageKey("ProjectMessage", "No0AssignedToYou");
   export const Select0: MessageKey = new MessageKey("ProjectMessage", "Select0");
+  export const UnableToMigrateTask0BecauseWAsCreatedFrom1: MessageKey = new MessageKey("ProjectMessage", "UnableToMigrateTask0BecauseWAsCreatedFrom1");
 }
 
 export namespace ProjectOperation {
@@ -621,12 +614,6 @@ export type ProjectTab =
   "Billing" |
   "Financials" |
   "Configuration";
-
-export const ProtocolAccess: EnumType<ProtocolAccess> = new EnumType<ProtocolAccess>("ProtocolAccess");
-export type ProtocolAccess =
-  "Read" |
-  "Write" |
-  "None";
 
 export const RemoveProjectFromUser: EnumType<RemoveProjectFromUser> = new EnumType<RemoveProjectFromUser>("RemoveProjectFromUser");
 export type RemoveProjectFromUser =

@@ -36,7 +36,7 @@ export namespace DocumentsClient {
     Navigator.getSettings(OrderProjectEntity)?.overrideView(rep => {
       var ctx = rep.ctx;
       if (WordTemplateEntity.tryTypeInfo() != null)
-        rep.replaceElement(a => (a as React.ReactElement<HTMLDivElement>).props.id == "WordTemplateReplacer", () => true, d => [<EntityCombo ctx={ctx.subCtx(OrderDocumentMixin).subCtx(b => b.wordTemplate)} view labelColumns={4}
+        rep.replaceElement("div", a => a.props.id == "WordTemplateReplacer", d => [<EntityCombo ctx={ctx.subCtx(OrderDocumentMixin).subCtx(b => b.wordTemplate)} view labelColumns={4}
           findOptions={{
             queryName: WordTemplateEntity,
             filterOptions: [{ token: WordTemplateEntity.token(a => a.query!.key), value: BillingDocumentFileEntity.typeName }]

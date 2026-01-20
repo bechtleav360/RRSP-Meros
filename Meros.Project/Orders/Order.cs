@@ -127,6 +127,8 @@ public enum OrderMessage
     [Description("Date {0} is not in valid bookable duaration {1}")]
     Date0IsNotInValidBookableDuration1,
     IBOFTime,
+    [Description("If not set, the global 'Default accounting receiver' in 'Application configuration' will be used")]
+    IfNotSetTheGlobalDefaultAccountingReceiverInApplicationConfigurationWillBeUsed
 }
 
 [AutoInit]

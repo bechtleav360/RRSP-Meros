@@ -45,7 +45,7 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { FilterFieldMessage } from '../../Framework/Signum/React/Signum.DynamicQuery.Tokens';
 import { StyleContext } from '@framework/TypeContext';
 import { useAPI } from '../../Framework/Signum/React/Hooks';
-import { CheckboxLine, EntityDetail, EntityStrip, FormGroup, NumberLine } from '../../Framework/Signum/React/Lines';
+import { CheckboxLine, EntityCombo, EntityDetail, EntityStrip, FormGroup, NumberLine } from '../../Framework/Signum/React/Lines';
 import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
 
@@ -78,6 +78,7 @@ export namespace WorkLogsClient {
     DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, TaskEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.getSettings(OrderProjectEntity)!.overrideView((rep) => {
+
       if (rep.ctx.value.state != "Draft")
         rep.addTab("appTabs", <Tab eventKey="docs" title={BillingDocumentEntity.niceName()}>
           <h3>{BillingDocumentEntity.nicePluralName()}</h3>
@@ -131,7 +132,7 @@ export namespace WorkLogsClient {
 
     Navigator.getSettings(OrderPositionEntity)!.overrideView((rep) => {
       var ctx = rep.ctx;
-      rep.replaceElement(a => (a as React.ReactElement<HTMLDivElement>).props.id == "WorkLogReplacer", () => true, d => {
+      rep.replaceElement("div", a => a.props.id == "WorkLogReplacer", d => {
         return [<div className="mt-4">
           <h3>{WorkLogEntity.nicePluralName()}</h3>
           <SearchControl
@@ -337,6 +338,7 @@ export namespace WorkLogsClient {
                   operation: "EqualTo",
                   value: ctx.row.columns[fop.columnOptions.indexOf(c)]
                 }) as FilterConditionOption),
+              startsWithToken(qt, "WorkLogs") ? { token: WorkLogEntity.token(a => a.entity).expression<boolean>("IsExtension"), operation: 'EqualTo', value: false } : null,
               startsWithToken(qt, "InOffice") ? { token: WorkLocationLogEntity.token(a => a.workLocation), operation: 'DistinctTo', value: WorkLocation.value("Home") } : null
             ]
           });
@@ -949,9 +951,9 @@ export namespace WorkLogsClient {
 export const billableLeftColor = "forestgreen";
 export const IBOFLeftColor = "#ae00ff";
 export const microMacroLeftColor = "#39cbcb";
-export const notBillableLeftColor = "blue";
+export const notBillableLeftColor = "#2780e3";
 
-export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#ae00ff" | "#39cbcb" | "blue" | undefined {
+export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#ae00ff" | "#39cbcb" | "#2780e3" | undefined {
   return type == null ? undefined :
     type == OrderPositionType.value('Billable') ? billableLeftColor :
       type == OrderPositionType.value('IBOF') ? IBOFLeftColor :

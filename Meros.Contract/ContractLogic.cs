@@ -262,6 +262,8 @@ public static class ContractLogic
                 Construct = (_) => new ContractEntity
                 {
                     Status = ContractStatus.Draft,
+                    NotificationOnStatusChange = true,
+                    OptionalData = new ()
                 },
             }.Register();
 

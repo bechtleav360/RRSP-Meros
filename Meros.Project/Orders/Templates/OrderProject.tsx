@@ -52,7 +52,8 @@ export default function OrderProject(p: { ctx: TypeContext<OrderProjectEntity> }
                 <AutoLine ctx={ctx4.subCtx(b => b.creationDate)} labelColumns={4} readOnly />
                 <AutoLine ctx={ctx4.subCtx(b => b.state)} readOnly />
                 <EntityLine ctx={ctx4.subCtx(b => b.signatureEmailReceiver)} />
-                <EntityLine ctx={ctx4.subCtx(b => b.overrideAccountingEmailReceiver)} helpText="If null, ApplicationConfiguration.DefaultAccountingReceiver will be used" />
+                <EntityLine ctx={ctx4.subCtx(b => b.overrideAccountingEmailReceiver)}
+                  helpText={OrderMessage.IfNotSetTheGlobalDefaultAccountingReceiverInApplicationConfigurationWillBeUsed.niceToString()} />
               </div>
               }
             </div>

@@ -160,8 +160,7 @@ public static class WorkLogLogic
         foreach (var domain in sb.Schema.FindImplementations((TaskEntity r) => r.Domain).Types)
             MixinDeclarations.AssertDeclared(domain, typeof(DomainWorkLogMixin));
 
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory);
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().ShareWorkLogsBetweenMembers);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory).ForceIsAllowed = () => null;
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AlignNewWorklogsToSlotsOf15Mins);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask);
 
@@ -383,7 +382,7 @@ public static class WorkLogLogic
             from u in Database.Query<UserEntity>()
             where u.Mixin<UserWorkLogMixin>().Contract != null
             from cd in Database.Query<CalendarDayEntity>()
-            let wls = Database.Query<WorkLogEntity>().Where(a => a.User.Is(u) && a.Date == cd.Date).Sum(a => a.Duration)
+            let wls = Database.Query<WorkLogEntity>().Where(a => a.User.Is(u) && a.Date == cd.Date && !a.IsExtension).Sum(a => a.Duration)
             let bls = Database.Query<WorkLogEntity>().Where(a => a.User.Is(u) && a.Date == cd.Date && a.Billable != null).Sum(a => a.Duration)
             let isWeekend = cd.Date.DayOfWeek == DayOfWeek.Saturday || cd.Date.DayOfWeek == DayOfWeek.Sunday
             let shouldWork = isWeekend ? 0 : u.Mixin<UserWorkLogMixin>().Contract!.Entity.AverageWorkDay

@@ -74,7 +74,8 @@ public static class DomainRoleLogic
                 e.Id,
                 e.Name,
                 e.Level,
-                e.OnlyFor
+                e.MinumumUserRole,
+                e.OnlyFor,
             });
 
         sb.Include<MemberEntity>()

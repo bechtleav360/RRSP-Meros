@@ -209,6 +209,8 @@ public enum ProjectMessage
     No0AssignedToYou,
     [Description("Select {0}")]
     Select0,
+    [Description("Unable to migrate task '{0}' because was created from '{1}'")]
+    UnableToMigrateTask0BecauseWAsCreatedFrom1,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

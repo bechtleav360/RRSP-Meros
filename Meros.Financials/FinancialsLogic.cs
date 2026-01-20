@@ -25,6 +25,18 @@ public static class FinancialsLogic
     public static IQueryable<ExpenditureEntity> Expenditures(this ProjectEntity p) =>
         As.Expression(() => Database.Query<ExpenditureEntity>().Where(a => a.Revenue.Entity.Project.Is(p)));
 
+    [AutoExpressionField]
+    public static decimal TotalRevenues(this PortfolioEntity p) =>
+        As.Expression(() => Database.Query<RevenueEntity>().Where(a => a.Project.Parent().Is(p) || a.Project.Parent()!.Parent().Is(p)).Sum(r => r.Amount));
+
+    [AutoExpressionField]
+    public static decimal TotalExpenditures(this PortfolioEntity p) =>
+        As.Expression(() => Database.Query<ExpenditureEntity>().Where(a => a.Revenue.Entity.Project.Parent().Is(p) || a.Revenue.Entity.Project.Parent()!.Parent().Is(p)).Sum(x=> x.Amount));
+
+    [AutoExpressionField]
+    public static decimal TotalAvailable(this PortfolioEntity e) =>
+        As.Expression(() => e.TotalRevenues() - e.TotalExpenditures());
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
@@ -113,5 +125,8 @@ public static class FinancialsLogic
             getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
         DomainRoleLogic.RegisterDomainByParentAndParentOfParent<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, compile: true,
             getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
+        QueryLogic.Expressions.Register((PortfolioEntity p) => p.TotalRevenues(), FinancialMessage.TotalRevenue).Do(p => p.ForceUnit = "€");
+        QueryLogic.Expressions.Register((PortfolioEntity p) => p.TotalExpenditures(), FinancialMessage.TotalExpenditure).Do(p => p.ForceUnit = "€");
+        QueryLogic.Expressions.Register((PortfolioEntity p) => p.TotalAvailable(), FinancialMessage.TotalAvailable).Do(p => p.ForceUnit = "€");
     }
 }

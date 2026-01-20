@@ -94,6 +94,7 @@ export namespace OrderMessage {
   export const MicroMacroTime: MessageKey = new MessageKey("OrderMessage", "MicroMacroTime");
   export const Date0IsNotInValidBookableDuration1: MessageKey = new MessageKey("OrderMessage", "Date0IsNotInValidBookableDuration1");
   export const IBOFTime: MessageKey = new MessageKey("OrderMessage", "IBOFTime");
+  export const IfNotSetTheGlobalDefaultAccountingReceiverInApplicationConfigurationWillBeUsed: MessageKey = new MessageKey("OrderMessage", "IfNotSetTheGlobalDefaultAccountingReceiverInApplicationConfigurationWillBeUsed");
 }
 
 export const OrderPositionBudgetModel: Type<OrderPositionBudgetModel> = new Type<OrderPositionBudgetModel>("OrderPositionBudgetModel");
