@@ -8,26 +8,26 @@ g.commit {
     font-size: 10px;
 }
 
-    g.commit > g.copy{
+    g.commit > g.copy {
         cursor: pointer;
     }
 
-    g.commit > g.copy > rect {
-        stroke-width: 0;
-        fill: transparent;
-    }
-
-        g.commit > g.copy > rect:hover {
-            fill: lightgray;
+        g.commit > g.copy > rect {
+            stroke-width: 0;
+            fill: transparent;
         }
 
-    g.commit > g.copy > path {
-        color: gray;
-    }
+            g.commit > g.copy > rect:hover {
+                fill: lightgray;
+            }
+
+        g.commit > g.copy > path {
+            color: gray;
+        }
 
 
 g.other-work-hour > rect:not(.billable) {
-    fill: rgba(117, 184, 255, 0.4);
+    fill: rgba(117, 184, 255, 0.25);
     stroke: rgb(117, 184, 255);
     stroke-width: 1;
 }
@@ -82,14 +82,14 @@ g.other-user-work-hour > rect:not(.billable) {
     stroke-width: 1;
 }
 
-    g.other-user-work-hour > rect.copy {
-        stroke-width: 0;
-        cursor: pointer;
-    }
+g.other-user-work-hour > rect.copy {
+    stroke-width: 0;
+    cursor: pointer;
+}
 
-        g.other-user-work-hour > rect.copy:hover {
-            fill: transparent;
-        }
+    g.other-user-work-hour > rect.copy:hover {
+        fill: transparent;
+    }
 
 
 
@@ -175,18 +175,49 @@ g.current-work-hour.dragging > circle {
 }
 
 
+[data-bs-theme=dark] {
+    g.current-work-hour > rect:not(.billable) {
+        fill: rgba(117, 184, 255, 0.6);
+        stroke: rgb(173, 216, 255);
+    }
+
+    g.current-work-hour > text.task {
+        fill: rgb(173, 216, 255);
+    }
+
+    g.current-work-hour.dragging > rect {
+        fill: rgba(173, 216, 255, 0.5);
+    }
+
+
+    g.current-work-hour > circle {
+        fill: rgba(117, 184, 255, 0.6);
+        stroke: rgb(173, 216, 255);
+    }
+
+    g.current-work-hour.dragging > circle {
+        fill: rgba(173, 216, 255, 0.9);
+    }
+}
+
 text.project {
     fill: #9954BB !important;
     font-weight: 500;
 }
 
-g.overlap-work-hour > rect {
-    fill: rgba(255, 184, 117, 0.9);
-    stroke: #010054;
-    stroke-width: 2;
+[data-bs-theme=dark] {
+    text.project {
+        fill: #eecaff !important;
+    }
 }
 
+    g.overlap-work-hour > rect {
+        fill: rgba(255, 184, 117, 0.9);
+        stroke: #010054;
+        stroke-width: 2;
+    }
 
-.work-log {
-    user-select: none;
-}
+
+    .work-log {
+        user-select: none;
+    }
