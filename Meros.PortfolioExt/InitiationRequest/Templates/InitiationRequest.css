@@ -65,6 +65,14 @@
     display: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .pmflex-step-content.active {
+        opacity: 1;
+        transform: none;
+        animation: none;
+    }
+}
+
 .pmflex-step-content.active {
     display: block;
     animation: pmflexFadeIn 0.4s ease;
