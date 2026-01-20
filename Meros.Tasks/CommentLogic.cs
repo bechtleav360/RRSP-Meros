@@ -215,7 +215,7 @@ public static class InlineImagesLogic
                 entity.TextWithImages = ImgRegex.Replace(entity.TextWithImages ?? "", m =>
                 {
                     var atts = GetTagAttributes(m);
-                    if(atts.TryGetValue("date-hash", out var hash))
+                    if(atts.TryGetValue("data-hash", out var hash))
                     {
                         atts.Remove("date-hash");
                         atts.Add("data-attachment-id", hashToAttachmentId.GetOrThrow(hash).ToString());
