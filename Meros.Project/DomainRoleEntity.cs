@@ -17,9 +17,11 @@ public class DomainRoleEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<DomainRoleTypeEmbedded> Types { get; set; } = [];
 
-    [AutoExpressionField]
+    static Expression<Func<DomainRoleEntity, Type, AccessLevel?>> GetAccessLevelExpression =
+        (d, type) => (AccessLevel?)d.Types.SingleOrDefaultEx(a => a.EntityType.Is(type.ToTypeEntity()))!.AccessLevel;
+    [ExpressionField("GetAccessLevelExpression")]
     public AccessLevel? GetAccessLevel(Type type) =>
-        As.Expression(() => (AccessLevel?)this.Types.SingleOrDefaultEx(a => a.Type.Is(type.ToTypeEntity()))!.AccessLevel);
+        (AccessLevel?)this.Types.SingleOrDefaultEx(a => a.EntityType.Is(type.ToTypeEntity()))?.AccessLevel;
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -59,7 +61,7 @@ public static class DomainRoleOperation
 
 public class DomainRoleTypeEmbedded : EmbeddedEntity
 {
-    public TypeEntity Type { get; set; }
+    public Lite<TypeEntity> EntityType { get; set; }
     public AccessLevel AccessLevel { get; set; }
 }
 
@@ -215,6 +217,9 @@ public enum DomainRoleMessage
     NotDefined,
     ManagerOrResponsible,
     AccessLevelLegend,
+    [Description("Are you sure, you want to set access level of all containing entities to {0}")]
+    AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0,
+    ConfirmChangeAccessLevel,
 }
 
 public class MissingMembersModel : ModelEntity

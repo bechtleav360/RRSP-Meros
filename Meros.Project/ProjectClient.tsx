@@ -34,7 +34,7 @@ import * as AppContext from "@framework/AppContext"
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
 import { QueryString } from '../../Framework/Signum/React/QueryString';
-import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics';
+import { PropertyRouteEntity, TypeEntity } from '../../Framework/Signum/React/Signum.Basics';
 import CopyLiteButton from '../../Framework/Signum/React/Components/CopyLiteButton';
 import CopyLinkButton from '../../Framework/Signum/React/Components/CopyLinkButton';
 import { isPermissionAuthorized } from '@framework/AppContext';
@@ -330,10 +330,6 @@ export namespace ProjectClient {
   }
 
   export namespace API {
-    export function getParent(domain: Lite<IDomainEntity>): Promise<Lite<IDomainEntity> | null> {
-      return ajaxPost({ url: `/api/getParent` }, domain);
-    }
-
     export function notificationConfig(target: Lite<IDomainEntity>): Promise<NotificationResult> {
       return ajaxPost({ url: `/api/notificationConfig` }, target);
     }
@@ -348,6 +344,10 @@ export namespace ProjectClient {
 
     export function getStakeholderEmailRecipients(lite: Lite<IDomainEntity>): Promise<StakeholderEmailRecipientsModel> {
       return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${liteKey(lite)}` });
+    }
+
+    export function getTypesByDomainLevel(dl: DomainLevel): Promise<TypeEntity[]> {
+      return ajaxGet({ url: `/api/promt/getTypesByDomainLevel/${dl}` });
     }
 
     export function getPropertyRoute(propertyRoute: PropertyRoute): Promise<PropertyRouteEntity | null> {

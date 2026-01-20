@@ -86,6 +86,12 @@ public class ProjectController : ControllerBase
         }
     }
 
+    [HttpGet("api/promt/getTypesByDomainLevel/{domainLevel}")]
+    public List<TypeEntity> GetTypesByDomainLevel(DomainLevel domainLevel)
+    {
+        return DomainRoleLogic.GetAffectedTypesByDomainLevel(domainLevel);
+    }
+
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
     public class NotificationResult

@@ -16,8 +16,7 @@ import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
   var hasWriteAccess = React.useMemo(() => GoalEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
-
-  const parentDomain = useAPI(() => ProjectClient.API.getParent(p.domain), [p.domain]); 
+  const parentDomain = Finder.useInDB(p.domain, "Parent", [p.domain]); 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo<GoalEntity>[]) => Finder.fetchEntities({
     queryName: GoalEntity,

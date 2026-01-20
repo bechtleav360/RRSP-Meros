@@ -99,6 +99,8 @@ export namespace DomainRoleMessage {
   export const NotDefined: MessageKey = new MessageKey("DomainRoleMessage", "NotDefined");
   export const ManagerOrResponsible: MessageKey = new MessageKey("DomainRoleMessage", "ManagerOrResponsible");
   export const AccessLevelLegend: MessageKey = new MessageKey("DomainRoleMessage", "AccessLevelLegend");
+  export const AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0: MessageKey = new MessageKey("DomainRoleMessage", "AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0");
+  export const ConfirmChangeAccessLevel: MessageKey = new MessageKey("DomainRoleMessage", "ConfirmChangeAccessLevel");
 }
 
 export namespace DomainRoleOperation {
@@ -109,7 +111,7 @@ export namespace DomainRoleOperation {
 export const DomainRoleTypeEmbedded: Type<DomainRoleTypeEmbedded> = new Type<DomainRoleTypeEmbedded>("DomainRoleTypeEmbedded");
 export interface DomainRoleTypeEmbedded extends Entities.EmbeddedEntity {
   Type: "DomainRoleTypeEmbedded";
-  type: Basics.TypeEntity;
+  entityType: Entities.Lite<Basics.TypeEntity>;
   accessLevel: AccessLevel;
 }
 

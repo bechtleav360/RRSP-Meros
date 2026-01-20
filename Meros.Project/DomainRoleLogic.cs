@@ -66,7 +66,7 @@ public static class DomainRoleLogic
         sb.Include<DomainRoleEntity>()
             .WithSave(DomainRoleOperation.Save)
             .WithDelete(DomainRoleOperation.Delete)
-            .WithUniqueIndexMList(r => r.Types, mle => new { mle.Parent, mle.Element.Type })  
+            .WithUniqueIndexMList(r => r.Types, mle => new { mle.Parent, mle.Element.EntityType })  
             .WithUniqueIndex(r => new { r.Level, r.Name, r.OnlyFor })
             .WithQuery(() => e => new
             {
@@ -487,6 +487,7 @@ public static class DomainRoleLogic
 
         RegisterDomainQueryContext<T>(pr);
     }
+
     public static HashSet<Lite<QueryEntity>> GetAllowedDomainQueriesForOwner()
     {
         var members = GetMembers(UserEntity.Current);
