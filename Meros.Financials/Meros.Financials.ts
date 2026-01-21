@@ -31,12 +31,6 @@ export namespace ContractualPartnerOperation {
   export const Delete : Operations.DeleteSymbol<ContractualPartnerEntity> = registerSymbol("Operation", "ContractualPartnerOperation.Delete");
 }
 
-export const DomainRoleFinancialMixin: Type<DomainRoleFinancialMixin> = new Type<DomainRoleFinancialMixin>("DomainRoleFinancialMixin");
-export interface DomainRoleFinancialMixin extends Entities.MixinEntity {
-  Type: "DomainRoleFinancialMixin";
-  financial: Project.AccessLevel;
-}
-
 export const ExpenditureEntity: Type<ExpenditureEntity> = new Type<ExpenditureEntity>("Expenditure");
 export interface ExpenditureEntity extends Entities.Entity {
   Type: "Expenditure";

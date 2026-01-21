@@ -2,7 +2,6 @@
 <Translations>
   <Type Name="AccessLevel" Description="Zugriffsebene">
     <Member Name="Admin" Description="Admin" />
-    <Member Name="None" Description="Keine" />
     <Member Name="Read" Description="Lesen" />
     <Member Name="Write" Description="Schreiben" />
   </Type>
@@ -77,21 +76,19 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DomainRoleBillingMixin">
-    <Member Name="Billing" Description="Abrechnung" />
-  </Type>
   <Type Name="DomainRoleEntity" Description="Domänenrolle">
     <Member Name="Level" Description="Niveau" />
-    <Member Name="Member" Description="Mitglied" />
     <Member Name="Name" Description="Name" />
     <Member Name="OnlyFor" Description="Nur für" />
-    <Member Name="Project" Description="Projekt" />
+    <Member Name="Types" Description="Typen" />
   </Type>
   <Type Name="DomainRoleMessage">
     <Member Name="_0CanNotBeSetFor1" Description="{0} kann nicht auf {1} eingestellt werden" />
     <Member Name="AccessLevelLegend" Description="Zugangslevel-Legende" />
     <Member Name="Affects0" Description="Auswirkungen: {0}" />
+    <Member Name="AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0" Description="Sind Sie sicher, dass Sie die Zugriffsebene aller enthaltenen Entitäten auf {0} setzen wollen?" />
     <Member Name="Children" Description="Untergeordnete" />
+    <Member Name="ConfirmChangeAccessLevel" Description="Bestätigen Sie die Änderung der Zugriffsebene" />
     <Member Name="DomainMembers" Description="Domain-Mitglieder" />
     <Member Name="Domains" Description="Domains" />
     <Member Name="ManagerOrResponsible" Description="Manager oder Verantwortlicher" />
@@ -107,9 +104,9 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DomainRolePortfolioMixin">
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Program" Description="Programm" />
+  <Type Name="DomainRoleTypeEmbedded" Description="Domänenrollentyp">
+    <Member Name="AccessLevel" Description="Zugriffsebene" />
+    <Member Name="EntityType" Description="Entitätstyp" />
   </Type>
   <Type Name="DomainState" Description="Domänenzustand">
     <Member Name="Active" Description="Aktiv" />

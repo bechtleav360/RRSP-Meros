@@ -6,14 +6,14 @@ import { StatusReportEntity, StatusReportTemplateEntity } from '../Meros.StatusR
 import { Constructor } from '../../../Framework/Signum/React/Constructor';
 import { toLite } from '../../../Framework/Signum/React/Signum.Entities';
 import { Navigator } from '../../../Framework/Signum/React/Navigator';
+import * as Reflection from '@framework/Reflection';
 
-
-export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectEntity>, protocolAccess: AccessLevel }): React.JSX.Element {
+export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectEntity>}): React.JSX.Element {
   var ctx = p.ctx;
 
   return (<fieldset>
     <legend>{StatusReportEntity.nicePluralName()}</legend>
-    <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create={p.protocolAccess == "Write"}
+    <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]} create={Reflection.typeAllowedInDomain(StatusReportEntity, toLite(ctx.value))}
       findOptions={{ queryName: StatusReportEntity, filterOptions: [{ token: StatusReportEntity.token(a => a.domain), value: ctx.value }] }}
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
       onCreate={() => Constructor.construct(StatusReportEntity, { domain: toLite(ctx.value) }).then(sr => sr && Navigator.view(sr))}

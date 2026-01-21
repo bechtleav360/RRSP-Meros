@@ -128,23 +128,4 @@ public enum PSCMoveTo
     Before,
     After,
 }
-public class DomainRolePlanningMixin : MixinEntity
-{
-    DomainRolePlanningMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
 
-    public AccessLevel Planning { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Planning) && Planning != AccessLevel.None)
-            return dr.CompatibleWith(pi, (GoalEntity g) => g.Domain);
-
-        return base.PropertyValidation(pi);
-    }
-
-}

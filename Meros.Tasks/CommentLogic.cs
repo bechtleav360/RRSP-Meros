@@ -49,7 +49,7 @@ public static class CommentLogic
             return null;
         };
 
-        DomainRoleLogic.RegisterDomain<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<CommentEntity>(c => c.Task.Entity.Domain);
     }
 
     public class CommentGraph : Graph<CommentEntity>
@@ -215,7 +215,7 @@ public static class InlineImagesLogic
                 entity.TextWithImages = ImgRegex.Replace(entity.TextWithImages ?? "", m =>
                 {
                     var atts = GetTagAttributes(m);
-                    if(atts.TryGetValue("date-hash", out var hash))
+                    if(atts.TryGetValue("data-hash", out var hash))
                     {
                         atts.Remove("date-hash");
                         atts.Add("data-attachment-id", hashToAttachmentId.GetOrThrow(hash).ToString());

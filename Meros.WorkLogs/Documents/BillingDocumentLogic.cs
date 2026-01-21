@@ -357,14 +357,15 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
             ToStates = { BillingDocumentState.SentToAccounting },
             Execute = (bd, args) =>
             {
-                var email = new SendToAccountEmailModel(bd).CreateEmailMessage().SingleEx();
-                email.Attachments.AddRange(bd.SignedFiles.Select(f => new EmailAttachmentEmbedded
+                using (AuthLogic.Disable())
                 {
-                    File = new FilePathEmbedded(BillingDocumentFileType.BillingDocumentWeak, f)
-                }));
-
-                email.SendMail();
-
+                    var email = new SendToAccountEmailModel(bd).CreateEmailMessage().SingleEx();
+                    email.Attachments.AddRange(bd.SignedFiles.Select(f => new EmailAttachmentEmbedded
+                    {
+                        File = new FilePathEmbedded(BillingDocumentFileType.BillingDocumentWeak, f)
+                    }));
+                    email.SendMail();
+                }
                 bd.SentToAccountingOn = Clock.Now;
                 bd.State = BillingDocumentState.SentToAccounting;
                 using (AuthLogic.Disable())

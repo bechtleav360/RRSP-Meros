@@ -77,20 +77,20 @@ export default function RiskManagementPage(): React.JSX.Element {
                   ]
                 },
                 {
+                  token: RiskEntity.token(r => r.type),
+                  pinned: { column: 0, active: "WhenHasValue" }
+                },
+                {
                   pinned:
                   {
                     label: () => ProjectMessage.OnlyActive.niceToString(),
-                    column: 0,
+                    column: 1,
                     active: "Checkbox_Checked"
                   },
                   token: RiskEntity.token(a => a.status),
                   operation: 'DistinctTo',
                   value: RiskStatusType.value("Inactive"),
                 },
-                {
-                  token: RiskEntity.token(r => r.type),
-                  pinned: { column: 1, active: "WhenHasValue" }
-                }
               ],
               columnOptionsMode: 'ReplaceAll',
               columnOptions: [

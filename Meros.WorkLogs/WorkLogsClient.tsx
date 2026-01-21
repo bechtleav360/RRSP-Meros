@@ -338,6 +338,7 @@ export namespace WorkLogsClient {
                   operation: "EqualTo",
                   value: ctx.row.columns[fop.columnOptions.indexOf(c)]
                 }) as FilterConditionOption),
+              startsWithToken(qt, "WorkLogs") ? { token: WorkLogEntity.token(a => a.entity).expression<boolean>("IsExtension"), operation: 'EqualTo', value: false } : null,
               startsWithToken(qt, "InOffice") ? { token: WorkLocationLogEntity.token(a => a.workLocation), operation: 'DistinctTo', value: WorkLocation.value("Home") } : null
             ]
           });
@@ -950,9 +951,9 @@ export namespace WorkLogsClient {
 export const billableLeftColor = "forestgreen";
 export const IBOFLeftColor = "#ae00ff";
 export const microMacroLeftColor = "#39cbcb";
-export const notBillableLeftColor = "blue";
+export const notBillableLeftColor = "#2780e3";
 
-export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#ae00ff" | "#39cbcb" | "blue" | undefined {
+export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#ae00ff" | "#39cbcb" | "#2780e3" | undefined {
   return type == null ? undefined :
     type == OrderPositionType.value('Billable') ? billableLeftColor :
       type == OrderPositionType.value('IBOF') ? IBOFLeftColor :

@@ -14,7 +14,7 @@ DomainState,
 } from './Meros.Project';
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
-import { queryAllowedInContext } from '@framework/Reflection'
+import { typeAllowedInDomain } from '@framework/Reflection'
 
 export namespace PortfolioClient {
 
@@ -22,7 +22,7 @@ export namespace PortfolioClient {
 
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
-      isViewableLite: lite => queryAllowedInContext(ProgramEntity, lite),
+      isViewableLite: lite => typeAllowedInDomain(ProgramEntity, lite),
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProgramEntity,
@@ -45,7 +45,7 @@ export namespace PortfolioClient {
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
-      isViewableLite: lite => queryAllowedInContext(PortfolioEntity, lite),
+      isViewableLite: lite => typeAllowedInDomain(PortfolioEntity, lite),
       modalSize: "xl",
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({

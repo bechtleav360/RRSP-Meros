@@ -18,7 +18,7 @@ import * as SolidSVG from '@fortawesome/free-solid-svg-icons'
 import * as RegularSVG from '@fortawesome/free-regular-svg-icons'
 import './WorkLog.css'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
-import { GraphExplorer, QueryTokenString, queryAllowedInContext, toNumberFormat, typeAllowedInContext } from '@framework/Reflection'
+import { GraphExplorer, QueryTokenString, toNumberFormat, typeAllowedInDomain } from '@framework/Reflection'
 import MessageModal from '@framework/Modals/MessageModal'
 import TextEllipsis from '@extensions/Signum.Chart/D3Scripts/Components/TextEllipsis'
 import { classes, Dic, softCast } from '@framework/Globals'
@@ -304,8 +304,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
       </FormGroup>
       }
       <EnumLine ctx={ctx.subCtx(w => w.warning)} hideIfNull valueHtmlAttributes={{ className: ctx.value.warning == "Overlapping" ? "text-danger" : "text-warning" }} readOnly />
-      {task && typeAllowedInContext(BillingRuleEntity, task.domain) && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
-      {(ctx.value.billable || !ctx.value.isNew) && task && typeAllowedInContext(OrderPositionEntity, task.domain) &&
+      {task && typeAllowedInDomain(BillingRuleEntity, task.domain) && <CurrentBillableRule ctx={ctx.subCtx({ labelColumns: 2 })} task={task} user={ctx.value.user} setRefreshCount={() => setRefreshCount(a => a + 1)} refreshCount={refreshCount} />}
+      {(ctx.value.billable || !ctx.value.isNew) && task && typeAllowedInDomain(OrderPositionEntity, task.domain) &&
         <EntityDetail ctx={ctx.subCtx(wl => wl.billable, { formGroupStyle: 'Basic', formSize: 'xs' })}
           create={false}
           remove={false}
@@ -372,7 +372,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         </div>
         <div className="col-sm-6">
           <EntityLine ctx={ctxOtherWorkday.subCtx(w => w.compareWithUser)} onChange={() => {
-            workDayModel.showGitCommits = false; workDayModel.showEvents = false; workDayModel.showGitCommits = false;
+            workDayModel.showGitCommits = false; workDayModel.showEvents = false; workDayModel.showTeamsCalls = false;
             forceUpdate();
           }} />
         </div>
@@ -974,9 +974,9 @@ export function GitCommits({ projects, date, x, width, yTime, onCommitButtonClic
             {<g className="copy">
               <rect x={x + marginLine} width={iconSize} y={c.yAvg - iconSize / 2} height={iconSize} onClick={e => onCommitButtonClick(e, c.commit)} />
               <path transform={translate(x + marginLine, c.yAvg - iconSize / 2) + scale(.05 * (iconSize / 24), .05 * (iconSize / 24))}
-                d={RegularSVG["faCaretSquareLeft"].icon[4] as string} onClick={e => onCommitButtonClick(e, c.commit)} />
+                d={RegularSVG["faCaretSquareLeft"].icon[4] as string} onClick={e => onCommitButtonClick(e, c.commit)} fill="var(--bs-body-color)"/>
             </g>}
-            <text transform={translate(x + marginLine + iconSize, c.yAvg + 2)}>
+            <text transform={translate(x + marginLine + iconSize, c.yAvg + 2)} fill="var(--bs-body-color)">
               <tspan>[</tspan>
               {Dic.getKeys(c.commit.changes).map((key, i, list) => <React.Fragment key={key}>
                 <tspan fill={getChangeColor(key)} fontWeight="bold">{c.commit.changes[key]}</tspan>
@@ -1160,16 +1160,16 @@ export function EventBlock({ className, oe, x, y, width, height, onClick, onButt
   return (
     <g className={className}>
       <rect x={x} width={width} y={y} height={height} />
-      {height > 12 && !oe.isFullDay && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - iconHight2} style={{ fontSize: "12px" }}>{oe.subject}</TextEllipsis>}
+      {height > 12 && !oe.isFullDay && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - iconHight2} style={{ fontSize: "12px", fill: "var(--bs-body-color)" }}>{oe.subject}</TextEllipsis>}
       {onButtonClick && <>
         <path transform={translate(x + 1, y + 1) + scale(.05 * (iconHight / 24), .05 * (iconHight / 24))}
-          d={RegularSVG["faCaretSquareLeft"].icon[4] as string} onClick={onButtonClick} />
+          d={RegularSVG["faCaretSquareLeft"].icon[4] as string} onClick={onButtonClick} fill="var(--bs-body-color)" />
         <rect className="copy" x={x + 1} width={iconHight} y={y} height={iconHight} onClick={onButtonClick} />
       </>}
 
       <>
         <path className="link" transform={translate(x + width - iconHight2 - 1, iconY2 + 1) + scale(.05 * (iconHight2 / 24), .05 * (iconHight2 / 24))}
-          d={SolidSVG["faExternalLinkAlt"].icon[4] as string} onClick={onClick} />
+          d={SolidSVG["faExternalLinkAlt"].icon[4] as string} onClick={onClick} fill="var(--bs-body-color)"/>
         <rect className="link" x={x + width - iconHight2 - 1} width={iconHight2} y={iconY2} height={iconHight2} onClick={onClick} />
       </>
       <title>{oe.subject +
@@ -1250,8 +1250,8 @@ export function CallBlock({ className, call, x, y, width, height, onButtonClick 
 
   var timeMessage = start.toFormat("HH:mm") + " - " + end.toFormat("HH:mm");
 
-  var iconHight = Math.min(height - 2, width - 2, 16);
-  var iconHight2 = Math.min(height - 2, width - 2, 12);
+  var iconHight = Math.max(2, Math.min(height - 2, width - 2, 16));
+  var iconHight2 = Math.max(2, Math.min(height - 2, width - 2, 12));
 
   var oid = getMixin(AuthClient.currentUser(), UserAzureADMixin).oID;
 
@@ -1264,10 +1264,10 @@ export function CallBlock({ className, call, x, y, width, height, onButtonClick 
   return (
     <g className={className}>
       <rect x={x} width={width} y={y} height={height} />
-      {height > 12 && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - iconHight2} style={{ fontSize: "12px" }}>{usersText}</TextEllipsis>}
+      {height > 12 && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - iconHight2} style={{ fontSize: "12px" }} fill="var(--bs-body-color)">{usersText}</TextEllipsis>}
       {onButtonClick && <>
         <path transform={translate(x + 1, y + 1) + scale(.05 * (iconHight / 24), .05 * (iconHight / 24))}
-          d={RegularSVG["faCaretSquareLeft"].icon[4] as string} onClick={e => onButtonClick(e, cleanUsers)} />
+          d={RegularSVG["faCaretSquareLeft"].icon[4] as string} onClick={e => onButtonClick(e, cleanUsers)} fill="var(--bs-body-color)"/>
         <rect className="copy" x={x + 1} width={iconHight} y={y} height={iconHight} onClick={e => onButtonClick(e, cleanUsers)} />
       </>}
 
@@ -1344,10 +1344,10 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
         <TextEllipsis className="project" maxWidth={40} transform={buttonAlignment == "left" ? translate(x + width - 40, y - 4) : translate(x + width - 5, y - 4)} y={16} textAnchor="end" style={{ fontSize: "12px" }}>
           {getToString(project)}
         </TextEllipsis>}
-      {comment && height > 31 && <TextEllipsis style={{ fill: "black", fontSize: "12px" }} transform={translate(x, y - 4)} x={textXMargin} y={31} maxWidth={width - textXMargin}>{comment}</TextEllipsis>}
+      {comment && height > 31 && <TextEllipsis style={{ fill: "var(--bs-body-color)", fontSize: "12px" }} transform={translate(x, y - 4)} x={textXMargin} y={31} maxWidth={width - textXMargin}>{comment}</TextEllipsis>}
       {button && <>
         <path transform={translate(x + xOffset + 1, y) + scale(.05, .05)} enableBackground="true"
-          d={iconButton as string} onClick={onButtonClick} role="button" tabIndex={0} cursor="pointer" onKeyDown={handleButtonKeyDown} />
+          d={iconButton as string} onClick={onButtonClick} role="button" tabIndex={0} cursor="pointer" onKeyDown={handleButtonKeyDown} fill="var(--bs-body-color)"/>
         <rect className="copy" x={x + xOffset + 1} width={24} y={y} height={24} onClick={onButtonClick} role="button" tabIndex={0} cursor="pointer" onKeyDown={handleButtonKeyDown} />
       </>}
       <title>{title + (comment ? "\n" + comment : "")}</title>
@@ -1383,7 +1383,7 @@ export function HourGroup({ h, baseY, y, x1, x2 }: { h: number, x1: number, x2: 
     <g className="y-hour-group" transform={translate(0, baseY)}>
       <line className="y-hour-line" y1={y(h)!} y2={y(h)!} x1={x1} x2={x2} stroke="LightGray" />
       <line className="y-half-hour-line" y1={y(h + 0.5)} y2={y(h + 0.5)} x1={x1} x2={x2} stroke="#e5e5e5" />
-      <text transform={translate(0, y(h)!)} y="5" className="sf-pointer" style={{fontSize: "14.5px"}}>{hourMinutes(Duration.fromObject({ hour: h }))}</text>
+      <text transform={translate(0, y(h)!)} y="5" className="sf-pointer" style={{ fontSize: "14.5px", fill: "var(--bs-body-color)"}}>{hourMinutes(Duration.fromObject({ hour: h }))}</text>
     </g>
   );
 }

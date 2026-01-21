@@ -1,6 +1,7 @@
 using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
+using Signum.Utilities;
 using System.Linq.Expressions;
 
 namespace Meros.Project;
@@ -11,10 +12,19 @@ public class DomainRoleEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    public Lite<RoleEntity>? MinumumUserRole { get; set; }
+
     public DomainLevel Level { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
-    public AccessLevel Project { get; set; }
-    public AccessLevel Member { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<DomainRoleTypeEmbedded> Types { get; set; } = [];
+
+    static Expression<Func<DomainRoleEntity, Type, AccessLevel?>> GetAccessLevelExpression =
+        (d, type) => (AccessLevel?)d.Types.SingleOrDefaultEx(a => a.EntityType.Is(type.ToTypeEntity()))!.AccessLevel;
+    [ExpressionField("GetAccessLevelExpression")]
+    public AccessLevel? GetAccessLevel(Type type) =>
+        (AccessLevel?)this.Types.SingleOrDefaultEx(a => a.EntityType.Is(type.ToTypeEntity()))?.AccessLevel;
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -52,6 +62,12 @@ public static class DomainRoleOperation
     public static readonly DeleteSymbol<DomainRoleEntity> Delete;
 }
 
+public class DomainRoleTypeEmbedded : EmbeddedEntity
+{
+    public Lite<TypeEntity> EntityType { get; set; }
+    public AccessLevel AccessLevel { get; set; }
+}
+
 public interface IDomainMember : IEntity
 {
     Lite<CompanyEntity>? Company { get; }
@@ -84,7 +100,33 @@ public class MemberEntity : Entity, IDomainMember
         if (pi.Name == nameof(Domain) || pi.Name == nameof(User))
             return !this.IsNew;
 
+     
+
         return base.IsPropertyReadonly(pi);
+    }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Role) && this.Role != null && User != null)
+        {
+            var domainRole = this.Role.RetrieveFromCache();
+            if (domainRole.MinumumUserRole != null)
+            {
+                var roleLite = User.Retrieve().Role;
+                var role = AuthLogic.RolesByLite.Value.GetOrThrow(roleLite);
+
+                if (role.MergeStrategy == MergeStrategy.Intersection && role.InheritsFrom.IsEmpty())
+                    return null; // Super user
+
+                var roles = AuthLogic.IndirectlyRelated(roleLite);
+                if (roles.Contains(domainRole.MinumumUserRole))
+                    return null;
+
+                return DomainRoleMessage._0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3.NiceToString(domainRole, User, role, domainRole.MinumumUserRole);
+            }
+        }
+
+        return base.PropertyValidation(pi);
     }
 
     [AutoExpressionField]
@@ -157,10 +199,9 @@ public enum DomainLevel
 
 public enum AccessLevel
 {
-    None,
     Read,
     Write,
-    Admin
+    Admin,
 }
 
 public enum DomainRoleMessage
@@ -172,6 +213,8 @@ public enum DomainRoleMessage
     MyDomainMember,
     [Description("{0} can not be set for {1}")]
     _0CanNotBeSetFor1,
+    [Description("'{0}' is not compatible with the role from '{1}' ('{2}') because does not inherit from '{3}'")]
+    _0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3,
     Parent,
     Children,
     [Description("Not supported for {0}")]
@@ -182,6 +225,9 @@ public enum DomainRoleMessage
     NotDefined,
     ManagerOrResponsible,
     AccessLevelLegend,
+    [Description("Are you sure, you want to set access level of all containing entities to {0}")]
+    AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0,
+    ConfirmChangeAccessLevel,
 }
 
 public class MissingMembersModel : ModelEntity

@@ -23,24 +23,10 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Lite, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entities'
 import { ajaxGet } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
-import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
-import { AuthAdminClient } from '../../Framework/Extensions/Signum.Authorization/AuthAdminClient'
-import { AuthClient } from '../../Framework/Extensions/Signum.Authorization/AuthClient'
+import { typeAllowedInDomain } from '@framework/Reflection'
 
 export namespace StatusReportClient {  
   export let HasBilling: boolean;
-
-  export async function hasDirectStatusReportAccess(domain: Lite<IDomainEntity>): Promise<boolean> {
-    var count = await Finder.getQueryValue(MemberEntity, [
-      { token: MemberEntity.token(a => a.user), value: AuthClient.currentUser() },
-      { token: MemberEntity.token(a => a.domain), value: domain },
-      {
-        token: MemberEntity.token(a => a.entity.role).mixin(DomainRoleStatusReportMixin).append(a => a.statusReport), operation: "DistinctTo", value: AccessLevel.value("None")
-      },
-    ]);
-
-    return count >= 1;
-  }
 
   export function start(options: { routes: RouteObject[], hasBilling: boolean }): void {
     HasBilling = options.hasBilling;
@@ -50,7 +36,7 @@ export namespace StatusReportClient {
     
     Navigator.addSettings(new EntitySettings(StatusReportEntity, async a => {
       if (ProgramEntity.isLite(a.domain) || PortfolioEntity.isLite(a.domain)) {
-        if (StatusReportEntity.typeInfo().minTypeAllowed != "None" || await hasDirectStatusReportAccess(a.domain))
+        if (typeAllowedInDomain(StatusReportEntity, a.domain))
           return import('./Templates/CombinedStatusReport');
       }
 
@@ -58,8 +44,6 @@ export namespace StatusReportClient {
     }, { modalSize: "xl", stickyHeader: true }));
 
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
-
-    DomainRoleOptions.registerMixin(DomainRoleStatusReportMixin, b => b.statusReport, StatusReportEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.getSettings(UserQueryEntity)!.overrideView((rep) => {
       rep.insertAfterLine(u => u.includeDefaultFilters, ctx => [

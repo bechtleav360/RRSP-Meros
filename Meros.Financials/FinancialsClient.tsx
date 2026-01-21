@@ -1,7 +1,6 @@
 import { RouteObject } from 'react-router'
 import { ImportComponent } from '@framework/ImportComponent'
-import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
-import { DomainRoleFinancialMixin, ExpenditureEntity, RevenueEntity } from './Meros.Financials';
+import { ExpenditureEntity, RevenueEntity } from './Meros.Financials';
 import { IDomainEntity, PortfolioEntity, ProgramEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { Lite, liteKey } from '../../Framework/Signum/React/Signum.Entities';
 import { EntitySettings, Navigator } from '@framework/Navigator';
@@ -18,8 +17,6 @@ export namespace FinancialsClient {
 
     Finder.addSettings({ queryName: RevenueEntity, defaultAggregates: [{ token: RevenueEntity.token(a => a.amount).sum() }] });
     Finder.addSettings({ queryName: ExpenditureEntity, defaultAggregates: [{ token: ExpenditureEntity.token(a => a.amount).sum() }] });
-
-    DomainRoleOptions.registerMixin(DomainRoleFinancialMixin, b => b.financial, ['Portfolio', 'Program', 'Project']);
   }
 
   export function getFinancialsUrl(p: Lite<ProjectEntity>) {

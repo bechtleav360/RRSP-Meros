@@ -19,7 +19,7 @@ import SelectorModal from '@framework/SelectorModal';
 import { AccessibleTable, AccessibleRow } from '../../../Framework/Signum/React/Basics/AccessibleTable';
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 import OrderPosition from '../../Meros.Project/Orders/Templates/OrderPosition';
-import { queryAllowedInContext, queryContexts } from '@framework/Reflection';
+import { typeAllowedInDomain } from '@framework/Reflection';
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
 
 
@@ -68,14 +68,14 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
             filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
             }} onChange={forceUpdate} />}
         </div>
-        {isFull && queryAllowedInContext(OrderPositionEntity.typeName, ctx.value.domain) && (ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
+        {isFull && typeAllowedInDomain(OrderPositionEntity.typeName, ctx.value.domain) && (ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
           <ConsumedTime ctx={ctx.subCtx(p => p.consumedTime)} />
           <br />
           {ctx.value.consumedCost && < ConsumedCost ctx={ctx.subCtx(p => p.consumedCost!)} />}
         </div>}
         {isFull && <div className="col-sm-3">
           <FileLine ctx={ctx.subCtx(p => p.generatedFile)} readOnly hideIfNull />
-          {ProjectEntity.isLite(ctx.value.domain) && queryAllowedInContext(OrderPositionEntity.typeName, ctx.value.domain) && <div>
+          {ProjectEntity.isLite(ctx.value.domain) && typeAllowedInDomain(OrderPositionEntity.typeName, ctx.value.domain) && <div>
             <SearchValueLine ctx={ctx}
               findOptions={{
                 queryName: OrderPositionEntity,

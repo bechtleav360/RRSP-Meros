@@ -205,12 +205,6 @@ export namespace DeliverableOperation {
   export const Delete : Operations.DeleteSymbol<DeliverableEntity> = registerSymbol("Operation", "DeliverableOperation.Delete");
 }
 
-export const DomainRolePlanningMixin: Type<DomainRolePlanningMixin> = new Type<DomainRolePlanningMixin>("DomainRolePlanningMixin");
-export interface DomainRolePlanningMixin extends Entities.MixinEntity {
-  Type: "DomainRolePlanningMixin";
-  planning: Project.AccessLevel;
-}
-
 export const EstimationSizeEntity: Type<EstimationSizeEntity> = new Type<EstimationSizeEntity>("EstimationSize");
 export interface EstimationSizeEntity extends Entities.Entity {
   Type: "EstimationSize";
