@@ -73,7 +73,7 @@ public static class DomainRoleLogic
                 e.Id,
                 e.Name,
                 e.Level,
-                e.MinumumUserRole,
+                e.MinimumUserRole,
                 e.OnlyFor,
             });
         DomainRoleGraph.Register();
@@ -539,7 +539,7 @@ public class DomainRoleGraph : Graph<DomainRoleEntity>
             CanBeModified = true,
             Execute = (e, _) => 
             {                 
-                var types = DomainRoleLogic.GetAccessLevels(e.MinumumUserRole, e.Level);
+                var types = DomainRoleLogic.GetAccessLevels(e.MinimumUserRole, e.Level);
                 foreach (var item in e.Types)
                 {                    
                     if (!types.Keys.Any(t => t.Equals(item.EntityType.ToType())))

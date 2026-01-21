@@ -12,12 +12,12 @@ public class DomainRoleEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public Lite<RoleEntity> MinumumUserRole { get; set; }
+    public Lite<RoleEntity> MinimumUserRole { get; set; }
 
     public DomainLevel Level { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
 
-    [PreserveOrder, NoRepeatValidator]
+    [NoRepeatValidator]
     public MList<DomainRoleTypeEmbedded> Types { get; set; } = [];
 
     static Expression<Func<DomainRoleEntity, Type, AccessLevel?>> GetAccessLevelExpression =
@@ -86,7 +86,7 @@ public class MemberEntity : Entity, IDomainMember
         if (pi.Name == nameof(Role) && this.Role != null && User != null)
         {
             var domainRole = this.Role.RetrieveFromCache();
-            if (domainRole.MinumumUserRole != null)
+            if (domainRole.MinimumUserRole != null)
             {
                 var roleLite = User.Retrieve().Role;
                 var role = AuthLogic.RolesByLite.Value.GetOrThrow(roleLite);
@@ -95,10 +95,10 @@ public class MemberEntity : Entity, IDomainMember
                     return null; // Super user
 
                 var roles = AuthLogic.IndirectlyRelated(roleLite);
-                if (roles.Contains(domainRole.MinumumUserRole))
+                if (roles.Contains(domainRole.MinimumUserRole))
                     return null;
 
-                return DomainRoleMessage._0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3.NiceToString(domainRole, User, role, domainRole.MinumumUserRole);
+                return DomainRoleMessage._0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3.NiceToString(domainRole, User, role, domainRole.MinimumUserRole);
             }
         }
 
