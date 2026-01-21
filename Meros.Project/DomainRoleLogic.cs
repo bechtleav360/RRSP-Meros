@@ -64,8 +64,6 @@ public static class DomainRoleLogic
             return;
 
         sb.Include<DomainRoleEntity>()
-            .WithSave(DomainRoleOperation.Save)
-            .WithDelete(DomainRoleOperation.Delete)
             .WithUniqueIndexMList(r => r.Types, mle => new { mle.Parent, mle.Element.EntityType })  
             .WithUniqueIndex(r => new { r.Level, r.Name, r.OnlyFor })
             .WithQuery(() => e => new
@@ -77,6 +75,7 @@ public static class DomainRoleLogic
                 e.MinumumUserRole,
                 e.OnlyFor,
             });
+        DomainRoleGraph.Register();
 
         sb.Include<MemberEntity>()
             .WithExpressionFrom((IDomainEntity domain) => domain.Members())
@@ -423,6 +422,15 @@ public static class DomainRoleLogic
         throw new InvalidOperationException("Not implemented");
     }
 
+    public static Dictionary<Type, List<AccessLevel>> GetAccessLevels(Lite<RoleEntity> role, DomainLevel level)
+    {
+        var result = new Dictionary<Type, List<AccessLevel>>();
+        var types = GetAffectedTypesByDomainLevel(level);
+        var dic = TypeAuthLogic.GetTypeRulesSimple(role);
+        //types.Select(t => )
+        return result;
+    }
+
     class DomainQueryContext
     {
         public Implementations Implementations;
@@ -500,6 +508,28 @@ public static class DomainRoleLogic
         })
         .Select(a => QueryLogic.GetQueryEntity(a).ToLite())
         .ToHashSet();
+    }
+}
+
+public class DomainRoleGraph : Graph<DomainRoleEntity>
+{
+    public static void Register()
+    {
+        new Execute(DomainRoleOperation.Save)
+        {
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) => 
+            { 
+                var types = DomainRoleLogic.GetAffectedTypesByDomainLevel(e.Level);
+                e.Types.Where(t => !types.Any(at => at.Is(t.EntityType))).ToList().ForEach(t => e.Types.Remove(t));
+            },
+        }.Register();
+
+        new Delete(DomainRoleOperation.Delete)
+        {
+            Delete = (e, _) => { e.Delete(); },
+        }.Register();
     }
 }
 

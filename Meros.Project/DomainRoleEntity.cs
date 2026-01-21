@@ -28,30 +28,6 @@ public class DomainRoleEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
-
-    public string? CompatibleWith<T>(PropertyInfo pi, Expression<Func<T, Lite<IEntity /*IDomainEntity*/>?>> domainReference) 
-        where T : Entity
-    {
-        return CompatibleWith(pi, PropertyRoute.Construct(domainReference).GetImplementations().Types);
-    }
-
-    public string? CompatibleWith(PropertyInfo pi, params IEnumerable<Type> types)
-    {
-        var type = Level switch
-        {
-            DomainLevel.Portfolio => typeof(PortfolioEntity),
-            DomainLevel.Program => typeof(ProgramEntity),
-            DomainLevel.Project => typeof(ProjectEntity),
-            _ => throw new NotSupportedException()
-        };
-
-        if (!types.Contains(type))
-        {
-            return DomainRoleMessage._0CanNotBeSetFor1.NiceToString(pi.NiceName(), Level.NiceToString());
-        }
-
-        return null;
-    }
 }
 
 

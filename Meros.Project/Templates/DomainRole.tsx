@@ -34,8 +34,6 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
     return false;
   }
 
-  console.log(Array.from(typesMap.keys()).joinComma('\n'));
-
   function renderRadio(type: TypeEntity | null, nameSpace: string | null, access: AccessLevel | "None", color: string) {
     const niceName = access === "None" ? TypeAllowedBasic.niceToString(access) : AccessLevel.niceToString(access)!;
     var item = type ? ctx.value.types.singleOrNull(t => is(t.element.entityType, type as TypeEntity)) : undefined;
@@ -108,12 +106,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
           <EntityLine ctx={ctx.subCtx(b => b.minumumUserRole)} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(b => b.level)} onChange={() => {
-            //Object.values(DomainRoleOptions.accessRules)
-            //  .filter(a => !a.isCompatible(ctx.value))
-            //  .forEach(a => a.clean(ctx.value));
-            forceUpdate();
-          }} />
+          <AutoLine ctx={ctx.subCtx(b => b.level)} onChange={forceUpdate} />
           <EntityLine ctx={ctx.subCtx(b => b.onlyFor)} create={false} />
         </div>
       </div>
