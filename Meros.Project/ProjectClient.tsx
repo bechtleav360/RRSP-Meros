@@ -6,7 +6,7 @@ import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey, isEntityPack, isLite } from '@framework/Signum.Entities';
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { RoleEntity, UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -346,13 +346,18 @@ export namespace ProjectClient {
       return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${liteKey(lite)}` });
     }
 
-    export function getTypesByDomainLevel(dl: DomainLevel): Promise<TypeEntity[]> {
-      return ajaxGet({ url: `/api/promt/getTypesByDomainLevel/${dl}` });
+    export function getTypesAndAccess(role: Lite<RoleEntity>, dl: DomainLevel): Promise<{ [name: string]: TypeAccessLevel } > {
+      return ajaxGet({ url: `/api/promt/getTypesAndAccess?${QueryString.stringify({ roleId: role.id, domainLevel: dl }) }` });
     }
 
     export function getPropertyRoute(propertyRoute: PropertyRoute): Promise<PropertyRouteEntity | null> {
       return ajaxGet({ url: "/api/promt/propertyRoute?" + QueryString.stringify({ typeName: propertyRoute.parent!.rootType!.name, propertyPath: propertyRoute.propertyPath() }) });
     }
+  }
+
+  export interface TypeAccessLevel {
+    typeEntity: TypeEntity;
+    accessLevels: AccessLevel[];
   }
 
   export interface NotificationResult {

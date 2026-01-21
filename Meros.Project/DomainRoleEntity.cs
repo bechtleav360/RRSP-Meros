@@ -12,7 +12,7 @@ public class DomainRoleEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public Lite<RoleEntity>? MinumumUserRole { get; set; }
+    public Lite<RoleEntity> MinumumUserRole { get; set; }
 
     public DomainLevel Level { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }

@@ -9,6 +9,7 @@ using Signum.Word;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Linq.Expressions;
+using System.Reflection.Metadata.Ecma335;
 using static Signum.DynamicQuery.DynamicQueryContainer;
 
 namespace Meros.Project;
@@ -136,8 +137,7 @@ public static class DomainRoleLogic
                 e.Name
             });
 
-        //QueryLogic.Expressions.Register((IDomainMember dm) => dm.Company);
-        //QueryLogic.Expressions.Register((IDomainMember dm) => dm.Abbreviation);
+        sb.Schema.EntityEvents<TypeEntity>().PreDeleteSqlSync += DomainRoleLogic_PreDeleteSqlSync; ;
 
         DomainRoleCache = sb.GlobalLazy(() => Database.Query<DomainRoleEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(DomainRoleEntity)));
         MemberCache = sb.GlobalLazy(() => new ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<IDomainEntity>, MemberEntity>>(),
@@ -182,6 +182,10 @@ public static class DomainRoleLogic
             getDomainsFunc: u => u.ToLite().GetMembers().Select(a => a.Value.Domain));
     }
 
+    private static Signum.Engine.Sync.SqlPreCommand? DomainRoleLogic_PreDeleteSqlSync(TypeEntity arg)
+    {
+        return Administrator.UnsafeDeletePreCommandMList((DomainRoleEntity dr) => dr.Types, Database.MListQuery((DomainRoleEntity e) => e.Types).Where(mle => mle.Element.EntityType.Is(arg)));
+    }
 
     public static MemberEntity? GetMyMember(this Lite<IDomainEntity> domain)
     {
@@ -424,10 +428,24 @@ public static class DomainRoleLogic
 
     public static Dictionary<Type, List<AccessLevel>> GetAccessLevels(Lite<RoleEntity> role, DomainLevel level)
     {
-        var result = new Dictionary<Type, List<AccessLevel>>();
         var types = GetAffectedTypesByDomainLevel(level);
-        var dic = TypeAuthLogic.GetTypeRulesSimple(role);
-        //types.Select(t => )
+
+        var result = types.ToDictionary(t => t, t =>
+        {
+            var allowed = TypeAuthLogic.GetAllowed(role, t);
+
+            return allowed.ConditionRules
+            .Select(a => a.TypeConditions.Only())
+            .NotNull()
+            .Select(c =>
+                c.Is(DomainCondition.Domain_Read) ? AccessLevel.Read :
+                c.Is(DomainCondition.Domain_Write) ? AccessLevel.Write :
+                c.Is(DomainCondition.Domain_Admin) ? AccessLevel.Admin :
+                 (AccessLevel?)null
+            ).NotNull().ToList();
+
+        });
+
         return result;
     }
 
@@ -444,7 +462,7 @@ public static class DomainRoleLogic
 
     static Dictionary<Type, DomainQueryContext> domainQueryContext = new Dictionary<Type, DomainQueryContext>();
 
-    public static List<TypeEntity> GetAffectedTypesByDomainLevel(DomainLevel dl)
+    public static List<Type> GetAffectedTypesByDomainLevel(DomainLevel dl)
     {
         var type = dl switch
         {
@@ -456,7 +474,7 @@ public static class DomainRoleLogic
 
         return (from dqc in domainQueryContext
                 where dqc.Value.Implementations.Types.Contains(type)
-                select dqc.Key.ToTypeEntity()).ToList();
+                select dqc.Key).ToList();
     }
 
     public static void RegisterDomain<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool compile = false, PropertyRoute? overridePr = null,
@@ -520,9 +538,16 @@ public class DomainRoleGraph : Graph<DomainRoleEntity>
             CanBeNew = true,
             CanBeModified = true,
             Execute = (e, _) => 
-            { 
-                var types = DomainRoleLogic.GetAffectedTypesByDomainLevel(e.Level);
-                e.Types.Where(t => !types.Any(at => at.Is(t.EntityType))).ToList().ForEach(t => e.Types.Remove(t));
+            {                 
+                var types = DomainRoleLogic.GetAccessLevels(e.MinumumUserRole, e.Level);
+                foreach (var item in e.Types)
+                {                    
+                    if (!types.Keys.Any(t => t.Equals(item.EntityType.ToType())))
+                        e.Types.Remove(item);
+                    var access = types[item.EntityType.ToType()];
+                    if (!access.Contains(item.AccessLevel))
+                        item.AccessLevel = access.Last();
+                }
             },
         }.Register();
 

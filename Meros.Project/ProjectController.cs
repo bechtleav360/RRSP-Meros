@@ -86,13 +86,20 @@ public class ProjectController : ControllerBase
         }
     }
 
-    [HttpGet("api/promt/getTypesByDomainLevel/{domainLevel}")]
-    public List<TypeEntity> GetTypesByDomainLevel(DomainLevel domainLevel)
-    {
-        return DomainRoleLogic.GetAffectedTypesByDomainLevel(domainLevel);
+    [HttpGet("api/promt/getTypesAndAccess")]
+    public Dictionary<string, TypeAccessLevel> GetTypesAndAccess(string roleId, DomainLevel domainLevel)
+    {        
+        return DomainRoleLogic.GetAccessLevels(Lite.Create<RoleEntity>( PrimaryKey.Parse(roleId, typeof(RoleEntity))), domainLevel)
+            .ToDictionary(t => t.Key.Name, t => new TypeAccessLevel { TypeEntity = t.Key.ToTypeEntity(), AccessLevels = t.Value });
     }
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+
+    public class TypeAccessLevel
+    {
+        public TypeEntity TypeEntity;
+        public List<AccessLevel> AccessLevels;
+    }
 
     public class NotificationResult
     {

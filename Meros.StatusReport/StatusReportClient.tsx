@@ -56,7 +56,7 @@ export namespace StatusReportClient {
       if (rep.ctx.value.level == 'Project')
         return;
       rep.insertAfterLine(dr => dr.onlyFor, ctx => [
-        <CheckboxLine ctx={ctx.subCtx(DomainRoleStatusReportMixin).subCtx(drm => drm.alertForNewChildStatusReport)} inlineCheckbox />,
+        <CheckboxLine ctx={ctx.subCtx(DomainRoleStatusReportMixin).subCtx(drm => drm.alertForNewChildStatusReport)} />,
       ]);
     });
 

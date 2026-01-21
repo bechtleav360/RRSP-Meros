@@ -79,7 +79,7 @@ export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntit
 export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
   name: string;
-  minumumUserRole: Entities.Lite<Authorization.RoleEntity> | null;
+  minumumUserRole: Entities.Lite<Authorization.RoleEntity>;
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   types: Entities.MList<DomainRoleTypeEmbedded>;

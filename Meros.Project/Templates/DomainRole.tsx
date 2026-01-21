@@ -14,13 +14,14 @@ import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();
-  const types = useAPI(() => ctx.value.level && ProjectClient.API.getTypesByDomainLevel(ctx.value.level), [ctx.value.level]);
+  const types = useAPI(() => ctx.value.level && ProjectClient.API.getTypesAndAccess(ctx.value.minumumUserRole, ctx.value.level), [ctx.value.minumumUserRole, ctx.value.level]);
   const [filter, setFilter] = React.useState<string>("");
 
   if (types === undefined)
     return JavascriptMessage.loading.niceToString();
 
-  const typesMap = types.groupToMap(t => t.namespace);
+  const typesMap = Object.values(types).groupToMap(t => t.typeEntity.namespace, t => t.typeEntity);
+
   function showNamespaceChecked(namespace: string | null, access: AccessLevel | "None") {
     if (!namespace)
       return false;
@@ -34,9 +35,25 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
     return false;
   }
 
+  function showRadio(type: TypeEntity | null, nameSpace: string | null, access: AccessLevel | "None") {
+    if (access == 'None')
+      return true;
+
+    if (type) {
+      return types?.[type.className].accessLevels.includes(access);
+    } else if (nameSpace) {
+      return Array.from(typesMap.get(nameSpace)!).some(t => types?.[t.className].accessLevels.includes(access))
+    }
+    return false;
+  }
+
   function renderRadio(type: TypeEntity | null, nameSpace: string | null, access: AccessLevel | "None", color: string) {
     const niceName = access === "None" ? TypeAllowedBasic.niceToString(access) : AccessLevel.niceToString(access)!;
     var item = type ? ctx.value.types.singleOrNull(t => is(t.element.entityType, type as TypeEntity)) : undefined;
+
+    if (!showRadio(type, nameSpace, access))
+      return null;
+
     return <ColorRadio
       checked={nameSpace ? showNamespaceChecked(nameSpace, access) : (!item && access == 'None' ? true : item?.element.accessLevel == access)}
       title={niceName}
@@ -60,11 +77,12 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
           else {
             Array.from(typesMap.get(nameSpace)!).forEach(t => {
               let i = ctx.value.types.singleOrNull(st => is(st.element.entityType, t));
+              let maxAccess = types?.[t.className].accessLevels.includes(access) ? access : types?.[t.className].accessLevels.last()!;
               if (i) {
-                i.element.accessLevel = access;
+                i.element.accessLevel = maxAccess;
                 i.element.modified = true;
               } else {
-                ctx.value.types.push(newMListElement(DomainRoleTypeEmbedded.New({ entityType: toLite(t), accessLevel: access})));
+                ctx.value.types.push(newMListElement(DomainRoleTypeEmbedded.New({ entityType: toLite(t), accessLevel: maxAccess })));
               }
             });
           }          
@@ -113,7 +131,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
       <div className='container'>
         <AccessibleTable
           aria-label={DomainRoleMessage.ModulesAccessLevel.niceToString()}
-          className="table table-sm sf-auth-rules">
+          className="table table-sm mt-5">
           <thead>
             <tr>
               <th>
@@ -137,7 +155,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
             </tr>
           </thead>
           <tbody>
-            {types.filter(t => isMatch(t)).groupBy(t => t.namespace).orderBy(t => t.key).map(gr => <>
+            {Object.values(types).map(t => t.typeEntity).filter(t => isMatch(t)).groupBy(t => t.namespace).map(gr => <>
               <AccessibleRow key={gr.key} className="table-secondary">
                 <td ><strong>{gr.key}</strong></td>
                 <td style={{ textAlign: "center" }} >
@@ -153,10 +171,10 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
                   {renderRadio(null, gr.key, TypeAllowedBasic.value("None"), "red")}
                 </td>
               </AccessibleRow>
-              {gr.elements.orderBy(type => type.cleanName).map(t => {
+              {gr.elements.orderBy(type => type.cleanName).map((t, i) => {
                 var ti = getTypeInfo(t.cleanName);
                 return <AccessibleRow key={t.namespace + "." + t.className} >
-                  <td>
+                  <td style={{ paddingBottom: i == (gr.elements.length - 1) ? 50 : undefined }} >
                     <span className='ms-4'>{ti.niceName}</span>
                   </td>
                   <td style={{ textAlign: "center" }} >
@@ -172,9 +190,9 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
                     {renderRadio(t, null, TypeAllowedBasic.value("None"), "red")}
                   </td>
                 </AccessibleRow>
+                
               })}
-            </>)
-            }
+            </>)}
           </tbody>
         </AccessibleTable>
       </div>
