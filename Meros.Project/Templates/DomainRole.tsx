@@ -14,7 +14,7 @@ import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();
-  const types = useAPI(() => ctx.value.level && ProjectClient.API.getTypesAndAccess(ctx.value.minumumUserRole, ctx.value.level), [ctx.value.minumumUserRole, ctx.value.level]);
+  const types = useAPI(() => ctx.value.level && ProjectClient.API.getTypesAndAccess(ctx.value.minimumUserRole, ctx.value.level), [ctx.value.minimumUserRole, ctx.value.level]);
   const [filter, setFilter] = React.useState<string>("");
 
   if (types === undefined)
@@ -121,7 +121,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.name)} />
-          <EntityLine ctx={ctx.subCtx(b => b.minumumUserRole)} />
+          <EntityLine ctx={ctx.subCtx(b => b.minimumUserRole)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.level)} onChange={forceUpdate} />
