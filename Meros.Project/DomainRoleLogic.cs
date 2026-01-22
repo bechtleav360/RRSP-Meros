@@ -177,9 +177,6 @@ public static class DomainRoleLogic
 
         RegisterDomain<MemberEntity>(m => m.Domain, compile: true);
         RegisterDomain<ExternalMemberEntity>(em => em.Domain);
-        RegisterDomains<UserEntity>(u => u.Domains().Select(p => p.ToLite()), 
-            overridePr: PropertyRoute.Construct((MemberEntity p) => p.Domain), 
-            getDomainsFunc: u => u.ToLite().GetMembers().Select(a => a.Value.Domain));
     }
 
     private static Signum.Engine.Sync.SqlPreCommand? DomainRoleLogic_PreDeleteSqlSync(TypeEntity arg)
