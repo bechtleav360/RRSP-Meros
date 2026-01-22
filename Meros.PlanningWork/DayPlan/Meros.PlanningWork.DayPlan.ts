@@ -33,7 +33,7 @@ export interface DayPlanEntity extends Entities.Entity {
   isHolidayFromCalendar: boolean;
   outlookAbsenceTime: number;
   otherAbsenceTime: number;
-  upcomingProjectsTime: number;
+  openForWorkTime: number;
   remainingTime: number;
 }
 

@@ -690,7 +690,7 @@ function ResourcePlanner(p: {
     forceUpdate();
   }
 
-  function handleChangeUpcomingProjectTime(range: PlanRange, rawValue: number, user?: Lite<UserEntity>) {
+  function handleOpenForWorkTime(range: PlanRange, rawValue: number, user?: Lite<UserEntity>) {
     var val = toTotalHours(rawValue, user ? 1 : p.users.length, range);
 
     var newUserList = user ? [user] : [...p.users];
@@ -703,7 +703,7 @@ function ResourcePlanner(p: {
         var dp = p.dayPlans[d]?.[key];
         if (dp) {
           if (dp.availableTime > 0) {
-            dp.upcomingProjectsTime = newDaily;
+            dp.openForWorkTime = newDaily;
             recalculateRemaining(dp);
           }
         }
@@ -717,9 +717,9 @@ function ResourcePlanner(p: {
               var dp2 = p.dayPlans[d2]?.[key];
               if (dp2 && dp2.remainingTime > 0) {
                 var inc = Math.min(-dp.remainingTime, dp2.remainingTime);
-                dp.upcomingProjectsTime -= inc;
+                dp.openForWorkTime -= inc;
                 recalculateRemaining(dp);
-                dp2.upcomingProjectsTime += inc;
+                dp2.openForWorkTime += inc;
                 recalculateRemaining(dp2);
               }
             }
@@ -1334,7 +1334,7 @@ function ResourcePlanner(p: {
             <div className="d-flex justify-content-between">
               <span>
                 {renderChevron("UpcomingProjects")}
-                <strong>{DayPlanEntity.nicePropertyName(d => d.upcomingProjectsTime)}</strong>
+                <strong>{DayPlanEntity.nicePropertyName(d => d.openForWorkTime)}</strong>
               </span>
             </div>
             <small style={{ display: "block", color: "gray", marginLeft: 25, maxWidth: 400 }} >{ResourcePlanMessage.TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders.niceToString()}</small>
@@ -1345,7 +1345,7 @@ function ResourcePlanner(p: {
             ranges.map(range => {
               var dayPlans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull();
 
-              var rawUpcomingProjectsTime = round2(dayPlans.sum(dp => (dp.upcomingProjectsTime)));
+              var rawUpcomingProjectsTime = round2(dayPlans.sum(dp => (dp.openForWorkTime)));
 
               return (
                 <td key={range.start} className="align-middle" style={{ padding: '2px' }}>
@@ -1353,7 +1353,7 @@ function ResourcePlanner(p: {
                     <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                       format={format}
                       value={toValueType(rawUpcomingProjectsTime, p.users.length, range.workingDays)}
-                      onChange={val => handleChangeUpcomingProjectTime(range, val ?? 0)}
+                      onChange={val => handleOpenForWorkTime(range, val ?? 0)}
                       htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawUpcomingProjectsTime / range.availableTime : 0).toString() } }}
                     />}
                 </td>);
@@ -1373,13 +1373,13 @@ function ResourcePlanner(p: {
               {ranges.map(range => {
                 var dayPlans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(dp => is(dp.user, u));
 
-                var rawUserUpcomingProjectsTime = round2(dayPlans.sum(dp => dp.upcomingProjectsTime));
+                var rawUserUpcomingProjectsTime = round2(dayPlans.sum(dp => dp.openForWorkTime));
 
                 return (<td key={range.start} className="align-middle" style={{ padding: '2px' }} >
                   {range.isFullyAvailable && <NumberBox validateKey={isDecimalKey} formControlClass="form-control form-control-xs"
                     format={format}
                     value={toValueType(rawUserUpcomingProjectsTime, 1, range.workingDays)}
-                    onChange={val => handleChangeUpcomingProjectTime(range, val ?? 0, u)}
+                    onChange={val => handleOpenForWorkTime(range, val ?? 0, u)}
                     htmlAttributes={{ style: { backgroundColor: gradient.getColor(range.availableTime ? rawUserUpcomingProjectsTime / range.availableTime : 0).toString() } }}
                   />}
                 </td>)
@@ -2114,7 +2114,7 @@ function getDefaultPlans(users: Lite<UserEntity>[]): Promise<DefaultWeeklyProjec
 
 function recalculateRemaining(p: DayPlanEntity) {
   p.remainingTime = p.availableTime - (p.isHolidayFromCalendar ? p.availableTime : 0) - (p.outlookAbsenceTime ?? 0) - (p.otherAbsenceTime ?? 0)
-    - p.domainPlans.sum(a => a.element.time) - (p.upcomingProjectsTime ?? 0);
+    - p.domainPlans.sum(a => a.element.time) - (p.openForWorkTime ?? 0);
   p.modified = true;
 }
 

@@ -1,20 +1,23 @@
 import { DateTime } from 'luxon'
 import * as React from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, EntityLine, DateTimeLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { newLite } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
-import { classes } from '@framework/Globals'
+import { Finder } from '@framework/Finder'
 import * as AppContext from '@framework/AppContext'
-import { LinkButton } from '@framework/Basics/LinkButton'
 import { UserPlanningModel, ResourcePlanRequest, ResourcePlanValueType } from './Meros.PlanningWork.DayPlan'
 import { DayPlanClient } from './DayPlanClient'
 import "./DayPlan.css"
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
-import { toLite } from '@framework/Signum.Entities';
+import { Lite, toLite } from '@framework/Signum.Entities';
+import { UserPlanningCalendar } from './UserPlanningCalendar';
+import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
+import { UserContractEntity, UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
+import { SelectedDaysSummary } from './SelectedDaysSummary';
+import { IDomainEntity } from '../../Meros.Project/Meros.Project';
 
 export default function UserPlanningPage(): React.JSX.Element {
   const params = useParams() as { userId?: string };
@@ -25,7 +28,7 @@ export default function UserPlanningPage(): React.JSX.Element {
     
     const startDate = searchParams.get('startDate') ?? DateTime.now().startOf("month").toISODate()!;
     const endDate = searchParams.get('endDate') ?? DateTime.fromISO(startDate).plus({ "month": 1 }).endOf("month").toISODate()!;
-    const userLite = params.userId ? newLite(UserEntity, params.userId): toLite(AuthClient.currentUser())
+    const userLite = params.userId ? newLite(UserEntity, params.userId) : toLite(AuthClient.currentUser());
 
     return UserPlanningModel.New({
       user: userLite,
@@ -36,6 +39,7 @@ export default function UserPlanningPage(): React.JSX.Element {
 
   Navigator.useFillToString(model.user);
 
+  var availableTime = Finder.useInDB(model.user, UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(a => a.contract?.entity?.averageWorkDay));
 
   const ctx = TypeContext.root(model, { formGroupStyle: 'Basic' });
 
@@ -48,14 +52,18 @@ export default function UserPlanningPage(): React.JSX.Element {
   }, [model.user, model.startDate, model.endDate]);
 
   const [dayPlans, reloadDayPlans] = useAPIWithReload(
-    () => model.user && model.startDate && model.endDate ? DayPlanClient.API.usersPlans(
-      ResourcePlanRequest.New({
-        userOrGroup: model.user,
-        startDate: model.startDate,
-        endDate: model.endDate,
-        valueType: 'TotalHours' as ResourcePlanValueType
-      })
-    ) : Promise.resolve([]),
+    () => {
+      if (!(model.user && model.startDate && model.endDate))
+        return null;
+
+      return DayPlanClient.API.usersPlans(
+        ResourcePlanRequest.New({
+          userOrGroup: model.user,
+          startDate: model.startDate,
+          endDate: model.endDate,
+          valueType: ResourcePlanValueType.value('TotalHours')
+        }));
+    },
     [model.user, model.startDate, model.endDate],
     { avoidReset: true }
   );
@@ -73,170 +81,128 @@ export default function UserPlanningPage(): React.JSX.Element {
   }, [model.startDate, model.endDate]);
 
   const dayPlansByDate = React.useMemo(() => {
-    if (!dayPlans) return {};
-    return dayPlans.groupBy(dp => dp.date).toObject(gr => gr.key, gr => gr.elements.first());
-  }, [dayPlans]);
 
-  function handlePreviousMonth() {
-    const newStart = DateTime.fromISO(model.startDate).minus({ month: 1 });
-    model.startDate = newStart.startOf('month').toISODate()!;
-    model.endDate = newStart.endOf('month').toISODate()!;
-    forceUpdate();
-  }
+    if (availableTime == null)
+      return null;
 
-  function handleNextMonth() {
-    const newStart = DateTime.fromISO(model.startDate).plus({ month: 1 });
-    model.startDate = newStart.startOf('month').toISODate()!;
-    model.endDate = newStart.endOf('month').toISODate()!;
-    forceUpdate();
-  }
+    if (dayPlans == null)
+      return null;
+
+    const realDayPlans = dayPlans.toObject(a => a.date);
+
+    return days.toObject(d => d, d => realDayPlans[d] ?? DayPlanEntity.New({ date: d, availableTime: availableTime!, remainingTime: availableTime! }));
+
+  }, [dayPlans, days, availableTime]);
+
+  // Multi-select state
+  const [selectedDates, setSelectedDates] = React.useState<Set<string>>(new Set());
+
+  // Clear selected dates that are outside the current range
+  React.useEffect(() => {
+    setSelectedDates(prev => {
+      const start = DateTime.fromISO(model.startDate);
+      const end = DateTime.fromISO(model.endDate);
+      const filtered = new Set<string>();
+
+      prev.forEach(date => {
+        const dt = DateTime.fromISO(date);
+        if (dt >= start && dt <= end) {
+          filtered.add(date);
+        }
+      });
+      
+      // Only update if something changed
+      if (filtered.size !== prev.size) {
+        return filtered;
+      }
+      return prev;
+    });
+  }, [model.startDate, model.endDate]);
+
+  const handleDayPlansUpdated = React.useCallback((updatedPlans: DayPlanEntity[]) => {
+    reloadDayPlans();
+  }, [reloadDayPlans]);
 
   return (
     <div className="container-fluid">
       <div className="row">
-        <div className="col-sm-4 bg-light p-3" style={{ minHeight: '100vh' }}>
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <LinkButton onClick={handlePreviousMonth} title="Previous Month">
-              <FontAwesomeIcon icon="circle-arrow-left" size="2x" />
-            </LinkButton>
-            <h4>{DateTime.fromISO(model.startDate).toFormat('MMMM yyyy')}</h4>
-            <LinkButton onClick={handleNextMonth} title="Next Month">
-              <FontAwesomeIcon icon="circle-arrow-right" size="2x" />
-            </LinkButton>
-          </div>
-          
-          <div className="mb-3">
-            <EntityLine ctx={ctx.subCtx(m => m.user)} onChange={forceUpdate} />
-          </div>
-
-          <div className="row mb-3">
-            <div className="col-sm-6">
-              <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
-            </div>
-            <div className="col-sm-6">
-              <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} onChange={forceUpdate} />
-            </div>
-          </div>
-
-          <div className="mb-3">
-            <h6>Summary</h6>
-            {dayPlans && (
-              <div>
-                <div>Total Days: {days.length}</div>
-                <div>Working Days: {days.filter(d => DateTime.fromISO(d).weekday <= 5).length}</div>
-                <div>Total Hours: {dayPlans.sum(dp => dp.availableTime).toFixed(2)}</div>
-              </div>
-            )}
-          </div>
+        <div className="col-sm-4 p-3" style={{ minHeight: '100vh' }}>
+          <SelectedDaysSummary 
+            selectedDates={selectedDates}
+            dayPlansByDate={dayPlansByDate}
+            user={model.user}
+            onDayPlansUpdated={handleDayPlansUpdated}
+          />
         </div>
 
         <div className="col-sm-8 p-3">
-          <h3 className="mb-3">Day Plans Calendar</h3>
-          {model.user && renderCalendar()}
+          <div className="row mb-3">
+            <div className="col-sm-4">
+              <EntityLine ctx={ctx.subCtx(m => m.user)} onChange={forceUpdate} 
+                helpText={
+                  availableTime === undefined ? null :
+                  availableTime === null ? <span className="text-danger">No {UserEntity.mixinNicePropertyName(UserWorkLogMixin, wlm => wlm.contract)}</span>: 
+                   <span className="text-success">{UserContractEntity.nicePropertyName(wlm => wlm.averageWorkDay)}: {availableTime}{UserContractEntity.memberInfo(wlm => wlm.averageWorkDay).unit}s</span>
+              } />
+            </div>
+            <div className="col-sm-4">
+              <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
+            </div>
+             
+            <div className="col-sm-4">
+              <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} onChange={forceUpdate} />
+            </div>
+
+       
+          </div>
+          {model.user && (
+            <UserPlanningCalendar 
+              startDate={model.startDate}
+              endDate={model.endDate}
+              dayPlansByDate={dayPlansByDate}
+              selectedDates={selectedDates}
+              setSelectedDates={setSelectedDates}
+            />
+          )}
         </div>
       </div>
     </div>
   );
+}
 
-  function renderCalendar() {
-    const start = DateTime.fromISO(model.startDate);
-    const weeks = getWeeks(start, DateTime.fromISO(model.endDate));
+export namespace Options {
 
-    return (
-      <div className="calendar-container">
-        <table className="table table-bordered">
-          <thead>
-            <tr>
-              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
-                <th key={day} className="text-center">{day}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {weeks.map((week, weekIdx) => (
-              <tr key={weekIdx}>
-                {week.map((date, dayIdx) => {
-                  const dayPlan = date ? dayPlansByDate[date] : null;
-                  const isWeekend = date ? DateTime.fromISO(date).weekday >= 6 : false;
-                  const isToday = date === DateTime.now().toISODate();
-                  const isCurrentMonth = date ? DateTime.fromISO(date).month === start.month : false;
+  export let projectColors: string[] = "#750b1c #a4262c #d13438 #ca5010 #986f0b #498205 #0b6a0b #038387 #005b70 #0078d4 #004e8c #4f6bed #5c2e91 #8764b8 #881798 #c239b3 #e3008c #8e562e".split(" ");
 
-                  return (
-                    <td 
-                      key={dayIdx}
-                      className={classes(
-                        "p-2",
-                        isWeekend && "bg-light",
-                        isToday && "border-primary border-2",
-                        !isCurrentMonth && "text-muted"
-                      )}
-                      style={{ minHeight: '100px', verticalAlign: 'top' }}
-                    >
-                      {date && (
-                        <>
-                          <div className="fw-bold">{DateTime.fromISO(date).day}</div>
-                          {dayPlan && (
-                            <div className="small mt-2">
-                              <div>Available: {dayPlan.availableTime.toFixed(1)}h</div>
-                              {dayPlan.domainPlans.length > 0 && (
-                                <div className="text-primary">
-                                  Projects: {dayPlan.domainPlans.length}
-                                </div>
-                              )}
-                              {dayPlan.isHolidayFromCalendar && (
-                                <div className="text-danger">
-                                  <FontAwesomeIcon icon="umbrella-beach" /> Holiday
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+  export let absenceColor = "#69797e";
+  export let openForWorkColor = "var(--bs-body-color)"; 
+  export let remainingColor = "var(--bs-body-bg)"; 
+
+
+  // Cache for domain colors
+  const domainColorCache = new Map<string, string>();
+
+  function hashLiteKey(key: string): number {
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) {
+      const char = key.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32bit integer
+    }
+    return Math.abs(hash);
   }
+  
+  export function getDomainColor(u: Lite<IDomainEntity>): string {
+    const liteKey = u.EntityType + ";" + u.id;
+    
+    // Check cache first
+    let color = domainColorCache.get(liteKey);
+    if (color === undefined) {
+      const hash = hashLiteKey(liteKey);
+      color = projectColors[hash % projectColors.length];
+      domainColorCache.set(liteKey, color);
+    }
 
-  function getWeeks(start: DateTime, end: DateTime): (string | null)[][] {
-    const weeks: (string | null)[][] = [];
-    let currentWeek: (string | null)[] = [];
-    
-    // Start from the first day of the week containing start date
-    const firstDayOfWeek = start.startOf('week');
-    let current = firstDayOfWeek;
-    
-    // Fill initial days before start date
-    while (current < start) {
-      currentWeek.push(null);
-      current = current.plus({ day: 1 });
-    }
-    
-    // Fill all days from start to end
-    current = start;
-    while (current <= end) {
-      if (currentWeek.length === 7) {
-        weeks.push(currentWeek);
-        currentWeek = [];
-      }
-      currentWeek.push(current.toISODate()!);
-      current = current.plus({ day: 1 });
-    }
-    
-    // Fill remaining days of the last week
-    while (currentWeek.length < 7) {
-      currentWeek.push(null);
-    }
-    
-    if (currentWeek.length > 0) {
-      weeks.push(currentWeek);
-    }
-    
-    return weeks;
+    return color;
   }
 }

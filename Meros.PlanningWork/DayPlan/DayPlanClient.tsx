@@ -78,6 +78,10 @@ export namespace DayPlanClient {
       return ajaxPost({ url: "/api/planning/savePlans" }, request);
     }
 
+       export function savePlansUser(request: SavePlansUserRequest): Promise<DayPlanEntity[]> {
+    return ajaxPost({ url: "/api/planning/savePlansUser" }, request);
+  }
+
     export function exportPlansToExcel(request: SavePlanRequest): void {
       ajaxPostRaw({ url: "/api/planning/exportPlansToExcel" }, request)
         .then(response => saveFile(response));
@@ -90,4 +94,8 @@ interface SavePlanRequest {
   plans: Array<DayPlanEntity>;
 }
 
+interface SavePlansUserRequest {
+  user: Lite<UserEntity>;
+  plans: Array<DayPlanEntity>;
+}
 

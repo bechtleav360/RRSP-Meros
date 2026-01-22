@@ -27,14 +27,14 @@ public class DayPlanEntity : Entity
     public decimal OtherAbsenceTime { get; set; }
 
     [Unit("Hours")]
-    public decimal UpcomingProjectsTime { get; set; }
+    public decimal OpenForWorkTime { get; set; }
 
     [Unit("Hours")]
     public decimal RemainingTime { get; set; }
 
     [AutoExpressionField]
     public decimal CalculateReminingTime => As.Expression(() =>
-        IsHolidayFromCalendar ? 0 : AvailableTime - OutlookAbsenceTime - OtherAbsenceTime - UpcomingProjectsTime - DomainPlans.Sum(a => a.Time));
+        IsHolidayFromCalendar ? 0 : AvailableTime - OutlookAbsenceTime - OtherAbsenceTime - OpenForWorkTime - DomainPlans.Sum(a => a.Time));
 
     protected override void PreSaving(PreSavingContext ctx)
     {
