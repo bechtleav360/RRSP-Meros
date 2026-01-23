@@ -50,9 +50,9 @@ public static class BaseLogic
 
         PlanningRoleGraph.Register();
 
-        DomainRoleLogic.RegisterDomain<ProjectTeamEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<PlanningRoleEntity>(pr => pr.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<DefaultWeeklyProjectPlanEntity>(pr => pr.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<ProjectTeamEntity>(pt => pt.Project);
+        DomainRoleLogic.RegisterDomain<PlanningRoleEntity>(pr => pr.Project);
+        DomainRoleLogic.RegisterDomain<DefaultWeeklyProjectPlanEntity>(pr => pr.Project);
     }
 
 

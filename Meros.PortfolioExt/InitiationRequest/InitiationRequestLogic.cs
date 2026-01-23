@@ -154,9 +154,9 @@ public static class InitiationRequestLogic
 
         WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
 
-        DomainRoleLogic.RegisterDomainByParent<InitiationRequestEntity>(ir => ir.ParentDomain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
-        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.FromDomain!, dr => dr.Level == DomainLevel.Project ? dr.Project : dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true);
-        DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition);
+        DomainRoleLogic.RegisterDomainByParent<InitiationRequestEntity>(ir => ir.ParentDomain!, compile: true);
+        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.FromDomain!, compile: true);
+        DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, compile: true);
 
         QueryUtils.RegisterOrderAdapter((GoalProgresDTO e) => e.Progress);
     }

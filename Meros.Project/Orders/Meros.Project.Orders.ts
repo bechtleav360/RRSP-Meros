@@ -23,12 +23,6 @@ export namespace BillingTypeOperation {
   export const Delete : Operations.DeleteSymbol<BillingTypeEntity> = registerSymbol("Operation", "BillingTypeOperation.Delete");
 }
 
-export const DomainRoleBillingMixin: Type<DomainRoleBillingMixin> = new Type<DomainRoleBillingMixin>("DomainRoleBillingMixin");
-export interface DomainRoleBillingMixin extends Entities.MixinEntity {
-  Type: "DomainRoleBillingMixin";
-  billing: Project.AccessLevel;
-}
-
 export const ExternalBillableConceptEntity: Type<ExternalBillableConceptEntity> = new Type<ExternalBillableConceptEntity>("ExternalBillableConcept");
 export interface ExternalBillableConceptEntity extends Entities.Entity {
   Type: "ExternalBillableConcept";

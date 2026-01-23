@@ -24,15 +24,14 @@ import { decryptData, EncryptedProjectStringFormatter, LockedContent, LockedIcon
 import { useAPI } from '@framework/Hooks'
 import {
   MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
-  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, 
-  DomainRoleProtocolMixin,
+  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation,   
   ProjectProtocolOperation,
   MeetingTypeEntity,
   ProtocolPointTypeEntity
 } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { AccessLevel, MemberEntity, ExternalMemberEntity, IDomainMember, MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
-import { DomainRoleOptions, ProjectClient } from '../Meros.Project/ProjectClient'
+import { ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { DateTime } from 'luxon'
 
@@ -74,8 +73,6 @@ export namespace ProtocolClient {
     Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone')));
     Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
     Navigator.addSettings(new EntitySettings(ProtocolTemplateEntity, m => import('./Templates/ProtocolTemplate')));
-
-    DomainRoleOptions.registerMixin(DomainRoleProtocolMixin, b => b.protocol, MeetingProtocolEntity.tryPropertyRoute(a => a.domain));
 
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
       isVisible: eoc => false,
@@ -352,32 +349,7 @@ export namespace ProtocolClient {
       customValue: p => <ActiveMilestoneCounter project={p.entity!} />,
       customMessage: p => <MilestoneCustomMessage project={p.entity!} />
     });
-    ProjectClient.Options.GetProtocolAccess = p => {
-  
-      if (p.isNew)
-        return Promise.resolve(AccessLevel.value("None"));
-  
-      var ti = MeetingProtocolEntity.tryTypeInfo();
-      if (!ti)
-        return Promise.resolve(AccessLevel.value("None"));
-  
-      if (ti.maxTypeAllowed == "Write")
-        return Promise.resolve(AccessLevel.value("Write"));
-  
-      if (ti.maxTypeAllowed == "Read")
-        return Promise.resolve(AccessLevel.value("Read"));
-  
-      return Finder.getResultTable({
-        queryName: MemberEntity,
-        filterOptions: [
-          { token: MemberEntity.token(a => a.domain), value: p },
-          { token: MemberEntity.token(a => a.user), value: AppContext.currentUser }
-        ],
-        columnOptions: [{ token: MemberEntity.token(a => a.entity.role?.entity).mixin(DomainRoleProtocolMixin).append(r => r.protocol) }],
-        columnOptionsMode: "ReplaceAll"
-      }).then(a => a.rows[0]?.columns[0] as AccessLevel ?? AccessLevel.value("None"));
-    };
-    
+        
     Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.description),
       new Finder.CellFormatter((val, ctx) => <HtmlViewer text={val} />, true));
   }

@@ -37,12 +37,6 @@ export interface DomainProtocolMixin extends Entities.MixinEntity {
   emailTemplate: ProjectEmailTemplateEmbedded | null;
 }
 
-export const DomainRoleProtocolMixin: Type<DomainRoleProtocolMixin> = new Type<DomainRoleProtocolMixin>("DomainRoleProtocolMixin");
-export interface DomainRoleProtocolMixin extends Entities.MixinEntity {
-  Type: "DomainRoleProtocolMixin";
-  protocol: Project.AccessLevel;
-}
-
 export const MeetingProtocolEmailTemplateType: EnumType<MeetingProtocolEmailTemplateType> = new EnumType<MeetingProtocolEmailTemplateType>("MeetingProtocolEmailTemplateType");
 export type MeetingProtocolEmailTemplateType =
   "Internal" |

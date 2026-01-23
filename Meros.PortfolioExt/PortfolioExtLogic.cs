@@ -30,7 +30,6 @@ public static class PortfolioExtLogic
             return;
 
         MixinDeclarations.AssertDeclared(typeof(PortfolioEntity), typeof(DomainRiskMixin));
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePortfolioExtMixin));
 
         QueryUtils.RegisterOrderAdapter((BudgetDTO e) => e.Allocated / e.Budget);
 

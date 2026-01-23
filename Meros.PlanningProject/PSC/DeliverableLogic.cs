@@ -21,7 +21,7 @@ public static class DeliverableLogic
             });
         DeliverableGraph.Register();
 
-        DomainRoleLogic.RegisterDomain<DeliverableEntity>(pd => pd.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<DeliverableEntity>(pd => pd.Domain);
     }
 
     public class DeliverableGraph : Graph<DeliverableEntity>

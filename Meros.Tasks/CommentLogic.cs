@@ -49,7 +49,7 @@ public static class CommentLogic
             return null;
         };
 
-        DomainRoleLogic.RegisterDomain<CommentEntity>(c => c.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<CommentEntity>(c => c.Task.Entity.Domain);
     }
 
     public class CommentGraph : Graph<CommentEntity>

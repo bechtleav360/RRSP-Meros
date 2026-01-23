@@ -164,12 +164,6 @@ export namespace DevelopmentTask {
   export const ArchiveTasks : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.ArchiveTasks");
 }
 
-export const DomainRoleTaskMixin: Type<DomainRoleTaskMixin> = new Type<DomainRoleTaskMixin>("DomainRoleTaskMixin");
-export interface DomainRoleTaskMixin extends Entities.MixinEntity {
-  Type: "DomainRoleTaskMixin";
-  tasks: Project.AccessLevel;
-}
-
 export const DomainTaskMixin: Type<DomainTaskMixin> = new Type<DomainTaskMixin>("DomainTaskMixin");
 export interface DomainTaskMixin extends Entities.MixinEntity {
   Type: "DomainTaskMixin";

@@ -1,12 +1,8 @@
 import React from 'react';
 import { RouteObject } from 'react-router'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import {
-  DomainRolePortfolioExtMixin,
-} from './Meros.PortfolioExt'
 import { Finder } from '@framework/Finder';
 import { toNumberFormat } from '@framework/Reflection';
-import { DomainRoleOptions } from '../Meros.Project/ProjectClient';
 import { GoalEntity } from '../Meros.PlanningProject/PSC/Meros.PlanningProject.PSC';
 import { InitiationRequestEntity } from './InitiationRequest/Meros.PortfolioExt.InitiationRequest';
 import { PortfolioRelationshipEntity } from './PortfolioRelationship/Meros.PortfolioExt.PortfolioRelationship';
@@ -16,9 +12,6 @@ export namespace PortfolioExtClient {
   export function start(options: { routes: RouteObject[] }): void {
 
     ChangeLogClient.registerChangeLogModule("Meros.Portfolio", () => import("./Changelog"));
-
-    DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.composition, InitiationRequestEntity.tryPropertyRoute(a => a.parentDomain));
-    DomainRoleOptions.registerMixin(DomainRolePortfolioExtMixin, b => b.definition, PortfolioRelationshipEntity.tryPropertyRoute(a => a.source));
 
     Finder.formatRules.push({
       name: "GoalProgresDTO",

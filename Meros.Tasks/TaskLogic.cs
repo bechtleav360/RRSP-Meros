@@ -253,8 +253,6 @@ public static class TaskLogic
         foreach (var type in sb.Schema.FindImplementations((TaskEntity r) => r.Domain).Types)
             MixinDeclarations.AssertDeclared(type, typeof(DomainTaskMixin));
 
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleTaskMixin));
-
         getConfig = getTaskConfig;
 
         sb.Include<TaskEntity>()
@@ -424,14 +422,14 @@ public static class TaskLogic
             DomainServer.Start(sb.WebServerBuilder);
 
        
-        DomainRoleLogic.RegisterDomain<LabelEntity>(l => l.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks, compile: true);
-        DomainRoleLogic.RegisterDomain<TaskEntity>(t => t.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<LabelEntity>(l => l.Domain, compile: true);
+        DomainRoleLogic.RegisterDomain<TaskEntity>(t => t.Domain, compile: true);
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Admin) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Admin));
       
-        DomainRoleLogic.RegisterDomain<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
-        DomainRoleLogic.RegisterDomain<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterDomain<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, compile: true);
+        DomainRoleLogic.RegisterDomain<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, compile: true);
     }
 
     public static TaskEntity CreateTask(this ICreateTask e, 
@@ -777,7 +775,7 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
 
         new Execute(TaskOperation.ArchiveDone)
         {
-            FromStates = { TaskState.InProgress },
+            FromStates = { TaskState.InProgress, TaskState.Done },
             ToStates = { TaskState.ArchivedDone },
             CanExecute = e => e.Column != null && e.Column.ArchiveTasksOlderThan != null ? null : TaskMessage.Column0ArchivesTasksAsDiscarded.NiceToString(e.Column),
             Execute = (t, _) =>

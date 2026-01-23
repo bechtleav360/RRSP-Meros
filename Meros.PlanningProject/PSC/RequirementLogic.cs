@@ -40,7 +40,7 @@ public static class RequirementLogic
                   e.Max
               });
 
-        DomainRoleLogic.RegisterDomain<RequirementEntity>(pr => pr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<RequirementEntity>(pr => pr.Domain);
 
     }
 
