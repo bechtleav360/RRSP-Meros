@@ -87,7 +87,13 @@ public static class BoardLogic
         {
             CanBeNew = true,
             CanBeModified = true,
-            Execute = (e, _) => { },
+            Execute = (e, _) => {
+                e.Save();
+                var b = e.Board.Retrieve();
+                var ic = b.IntegrityCheck();
+                if (ic != null)
+                    throw new IntegrityCheckException(ic);
+            },
         }.Register();
 
 
@@ -110,6 +116,11 @@ public static class BoardLogic
             {
                 NotificationConfigLogic.DeleteAllConfigs(e.ToLite());
                 e.Delete();
+
+                var b = e.Board.Retrieve();
+                var ic = b.IntegrityCheck();
+                if (ic != null)
+                    throw new IntegrityCheckException(ic);
             },
         }.Register();
 
@@ -179,25 +190,24 @@ public class BoardGraph : Graph<BoardEntity, BoardState>
             }
         }.Register();
 
-        new Delete(BoardOperation.ArchiveTasksAndDeleteAll)
+        new Delete(BoardOperation.ArchiveTasksAndDelete)
         {
-            FromStates = { BoardState.Discarded },
+            FromStates = { BoardState.Discarded, BoardState.Active },
             Delete = (b, args) =>
             {
                 var cols = b.Columns.ToList();
-                b.Delete();
                 foreach (var c in cols)
                 {
                     c.ToLite().ExecuteLite(ColumnOperation.ArchiveAllTasks);
-                    c.ToLite().DeleteLite(ColumnOperation.Delete);
                 }
+                b.Delete();
             }
         }.Register();
 
         new Delete(BoardOperation.Delete)
         {
-            //CanDelete = b => b.Columns.Count == 0 ? null : "Remove all columns first",
-            FromStates = { BoardState.Discarded },
+            FromStates = { BoardState.Discarded, BoardState.Active },
+            CanDelete = b => !Database.Query<TaskEntity>().Any(a=>a.Column!.Board.Is(b))  ? null : ValidationMessage.ThereAre0ThatReferenceThis1.NiceToString(typeof(TaskEntity).NicePluralName(), typeof(BoardEntity).NiceName()),
             Delete = (b, args) => b.Delete()
         }.Register();
     }
