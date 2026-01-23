@@ -66,7 +66,7 @@ export default class TaskFilter extends React.Component<TaskFilterProps, { refre
     });
   }
 
-  render(): React.JSX.Element {
+  override render(): React.JSX.Element {
     var ctx = this.props.ctx.subCtx({ formGroupStyle: 'Basic' });
 
     return (
