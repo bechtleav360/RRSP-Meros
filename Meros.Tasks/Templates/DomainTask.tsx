@@ -2,11 +2,12 @@ import * as React from 'react'
 import { BoardEntity, ColumnEntity, DynamicTaskScriptEntity, LabelEntity, LabelMessage, TaskEntity, DomainTaskMixin } from '../Meros.Tasks'
 import { TypeContext, EntityStrip, AutoLine, CheckboxLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
-import { ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity,
+ProjectEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { getMixin, tryGetMixin } from '@framework/Signum.Entities';
 import { toNumberFormat } from '@framework/Reflection';
 
-export default function ProjectTask(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
+export function DomainTask(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.Element {
   var ctx = p.ctx;
   return (
   <fieldset>
@@ -32,7 +33,7 @@ export default function ProjectTask(p: { ctx: TypeContext<ProjectEntity> }): Rea
 }
 
 
-export function ProjectTaskOption(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
+export function DomainTaskOption(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.Element {
   var ctx = p.ctx;
   var taskMixin = getMixin(ctx.value, DomainTaskMixin);
 

@@ -115,6 +115,7 @@ public static class PortfolioLogic
         });
 
         QueryLogic.Expressions.Register((IDomainEntity a) => a.AverageDailyRate);
+        QueryLogic.Expressions.Register((IDomainEntity a) => a.State);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.ReportingParents(), DomainRoleMessage.ReportingParents).Do(e =>
         {
             e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));

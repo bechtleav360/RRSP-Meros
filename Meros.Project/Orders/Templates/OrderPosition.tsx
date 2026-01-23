@@ -147,7 +147,7 @@ export default function OrderPosition(p: { ctx: TypeContext<OrderPositionEntity>
       </div>
 
       {!ctx.value.isNew &&
-        <div className="row bg-light" style={{ opacity: ctx.value.modified ? 0.4 : undefined }}>
+        <div className="row" style={{ opacity: ctx.value.modified ? 0.4 : undefined }}>
           <div className="col-sm-4">
             <SearchValueLine
               ctx={ctxBasic}

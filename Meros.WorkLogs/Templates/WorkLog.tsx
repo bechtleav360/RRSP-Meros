@@ -27,7 +27,7 @@ import { OperationButton } from '@framework/Operations/EntityOperations'
 import DurationLine from './DurationLine'
 import { useDoubleTap } from '../useDoubleTap'
 import { DomainWorkLogMixin, OulookEventInfoEmbedded, SortTasksBy, TaskBudgetMessage, TaskWorkLogMixin, WorkDayModel, WorkDayModelMessage, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity, WorkLocationLogMessage, WorkLocationLogOperation, WorkLogEntity, WorkLogMessage, WorkLogOperation } from '../Meros.WorkLogs'
-import { DomainState, ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { DomainState, IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { DomainTaskMixin, TaskEntity, TaskMessage } from '../../Meros.Tasks/Meros.Tasks'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
 import { CurrentBillableRule, getOrderPositionTypeToColor, RenderWorkLogState, WorkLogsClient } from '../WorkLogsClient'
@@ -54,8 +54,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
 
   const workedHours = Finder.useInDB(ctx.value.task, TaskEntity.token(t => t.entity).expression<number>("WorkedHours"), [ctx.value.task]);
 
-  const project = task?.domain;
-  const workLogCommentMandatory = Finder.useInDB(project ?? null, ProjectEntity.token(a => a.entity).mixin(DomainWorkLogMixin).append(p => p.workLogCommentMandatory));
+  const domain = task?.domain;
+  const workLogCommentMandatory = Finder.useInDB(domain ?? null, ProjectEntity.token(a => a.entity).mixin(DomainWorkLogMixin).append(p => p.workLogCommentMandatory));
 
   const tfsProjects = useAPI(() => p.ctx.value.user == null ? Promise.resolve(null) : TasksClient.TFS_API.tfsProjects(p.ctx.value.user).then(res => res ?? null), [p.ctx.value.user?.id]);
 
@@ -152,7 +152,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
   const fo: (p: { withAlwaysOnTop: boolean }) => FindOptions = p => ({
     queryName: TaskEntity,
     filterOptions: [
-      { token: TaskEntity.token(a => a.entity.domain!.entity).cast(ProjectEntity).append(p => p.state), value: DomainState.value("Active") },
+      { token: TaskEntity.token(a => a.entity.domain!.entity).expression<DomainState>("State"), value: DomainState.value("Active") },
     ],
     orderOptions: ([
       p.withAlwaysOnTop ? { token: TaskEntity.token(a => a.entity).mixin(TaskWorkLogMixin).append(a => a.alwaysOnTop), orderType: "Descending" } as OrderOption : undefined,
@@ -231,8 +231,8 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         findOptions={fo({ withAlwaysOnTop: true })}
         autocomplete={TasksClient.getTaskAutocompleteConfig(fo({ withAlwaysOnTop: false }), 0)}
         helpText={
-          <>
-            <div className="d-flex">
+          <div className="d-flex flex-row-reverse justify-content-between">
+            <div>
               <DropdownButton id={ctx.getUniqueId("sortCombo")} variant="" size="sm" style={{ margin: "-4px", marginLeft: "auto", height: "22px" }} title={SortTasksBy.niceToString(sortTasksBy)}>
                 {SortTasksBy.values().map(stb => <Dropdown.Item key={stb}
                   active={stb == sortTasksBy}
@@ -242,11 +242,13 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
                   }}>{SortTasksBy.niceToString(stb)}</Dropdown.Item>)}
               </DropdownButton>
             </div>
-            {task && tm && tm.budget && workedHours != null && <div style={{ color: workedHours / tm.budget.hours >= 0.8 ? "orange" : "green" }}>
-              {TaskBudgetMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, tm.budget.hours, toNumberFormat("0.00").format(tm.budget.hours - (workedHours ?? 0)))}
-            </div>}
-            <OrderPositionInfo task={ctx.value.task} user={ctx.value.user} deps={[ctx.value.ticks]} />
-          </>} />
+            <div>
+              {task && tm && tm.budget && workedHours != null && <div style={{ color: workedHours / tm.budget.hours >= 0.8 ? "orange" : "green" }}>
+                {TaskBudgetMessage.Consumed0Of1TaskBudget2Rmaining.niceToString(workedHours, tm.budget.hours, toNumberFormat("0.00").format(tm.budget.hours - (workedHours ?? 0)))}
+              </div>}
+              <OrderPositionInfo task={ctx.value.task} user={ctx.value.user} deps={[ctx.value.ticks]} />
+            </div>
+          </div>} />
 
       <div className="row">
         <div className="col-sm-6">
@@ -279,13 +281,13 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
           <button type="button" onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
             <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
-        helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
+        helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(domain))}
       /> : <TextBoxLine ctx={ctx.subCtx(w => w.comment)} onChange={forceUpdate}
         extraButtons={() =>
           <button type="button" onClick={e => { e.preventDefault(); translateComment() }} className="sf-line-button input-group-text" title={WorkLogMessage.TranslateToGerman.niceToString()}>
             <FontAwesomeIcon aria-hidden={true} icon={"language"} />
           </button>}
-        helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(project))}
+        helpText={workLogCommentMandatory && WorkLogMessage.CommentIsMandatoryIn0.niceToString(getToString(domain))}
       /> }
       {ctx.value.commentOriginal && <AutoLine ctx={ctx.subCtx(w => w.commentOriginal)} />}
       {ctx.value.eventInfo && <FormGroup ctx={ctx.subCtx(a => a.eventInfo)}>
@@ -334,7 +336,7 @@ export default function WorkLog(p: { ctx: TypeContext<WorkLogEntity> }): React.J
         />}
 
       <div ref={setContainer} style={{ minHeight: 12 * hourHeight }}>
-        {size && user && <WorkDayDiagram ctx={ctx} size={size} project={project ? project as Lite<ProjectEntity> : undefined} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} teamCalls={teamCalls} />}
+        {size && user && <WorkDayDiagram ctx={ctx} size={size} domain={domain} forceUpdate={forceUpdate} workDayModel={workDayModel} tfsProjects={tfsProjects} user={user} teamCalls={teamCalls} />}
       </div>
       <div className="row mt-2">
         <div className="col-sm-5 offset-sm-1 pt-1 pb-1">
@@ -403,13 +405,14 @@ export function minMaxHours(margin: number, array: ({ startTime: string; endTime
 }
 
 export function WorkDayDiagram(p: {
-  ctx: TypeContext<WorkLogEntity>,
-  size: Size, project?: Lite<ProjectEntity>,
-  user: UserEntity,
-  teamCalls: LocalStorageCall[] | undefined,
-  forceUpdate: () => void,
-  workDayModel: WorkDayModel,
-  tfsProjects?: TasksClient.TFSProjects | null
+  ctx: TypeContext<WorkLogEntity>;
+  size: Size;
+  domain?: Lite<IDomainEntity>;
+  user: UserEntity;
+  teamCalls: LocalStorageCall[] | undefined;
+  forceUpdate: () => void;
+  workDayModel: WorkDayModel;
+  tfsProjects?: TasksClient.TFSProjects | null;
 }): React.JSX.Element {
 
   const log = p.ctx.value;
@@ -417,10 +420,10 @@ export function WorkDayDiagram(p: {
 
   var otherUser = useRetrieveUser(p.workDayModel.compareWithUser);
 
-  var [otherWorkDay, reload] = useAPIWithReload<WorkLogsClient.WorkLogProject[] | null>(() => p.workDayModel.compareWithUser == null || log.date == null ? Promise.resolve(null) : WorkLogsClient.API.workDay(WorkDayRequestModel.New({ user: p.workDayModel.compareWithUser, date: log.date })),
+  var [otherWorkDay, reload] = useAPIWithReload<WorkLogsClient.WorkLogDomain[] | null>(() => p.workDayModel.compareWithUser == null || log.date == null ? Promise.resolve(null) : WorkLogsClient.API.workDay(WorkDayRequestModel.New({ user: p.workDayModel.compareWithUser, date: log.date })),
     [log.date, p.workDayModel.compareWithUser, log.ticks], { avoidReset: true });
 
-  var [allWorkDay, reload] = useAPIWithReload<WorkLogsClient.WorkLogProject[]>(() => log.date == null ? Promise.resolve([]) : WorkLogsClient.API.workDay(WorkDayRequestModel.New({ user: log.user, date: log.date })), [log.date, log.user, log.ticks], { avoidReset: true });
+  var [allWorkDay, reload] = useAPIWithReload<WorkLogsClient.WorkLogDomain[]>(() => log.date == null ? Promise.resolve([]) : WorkLogsClient.API.workDay(WorkDayRequestModel.New({ user: log.user, date: log.date })), [log.date, log.user, log.ticks], { avoidReset: true });
 
   var workDay = allWorkDay?.filter(wp => !is(wp.workLog, p.ctx.value));
 
@@ -854,7 +857,7 @@ export function WorkDayDiagram(p: {
       {Array.range(minHour, maxHour).map(h => <HourGroup key={h} h={h} baseY={yRule.start('content')} x1={xRule.start('content')} x2={xRule.end('otherContent')} y={y} />)}
       {
         workDay && workDay.map(wh =>
-          <HourBlock key={wh.workLog.id} title={getToString(wh.workLog.task) ?? "-"} comment={wh.workLog.comment || undefined} className="other-work-hour" project={wh.project}
+          <HourBlock key={wh.workLog.id} title={getToString(wh.workLog.task) ?? "-"} comment={wh.workLog.comment || undefined} className="other-work-hour" domain={wh.domain}
             x={xRule.start('content') + taskMargin}
             width={xRule.size('content') - taskMargin * 2}
             y={yRule.start('content') + yTime(wh.workLog.startTime)}
@@ -868,7 +871,7 @@ export function WorkDayDiagram(p: {
 
       {
         log.startTime && log.endTime &&
-        <HourBlock title={getToString(log.task) || " - "} comment={log.comment || undefined} className={classes("current-work-hour", dd.isDragging ? "dragging" : null)} project={p.project}
+        <HourBlock title={getToString(log.task) || " - "} comment={log.comment || undefined} className={classes("current-work-hour", dd.isDragging ? "dragging" : null)} domain={p.domain}
           showCircleButtons={window.screen.width <= 768}
           x={xRule.start('content') + taskMargin}
           width={xRule.size('content') - taskMargin * 2}
@@ -882,7 +885,7 @@ export function WorkDayDiagram(p: {
 
       {
         otherWorkDay && otherWorkDay.map(wh =>
-          <HourBlock key={wh.workLog.id} title={getToString(wh.workLog.task) ?? " - "} comment={wh.workLog.comment || undefined} project={wh.project} className="other-user-work-hour"
+          <HourBlock key={wh.workLog.id} title={getToString(wh.workLog.task) ?? " - "} comment={wh.workLog.comment || undefined} domain={wh.domain} className="other-user-work-hour"
             x={xRule.start('otherContent') + taskMargin}
             width={xRule.size('otherContent') - 2 * taskMargin}
             y={yRule.start('content') + yTime(wh.workLog.startTime)}
@@ -1299,8 +1302,8 @@ function getUserLite(dityOid: string): Promise<Lite<UserEntity> | string> {
   }).then(lites => lites.firstOrNull() ?? oid);
 }
 
-export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, project, showCircleButtons, leftColor, isExtension }: {
-  className: string, title: string, project?: Lite<ProjectEntity>, comment?: string,
+export function HourBlock({ className, title, x, y, width, height, button, onClick, onButtonClick, overlaps, buttonAlignment, comment, domain, showCircleButtons, leftColor, isExtension }: {
+  className: string, title: string, domain?: Lite<IDomainEntity>, comment?: string,
   x: number, y: number, width: number, height: number,
   onClick?: (e: React.MouseEvent | React.KeyboardEvent) => void;
   overlaps?: boolean,
@@ -1340,9 +1343,9 @@ export function HourBlock({ className, title, x, y, width, height, button, onCli
       <rect x={x} width={width} y={y} height={height} stroke-dasharray={isExtension ? "10 5" : undefined} style={{ stroke: overlaps ? "red" : undefined }} />
       {leftColor && <rect x={x - 2} width={2} y={y} height={height} fill={leftColor} stroke={leftColor} className="billable" />}
       {height > 12 && <TextEllipsis className="task" transform={translate(x, y - 4)} x={textXMargin} y={16} maxWidth={width - textXMargin - 40} style={{ fontSize: "12px" }}>{title}</TextEllipsis>}
-      {height > 12 && project &&
+      {height > 12 && domain &&
         <TextEllipsis className="project" maxWidth={40} transform={buttonAlignment == "left" ? translate(x + width - 40, y - 4) : translate(x + width - 5, y - 4)} y={16} textAnchor="end" style={{ fontSize: "12px" }}>
-          {getToString(project)}
+          {getToString(domain)}
         </TextEllipsis>}
       {comment && height > 31 && <TextEllipsis style={{ fill: "var(--bs-body-color)", fontSize: "12px" }} transform={translate(x, y - 4)} x={textXMargin} y={31} maxWidth={width - textXMargin}>{comment}</TextEllipsis>}
       {button && <>

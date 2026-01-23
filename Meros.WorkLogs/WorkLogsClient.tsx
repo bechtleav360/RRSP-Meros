@@ -180,7 +180,7 @@ export namespace WorkLogsClient {
     }).then(() => p.onRefresh?.());
 
     Navigator.getSettings(TaskEntity)!.overrideView((rep) => {
-      if (!rep.ctx.value.isNew && ProjectEntity.isLite(rep.ctx.value.domain)) {
+      if (!rep.ctx.value.isNew && rep.ctx.value.domain) {
         rep.insertAfterLine(u => u.dueDate, ctx => [<TaskWorklog ctx={ctx} />]);
       }
     });
@@ -455,7 +455,7 @@ export namespace WorkLogsClient {
 
       return Finder.findMany({
         queryName: UserEntity, filterOptions: [
-          { token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: task.domain },
+          { token: UserEntity.token(a => a.entity).expression<IDomainEntity[]>("Domains").any(), value: task.domain },
           { token: UserEntity.token(a => a.entity), operation: "DistinctTo", value: user },
         ]
       });
@@ -610,10 +610,10 @@ export namespace WorkLogsClient {
 
       commonOnClick: async eoc => {
         var entity = await eoc.getEntity();
-        var project = await Finder.inDB(entity.task, TaskEntity.token(t => t.domain));
-        if (project == null)
+        var domain = await Finder.inDB(entity.task, TaskEntity.token(t => t.domain));
+        if (domain == null)
           return;
-        var op = await OrdersClient.findProjectOrderPosition(project as Lite<ProjectEntity>);
+        var op = await OrdersClient.findProjectOrderPosition(domain);
         return op && eoc.defaultClick(op);
       },
 
@@ -627,12 +627,13 @@ export namespace WorkLogsClient {
       hideOnCanExecute: true,
       icon: "tag",
       isVisible: coc => {
-        return (coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project")) ?? coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))) != null &&
+        return (coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<IDomainEntity>>("Domain")) ?? coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))) != null &&
           coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task)) != null &&
           coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]")) != null;
       },
       onClick: coc => {
-        var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<ProjectEntity>>("Project"))?.value ?? coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))!;
+        var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<IDomainEntity>>("Domain"))?.value ??
+                        coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain));
         var task = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task))!;
         var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]"));
 
@@ -849,14 +850,14 @@ export namespace WorkLogsClient {
       columnOptionsMode: "ReplaceAll"
     })));
 
-    var projects = tables.flatMap(t => t.rows.map(r => r.columns[0] as Lite<ProjectEntity>)).distinctBy(a => a.id!.toString());
+    var domains = tables.flatMap(t => t.rows.map(r => r.columns[0] as Lite<IDomainEntity>)).distinctBy(a => a.id!.toString());
 
-    const project = await SelectorModal.chooseLite(ProjectEntity, projects);
+    const domain = await SelectorModal.chooseLite(ProjectEntity, domains);
 
-    if (project == null)
+    if (domain == null)
       return undefined;
 
-    return OrdersClient.findProjectOrderPosition(project);
+    return OrdersClient.findProjectOrderPosition(domain);
   }
 
 
@@ -881,12 +882,8 @@ export namespace WorkLogsClient {
       return ajaxPost({ url: "/api/dayStates" }, calendarModel);
     }
 
-    export function workDay(request: WorkDayRequestModel): Promise<Array<WorkLogProject>> {
+    export function workDay(request: WorkDayRequestModel): Promise<Array<WorkLogDomain>> {
       return ajaxPost({ url: "/api/workDay" }, request);
-    }
-
-    export function getProjects(request: Array<Lite<WorkLogEntity>>): Promise<Array<Lite<ProjectEntity>>> {
-      return ajaxPost({ url: "/api/workLogs/projects" }, request);
     }
 
     export function translateComment(text: string): Promise<string | null> {
@@ -922,9 +919,9 @@ export namespace WorkLogsClient {
     user?: Lite<UserEntity>;
   }
 
-  export interface WorkLogProject {
+  export interface WorkLogDomain {
     workLog: WorkLogEntity;
-    project?: Lite<ProjectEntity>;
+    domain?: Lite<IDomainEntity>;
     orderPositionType?: OrderPositionType;
   }
 
@@ -1036,7 +1033,7 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
     pagination: { mode: "Firsts", elementsPerPage: 1 }
   }, [p.refreshCount], { avoidReset: true });
 
-  var billingScript = Finder.useInDB(p.task, TaskEntity.token(t => t.domain).cast(ProjectEntity).expression<BillingScriptEntity>("BillingScript"), [p.task]);
+  var billingScript = Finder.useInDB(p.task, TaskEntity.token(t => t.domain).expression<BillingScriptEntity>("BillingScript"), [p.task]);
 
   var result = query === null ? undefined : ({ rule: query?.rows[0]?.entity ?? null, billingScript: query?.rows[0]?.columns[1] });
   return (
@@ -1046,8 +1043,6 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
       {inputId => result == undefined || billingScript == undefined ?
         <div className={classes(p.ctx.formControlClass, "sf-entity-line-entity")}>…</div> :
         <LinkButton id={inputId} onClick={e => {
-
-          Finder.explore(findOptions);
           Navigator
             .view(billingScript!, { extraProps: { test: { user: p.user, task: toLite(p.task) }, billableRule: result!.rule } })
             .then(() => p.setRefreshCount());

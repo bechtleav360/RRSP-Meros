@@ -233,7 +233,7 @@ function BillableDay(p: { model: BillableDayModel, size: Size, user: Lite<UserEn
        
         {
           workingHours && workingHours.map(wp =>
-            <HourBlock key={wp.workLog.id} title={getToString(wp.workLog.task) || "-"} comment={wp.workLog.comment || undefined} className="other-work-hour" project={wp.project}
+            <HourBlock key={wp.workLog.id} title={getToString(wp.workLog.task) || "-"} comment={wp.workLog.comment || undefined} className="other-work-hour" domain={wp.domain}
               x={xRule.start('workLogs') + taskMargin}
               width={xRule.size('workLogs') - taskMargin * 2}
               y={yRule.start('hours') + yTime(wp.workLog.startTime)}
