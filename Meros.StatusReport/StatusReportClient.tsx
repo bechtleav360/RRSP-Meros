@@ -248,7 +248,7 @@ export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }): Re
           </div>
         </Tooltip>
       }>
-      <div style={{ display: "inline-block", color: ProjectClient.getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
+      <div style={{ display: "inline-block", color: ProjectClient.getStatusColor(p.cell.status) }}><FontAwesomeIcon tabIndex={0} icon={p.cell.comment ? "circle-info" : "circle"} /></div>
     </OverlayTrigger>
   );
 }
@@ -259,12 +259,12 @@ export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded, s
       placement={"bottom"}
       overlay={
         <Tooltip >
-          <div>
+          <div tabIndex={0}>
             {p.cell.comment || <span className="text-muted">{ProjectStatusReportMessage.NoComment.niceToString()}</span>}
           </div>
         </Tooltip>
       }>
-      <div style={{ display: "inline-flex", alignItems: "center" }}>
+      <div tabIndex={0} style={{ display: "inline-flex", alignItems: "center" }}>
         <div style={{ color: ProjectClient.getStatusColor(p.cell.status), marginRight: "4px", display: "flex" }}><FontAwesomeIcon aria-hidden={true} icon="circle" /></div>
         <ProgressBar value={p.cell.progress} showPercentageInMessage={p.showPercentage ?? "P0"}
           containerHtmlAttributes={{ style: { width: "100px", height: "16px" } }}

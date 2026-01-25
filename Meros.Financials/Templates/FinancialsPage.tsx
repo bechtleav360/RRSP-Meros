@@ -254,7 +254,7 @@ export function InfoIcon(p: { information?: React.ReactNode }): React.ReactEleme
           </Tooltip>
         }>
       <div className="d-flex align-items-center">
-        <FontAwesomeIcon aria-hidden={true} icon="circle-info" className="ms-2" style={{ height : "15px" }} color="gray" />
+        <FontAwesomeIcon aria-hidden={true} icon="circle-info" className="ms-2" style={{ height: "15px" }} color="gray" tabIndex={0} />
           <span className="sr-only">{FinancialsMessage.Info.niceToString()}</span>
         </div>
       </OverlayTrigger>

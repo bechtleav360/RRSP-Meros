@@ -299,7 +299,7 @@ export function Column(p: {
         <h4>
           <WorkingNotificationConfigIcon lite={p.columnInfo.lite} onClick={() => TasksClient.API.changeWorkingNotificationConfig(p.columnInfo.lite).then(() => p.reloadNotificationConfig())} result={p.notificationConfig}
             style={{ display: "inline-block", marginRight: "10px", width: "19px", textAlign: "center" }} />
-          <EntityLink lite={p.columnInfo.lite} onNavigated={() => { p.reloadBoardInfo(); p.reloadNotificationConfig(); }} />
+          <EntityLink lite={p.columnInfo.lite} className="board-name" onNavigated={() => { p.reloadBoardInfo(); p.reloadNotificationConfig(); }} />
         </h4>
         {p.columnInfo.archiveTasksOlderThan != null &&
           <small style={{ marginLeft: "auto", marginTop: "-2px" }} className="text-muted">
@@ -404,7 +404,7 @@ export function CreateNewTextArea(p: {
 
   return (
     <div className="column-create-task-block">
-      <textarea placeholder={TaskEntity.nicePropertyName(t => t.title)} ref={setTextArea} onKeyDown={e => { if (e.key == KeyNames.enter) { e.preventDefault(); createTask(); } }}></textarea>
+      <textarea id="create-task-title" aria-label={TaskEntity.nicePropertyName(t => t.title)} placeholder={TaskEntity.nicePropertyName(t => t.title)} ref={setTextArea} onKeyDown={e => { if (e.key == KeyNames.enter) { e.preventDefault(); createTask(); } }}></textarea>
       <br />
       {!p.columnInfo.assignedToMandatory &&
         <>

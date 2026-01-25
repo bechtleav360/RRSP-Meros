@@ -117,12 +117,12 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
 
   return (
     <div className='container-xl'>
-      <h3 className="mb-2">{DomainResponsibilityMessage.PMFlex0OrganizationalChart.niceToString(DomainLevel.niceToString(DomainToLevel(domain)))} - {getToString(domain)}</h3>
+      <h3 tabIndex={0} className="mb-2">{DomainResponsibilityMessage.PMFlex0OrganizationalChart.niceToString(DomainLevel.niceToString(DomainToLevel(domain)))} - {getToString(domain)}</h3>
 
       <DragDropContext onDragEnd={handleDragEnd}>
         <div className="row">
           <div className="col-sm-2">
-            <div className='card rounded p-2 member-card-position'>
+            <div tabIndex={0} className='card rounded p-2 member-card-position'>
               <span><FontAwesomeIcon icon='users' /> <strong className='ms-2'>{MemberEntity.nicePluralName()}</strong></span>
               <Droppable droppableId="members">
                 {(provided) => (
@@ -139,7 +139,7 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
 
           <div className="col-sm-10 card rounded">
 
-            <div className='d-flex mt-2 justify-content-between'>
+            <div tabIndex={0} className='d-flex mt-2 justify-content-between'>
               <strong >{DomainResponsibilityLevel.niceToString('ManagementLevel')}</strong>
               <div><small>{DomainResponsibilityMessage.Level.niceToString()} 1</small></div>
             </div>
@@ -152,17 +152,17 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
                     <div className='mx-3 '>
                       <FontAwesomeIcon icon='building' />
                     </div>
-                    <div>
+                    <div tabIndex={0}>
                       <h6 className="fw-bold">{DomainResponsibilityMessage.AGB.niceToString()}</h6>
                       <div className="text-muted" style={{ fontSize: '0.75rem', fontWeight: 700 }}>{DomainResponsibilityMessage.AppropriateDecisionMakingBody.niceToString()}</div>
                       <div className="text-muted" style={{ fontSize: '0.75rem' }}>{DomainResponsibilityMessage.StrategicDecisionsAndInvestments.niceToString()}</div>
                     </div>
                   </div>
-                  <div className="rounded ps-2 py-2" style={{ fontSize: '0.75rem', border: `1px solid ${DutyBorder}`, backgroundColor: DutyBackground }}>{DomainResponsibilityMessage.MakesStrategicDecisions.niceToString()}</div>
-                  {directParent ? <div className="dom-resp-member rounded p-2 mt-2" >
+                  <div tabIndex={0} className="rounded ps-2 py-2" style={{ fontSize: '0.75rem', border: `1px solid ${DutyBorder}`, backgroundColor: DutyBackground }}>{DomainResponsibilityMessage.MakesStrategicDecisions.niceToString()}</div>
+                  {directParent ? <div tabIndex={0} className="dom-resp-member rounded p-2 mt-2" >
                     <div className="dom-resp-member-name">{directParent.name}</div>
                     <div className="dom-resp-member-role">{directParent.responsible}</div>
-                  </div> : <small><div className='alert alert-warning mt-2'>{DomainResponsibilityMessage.ParentIsNotSet.niceToString()}</div></small>}
+                  </div> : <small><div tabIndex={0} className='alert alert-warning mt-2'>{DomainResponsibilityMessage.ParentIsNotSet.niceToString()}</div></small>}
                 </div>
               </div>
 
@@ -221,6 +221,7 @@ function MemberCard(p: { member: MemberEntity, index: number }) {
     <Draggable draggableId={p.member.id?.toString()!} index={p.index} >
       {(providedDraggable: DraggableProvided, snapshotDraggable: DraggableStateSnapshot) =>
         <div className={classes("dom-resp-member rounded p-2 mb-2", snapshotDraggable.isDragging && "dragging")}
+          tabIndex={0}
           ref={providedDraggable.innerRef}
           {...providedDraggable.draggableProps}
           {...providedDraggable.dragHandleProps}
@@ -311,14 +312,14 @@ function ReportingParent(p: {
       <div className='mx-3'>
         <FontAwesomeIcon icon='check-circle' />
       </div>
-      <div>
+      <div tabIndex={0}>
         <h3 className="dom-resp-title">{p.type.niceName()}</h3>
         <h4 className="dom-resp-subtitle" >{DomainResponsibilityMessage.AdditionallyReportToTheFollowing0.niceToString(p.type.nicePluralName())}</h4>
         <p className="dom-resp-subtitle mt-2">{DomainResponsibilityMessage._0ManagementLevelOptional.niceToString(p.type.niceName())}</p>
         <p className="text-primary dom-resp-subtitle" ><em>{DomainResponsibilityMessage.OnlyActivateIfProjectStatusReportsAreToBePublished.niceToString()}</em></p>
       </div>
     </div>
-    <div className="rounded ps-2 py-2"
+    <div tabIndex={0} className="rounded ps-2 py-2"
       style={{ fontSize: '0.75rem', border: `1px solid ${DutyBorder}`, backgroundColor: DutyBackground }}>
       {DomainResponsibilityMessage.ConsolidatesProjectReportsFor0.niceToString(p.type.nicePluralName())}
     </div>
