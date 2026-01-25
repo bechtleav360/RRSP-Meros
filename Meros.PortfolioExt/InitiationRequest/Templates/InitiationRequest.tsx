@@ -22,9 +22,7 @@ import { Navigator } from "@framework/Navigator";
 import { EvaluationValue, InitiationRequestEntity, InitiationRequestMessage, InitiationRequestOperation, InitiationRequestQuery, InitiationRequestState, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage } from "../Meros.PortfolioExt.InitiationRequest";
 import { InitiationRequestClient } from "../InitiationRequestClient";
 import PortfolioHtmlEditor from "../../PortfolioHtmlEditor";
-import { PlannedCapacityEntity } from "../../PlannedCapacity/Meros.PortfolioExt.PlannedCapacity";
 import { PortfolioRelationshipEntity } from "../../PortfolioRelationship/Meros.PortfolioExt.PortfolioRelationship";
-import { PlannedBudgetEntity } from "../../PlannedBudget/Meros.PortfolioExt.PlannedBudget";
 import * as AppContext from '@framework/AppContext';
 import { PortfolioEntity, ProgramEntity, ProjectEntity } from "../../../Meros.Project/Meros.Project";
 
@@ -93,10 +91,9 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
   const steps: Map<number, WizardStepInfo> = [
     { id: 1, title: ProjectInitiationMessage.Basic.niceToString(), description: ProjectInitiationMessage.EnterTheBasicProjectInformationAccordingToThePMFlexMethodology.niceToString() },
     { id: 2, title: ProjectInitiationMessage.Context.niceToString(), description: ProjectInitiationMessage.DescribeTheProjectSpecificContextAndFrameworkConditions.niceToString() },
-    { id: 3, title: ProjectInitiationMessage.ResscourceAndBudget.niceToString(), description: ProjectInitiationMessage.DefineTheFinancialAndHumanResourcesForTheProject.niceToString() },
-    { id: 4, title: ProjectInitiationMessage.CustomProperties.niceToString(), description: ProjectInitiationMessage.CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio.niceToString() },
-    { id: 5, title: ProjectInitiationMessage.Connections.niceToString(), description: ProjectInitiationMessage.DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems.niceToString() },
-    { id: 6, title: ProjectInitiationMessage.Overview.niceToString(), description: ProjectInitiationMessage.ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation.niceToString() }
+    { id: 3, title: ProjectInitiationMessage.CustomProperties.niceToString(), description: ProjectInitiationMessage.CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio.niceToString() },
+    { id: 4, title: ProjectInitiationMessage.Connections.niceToString(), description: ProjectInitiationMessage.DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems.niceToString() },
+    { id: 5, title: ProjectInitiationMessage.Overview.niceToString(), description: ProjectInitiationMessage.ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation.niceToString() }
   ].filter(a => a.id < 5 || p.ctx.value.state != "Draft").toMap(a => a.id);
 
   const totalSteps = steps.size;
@@ -353,42 +350,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
             placeholder={ProjectInitiationMessage.RisksPlaceholder.niceToString()} />
         </WizardStep>
 
-        {/* Step 3: Ressourcen & Budget */}
+        {/* Step 3: Custom Properties */}
         <WizardStep steps={steps} currentStep={currentStep} index={3}>
-          {!ctx.value.isNew && (
-            <div className="row">
-              <div className="col-sm-6">
-                <SearchControl showTitle="h4" findOptions={{
-                  queryName: PlannedBudgetEntity,
-                  filterOptions: [{ token: PlannedBudgetEntity.token(a => a.domain), value: ctx.value.fromDomain, frozen: true }],
-                  columnOptionsMode: 'ReplaceAll',
-                  columnOptions: [
-                    { token: PlannedBudgetEntity.token(a => a.startDate) },
-                    { token: PlannedBudgetEntity.token(a => a.endDate) },
-                    { token: PlannedBudgetEntity.token(a => a.budgetAmount) },
-                  ]
-                }} />
-              </div>
-              <div className="col-sm-6">
-                <SearchControl showTitle="h4" findOptions={{
-                  queryName: PlannedCapacityEntity,
-                  filterOptions: [{ token: PlannedCapacityEntity.token(a => a.domain), value: ctx.value.fromDomain, frozen: true }],
-                  columnOptionsMode: 'ReplaceAll',
-                  columnOptions: [
-                    { token: PlannedCapacityEntity.token(a => a.role) },
-                    { token: PlannedCapacityEntity.token(a => a.startDate) },
-                    { token: PlannedCapacityEntity.token(a => a.endDate) },
-                    { token: PlannedCapacityEntity.token(a => a.capacityAmount) },
-                    { token: PlannedCapacityEntity.token(a => a.entity).expression("Allocated") },
-                  ]
-                }} />
-              </div>
-            </div>
-          )}
-        </WizardStep>
-
-        {/* Step 4: Custom Properties */}
-        <WizardStep steps={steps} currentStep={currentStep} index={4}>
           {
             parentDomain == null ?
               <div className="pmflex-section-header">
@@ -421,8 +384,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         </WizardStep>
 
 
-        {/* Step 5: Beziehungen */}
-        <WizardStep steps={steps} currentStep={currentStep} index={5}>
+        {/* Step4: Beziehungen */}
+        <WizardStep steps={steps} currentStep={currentStep} index={4}>
           {!ctx.value.isNew && (
             <>
               <SearchControl showTitle="h4" title={InitiationRequestMessage.Outgoing.niceToString()}
@@ -466,8 +429,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           )}
         </WizardStep>
 
-        {/* Step 6: Übersicht */}
-        <WizardStep steps={steps} currentStep={currentStep} index={6}>
+        {/* Step 5: Übersicht */}
+        <WizardStep steps={steps} currentStep={currentStep} index={5}>
           {/* Project Summary */}
           <div className="pmflex-summary-card">
             <div className="pmflex-summary-header"><FontAwesomeIcon aria-hidden="true" icon="file-pen" /> {ProjectInitiationMessage.ProjectOverview.niceToString()}</div>

@@ -109,7 +109,6 @@ export const DomainWorkLogMixin: Type<DomainWorkLogMixin> = new Type<DomainWorkL
 export interface DomainWorkLogMixin extends Entities.MixinEntity {
   Type: "DomainWorkLogMixin";
   workLogCommentMandatory: boolean;
-  shareWorkLogsBetweenMembers: boolean;
   alignNewWorklogsToSlotsOf15Mins: boolean;
   allowCreateWorkLogOnClosedTask: boolean;
 }

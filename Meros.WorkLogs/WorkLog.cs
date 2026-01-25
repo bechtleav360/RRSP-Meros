@@ -480,8 +480,6 @@ public class DomainWorkLogMixin : MixinEntity
 
     public bool WorkLogCommentMandatory { get; set; }
 
-    public bool ShareWorkLogsBetweenMembers { get; set; }
-
     [Description("Align new WorkLogs to slots of 15 mins")]
     public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }
 

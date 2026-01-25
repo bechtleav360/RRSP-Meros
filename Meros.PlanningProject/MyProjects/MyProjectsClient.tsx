@@ -1,10 +1,6 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { DashboardClient } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient';
-import { DomainRoleOptions } from '../../Meros.Project/ProjectClient';
-import { BigValueClient } from '../../../Framework/Extensions/Signum.UserQueries/BigValueClient';
-import UserGreetingsCustomMessage from './UserGreetingsPart';
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 export namespace MyProjectsClient {
 

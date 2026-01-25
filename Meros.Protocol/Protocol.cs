@@ -294,26 +294,6 @@ public class ProtocolModel : ModelEntity
 }
 
 
-public class DomainRoleProtocolMixin : MixinEntity
-{
-    DomainRoleProtocolMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-    
-    public AccessLevel Protocol { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Protocol) && Protocol != AccessLevel.None)
-            return dr.CompatibleWith(pi, (MeetingProtocolEntity mp) => mp.Domain);
-
-        return base.PropertyValidation(pi);
-    }
-}
-
 [AutoInit]
 public static class ProjectProtocolOperation
 {

@@ -324,12 +324,15 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
             CanBeModified = false,
             Execute = (bd, args) =>
             {
-                var email = new SignatureEmailModel(bd) { Remarks = args.TryGetArgC<string>() }.CreateEmailMessage().SingleEx();
-                email.Attachments.AddRange(bd.GeneratedFiles.Select(gf => new EmailAttachmentEmbedded
+                using (AuthLogic.Disable())
                 {
-                    File = new FilePathEmbedded(BillingDocumentFileType.BillingDocumentWeak, gf.File!)
-                }));
-                email.SendMail();
+                    var email = new SignatureEmailModel(bd) { Remarks = args.TryGetArgC<string>() }.CreateEmailMessage().SingleEx();
+                    email.Attachments.AddRange(bd.GeneratedFiles.Select(gf => new EmailAttachmentEmbedded
+                    {
+                        File = new FilePathEmbedded(BillingDocumentFileType.BillingDocumentWeak, gf.File!)
+                    }));
+                    email.SendMail();
+                }
                 bd.SignatureRequestedOn = Clock.Now;
                 bd.State = BillingDocumentState.SignatureRequested;
             },
@@ -354,14 +357,15 @@ public class BillingDocumentGraph : Graph<BillingDocumentEntity, BillingDocument
             ToStates = { BillingDocumentState.SentToAccounting },
             Execute = (bd, args) =>
             {
-                var email = new SendToAccountEmailModel(bd).CreateEmailMessage().SingleEx();
-                email.Attachments.AddRange(bd.SignedFiles.Select(f => new EmailAttachmentEmbedded
+                using (AuthLogic.Disable())
                 {
-                    File = new FilePathEmbedded(BillingDocumentFileType.BillingDocumentWeak, f)
-                }));
-
-                email.SendMail();
-
+                    var email = new SendToAccountEmailModel(bd).CreateEmailMessage().SingleEx();
+                    email.Attachments.AddRange(bd.SignedFiles.Select(f => new EmailAttachmentEmbedded
+                    {
+                        File = new FilePathEmbedded(BillingDocumentFileType.BillingDocumentWeak, f)
+                    }));
+                    email.SendMail();
+                }
                 bd.SentToAccountingOn = Clock.Now;
                 bd.State = BillingDocumentState.SentToAccounting;
                 using (AuthLogic.Disable())

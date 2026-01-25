@@ -40,7 +40,7 @@ public static class RequirementLogic
                   e.Max
               });
 
-        DomainRoleLogic.RegisterDomain<RequirementEntity>(pr => pr.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<RequirementEntity>(pr => pr.Domain);
 
     }
 
@@ -126,7 +126,7 @@ public static class RequirementLogic
             if (wsPart.Worksheet == null)
                 throw new InvalidOperationException($"Worksheet with name '{sheetName}' not found!");
 
-            var data = wsPart.Worksheet.Descendants<SpreadSheet.SheetData>().Single();
+            var data = wsPart.Worksheet!.Descendants<SpreadSheet.SheetData>().Single();
 
             var rows = data.Descendants<SpreadSheet.Row>().ToList();
             if (rows.Count < 2)

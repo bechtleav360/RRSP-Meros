@@ -342,6 +342,7 @@ public enum ProjectStatusReportMessage
     Full,
     Progress,
     ProgressFromLastStatusReport,
+    Budget,
 }
 
 [AutoInit]
@@ -395,17 +396,6 @@ public class DomainRoleStatusReportMixin : MixinEntity
     {
     }
 
-    public AccessLevel StatusReport { get; set; }
     public bool AlertForNewChildStatusReport { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(StatusReport) && StatusReport != AccessLevel.None)
-            return dr.CompatibleWith(pi, (StatusReportEntity r) => r.Domain);
-
-        return base.PropertyValidation(pi);
-    }
 }
 

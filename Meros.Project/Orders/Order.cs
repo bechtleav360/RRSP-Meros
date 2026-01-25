@@ -127,6 +127,8 @@ public enum OrderMessage
     [Description("Date {0} is not in valid bookable duaration {1}")]
     Date0IsNotInValidBookableDuration1,
     IBOFTime,
+    [Description("If not set, the global 'Default accounting receiver' in 'Application configuration' will be used")]
+    IfNotSetTheGlobalDefaultAccountingReceiverInApplicationConfigurationWillBeUsed
 }
 
 [AutoInit]
@@ -174,25 +176,4 @@ public static class OrderFileType
 public static class OrderAttachmentFileType
 {
     public static readonly FileTypeSymbol Attachment;
-}
-
-
-public class DomainRoleBillingMixin : MixinEntity
-{
-    DomainRoleBillingMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel Billing { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Billing) && Billing != AccessLevel.None)
-            return dr.CompatibleWith(pi, (OrderProjectEntity op) => op.Domains[0]);
-
-        return base.PropertyValidation(pi);
-    }
 }

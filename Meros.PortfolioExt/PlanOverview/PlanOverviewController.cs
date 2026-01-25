@@ -30,13 +30,14 @@ public class PlanOverviewController : ControllerBase
                 Progress = prj.Progress(),
                 Level = PlanLevel.Project,
                 ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan,
-                Milestones = prj.Milestones().ToList()
+                Milestones = prj.Milestones().ToList(),
+                UpdatedAt = Database.Query<OperationLogEntity>().Where(ol => ol.Target.Is(project)).Select(ol => ol.Start).OrderByDescending(d => d).First()
             };
             return [node];
         }
         else if (lite is Lite<ProgramEntity> prg)
         {
-            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(prg)).DisableQueryFilter()
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Parent().Is(prg)).DisableQueryFilter()
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -46,7 +47,8 @@ public class PlanOverviewController : ControllerBase
                     Progress = prj.Progress(),
                     Level = PlanLevel.Project,
                     ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan,
-                    Milestones = prj.Milestones().ToList()
+                    Milestones = prj.Milestones().ToList(),
+                    UpdatedAt = Database.Query<OperationLogEntity>().Where(ol => ol.Target.Is(prj)).Select(ol => ol.Start).OrderByDescending(d => d).First()
                 }).OrderBy(p => p.StartDate).ToList();
             var program = prg.RetrieveFromCache();
             projects.Add(new PlanOverviewInfo
@@ -58,7 +60,8 @@ public class PlanOverviewController : ControllerBase
                 Progress = program.Progress(),
                 Level = PlanLevel.Program,
                 ProjectPlan = null,
-                Milestones = program.Milestones().ToList()
+                Milestones = program.Milestones().ToList(),
+                UpdatedAt = Database.Query<OperationLogEntity>().Where(ol => ol.Target.Is(lite)).Select(ol => ol.Start).OrderByDescending(d => d).First()
             });
             return projects.OrderByDescending(p => p.Level).ToList();
         }
@@ -74,25 +77,27 @@ public class PlanOverviewController : ControllerBase
                     EndDate = prtf.EndYear.HasValue ? DateOnly.Parse($"{prtf.EndYear}/12/31") : null,
                     Progress = prtf.Progress(),
                     Level = prtf.Type == PortfolioType.OrganizationalPortfolio ? PlanLevel.OrganizationalPortfolio : PlanLevel.Portfolio,
-                    Milestones = prtf.Milestones().ToList()
+                    Milestones = prtf.Milestones().ToList(),
+                    UpdatedAt = Database.Query<OperationLogEntity>().Where(ol => ol.Target.Is(prtf)).Select(ol => ol.Start).OrderByDescending(d => d).First()
                 }).ToList().OrderBy(p => p.StartDate).ToList();
 
             var projectInfos = Database.Query<ProjectEntity>().DisableQueryFilter()
-                .Where(prj => prj.Mixin<ProjectPortfolioMixin>().ParentDomain!.Is(portfolio))
+                .Where(prj => prj.Parent().Is(portfolio))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
-                    Parent = prj.Mixin<ProjectPortfolioMixin>().ParentDomain,
+                    Parent = prj.Parent(),
                     StartDate = prj.PlannedStartDate,
                     EndDate = prj.PlannedEndDate,
                     Progress = prj.Progress(),
                     Level = PlanLevel.Project,
                     ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan,
-                    Milestones = prj.Milestones().ToList()
+                    Milestones = prj.Milestones().ToList(),
+                    UpdatedAt = Database.Query<OperationLogEntity>().Where(ol => ol.Target.Is(prj)).Select(ol => ol.Start).OrderByDescending(d => d).First(),
                 }).OrderBy(p => p.StartDate).ToList();
 
             var programInfos = Database.Query<ProgramEntity>().DisableQueryFilter()
-                .Where(prog => prog.Portfolio != null && prog.Portfolio!.Is(portfolio))
+                .Where(prog => prog.Portfolio.Is(portfolio))
                 .Select(prog => new PlanOverviewInfo
                 {
                     Lite = prog.ToLite(),
@@ -102,7 +107,8 @@ public class PlanOverviewController : ControllerBase
                     Progress = prog.Progress(),
                     Level = PlanLevel.Program,
                     ProjectPlan = null,
-                    Milestones = prog.Milestones().ToList()
+                    Milestones = prog.Milestones().ToList(),
+                    UpdatedAt = Database.Query<OperationLogEntity>().Where(ol => ol.Target.Is(prog)).Select(ol => ol.Start).OrderByDescending(d => d).First()
                 }).OrderBy(p => p.StartDate).ToList();
 
             var result = portfolioInfos.Concat(programInfos).Concat(projectInfos).OrderByDescending(p => p.Level).ToList();
@@ -127,4 +133,5 @@ public class PlanOverviewInfo
     public PlanLevel Level;
     public List<MilestoneEntity> Milestones;
     public Lite<ProjectPlanEntity>? ProjectPlan;
+    public DateTime UpdatedAt;
 }

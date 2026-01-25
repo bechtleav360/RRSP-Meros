@@ -442,7 +442,7 @@ public static class DayPlanLogic
 
                 worksheetPart.Worksheet.Append(rows.ToSheetDataWithIndexes());
                 worksheetPart.Worksheet.Save();
-                workbookPart.Workbook.Save();
+                workbookPart.Workbook!.Save();
             }
             return stream.ToArray();
         }
@@ -568,7 +568,7 @@ public static class DayPlanLogic
 
                 worksheetPart.Worksheet.Append(rows.ToSheetDataWithIndexes());
                 worksheetPart.Worksheet.Save();
-                workbookPart.Workbook.Save();
+                workbookPart.Workbook!.Save();
             }
             return stream.ToArray();
         }
@@ -629,6 +629,12 @@ public static class PivotTableExtensions
 public class SavePlansRequest
 {
     public ResourcePlanRequest model;
+    public List<DayPlanEntity> plans;
+}
+
+public class SavePlansUserRequest
+{
+    public Lite<UserEntity> user;
     public List<DayPlanEntity> plans;
 }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.

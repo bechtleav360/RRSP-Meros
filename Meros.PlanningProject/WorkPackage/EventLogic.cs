@@ -29,7 +29,7 @@ public static class EventLogic
 
         EventGraph.Register();
 
-        DomainRoleLogic.RegisterDomain<EventEntity>(e => e.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<EventEntity>(e => e.Project);
     }
 
 

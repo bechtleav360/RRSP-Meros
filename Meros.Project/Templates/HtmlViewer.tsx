@@ -6,7 +6,7 @@ import { BasicCommandsExtensions } from '@extensions/Signum.HtmlEditor/Extension
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
 import './HtmlViewer.css'
 
-export default function HtmlViewer(p: { text: string; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }): React.JSX.Element {
+export default function HtmlViewer(p: { text: string | null; htmlAttributes?: React.HTMLAttributes<HTMLDivElement> }): React.JSX.Element {
 
   var binding = new ReadonlyBinding(p.text, "");
 

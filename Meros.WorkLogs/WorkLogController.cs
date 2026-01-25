@@ -138,11 +138,16 @@ public class WorkLogController : ControllerBase
     }
 
     [HttpPost("api/workDay")]
-    public List<WorkLogProject> WorkDay([FromBody, Required] WorkDayRequestModel workDayRequestModel)
+    public List<WorkLogDomain> WorkDay([FromBody, Required] WorkDayRequestModel workDayRequestModel)
     {
         return Database.Query<WorkLogEntity>()
             .Where(wl => wl.Date == workDayRequestModel.Date && wl.User.Is(workDayRequestModel.User))
-            .Select(wl => new WorkLogProject { WorkLog = wl, Project = (Lite<ProjectEntity>)wl.Task.Entity.Domain, OrderPositionType = wl.Billable!.OrderPosition.Entity.Type.Type })
+            .Select(wl => new WorkLogDomain
+            {
+                WorkLog = wl,
+                Domain = wl.Task.Entity.Domain,
+                OrderPositionType = wl.Billable!.OrderPosition.Entity.Type.Type
+            })
             .ToList();
     }
 
@@ -159,10 +164,10 @@ public class WorkLogController : ControllerBase
 }
 
 #pragma warning disable CS8618 // Non-nullable field is uninitialized. Consider declaring as nullable.
-public class WorkLogProject
+public class WorkLogDomain
 {
     public WorkLogEntity WorkLog;
-    public Lite<ProjectEntity>? Project;
+    public Lite<IDomainEntity>? Domain;
     public OrderPositionType? OrderPositionType;
 }
 

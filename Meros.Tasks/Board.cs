@@ -54,7 +54,7 @@ public static class BoardOperation
     public static readonly ExecuteSymbol<BoardEntity> Reactivate;
     public static readonly ConstructSymbol<BoardEntity>.From<IDomainEntity> CreateBoardFromProject;
     public static readonly DeleteSymbol<BoardEntity> Delete;
-    public static readonly DeleteSymbol<BoardEntity> ArchiveTasksAndDeleteAll;
+    public static readonly DeleteSymbol<BoardEntity> ArchiveTasksAndDelete;
 }
 
 public class BoardFilterModel : ModelEntity

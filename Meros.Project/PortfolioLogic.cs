@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Signum.Authorization;
 using Signum.Utilities.ExpressionTrees;
+using Signum.Utilities.Reflection;
 using System.Collections.Frozen;
 using System.Linq.Expressions;
 
@@ -72,7 +73,6 @@ public static class PortfolioLogic
             return;
 
         MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectPortfolioMixin));
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePortfolioMixin));
 
         sb.Include<PortfolioEntity>()
               //.WithSave(PortfolioOperation.Save)
@@ -113,6 +113,8 @@ public static class PortfolioLogic
             e.ForceIsAllowed = () => null;
         });
 
+        QueryLogic.Expressions.Register((IDomainEntity a) => a.AverageDailyRate);
+        QueryLogic.Expressions.Register((IDomainEntity a) => a.State);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.ReportingParents(), DomainRoleMessage.ReportingParents).Do(e =>
         {
             e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
@@ -213,8 +215,9 @@ public static class PortfolioLogic
         PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
         PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
         PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
-           , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));        
+           , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
 
+        
         QueryLogic.Queries.Register(PortfolioQuery.DomainChildren, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
         {
             var filter = (FilterCondition?)request.Filters.Extract(f => f is FilterCondition fc && fc.Token.Key == "Parent" && fc.Operation == FilterOperation.EqualTo).SingleOrDefaultEx();
@@ -298,13 +301,12 @@ public static class PortfolioLogic
 
         ReportingParentsCache = sb.GlobalLazy(() => Database.Query<DomainReportingParentEntity>().GroupBy(a => a.Child, a => a.Parent).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainReportingParentEntity)));
 
-        DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
-        DomainRoleLogic.RegisterDomainByAutoParents<ProgramEntity>(prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
-        DomainRoleLogic.RegisterDomainByAutoParents<ProjectEntity>(prj => prj.ToLite(), dr => dr.Level == DomainLevel.Portfolio ? dr.Mixin<DomainRolePortfolioMixin>().Portfolio : dr.Mixin<DomainRolePortfolioMixin>().Program, true);
-        DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
-        DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member, compile: true);
-        DomainRoleLogic.RegisterDomainByParent<DomainReportingParentEntity>(ir => ir.Parent, dr => dr.Member, compile: true);
-
+        DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
+        DomainRoleLogic.RegisterDomainByAutoParents<ProgramEntity>(prj => prj.ToLite(), compile: true);
+        DomainRoleLogic.RegisterDomainByAutoParents<ProjectEntity>(prj => prj.ToLite(), compile: true);
+        DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
+        DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, compile: true);
+        DomainRoleLogic.RegisterDomainByParent<DomainReportingParentEntity>(ir => ir.Parent, compile: true);
     }
 
     private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity

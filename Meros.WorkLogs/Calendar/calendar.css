@@ -56,6 +56,15 @@
     background: rgb(117, 184, 255, 0.6) !important;
 }
 
+[data-bs-theme=dark] {
+    .calendar-table-cell.selected {
+        background: rgb(0 92 189 / 30%) !important;
+    }
+
+    .calendar-table-cell.current-day {
+        background: rgb(0 34 70 / 60%) !important;
+    }
+}
 
 .calendar-table-cell.gray {
     background-color: var(--bs-tertiary-bg);

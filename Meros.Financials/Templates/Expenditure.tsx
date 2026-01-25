@@ -8,33 +8,28 @@ export default function Expenditure(p: { ctx: TypeContext<ExpenditureEntity> }):
     <div>
 
       <div className="row">
-        <div className="col-sm-7">
-          <AutoLine ctx={ctx.subCtx(a => a.project)} readOnly={ctx.value.project != null} />
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(a => a.revenue)} readOnly />
         </div>
-        <div className="col-sm-5">
-          <AutoLine ctx={ctx.subCtx(a => a.state)} />
-        </div>
-      </div>
-
-      <div className="row">
-        <div className="col-sm-7">
+        <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(a => a.type)} />
         </div>
-        <div className="col-sm-5">
+        <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(a => a.date)} />
         </div>
       </div>
 
-
       <div className="row">
-        <div className="col-sm-7">
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(a => a.title)} />
+        </div>
+        <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(a => a.partner)} />
         </div>
-        <div className="col-sm-5">
+        <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(a => a.amount)} />
         </div>
       </div>
-
     </div>
   );
 }

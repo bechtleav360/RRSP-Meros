@@ -100,7 +100,7 @@ export namespace BoardOperation {
   export const Reactivate : Operations.ExecuteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Reactivate");
   export const CreateBoardFromProject : Operations.ConstructSymbol_From<BoardEntity, Project.IDomainEntity> = registerSymbol("Operation", "BoardOperation.CreateBoardFromProject");
   export const Delete : Operations.DeleteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.Delete");
-  export const ArchiveTasksAndDeleteAll : Operations.DeleteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.ArchiveTasksAndDeleteAll");
+  export const ArchiveTasksAndDelete : Operations.DeleteSymbol<BoardEntity> = registerSymbol("Operation", "BoardOperation.ArchiveTasksAndDelete");
 }
 
 export const BoardState: EnumType<BoardState> = new EnumType<BoardState>("BoardState");
@@ -162,12 +162,6 @@ export namespace DevelopmentProcess {
 
 export namespace DevelopmentTask {
   export const ArchiveTasks : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "DevelopmentTask.ArchiveTasks");
-}
-
-export const DomainRoleTaskMixin: Type<DomainRoleTaskMixin> = new Type<DomainRoleTaskMixin>("DomainRoleTaskMixin");
-export interface DomainRoleTaskMixin extends Entities.MixinEntity {
-  Type: "DomainRoleTaskMixin";
-  tasks: Project.AccessLevel;
 }
 
 export const DomainTaskMixin: Type<DomainTaskMixin> = new Type<DomainTaskMixin>("DomainTaskMixin");
@@ -514,7 +508,8 @@ export type TaskRelationshipType =
   "Parent" |
   "Child" |
   "Next" |
-  "Previous";
+  "Previous" |
+  "Related";
 
 export const TaskState: EnumType<TaskState> = new EnumType<TaskState>("TaskState");
 export type TaskState =

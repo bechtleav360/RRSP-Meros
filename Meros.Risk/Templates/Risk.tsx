@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Tabs } from 'react-bootstrap';
 import { Tab } from 'react-bootstrap';
 import { RiskCategoryTableViewer } from './RiskCategoryTable';
-import { is, liteKey, toLite } from '@framework/Signum.Entities'
+import { Lite, is, liteKey, toLite } from '@framework/Signum.Entities'
 import { addAdditionalTabs } from '@framework/Frames/WidgetEmbedded';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import RiskMeasure, { ReadOnlyNumber } from './RiskMeasure';
@@ -15,6 +15,7 @@ import { RiskEntity, RiskMeasureEmbedded, DomainRiskMixin, RiskLibraryEntity, Ri
 import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import { RiskClient } from '../RiskClient';
+import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 
 export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -103,14 +104,19 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
           <AutoLine ctx={ctx.subCtx(b => b.type)} onChange={forceUpdate} />
           {ctx.value.milestone &&
             <>
-              <EntityDetail ctx={ctx.subCtx(b => b.milestone, { formSize: "sm" })} readOnly getComponent={mctx => {
+              <EntityDetail ctx={ctx.subCtx(b => b.milestone, { formSize: "sm" })} readOnly getComponent={(mctx : TypeContext<MilestoneEntity>) => {
                 return (
                   <div >
                     <EntityLink lite={ctx.value.milestone!} />
                     <br />
                     <AutoLine ctx={mctx.subCtx(b => b.name)} />
                     <AutoLine ctx={mctx.subCtx(b => b.targetDate)} />
-                    <AutoLine ctx={mctx.subCtx(b => b.description)} />
+                    <HtmlEditorLine
+                      ctx={mctx.subCtx(b => b.description)}
+                      small
+                      readOnly
+                      toolbarButtons={() => <div />}
+                    />
                   </div>
                 );
               }} />
@@ -130,7 +136,6 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
                     <HtmlEditorLine
                       ctx={ppctx.subCtx(pp => pp.description, { formGroupStyle: 'Basic' })}
                       small
-                      htmlAttributes={{ style: { backgroundColor: "#e9ecef" } }}
                       readOnly
                       toolbarButtons={() => <div />}
                     />

@@ -7,9 +7,9 @@ import { Lite } from '@framework/Signum.Entities'
 import { EntityTableColumn, AutoLine, CheckboxLine } from '@framework/Lines';
 import { ajaxGet, ajaxPost } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
-import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, DomainRoleRiskMixin, RiskType, RiskManagementEmbedded } from './Meros.Risk'
+import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, RiskType, RiskManagementEmbedded } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
-import { ProjectClient, DomainRoleOptions } from '../Meros.Project/ProjectClient'
+import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { MissingMembersModel, PortfolioEntity, ProgramEntity, ProjectEntity } from '../Meros.Project/Meros.Project'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -33,21 +33,19 @@ export namespace RiskClient {
   
     Navigator.addSettings(new EntitySettings(RiskTemplateEntity, b => import('./Templates/RiskTemplate')));
     Navigator.addSettings(new EntitySettings(RiskManagementEmbedded, b => import('./Templates/RiskManagement')));
-  
-    Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
-      if (ProjectEntity.isLite(vr.ctx.value.domain))
-        vr.replaceElement(e => e.type == ProtocolPointTable, () => true, et => {
 
-          return [React.cloneElement(et, {
-            ...(et.props as any),
-            extraColumns: [
-              ({
-                header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
-                template: (ectx) => <AutoLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
-                headerHtmlAttributes: { style: { width: "2%" } },
-              } satisfies EntityTableColumn<ProtocolPointEntity, unknown>)]
-          })];
-        });
+    Navigator.getSettings(MeetingProtocolEntity)?.overrideView(vr => {
+      vr.replaceElement(ProtocolPointTable, () => true, et => {
+        return [React.cloneElement(et, {
+          ...(et.props as any),
+          extraColumns: [
+            ({
+              header: <span title={ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk)}>{ProtocolPointEntity.mixinNicePropertyName(ProtocolRiskMixin, p => p.risk).firstUpper()[0]}</span>,
+              template: (ectx) => <AutoLine ctx={ectx.subCtx(ProtocolRiskMixin).subCtx(p => p.risk)} />,
+              headerHtmlAttributes: { style: { width: "2%" } },
+            } satisfies EntityTableColumn<ProtocolPointEntity, unknown>)]
+        })];
+      });
     });
   
     Navigator.getSettings(MilestoneEntity)?.overrideView(vr => {
@@ -61,8 +59,6 @@ export namespace RiskClient {
     DashboardClient.Options.registerCustomPartRenderer(ProjectEntity, "RiskPart", () => import("./Dashboard/RiskPart"));
     DashboardClient.Options.registerCustomPartRenderer(PortfolioEntity, "RiskPart", () => import("./Dashboard/RiskPart"));
     DashboardClient.Options.registerCustomPartRenderer(ProgramEntity, "RiskPart", () => import("./Dashboard/RiskPart"));
-
-    DomainRoleOptions.registerMixin(DomainRoleRiskMixin, b => b.risk, RiskEntity.tryPropertyRoute(a => a.domain));
 
     Constructor.registerConstructor(RiskEntity, async props => {
 

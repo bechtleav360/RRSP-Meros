@@ -125,7 +125,8 @@ public enum PortfolioMessage
     PortfolioModuleIsOnlyUsableInPortfolioDomain,
     StartDate,
     EndDate,
-    ActivePortfolios
+    ActivePortfolios,
+    AllocatedBudget
 }
 
 public class PortfolioLiteModel : ModelEntity
@@ -156,33 +157,6 @@ public class ProjectPortfolioMixin : MixinEntity
         return base.IsPropertyReadonly(pi);
     }
 }
-
-
-public class DomainRolePortfolioMixin : MixinEntity
-{
-    DomainRolePortfolioMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel Portfolio { get; set; }
-
-    public AccessLevel Program { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Portfolio) && Portfolio != AccessLevel.None)
-            return dr.CompatibleWith(pi, typeof(PortfolioEntity));
-
-        if (pi.Name == nameof(Program) && Program != AccessLevel.None)
-            return dr.CompatibleWith(pi, typeof(ProgramEntity));
-
-        return base.PropertyValidation(pi);
-    }
-}
-
 
 [EntityKind(EntityKind.System, EntityData.Master)]
 public class DomainParentEntity : Entity

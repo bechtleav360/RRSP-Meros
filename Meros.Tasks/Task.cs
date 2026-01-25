@@ -427,6 +427,7 @@ public enum TaskRelationshipType
     Child,
     Next,
     Previous,
+    Related
 }
 
 
@@ -452,26 +453,6 @@ public class TaskConfigEmbedded : EmbeddedEntity
     [Unit("hrs")]
     public double CacheReposAndTeams { get; set; }
 
-}
-
-public class DomainRoleTaskMixin : MixinEntity
-{
-    DomainRoleTaskMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel Tasks { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Tasks) && Tasks != AccessLevel.None)
-            return dr.CompatibleWith(pi, (TaskEntity r) => r.Domain);
-
-        return base.PropertyValidation(pi);
-    }
 }
 
 [AutoInit]

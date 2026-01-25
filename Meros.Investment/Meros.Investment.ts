@@ -14,12 +14,6 @@ import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 
-export const DomainRoleInvestmentMixin: Type<DomainRoleInvestmentMixin> = new Type<DomainRoleInvestmentMixin>("DomainRoleInvestmentMixin");
-export interface DomainRoleInvestmentMixin extends Entities.MixinEntity {
-  Type: "DomainRoleInvestmentMixin";
-  investment: Project.AccessLevel;
-}
-
 export const InternalProjectModel: Type<InternalProjectModel> = new Type<InternalProjectModel>("InternalProjectModel");
 export interface InternalProjectModel extends Entities.ModelEntity {
   Type: "InternalProjectModel";

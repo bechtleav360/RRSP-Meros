@@ -133,7 +133,7 @@ export default class ProtocolPointFilter extends React.Component<ProtocolPointFi
     );
   }
 
-  render(): React.JSX.Element {
+  override render(): React.JSX.Element {
     var ctx = this.props.ctx;
     return (
       <div className="row">

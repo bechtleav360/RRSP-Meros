@@ -2,14 +2,13 @@ import React from 'react'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Finder } from '@framework/Finder'
-import { ExternalBillableConceptEntity, OrderBudgetModel, OrderProjectEntity, OrderMessage, OrderProjectOperation, OrderPositionBudgetModel, OrderPositionEntity, OrderPositionOperation, OrderPositionState, OrderState, DomainRoleBillingMixin } from './Meros.Project.Orders';
+import { ExternalBillableConceptEntity, OrderBudgetModel, OrderProjectEntity, OrderMessage, OrderProjectOperation, OrderPositionBudgetModel, OrderPositionEntity, OrderPositionOperation, OrderPositionState, OrderState } from './Meros.Project.Orders';
 import { ifError } from '@framework/Globals'
 import { ValidationError } from '@framework/Services'
 import { Lite, SearchMessage } from '@framework/Signum.Entities'
-import { DomainRoleOptions } from '../../Meros.Project/ProjectClient'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import StackedProgressBar from '../Templates/StackedProgressBar';
-import { ProjectEntity, ProjectMessage } from '../Meros.Project';
+import { IDomainEntity, ProjectEntity, ProjectMessage } from '../Meros.Project';
 
 export namespace OrdersClient {
 
@@ -27,8 +26,6 @@ export namespace OrdersClient {
       hideOnCanExecute: true,
       color: "warning",
     }));
-
-    DomainRoleOptions.registerMixin(DomainRoleBillingMixin, b => b.billing, OrderProjectEntity.tryPropertyRoute(a => a.domains[0]));
 
     Operations.addSettings(new EntityOperationSettings(OrderProjectOperation.Save, {
       onClick: eoc =>
@@ -169,11 +166,11 @@ export namespace OrdersClient {
     });
   }
 
-  export function findProjectOrderPosition(project: Lite<ProjectEntity>): Promise<Lite<OrderPositionEntity> | undefined> {
+  export function findProjectOrderPosition(domain: Lite<IDomainEntity>): Promise<Lite<OrderPositionEntity> | undefined> {
     return Finder.find<OrderPositionEntity>({
       queryName: OrderPositionEntity,
       filterOptions: [
-        { token: OrderPositionEntity.token(o => o.order.entity!.domains).any(), value: project, pinned: { active: "WhenHasValue" } },
+        { token: OrderPositionEntity.token(o => o.order.entity!.domains).any(), value: domain, pinned: { active: "WhenHasValue" } },
         { token: OrderPositionEntity.token(o => o.state), value: OrderPositionState.value("Active"), },
       ]
     });

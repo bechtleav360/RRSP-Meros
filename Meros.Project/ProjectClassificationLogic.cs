@@ -51,7 +51,7 @@ public static class ProjectClassificationLogic
                   e.Artifact
               });
 
-        DomainRoleLogic.RegisterDomain<ProjectClassificationEntity>(pc => pc.Project, dr => dr.Project);
+        DomainRoleLogic.RegisterDomain<ProjectClassificationEntity>(pc => pc.Project);
     }
 
 

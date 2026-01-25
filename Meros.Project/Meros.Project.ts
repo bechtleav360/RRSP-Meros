@@ -4,8 +4,8 @@
 
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
-import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
+import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
@@ -15,7 +15,6 @@ export interface IDynamicTaskScript {}
 
 export const AccessLevel: EnumType<AccessLevel> = new EnumType<AccessLevel>("AccessLevel");
 export type AccessLevel =
-  "None" |
   "Read" |
   "Write" |
   "Admin";
@@ -80,10 +79,10 @@ export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntit
 export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
   name: string;
+  minimumUserRole: Entities.Lite<Authorization.RoleEntity>;
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
-  project: AccessLevel;
-  member: AccessLevel;
+  types: Entities.MList<DomainRoleTypeEmbedded>;
 }
 
 export namespace DomainRoleMessage {
@@ -93,6 +92,7 @@ export namespace DomainRoleMessage {
   export const Users: MessageKey = new MessageKey("DomainRoleMessage", "Users");
   export const MyDomainMember: MessageKey = new MessageKey("DomainRoleMessage", "MyDomainMember");
   export const _0CanNotBeSetFor1: MessageKey = new MessageKey("DomainRoleMessage", "_0CanNotBeSetFor1");
+  export const _0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3: MessageKey = new MessageKey("DomainRoleMessage", "_0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3");
   export const Parent: MessageKey = new MessageKey("DomainRoleMessage", "Parent");
   export const Children: MessageKey = new MessageKey("DomainRoleMessage", "Children");
   export const NotSupportedFor0: MessageKey = new MessageKey("DomainRoleMessage", "NotSupportedFor0");
@@ -101,6 +101,8 @@ export namespace DomainRoleMessage {
   export const NotDefined: MessageKey = new MessageKey("DomainRoleMessage", "NotDefined");
   export const ManagerOrResponsible: MessageKey = new MessageKey("DomainRoleMessage", "ManagerOrResponsible");
   export const AccessLevelLegend: MessageKey = new MessageKey("DomainRoleMessage", "AccessLevelLegend");
+  export const AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0: MessageKey = new MessageKey("DomainRoleMessage", "AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0");
+  export const ConfirmChangeAccessLevel: MessageKey = new MessageKey("DomainRoleMessage", "ConfirmChangeAccessLevel");
 }
 
 export namespace DomainRoleOperation {
@@ -108,11 +110,11 @@ export namespace DomainRoleOperation {
   export const Delete : Operations.DeleteSymbol<DomainRoleEntity> = registerSymbol("Operation", "DomainRoleOperation.Delete");
 }
 
-export const DomainRolePortfolioMixin: Type<DomainRolePortfolioMixin> = new Type<DomainRolePortfolioMixin>("DomainRolePortfolioMixin");
-export interface DomainRolePortfolioMixin extends Entities.MixinEntity {
-  Type: "DomainRolePortfolioMixin";
-  portfolio: AccessLevel;
-  program: AccessLevel;
+export const DomainRoleTypeEmbedded: Type<DomainRoleTypeEmbedded> = new Type<DomainRoleTypeEmbedded>("DomainRoleTypeEmbedded");
+export interface DomainRoleTypeEmbedded extends Entities.EmbeddedEntity {
+  Type: "DomainRoleTypeEmbedded";
+  entityType: Entities.Lite<Basics.TypeEntity>;
+  accessLevel: AccessLevel;
 }
 
 export const DomainState: EnumType<DomainState> = new EnumType<DomainState>("DomainState");
@@ -167,10 +169,6 @@ export interface MemberEntity extends Entities.Entity, IDomainMember {
   domain: Entities.Lite<IDomainEntity>;
   role: Entities.Lite<DomainRoleEntity>;
   deleted: boolean;
-  protocolAccess: ProtocolAccess;
-  hasBillingAccess: boolean;
-  onlySamePractice: boolean;
-  projectAccess: ProjectAccessType;
   abbreviation: string | null;
   company: Entities.Lite<CompanyEntity> | null;
   position: Entities.Lite<ProjectPositionEntity> | null;
@@ -284,6 +282,7 @@ export namespace PortfolioMessage {
   export const StartDate: MessageKey = new MessageKey("PortfolioMessage", "StartDate");
   export const EndDate: MessageKey = new MessageKey("PortfolioMessage", "EndDate");
   export const ActivePortfolios: MessageKey = new MessageKey("PortfolioMessage", "ActivePortfolios");
+  export const AllocatedBudget: MessageKey = new MessageKey("PortfolioMessage", "AllocatedBudget");
 }
 
 export namespace PortfolioOperation {
@@ -354,12 +353,6 @@ export type ProgressType =
   "Ok" |
   "Warning" |
   "Danger";
-
-export const ProjectAccessType: EnumType<ProjectAccessType> = new EnumType<ProjectAccessType>("ProjectAccessType");
-export type ProjectAccessType =
-  "Read" |
-  "Write" |
-  "Admin";
 
 export namespace ProjectAlert {
   export const AddedAsMemberOfProject : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProjectAlert.AddedAsMemberOfProject");
@@ -573,6 +566,7 @@ export namespace ProjectMessage {
   export const IsAdmin: MessageKey = new MessageKey("ProjectMessage", "IsAdmin");
   export const No0AssignedToYou: MessageKey = new MessageKey("ProjectMessage", "No0AssignedToYou");
   export const Select0: MessageKey = new MessageKey("ProjectMessage", "Select0");
+  export const UnableToMigrateTask0BecauseWAsCreatedFrom1: MessageKey = new MessageKey("ProjectMessage", "UnableToMigrateTask0BecauseWAsCreatedFrom1");
 }
 
 export namespace ProjectOperation {
@@ -620,12 +614,6 @@ export type ProjectTab =
   "Billing" |
   "Financials" |
   "Configuration";
-
-export const ProtocolAccess: EnumType<ProtocolAccess> = new EnumType<ProtocolAccess>("ProtocolAccess");
-export type ProtocolAccess =
-  "Read" |
-  "Write" |
-  "None";
 
 export const RemoveProjectFromUser: EnumType<RemoveProjectFromUser> = new EnumType<RemoveProjectFromUser>("RemoveProjectFromUser");
 export type RemoveProjectFromUser =

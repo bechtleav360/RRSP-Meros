@@ -70,7 +70,6 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   const [expandedLevel, setExpandedLevel] = React.useState(1);
   const [hideDetail, setHideDetail] = React.useState(false);
 
-  const [mouseIsInDetail, setMouseIsInDetail] = React.useState(false);
   const detailDiv = React.useRef<HTMLDivElement>(null);
   const validationErrors = React.useRef<React.Component>(null);
 
@@ -220,7 +219,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
               onFocus={e => handleFocus(e)}
               onSaveAndRemoveLock={(e) => handleSaveAndRemoveLock(e)}
               connections={connections ?? []}
-              mouseIsInDetail={mouseIsInDetail}
+              getDetailDiv={() => detailDiv.current}
             />
           )}
         </div>
@@ -238,17 +237,23 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
           {!hideDetail && focusedNode?.modified && <div className='alert alert-warning'>{PSCMessage.SelectAnotherRowToSaveTheChanges.niceToString()}</div>}
           <div className='psc-detail' ref={detailDiv}
             tabIndex={0}
-            onMouseDown={e => setMouseIsInDetail(Boolean(detailDiv.current?.contains(e.target as Node)))}
-            onMouseLeave={(e => setMouseIsInDetail(false))}
             onBlur={e => {
-              var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
-              var pscRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
-              var isModal = DomUtils.closest(e.relatedTarget as HTMLElement, ".modal");
-              if (focusedNode && !detail && !isModal && !mouseIsInDetail && (e.relatedTarget == null || (pscRow == null || pscRow.dataset.pscId != focusedNode.id))) {
-                if (focusedNode) {
-                  handleSaveAndRemoveLock(p.nodes?.single(n => is(n.node, focused)));
-                }
-              }
+              if (focusedNode) {
+
+                const detail = e.currentTarget;
+                const next = e.relatedTarget as Node | null;
+                if (next && detail.contains(next))
+                  return;
+
+                if (DomUtils.closest(e.relatedTarget as HTMLElement, ".modal"))
+                  return;
+
+                var pscRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
+                if (pscRow && pscRow.dataset.pscId == focusedNode.id)
+                  return;
+
+                handleSaveAndRemoveLock(p.nodes?.single(n => is(n.node, focused)));
+              }                
             }}
 
             onClick={e => {
@@ -259,19 +264,6 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
             onFocus={e => {
               if (focusedNode)
                 handleFocus(focusedNode);
-            }}
-
-            onKeyDown={key => {
-            //  if (focusedNode && key.ctrlKey && key.key == KeyNames.enter) {
-            //    key.preventDefault();
-            //    key.stopPropagation();
-            //    handleSaveAndRemoveLock(p.nodes?.single(n => is(n.node, focused)));
-            //    var sibling = p.type.New({ project: focusedNode.project, parent: focusedNode.parent, title: PSCMessage.SiblingOf0.niceToString(focusedNode.routeId) } as any);
-            //    Operations.API.executeEntity(sibling, p.createSiblingOperationKey, toLite(focusedNode)).then(g => {
-            //      p.reloadNodes();
-            //      handleFocus(g.entity);
-            //    });
-            //  }
             }}
           >
             {!hideDetail && ctx && p.detailView?.(ctx)}
@@ -293,7 +285,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   onFocus: (n: T) => void,
   onSaveAndRemoveLock: (n: NodeInfo<T>) => void,
   connections: PSCClient.PSCConnection[],
-  mouseIsInDetail: boolean
+  getDetailDiv: () => HTMLDivElement | null,
 }) {
   var node = p.node;
   const forceUpdate = useForceUpdate();
@@ -301,9 +293,6 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   const children = p.parentProps.nodes.filter(n => is(n.node.parent, node));
   const hasChild = children.length > 0;
   var editMode = p.hasWriteAccess && (isLockedByUser(node, p.connections) || node.isNew);
-
-  const [isClickInside, setIsClickInside] = React.useState(false);
-  const rowDiv = React.useRef<HTMLDivElement>(null);
 
   var focusedUsers = p.connections?.filter(c => c.locked.some(l => is(l, toLite(node, node.isNew))));
   var ctx = TypeContext.root(node).subCtx({ formGroupStyle: 'None', readOnly: !p.hasWriteAccess || (!p.node.isNew && isReadOnly(node, p.connections)) ? true : undefined });
@@ -404,12 +393,12 @@ function NodeWithChildren<T extends IProjectScope>(p: {
       <div className='d-flex align-items-center'>
         <LinkButton
           title={isExpanded ? PSCMessage.Collapse.niceToString() : PSCMessage.Expand.niceToString()}
-          style={{ marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }}
+          style={{ minWidth:20, marginLeft: (p.level - 1) * 30, marginRight: 5, visibility: node.isNew || !hasChild ? 'hidden' : undefined }}
           onClick={e => {
-          setExpanded(a => !a);
+            setExpanded(a => !a);
           }}><FontAwesomeIcon aria-hidden={true} icon={isExpanded ? "chevron-down" : "chevron-right"} /></LinkButton>
 
-        <div ref={rowDiv} className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
+        <div className={classes('d-flex pscrow', editMode ? 'editing' : undefined)}
           tabIndex={0}
           style={{
             flexGrow: 1,
@@ -425,16 +414,17 @@ function NodeWithChildren<T extends IProjectScope>(p: {
           onDragOver={handleDragOver}
           onDrop={handleDrop}
 
-          onMouseDown={e => setIsClickInside(Boolean(rowDiv.current?.contains(e.target as Node)))}
-          onMouseLeave={(e => setIsClickInside(false))}
-
           onBlur={e => {
-            var detail = DomUtils.closest(e.relatedTarget as HTMLElement, "div.psc-detail");
-            var targetRow = DomUtils.closest(e.relatedTarget as HTMLElement, "div.pscrow");
 
-            if (!detail && !p.mouseIsInDetail && !isClickInside && (targetRow == null || targetRow.dataset.pscId != node.id)) {
-              p.onSaveAndRemoveLock(nodeInfo);
-            }
+            const rowDiv = e.currentTarget;
+            const next = e.relatedTarget as Node | null;
+            if (next && rowDiv.contains(next))
+              return;
+
+            if (next && p.getDetailDiv()?.contains(next))
+              return;
+
+            p.onSaveAndRemoveLock(nodeInfo);
           }}
 
           onClick={e => {
@@ -463,7 +453,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             </div >
             <div style={{ flexGrow: 1, marginRight: 5 }}>
               <AutoFocus disabled={!is(node, p.focusedNode)}>
-                <AutoLine ctx={ctx.subCtx(g => g.title)} 
+                <AutoLine ctx={ctx.subCtx(g => g.title)}
                   valueHtmlAttributes={{
                     style: {
                       cursor: ctx.readOnly ? 'not-allowed' : undefined,
@@ -528,12 +518,15 @@ function NodeWithChildren<T extends IProjectScope>(p: {
                 <LinkButton
                   className=''
                   title={PSCMessage.InsertSibling.niceToString()}
-                  onClick={e => {
-                  e.preventDefault();                 
-                  var newSibling = p.parentProps.type.New({ domain: node.domain, parent: node.parent } as T);
-                  nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
-                  p.onFocus(newSibling);
-                }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-next"} />
+                  onClick={async e => {
+                    e.preventDefault();
+                    var newSibling = await Constructor.construct<T>(p.parentProps.type, { domain: node.domain, parent: node.parent } as T);
+                    if (!newSibling)
+                      throw "Error in new siblings";
+
+                    nodes.insertAt(index + 1, { node: newSibling, source: nodeInfo, newMode: 'sibling' });
+                    p.onFocus(newSibling);
+                  }}><FontAwesomeIcon aria-hidden={true} icon={"diagram-next"} />
                 </LinkButton>
               </div>
               <div className='mx-1 text-center'>
@@ -548,7 +541,8 @@ function NodeWithChildren<T extends IProjectScope>(p: {
           </div>
         </div>
       </div>
-      {hasChild && isExpanded && children.map(n => <NodeWithChildren
+      {hasChild && isExpanded && children.map(n => <NodeWithChildren<T>
+        getDetailDiv={p.getDetailDiv}
         key={n.node.id ?? n.node.temporalId}
         parentProps={p.parentProps}
         pscTreeHandle={p.pscTreeHandle}
@@ -560,7 +554,6 @@ function NodeWithChildren<T extends IProjectScope>(p: {
         onSaveAndRemoveLock={p.onSaveAndRemoveLock}
         onFocus={e => p.onFocus(e)}
         connections={p.connections}
-        mouseIsInDetail={p.mouseIsInDetail}
       />)}
     </div>
   );

@@ -162,7 +162,6 @@ public static class RiskLogic
 
         MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
         MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleRiskMixin));
 
         sb.Include<RiskEntity>()
             .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.Title })
@@ -209,7 +208,7 @@ public static class RiskLogic
         };
 
         ProtocolLogic.CreateRisk = e => {
-            if (e.Mixin<ProtocolRiskMixin>().Risk && e.ProtocolPointRisk() == null)
+            if (e.Mixin<ProtocolRiskMixin>().Risk && (e.IsNew || e.ProtocolPointRisk() == null))
             {
                 e.Save();
                 e.ConstructFrom(RiskOperation.CreateRiskFromProtocolPoint);
@@ -292,8 +291,8 @@ public static class RiskLogic
             });
 
 
-        DomainRoleLogic.RegisterDomain<RiskEntity>(r => r.Domain, dr => dr.Mixin<DomainRoleRiskMixin>().Risk);
-        DomainRoleLogic.RegisterDomain<RiskTemplateEntity>(rt => rt.Domain, dr => dr.Mixin<DomainRoleRiskMixin>().Risk);
+        DomainRoleLogic.RegisterDomain<RiskEntity>(r => r.Domain);
+        DomainRoleLogic.RegisterDomain<RiskTemplateEntity>(rt => rt.Domain);
     }
 
     public class ProjectRiskGraph : Graph<RiskEntity>

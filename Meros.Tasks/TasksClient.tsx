@@ -11,8 +11,7 @@ import {
   TaskRelationshipType, LabelTypeEntity, TaskMessage, BoardOperation, ColumnOperation, SyncIntegrationEmbedded,
   LabelOperation, TaskState, CommentEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
   CommentAlert, LabelState, BoardState, TaskPriority, DueDateState, DynamicTaskScriptEntity, DynamicTaskScriptEval,
-  LabelLiteModel, 
-  DomainRoleTaskMixin, 
+  LabelLiteModel,
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, Entity, toLite, getToString, SearchMessage, registerToString, liteKey } from '@framework/Signum.Entities';
@@ -35,7 +34,6 @@ import WorkingNotificationConfigWidget from './Templates/WorkingNotificationConf
 import { ProjectClient, SyncTypeIcon } from '../Meros.Project/ProjectClient'
 import { IDomainEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
 
 export namespace TasksClient {
   
@@ -90,12 +88,8 @@ export namespace TasksClient {
       eval: DynamicTaskScriptEval.New(),
     }));
 
-    DomainRoleOptions.registerMixin(DomainRoleTaskMixin, b => b.tasks, TaskEntity.tryPropertyRoute(a => a.domain));
-
     QuickLinkClient.registerQuickLink(BoardEntity, new QuickLinkLink("Viewboard", () => "View Board", async ctx => getBoardUrl(ctx.lite, ctx.widgetContext?.ctx.value.domain ?? (await Finder.inDB(ctx.lite, BoardEntity.token(a => a.domain)))!),
       { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
-
-
 
     AlertToast.icons[TaskAlert.NewTaskAssignedToYou.key!] = <FontAwesomeIcon aria-hidden={true} icon="user-tag" color={ProjectClient.green} />
     AlertToast.icons[TaskAlert.NewTaskCreatedForYou.key!] = <FontAwesomeIcon aria-hidden={true} icon="list-check" color={ProjectClient.green} />
@@ -219,7 +213,7 @@ export namespace TasksClient {
     Operations.addSettings(new EntityOperationSettings(BoardOperation.Delete, {
       group: groupDeleteBoard,
     }));
-    Operations.addSettings(new EntityOperationSettings(BoardOperation.ArchiveTasksAndDeleteAll, {
+    Operations.addSettings(new EntityOperationSettings(BoardOperation.ArchiveTasksAndDelete, {
       group: groupDeleteBoard,
     }));
   

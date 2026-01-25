@@ -1,6 +1,7 @@
 using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
+using Signum.Utilities;
 using System.Linq.Expressions;
 
 namespace Meros.Project;
@@ -11,37 +12,22 @@ public class DomainRoleEntity : Entity
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    public Lite<RoleEntity> MinimumUserRole { get; set; }
+
     public DomainLevel Level { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
-    public AccessLevel Project { get; set; }
-    public AccessLevel Member { get; set; }
+
+    [NoRepeatValidator]
+    public MList<DomainRoleTypeEmbedded> Types { get; set; } = [];
+
+    static Expression<Func<DomainRoleEntity, Type, AccessLevel?>> GetAccessLevelExpression =
+        (d, type) => (AccessLevel?)d.Types.SingleOrDefaultEx(a => a.EntityType.Is(type.ToTypeEntity()))!.AccessLevel;
+    [ExpressionField("GetAccessLevelExpression")]
+    public AccessLevel? GetAccessLevel(Type type) =>
+        (AccessLevel?)this.Types.SingleOrDefaultEx(a => a.EntityType.Is(type.ToTypeEntity()))?.AccessLevel;
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
-
-    public string? CompatibleWith<T>(PropertyInfo pi, Expression<Func<T, Lite<IEntity /*IDomainEntity*/>?>> domainReference) 
-        where T : Entity
-    {
-        return CompatibleWith(pi, PropertyRoute.Construct(domainReference).GetImplementations().Types);
-    }
-
-    public string? CompatibleWith(PropertyInfo pi, params IEnumerable<Type> types)
-    {
-        var type = Level switch
-        {
-            DomainLevel.Portfolio => typeof(PortfolioEntity),
-            DomainLevel.Program => typeof(ProgramEntity),
-            DomainLevel.Project => typeof(ProjectEntity),
-            _ => throw new NotSupportedException()
-        };
-
-        if (!types.Contains(type))
-        {
-            return DomainRoleMessage._0CanNotBeSetFor1.NiceToString(pi.NiceName(), Level.NiceToString());
-        }
-
-        return null;
-    }
 }
 
 
@@ -50,6 +36,12 @@ public static class DomainRoleOperation
 {
     public static readonly ExecuteSymbol<DomainRoleEntity> Save;
     public static readonly DeleteSymbol<DomainRoleEntity> Delete;
+}
+
+public class DomainRoleTypeEmbedded : EmbeddedEntity
+{
+    public Lite<TypeEntity> EntityType { get; set; }
+    public AccessLevel AccessLevel { get; set; }
 }
 
 public interface IDomainMember : IEntity
@@ -66,15 +58,6 @@ public class MemberEntity : Entity, IDomainMember
     public Lite<DomainRoleEntity> Role { get; set; }
     public bool Deleted { get; set; }
 
-    /*TODO DELETE BEING*/
-    public ProtocolAccess ProtocolAccess { get; set; }
-
-    public bool HasBillingAccess { get; set; }
-
-    public bool OnlySamePractice { get; set; }
-
-    public ProjectAccessType ProjectAccess { get; set; }
-    /*TODO DELETE END*/
 
     [StringLengthValidator(Max = 100)]
     public string? Abbreviation { get; set; }
@@ -93,7 +76,33 @@ public class MemberEntity : Entity, IDomainMember
         if (pi.Name == nameof(Domain) || pi.Name == nameof(User))
             return !this.IsNew;
 
+     
+
         return base.IsPropertyReadonly(pi);
+    }
+
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if (pi.Name == nameof(Role) && this.Role != null && User != null)
+        {
+            var domainRole = this.Role.RetrieveFromCache();
+            if (domainRole.MinimumUserRole != null)
+            {
+                var roleLite = User.Retrieve().Role;
+                var role = AuthLogic.RolesByLite.Value.GetOrThrow(roleLite);
+
+                if (role.MergeStrategy == MergeStrategy.Intersection && role.InheritsFrom.IsEmpty())
+                    return null; // Super user
+
+                var roles = AuthLogic.IndirectlyRelated(roleLite);
+                if (roles.Contains(domainRole.MinimumUserRole))
+                    return null;
+
+                return DomainRoleMessage._0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3.NiceToString(domainRole, User, role, domainRole.MinimumUserRole);
+            }
+        }
+
+        return base.PropertyValidation(pi);
     }
 
     [AutoExpressionField]
@@ -106,20 +115,6 @@ public static class MemberOperation
     public static readonly ConstructSymbol<MemberEntity>.From<MemberEntity> CopyToAnotherProject;
     public static readonly ExecuteSymbol<MemberEntity> Save;
     public static readonly DeleteSymbol<MemberEntity> Delete;
-}
-
-public enum ProtocolAccess
-{
-    Read,
-    Write,
-    None,
-}
-
-public enum ProjectAccessType
-{
-    Read,
-    Write,
-    Admin,
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
@@ -180,10 +175,9 @@ public enum DomainLevel
 
 public enum AccessLevel
 {
-    None,
     Read,
     Write,
-    Admin
+    Admin,
 }
 
 public enum DomainRoleMessage
@@ -195,6 +189,8 @@ public enum DomainRoleMessage
     MyDomainMember,
     [Description("{0} can not be set for {1}")]
     _0CanNotBeSetFor1,
+    [Description("'{0}' is not compatible with the role from '{1}' ('{2}') because does not inherit from '{3}'")]
+    _0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3,
     Parent,
     Children,
     [Description("Not supported for {0}")]
@@ -205,6 +201,9 @@ public enum DomainRoleMessage
     NotDefined,
     ManagerOrResponsible,
     AccessLevelLegend,
+    [Description("Are you sure, you want to set access level of all containing entities to {0}")]
+    AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0,
+    ConfirmChangeAccessLevel,
 }
 
 public class MissingMembersModel : ModelEntity

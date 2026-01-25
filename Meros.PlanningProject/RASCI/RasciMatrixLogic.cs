@@ -77,8 +77,8 @@ public static class RasciMatrixLogic
                   e.Task
               });
 
-        DomainRoleLogic.RegisterDomain<RASCIMatrixEntity>(r => r.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<RASCIMatrixTaskEntity>(rt => rt.Parent!.Entity.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<RASCIMatrixEntity>(r => r.Domain);
+        DomainRoleLogic.RegisterDomain<RASCIMatrixTaskEntity>(rt => rt.Parent!.Entity.Domain);
     }
 
     public class RASCIMatrixTemplateGraph : Graph<RASCIMatrixTemplateEntity>

@@ -1,0 +1,208 @@
+import { DateTime } from 'luxon'
+import * as React from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { TypeContext, EntityLine, DateTimeLine } from '@framework/Lines'
+import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
+import { newLite } from '@framework/Reflection'
+import { Navigator } from '@framework/Navigator'
+import { Finder } from '@framework/Finder'
+import * as AppContext from '@framework/AppContext'
+import { UserPlanningModel, ResourcePlanRequest, ResourcePlanValueType } from './Meros.PlanningWork.DayPlan'
+import { DayPlanClient } from './DayPlanClient'
+import "./DayPlan.css"
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
+import { Lite, toLite } from '@framework/Signum.Entities';
+import { UserPlanningCalendar } from './UserPlanningCalendar';
+import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
+import { UserContractEntity, UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
+import { SelectedDaysSummary } from './SelectedDaysSummary';
+import { IDomainEntity } from '../../Meros.Project/Meros.Project';
+
+export default function UserPlanningPage(): React.JSX.Element {
+  const params = useParams() as { userId?: string };
+  const [searchParams] = useSearchParams();
+  const forceUpdate = useForceUpdate();
+
+  const model = React.useMemo(() => {
+    
+    const startDate = searchParams.get('startDate') ?? DateTime.now().startOf("month").toISODate()!;
+    const endDate = searchParams.get('endDate') ?? DateTime.fromISO(startDate).plus({ "month": 1 }).endOf("month").toISODate()!;
+    const userLite = params.userId ? newLite(UserEntity, params.userId) : toLite(AuthClient.currentUser());
+
+    return UserPlanningModel.New({
+      user: userLite,
+      startDate: startDate,
+      endDate: endDate,
+    });
+  }, [params.userId, searchParams]);
+
+  Navigator.useFillToString(model.user);
+
+  var availableTime = Finder.useInDB(model.user, UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(a => a.contract?.entity?.averageWorkDay));
+
+  const ctx = TypeContext.root(model, { formGroupStyle: 'Basic' });
+
+  React.useEffect(() => {
+    if (model.user && model.user.id != params.userId 
+      && model.startDate && model.startDate != searchParams.get('startDate') 
+      && model.endDate && model.endDate != searchParams.get('endDate')) {
+      AppContext.navigate(DayPlanClient.userQueryUrl(model.user, model.startDate, model.endDate), { replace: true });
+    }
+  }, [model.user, model.startDate, model.endDate]);
+
+  const [dayPlans, reloadDayPlans] = useAPIWithReload(
+    () => {
+      if (!(model.user && model.startDate && model.endDate))
+        return null;
+
+      return DayPlanClient.API.usersPlans(
+        ResourcePlanRequest.New({
+          userOrGroup: model.user,
+          startDate: model.startDate,
+          endDate: model.endDate,
+          valueType: ResourcePlanValueType.value('TotalHours')
+        }));
+    },
+    [model.user, model.startDate, model.endDate],
+    { avoidReset: true }
+  );
+
+  const days = React.useMemo(() => {
+    const result: string[] = [];
+    const start = DateTime.fromISO(model.startDate);
+    const end = DateTime.fromISO(model.endDate);
+    const numDays = Math.floor(end.diff(start, 'days').days);
+    
+    for (let i = 0; i <= numDays; i++) {
+      result.push(start.plus({ day: i }).toISODate()!);
+    }
+    return result;
+  }, [model.startDate, model.endDate]);
+
+  const dayPlansByDate = React.useMemo(() => {
+
+    if (availableTime == null)
+      return null;
+
+    if (dayPlans == null)
+      return null;
+
+    const realDayPlans = dayPlans.toObject(a => a.date);
+
+    return days.toObject(d => d, d => realDayPlans[d] ?? DayPlanEntity.New({ date: d, availableTime: availableTime!, remainingTime: availableTime! }));
+
+  }, [dayPlans, days, availableTime]);
+
+  // Multi-select state
+  const [selectedDates, setSelectedDates] = React.useState<Set<string>>(new Set());
+
+  // Clear selected dates that are outside the current range
+  React.useEffect(() => {
+    setSelectedDates(prev => {
+      const start = DateTime.fromISO(model.startDate);
+      const end = DateTime.fromISO(model.endDate);
+      const filtered = new Set<string>();
+
+      prev.forEach(date => {
+        const dt = DateTime.fromISO(date);
+        if (dt >= start && dt <= end) {
+          filtered.add(date);
+        }
+      });
+      
+      // Only update if something changed
+      if (filtered.size !== prev.size) {
+        return filtered;
+      }
+      return prev;
+    });
+  }, [model.startDate, model.endDate]);
+
+  const handleDayPlansUpdated = React.useCallback((updatedPlans: DayPlanEntity[]) => {
+    reloadDayPlans();
+  }, [reloadDayPlans]);
+
+  return (
+    <div className="container-fluid">
+      <div className="row">
+        <div className="col-sm-4 p-3" style={{ minHeight: '100vh' }}>
+          <SelectedDaysSummary 
+            selectedDates={selectedDates}
+            dayPlansByDate={dayPlansByDate}
+            user={model.user}
+            onDayPlansUpdated={handleDayPlansUpdated}
+          />
+        </div>
+
+        <div className="col-sm-8 p-3">
+          <div className="row mb-3">
+            <div className="col-sm-4">
+              <EntityLine ctx={ctx.subCtx(m => m.user)} onChange={forceUpdate} 
+                helpText={
+                  availableTime === undefined ? null :
+                  availableTime === null ? <span className="text-danger">No {UserEntity.mixinNicePropertyName(UserWorkLogMixin, wlm => wlm.contract)}</span>: 
+                   <span className="text-success">{UserContractEntity.nicePropertyName(wlm => wlm.averageWorkDay)}: {availableTime}{UserContractEntity.memberInfo(wlm => wlm.averageWorkDay).unit}s</span>
+              } />
+            </div>
+            <div className="col-sm-4">
+              <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
+            </div>
+             
+            <div className="col-sm-4">
+              <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} onChange={forceUpdate} />
+            </div>
+
+       
+          </div>
+          {model.user && (
+            <UserPlanningCalendar 
+              startDate={model.startDate}
+              endDate={model.endDate}
+              dayPlansByDate={dayPlansByDate}
+              selectedDates={selectedDates}
+              setSelectedDates={setSelectedDates}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export namespace Options {
+
+  export let projectColors: string[] = "#750b1c #a4262c #d13438 #ca5010 #986f0b #498205 #0b6a0b #038387 #005b70 #0078d4 #004e8c #4f6bed #5c2e91 #8764b8 #881798 #c239b3 #e3008c #8e562e".split(" ");
+
+  export let absenceColor = "#69797e";
+  export let openForWorkColor = "var(--bs-body-color)"; 
+  export let remainingColor = "var(--bs-body-bg)"; 
+
+
+  // Cache for domain colors
+  const domainColorCache = new Map<string, string>();
+
+  function hashLiteKey(key: string): number {
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) {
+      const char = key.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32bit integer
+    }
+    return Math.abs(hash);
+  }
+  
+  export function getDomainColor(u: Lite<IDomainEntity>): string {
+    const liteKey = u.EntityType + ";" + u.id;
+    
+    // Check cache first
+    let color = domainColorCache.get(liteKey);
+    if (color === undefined) {
+      const hash = hashLiteKey(liteKey);
+      color = projectColors[hash % projectColors.length];
+      domainColorCache.set(liteKey, color);
+    }
+
+    return color;
+  }
+}
