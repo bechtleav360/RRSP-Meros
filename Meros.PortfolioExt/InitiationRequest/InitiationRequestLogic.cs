@@ -96,8 +96,8 @@ public static class InitiationRequestLogic
         GlobalConfigurationLazy = sb.GlobalLazy(() => Database.Query<InitiationRequestGlobalConfigurationEntity>().SingleEx(), new InvalidateWith(typeof(InitiationRequestGlobalConfigurationEntity)));
 
         QueryLogic.Expressions.Register((IDomainEntity e) => e.IncomingInitiationRequests()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
-        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyLastInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
-        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyLastInitiationRequest());
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyInitiationRequest());
         
         QueryLogic.Expressions.Register((ProgramEntity p) => p.RunningProjectsCount(), PortfolioMessage.RunningProjectsCount);
 
