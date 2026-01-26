@@ -7,9 +7,6 @@
   <Type Name="DomainProtocolMixin">
     <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
   </Type>
-  <Type Name="DomainRoleProtocolMixin">
-    <Member Name="Protocol" Description="Protokoll" />
-  </Type>
   <Type Name="MeetingProtocolEmailTemplateType" Description="E-Mail-Vorlagentyp für Besprechungsprotokolle">
     <Member Name="External" Description="Extern" />
     <Member Name="Internal" Description="Intern" />
@@ -58,6 +55,9 @@
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Bestellung" />
     <Member Name="TargetDate" Description="Zieldatum" />
+  </Type>
+  <Type Name="MilestoneMessage">
+    <Member Name="MilestonesCount" Description="Meilensteine zählen" />
   </Type>
   <Type Name="MilestoneOperation">
     <Member Name="Delete" Description="Löschen" />

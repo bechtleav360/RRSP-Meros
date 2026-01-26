@@ -283,6 +283,8 @@ export namespace PortfolioMessage {
   export const EndDate: MessageKey = new MessageKey("PortfolioMessage", "EndDate");
   export const ActivePortfolios: MessageKey = new MessageKey("PortfolioMessage", "ActivePortfolios");
   export const AllocatedBudget: MessageKey = new MessageKey("PortfolioMessage", "AllocatedBudget");
+  export const ProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "ProjectsCount");
+  export const RunningProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "RunningProjectsCount");
 }
 
 export namespace PortfolioOperation {

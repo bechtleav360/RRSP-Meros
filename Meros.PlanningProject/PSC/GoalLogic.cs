@@ -25,6 +25,10 @@ public static class GoalLogic
         Total = p.Goals().Count()
     });
 
+    [AutoExpressionField]
+    public static string CompletedGoalsCount(this IDomainEntity d) => 
+        As.Expression(() => $"{d.Goals().Count(a => a.Progress >= 1)} / {d.Goals().Count()}");
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
@@ -44,6 +48,7 @@ public static class GoalLogic
             });
         GoalGraph.Register();
         QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoals(), GoalMessage.CompletedGoals);
+        QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoalsCount(), GoalMessage.CompletedGoalsCount);
         QueryLogic.Expressions.Register((IDomainEntity g) => g.GoalsProgress(), GoalMessage.Progress);
         QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
 

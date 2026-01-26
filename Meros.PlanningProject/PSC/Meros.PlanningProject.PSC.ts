@@ -233,6 +233,7 @@ export namespace GoalMessage {
   export const UpdatingByGoals: MessageKey = new MessageKey("GoalMessage", "UpdatingByGoals");
   export const CompletedGoals: MessageKey = new MessageKey("GoalMessage", "CompletedGoals");
   export const Progress: MessageKey = new MessageKey("GoalMessage", "Progress");
+  export const CompletedGoalsCount: MessageKey = new MessageKey("GoalMessage", "CompletedGoalsCount");
 }
 
 export namespace GoalOperation {

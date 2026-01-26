@@ -78,7 +78,7 @@ public class PlanOverviewController : ControllerBase
                 }).ToList().OrderBy(p => p.StartDate).ToList();
 
             var projectInfos = Database.Query<ProjectEntity>().DisableQueryFilter()
-                .Where(prj => prj.Parent().Is(portfolio))
+                .Where(prj => prj.Parent().Is(portfolio) || prj.Parent()!.Parent().Is(portfolio))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
