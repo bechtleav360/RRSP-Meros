@@ -10,7 +10,7 @@ import { toNumberFormat } from '@framework/Reflection'
 import { FontAwesomeIcon } from '@framework/Lines'
 import { Finder } from '@framework/Finder'
 import { PlanLevel, PlannerHelpMessage, ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage'
-import { ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { PortfolioEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR } from '../../Meros.PlanningProject/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanOverviewChart } from './PlanOverviewChart'
 import { EntityLink } from '@framework/Search'
@@ -220,7 +220,7 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }
   setExpanded: (node: PlanOverviewInfo) => void,
   expandedNodes: string[]
 }): React.JSX.Element {
-  var children = nodes.filter(n => n.parent && liteKey(n.parent) == liteKey(row.lite));
+  var children = ProjectEntity.isLite(row.lite) && PortfolioEntity.isLite(parseLite(mainRootKey)) ? [] : nodes.filter(n => n.parent && liteKey(n.parent) == liteKey(row.lite));
   var isExpanded = expandedNodes.contains(liteKey(row.lite));
   return <>
     <div key={liteKey(row.lite)} className={classes('d-flex align-items-center')}
@@ -233,7 +233,7 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }
             style={{
               marginLeft: row.depth * 20 + 5,
               marginRight: 5,
-              visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan) ? undefined : 'hidden',
+              visibility: children.length > 0 || (row.level == 'Project' && row.projectPlan && !PortfolioEntity.isLite(parseLite(mainRootKey))) ? undefined : 'hidden',
             }}
             tabIndex={0}
             onClick={e => {
