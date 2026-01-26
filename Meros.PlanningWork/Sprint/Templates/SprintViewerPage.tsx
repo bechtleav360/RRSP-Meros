@@ -36,8 +36,9 @@ import TaskFilter from './TaskFilter'
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension'
 import { LinkButton } from '@framework/Basics/LinkButton'
 import { HelpMessage } from '@extensions/Signum.Help/Signum.Help'
-import { MoodLevel, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation, SprintDayEntity, SprintDayOperation, SprintEntity, SprintFilterModel, SprintMessage, SprintOperation, SprintWeekEntity } from '../Meros.PlanningWork.Sprint'
-import { ProjectTeamEntity } from '../../../Meros.PlanningProject/Base/Meros.PlanningProject.Base'
+import {
+  MoodLevel, ProjectSprintMixin, ProjectTopicEntity, ProjectTopicOperation, SprintDayEntity, SprintDayOperation, SprintEntity, 
+  SprintFilterModel, SprintMessage, SprintOperation, SprintWeekEntity, ProjectTeamEntity } from '../Meros.PlanningWork.Sprint'
 import { RASCIRoleEntity } from '../../../Meros.PlanningProject/RASCI/Meros.PlanningProject.RASCI'
 import { DayPlanEntity } from '../../DayPlan/Meros.PlanningWork.DayPlan'
 import { EventEntity } from '../../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage'

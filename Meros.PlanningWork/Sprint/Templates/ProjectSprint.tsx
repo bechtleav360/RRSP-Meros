@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, EntityDetail, AutoLine, DateTimeLine } from '@framework/Lines'
 import { SearchControl } from '@framework/Search'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { ProjectSprintMixin, SprintEntity, SprintMessage } from '../Meros.PlanningWork.Sprint';
+import { ProjectSprintMixin, SprintEntity, SprintMessage, ProjectTeamEntity } from '../Meros.PlanningWork.Sprint';
 import { Finder } from '@framework/Finder';
 import { DateTime } from 'luxon'
 import MessageModal from '@framework/Modals/MessageModal';
@@ -10,7 +10,6 @@ import { JavascriptMessage } from '@framework/Signum.Entities';
 import { useForceUpdate } from '@framework/Hooks';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import { LinkExtension } from '@extensions/Signum.HtmlEditor/Extensions/LinkExtension';
-import { ProjectTeamEntity } from '../../../Meros.PlanningProject/Base/Meros.PlanningProject.Base';
 
 export default function ProjectSprint(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
