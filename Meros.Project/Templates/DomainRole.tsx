@@ -132,8 +132,8 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
         <AccessibleTable
           aria-label={DomainRoleMessage.ModulesAccessLevel.niceToString()}
           className="table table-sm mt-5">
-          <thead>
-            <tr>
+          <thead className='sticky-top'>
+            <tr >
               <th>
                 <div >
                   <input type="text" className="form-control form-control-sm" id="filter" placeholder="Type name"
@@ -157,7 +157,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
           <tbody>
             {Object.values(types).map(t => t.typeEntity).filter(t => isMatch(t)).groupBy(t => t.namespace).map(gr => <>
               <AccessibleRow key={gr.key} className="table-secondary">
-                <td ><strong>{gr.key}</strong></td>
+                <td ><strong className='ms-1'>{gr.key.replace('Meros.', '')}</strong></td>
                 <td style={{ textAlign: "center" }} >
                   {renderRadio(null, gr.key, AccessLevel.value('Admin'), "navy")}
                 </td>
