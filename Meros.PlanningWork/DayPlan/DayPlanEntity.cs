@@ -27,21 +27,21 @@ public class DayPlanEntity : Entity
     public decimal OtherAbsenceTime { get; set; }
 
     [Unit("Hours")]
-    public decimal UpcomingProjectsTime { get; set; }
+    public decimal OpenForWorkTime { get; set; }
 
     [Unit("Hours")]
     public decimal RemainingTime { get; set; }
 
     [AutoExpressionField]
-    public decimal CalculateReminingTime => As.Expression(() => 
-        IsHolidayFromCalendar ? 0 : AvailableTime - OutlookAbsenceTime - OtherAbsenceTime - UpcomingProjectsTime - DomainPlans.Sum(a => a.Time));
+    public decimal CalculateReminingTime => As.Expression(() =>
+        IsHolidayFromCalendar ? 0 : AvailableTime - OutlookAbsenceTime - OtherAbsenceTime - OpenForWorkTime - DomainPlans.Sum(a => a.Time));
 
     protected override void PreSaving(PreSavingContext ctx)
     {
-        if(IsHolidayFromCalendar || OutlookAbsenceTime + OtherAbsenceTime >= AvailableTime)
+        if (IsHolidayFromCalendar || OutlookAbsenceTime + OtherAbsenceTime >= AvailableTime)
             DomainPlans.Clear();
 
-        if(IsHolidayFromCalendar)
+        if (IsHolidayFromCalendar)
         {
             OutlookAbsenceTime = 0;
             OtherAbsenceTime = 0;
@@ -72,6 +72,15 @@ public static class DayPlanOperation
     public static readonly DeleteSymbol<DayPlanEntity> Delete;
 }
 
+public class UserPlanningModel : ModelEntity
+{
+    public Lite<UserEntity> User { get; set; }
+
+    public DateOnly StartDate { get; set; }
+
+    public DateOnly EndDate { get; set; }
+}
+
 public class ResourcePlanModel : ModelEntity
 {
     [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(ProjectEntity))]
@@ -86,18 +95,18 @@ public class ResourcePlanModel : ModelEntity
     public DateOnly EndDate { get; set; }
 
     public bool ShowWorkLog { get; set; }
-    
+
     public bool ShowBillable { get; set; }
-    
+
     public bool ShowForecast { get; set; }
 }
 
 public class AbsenceOverviewModel : ModelEntity
 {
-    public Lite<UserEntity>? User{ get; set; }
-    public Lite<PlanningGroupEntity>? UserGroup{ get; set; }
+    public Lite<UserEntity>? User { get; set; }
+    public Lite<PlanningGroupEntity>? UserGroup { get; set; }
     public Lite<ProjectEntity>? Project { get; set; }
-    public OrganizationalUnitEntity? OrganizationalUnit { get; set; }   
+    public OrganizationalUnitEntity? OrganizationalUnit { get; set; }
     public Lite<PracticeEntity>? Practice { get; set; }
 
     public DateOnly StartDate { get; set; }

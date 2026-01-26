@@ -6,8 +6,10 @@ import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Cust
 import { OrderPositionEntity, OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts';
 import { WorkLogEntity } from '../Meros.WorkLogs';
+import { Navigator } from '@framework/Navigator';
+import { toLite } from '@framework/Signum.Entities';
 
-export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element {
+export default function DomainWorkLog(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.Element {
   var ctx = p.ctx;
 
   return (<fieldset>
@@ -27,6 +29,8 @@ export default function ProjectWorkLog(p: { ctx: TypeContext<ProjectEntity> }): 
     {BillingScriptEntity.tryTypeInfo() &&
       <SearchValueLine ctx={ctx} valueToken={ProjectEntity.token(a => a.entity).expression<BillingScriptEntity>("BillingScript")} deps={[ctx.frame?.refreshCount]}
         onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
+        create="ifNull"
+        onCreate={() => Navigator.view(BillingScriptEntity.New({ domain: toLite(ctx.value) }))}
       />
     }
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}

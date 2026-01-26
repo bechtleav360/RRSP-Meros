@@ -33,7 +33,7 @@ export interface DayPlanEntity extends Entities.Entity {
   isHolidayFromCalendar: boolean;
   outlookAbsenceTime: number;
   otherAbsenceTime: number;
-  upcomingProjectsTime: number;
+  openForWorkTime: number;
   remainingTime: number;
 }
 
@@ -135,6 +135,14 @@ export type ResourcePlanViewType =
   "Daily" |
   "Weekly" |
   "Monthly";
+
+export const UserPlanningModel: Type<UserPlanningModel> = new Type<UserPlanningModel>("UserPlanningModel");
+export interface UserPlanningModel extends Entities.ModelEntity {
+  Type: "UserPlanningModel";
+  user: Entities.Lite<Authorization.UserEntity>;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+}
 
 export const UserWorkLoadModel: Type<UserWorkLoadModel> = new Type<UserWorkLoadModel>("UserWorkLoadModel");
 export interface UserWorkLoadModel extends Entities.ModelEntity {

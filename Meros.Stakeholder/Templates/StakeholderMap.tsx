@@ -1,5 +1,7 @@
 import * as React from 'react'
 import { StakeholderDegreeOfAffectedness, StakeholderMessage } from '../Meros.Stakeholder';
+import { AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
+import './Stakeholder.css'
 
 export interface CellContext {
   influence: StakeholderDegreeOfAffectedness;
@@ -20,7 +22,10 @@ export function StakeholderMap(p: {
 
   return (
     <div >
-      <table className="table">
+     <AccessibleTable
+        aria-label={StakeholderMessage.AffectednessLevel.niceToString()}
+        className="table table-sm sf-stakeholder-affectednesslevel"
+        multiselectable={false}>
         <tbody>
           <tr className="text-center">
             <th rowSpan={influenceLevels.length + 1} style={{ borderBottomWidth: "0px" }}>
@@ -40,7 +45,7 @@ export function StakeholderMap(p: {
                 var color = i < 3 && j < 3 ? yellow : i >= 3 && j < 3 ? green :
                   i < 3 && j >= 3 ? red : i >= 3 && j >= 3 ? orange : "gray";
                 return (
-                  <td key={j} className="text-center" scope="col" style={{ backgroundColor: color, width:"14%", borderWidth: "1px", opacity: p.isNegative ? "0.5" : "1" }}>
+                  <td key={j} className="text-center" scope="col" style={{ backgroundColor: color, width: "14%", borderWidth: "1px", opacity: p.isNegative ? "0.5" : "1" }}>
                     {p.cellContent({
                       influence: influence,
                       affectedness: affectedness
@@ -53,12 +58,12 @@ export function StakeholderMap(p: {
             </tr>)
           }
           <tr className="text-center">
-            <th style={{ borderWidth: "0px" }}/>
-            <th scope="col" style={{ borderWidth: "0px" }}></th>
+            <th style={{ borderWidth: "0px" }}><span className="sr-only">&nbsp;</span></th>
+            <th scope="col" style={{ borderWidth: "0px" }}><span className="sr-only">&nbsp;</span></th>
             {
               affectednessLevels.map((affectedness, i) =>
-                <th className="text-center" key={i} scope="col" style={{ borderWidth: "0px", paddingTop:0 }}>
-                  <small>{affectedness}</small>
+                <th className="text-center" key={i} scope="col" style={{ borderWidth: "0px", paddingTop: 0 }}>
+                  <small className="stakeholder-affectedness-cell">{affectedness}</small>
                 </th>
               )
             }
@@ -67,8 +72,7 @@ export function StakeholderMap(p: {
             <th className="text-center" scope="col " colSpan={8} >{StakeholderMessage.AffectednessLevel.niceToString()}</th>
           </tr>
         </tbody>
-      </table>
-
+      </AccessibleTable>
     </div>
   );
 }

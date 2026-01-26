@@ -23,6 +23,7 @@ public class ContractEntity : Entity
     public DateOnly? StartDate { get; set; }
 
     public bool PurchaseDateEqualsStartDate { get; set; }
+
     public bool IssuerEqualsContractPartner { get; set; }
 
     public ContractType? ContractType { get; set; }

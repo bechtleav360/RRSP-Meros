@@ -8,7 +8,7 @@ import { ValidationError } from '@framework/Services'
 import { Lite, SearchMessage } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import StackedProgressBar from '../Templates/StackedProgressBar';
-import { ProjectEntity, ProjectMessage } from '../Meros.Project';
+import { IDomainEntity, ProjectEntity, ProjectMessage } from '../Meros.Project';
 
 export namespace OrdersClient {
 
@@ -166,11 +166,11 @@ export namespace OrdersClient {
     });
   }
 
-  export function findProjectOrderPosition(project: Lite<ProjectEntity>): Promise<Lite<OrderPositionEntity> | undefined> {
+  export function findProjectOrderPosition(domain: Lite<IDomainEntity>): Promise<Lite<OrderPositionEntity> | undefined> {
     return Finder.find<OrderPositionEntity>({
       queryName: OrderPositionEntity,
       filterOptions: [
-        { token: OrderPositionEntity.token(o => o.order.entity!.domains).any(), value: project, pinned: { active: "WhenHasValue" } },
+        { token: OrderPositionEntity.token(o => o.order.entity!.domains).any(), value: domain, pinned: { active: "WhenHasValue" } },
         { token: OrderPositionEntity.token(o => o.state), value: OrderPositionState.value("Active"), },
       ]
     });

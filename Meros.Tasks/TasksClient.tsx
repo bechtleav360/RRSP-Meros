@@ -213,7 +213,7 @@ export namespace TasksClient {
     Operations.addSettings(new EntityOperationSettings(BoardOperation.Delete, {
       group: groupDeleteBoard,
     }));
-    Operations.addSettings(new EntityOperationSettings(BoardOperation.ArchiveTasksAndDeleteAll, {
+    Operations.addSettings(new EntityOperationSettings(BoardOperation.ArchiveTasksAndDelete, {
       group: groupDeleteBoard,
     }));
   

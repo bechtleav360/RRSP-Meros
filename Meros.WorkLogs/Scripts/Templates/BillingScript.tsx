@@ -11,7 +11,7 @@ import { EntityLink, FilterOption, SearchValueLine } from '@framework/Search';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { LabelEntity, LabelLiteModel, TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
 import { BillableUserGroupEntity, BillingRuleEntity, BillingRuleEvalEmbedded, BillingRuleEvalModel, BillingScriptEntity, BillingScriptMessage } from '../Meros.WorkLogs.Scripts';
-import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
 import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
 
@@ -117,10 +117,17 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                     </div>
                   </div>}
                 onChange={forceUpdate}
-                findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value.domain }] }} />
+                findOptions={{
+                  queryName: TaskEntity,
+                  filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value.domain }]
+                }} />
             </div>
             <div className={classes("col-sm-4")}>
-              <EntityLine ctx={ectx.subCtx(c => c.user)} onChange={forceUpdate} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<ProjectEntity[]>("Projects").any(), value: ctx.value.domain }] }}
+              <EntityLine ctx={ectx.subCtx(c => c.user)} onChange={forceUpdate}
+                findOptions={{
+                  queryName: UserEntity,
+                  filterOptions: [{ token: UserEntity.token(a => a.entity).expression<IDomainEntity[]>("Domains").any(), value: ctx.value.domain }]
+                }}
                 helpText={ectx.value.user &&
                   <div>{BillingScriptMessage.BelongingUserGroups.niceToString()}: {userGroups?.map((u, i) => <div><EntityLink lite={u} key={i} className="me-2" /></div>)}</div>}
               />
@@ -162,7 +169,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                   }
                 } : undefined,
                 style: {
-                  backgroundColor: is(selected, ectx.value) ? "#e9f2fc" : undefined,
+                  backgroundColor: is(selected, ectx.value) ? "var(--bs-success-bg-subtle)" : undefined,
                   opacity: alwaysTrueIndex != -1 && ectx.index! > alwaysTrueIndex ? 0.6 : undefined,
                 },
               });
@@ -213,7 +220,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                   queryName: BillableUserGroupEntity,
                   filterOptions: [
                     {
-                      token: BillableUserGroupEntity.token(a => a.entity.users).any().expression<ProjectEntity[]>("Projects").any(), value: domain,
+                      token: BillableUserGroupEntity.token(a => a.entity.users).any().expression<IDomainEntity[]>("Domains").any(), value: domain,
                       pinned: { active: "Checkbox_Checked", label: "Only groups with members of " + (getToString(domain) ?? " - "), column: 2 }
                     }
                   ]

@@ -1,0 +1,138 @@
+import * as React from 'react';
+import { IDomainEntity } from '../../Meros.Project/Meros.Project';
+import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
+import { Options } from './UserPlanningPage';
+import { getToString, Lite, liteKey } from '@framework/Signum.Entities';
+
+export interface PlanningData {
+  totalAvailableTime: number;
+  totalOpenForWork: number;
+  totalRemaining: number;
+  totalAbsence: number;
+  domainEntries: {
+    domain: Lite<IDomainEntity>;
+    totalTime: number;
+  }[];
+}
+
+function getTotalAbsence(dp: DayPlanEntity) : number {
+  return (dp.outlookAbsenceTime ?? 0) + (dp.otherAbsenceTime ?? 0) + (dp.isHolidayFromCalendar ? dp.availableTime : 0)
+}
+
+export function createPlanningDataFromArray(dayPlans: DayPlanEntity[]): PlanningData {
+  const totalAvailableTime = dayPlans.sum(dp => dp.availableTime ?? 0);
+  const totalOpenForWork = dayPlans.sum(dp => dp.openForWorkTime ?? 0);
+  const totalRemaining = dayPlans.sum(dp => dp.remainingTime ?? 0);
+  const totalAbsence = dayPlans.sum(dp => getTotalAbsence(dp));
+
+  const domainEntries = dayPlans.flatMap(a => a.domainPlans).map(mle => mle.element)
+    .filter(entry => entry.time > 0)
+    .groupBy(entity => entity.domain, d => liteKey(d))
+    .orderBy(gr => liteKey(gr.key))
+    .map(gr => ({
+      domain: gr.key,
+      totalTime: gr.elements.sum(e => e.time)
+    }));
+
+  return {
+    totalAvailableTime,
+    totalOpenForWork,
+    totalRemaining,
+    totalAbsence,
+    domainEntries
+  };
+}
+
+export function createPlanningDataFromSingle(dayPlan: DayPlanEntity): PlanningData {
+  const totalAvailableTime = dayPlan.availableTime;
+  const totalOpenForWork = dayPlan.openForWorkTime ?? 0;
+  const totalRemaining = dayPlan.remainingTime ?? 0;
+  const totalAbsence = getTotalAbsence(dayPlan);
+
+  const domainEntries = dayPlan.domainPlans.map(mle => mle.element)
+    .filter(entry => entry.time > 0)
+    .orderBy(entry => liteKey(entry.domain))
+    .map(entry => ({
+      domain: entry.domain,
+      totalTime: entry.time
+    }));
+
+  return {
+    totalAvailableTime,
+    totalOpenForWork,
+    totalRemaining,
+    totalAbsence,
+    domainEntries
+  };
+}
+
+
+
+export function PlanningBar({ data }: { data: PlanningData; }): React.JSX.Element {
+const { totalAvailableTime, totalOpenForWork, totalRemaining, totalAbsence, domainEntries } = data;
+  
+if (totalAvailableTime === 0) {
+  return <div className="progress" style={{ height: '20px' }}></div>;
+}
+
+  return (
+    <div className="progress" style={{ height: '20px' }}>
+      {/* Domain plans */}
+      {domainEntries.map(entry => {
+        const percentage = (entry.totalTime / totalAvailableTime) * 100;
+        const color = Options.getDomainColor(entry.domain);
+        return (
+          <div
+            key={entry.domain.EntityType + ";" + entry.domain.id}
+            className="progress-bar"
+            role="progressbar"
+            style={{ 
+              width: `${percentage}%`,
+              backgroundColor: color
+            }}
+            title={`${getToString(entry.domain)}: ${entry.totalTime.toFixed(2)}h`}
+          />
+        );
+      })}
+      
+      {/* Open for work */}
+      {totalOpenForWork > 0 && (
+        <div
+          className="progress-bar"
+          role="progressbar"
+          style={{ 
+            width: `${(totalOpenForWork / totalAvailableTime) * 100}%`,
+            backgroundColor: Options.openForWorkColor
+          }}
+          title={`Open for work: ${totalOpenForWork.toFixed(2)}h`}
+        />
+      )}
+      
+      {/* Remaining time */}
+      {totalRemaining > 0 && (
+        <div
+          className="progress-bar"
+          role="progressbar"
+          style={{ 
+            width: `${(totalRemaining / totalAvailableTime) * 100}%`,
+            backgroundColor: Options.remainingColor
+          }}
+          title={`Remaining: ${totalRemaining.toFixed(2)}h`}
+        />
+      )}
+      
+      {/* Absence time */}
+      {totalAbsence > 0 && (
+        <div
+          className="progress-bar"
+          role="progressbar"
+          style={{ 
+            width: `${(totalAbsence / totalAvailableTime) * 100}%`,
+            backgroundColor: Options.absenceColor
+          }}
+          title={`Absence: ${totalAbsence.toFixed(2)}h`}
+        />
+      )}
+    </div>
+  );
+} 

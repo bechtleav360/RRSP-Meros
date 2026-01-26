@@ -22,7 +22,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
   }
 
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
-  var project = Finder.useInDB(ctx.value.billingScript, BillingScriptEntity.token(bs => bs.domain), [ctx.value.billingScript]);
+  var domain = Finder.useInDB(ctx.value.billingScript, BillingScriptEntity.token(bs => bs.domain), [ctx.value.billingScript]);
   return (
     <div>
       <h4>{BillingRuleMessage.Conditions.niceToString()}</h4>
@@ -35,7 +35,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
             onChange={forceUpdate}
             findOptions={{
               queryName: LabelEntity,
-              filterOptions: [{ token: LabelEntity.token(a => a.domain), value: project }],
+              filterOptions: [{ token: LabelEntity.token(a => a.domain), value: domain }],
               orderOptions: [{
                 token: LabelEntity.token(a => a.name),
                 orderType: "Ascending"
@@ -49,8 +49,8 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
             onChange={forceUpdate}
             findOptions={{
               queryName: TaskEntity,
-              filterOptions: [{ token: TaskEntity.token(a => a.domain), value: project }]
-              }} create onCreate={() => createTask(ctx.value, project!)} />
+              filterOptions: [{ token: TaskEntity.token(a => a.domain), value: domain }]
+              }} create onCreate={() => createTask(ctx.value, domain!)} />
             </AutoFocus>
         </div>
         <div className="col-sm-4">
@@ -61,8 +61,8 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
               queryName: BillableUserGroupEntity,
               filterOptions: [
                 {
-                  token: BillableUserGroupEntity.token(a => a.entity.users).any().expression<ProjectEntity[]>("Projects").any(), value: project,
-                  pinned: { active: "Checkbox_Checked", label: "Only groups with members of " + (getToString(project) ?? " - "), column: 2 }
+                  token: BillableUserGroupEntity.token(a => a.entity.users).any().expression<IDomainEntity[]>("Domains").any(), value: domain,
+                  pinned: { active: "Checkbox_Checked", label: "Only groups with members of " + (getToString(domain) ?? " - "), column: 2 }
                 }
               ]
             }} />
@@ -92,8 +92,8 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
                 filterOptions: [
                   {
                     token: OrderPositionEntity.token(a => a.order.entity!.domains).any(),
-                    value: project,
-                    pinned: { label: "Only for project " + getToString(project), active: "Checkbox_Checked" },
+                    value: domain,
+                    pinned: { label: "Only for project " + getToString(domain), active: "Checkbox_Checked" },
                   }
                 ],
               }} />}
@@ -106,7 +106,7 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
                 queryName: WorkLogEntity,
                 includeDefaultFilters: false,
                 filterOptions: [
-                  { token: WorkLogEntity.token(a => a.entity.task!.entity!.domain), value: project },
+                  { token: WorkLogEntity.token(a => a.entity.task!.entity!.domain), value: domain },
                   ctx.value.ifUserGroup && { token: WorkLogEntity.token(a => a.entity.user).expression<BillableUserGroupEntity[]>("BillableUserGroups").any(), value: ctx.value.ifUserGroup },
                   ctx.value.ifTask && { token: WorkLogEntity.token(a => a.entity.task).expression<TaskEntity[]>("AncestorTasks").any(), value: ctx.value.ifTask },
                   ...WorkLogLabelsFilterOptions(ctx.value.ifLabels),

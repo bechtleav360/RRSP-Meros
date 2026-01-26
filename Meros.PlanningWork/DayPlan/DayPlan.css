@@ -22,4 +22,10 @@
     z-index: 2;
 }
 
+.a-border-bottom-3 {
+    border-bottom-width: 3px !important;
+}
 
+.a-border-end-3 {
+    border-right-width: 3px !important;
+}

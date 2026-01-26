@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.EMMA;
 using Meros.Project;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
@@ -73,6 +74,40 @@ public class DayPlanController : ControllerBase
 
             tr.Commit();
         }
+    }
+
+    [HttpPost("api/planning/savePlansUser")]
+    public List<DayPlanEntity> SavePlansUser([FromBody, Required] SavePlansUserRequest request)
+    {
+        var minDate = request.plans.Min(a => a.Date);
+        var maxDate = request.plans.Max(a => a.Date);
+
+        var newPlan = request.plans.Where(a => a.CalculateReminingTime != a.AvailableTime && !a.DomainPlans.Any()).ToDictionary(p => p.Date);
+
+        var oldPlan = Database.Query<DayPlanEntity>()
+            .Where(p => p.User.Is(request.user) && minDate <= p.Date && p.Date <= maxDate)
+            .ToDictionary(a => a.Date);
+
+        using (Transaction tr = new Transaction())
+        {
+            Synchronizer.Synchronize(
+               newPlan,
+               oldPlan,
+                (d, np) => np.Execute(DayPlanOperation.Save),
+                (d, op) => op.Delete(DayPlanOperation.Delete),
+                (d, np, op) =>
+                {
+                    if (np.IsNew)
+                        op.Delete(DayPlanOperation.Delete);
+
+                    if (GraphExplorer.IsGraphModified(np))
+                        np.Execute(DayPlanOperation.Save);
+                });
+
+            tr.Commit();
+        }
+
+        return newPlan.Values.ToList();
     }
 
     [HttpPost("api/planning/exportPlansToExcel")]
