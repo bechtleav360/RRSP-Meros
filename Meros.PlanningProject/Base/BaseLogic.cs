@@ -50,6 +50,8 @@ public static class BaseLogic
 
         PlanningRoleGraph.Register();
 
+        DomainRoleLogic.RegisterModuleName(typeof(BaseLogic), () => PlanningRoleMessage.ProjectPlanning.NiceToString());
+
         DomainRoleLogic.RegisterDomain<ProjectTeamEntity>(pt => pt.Project);
         DomainRoleLogic.RegisterDomain<PlanningRoleEntity>(pr => pr.Project);
         DomainRoleLogic.RegisterDomain<DefaultWeeklyProjectPlanEntity>(pr => pr.Project);

@@ -1,3 +1,4 @@
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Meros.Protocol;
 using Signum.Authorization;
@@ -161,6 +162,7 @@ public static class InitiationRequestLogic
 
         WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
 
+        DomainRoleLogic.RegisterModuleName(typeof(InitiationRequestLogic), () => typeof(InitiationRequestEntity).NicePluralName());
         DomainRoleLogic.RegisterDomainByParent<InitiationRequestEntity>(ir => ir.ParentDomain!, compile: true);
         DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.FromDomain!, compile: true);
         DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, compile: true);

@@ -119,6 +119,7 @@ public static class FinancialsLogic
                 e.EMail,
             });
 
+        DomainRoleLogic.RegisterModuleName(typeof(FinancialsLogic), () => FinancialMessage.FinanceManagement.NiceToString());
         DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, compile: true);
         DomainRoleLogic.RegisterDomainByParentAndParentOfParent<RevenueEntity>(r => r.Project, compile: true, null);
         DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, compile: true, 

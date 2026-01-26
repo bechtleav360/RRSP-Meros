@@ -111,7 +111,7 @@ export namespace ProjectStatusReportMessage {
   export const AlternativeTextFor0IsNotSet: MessageKey = new MessageKey("ProjectStatusReportMessage", "AlternativeTextFor0IsNotSet");
   export const ProgressFromLast: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProgressFromLast");
   export const ReportTemplate: MessageKey = new MessageKey("ProjectStatusReportMessage", "ReportTemplate");
-  export const LastProjectStatusReport: MessageKey = new MessageKey("ProjectStatusReportMessage", "LastProjectStatusReport");
+  export const LastStatusReport: MessageKey = new MessageKey("ProjectStatusReportMessage", "LastStatusReport");
   export const FirstAssignATemplateToThisProject: MessageKey = new MessageKey("ProjectStatusReportMessage", "FirstAssignATemplateToThisProject");
   export const NoComment: MessageKey = new MessageKey("ProjectStatusReportMessage", "NoComment");
   export const Next: MessageKey = new MessageKey("ProjectStatusReportMessage", "Next");

@@ -76,7 +76,8 @@ public enum PSCMessage
     [Description("Id {0} in following rows is repeated. {1} ")]
     Id0InFollowingRowsIsRepeated1,
     Expand,
-    Collapse
+    Collapse,
+    MasterData
 }
 
 public class PSCConnection

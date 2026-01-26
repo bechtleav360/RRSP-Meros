@@ -178,6 +178,8 @@ public static class WorkPackageLogic
             }
         };
 
+
+        DomainRoleLogic.RegisterModuleName(typeof(WorkPackageLogic), () => typeof(ProjectWorkPackageEntity).NicePluralName());
         DomainRoleLogic.RegisterDomain<ProjectPlanEntity>(pp => pp.Project);
         DomainRoleLogic.RegisterDomain<PlanBaselineEntity>(pb => pb.ProjectPlan.Entity.Project);
         DomainRoleLogic.RegisterDomain<ProjectWorkPackageEntity>(wp => wp.ProjectPlan.Entity.Project);

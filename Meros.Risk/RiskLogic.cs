@@ -290,6 +290,7 @@ public static class RiskLogic
                 e.OnlyPercentTemplate
             });
 
+        DomainRoleLogic.RegisterModuleName(typeof(RiskLogic), () => RiskMessage.RiskManagement.NiceToString());
 
         DomainRoleLogic.RegisterDomain<RiskEntity>(r => r.Domain);
         DomainRoleLogic.RegisterDomain<RiskTemplateEntity>(rt => rt.Domain);

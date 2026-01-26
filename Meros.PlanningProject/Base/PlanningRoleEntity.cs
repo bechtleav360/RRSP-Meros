@@ -81,6 +81,7 @@ public enum PlanningRoleMessage
     _0IsCurrentlyEditable,
     [Description("{0} is currently viewable only")]
     _0IsCurrentlyViewableOnly,
+    ProjectPlanning,
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

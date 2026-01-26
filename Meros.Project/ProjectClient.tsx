@@ -339,19 +339,23 @@ export namespace ProjectClient {
     }
 
     export function validateProjectSecret(projectSecret: ProjectSecret): Promise<boolean> {
-      return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
+      return ajaxPost({ url: `/api/domains/validateProjectSecret` }, projectSecret);
     }
 
     export function getStakeholderEmailRecipients(lite: Lite<IDomainEntity>): Promise<StakeholderEmailRecipientsModel> {
-      return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${liteKey(lite)}` });
+      return ajaxGet({ url: `/api/domains/stakeholderEmailRecipients/${liteKey(lite)}` });
     }
 
     export function getTypesAndAccess(role: Lite<RoleEntity>, dl: DomainLevel): Promise<{ [name: string]: TypeAccessLevel } > {
-      return ajaxGet({ url: `/api/promt/getTypesAndAccess?${QueryString.stringify({ roleId: role.id, domainLevel: dl }) }` });
+      return ajaxGet({ url: `/api/domains/typesAndAccess?${QueryString.stringify({ roleId: role.id, domainLevel: dl }) }` });
+    }
+
+    export function moduleNames(): Promise<{ [name: string]: string }> {
+      return ajaxGet({ url: `/api/domains/moduleNames` });
     }
 
     export function getPropertyRoute(propertyRoute: PropertyRoute): Promise<PropertyRouteEntity | null> {
-      return ajaxGet({ url: "/api/promt/propertyRoute?" + QueryString.stringify({ typeName: propertyRoute.parent!.rootType!.name, propertyPath: propertyRoute.propertyPath() }) });
+      return ajaxGet({ url: "/api/domains/propertyRoute?" + QueryString.stringify({ typeName: propertyRoute.parent!.rootType!.name, propertyPath: propertyRoute.propertyPath() }) });
     }
   }
 

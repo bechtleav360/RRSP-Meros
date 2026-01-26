@@ -76,7 +76,7 @@ public static class StatusReportLogic
             .WithUniqueIndex(a => new { a.Domain, a.ReportDate })
             .WithUniqueIndex(a => new { a.Domain }, a => a.IsLast == true)
             .WithExpressionFrom((IDomainEntity prj) => prj.StatusReports())
-            .WithExpressionFrom((IDomainEntity m) => m.LastStatusReport())
+            .WithExpressionFrom((IDomainEntity m) => m.LastStatusReport(), () => ProjectStatusReportMessage.LastStatusReport.NiceToString())
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -169,6 +169,8 @@ public static class StatusReportLogic
                 e.Attachments.Add(new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, psr.GeneratedFile));
             },
         }.Register();
+
+        DomainRoleLogic.RegisterModuleName(typeof(StatusReportLogic), () => typeof(StatusReportEntity).NicePluralName());
 
         DomainRoleLogic.RegisterDomain<StatusReportEntity>(sr => sr.Domain, compile: true);
         DomainRoleLogic.RegisterDomain<StatusReportTemplateEntity>(srt => srt.Domain);

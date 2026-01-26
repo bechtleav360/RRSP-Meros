@@ -261,6 +261,8 @@ public static class ProtocolLogic
             ProtocolServer.Start(sb.WebServerBuilder);
         }
 
+        DomainRoleLogic.RegisterModuleName(typeof(ProtocolLogic), () => typeof(MeetingProtocolEntity).NicePluralName());
+
         DomainRoleLogic.RegisterDomain<ProtocolTemplateEntity>(pt => pt.Domain);
 
         DomainRoleLogic.RegisterDomain<MeetingProtocolEntity>(mp => mp.Domain);
