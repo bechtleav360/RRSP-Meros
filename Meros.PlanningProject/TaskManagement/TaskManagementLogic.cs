@@ -86,7 +86,7 @@ public static class TaskManagementLogic
                 if (task.Column != null)
                 {
                     var column = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == state);
-                    task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite() });
+                    task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite(), SetAsLastTask = true });
                     return;
                 }
 
