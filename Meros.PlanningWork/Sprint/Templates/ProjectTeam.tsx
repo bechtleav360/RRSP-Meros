@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, AutoLine, EntityStrip } from '@framework/Lines'
 import { SearchControl } from '../../../../Framework/Signum/React/Search';
 import { MemberEntity } from '../../../Meros.Project/Meros.Project';
-import { ProjectTeamEntity } from '../Meros.PlanningProject.Base';
+import { ProjectTeamEntity } from '../Meros.PlanningWork.Sprint';
 
 export default function ProjectTeam(p: { ctx: TypeContext<ProjectTeamEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

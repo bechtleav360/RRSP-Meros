@@ -79,6 +79,20 @@ public static class SprintLogic
                   e.Project
               });
 
+
+        sb.Include<ProjectTeamEntity>()
+            .WithSave(ProjectTeamOperation.Save)
+            .WithDelete(ProjectTeamOperation.Delete)
+            .WithUniqueIndex(e => new { e.Project, e.Name })
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Project
+            });
+
+        DomainRoleLogic.RegisterDomain<ProjectTeamEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<SprintWeekEntity>(sw => sw.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<SprintDayEntity>(sd => sd.Sprint.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
         DomainRoleLogic.RegisterDomain<ProjectTopicEntity>(pt => pt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);

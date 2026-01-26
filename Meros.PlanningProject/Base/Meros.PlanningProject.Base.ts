@@ -48,20 +48,6 @@ export namespace PlanningRoleOperation {
   export const Delete : Operations.DeleteSymbol<PlanningRoleEntity> = registerSymbol("Operation", "PlanningRoleOperation.Delete");
 }
 
-export const ProjectTeamEntity: Type<ProjectTeamEntity> = new Type<ProjectTeamEntity>("ProjectTeam");
-export interface ProjectTeamEntity extends Entities.Entity {
-  Type: "ProjectTeam";
-  project: Entities.Lite<Project.ProjectEntity>;
-  name: string;
-  color: string | null;
-  members: Entities.MList<Entities.Lite<Project.MemberEntity>>;
-}
-
-export namespace ProjectTeamOperation {
-  export const Save : Operations.ExecuteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Save");
-  export const Delete : Operations.DeleteSymbol<ProjectTeamEntity> = registerSymbol("Operation", "ProjectTeamOperation.Delete");
-}
-
 export const RoleUserEmbedded: Type<RoleUserEmbedded> = new Type<RoleUserEmbedded>("RoleUserEmbedded");
 export interface RoleUserEmbedded extends Entities.EmbeddedEntity {
   Type: "RoleUserEmbedded";
