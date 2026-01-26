@@ -10,6 +10,7 @@ import { TypeEntity } from '../../../Framework/Signum/React/Signum.Basics';
 import { ColorRadio } from '@extensions/Signum.Authorization/Rules/ColoredRadios';
 import { getTypeInfo } from '@framework/Reflection';
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
+import { Dic } from '@framework/Globals';
 
 export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -131,6 +132,8 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
     return false;
   }
 
+  var hasAdmin = Dic.getValues(types).some(t => t.accessLevels.includes("Admin"));
+
   return (
     <div>
       <div className="row">
@@ -155,9 +158,9 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
                     value={filter} onChange={e => setFilter(e.currentTarget.value.toLowerCase())} />
                 </div>
               </th>
-              <th style={{ textAlign: "center" }}>
+              {hasAdmin && <th style={{ textAlign: "center" }}>
                 {AccessLevel.niceToString("Admin")}
-              </th>
+              </th>}
               <th style={{ textAlign: "center" }}>
                 {AccessLevel.niceToString("Write")}
               </th>
@@ -173,9 +176,9 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
             {Object.values(types).map(t => t.typeEntity).filter(t => isMatch(t)).groupBy(t => t.namespace).orderBy(t => getModuleName(t.key)).map(gr => <>
               <AccessibleRow key={gr.key} className="table-secondary">
                 <td ><strong className='ms-1' title={gr.key}>{getModuleName(gr.key)}</strong></td>
-                <td style={{ textAlign: "center" }} >
+                {hasAdmin && <td style={{ textAlign: "center" }} >
                   {renderRadio(null, gr.key, AccessLevel.value('Admin'), "navy")}
-                </td>
+                </td>}
                 <td style={{ textAlign: "center" }} >
                   {renderRadio(null, gr.key, AccessLevel.value('Write'), "green")}
                 </td>
@@ -192,9 +195,9 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
                   <td style={{ paddingBottom: i == (gr.elements.length - 1) ? 50 : undefined }} >
                     <span className='ms-4' title={t.cleanName}>{ti.niceName}</span>
                   </td>
-                  <td style={{ textAlign: "center" }} >
+                  {hasAdmin && <td style={{ textAlign: "center" }} >
                     {renderRadio(t, null, AccessLevel.value('Admin'), "navy")}
-                  </td>
+                  </td> }
                   <td style={{ textAlign: "center" }} >
                     {renderRadio(t, null, AccessLevel.value('Write'), "green")}
                   </td>
@@ -205,7 +208,6 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
                     {renderRadio(t, null, TypeAllowedBasic.value("None"), "red")}
                   </td>
                 </AccessibleRow>
-                
               })}
             </>)}
           </tbody>

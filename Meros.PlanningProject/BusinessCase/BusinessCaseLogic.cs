@@ -68,8 +68,8 @@ public static class BusinessCaseLogic
 
         DomainRoleLogic.RegisterModuleName(typeof(BusinessCaseLogic), () => typeof(BusinessCaseEntity).NiceName());
         DomainRoleLogic.RegisterDomain<BusinessCaseEntity>(bc => bc.Domain);
-        DomainRoleLogic.RegisterDomain<ProjectBusinessCaseTemplateEntity>(bct => bct.Project);
-        DomainRoleLogic.RegisterDomain<ProjectCharterTemplateEntity>(ct => ct.Source);
+        DomainRoleLogic.RegisterDomain<ProjectBusinessCaseTemplateEntity>(bct => bct.Project, copyAccessFromType: typeof(BusinessCaseEntity));
+        DomainRoleLogic.RegisterDomain<ProjectCharterTemplateEntity>(ct => ct.Source, copyAccessFromType: typeof(CharterEntity));
     }
 
 

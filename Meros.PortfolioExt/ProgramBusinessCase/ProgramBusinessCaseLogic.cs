@@ -1,3 +1,4 @@
+using Meros.Project;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,5 +24,8 @@ public static class ProgramBusinessCaseLogic
                 e.Situation,
                 e.ProgramScope
             });
+
+        DomainRoleLogic.RegisterModuleName(typeof(ProgramBusinessCaseLogic), () => typeof(ProgramBusinessCaseEntity).NiceName());
+        DomainRoleLogic.RegisterDomain<ProgramBusinessCaseEntity>(a => a.Program, compile: true);
     }
 }

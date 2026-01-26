@@ -430,8 +430,8 @@ public static class TaskLogic
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
         TypeConditionLogic.Register(DomainCondition.Domain_Admin, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Admin) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Admin));
       
-        DomainRoleLogic.RegisterDomain<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, compile: true);
-        DomainRoleLogic.RegisterDomain<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, compile: true);
+        DomainRoleLogic.RegisterDomain<TaskTransitionEntity>(tt => tt.Task.Entity.Domain, compile: true, copyAccessFromType: typeof(TaskEntity));
+        DomainRoleLogic.RegisterDomain<TaskAssignedLogEntity>(a => a.Task.Entity.Domain, compile: true, copyAccessFromType: typeof(TaskEntity));
     }
 
     public static TaskEntity CreateTask(this ICreateTask e, 
