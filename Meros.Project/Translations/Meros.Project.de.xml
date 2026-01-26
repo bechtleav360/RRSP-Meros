@@ -78,7 +78,7 @@
   </Type>
   <Type Name="DomainRoleEntity" Description="Domänenrolle">
     <Member Name="Level" Description="Niveau" />
-    <Member Name="MinumumUserRole" Description="Minimale Benutzerrolle" />
+    <Member Name="MinimumUserRole" Description="Mindestnutzerrolle" />
     <Member Name="Name" Description="Name" />
     <Member Name="OnlyFor" Description="Nur für" />
     <Member Name="Types" Description="Typen" />
@@ -374,7 +374,9 @@
     <Member Name="PortfolioModuleIsOnlyUsableInPortfolioDomain" Description="Das Portfolio-Modul kann nur im Portfolio-Bereich verwendet werden" />
     <Member Name="ProgramModuleIsNotUsableInProjectDomain" Description="Programmmodul kann in der Projektdomäne nicht verwendet werden" />
     <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ProjectsCount" Description="Projekte zählen" />
     <Member Name="ResourcesAndBudget" Description="Ressourcen und Budget" />
+    <Member Name="RunningProjectsCount" Description="Laufende Projekte zählen" />
     <Member Name="Scope" Description="Umfang" />
     <Member Name="StartDate" Description="Startdatum" />
   </Type>

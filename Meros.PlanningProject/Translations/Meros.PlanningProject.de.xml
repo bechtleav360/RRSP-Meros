@@ -239,9 +239,6 @@
     <Member Name="Move" Description="Verschieben" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DomainRolePlanningMixin">
-    <Member Name="Planning" Description="Planung" />
-  </Type>
   <Type Name="EstimationSizeEntity" Description="Schätzungsgröße">
     <Member Name="Max" Description="Max" />
     <Member Name="Min" Description="Min" />
@@ -278,6 +275,7 @@
   </Type>
   <Type Name="GoalMessage">
     <Member Name="CompletedGoals" Description="Erreichte Ziele" />
+    <Member Name="CompletedGoalsCount" Description="Erreichte Ziele zählen" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="UpdatingByGoals" Description="Aktualisieren nach Zielen" />
   </Type>
