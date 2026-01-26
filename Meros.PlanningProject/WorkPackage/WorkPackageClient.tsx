@@ -64,11 +64,5 @@ export namespace WorkPackageClient {
       return ajaxPost({ url: `/api/wp/importFromExcel` }, model);
     }
   }
-
-  export interface JiraField{
-    id: string;
-    name: string;
-    custom: boolean;
-  }
 }
 
