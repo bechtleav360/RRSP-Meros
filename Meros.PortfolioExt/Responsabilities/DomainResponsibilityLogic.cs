@@ -75,7 +75,7 @@ public static class DomainResponsibilityLogic
         QueryAuthLogic.SetMaxAutomaticUpgrade(ReportingParentQuery.Programs, QueryAllowed.EmbeddedOnly);
         QueryAuthLogic.SetMaxAutomaticUpgrade(ReportingParentQuery.Portfolios, QueryAllowed.EmbeddedOnly);
 
-        DomainRoleLogic.RegisterModuleName(typeof(LessonsLearnedLogic), () => typeof(LessonsLearnedEntity).NicePluralName());
+        DomainRoleLogic.RegisterModuleName(typeof(DomainResponsibilityLogic), () => DomainResponsibilityMessage.Governance.NiceToString());
         DomainRoleLogic.RegisterDomain<DomainResponsibilityGroupEntity>(ir => ir.Domain);
         DomainRoleLogic.RegisterDomain<MemberResponsibilityEntity>(ir => ir.Member.Entity.Domain);
     }

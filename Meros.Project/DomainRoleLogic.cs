@@ -474,7 +474,7 @@ public static class DomainRoleLogic
                 select dqc.Key).ToList();
     }
 
-    static Dictionary<string, Func<string>> NamespaceNiceToString = new Dictionary<string, Func<string>>();
+    public static Dictionary<string, Func<string>> NamespaceNiceToString = new Dictionary<string, Func<string>>();
     
     public static void RegisterModuleName(Type type, Func<string> niceName)
     {
@@ -544,14 +544,13 @@ public class DomainRoleGraph : Graph<DomainRoleEntity>
             Execute = (e, _) => 
             {                 
                 var types = DomainRoleLogic.GetAccessLevels(e.MinimumUserRole, e.Level);
-                foreach (var item in e.Types)
-                {                    
-                    if (!types.Keys.Any(t => t.Equals(item.EntityType.ToType())))
-                        e.Types.Remove(item);
-                    var access = types[item.EntityType.ToType()];
-                    if (!access.Contains(item.AccessLevel))
-                        item.AccessLevel = access.Last();
-                }
+                e.Types.RemoveAll(dr => !types.Keys.Contains(dr.EntityType.ToType()));
+                e.Types.ForEach(dr =>
+                {
+                    var access = types[dr.EntityType.ToType()];
+                    if (!access.Contains(dr.AccessLevel))
+                        dr.AccessLevel = access.Last();
+                });
             },
         }.Register();
 

@@ -15,10 +15,15 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();
   const types = useAPI(() => ctx.value.level && ProjectClient.API.getTypesAndAccess(ctx.value.minimumUserRole, ctx.value.level), [ctx.value.minimumUserRole, ctx.value.level]);
+  const moduleNames = useAPI(() => ProjectClient.API.moduleNames(), []);
   const [filter, setFilter] = React.useState<string>("");
 
-  if (types === undefined)
+  if (types === undefined || moduleNames == null)
     return JavascriptMessage.loading.niceToString();
+
+  function getModuleName(namespace: string) {
+    return moduleNames![namespace] ?? namespace;
+  }
 
   const typesMap = Object.values(types).groupToMap(t => t.typeEntity.namespace, t => t.typeEntity);
 
@@ -54,7 +59,8 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
     if (!showRadio(type, nameSpace, access))
       return null;
 
-    return <ColorRadio
+    return (
+    <ColorRadio
       checked={nameSpace ? showNamespaceChecked(nameSpace, access) : (!item && access == 'None' ? true : item?.element.accessLevel == access)}
       title={niceName}
       color={color}
@@ -97,7 +103,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
         }
         else {
           if (item == null)
-            ctx.value.types.push(newMListElement(DomainRoleTypeEmbedded.New({ entityType: toLite(type as TypeEntity), accessLevel: access})));
+            ctx.value.types.push(newMListElement(DomainRoleTypeEmbedded.New({ entityType: toLite(type as TypeEntity), accessLevel: access })));
           else {
             item.element.accessLevel = access;
             item.element.modified = true;
@@ -107,13 +113,22 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
         ctx.value.modified = true;
         forceUpdate();
       }}
-    />;
+    />
+  );
   }
 
   function isMatch(t: TypeEntity) {
-    if (filter == null)
+    if (!filter)
       return true;
-    return t.namespace.toLowerCase().contains(filter) || getTypeInfo(t.cleanName).niceName?.toLowerCase().contains(filter);
+
+    if (t.namespace.toLowerCase().contains(filter) || getModuleName(t.namespace).toLowerCase().contains(filter))
+      return true;
+
+    var ti = getTypeInfo(t.cleanName);
+    if (ti.name.toLowerCase().contains(filter) || ti.niceName?.toLowerCase().contains(filter))
+      return true;
+
+    return false;
   }
 
   return (
@@ -155,9 +170,9 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
             </tr>
           </thead>
           <tbody>
-            {Object.values(types).map(t => t.typeEntity).filter(t => isMatch(t)).groupBy(t => t.namespace).map(gr => <>
+            {Object.values(types).map(t => t.typeEntity).filter(t => isMatch(t)).groupBy(t => t.namespace).orderBy(t => getModuleName(t.key)).map(gr => <>
               <AccessibleRow key={gr.key} className="table-secondary">
-                <td ><strong className='ms-1'>{gr.key.replace('Meros.', '')}</strong></td>
+                <td ><strong className='ms-1' title={gr.key}>{getModuleName(gr.key)}</strong></td>
                 <td style={{ textAlign: "center" }} >
                   {renderRadio(null, gr.key, AccessLevel.value('Admin'), "navy")}
                 </td>
@@ -171,11 +186,11 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
                   {renderRadio(null, gr.key, TypeAllowedBasic.value("None"), "red")}
                 </td>
               </AccessibleRow>
-              {gr.elements.orderBy(type => type.cleanName).map((t, i) => {
+              {gr.elements.orderBy(type => getTypeInfo(type.cleanName).niceName).map((t, i) => {
                 var ti = getTypeInfo(t.cleanName);
                 return <AccessibleRow key={t.namespace + "." + t.className} >
                   <td style={{ paddingBottom: i == (gr.elements.length - 1) ? 50 : undefined }} >
-                    <span className='ms-4'>{ti.niceName}</span>
+                    <span className='ms-4' title={t.cleanName}>{ti.niceName}</span>
                   </td>
                   <td style={{ textAlign: "center" }} >
                     {renderRadio(t, null, AccessLevel.value('Admin'), "navy")}

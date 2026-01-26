@@ -421,7 +421,9 @@ public static class TaskLogic
         if (sb.WebServerBuilder != null)
             DomainServer.Start(sb.WebServerBuilder);
 
-       
+
+        DomainRoleLogic.RegisterModuleName(typeof(TaskEntity), () => typeof(TaskEntity).NicePluralName());
+
         DomainRoleLogic.RegisterDomain<LabelEntity>(l => l.Domain, compile: true);
         DomainRoleLogic.RegisterDomain<TaskEntity>(t => t.Domain, compile: true);
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));

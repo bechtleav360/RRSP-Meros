@@ -170,6 +170,8 @@ public static class StatusReportLogic
             },
         }.Register();
 
+        DomainRoleLogic.RegisterModuleName(typeof(StatusReportLogic), () => typeof(StatusReportEntity).NicePluralName());
+
         DomainRoleLogic.RegisterDomain<StatusReportEntity>(sr => sr.Domain, compile: true);
         DomainRoleLogic.RegisterDomain<StatusReportTemplateEntity>(srt => srt.Domain);
         DomainRoleLogic.RegisterDomainByAutoParents<StatusReportEntity>(sr => sr.Domain, compile: true);

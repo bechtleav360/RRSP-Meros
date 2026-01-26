@@ -138,6 +138,8 @@ public static class StakeholderLogic
                 e.Template
             });
 
+        DomainRoleLogic.RegisterModuleName(typeof(StakeholderLogic), () => StakeholderMessage.StakeholderManagement.NiceToString());
+
         DomainRoleLogic.RegisterDomain<StakeholderEntity>(s => s.Domain);
         DomainRoleLogic.RegisterDomain<StakeholderLogEntity>(s => s.Stakeholder.Entity.Domain);
         DomainRoleLogic.RegisterDomain<StakeholderTemplateEntity>(s => s.Domain);

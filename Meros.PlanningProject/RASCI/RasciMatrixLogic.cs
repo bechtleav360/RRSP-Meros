@@ -77,6 +77,7 @@ public static class RasciMatrixLogic
                   e.Task
               });
 
+        DomainRoleLogic.RegisterModuleName(typeof(RASCIMatrixEntity), () => typeof(RASCIMatrixEntity).NiceName());
         DomainRoleLogic.RegisterDomain<RASCIMatrixEntity>(r => r.Domain);
         DomainRoleLogic.RegisterDomain<RASCIMatrixTaskEntity>(rt => rt.Parent!.Entity.Domain);
     }
