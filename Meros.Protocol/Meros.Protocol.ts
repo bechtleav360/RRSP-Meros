@@ -98,6 +98,10 @@ export interface MilestoneEntity extends Entities.Entity {
   order: number;
 }
 
+export namespace MilestoneMessage {
+  export const MilestonesCount: MessageKey = new MessageKey("MilestoneMessage", "MilestonesCount");
+}
+
 export namespace MilestoneOperation {
   export const Save : Operations.ExecuteSymbol<MilestoneEntity> = registerSymbol("Operation", "MilestoneOperation.Save");
   export const Delete : Operations.DeleteSymbol<MilestoneEntity> = registerSymbol("Operation", "MilestoneOperation.Delete");

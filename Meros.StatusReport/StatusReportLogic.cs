@@ -134,7 +134,7 @@ public static class StatusReportLogic
         QueryLogic.Expressions.Register((StatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
         QueryLogic.Expressions.Register((StatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
         QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.Progress(), ProjectStatusReportMessage.Progress);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Progress(), ProjectStatusReportMessage.Progress).Do(p => p.ForceFormat = "p");
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Budget(), ProjectStatusReportMessage.Budget).Do(p => p.ForceUnit = "€");
 
         AlertLogic.RegisterAlertType(StatusReportAlert.NewStatusReportIsCreated, StatusReportAlertMessage.NewStatusReportForTargetIsAvailable);

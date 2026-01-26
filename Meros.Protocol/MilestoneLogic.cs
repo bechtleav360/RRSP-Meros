@@ -10,6 +10,10 @@ public static class MilestoneLogic
     public static IQueryable<MilestoneEntity> Milestones(this IDomainEntity e) =>
         As.Expression(() => Database.Query<MilestoneEntity>().Where(a => a.Domain.Is(e)));
 
+    [AutoExpressionField]
+    public static string MilestonesCount(this IDomainEntity domain) =>
+        As.Expression(() => $"{domain.Milestones().Count(m => m.TargetDate <= Clock.Today)} / {domain.Milestones().Count()}");
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
@@ -27,6 +31,8 @@ public static class MilestoneLogic
             });
 
         MilestoneGraph.Register();
+
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.MilestonesCount(), MilestoneMessage.MilestonesCount);
 
         DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Domain, compile: true);
 

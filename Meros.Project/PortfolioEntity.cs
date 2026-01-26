@@ -126,7 +126,9 @@ public enum PortfolioMessage
     StartDate,
     EndDate,
     ActivePortfolios,
-    AllocatedBudget
+    AllocatedBudget,
+    ProjectsCount,
+    RunningProjectsCount
 }
 
 public class PortfolioLiteModel : ModelEntity

@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Protocol;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
@@ -26,6 +27,10 @@ public static class InitiationRequestLogic
     [AutoExpressionField]
     public static IQueryable<InitiationRequestEntity> IncomingInitiationRequests(this IDomainEntity e) =>
         As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.ParentDomain.Is(e)));
+
+    [AutoExpressionField]
+    public static string RunningProjectsCount(this ProgramEntity e) =>
+        As.Expression(() => $"{e.Projects().Where(p => p.Phase == ProjectPhase.Planning || p.Phase == ProjectPhase.Executing).Count()} / {e.IncomingInitiationRequests().Where(i => i.IsLast).Count()}");
 
     public static void Start(SchemaBuilder sb)
     {
@@ -92,6 +97,8 @@ public static class InitiationRequestLogic
         QueryLogic.Expressions.Register((IDomainEntity e) => e.IncomingInitiationRequests()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
         QueryLogic.Expressions.Register((IDomainEntity e) => e.MyLastInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
         QueryLogic.Expressions.Register((IDomainEntity e) => e.MyInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
+        
+        QueryLogic.Expressions.Register((ProgramEntity p) => p.RunningProjectsCount(), PortfolioMessage.RunningProjectsCount);
 
         QueryLogic.Queries.Register(InitiationRequestQuery.InitRequestParents, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
         {

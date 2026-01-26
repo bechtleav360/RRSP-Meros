@@ -30,3 +30,8 @@ public static class MilestoneOperation
     public static readonly ExecuteSymbol<MilestoneEntity> Save;
     public static readonly DeleteSymbol<MilestoneEntity> Delete;
 }
+
+public enum MilestoneMessage
+{
+    MilestonesCount
+}
