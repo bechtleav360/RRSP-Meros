@@ -11,18 +11,6 @@ public static class BaseLogic
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
-        sb.Include<ProjectTeamEntity>()
-            .WithSave(ProjectTeamOperation.Save)
-            .WithDelete(ProjectTeamOperation.Delete)
-            .WithUniqueIndex(e => new { e.Project, e.Name })
-            .WithQuery(() => e => new
-            {
-                Entity = e,
-                e.Id,
-                e.Name,
-                e.Project
-            });
-
         sb.Include<PlanningRoleEntity>()
             .WithQuery(() => e => new
             {
@@ -52,7 +40,6 @@ public static class BaseLogic
 
         DomainRoleLogic.RegisterModuleName(typeof(BaseLogic), () => PlanningRoleMessage.ProjectPlanning.NiceToString());
 
-        DomainRoleLogic.RegisterDomain<ProjectTeamEntity>(pt => pt.Project);
         DomainRoleLogic.RegisterDomain<PlanningRoleEntity>(pr => pr.Project);
         DomainRoleLogic.RegisterDomain<DefaultWeeklyProjectPlanEntity>(pr => pr.Project);
     }
