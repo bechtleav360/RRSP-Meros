@@ -2,7 +2,6 @@ import { RouteObject } from 'react-router'
 import { Navigator } from '../../../Framework/Signum/React/Navigator';
 import { ProtocolPointEntity, ProtocolPointTypeEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { AutoLine, FontAwesomeIcon } from '../../../Framework/Signum/React/Lines';
-import { ProtocolPointTypeTaskMixin } from '../Meros.PlanningProject.TaskManagement';
 import { useAPI } from '../../../Framework/Signum/React/Hooks';
 import { JavascriptMessage, getMixin } from '@framework/Signum.Entities';
 import { Finder } from '../../../Framework/Signum/React/Finder';
@@ -12,6 +11,7 @@ import { TasksClient } from '../../Meros.Tasks/TasksClient'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 import { ICreateTask } from '../../Meros.Project/Meros.Project';
 import { ProjectWorkPackageEntity } from '../WorkPackage/Meros.PlanningProject.WorkPackage';
+import { ProtocolPointTypeTaskMixin } from './Meros.PlanningProject.TaskManagement';
 
 export namespace TaskManagementClient {
 
