@@ -450,9 +450,7 @@ public static class DomainRoleLogic
     {
         public Implementations Implementations;
         public Func<DomainRoleEntity, TypeAllowedBasic> IsAllowed;
-        public bool ForUserAssetsOwner;
-
-        public PropertyRoute PropertyRouteDomain { get; internal set; }
+        public PropertyRoute PropertyRouteDomain;
     }
 
     public static HashSet<Type> DomainQueriesForOwner = new HashSet<Type>();
