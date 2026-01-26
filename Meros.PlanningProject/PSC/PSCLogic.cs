@@ -31,6 +31,8 @@ public static class PSCLogic
             PSCServer.Start(sb.WebServerBuilder);
         }
 
+
+        DomainRoleLogic.RegisterModuleName(typeof(PSCLogic), () => PSCMessage.MasterData.NiceToString());
         GoalLogic.Start(sb);
         RequirementLogic.Start(sb);
         AssumptionLogic.Start(sb);

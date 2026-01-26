@@ -310,6 +310,9 @@ public static class OrderLogic
 
         OrderPositionGraph.Register();
 
+
+        DomainRoleLogic.RegisterModuleName(typeof(OrderLogic), () => typeof(OrderProjectEntity).NicePluralName());
+
         DomainRoleLogic.RegisterDomains<OrderProjectEntity>(op => op.Domains, compile: true);
         DomainRoleLogic.RegisterDomains<OrderPositionEntity>(op => op.Order.Entity.Domains, getDomainsFunc: op => op.Order.RetrieveFromCache().Domains);
         DomainRoleLogic.RegisterDomains<OrderTimeCategoryEntity>(otc => otc.Order.Entity.Domains, getDomainsFunc: otc => otc.Order.RetrieveFromCache().Domains);

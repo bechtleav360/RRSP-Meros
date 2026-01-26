@@ -315,7 +315,7 @@ public enum ProjectStatusReportMessage
     AlternativeTextFor0IsNotSet,
     ProgressFromLast,
     ReportTemplate,
-    LastProjectStatusReport,
+    LastStatusReport,
     FirstAssignATemplateToThisProject,
     NoComment,
     Next,

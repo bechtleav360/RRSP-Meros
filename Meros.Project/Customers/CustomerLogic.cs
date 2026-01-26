@@ -57,8 +57,6 @@ public static class CustomerLogic
          group c by g into gr
          select KeyValuePair.Create(gr.Key.ToLite(), gr.ToReadOnly())).ToFrozenDictionaryEx(),
              new InvalidateWith(typeof(CustomerEntity)));
-
-
     }
 }
 

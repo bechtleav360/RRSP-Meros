@@ -474,6 +474,13 @@ public static class DomainRoleLogic
                 select dqc.Key).ToList();
     }
 
+    static Dictionary<string, Func<string>> NamespaceNiceToString = new Dictionary<string, Func<string>>();
+    
+    public static void RegisterModuleName(Type type, Func<string> niceName)
+    {
+        NamespaceNiceToString.Add(type.Namespace!, niceName);
+    }
+
     public static void RegisterDomain<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool compile = false, PropertyRoute? overridePr = null,
         Func<T, Lite<IDomainEntity>>? getDomainFunc = null)
         where T : Entity

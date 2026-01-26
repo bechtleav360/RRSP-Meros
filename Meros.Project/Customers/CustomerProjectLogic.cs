@@ -83,6 +83,8 @@ public static class CustomerProjectLogic
 
         });
 
+        DomainRoleLogic.RegisterModuleName(typeof(CustomerProjectLogic), () => typeof(CustomerEntity).NicePluralName());
+
         DomainRoleLogic.RegisterDomain<CustomerDomainEntity>(cp => cp.Domain, compile: true);
         DomainRoleLogic.RegisterDomains<CustomerEntity>(c => c.Domains().Select(a => a.ToLite()), overridePr: PropertyRoute.Construct((CustomerDomainEntity p) => p.Domain), getDomainsFunc: c => c.ToLite().GetDomains());
 
