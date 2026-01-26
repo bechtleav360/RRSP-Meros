@@ -1,12 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
-  <Type Name="CapacityRoleEntity" Description="Rolle Kapazität" PluralDescription="Rollen der Kapazität">
-    <Member Name="Name" Description="Name" />
-  </Type>
-  <Type Name="CapacityRoleOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
   <Type Name="DocumentSensitivity" Description="Sensibilität von Dokumenten">
     <Member Name="Basic" Description="Grundlegend" />
     <Member Name="High" Description="Hoch" />
@@ -44,6 +37,7 @@
     <Member Name="AGB" Description="AGB" />
     <Member Name="AppropriateDecisionMakingBody" Description="Angemessenes Entscheidungsgremium" />
     <Member Name="ConsolidatesProjectReportsFor0" Description="Konsolidiert Projektberichte für {0}" />
+    <Member Name="Governance" Description="Governance" />
     <Member Name="GroupSelection" Description="Gruppenauswahl" />
     <Member Name="Level" Description="Ebene" />
     <Member Name="LevelShouldNotBeManagementLevel" Description="Ebene sollte nicht die Geschäftsleitungsebene sein" />
@@ -61,11 +55,6 @@
   <Type Name="DomainResponsibilityOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="DomainRolePortfolioExtMixin">
-    <Member Name="Composition" Description="Zusammensetzung" />
-    <Member Name="Definition" Description="Definition" />
-    <Member Name="Realisation" Description="Verwirklichung" />
   </Type>
   <Type Name="EvaluationValue" Description="Bewertungswert">
     <Member Name="High" Description="Hoch" />
@@ -218,44 +207,6 @@
   <Type Name="MemberResponsibilityOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="PlannedBudgetEntity" Description="geplante Budget" PluralDescription="Geplante Budgets" Gender="n">
-    <Member Name="BudgetAmount" Description="Betrag des Budgets" />
-    <Member Name="Domain" Description="Domäne" />
-    <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="StartDate" Description="Startdatum" />
-  </Type>
-  <Type Name="PlannedBudgetMessage">
-    <Member Name="Allocated" Description="Zugewiesen" />
-    <Member Name="Budget" Description="Budget" />
-    <Member Name="CurrentBudget" Description="Aktueller Budget" />
-  </Type>
-  <Type Name="PlannedBudgetOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="PlannedCapacityEntity" Description="Geplante Kapazität">
-    <Member Name="CapacityAmount" Description="Kapazitätsbetrag" />
-    <Member Name="Domain" Description="Domäne" />
-    <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="Parent" Description="Elternteil" />
-    <Member Name="Role" Description="Rolle" />
-    <Member Name="StartDate" Description="Startdatum" />
-  </Type>
-  <Type Name="PlannedCapacityLiteModel" Description="Geplante Kapazität lite">
-    <Member Name="Role" Description="Rolle" />
-    <Member Name="Source" Description="Quelle" />
-  </Type>
-  <Type Name="PlannedCapacityMessage">
-    <Member Name="Allocated" Description="Zugewiesen" />
-    <Member Name="TheParentDoesNotHaveAnyPlannedCapacity" Description="Der Elternteil hat keine geplante Kapazität" />
-  </Type>
-  <Type Name="PlannedCapacityOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="PlanningRolePlannedCapacityMixin">
-    <Member Name="Capacity" Description="Kapazität" />
   </Type>
   <Type Name="PortfolioDimensionScoreEmbedded" Description="Punktzahl der Portfolio-Dimension">
     <Member Name="Dimension" Description="Dimension" />
