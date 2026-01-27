@@ -68,7 +68,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DomainReportingParentEntity" Description="übergeordnete Bereich für die Berichterstattung" PluralDescription="Übergeordnete Bereiche" Gender="m">
+  <Type Name="DomainReportingParentEntity" Description="Domänen-Berichterstattung übergeordnete Ebene" PluralDescription="Domänen-Berichterstattung übergeordnete Ebene" Gender="m">
     <Member Name="Child" Description="Kind" />
     <Member Name="Parent" Description="Elternteil" />
   </Type>

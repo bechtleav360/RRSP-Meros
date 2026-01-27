@@ -22,7 +22,7 @@
     <Member Name="OnlyOneMember" Description="Nur ein Mitglied" />
     <Member Name="ShortName" Description="Kurzname" />
   </Type>
-  <Type Name="DomainResponsibilityGroupEntity" Description="Domänenverantwortungsgruppe" PluralDescription="Domänenverantwortlichkeitsgruppen">
+  <Type Name="DomainResponsibilityGroupEntity" Description="Domänenverantwortungsgruppe" PluralDescription="Domänenverantwortungsgruppe">
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Name" Description="Name" />
   </Type>
