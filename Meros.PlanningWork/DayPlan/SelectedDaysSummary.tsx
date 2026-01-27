@@ -3,11 +3,13 @@ import { DateTime } from 'luxon';
 import { PlanningBar, createPlanningDataFromArray } from './PlanningBar';
 import { Options } from './UserPlanningPage';
 import { getToString,
-liteKey, Lite } from '@framework/Signum.Entities';
+liteKey, Lite, EntityControlMessage } from '@framework/Signum.Entities';
 import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { DayPlanClient } from './DayPlanClient';
 import { Button } from 'react-bootstrap';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 interface SelectedDaysSummaryProps {
   selectedDates: Set<string>;
@@ -56,6 +58,23 @@ const selectedDayPlans = React.useMemo(() => {
     });
   };
 
+  const handleDeleteOpenForWork = () => {
+    if (!selectedDayPlans || !user) return;
+
+    const updatedPlans = selectedDayPlans.map(dp => ({
+      ...dp,
+      openForWorkTime: 0,
+      modified: true
+    }));
+
+    DayPlanClient.API.savePlansUser({
+      user: user,
+      plans: updatedPlans
+    }).then(responsePlans => {
+      onDayPlansUpdated(responsePlans);
+    });
+  };
+
   return (
     <>
       <div className="mb-3">
@@ -85,6 +104,7 @@ const selectedDayPlans = React.useMemo(() => {
                 title="Open for Work"
                 hours={selectedPlanningData.totalOpenForWork}
                 totalAvailableTime={selectedPlanningData.totalAvailableTime}
+                onDelete={handleDeleteOpenForWork}
               />
             )}
             {selectedPlanningData.totalRemaining > 0 && (
@@ -122,35 +142,41 @@ const selectedDayPlans = React.useMemo(() => {
 }
 
 interface SelectedDaysItemProps {
-    color: string;
-    title: string;
-    hours: number;
-    totalAvailableTime: number;
-    showBorder?: boolean;
-  }
+  color: string;
+  title: string;
+  hours: number;
+  totalAvailableTime: number;
+  showBorder?: boolean;
+  onDelete?: () => void;
+}
 
-  export function SelectedDaysItem({ color, title, hours, totalAvailableTime, showBorder }: SelectedDaysItemProps): React.JSX.Element {
-    const percentage = (hours / totalAvailableTime) * 100;
+export function SelectedDaysItem({ color, title, hours, totalAvailableTime, showBorder, onDelete }: SelectedDaysItemProps): React.JSX.Element {
+  const percentage = (hours / totalAvailableTime) * 100;
 
-    return (
-      <div className="d-flex align-items-center mb-2">
-        <div 
-          style={{
-            width: '16px',
-            height: '16px',
-            borderRadius: '50%',
-            backgroundColor: color,
-            border: showBorder ? '1px solid var(--bs-border-color)' : undefined,
-            marginRight: '8px',
-            flexShrink: 0
-          }}
-        />
-        <div className="flex-grow-1">
-          <div>{title}</div>
-          <div className="text-muted small">
-            {hours.toFixed(2)}h ({percentage.toFixed(1)}%)
-          </div>
+  return (
+    <div className="d-flex align-items-center mb-2">
+      <div 
+        style={{
+          width: '16px',
+          height: '16px',
+          borderRadius: '50%',
+          backgroundColor: color,
+          border: showBorder ? '1px solid var(--bs-border-color)' : undefined,
+          marginRight: '8px',
+          flexShrink: 0
+        }}
+      />
+      <div className="flex-grow-1">
+        <div>{title}</div>
+        <div className="text-muted small">
+          {hours.toFixed(2)}h ({percentage.toFixed(1)}%)
         </div>
       </div>
-    );
-  }
+      {onDelete && (
+        <LinkButton title={EntityControlMessage.Remove.niceToString()} onClick={onDelete}>
+          <FontAwesomeIcon icon="trash" />
+        </LinkButton>
+        )}
+    </div>
+  );
+}

@@ -90,7 +90,7 @@ export default function UserPlanningPage(): React.JSX.Element {
 
     const realDayPlans = dayPlans.toObject(a => a.date);
 
-    return days.toObject(d => d, d => realDayPlans[d] ?? DayPlanEntity.New({ date: d, availableTime: availableTime!, remainingTime: availableTime! }));
+    return days.toObject(d => d, d => realDayPlans[d] ?? DayPlanEntity.New({ date: d, availableTime: availableTime!, remainingTime: availableTime!, user: model.user }));
 
   }, [dayPlans, days, availableTime]);
 
