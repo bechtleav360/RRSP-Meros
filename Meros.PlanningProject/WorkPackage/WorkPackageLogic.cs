@@ -167,6 +167,10 @@ public static class WorkPackageLogic
         }.Register();
 
         Schema.Current.EntityEvents<MilestoneEntity>().Saved += (e, args) => {
+            if(Transaction.UserData.TryGetValue("UpdateByWP", out var id) && id.ToString() == e.Id.ToString())
+                return;
+
+            Transaction.UserData["UpdateByMilestone"] = e.Id.ToString();
             var list = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Milestone.Is(e)).ToList();
             foreach (var wp in list)
             {
@@ -174,6 +178,7 @@ public static class WorkPackageLogic
                 wp.EndDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
                 wp.Title = e.Name;
                 wp.Description = e.Description;
+                wp.Progress = e.Progress;
                 wp.Execute(ProjectWorkPackageOperation.Save);
             }
         };
@@ -447,6 +452,14 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     {
                         ApplyDateChangeToRelatedWorkPackages(e);
                     }
+                }
+
+                if(e.Milestone != null && e.Progress != oldData?.Progress && !(Transaction.UserData.TryGetValue("UpdateByMilestone", out var id) && id.ToString() == e.Milestone.Id.ToString()))
+                {
+                    Transaction.UserData["UpdateByWP"] = e.Milestone.Id.ToString();
+                    var m = e.Milestone.Retrieve();
+                    m.Progress = e.Progress;
+                    m.Execute(MilestoneOperation.Save);
                 }
 
                 PSCServer.AddProjectPlan(e.ProjectPlan);

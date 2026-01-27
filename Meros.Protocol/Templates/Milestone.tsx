@@ -13,6 +13,7 @@ export default function Milestone(p: { ctx: TypeContext<MilestoneEntity> }): Rea
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(m => m.domain)} readOnly />
           <TextBoxLine ctx={ctx.subCtx(m => m.name)} /> 
+          <AutoLine ctx={ctx.subCtx(m => m.progress)} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(m => m.targetDate)} />

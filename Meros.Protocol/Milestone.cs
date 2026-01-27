@@ -20,6 +20,9 @@ public class MilestoneEntity : Entity, ICanBeOrdered
 
     public int Order { get; set; }
 
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal Progress { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Name} {TargetDate}");
 }
