@@ -122,10 +122,8 @@ public static class FinancialsLogic
         DomainRoleLogic.RegisterModuleName(typeof(FinancialsLogic), () => FinancialMessage.FinanceManagement.NiceToString());
         DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, compile: true);
         DomainRoleLogic.RegisterDomainByParentAndParentOfParent<RevenueEntity>(r => r.Project, compile: true, null);
-        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, compile: true, 
-            getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
-        DomainRoleLogic.RegisterDomainByParentAndParentOfParent<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, compile: true,
-            getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
+        DomainRoleLogic.RegisterDomain<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, compile: true, getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
+        DomainRoleLogic.RegisterDomainByParentAndParentOfParent<ExpenditureEntity>(rt => rt.Revenue.Entity.Project, compile: true, getDomainFunc: e => ((RevenueLiteModel)e.Revenue.Model!).Project);
         QueryLogic.Expressions.Register((PortfolioEntity p) => p.TotalRevenues(), FinancialMessage.TotalRevenue).Do(p => p.ForceUnit = "€");
         QueryLogic.Expressions.Register((PortfolioEntity p) => p.TotalExpenditures(), FinancialMessage.TotalExpenditure).Do(p => p.ForceUnit = "€");
         QueryLogic.Expressions.Register((PortfolioEntity p) => p.TotalAvailable(), FinancialMessage.TotalAvailable).Do(p => p.ForceUnit = "€");

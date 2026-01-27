@@ -331,6 +331,8 @@ public static class DomainRoleLogic
                 e => ((AccessLevel?)getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T))) != null ||
                     ((AccessLevel?)getDomain.Evaluate(e).Entity.Parent()!.Entity.Parent()!.Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T))) != null);
         }
+
+        domainQueryContext.GetOrThrow(typeof(T)).WithParents = true;
     }
 
     public static void RegisterDomainByChildren<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool compile) where T : Entity
@@ -419,28 +421,42 @@ public static class DomainRoleLogic
             _ => throw new UnexpectedValueException(level)
         };
 
-        var types = (from dqc in domainQueryContext
-                     where dqc.Value.Implementations.Types.Contains(type)
-                     where dqc.Value.CopyAccessFromType == null
-                     select dqc.Key).ToList();
 
-        var result = types.ToDictionary(t => t, t =>
-        {
-            var allowed = TypeAuthLogic.GetAllowed(role, t);
+        var parentResult = (from dqc in domainQueryContext
+                            where dqc.Value.WithParents && level is DomainLevel.Program or DomainLevel.Portfolio
+                            select dqc.Key).ToDictionary(t => t, t =>
+                            {
+                                var allowed = TypeAuthLogic.GetAllowed(role, t);
 
-            return allowed.ConditionRules
-            .Select(a => a.TypeConditions.Only())
-            .NotNull()
-            .Select(c =>
-                c.Is(DomainCondition.Domain_Read) ? AccessLevel.Read :
-                c.Is(DomainCondition.Domain_Write) ? AccessLevel.Write :
-                c.Is(DomainCondition.Domain_Admin) ? AccessLevel.Admin :
-                 (AccessLevel?)null
-            ).NotNull().ToList();
+                                return allowed.ConditionRules
+                                .Select(a => a.TypeConditions.Only())
+                                .NotNull()
+                                .Select(c =>
+                                    c.Is(DomainCondition.ByParentDomain) ? AccessLevel.Read :
+                                        (AccessLevel?)null
+                                ).NotNull().ToList();
+                            });
 
-        });
+        var directResult = (from dqc in domainQueryContext
+                            where dqc.Value.Implementations.Types.Contains(type)
+                            where dqc.Value.CopyAccessFromType == null
+                            select dqc.Key).ToDictionary(t => t, t =>
+                            {
+                                var allowed = TypeAuthLogic.GetAllowed(role, t);
 
-        return result;
+                                return allowed.ConditionRules
+                                .Select(a => a.TypeConditions.Only())
+                                .NotNull()
+                                .Select(c =>
+                                    c.Is(DomainCondition.Domain_Read) ? AccessLevel.Read :
+                                    c.Is(DomainCondition.Domain_Write) ? AccessLevel.Write :
+                                    c.Is(DomainCondition.Domain_Admin) ? AccessLevel.Admin :
+                                        (AccessLevel?)null
+                                ).NotNull().ToList();
+
+                            });
+
+        return directResult.OuterJoinDictionaryCC(parentResult, (t, listA, listB) => listA.EmptyIfNull().Concat(listB.EmptyIfNull()).Distinct().ToList());
     }
 
     class DomainQueryContext
@@ -449,6 +465,8 @@ public static class DomainRoleLogic
         public Func<DomainRoleEntity, TypeAllowedBasic> IsAllowed;
         public PropertyRoute PropertyRouteDomain;
         public Type? CopyAccessFromType;
+
+        public bool WithParents;
     }
 
     public static HashSet<Type> DomainQueriesForOwner = new HashSet<Type>();

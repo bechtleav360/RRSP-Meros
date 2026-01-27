@@ -16,7 +16,6 @@
   </Type>
   <Type Name="DomainRoleStatusReportMixin">
     <Member Name="AlertForNewChildStatusReport" Description="Benachrichtigung für den Status eines neuen Kindes" />
-    <Member Name="StatusReport" Description="Statusbericht" />
   </Type>
   <Type Name="DomainStatusReportMixin">
     <Member Name="StatusReportEmailTemplate" Description="Statusbericht-E-Mail-Vorlage" />
@@ -69,8 +68,8 @@
     <Member Name="InvalidPresentationFormat" Description="Ungültiges Präsentationsformat" />
     <Member Name="KeyIndicator" Description="Schlüsselindikator" />
     <Member Name="KeyProjectIndicators" Description="Wichtige Projektindikatoren" />
-    <Member Name="LastProjectStatusReport" Description="Letzter Projektstatusbericht" />
     <Member Name="LastReportDate0" Description="(Letztes Berichtsdatum {0})" />
+    <Member Name="LastStatusReport" Description="Letzter Statusbericht" />
     <Member Name="Next" Description="Nächster" />
     <Member Name="NoComment" Description="kein Kommentar" />
     <Member Name="NoReportFound" Description="Kein Bericht gefunden" />

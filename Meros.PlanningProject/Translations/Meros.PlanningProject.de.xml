@@ -393,6 +393,7 @@
     <Member Name="_0IsCurrentlyEditable" Description="{0} ist derzeit bearbeitbar" />
     <Member Name="_0IsCurrentlyViewableOnly" Description="{0} ist derzeit nur einsehbar" />
     <Member Name="AllocatedCapacityOverwritesCapacityPerWeek" Description="Zugewiesene Kapazität überschreibt Kapazität pro Woche" />
+    <Member Name="ProjectPlanning" Description="Projektplanung" />
     <Member Name="RequiresAtLeast0Persons" Description="Benötigt mindestens {0} Personen" />
   </Type>
   <Type Name="PlanningRoleOperation">
@@ -463,16 +464,6 @@
   </Type>
   <Type Name="ProjectPlanOperation">
     <Member Name="Create" Description="Erstellen" />
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="ProjectTeamEntity" Description="Projektteam" PluralDescription="Projektteams" Gender="n">
-    <Member Name="Color" Description="Farbe" />
-    <Member Name="Members" Description="Mitglieder" />
-    <Member Name="Name" Description="Name" />
-    <Member Name="Project" Description="Projekt" />
-  </Type>
-  <Type Name="ProjectTeamOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -562,6 +553,7 @@
     <Member Name="ImportFromExcel" Description="Import aus Excel" />
     <Member Name="ImportFromServiceTemplate" Description="Aus Servicevorlage importieren" />
     <Member Name="InsertSibling" Description="Geschwistermodell einfügen" />
+    <Member Name="MasterData" Description="Stammdaten" />
     <Member Name="ParentOf0NotFound" Description="Elternteil von {0} nicht gefunden" />
     <Member Name="PleaseConfirmYouWantToDeleteNode0WithAllSubNodes" Description="Bitte bestätigen Sie, dass Sie den Knoten {0} mit allen Unterknoten löschen möchten." />
     <Member Name="PreviousNodeOf0NotFound" Description="Vorheriger Knoten von {0} nicht gefunden" />
