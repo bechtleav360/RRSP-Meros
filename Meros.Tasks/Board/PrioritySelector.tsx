@@ -42,7 +42,7 @@ export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelecto
         {priority == null ? <FontAwesomeIcon aria-hidden={true} icon={"circle"} className="prio-icon" /> : <PrioIcon prio={priority} />}
       </LinkButton>
       {contextMenu &&
-        <ContextMenu position={contextMenu!} onHide={handleOnHide} alignRight>
+        <ContextMenu position={contextMenu!} onHide={handleOnHide} alignRight itemsCount={TaskPriority.values().length}>
           <Dropdown.Item onClick={e => { e.stopPropagation(); onChange(null); }}>
             <FontAwesomeIcon aria-hidden={true} icon={"circle"} className="prio-icon prio-icon-none" /> {BoardMessage.None.niceToString()}
           </Dropdown.Item>

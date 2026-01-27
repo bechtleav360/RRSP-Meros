@@ -42,7 +42,7 @@ export function UserSelector({ user, onChange, users, onOpen }: UserSelectorProp
         {user == null ? <FontAwesomeIcon aria-hidden={true} icon="circle-user" /> : <SmallProfilePhoto user={user} />}
       </LinkButton>
       {contextMenu &&
-        <ContextMenu position={contextMenu!} onHide={handleOnHide}>
+        <ContextMenu position={contextMenu!} onHide={handleOnHide} itemsCount={users?.length ?? 0}>
           <Dropdown.Item onClick={e => { e.stopPropagation(); onChange(undefined); }}><FontAwesomeIcon aria-hidden={true} icon="circle-user" className="user-circle-none" style={{ fontSize: "22px", verticalAlign: "-5px" }} /> {BoardMessage.NoOne.niceToString()}</Dropdown.Item>
           {users && users.map(u => <Dropdown.Item key={u.id} onClick={e => { e.stopPropagation(); onChange(u); }}>
             <span className="d-flex align-items-center"> <SmallProfilePhoto user={u} /> &nbsp;{getToString(u)}</span></Dropdown.Item>)}
