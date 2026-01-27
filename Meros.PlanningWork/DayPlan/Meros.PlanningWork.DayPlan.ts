@@ -100,6 +100,7 @@ export namespace ResourcePlanMessage {
   export const OnTrack: MessageKey = new MessageKey("ResourcePlanMessage", "OnTrack");
   export const Previous: MessageKey = new MessageKey("ResourcePlanMessage", "Previous");
   export const Next: MessageKey = new MessageKey("ResourcePlanMessage", "Next");
+  export const OpenForWork: MessageKey = new MessageKey("ResourcePlanMessage", "OpenForWork");
 }
 
 export const ResourcePlanModel: Type<ResourcePlanModel> = new Type<ResourcePlanModel>("ResourcePlanModel");

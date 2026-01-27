@@ -216,6 +216,7 @@ public enum ResourcePlanMessage
     OnTrack,
     Previous,
     Next,
+    OpenForWork,
 }
 
 

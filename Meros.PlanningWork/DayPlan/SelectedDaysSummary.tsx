@@ -3,13 +3,16 @@ import { DateTime } from 'luxon';
 import { PlanningBar, createPlanningDataFromArray } from './PlanningBar';
 import { Options } from './UserPlanningPage';
 import { getToString,
-liteKey, Lite, EntityControlMessage } from '@framework/Signum.Entities';
+liteKey, Lite, EntityControlMessage, OperationMessage } from '@framework/Signum.Entities';
 import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { DayPlanClient } from './DayPlanClient';
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { IDomainEntity } from '../../Meros.Project/Meros.Project';
+import { AbsenceTimeEntity, AbsenceTimeMessage } from '../Absence/Meros.PlanningWork.Absence';
+import { Navigator } from '@framework/Navigator';
 
 interface SelectedDaysSummaryProps {
   selectedDates: Set<string>;
@@ -75,6 +78,45 @@ const selectedDayPlans = React.useMemo(() => {
     });
   };
 
+  const handleDeleteDomain = (domain: Lite<IDomainEntity>) => {
+    if (!selectedDayPlans || !user) return;
+
+    const domainKey = liteKey(domain);
+    const updatedPlans = selectedDayPlans.map(dp => ({
+      ...dp,
+      domainPlans: dp.domainPlans.filter(plan => liteKey(plan.element.domain) !== domainKey),
+      modified: true
+    }));
+
+    DayPlanClient.API.savePlansUser({
+      user: user,
+      plans: updatedPlans
+    }).then(responsePlans => {
+      onDayPlansUpdated(responsePlans);
+    });
+  };
+
+  const minMax = React.useMemo(() => {
+    if (selectedDates.size === 0) return null;
+    const dates = Array.from(selectedDates).map(d => DateTime.fromISO(d));
+    return {
+      min: dates.min(),
+      max: dates.max()
+    };
+  }, [selectedDates]);
+
+  const handleCreateAbsence = () => {
+    if (!user) return;
+
+    var dates = Array.from(selectedDates).map(d => DateTime.fromISO(d));
+
+    Navigator.view(AbsenceTimeEntity.New({
+      user: user,
+      startDate: minMax?.min?.toISODate()!,
+      endDate: minMax?.max?.toISODate()!,
+    }));
+  };
+
   return (
     <>
       <div className="mb-3">
@@ -94,6 +136,7 @@ const selectedDayPlans = React.useMemo(() => {
                   color={color}
                   title={getToString(entry.domain)}
                   hours={entry.totalTime}
+                  onDelete={() => handleDeleteDomain(entry.domain)}
                   totalAvailableTime={selectedPlanningData.totalAvailableTime}
                 />
               );
@@ -125,15 +168,26 @@ const selectedDayPlans = React.useMemo(() => {
               />
             )}
           </div>
-          <div className="mt-3">
-            <Button 
-              variant="primary" 
-              onClick={handleOpenForWork}
-              disabled={!selectedDayPlans || selectedDayPlans.length === 0 || !user || selectedPlanningData?.totalRemaining === 0}
-              className="w-100"
-            >
-              Open for Work
-            </Button>
+
+          <div className="row mt-4">
+            <div className="col-sm-6">
+              <Button
+                variant="primary"
+                onClick={handleOpenForWork}
+                disabled={!selectedDayPlans || selectedDayPlans.length === 0 || !user || selectedPlanningData?.totalRemaining === 0}
+                className="w-100">
+                 {DayPlanEntity.nicePropertyName(a => a.openForWorkTime)}
+              </Button>
+            </div>
+            <div className="col-sm-6">
+              <Button
+                variant="secondary"
+                onClick={handleCreateAbsence}
+                disabled={!user || !minMax || !minMax.min || !minMax.max || minMax.max.diff(minMax.min, "days").days != selectedDates.size}
+                className="w-100">
+                <FontAwesomeIcon icon="plus" /> {OperationMessage.Create0.niceToString(AbsenceTimeEntity.niceName())}
+              </Button>
+            </div>
           </div>
         </div>
       )}
@@ -173,8 +227,8 @@ export function SelectedDaysItem({ color, title, hours, totalAvailableTime, show
         </div>
       </div>
       {onDelete && (
-        <LinkButton title={EntityControlMessage.Remove.niceToString()} onClick={onDelete}>
-          <FontAwesomeIcon icon="trash" />
+        <LinkButton title={EntityControlMessage.Remove.niceToString()} className="sf-line-button sf-remove" onClick={onDelete}>
+          <FontAwesomeIcon icon="trash-alt" />
         </LinkButton>
         )}
     </div>
