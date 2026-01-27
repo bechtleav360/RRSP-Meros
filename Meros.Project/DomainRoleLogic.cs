@@ -159,7 +159,8 @@ public static class DomainRoleLogic
             if (dqc == null)
                 return null;
 
-            if (!dqc.Implementations.Types.Contains(domainType))
+            if (!dqc.Implementations.Types.Contains(domainType) && 
+                !(dqc.WithParents && (domainType == typeof(ProgramEntity) || domainType == typeof(PortfolioEntity))))
                 return null;
 
             var ta = TypeAuthLogic.GetAllowed(entityType);
@@ -271,6 +272,8 @@ public static class DomainRoleLogic
         {
             TypeConditionLogic.Register<T>(DomainCondition.ByParentDomain, e => ((AccessLevel?)getParent.Evaluate(e).Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T))) != null);
         }
+
+        domainQueryContext.GetOrThrow(typeof(T)).WithParents = true;
     }
 
     public static void RegisterDomainByAutoParents<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool compile)
@@ -301,6 +304,8 @@ public static class DomainRoleLogic
                 e => ((AccessLevel?)getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T))) != null ||
                     getDomain.Evaluate(e).Entity.ReportingParents().Any(rp => ((AccessLevel?)rp!.Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T))) != null));
         }
+
+        domainQueryContext.GetOrThrow(typeof(T)).WithParents = true;
     }
 
     public static void RegisterDomainByParentAndParentOfParent<T>(Expression<Func<T, Lite<IDomainEntity>>> getDomain, bool compile,
