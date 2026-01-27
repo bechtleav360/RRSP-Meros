@@ -125,10 +125,6 @@ export default function UserPlanningPage(): React.JSX.Element {
     });
   }, [model.startDate, model.endDate]);
 
-  const handleDayPlansUpdated = React.useCallback((updatedPlans: DayPlanEntity[]) => {
-    reloadDayPlans();
-  }, [reloadDayPlans]);
-
   return (
     <div className="container-fluid">
       <div className="row">
@@ -137,7 +133,7 @@ export default function UserPlanningPage(): React.JSX.Element {
             selectedDates={selectedDates}
             dayPlansByDate={dayPlansByDate}
             user={model.user}
-            onDayPlansUpdated={handleDayPlansUpdated}
+            onDayPlansUpdated={reloadDayPlans}
           />
         </div>
 

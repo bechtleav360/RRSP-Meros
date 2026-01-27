@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { PlanningBar, createPlanningDataFromArray } from './PlanningBar';
 import { Options } from './UserPlanningPage';
 import { getToString,
-liteKey, Lite, EntityControlMessage, OperationMessage } from '@framework/Signum.Entities';
+liteKey, Lite, EntityControlMessage, OperationMessage, is } from '@framework/Signum.Entities';
 import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { DayPlanClient } from './DayPlanClient';
@@ -13,12 +13,14 @@ import { LinkButton } from '@framework/Basics/LinkButton';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { AbsenceTimeEntity, AbsenceTimeMessage } from '../Absence/Meros.PlanningWork.Absence';
 import { Navigator } from '@framework/Navigator';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
+import { Finder } from '@framework/Finder';
 
 interface SelectedDaysSummaryProps {
   selectedDates: Set<string>;
   dayPlansByDate: { [date: string]: DayPlanEntity } | null;
   user: Lite<UserEntity> | null;
-  onDayPlansUpdated: (dayPlans: DayPlanEntity[]) => void;
+  onDayPlansUpdated: () => void;
 }
 
 export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDayPlansUpdated }: SelectedDaysSummaryProps): React.JSX.Element {
@@ -57,7 +59,7 @@ const selectedDayPlans = React.useMemo(() => {
       user: user,
       plans: updatedPlans
     }).then(responsePlans => {
-      onDayPlansUpdated(responsePlans);
+      onDayPlansUpdated();
     });
   };
 
@@ -74,7 +76,7 @@ const selectedDayPlans = React.useMemo(() => {
       user: user,
       plans: updatedPlans
     }).then(responsePlans => {
-      onDayPlansUpdated(responsePlans);
+      onDayPlansUpdated();
     });
   };
 
@@ -92,7 +94,7 @@ const selectedDayPlans = React.useMemo(() => {
       user: user,
       plans: updatedPlans
     }).then(responsePlans => {
-      onDayPlansUpdated(responsePlans);
+      onDayPlansUpdated();
     });
   };
 
@@ -105,16 +107,37 @@ const selectedDayPlans = React.useMemo(() => {
     };
   }, [selectedDates]);
 
-  const handleCreateAbsence = () => {
-    if (!user) return;
+  async function handleCreateAbsence() {
+    if (!user)
+      return;
 
     var dates = Array.from(selectedDates).map(d => DateTime.fromISO(d));
 
-    Navigator.view(AbsenceTimeEntity.New({
+    await Navigator.view(AbsenceTimeEntity.New({
       user: user,
       startDate: minMax?.min?.toISODate()!,
       endDate: minMax?.max?.toISODate()!,
     }));
+
+    onDayPlansUpdated();
+  };
+
+  async function handleExploreAbsence() {
+    if (!user)
+      return;
+
+    await Finder.explore({
+      queryName: AbsenceTimeEntity,
+      includeDefaultFilters: false,
+      filterOptions: [
+        { token: AbsenceTimeEntity.token(a => a.user), value: user },
+        //min max intersects with the absence dates
+        { token: AbsenceTimeEntity.token(a => a.endDate), operation: "GreaterThanOrEqual", value: minMax?.min },
+        { token: AbsenceTimeEntity.token(a => a.startDate), operation: "LessThanOrEqual", value: minMax?.max },
+      ]
+    });
+
+    onDayPlansUpdated();
   };
 
   return (
@@ -164,6 +187,7 @@ const selectedDayPlans = React.useMemo(() => {
                 color={Options.absenceColor}
                 title="Absence"
                 hours={selectedPlanningData.totalAbsence}
+                onExplore={handleExploreAbsence}
                 totalAvailableTime={selectedPlanningData.totalAvailableTime}
               />
             )}
@@ -180,13 +204,15 @@ const selectedDayPlans = React.useMemo(() => {
               </Button>
             </div>
             <div className="col-sm-6">
-              <Button
-                variant="secondary"
-                onClick={handleCreateAbsence}
-                disabled={!user || !minMax || !minMax.min || !minMax.max || minMax.max.diff(minMax.min, "days").days != selectedDates.size}
-                className="w-100">
-                <FontAwesomeIcon icon="plus" /> {OperationMessage.Create0.niceToString(AbsenceTimeEntity.niceName())}
-              </Button>
+              {user && is(AuthClient.currentUser(), user) &&
+                <Button
+                  variant="secondary"
+                  onClick={handleCreateAbsence}
+                  disabled={!minMax || !minMax.min || !minMax.max || (minMax.max.diff(minMax.min, "days").days + 1) != selectedDates.size}
+                  className="w-100">
+                  <FontAwesomeIcon icon="plus" /> {OperationMessage.Create0.niceToString(AbsenceTimeEntity.niceName())}
+                </Button>
+              }
             </div>
           </div>
         </div>
@@ -202,9 +228,10 @@ interface SelectedDaysItemProps {
   totalAvailableTime: number;
   showBorder?: boolean;
   onDelete?: () => void;
+  onExplore?: () => void;
 }
 
-export function SelectedDaysItem({ color, title, hours, totalAvailableTime, showBorder, onDelete }: SelectedDaysItemProps): React.JSX.Element {
+export function SelectedDaysItem({ color, title, hours, totalAvailableTime, showBorder, onDelete, onExplore }: SelectedDaysItemProps): React.JSX.Element {
   const percentage = (hours / totalAvailableTime) * 100;
 
   return (
@@ -230,7 +257,12 @@ export function SelectedDaysItem({ color, title, hours, totalAvailableTime, show
         <LinkButton title={EntityControlMessage.Remove.niceToString()} className="sf-line-button sf-remove" onClick={onDelete}>
           <FontAwesomeIcon icon="trash-alt" />
         </LinkButton>
-        )}
+      )}
+      {onExplore && (
+        <LinkButton title={EntityControlMessage.Remove.niceToString()} className="sf-line-button sf-find" onClick={onExplore}>
+          <FontAwesomeIcon icon="magnifying-glass" />
+        </LinkButton>
+      )}
     </div>
   );
 }
