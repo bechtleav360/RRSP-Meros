@@ -43,7 +43,7 @@ public static class TaskManagementLogic
                     return;
                 }
 
-                if (state == TaskState.Done && task.State != state)
+                if (state == TaskState.Done && task.State is (TaskState.Open or TaskState.InProgress))
                 {
                     Transaction.UserData["UpdatedTask"] = task.Id;
                     if (task.Column != null)
@@ -80,7 +80,7 @@ public static class TaskManagementLogic
                 return;
             }
 
-            if (task.State != state)
+            if (task.State != state && task.State != TaskState.Rejected && task.State != TaskState.ArchivedDone)
             {
                 Transaction.UserData["UpdatedTask"] = task.Id;
                 if (task.Column != null)
