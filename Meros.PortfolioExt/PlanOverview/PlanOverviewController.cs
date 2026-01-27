@@ -36,7 +36,7 @@ public class PlanOverviewController : ControllerBase
         }
         else if (lite is Lite<ProgramEntity> prg)
         {
-            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Parent().Is(prg)).DisableQueryFilter()
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Parent().Is(prg) && prj.State == DomainState.Active).DisableQueryFilter()
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -78,7 +78,7 @@ public class PlanOverviewController : ControllerBase
                 }).ToList().OrderBy(p => p.StartDate).ToList();
 
             var projectInfos = Database.Query<ProjectEntity>().DisableQueryFilter()
-                .Where(prj => prj.Parent().Is(portfolio) || prj.Parent()!.Parent().Is(portfolio))
+                .Where(prj => prj.State == DomainState.Active && prj.Parent().Is(portfolio) || prj.Parent()!.Parent().Is(portfolio))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -92,7 +92,7 @@ public class PlanOverviewController : ControllerBase
                 }).OrderBy(p => p.StartDate).ToList();
 
             var programInfos = Database.Query<ProgramEntity>().DisableQueryFilter()
-                .Where(prog => prog.Portfolio.Is(portfolio))
+                .Where(prog => prog.State == DomainState.Active && prog.Portfolio.Is(portfolio))
                 .Select(prog => new PlanOverviewInfo
                 {
                     Lite = prog.ToLite(),
