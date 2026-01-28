@@ -20,7 +20,7 @@ import { SearchVisualTip } from '@framework/Signum.Basics'
 import { Popover } from "react-bootstrap"
 import { OverlayInjectedProps } from "react-bootstrap/esm/Overlay"
 import { PlanOverviewClient, PlanOverviewInfo } from './PlanOverviewClient'
-import { ProjectStatusReportMessage } from '../../Meros.StatusReport/Meros.StatusReport'
+import { StatusReportMessage } from '../../Meros.StatusReport/Meros.StatusReport'
 import * as AppContext from '@framework/AppContext';
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
@@ -247,7 +247,7 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }
         <div style={{ minWidth: 100 }} >{row.startDate && DateTime.fromISO(row.startDate).toLocaleString()}</div>
         <div style={{ marginLeft:5, minWidth: 100 }}>{row.endDate && DateTime.fromISO(row.endDate).toLocaleString()}</div>
         <div style={{ marginLeft: 'auto' }}
-          title={PlanLevel.index(row.level) <= PlanLevel.index('Project') ? ProjectStatusReportMessage.ProgressFromLastStatusReport.niceToString() : WorkPackageMessage.ProgressFromPlanner.niceToString()}
+          title={PlanLevel.index(row.level) <= PlanLevel.index('Project') ? StatusReportMessage.ProgressFromLastStatusReport.niceToString() : WorkPackageMessage.ProgressFromPlanner.niceToString()}
         >
           {toNumberFormat("p").format(row.progress)}
         </div>
