@@ -244,9 +244,6 @@ function TaskItem(p: { title: string, dueDate: string | null, priority?: string,
           <FontAwesomeIcon icon='calendar' />
           <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
         </div>}
-      </div>
-      <div className="d-flex p-2 justify-content-between ">
-        <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")} ><small>{p.priority ?? TaskPriority.niceToString('Medium')}</small></span>
         <LinkButton title={undefined} onClick={e => {
           Navigator.view(p.lite);
         }}>{MyProjectsMessage.ViewDetail.niceToString()}</LinkButton>
