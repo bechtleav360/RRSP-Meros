@@ -46,19 +46,22 @@ public class StatusReportEntity : Entity
     public ConsumedCostStatisticsEmbedded? ConsumedCost { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<RiskOrIssueEmbedded> TopRisksAndIssues { get; set; } = new MList<RiskOrIssueEmbedded>();
+    public MList<RiskOrIssueEmbedded> TopRisksAndIssues { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<MilestoneEmbedded> RecentMilestones { get; set; } = new MList<MilestoneEmbedded>();
+    public MList<MilestoneEmbedded> RecentMilestones { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<CompletedActivityEmbedded> LastImportantActivities { get; set; } = new MList<CompletedActivityEmbedded>();
+    public MList<CompletedActivityEmbedded> LastImportantActivities { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<NextActivityEmbedded> NextImportantActivities { get; set; } = new MList<NextActivityEmbedded>();
+    public MList<NextActivityEmbedded> NextImportantActivities { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<PendingDecisionEmbedded> PendingDecisions { get; set; } = new MList<PendingDecisionEmbedded>();
+    public MList<ProjectStatusReportEmbedded> ProjectStatusReports { get; set; } = [];
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<PendingDecisionEmbedded> PendingDecisions { get; set; } = [];
 
     [DefaultFileType(nameof(ProjectStatusReportFileType.ProjectStatusReport), nameof(ProjectStatusReportFileType))]
     public FilePathEmbedded? GeneratedFile { get; set; }
@@ -228,6 +231,12 @@ public class NextActivityEmbedded : EmbeddedEntity
     public DateOnly? TargetDate { get; set; }
 }
 
+public class ProjectStatusReportEmbedded : EmbeddedEntity
+{
+    public Lite<StatusReportEntity> ProjectStatusReport { get; set; }
+    [StringLengthValidator(Max = 200)]
+    public string? Comment { get; set; }
+}
 
 public class PendingDecisionEmbedded : EmbeddedEntity
 {

@@ -103,6 +103,13 @@ export interface ProjectProgressStatusEmbedded extends Entities.EmbeddedEntity {
   tempReportingReason: string | null;
 }
 
+export const ProjectStatusReportEmbedded: Type<ProjectStatusReportEmbedded> = new Type<ProjectStatusReportEmbedded>("ProjectStatusReportEmbedded");
+export interface ProjectStatusReportEmbedded extends Entities.EmbeddedEntity {
+  Type: "ProjectStatusReportEmbedded";
+  projectStatusReport: Entities.Lite<StatusReportEntity>;
+  comment: string | null;
+}
+
 export namespace ProjectStatusReportFileType {
   export const ProjectStatusReport : Files.FileTypeSymbol = registerSymbol("FileType", "ProjectStatusReportFileType.ProjectStatusReport");
 }
@@ -157,6 +164,7 @@ export interface StatusReportEntity extends Entities.Entity {
   recentMilestones: Entities.MList<MilestoneEmbedded>;
   lastImportantActivities: Entities.MList<CompletedActivityEmbedded>;
   nextImportantActivities: Entities.MList<NextActivityEmbedded>;
+  projectStatusReports: Entities.MList<ProjectStatusReportEmbedded>;
   pendingDecisions: Entities.MList<PendingDecisionEmbedded>;
   generatedFile: Files.FilePathEmbedded | null;
   addOrderPositionsToReport: boolean;

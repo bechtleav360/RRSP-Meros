@@ -7,9 +7,9 @@ import { FileLine } from '@extensions/Signum.Files/Files';
 import { SearchValueLine } from '@framework/Search';
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import { EntityControlMessage, getToString, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities';
-import { StatusReportEntity, StatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, MilestoneEmbedded } from '../Meros.StatusReport';
+import { StatusReportEntity, StatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, MilestoneEmbedded, ProjectStatusReportEmbedded } from '../Meros.StatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
+import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType, ProgramEntity } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
 import { ColorCircle, StatusReportClient } from '../StatusReportClient';
@@ -324,6 +324,44 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
               },
             ]}
           />
+
+          {ProgramEntity.isLite(ctx.value.domain) && <EntityTable ctx={ctx.subCtx(p => p.projectStatusReports)}
+            create={false}
+            label={<span>
+              {StatusReportEntity.nicePropertyName(sr => sr.projectStatusReports)}
+              {ctx.readOnly ? null : <LinkButton className="ms-2" title={StatusReportEntity.nicePropertyName(sr => sr.projectStatusReports)}
+                onClick={async e => {
+                  var lites = await Finder.findMany<StatusReportEntity>({
+                    queryName: StatusReportEntity,
+                    filterOptions: [
+                      { token: StatusReportEntity.token(m => m.domain).expression("Parent"), value: ctx.value.domain, frozen: true },
+                      { token: StatusReportEntity.token(m => m.entity.isLast), value: true, frozen: true },
+                      { token: StatusReportEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.projectStatusReports.map(m => m.element.projectStatusReport).notNull() }
+                    ]
+                  });
+                  if (lites == null)
+                    return;
+
+                  lites.forEach(r => ctx.value.projectStatusReports.push(newMListElement(ProjectStatusReportEmbedded.New({ projectStatusReport: r }))));
+                  forceUpdate();
+                }}
+                style={{ color: "gray" }}>
+                <FontAwesomeIcon icon="magnifying-glass" />
+              </LinkButton>}
+            </span>}
+            columns={[
+              {
+                property: p => p.comment,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.comment)} initiallyFocused />,
+                headerHtmlAttributes: { style: { width: "75%" } },
+              },
+              {
+                property: p => p.projectStatusReport,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.projectStatusReport)} readOnly />,
+                headerHtmlAttributes: { style: { width: "25%" } },
+              },
+            ]}
+          />}
         </div>
       </div>}
 
