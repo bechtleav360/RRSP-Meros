@@ -358,7 +358,8 @@ public enum StatusReportMessage
     Progress,
     ProgressFromLastStatusReport,
     Budget,
-    UpdateOverallProgress
+    UpdateOverallProgress,
+    ExportToExcel,
 }
 
 [AutoInit]

@@ -21,7 +21,7 @@ import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
 import ProgressBar from '../../Framework/Signum/React/Components/ProgressBar'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Lite, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entities'
-import { ajaxGet } from '@framework/Services'
+import { ajaxGet, ajaxPostRaw, saveFile } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
 import { typeAllowedInDomain } from '@framework/Reflection'
 
@@ -177,6 +177,11 @@ export namespace StatusReportClient {
   export namespace API {
     export function childProjectStatus(parent: Lite<IDomainEntity>, maxDate: string): Promise<ChildProjectStatusReport[] | undefined> {
       return ajaxGet({ url: `/api/childProjectStatus?` + QueryString.stringify({ parentDomainKey: liteKey(parent), maxDate }) });
+    }
+
+    export function exportToExcel(statusReport: Lite<StatusReportEntity>): void {
+      ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, statusReport)
+        .then(response => saveFile(response));
     }
   }
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Graph.Models;
 using Signum.Authorization;
 using System.ComponentModel.DataAnnotations;
+using System.IO;
 
 namespace Meros.StatusReport;
 
@@ -49,6 +50,17 @@ public class StatusReportController : ControllerBase
 
             return result;
         }
+    }
+
+    [HttpPost("api/statusReport/exportToExcel")]
+    public FileStreamResult ExportToExcel([FromBody, Required] Lite<StatusReportEntity> statusReport)
+    {
+        byte[] binaryFile = StatusReportExcelLogicHelpers.CreateExcel(statusReport);
+
+        var sr = statusReport.Retrieve();
+        var fileName = $"{sr.Domain} {typeof(StatusReportEntity).NiceName()} {sr.ReportDate:yyyyMMdd}.xlsx";
+
+        return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
     }
 }
 
