@@ -69,7 +69,7 @@
     <Member Name="State" Description="Status" />
   </Type>
   <Type Name="ParticupantState" Description="Particupantstatus">
-    <Member Name="Notified" Description="Verteiler" />
+    <Member Name="Notified" Description="abwesend" />
     <Member Name="Present" Description="Anwesend" />
   </Type>
   <Type Name="ProjectCompanyEntity" Description="Projektgesellschaft">
