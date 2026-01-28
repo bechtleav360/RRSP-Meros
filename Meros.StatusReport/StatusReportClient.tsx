@@ -7,7 +7,7 @@ import { Operations, EntityOperationContext, EntityOperationSettings } from '@fr
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine, CheckboxLine, TypeContext } from '@framework/Lines';
-import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
+import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, StatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
 import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity, MemberEntity, DomainParentEntity, AccessLevel, DomainRoleEntity } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
@@ -191,7 +191,6 @@ export namespace StatusReportClient {
   export namespace Options {
     export let Goals: undefined | ((ctx: TypeContext<StatusReportEntity>) => React.ReactElement);
     export let RiskLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
-    export let MilestoneLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
     export let NextActivitiesLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
     export let PendingDecsisionLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
   }
@@ -228,7 +227,7 @@ export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }): Re
       overlay={
         <Tooltip >
           < div >
-            {p.cell.comment || ProjectStatusReportMessage.NoComment.niceToString()}
+            {p.cell.comment || StatusReportMessage.NoComment.niceToString()}
           </div>
         </Tooltip>
       }>
@@ -244,7 +243,7 @@ export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded, s
       overlay={
         <Tooltip >
           <div tabIndex={0}>
-            {p.cell.comment || <span className="text-muted">{ProjectStatusReportMessage.NoComment.niceToString()}</span>}
+            {p.cell.comment || <span className="text-muted">{StatusReportMessage.NoComment.niceToString()}</span>}
           </div>
         </Tooltip>
       }>

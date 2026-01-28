@@ -13,7 +13,6 @@ public class StatusReportEntity : Entity
 {
     public DateOnly ReportDate { get; set; } = Clock.Today;
 
-    [InTypeScript(false)]
     public bool IsLast { get; private set; }
 
     public Lite<IDomainEntity> Domain { get; set; }
@@ -178,6 +177,13 @@ public class RiskOrIssueEmbedded : EmbeddedEntity
        };
 }
 
+public enum MilestonePriority
+{
+    Low,
+    Medium,
+    High
+}
+
 public class MilestoneEmbedded : EmbeddedEntity
 {
     [StringLengthValidator(Min = 3, Max = 150)]
@@ -187,13 +193,22 @@ public class MilestoneEmbedded : EmbeddedEntity
     public DateOnly? TargetDate { get; set; }
 
     public DateOnly? ActualDate { get; set; }
+    
+    [StringLengthValidator(Max = 200)]
+    public string? Comment { get; set; }
+
+    public MilestonePriority? Priority { get; set; }
+    public Lite<MilestoneEntity>? LinkedMilestone { get; set; }
 
     public MilestoneEmbedded Clone() =>
       new MilestoneEmbedded
       {
           Milestone = Milestone,
           TargetDate = TargetDate,
-          ActualDate = ActualDate
+          ActualDate = ActualDate,
+          Comment = Comment,
+          Priority = Priority,
+          LinkedMilestone = LinkedMilestone
       };
 }
 
@@ -299,7 +314,7 @@ public static class StatusReportTemplateOperation
 }
 
 
-public enum ProjectStatusReportMessage
+public enum StatusReportMessage
 {
     ProjectStatusOverview,
     KeyProjectIndicators,
@@ -343,6 +358,7 @@ public enum ProjectStatusReportMessage
     Progress,
     ProgressFromLastStatusReport,
     Budget,
+    UpdateOverallProgress
 }
 
 [AutoInit]

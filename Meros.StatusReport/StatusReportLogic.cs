@@ -76,7 +76,7 @@ public static class StatusReportLogic
             .WithUniqueIndex(a => new { a.Domain, a.ReportDate })
             .WithUniqueIndex(a => new { a.Domain }, a => a.IsLast == true)
             .WithExpressionFrom((IDomainEntity prj) => prj.StatusReports())
-            .WithExpressionFrom((IDomainEntity m) => m.LastStatusReport(), () => ProjectStatusReportMessage.LastStatusReport.NiceToString())
+            .WithExpressionFrom((IDomainEntity m) => m.LastStatusReport(), () => StatusReportMessage.LastStatusReport.NiceToString())
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -131,11 +131,11 @@ public static class StatusReportLogic
 
         EmailModelLogic.RegisterEmailModel<ProjectStatusReportEmailModel>(null);
 
-        QueryLogic.Expressions.Register((StatusReportEntity e) => e.ProgressFromLast(), ProjectStatusReportMessage.ProgressFromLast);
+        QueryLogic.Expressions.Register((StatusReportEntity e) => e.ProgressFromLast(), StatusReportMessage.ProgressFromLast);
         QueryLogic.Expressions.Register((StatusReportEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
         QueryLogic.Expressions.Register((ConsumedCostStatisticsEmbedded e) => e.Remained());
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.Progress(), ProjectStatusReportMessage.Progress).Do(p => p.ForceFormat = "p");
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.Budget(), ProjectStatusReportMessage.Budget).Do(p => p.ForceUnit = "€");
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Progress(), StatusReportMessage.Progress).Do(p => p.ForceFormat = "p");
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Budget(), StatusReportMessage.Budget).Do(p => p.ForceUnit = "€");
 
         AlertLogic.RegisterAlertType(StatusReportAlert.NewStatusReportIsCreated, StatusReportAlertMessage.NewStatusReportForTargetIsAvailable);
 
@@ -152,9 +152,9 @@ public static class StatusReportLogic
                 {
                     var psr = prj.RetrieveFromCache().LastStatusReport();
                     if (psr == null)
-                        return ProjectStatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
+                        return StatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
                     if (psr.GeneratedFile == null)
-                        return ProjectStatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString();
+                        return StatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString();
                     return null;
                 }
                 return ProjectMessage.NeedsAProject.NiceToString();
@@ -164,7 +164,7 @@ public static class StatusReportLogic
             {
                 var psr = ((Lite<ProjectEntity>)e.Domain).RetrieveFromCache().LastStatusReport();
                 if (psr == null || psr.GeneratedFile == null)
-                    throw new InvalidOperationException(ProjectStatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString());
+                    throw new InvalidOperationException(StatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString());
 
                 e.Attachments.Add(new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, psr.GeneratedFile));
             },
@@ -347,7 +347,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
         {
             Execute = (psr, _) =>
             {
-                var tempate = psr.ReportTemplate()?.Template ?? StatusReportLogic.defaultReportTemplate ?? throw new InvalidOperationException(ProjectStatusReportMessage.StatusReportTemplateNotFound.NiceToString());
+                var tempate = psr.ReportTemplate()?.Template ?? StatusReportLogic.defaultReportTemplate ?? throw new InvalidOperationException(StatusReportMessage.StatusReportTemplateNotFound.NiceToString());
 
                 var file = tempate.CreateReportFileContent(psr);
                 psr.GeneratedFile = new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, file.FileName, file.Bytes);
@@ -357,8 +357,8 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
 
         new Execute(StatusReportOperation.SendEmail)
         {
-            CanExecute = (sr) => sr.GeneratedFile == null ? ProjectStatusReportMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
-                 ((Lite<Entity>)sr.Domain).InDB(pr => pr.Mixin<DomainStatusReportMixin>().StatusReportEmailTemplate == null) ? ProjectStatusReportMessage.StatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
+            CanExecute = (sr) => sr.GeneratedFile == null ? StatusReportMessage.PleaseFirstGenerateTheReportFile.NiceToString() :
+                 ((Lite<Entity>)sr.Domain).InDB(pr => pr.Mixin<DomainStatusReportMixin>().StatusReportEmailTemplate == null) ? StatusReportMessage.StatusReportEmailTemplateIsNotConfigured.NiceToString() : null,
 
             Execute = (sr, args) =>
             {
