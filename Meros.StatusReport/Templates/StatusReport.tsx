@@ -106,9 +106,9 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
           <br />
           {ctx.value.consumedCost && < ConsumedCost ctx={ctx.subCtx(p => p.consumedCost!)} />}
         </div>}
-        {isFull && <div className="col-sm-3">
+        <div className="col-sm-3">
           <FileLine ctx={ctx.subCtx(p => p.generatedFile)} readOnly hideIfNull />
-          {ProjectEntity.isLite(ctx.value.domain) && typeAllowedInDomain(OrderPositionEntity.typeName, ctx.value.domain) && <div>
+          {isFull && ProjectEntity.isLite(ctx.value.domain) && typeAllowedInDomain(OrderPositionEntity.typeName, ctx.value.domain) && <div>
             <SearchValueLine ctx={ctx}
               findOptions={{
                 queryName: OrderPositionEntity,
@@ -124,7 +124,7 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
             <CheckboxLine ctx={ctx.subCtx(p => p.addOrderPositionsToReport)} inlineCheckbox={'block'} />
             <CheckboxLine ctx={ctx.subCtx(p => p.includeNonBillableOrderPositions)} inlineCheckbox={'block'} onChange={forceUpdate} />
           </div>}
-        </div>}
+        </div>
       </div>
 
       <div className="row">

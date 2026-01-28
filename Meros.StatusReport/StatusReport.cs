@@ -78,7 +78,7 @@ public static class StatusReportOperation
     public static readonly ConstructSymbol<StatusReportEntity>.From<StatusReportEntity> Clone;
     public static readonly ExecuteSymbol<StatusReportEntity> Save;
     public static readonly ExecuteSymbol<StatusReportEntity> RecalculateTimeAndCost;
-    public static readonly ExecuteSymbol<StatusReportEntity> Generate;
+    public static readonly ExecuteSymbol<StatusReportEntity> GenerateFile;
     public static readonly ExecuteSymbol<StatusReportEntity> SendEmail;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> AddStatusReport;
 

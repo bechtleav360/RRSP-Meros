@@ -343,7 +343,7 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
             },
         }.Register();
 
-        new Execute(StatusReportOperation.Generate)
+        new Execute(StatusReportOperation.GenerateFile)
         {
             Execute = (psr, _) =>
             {

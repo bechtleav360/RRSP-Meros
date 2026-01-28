@@ -97,7 +97,7 @@ export namespace StatusReportClient {
       },
     }));
   
-    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.Generate, {
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.GenerateFile, {
       hideOnCanExecute: false,
       color: "warning",
       icon: "gear"
