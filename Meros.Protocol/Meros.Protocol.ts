@@ -96,6 +96,7 @@ export interface MilestoneEntity extends Entities.Entity {
   targetDate: string /*DateOnly*/ | null;
   description: string | null;
   order: number;
+  progress: number;
 }
 
 export namespace MilestoneMessage {
