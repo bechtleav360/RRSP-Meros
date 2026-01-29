@@ -9,6 +9,7 @@ using Signum.Files;
 using Signum.Mailing;
 using Signum.Mailing.Templates;
 using Signum.UserQueries;
+using Signum.Utilities.Reflection;
 using Signum.Word;
 using System.Globalization;
 
@@ -25,6 +26,9 @@ public static class StatusReportLogic
 
     [AutoExpressionField]
     public static decimal? Remained(this ConsumedCostStatisticsEmbedded e) => As.Expression(() => e.MaxCost - e.ConsumedCost);
+
+    [AutoExpressionField]
+    public static int Projects(this StatusReportEntity entity) => As.Expression(() => entity.ProjectStatusReports.Count);
 
     [AutoExpressionField]
     public static StatusReportEntity? LastStatusReport(this IDomainEntity e) => As.Expression(() =>
@@ -113,6 +117,8 @@ public static class StatusReportLogic
                 }
             });
         };
+
+        QueryLogic.Expressions.Register((StatusReportEntity sr) => sr.Projects(), () => typeof(ProjectEntity).NicePluralName());
 
         sb.Include<StatusReportTemplateEntity>()
             .WithSave(StatusReportTemplateOperation.Save)

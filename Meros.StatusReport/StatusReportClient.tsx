@@ -20,10 +20,14 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
 import ProgressBar from '../../Framework/Signum/React/Components/ProgressBar'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Lite, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entities'
+import { Lite, getToString, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entities'
 import { ajaxGet, ajaxPostRaw, saveFile } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
 import { typeAllowedInDomain } from '@framework/Reflection'
+import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton'
+import MessageModal from '../../Framework/Signum/React/Modals/MessageModal'
+import { SearchControl } from '../../Framework/Signum/React/Search'
+import StatusReport from '../Meros.StatusReport/Templates/StatusReport'
 
 export namespace StatusReportClient {  
   export let HasBilling: boolean;
@@ -141,6 +145,19 @@ export namespace StatusReportClient {
     });
 
     Finder.formatRules.push({
+      name: "ProgramStatusReportProjects",
+      isApplicable: qt => {
+        console.log(qt);
+        return qt.fullKey == "Entity.Projects" && qt.parent!.propertyRoute == '(StatusReport)'
+      },
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          return cell ? <ProjectStatusReports lite={ctx.row.entity as Lite<StatusReportEntity>} count={cell} /> : undefined
+        }, false, "centered-cell");
+      }
+    });
+
+    Finder.formatRules.push({
       name: "ProjectProgressStatusEmbedded",
       isApplicable: qt => qt.type.name == ProjectProgressStatusEmbedded.typeName,
       formatter: qt => {
@@ -184,7 +201,6 @@ export namespace StatusReportClient {
         .then(response => saveFile(response));
     }
   }
-
   interface ChildProjectStatusReport {
     domain: Lite<ProjectEntity>;
     statusReport?: StatusReportEntity;
@@ -334,3 +350,39 @@ export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): R
   );
 }
 
+function ProjectStatusReports(p: { lite: Lite<StatusReportEntity>, count: number }) {
+  
+  return p.count > 0 ? <LinkButton title={StatusReportEntity.nicePropertyName(sr => sr.projectStatusReports)} onClick={e => {
+    e.preventDefault();
+    MessageModal.show({
+      size: 'xl',
+      title: StatusReportEntity.nicePropertyName(sr => sr.projectStatusReports),
+      message: <SearchControl
+        findOptions={{
+          queryName: StatusReportEntity,
+          filterOptions: [{ token: StatusReportEntity.token(sr => sr.entity), value: p.lite, frozen: true }],
+          columnOptionsMode: 'ReplaceAll',
+          columnOptions: [
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.comment) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.reportDate) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.overallProgress) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.budget) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.scope) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.timeLine) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.resources) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.risksAndIssues) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.dependencies) },
+          ]
+        }}
+        hideFullScreenButton
+        showHeader={false}
+        showFooter={false}
+        allowSelection={false }
+
+      />,
+      buttons: 'ok'
+    });
+  }}><FontAwesomeIcon icon='files' />
+  </LinkButton> : null;
+}
