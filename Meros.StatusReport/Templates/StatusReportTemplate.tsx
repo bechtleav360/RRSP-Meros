@@ -4,7 +4,7 @@ import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
 import { getToString } from '@framework/Signum.Entities';
 import { StatusReportEntity, StatusReportTemplateEntity } from '../Meros.StatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { getTypeInfos } from '@framework/Reflection';
 
 export default function StatusReportTemplate(p: { ctx: TypeContext<StatusReportTemplateEntity> }): React.JSX.Element {
