@@ -283,22 +283,13 @@ export namespace ProtocolClient {
         filters: [
           { token: MeetingProtocolEntity.token(a => a.title), operation: "Contains" },
           { token: MeetingProtocolEntity.token(a => a.meetingType.name), operation: "Contains" },
-          //{
-          //  groupOperation: 'And',
-          //  filters: [
-          //    { token: MeetingProtocolEntity.token(a => a.project.EntityType), value: ProjectEntity.typeName },
-          //    { token: MeetingProtocolEntity.token(a => a.project.entity).cast(ProjectEntity).append(p => p.name), operation: "Contains" },
-          //  ]
-          //},          
-          { token: MeetingProtocolEntity.token(a => a.customer?.entity?.internalName), operation: "Contains" },
         ]
       },
         {
           token: ProtocolPointEntity.token(a => a.domain),
           pinned: { active: "WhenHasValue", column: 2 },
         }],
-    });
-  
+    });  
     
     Finder.registerPropertyFormatter(ProtocolPointEntity.tryPropertyRoute(a => a.meetingProtocol), new Finder.CellFormatter((a, ctx) => !a ? undefined :
       <EntityLink lite={a} onNavigated={ctx.refresh} extraProps={{ initiallyFocused : ProtocolPointEntity.isLite(ctx.row.entity) ? ctx.row.entity : undefined}} />, false));

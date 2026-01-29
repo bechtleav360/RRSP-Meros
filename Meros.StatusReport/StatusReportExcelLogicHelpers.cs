@@ -66,7 +66,8 @@ static class StatusReportExcelLogicHelpers
         sheetData.AddRow([ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.ReportDate).NiceName(), CellValues.String, 4),
                     ExcelHelpers.ConstructCell(sr.ReportDate.ToShortDateString(), CellValues.String, 5)]);
 
-        sheetData.AddRow([ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Customer).NiceName(), CellValues.String, 4),
+        if(PropertyRoute.Construct((StatusReportEntity sr) => sr.Customer).GetImplementations().Types.Count() > 0)
+            sheetData.AddRow([ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Customer).NiceName(), CellValues.String, 4),
                     ExcelHelpers.ConstructCell(sr.Customer?.ToString() ?? "", CellValues.String, 5)]);
 
         sheetData.AddRow([]);

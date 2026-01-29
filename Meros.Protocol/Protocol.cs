@@ -15,7 +15,7 @@ public class MeetingProtocolEntity : Entity
 
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<CustomerEntity>? Customer { get; set; }
+    public Lite<Entity>? Customer { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string? Title { get; set; }

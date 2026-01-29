@@ -19,7 +19,7 @@ import SelectorModal from '@framework/SelectorModal';
 import { AccessibleTable, AccessibleRow } from '../../../Framework/Signum/React/Basics/AccessibleTable';
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 import OrderPosition from '../../Meros.Project/Orders/Templates/OrderPosition';
-import { toNumberFormat, typeAllowedInDomain } from '@framework/Reflection';
+import { getTypeInfos, toNumberFormat, typeAllowedInDomain } from '@framework/Reflection';
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 
@@ -95,7 +95,7 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(p => p.domain)} readOnly />
           <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
-          {ProjectEntity.isLite(ctx.value.domain) &&
+          {StatusReportEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatusReportEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0 && 
             <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
               queryName: CustomerEntity,
               filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]

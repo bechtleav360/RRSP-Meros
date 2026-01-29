@@ -5,6 +5,7 @@ import { getToString } from '@framework/Signum.Entities';
 import { StatusReportEntity, StatusReportTemplateEntity } from '../Meros.StatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { getTypeInfos } from '@framework/Reflection';
 
 export default function StatusReportTemplate(p: { ctx: TypeContext<StatusReportTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
@@ -12,10 +13,11 @@ export default function StatusReportTemplate(p: { ctx: TypeContext<StatusReportT
   return (
     <div>
       <EntityLine ctx={ctx.subCtx(w => w.domain)} readOnly />
-      <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
+      {StatusReportTemplateEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatusReportTemplateEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0 &&
+        <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
         queryName: CustomerEntity,
-        filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
-      }}/>
+        filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<IDomainEntity>("Domains").any(), value: ctx.value.domain }]
+        }} />}
       <EntityLine ctx={ctx.subCtx(w => w.template)}
         findOptions={{
           queryName: WordTemplateEntity,

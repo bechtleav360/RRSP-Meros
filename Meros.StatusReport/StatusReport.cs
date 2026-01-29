@@ -17,7 +17,7 @@ public class StatusReportEntity : Entity
 
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<CustomerEntity>? Customer { get; set; }
+    public Lite<Entity>? Customer { get; set; }
     
     public ProjectOverallProgressEmbedded LastOverallProgress { get; set; }
     
@@ -307,7 +307,7 @@ public class StatusReportTemplateEntity : Entity
 {    
     public Lite<ProjectEntity> Domain { get; set; }
 
-    public Lite<CustomerEntity>? Customer { get; set; }
+    public Lite<Entity>? Customer { get; set; }
  
     public Lite<WordTemplateEntity> Template { get; set; }
 

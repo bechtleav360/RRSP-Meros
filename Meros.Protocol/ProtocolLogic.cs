@@ -137,7 +137,6 @@ public static class ProtocolLogic
                 e.Title,
                 e.MeetingType,
                 e.Domain,
-                e.Customer,
                 e.Date,
                 e.StartTime,
                 e.EndTime,

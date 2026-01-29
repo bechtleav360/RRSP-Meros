@@ -6,7 +6,6 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
-import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
@@ -48,7 +47,7 @@ export interface MeetingProtocolEntity extends Entities.Entity {
   previous: Entities.Lite<MeetingProtocolEntity> | null;
   creationDate: string /*DateTime*/;
   domain: Entities.Lite<Project.IDomainEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  customer: Entities.Lite<Entities.Entity> | null;
   title: string | null;
   meetingType: MeetingTypeEntity;
   index: number | null;
@@ -361,7 +360,7 @@ export const ProtocolTemplateEntity: Type<ProtocolTemplateEntity> = new Type<Pro
 export interface ProtocolTemplateEntity extends Entities.Entity {
   Type: "ProtocolTemplate";
   domain: Entities.Lite<Project.ProjectEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  customer: Entities.Lite<Entities.Entity> | null;
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 

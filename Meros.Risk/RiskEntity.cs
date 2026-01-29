@@ -10,7 +10,7 @@ public class RiskEntity : Entity
 {
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<CustomerEntity>? Customer { get; set; }
+    public Lite<Entity>? Customer { get; set; }
 
     public Lite<RiskLibraryEntity>? RiskLibrary { get; set; }
 

@@ -90,6 +90,7 @@ public class ProjectController : ControllerBase
     public Dictionary<string, TypeAccessLevel> GetTypesAndAccess(string roleId, DomainLevel domainLevel)
     {        
         return DomainRoleLogic.GetAccessLevels(Lite.Create<RoleEntity>( PrimaryKey.Parse(roleId, typeof(RoleEntity))), domainLevel)
+            .Where(d => d.Value.Count > 0)
             .ToDictionary(t => t.Key.Name, t => new TypeAccessLevel { TypeEntity = t.Key.ToTypeEntity(), AccessLevels = t.Value });
     }
 

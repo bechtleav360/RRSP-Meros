@@ -7,7 +7,6 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Project from '../Meros.Project/Meros.Project'
-import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Protocol from '../Meros.Protocol/Meros.Protocol'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
@@ -149,7 +148,7 @@ export interface StatusReportEntity extends Entities.Entity {
   reportDate: string /*DateOnly*/;
   isLast: boolean;
   domain: Entities.Lite<Project.IDomainEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  customer: Entities.Lite<Entities.Entity> | null;
   lastOverallProgress: ProjectOverallProgressEmbedded;
   overallProgress: ProjectOverallProgressEmbedded;
   budget: ProjectProgressStatusEmbedded;
@@ -228,7 +227,7 @@ export const StatusReportTemplateEntity: Type<StatusReportTemplateEntity> = new 
 export interface StatusReportTemplateEntity extends Entities.Entity {
   Type: "StatusReportTemplate";
   domain: Entities.Lite<Project.ProjectEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  customer: Entities.Lite<Entities.Entity> | null;
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 

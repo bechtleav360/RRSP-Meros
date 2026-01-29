@@ -184,7 +184,7 @@ public static class StatusReportLogic
     }
 
 
-    internal static void FixIsLast(Lite<IDomainEntity> domain, Lite<CustomerEntity>? customer)
+    internal static void FixIsLast(Lite<IDomainEntity> domain, Lite<Entity>? customer)
     {
         var query = Database.Query<StatusReportEntity>()
             .Where(a => a.Domain.Is(domain) && a.Customer.Is(customer));

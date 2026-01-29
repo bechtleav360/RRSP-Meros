@@ -16,6 +16,7 @@ import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import { RiskClient } from '../RiskClient';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { getTypeInfos } from '@framework/Reflection';
 
 export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -124,7 +125,8 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(b => b.title)} />
-          <EntityLine ctx={ctx.subCtx(b => b.customer)} />
+          {RiskEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(RiskEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0 && 
+            <EntityLine ctx={ctx.subCtx(b => b.customer)} />}
           <AutoLine ctx={ctx.subCtx(b => b.origin)} />
           {ctx.value.protocolPoint &&
             <>
