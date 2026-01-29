@@ -146,10 +146,7 @@ export namespace StatusReportClient {
 
     Finder.formatRules.push({
       name: "ProgramStatusReportProjects",
-      isApplicable: qt => {
-        console.log(qt);
-        return qt.fullKey == "Entity.Projects" && qt.parent!.propertyRoute == '(StatusReport)'
-      },
+      isApplicable: qt => qt.fullKey == "Entity.Projects" && qt.parent!.propertyRoute == '(StatusReport)',
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           return cell ? <ProjectStatusReports lite={ctx.row.entity as Lite<StatusReportEntity>} count={cell} /> : undefined
@@ -378,8 +375,7 @@ function ProjectStatusReports(p: { lite: Lite<StatusReportEntity>, count: number
         hideFullScreenButton
         showHeader={false}
         showFooter={false}
-        allowSelection={false }
-
+        allowSelection={false}
       />,
       buttons: 'ok'
     });

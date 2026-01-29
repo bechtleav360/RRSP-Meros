@@ -4,13 +4,14 @@ import { AccessLevel, DomainRoleEntity, DomainRoleMessage, DomainRoleTypeEmbedde
 import { useAPI, useForceUpdate } from '../../../Framework/Signum/React/Hooks';
 import { ProjectClient } from '../ProjectClient';
 import { TypeAllowedBasic } from '../../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
-import { JavascriptMessage, is, newMListElement, toLite } from '../../../Framework/Signum/React/Signum.Entities';
+import { JavascriptMessage, SearchMessage, is, newMListElement, toLite } from '../../../Framework/Signum/React/Signum.Entities';
 import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
 import { TypeEntity } from '../../../Framework/Signum/React/Signum.Basics';
 import { ColorRadio } from '@extensions/Signum.Authorization/Rules/ColoredRadios';
 import { getTypeInfo } from '@framework/Reflection';
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { Dic } from '@framework/Globals';
+import { SearchControl } from '../../../Framework/Signum/React/Search';
 
 export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -122,7 +123,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
     if (!filter)
       return true;
 
-    if (t.namespace.toLowerCase().contains(filter) || getModuleName(t.namespace).toLowerCase().contains(filter))
+    if (getModuleName(t.namespace).toLowerCase().contains(filter))
       return true;
 
     var ti = getTypeInfo(t.cleanName);
@@ -154,7 +155,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
             <tr >
               <th>
                 <div >
-                  <input type="text" className="form-control form-control-sm" id="filter" placeholder="Type name"
+                  <input type="text" className="form-control form-control-sm" id="filter" placeholder={`${SearchMessage.Search.niceToString()}...`}
                     value={filter} onChange={e => setFilter(e.currentTarget.value.toLowerCase())} />
                 </div>
               </th>

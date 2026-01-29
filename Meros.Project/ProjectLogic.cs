@@ -164,8 +164,8 @@ public static class ProjectLogic
         ProjectClassificationLogic.Start(sb);
         DomainRoleLogic.Start(sb);
 
+        DomainRoleLogic.RegisterModuleName(typeof(ProjectLogic), () => typeof(ProjectEntity).NicePluralName());
         DomainRoleLogic.RegisterDomain<ProjectEntity>(prj => prj.ToLite(), compile: true, overridePr: PropertyRoute.Root(typeof(ProjectEntity)));
-
     }
 
 
