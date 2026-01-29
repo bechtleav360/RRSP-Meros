@@ -52,6 +52,12 @@ export interface DomainPlanEmbedded extends Entities.EmbeddedEntity {
   label: Entities.Lite<Tasks.LabelEntity> | null;
 }
 
+export const NewUserPlanningModel: Type<NewUserPlanningModel> = new Type<NewUserPlanningModel>("NewUserPlanningModel");
+export interface NewUserPlanningModel extends Entities.ModelEntity {
+  Type: "NewUserPlanningModel";
+  domain: Entities.Lite<Project.IDomainEntity>;
+}
+
 export namespace PublicHolidayTask {
   export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
 }
@@ -100,7 +106,6 @@ export namespace ResourcePlanMessage {
   export const OnTrack: MessageKey = new MessageKey("ResourcePlanMessage", "OnTrack");
   export const Previous: MessageKey = new MessageKey("ResourcePlanMessage", "Previous");
   export const Next: MessageKey = new MessageKey("ResourcePlanMessage", "Next");
-  export const OpenForWork: MessageKey = new MessageKey("ResourcePlanMessage", "OpenForWork");
 }
 
 export const ResourcePlanModel: Type<ResourcePlanModel> = new Type<ResourcePlanModel>("ResourcePlanModel");
@@ -136,6 +141,13 @@ export type ResourcePlanViewType =
   "Daily" |
   "Weekly" |
   "Monthly";
+
+export namespace UserPlanMessage {
+  export const OpenForWork: MessageKey = new MessageKey("UserPlanMessage", "OpenForWork");
+  export const PlanSelected: MessageKey = new MessageKey("UserPlanMessage", "PlanSelected");
+  export const Overtime: MessageKey = new MessageKey("UserPlanMessage", "Overtime");
+  export const PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays: MessageKey = new MessageKey("UserPlanMessage", "PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays");
+}
 
 export const UserPlanningModel: Type<UserPlanningModel> = new Type<UserPlanningModel>("UserPlanningModel");
 export interface UserPlanningModel extends Entities.ModelEntity {

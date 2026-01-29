@@ -82,11 +82,15 @@ public class DayPlanController : ControllerBase
         var minDate = request.plans.Min(a => a.Date);
         var maxDate = request.plans.Max(a => a.Date);
 
-        var newPlan = request.plans.Where(a => a.CalculateReminingTime != a.AvailableTime && !a.DomainPlans.Any()).ToDictionary(p => p.Date);
+        var newPlan = request.plans.ToDictionary(p => p.Date);
 
         var oldPlan = Database.Query<DayPlanEntity>()
             .Where(p => p.User.Is(request.user) && minDate <= p.Date && p.Date <= maxDate)
+            .ToList()
+            .Where(p => newPlan.ContainsKey(p.Date))
             .ToDictionary(a => a.Date);
+
+        newPlan.Extract((d, a) => a.IsTrivial());
 
         using (Transaction tr = new Transaction())
         {

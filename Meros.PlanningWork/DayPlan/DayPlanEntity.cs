@@ -33,15 +33,15 @@ public class DayPlanEntity : Entity
     public decimal RemainingTime { get; set; }
 
     [AutoExpressionField]
-    public decimal CalculateReminingTime => As.Expression(() =>
-        IsHolidayFromCalendar ? 0 : AvailableTime - OutlookAbsenceTime - OtherAbsenceTime - OpenForWorkTime - DomainPlans.Sum(a => a.Time));
+    public decimal EffectiveAvailableTime => As.Expression(() => (Date.DayOfWeek == DayOfWeek.Saturday || Date.DayOfWeek == DayOfWeek.Sunday || IsHolidayFromCalendar ? 0 : 
+        AvailableTime - OutlookAbsenceTime - OtherAbsenceTime));
+
+    [AutoExpressionField]
+    public decimal CalculateReminingTime => As.Expression(() => EffectiveAvailableTime - OpenForWorkTime - DomainPlans.Sum(a => a.Time));
 
     protected override void PreSaving(PreSavingContext ctx)
     {
-        if (IsHolidayFromCalendar || OutlookAbsenceTime + OtherAbsenceTime >= AvailableTime)
-            DomainPlans.Clear();
-
-        if (IsHolidayFromCalendar)
+        if (IsHolidayFromCalendar || Date.DayOfWeek == DayOfWeek.Saturday || Date.DayOfWeek == DayOfWeek.Saturday)
         {
             OutlookAbsenceTime = 0;
             OtherAbsenceTime = 0;
@@ -50,6 +50,11 @@ public class DayPlanEntity : Entity
         RemainingTime = CalculateReminingTime;
 
         base.PreSaving(ctx);
+    }
+
+    public bool IsTrivial()
+    {
+        return DomainPlans.Count == 0 && OpenForWorkTime == 0 && OtherAbsenceTime == 0 && OutlookAbsenceTime == 0 && !IsHolidayFromCalendar;
     }
 }
 
@@ -79,6 +84,12 @@ public class UserPlanningModel : ModelEntity
     public DateOnly StartDate { get; set; }
 
     public DateOnly EndDate { get; set; }
+}
+
+public class NewUserPlanningModel : ModelEntity
+{
+    [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity), typeof(PortfolioEntity))]
+    public Lite<IDomainEntity> Domain { get; set; }
 }
 
 public class ResourcePlanModel : ModelEntity
@@ -216,7 +227,17 @@ public enum ResourcePlanMessage
     OnTrack,
     Previous,
     Next,
+
+
+}
+
+public enum UserPlanMessage
+{
     OpenForWork,
+    PlanSelected,
+    Overtime,
+    [Description("Please select how many hours for {0} you plan on the selected day(s)")]
+    PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays,
 }
 
 

@@ -29,3 +29,10 @@
 .a-border-end-3 {
     border-right-width: 3px !important;
 }
+
+span.a-circle {
+    height: 10px;
+    width: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}

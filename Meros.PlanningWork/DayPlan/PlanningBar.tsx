@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { DateTime } from 'luxon';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
 import { Options } from './UserPlanningPage';
@@ -15,8 +16,13 @@ export interface PlanningData {
   }[];
 }
 
-function getTotalAbsence(dp: DayPlanEntity) : number {
-  return (dp.outlookAbsenceTime ?? 0) + (dp.otherAbsenceTime ?? 0) + (dp.isHolidayFromCalendar ? dp.availableTime : 0)
+export function getTotalAbsence(dp: DayPlanEntity): number {
+  const date = DateTime.fromISO(dp.date);
+  const dayOfWeek = date.weekday;
+  const isSaturdayOrSunday = dayOfWeek === 6 || dayOfWeek === 7;
+
+
+  return (dp.outlookAbsenceTime ?? 0) + (dp.otherAbsenceTime ?? 0) + (dp.isHolidayFromCalendar || isSaturdayOrSunday ? dp.availableTime ?? 0 : 0)
 }
 
 export function createPlanningDataFromArray(dayPlans: DayPlanEntity[]): PlanningData {
@@ -26,7 +32,6 @@ export function createPlanningDataFromArray(dayPlans: DayPlanEntity[]): Planning
   const totalAbsence = dayPlans.sum(dp => getTotalAbsence(dp));
 
   const domainEntries = dayPlans.flatMap(a => a.domainPlans).map(mle => mle.element)
-    .filter(entry => entry.time > 0)
     .groupBy(entity => entity.domain, d => liteKey(d))
     .orderBy(gr => liteKey(gr.key))
     .map(gr => ({
@@ -50,7 +55,6 @@ export function createPlanningDataFromSingle(dayPlan: DayPlanEntity): PlanningDa
   const totalAbsence = getTotalAbsence(dayPlan);
 
   const domainEntries = dayPlan.domainPlans.map(mle => mle.element)
-    .filter(entry => entry.time > 0)
     .orderBy(entry => liteKey(entry.domain))
     .map(entry => ({
       domain: entry.domain,

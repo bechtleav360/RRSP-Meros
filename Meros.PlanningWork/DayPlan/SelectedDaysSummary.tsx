@@ -1,20 +1,31 @@
 import * as React from 'react';
+import { Form } from 'react-bootstrap';
 import { DateTime } from 'luxon';
-import { PlanningBar, createPlanningDataFromArray } from './PlanningBar';
+import { PlanningBar, createPlanningDataFromArray, getTotalAbsence } from './PlanningBar';
 import { Options } from './UserPlanningPage';
-import { getToString,
-liteKey, Lite, EntityControlMessage, OperationMessage, is } from '@framework/Signum.Entities';
-import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import {
+  getToString,
+  liteKey, Lite, EntityControlMessage, OperationMessage, is, newMListElement
+} from '@framework/Signum.Entities';
+import { DayPlanEntity, DomainPlanEmbedded, NewUserPlanningModel, ResourcePlanMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
+import { UserEntity, UserMessage } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { DayPlanClient } from './DayPlanClient';
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { LinkButton } from '@framework/Basics/LinkButton';
-import { IDomainEntity } from '../../Meros.Project/Meros.Project';
-import { AbsenceTimeEntity, AbsenceTimeMessage } from '../Absence/Meros.PlanningWork.Absence';
+import { DomainState, IDomainEntity, MemberEntity, PortfolioQuery, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { AbsenceTimeEntity, AbsenceTimeMessage, AbsenceTimeState } from '../Absence/Meros.PlanningWork.Absence';
 import { Navigator } from '@framework/Navigator';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { Finder } from '@framework/Finder';
+import { EntityLine, FindOptionsAutocompleteConfig, NumberLine, TypeContext } from '@framework/Lines';
+import { DomainWorkLogMixin, WorkDayModelMessage, WorkLogMessage } from '../../Meros.WorkLogs/Meros.WorkLogs';
+import { FindOptions, SearchValue } from '@framework/Search';
+import { TypeBadge } from '@framework/Lines/AutoCompleteConfig';
+import { useForceUpdate } from '@framework/Hooks';
+import { DomainTaskMixin } from '../../Meros.Tasks/Meros.Tasks';
+import AutoLineModal from '@framework/AutoLineModal';
+import { toNumberFormat } from '@framework/Reflection';
 
 interface SelectedDaysSummaryProps {
   selectedDates: Set<string>;
@@ -25,18 +36,33 @@ interface SelectedDaysSummaryProps {
 
 export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDayPlansUpdated }: SelectedDaysSummaryProps): React.JSX.Element {
 
-const selectedDayPlans = React.useMemo(() => {
-  if (!dayPlansByDate || selectedDates.size === 0) return null;
-    
-  return Array.from(selectedDates)
-    .filter(date => dayPlansByDate[date])
-    .map(date => dayPlansByDate[date]);
-}, [dayPlansByDate, selectedDates]);
+
+  const [withOvertime, setWithOvertime] = React.useState<boolean>(false);
+
+
+
+
+
+  const forceUpdate = useForceUpdate();
+  const selectedDayPlans = React.useMemo(() => {
+    if (!dayPlansByDate || selectedDates.size === 0) return null;
+
+    return Array.from(selectedDates)
+      .filter(date => dayPlansByDate[date])
+      .map(date => dayPlansByDate[date]);
+  }, [dayPlansByDate, selectedDates]);
+
+  React.useEffect(() => {
+
+    setWithOvertime(selectedDayPlans != null && selectedDayPlans.every(a => getTotalAbsence(a) == a.availableTime));
+  }, [selectedDayPlans]);
 
   const selectedPlanningData = React.useMemo(() => {
     if (!selectedDayPlans || selectedDayPlans.length === 0) return null;
     return createPlanningDataFromArray(selectedDayPlans);
   }, [selectedDayPlans]);
+
+  const fullyBooked = selectedDayPlans && selectedDayPlans?.length > 0 && selectedDayPlans.every(a => !a.remainingTime && !a.openForWorkTime);
 
   const selectedDateSubtitle = React.useMemo(() => {
     if (selectedDates.size === 0) return "0 Selected Dates";
@@ -47,65 +73,65 @@ const selectedDayPlans = React.useMemo(() => {
     return `${selectedDates.size} Selected Dates`;
   }, [selectedDates]);
 
-  const handleOpenForWork = () => {
-    if (!selectedDayPlans || !user) return;
-
-    const updatedPlans = selectedDayPlans.map(dp => ({
-      ...dp,
-      openForWorkTime: dp.remainingTime
-    }));
-
-    DayPlanClient.API.savePlansUser({
-      user: user,
-      plans: updatedPlans
-    }).then(responsePlans => {
-      onDayPlansUpdated();
-    });
-  };
-
-  const handleDeleteOpenForWork = () => {
-    if (!selectedDayPlans || !user) return;
-
-    const updatedPlans = selectedDayPlans.map(dp => ({
-      ...dp,
-      openForWorkTime: 0,
-      modified: true
-    }));
-
-    DayPlanClient.API.savePlansUser({
-      user: user,
-      plans: updatedPlans
-    }).then(responsePlans => {
-      onDayPlansUpdated();
-    });
-  };
-
-  const handleDeleteDomain = (domain: Lite<IDomainEntity>) => {
-    if (!selectedDayPlans || !user) return;
-
-    const domainKey = liteKey(domain);
-    const updatedPlans = selectedDayPlans.map(dp => ({
-      ...dp,
-      domainPlans: dp.domainPlans.filter(plan => liteKey(plan.element.domain) !== domainKey),
-      modified: true
-    }));
-
-    DayPlanClient.API.savePlansUser({
-      user: user,
-      plans: updatedPlans
-    }).then(responsePlans => {
-      onDayPlansUpdated();
-    });
-  };
-
   const minMax = React.useMemo(() => {
     if (selectedDates.size === 0) return null;
-    const dates = Array.from(selectedDates).map(d => DateTime.fromISO(d));
-    return {
-      min: dates.min(),
-      max: dates.max()
-    };
+    const dates = Array.from(selectedDates).map(d => DateTime.fromISO(d)).sort((a, b) => a.toMillis() - b.toMillis());
+    return { min: dates[0], max: dates[dates.length - 1] };
   }, [selectedDates]);
+
+  const newModel = React.useMemo<NewUserPlanningModel>(() => NewUserPlanningModel.New({ domain: null! }), []);
+
+  const workingInCtx = TypeContext.root(newModel, { frame: undefined });
+
+  async function handleOpenForWork() {
+    if (!selectedDayPlans || !user) return;
+
+    selectedDayPlans.forEach(dp => {
+      dp.openForWorkTime = dp.remainingTime;
+      recalculateRemainingTime(dp);
+    });
+
+    await DayPlanClient.API.savePlansUser({
+      user: user,
+      plans: selectedDayPlans
+    });
+
+    onDayPlansUpdated();
+  }
+
+  async function handleDeleteOpenForWork() {
+    if (!selectedDayPlans || !user) return;
+
+    selectedDayPlans.forEach(dp => {
+      dp.openForWorkTime = 0;
+      recalculateRemainingTime(dp);
+    });
+
+    await DayPlanClient.API.savePlansUser({
+      user: user,
+      plans: selectedDayPlans
+    });
+
+    onDayPlansUpdated();
+  }
+
+  async function handleDeleteDomain(domain: Lite<IDomainEntity>) {
+    if (!selectedDayPlans || !user) return;
+
+    selectedDayPlans.map(dp => {
+      dp.domainPlans.extract(mle => is(mle.element.domain, domain));
+      recalculateRemainingTime(dp);
+    });
+
+    await DayPlanClient.API.savePlansUser({
+      user: user,
+      plans: selectedDayPlans
+    });
+
+    onDayPlansUpdated();
+  }
+
+
 
   async function handleCreateAbsence() {
     if (!user)
@@ -122,23 +148,242 @@ const selectedDayPlans = React.useMemo(() => {
     onDayPlansUpdated();
   };
 
-  async function handleExploreAbsence() {
-    if (!user)
+
+  function getDomainFindOptions(): FindOptions {
+    return {
+      queryName: PortfolioQuery.Domains,
+      includeDefaultFilters: true,
+      filterOptions: [
+        { token: ProjectEntity.token(a => a.entity.state), value: DomainState.value("Active") },
+        { token: ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(a => a.dontShowInMyWorkDropDownMenu), value: false },
+        {
+          groupOperation: "And",
+          filters: [
+            { token: ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").element().append(a => a.user), value: user, removeElementWarning: true },
+            { token: ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").element().append(a => a.deleted), value: false },
+            { token: ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").element().append(a => a.onlyForAccess), value: false },
+          ]
+        }
+      ],
+      orderOptions: [],
+    };
+  }
+
+  const numberFormatter = React.useMemo(() => toNumberFormat("0.00"), []);
+  const percentageFormatter = React.useMemo(() => toNumberFormat("P0"), []);
+
+  async function changeTimeModal(type: Lite<IDomainEntity> | "openForWork") {
+
+    const getValue = (d: DayPlanEntity) => {
+      if (type == "openForWork")
+        return d.openForWorkTime;
+      return d.domainPlans.firstOrNull(p => is(p.element.domain, type))?.element.time ?? 0;
+    };
+
+    const setValue = (d: DayPlanEntity, value: number) => {
+      if (type == "openForWork") {
+        d.openForWorkTime = value;
+      } else {
+        if (value < 0.01) {
+          d.domainPlans.extract(p => is(p.element.domain, type));
+        } else {
+          const plan = d.domainPlans.firstOrNull(p => is(p.element.domain, type));
+          if (plan) {
+            plan.element.time = value;
+            plan.element.modified = true;
+          } else {
+            d.domainPlans.push(newMListElement(DomainPlanEmbedded.New({
+              time: value,
+              domain: type
+            })));
+          }
+        }
+      }
+      
+      recalculateRemainingTime(d);
+    };
+
+    const available = selectedDayPlans!.sum(a => getEffectiveAvailableTime(a));
+    const current = selectedDayPlans!.sum(getValue);
+    const remaining = selectedDayPlans!.sum(a => a.remainingTime);
+
+    var label = type == "openForWork" ? DayPlanEntity.nicePropertyName(a => a.openForWorkTime) : getToString(type);
+
+    var newValue = await AutoLineModal.show({
+      modalSize: "xs",
+      title: label,
+      propertyRoute: DayPlanEntity.propertyRouteAssert(a => a.openForWorkTime),
+      message: UserPlanMessage.PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays.niceToString(label),
+      label: label,
+      initialValue: current,
+      validateValue: (a) => a < 0 ? "Negative" : a > selectedDates.size * 24 ? "More than 24h per say :)" : undefined,
+      customComponent: alp => <NumberLine {...alp}
+        helpText={
+          <div>
+            {available > 0 && (<span className="text-success float-end">{percentageFormatter.format(alp.ctx.value / available)} {DayPlanEntity.nicePropertyName(a => a.availableTime)} {numberFormatter.format(available)} {alp.unit}</span>)}
+            {alp.ctx.value > current + remaining && <span className="text-danger">{numberFormatter.format(alp.ctx.value - current - remaining)}h {UserPlanMessage.Overtime.niceToString()}</span>}
+          </div>
+        } />
+    });
+
+    if (newValue == null || !selectedDayPlans || !user)
       return;
 
-    await Finder.explore({
-      queryName: AbsenceTimeEntity,
-      includeDefaultFilters: false,
-      filterOptions: [
-        { token: AbsenceTimeEntity.token(a => a.user), value: user },
-        //min max intersects with the absence dates
-        { token: AbsenceTimeEntity.token(a => a.endDate), operation: "GreaterThanOrEqual", value: minMax?.min },
-        { token: AbsenceTimeEntity.token(a => a.startDate), operation: "LessThanOrEqual", value: minMax?.max },
-      ]
+    if (newValue < 0)
+      newValue = 0;
+
+    const delta = newValue - current;
+
+    if (newValue == 0) {
+      selectedDayPlans.forEach(d => setValue(d, 0));
+    } else if (delta > 0) {
+      let remainingDelta = delta;
+      let iterations = 0;
+      const maxIterations = 100;
+
+      while (remainingDelta > 0.01 && iterations < maxIterations) {
+        iterations++;
+
+        const eligibleDays = selectedDayPlans.filter(d => d.remainingTime > 0.01);
+
+        if (eligibleDays.length === 0) {
+          const perDay = remainingDelta / selectedDayPlans.length;
+          selectedDayPlans.forEach(d => setValue(d, getValue(d) + perDay));
+          break;
+        }
+
+        const minRemaining = eligibleDays.min(d => d.remainingTime)!;
+        const totalEligibleRemaining = minRemaining * eligibleDays.length;
+        const toAdd = Math.min(remainingDelta, totalEligibleRemaining) / eligibleDays.length;
+
+        eligibleDays.forEach(d => setValue(d, getValue(d) + toAdd));
+
+        remainingDelta -= toAdd * eligibleDays.length;
+      }
+    } else if (delta < 0) {
+      let remainingDelta = Math.abs(delta);
+      let iterations = 0;
+      const maxIterations = 100;
+
+      while (remainingDelta > 0.01 && iterations < maxIterations) {
+        iterations++;
+
+        const eligibleDays = selectedDayPlans.filter(d => getValue(d) > 0.01);
+
+        if (eligibleDays.length === 0) {
+          break;
+        }
+
+        const minTime = eligibleDays.min(a => getValue(a))!;
+        const totalEligibleTime = minTime * eligibleDays.length;
+        const toRemove = Math.min(remainingDelta, totalEligibleTime) / eligibleDays.length;
+
+        eligibleDays.forEach(d => setValue(d, getValue(d) - toRemove));
+
+        remainingDelta -= toRemove * eligibleDays.length;
+      }
+    }
+
+    await DayPlanClient.API.savePlansUser({
+      user: user,
+      plans: selectedDayPlans
     });
 
     onDayPlansUpdated();
-  };
+  }
+
+
+
+
+  async function handlePlanSelected() {
+    if (!selectedDayPlans || !user || !newModel.domain)
+      return;
+
+    const selectedDomain = newModel.domain;
+
+    if (fullyBooked) {
+
+      if (!withOvertime) {
+        selectedDayPlans.forEach(dp => {
+          dp.domainPlans.clear()
+          dp.openForWorkTime = 0;
+          recalculateRemainingTime(dp);
+          dp.domainPlans.push(newMListElement(DomainPlanEmbedded.New({ time: dp.remainingTime, domain: selectedDomain })));
+          recalculateRemainingTime(dp);
+        });
+      } else {
+        var label = getToString(selectedDomain);
+        var overtimeValue = await AutoLineModal.show({
+          modalSize: "xs",
+          title: label,
+          propertyRoute: DayPlanEntity.propertyRouteAssert(a => a.openForWorkTime),
+          message: UserPlanMessage.PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays.niceToString(label),
+          label: label + " (" + UserPlanMessage.Overtime.niceToString() + ")",
+          initialValue: 0,
+          validateValue: (a) => a < 0 ? "Negative" : a > selectedDates.size * 24 ? "More than 24h per say :)" : undefined,
+          customComponent: alp => <NumberLine {...alp}
+            helpText={
+              <div>
+                {<span className="text-warning float-end">{UserPlanMessage.Overtime.niceToString()} {numberFormatter.format(alp.ctx.value / selectedDayPlans.length)} {alp.unit}</span>}
+              </div>
+            } />
+        });
+
+        if (overtimeValue == null)
+          return;
+
+        const overtimePerDay = overtimeValue / selectedDayPlans.length;
+
+        for (const dp of selectedDayPlans) {
+          const existingPlan = dp.domainPlans.firstOrNull(plan => is(plan.element.domain, selectedDomain));
+
+          if (existingPlan) {
+            existingPlan.element.time += overtimePerDay;
+            existingPlan.element.modified = true;
+           
+          } else {
+            dp.domainPlans.push(newMListElement(DomainPlanEmbedded.New({ time: overtimePerDay, domain: selectedDomain })));
+          }
+
+          recalculateRemainingTime(dp);
+        }
+      }
+
+
+    }
+    else {
+
+      for (const dp of selectedDayPlans) {
+        const existingPlan = dp.domainPlans.firstOrNull(plan => is(plan.element.domain, selectedDomain));
+
+        if (existingPlan) {
+          if (dp.remainingTime > 0) {
+            existingPlan.element.time += dp.remainingTime;
+            existingPlan.element.modified = true;
+            dp.remainingTime = 0;
+          }
+
+          if (dp.openForWorkTime > 0) {
+            existingPlan.element.time += dp.openForWorkTime;
+            existingPlan.element.modified = true;
+            dp.openForWorkTime = 0;
+          }
+        } else {
+          dp.domainPlans.push(newMListElement(DomainPlanEmbedded.New({ time: (dp.remainingTime ?? 0) + (dp.openForWorkTime ?? 0), domain: selectedDomain })));
+          dp.openForWorkTime = 0;
+        }
+
+        recalculateRemainingTime(dp);
+      }
+    }
+
+    await DayPlanClient.API.savePlansUser({
+      user: user,
+      plans: selectedDayPlans
+    });
+
+    onDayPlansUpdated();
+  }
 
   return (
     <>
@@ -161,6 +406,7 @@ const selectedDayPlans = React.useMemo(() => {
                   hours={entry.totalTime}
                   onDelete={() => handleDeleteDomain(entry.domain)}
                   totalAvailableTime={selectedPlanningData.totalAvailableTime}
+                  onChange={() => changeTimeModal(entry.domain)}
                 />
               );
             })}
@@ -171,6 +417,7 @@ const selectedDayPlans = React.useMemo(() => {
                 hours={selectedPlanningData.totalOpenForWork}
                 totalAvailableTime={selectedPlanningData.totalAvailableTime}
                 onDelete={handleDeleteOpenForWork}
+                onChange={() => changeTimeModal("openForWork")}
               />
             )}
             {selectedPlanningData.totalRemaining > 0 && (
@@ -187,32 +434,60 @@ const selectedDayPlans = React.useMemo(() => {
                 color={Options.absenceColor}
                 title="Absence"
                 hours={selectedPlanningData.totalAbsence}
-                onExplore={handleExploreAbsence}
+                explore={user && <SearchValue isLink isBadge="MoreThanZero" onExplored={onDayPlansUpdated} findOptions={{
+                  queryName: AbsenceTimeEntity,
+                  includeDefaultFilters: false,
+                  filterOptions: [
+                    { token: AbsenceTimeEntity.token(a => a.user), value: user },
+                    { token: AbsenceTimeEntity.token(a => a.state), operation: "DistinctTo", value: AbsenceTimeState.value("Deleted") },
+                    //min max intersects with the absence dates
+                    { token: AbsenceTimeEntity.token(a => a.endDate), operation: "GreaterThanOrEqual", value: minMax?.min },
+                    { token: AbsenceTimeEntity.token(a => a.startDate), operation: "LessThanOrEqual", value: minMax?.max },
+                  ]
+                }} />}
                 totalAvailableTime={selectedPlanningData.totalAvailableTime}
               />
             )}
           </div>
-
           <div className="row mt-4">
             <div className="col-sm-6">
               <Button
                 variant="primary"
                 onClick={handleOpenForWork}
                 disabled={!selectedDayPlans || selectedDayPlans.length === 0 || !user || selectedPlanningData?.totalRemaining === 0}
-                className="w-100">
-                 {DayPlanEntity.nicePropertyName(a => a.openForWorkTime)}
+                className="w-100 mt-3">
+                <FontAwesomeIcon icon="box-open" /> {UserPlanMessage.OpenForWork.niceToString()}
               </Button>
-            </div>
-            <div className="col-sm-6">
               {user && is(AuthClient.currentUser(), user) &&
                 <Button
                   variant="secondary"
                   onClick={handleCreateAbsence}
                   disabled={!minMax || !minMax.min || !minMax.max || (minMax.max.diff(minMax.min, "days").days + 1) != selectedDates.size}
-                  className="w-100">
-                  <FontAwesomeIcon icon="plus" /> {OperationMessage.Create0.niceToString(AbsenceTimeEntity.niceName())}
+                  className="w-100 mt-3">
+                  <FontAwesomeIcon icon="umbrella-beach" /> {OperationMessage.Create0.niceToString(AbsenceTimeEntity.niceName())}
                 </Button>
               }
+            </div>
+            <div className="col-sm-6">
+              <EntityLine ctx={workingInCtx.subCtx(a => a.domain)} findOptions={getDomainFindOptions()} formGroupStyle="Basic"
+                onChange={forceUpdate}
+                autocomplete={new FindOptionsAutocompleteConfig(getDomainFindOptions(), {
+                  minLength: 0,
+                  customRenderItem: (row, rt, hl) => {
+
+                    var toStr = getToString(row.entity!);
+                    var html = Navigator.renderLite(row.entity!, hl);
+                    return <span title={toStr}><span style={{ backgroundColor: Options.getDomainColor(row.entity as Lite<IDomainEntity>) }} className="a-circle"></span> {html} <TypeBadge entity={row.entity!} /></span>;
+                  }
+                })} />
+              <Button
+                variant="success"
+                onClick={handlePlanSelected}
+                disabled={selectedDates.size == 0 || !newModel.domain}
+                className="w-100">
+                <FontAwesomeIcon icon="hammer" /> {UserPlanMessage.PlanSelected.niceToString()}
+              </Button>
+              {fullyBooked && <Form.Check className="float-end" checked={withOvertime} onChange={() => setWithOvertime(!withOvertime)} label={UserPlanMessage.Overtime.niceToString()} />}
             </div>
           </div>
         </div>
@@ -228,15 +503,18 @@ interface SelectedDaysItemProps {
   totalAvailableTime: number;
   showBorder?: boolean;
   onDelete?: () => void;
-  onExplore?: () => void;
+  explore?: React.ReactElement | null;
+  onChange?: () => void;
 }
 
-export function SelectedDaysItem({ color, title, hours, totalAvailableTime, showBorder, onDelete, onExplore }: SelectedDaysItemProps): React.JSX.Element {
-  const percentage = (hours / totalAvailableTime) * 100;
+export function SelectedDaysItem({ color, title, hours, totalAvailableTime, showBorder, onDelete, explore, onChange }: SelectedDaysItemProps): React.JSX.Element {
+  const formatter = React.useMemo(() => toNumberFormat("0.00"), []);
+  const percentageFormatter = React.useMemo(() => toNumberFormat("P0"), []);
+  
 
   return (
     <div className="d-flex align-items-center mb-2">
-      <div 
+      <div
         style={{
           width: '16px',
           height: '16px',
@@ -250,7 +528,9 @@ export function SelectedDaysItem({ color, title, hours, totalAvailableTime, show
       <div className="flex-grow-1">
         <div>{title}</div>
         <div className="text-muted small">
-          {hours.toFixed(2)}h ({percentage.toFixed(1)}%)
+          {formatter.format(hours)}h ({percentageFormatter.format(hours / totalAvailableTime)}) {onChange && <LinkButton title={EntityControlMessage.Edit.niceToString()} className="sf-line-button sf-view" onClick={onChange}>
+            <FontAwesomeIcon icon="pencil-alt" />
+          </LinkButton> }
         </div>
       </div>
       {onDelete && (
@@ -258,11 +538,23 @@ export function SelectedDaysItem({ color, title, hours, totalAvailableTime, show
           <FontAwesomeIcon icon="trash-alt" />
         </LinkButton>
       )}
-      {onExplore && (
-        <LinkButton title={EntityControlMessage.Remove.niceToString()} className="sf-line-button sf-find" onClick={onExplore}>
-          <FontAwesomeIcon icon="magnifying-glass" />
-        </LinkButton>
-      )}
+      {explore}
     </div>
   );
+}
+
+function getEffectiveAvailableTime(d: DayPlanEntity) {
+  const date = DateTime.fromISO(d.date);
+  const dayOfWeek = date.weekday;
+  const isSaturdayOrSunday = dayOfWeek === 6 || dayOfWeek === 7;
+  return (isSaturdayOrSunday || d.isHolidayFromCalendar ? 0 :
+    (d.availableTime ?? 0) - (d.outlookAbsenceTime ?? 0) - (d.otherAbsenceTime ?? 0));
+}
+
+function recalculateRemainingTime(d: DayPlanEntity) {
+  d.remainingTime = getEffectiveAvailableTime(d) -
+    (d.openForWorkTime ?? 0) -
+    d.domainPlans.sum(a => a.element.time ?? 0);
+
+  d.modified = true;
 }

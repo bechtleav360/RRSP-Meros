@@ -3,8 +3,9 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { classes } from '@framework/Globals'
 import "./DayPlan.css"
-import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
+import { DayPlanEntity, ResourcePlanMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
 import { PlanningBar, createPlanningDataFromSingle } from './PlanningBar';
+import { toNumberFormat } from '@framework/Reflection'
 
 interface UserPlanningCalendarProps {
   startDate: string;
@@ -143,6 +144,8 @@ export function UserPlanningCalendar({
     };
   }, [dragState]);
 
+  const numberFormatter = toNumberFormat("0.0");
+
   return (
     <div className="calendar-container" style={{ userSelect: 'none' }}>
       <table className="table table-bordered" style={{ tableLayout: 'fixed', width: '100%' }}>
@@ -217,7 +220,7 @@ export function UserPlanningCalendar({
                     >
                       {date && (
                         <div className="">
-                          <div className="fw-bold">{DateTime.fromISO(date).day}</div>
+                          <div className="fw-bold">{DateTime.fromISO(date).day} {!dayPlan?.isNew && "*"} {dayPlan && dayPlan.remainingTime < 0 && <span title={UserPlanMessage.Overtime.niceToString()} className="text-danger float-end">+{numberFormatter.format(-dayPlan!.remainingTime)}h</span>} </div>
                           {dayPlan && <PlanningBar data={createPlanningDataFromSingle(dayPlan)}/>}
                         </div>
                       )}

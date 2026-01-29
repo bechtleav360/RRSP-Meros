@@ -255,6 +255,8 @@ public static class TaskLogic
 
         MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleTaskMixin));
 
+        QueryLogic.Expressions.Register((IDomainEntity a) => a.Mixin<DomainTaskMixin>().DontShowInMyWorkDropDownMenu);
+
         getConfig = getTaskConfig;
 
         sb.Include<TaskEntity>()

@@ -93,7 +93,6 @@ export default function UserPlanningPage(): React.JSX.Element {
     return days.toObject(d => d, d => realDayPlans[d] ?? DayPlanEntity.New({
       date: d,
       availableTime: availableTime!,
-      otherAbsenceTime: DateTime.fromISO(d).isWeekend ? availableTime! : 0,
       remainingTime: DateTime.fromISO(d).isWeekend ? 0 : availableTime!,
       user: model.user
     }));

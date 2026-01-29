@@ -26,8 +26,6 @@ namespace Meros.PlanningWork.DayPlan;
 
 public static class DayPlanLogic
 {
-
-
     [AutoExpressionField]
     public static bool IsAbsence(this DayPlanEntity e) => As.Expression(() => e.IsHolidayFromCalendar || e.OutlookAbsenceTime > 0 || e.OtherAbsenceTime > 0);
 
