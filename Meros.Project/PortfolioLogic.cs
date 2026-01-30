@@ -417,6 +417,15 @@ public class ProgramGraph : Graph<ProgramEntity, DomainState>
     public static void Register()
     {
         GetState = e => e.State;
+        new Construct(ProgramOperation.Create)
+        {
+            ToStates = { DomainState.Active },
+            Construct = (_) => new ProgramEntity 
+            {
+                State = DomainState.Active
+            }
+        }.Register();
+
         new Execute(ProgramOperation.Save)
         {
             FromStates = { DomainState.Active },
@@ -467,6 +476,15 @@ public class PortfolioGraph : Graph<PortfolioEntity, DomainState>
     public static void Register()
     {
         GetState = e => e.State;
+        new Construct(PortfolioOperation.Create)
+        {
+            ToStates = { DomainState.Active },
+            Construct = (_) => new PortfolioEntity
+            {
+                State = DomainState.Active
+            }
+        }.Register();
+
         new Execute(PortfolioOperation.Save)
         {
             FromStates = { DomainState.Active },

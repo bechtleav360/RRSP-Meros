@@ -198,6 +198,26 @@ public static class RiskLogic
 
         QueryLogic.Expressions.Register((RiskEntity r) => r.EscallatedOwners());
 
+        sb.Schema.WhenIncluded<ProgramEntity>(() =>
+        {
+            OperationLogic.FindConstruct(ProgramOperation.Create).OverrideConstruct(oldCostruct => (arg) =>
+            {
+                var program = oldCostruct([]) ?? new ProgramEntity();
+                program.Mixin<DomainRiskMixin>().RiskManagement = new RiskManagementEmbedded();
+                return program;
+            });
+        });
+      
+        sb.Schema.WhenIncluded<PortfolioEntity>(() =>
+        {
+            OperationLogic.FindConstruct(PortfolioOperation.Create).OverrideConstruct(oldCostruct => (arg) =>
+            {
+                var portfolio = oldCostruct([]) ?? new PortfolioEntity();
+                portfolio.Mixin<DomainRiskMixin>().RiskManagement = new RiskManagementEmbedded();
+                return portfolio;
+            });
+        });
+
         MilestoneLogic.CreateRisk = e => 
         {
             if (e.Mixin<MilestoneRiskMixin>().AddToRisk && (e.IsNew || e.MilestoneRisk() == null))

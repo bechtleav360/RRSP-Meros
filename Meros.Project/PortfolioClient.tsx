@@ -15,6 +15,7 @@ DomainState,
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { typeAllowedInDomain } from '@framework/Reflection'
+import { Constructor } from '../../Framework/Signum/React/Constructor'
 
 export namespace PortfolioClient {
 
@@ -66,6 +67,9 @@ export namespace PortfolioClient {
         })
       }
     }));
+
+    Constructor.registerConstructor(ProgramEntity, () => Operations.API.construct(ProgramEntity, ProgramOperation.Create));
+    Constructor.registerConstructor(PortfolioEntity, () => Operations.API.construct(PortfolioEntity, PortfolioOperation.Create));
 
     Operations.addSettings(new EntityOperationSettings(PortfolioOperation.Delete, {
       isVisible: e => false,

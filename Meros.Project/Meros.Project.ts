@@ -288,6 +288,7 @@ export namespace PortfolioMessage {
 }
 
 export namespace PortfolioOperation {
+  export const Create : Operations.ConstructSymbol_Simple<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Create");
   export const Archive : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Archive");
   export const Reactivate : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Save");
@@ -344,6 +345,7 @@ export namespace ProgramMessage {
 }
 
 export namespace ProgramOperation {
+  export const Create : Operations.ConstructSymbol_Simple<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Create");
   export const Archive : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Archive");
   export const Reactivate : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Save");

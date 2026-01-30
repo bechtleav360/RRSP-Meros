@@ -58,6 +58,7 @@ public class PortfolioEntity : Entity, IDomainEntity
 [AutoInit]
 public static class PortfolioOperation
 {
+    public static readonly ConstructSymbol<PortfolioEntity>.Simple Create;
     public static readonly ExecuteSymbol<PortfolioEntity> Archive;
     public static readonly ExecuteSymbol<PortfolioEntity> Reactivate;
     public static readonly ExecuteSymbol<PortfolioEntity> Save;
