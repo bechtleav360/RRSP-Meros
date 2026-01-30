@@ -627,8 +627,8 @@ export function NextProjectStatusReport(p: { psr: StatusReportEntity }): React.J
     queryName: StatusReportEntity,
     filterOptions: [
       { token: StatusReportEntity.token(a => a.domain), value: p.psr.domain },
-      { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer },
-      { token: StatusReportEntity.token(a => a.reportDate), operation: 'GreaterThan', value: p.psr.reportDate }
+      { token: StatusReportEntity.token(a => a.reportDate), operation: 'GreaterThan', value: p.psr.reportDate },
+      CustomerEntity.tryTypeInfo() ? { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer } : undefined,
     ],
     orderOptions: [{ token: StatusReportEntity.token(a => a.reportDate), orderType: "Ascending" }],
     columnOptions: [],
@@ -648,8 +648,8 @@ export function PreviousProjectStatusReport(p: { psr: StatusReportEntity }): Rea
     queryName: StatusReportEntity,
     filterOptions: [
       { token: StatusReportEntity.token(a => a.domain), value: p.psr.domain },
-      { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer },
-      { token: StatusReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.psr.reportDate }
+      { token: StatusReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.psr.reportDate },
+      CustomerEntity.tryTypeInfo() ? { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer } : undefined,
     ],
     orderOptions: [{ token: StatusReportEntity.token(a => a.reportDate), orderType: "Descending" }],
     columnOptions: [],

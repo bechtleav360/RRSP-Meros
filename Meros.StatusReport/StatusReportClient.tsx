@@ -36,7 +36,6 @@ export namespace StatusReportClient {
     HasBilling = options.hasBilling;
 
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
-
     
     Navigator.addSettings(new EntitySettings(StatusReportEntity, async a => {
       if (ProgramEntity.isLite(a.domain) || PortfolioEntity.isLite(a.domain)) {
@@ -112,7 +111,7 @@ export namespace StatusReportClient {
 
       if (domain == null)
         return undefined;
-      if (ProjectEntity.isLite(domain)) {
+      if (CustomerEntity.tryTypeInfo()) {        
         var customers = await ProjectClient.getProjectCustomers(domain);
 
         var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
@@ -124,7 +123,6 @@ export namespace StatusReportClient {
       }
       else
         return await Operations.API.constructFromLite(domain, StatusReportOperation.NewStatusReport);
-
     });
 
     Finder.formatRules.push({
