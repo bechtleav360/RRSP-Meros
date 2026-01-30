@@ -289,7 +289,6 @@ export default function WorkLoadPage(): React.JSX.Element {
         model={model}
         dayPlans={dayPlans!.dictionary}
         users={users}
-        group={group}
         currentSprints={currentSprints}
         holidays={holidays}
       />}
@@ -322,7 +321,6 @@ function WorkLoad(p: {
   dayPlans: { [date: string]: { [user: string]: DayPlanEntity } },
   users: UserInfo[],
   currentSprints: SprintInfo[] | null;
-  group: PlanningGroupEntity | null | undefined,
   holidays: string[]
 }) {
 
@@ -374,11 +372,11 @@ function WorkLoad(p: {
             <LinkButton className="d-flex align-items-center"
               title={undefined}
               onClick={e => {
-                var model = p.model;
-                model.userOrGroup = ui.user;
-                AppContext.navigate("/ResourcePlanning?" + getSearchFromModel(model));
-              }
-              }> <SmallProfilePhoto user={ui.user} className="me-2" /> {getToString(ui.user)}</LinkButton>
+                AppContext.navigate("/UserPlanning/" + ui.user.id + "?" + QueryString.stringify({
+                  startDate: p.model.startDate,
+                  endDate: p.model.endDate,
+                }));
+              }}> <SmallProfilePhoto user={ui.user} className="me-2" /> {getToString(ui.user)}</LinkButton>
           </td>
           {ranges.map(range => {
             var plans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(dp => is(dp.user, ui.user) && !p.holidays.contains(dp.date));

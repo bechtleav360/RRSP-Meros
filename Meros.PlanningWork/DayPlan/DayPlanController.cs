@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.EMMA;
 using Meros.Project;
+using Meros.WorkLogs;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
 using Signum.Engine.Sync;
@@ -16,64 +17,97 @@ namespace Meros.PlanningWork.DayPlan;
 public class DayPlanController : ControllerBase
 {
 
+
     [HttpPost("api/planning/usersPlans")]
-    public List<DayPlanEntity> UsersPlans([FromBody, Required] ResourcePlanRequest model)
+    public List<DayPlanEntity> UsersPlans([FromBody, Required] UserPlanningRequest model)
     {
-        return GetRangePlans(model);
+        var result = Database.Query<DayPlanEntity>().Where(p => p.User.Is(model.User)).Where(p => p.Date >= model.StartDate && p.Date <= model.EndDate).ToList();
+
+        return result;
     }
 
-    private static List<DayPlanEntity> GetRangePlans(ResourcePlanRequest model)
+    [HttpPost("api/planning/overviewPlans")]
+    public OverviewPlanResponse OverviewPlans([FromBody, Required] OverviewPlanRequest model)
     {
-        if (model.UserOrGroup is Lite<UserEntity> u)
+
+        var query = model.UserOrGroup switch
         {
-            return Database.Query<DayPlanEntity>().Where(p => p.User.Is(u) && p.Date >= model.StartDate && p.Date <= model.EndDate).ToList();
-        }
+            Lite<UserEntity> u => Database.Query<DayPlanEntity>().Where(p => p.User.Is(u)),
+            Lite<PlanningGroupEntity> pg => Database.Query<DayPlanEntity>().Where(p => p.User.Entity.PlanningGroups().Any(p => p.Is(pg))),
+            Lite<OrganizationalUnitEntity> ou => Database.Query<DayPlanEntity>().Where(p => p.User.Entity.Mixin<UserProjectMixin>().OrganizationalUnit.Is(ou)),
+            var b => throw new UnexpectedValueException(b)
+        };
 
-        if (model.UserOrGroup is Lite<PlanningGroupEntity> pg)
+        var result = query.Where(p => p.Date >= model.StartDate && p.Date <= model.EndDate);
+
+        var dicDates = result.GroupBy(a => new { a.User, Date = model.ViewType == OverviewViewType.Monthly ? a.Date.MonthStart() : a.Date.WeekStart() })
+            .Select(g => new
+            {
+                User = g.Key.User,
+                Date = g.Key.Date,
+                Holiday = g.Count(a => a.IsHolidayFromCalendar),
+                OutlookAbsenceTime = g.Sum(a => a.OutlookAbsenceTime),
+                OtherAbsenceTime = g.Sum(a => a.OtherAbsenceTime),
+                OpenForWorkTime = g.Sum(a => a.OpenForWorkTime),
+            })
+            .ToList()
+            .AgGroupToDictionary(a => a.User, a => a.ToDictionaryEx(a => a.Date));
+
+
+        var dicDomains = (from dt in result
+                    from dp in dt.DomainPlans
+                    let date = model.ViewType == OverviewViewType.Monthly ? dt.Date.MonthStart() : dt.Date.WeekStart()
+                    group dp by new { dt.User, date, dp.Domain } into g
+                    select new
+                    {
+                        g.Key.User,
+                        g.Key.date,
+                        g.Key.Domain,
+                        TotalTime = g.Sum(a => a.Time)
+                    })
+                    .ToList()
+                     .AgGroupToDictionary(a => a.User, a => a.AgGroupToDictionary(a => a.date, gr => gr.ToDictionaryEx(a => a.Domain, a => a.TotalTime)));
+
+
+
+        return new OverviewPlanResponse
         {
-            return (from g in pg.InDB()
-                    from d in Database.Query<DayPlanEntity>()
-                    where g.Users.Contains(d.User) && d.Date >= model.StartDate && d.Date <= model.EndDate
-                    select d).ToList();
-        }
-
-        if (model.UserOrGroup is Lite<ProjectEntity> proj)
-        {
-            return (from m in proj.InDB()
-                    from d in Database.Query<DayPlanEntity>()
-                    where m.InvolvedUsers().Any(pm => pm.Is(d.User)) && d.Date >= model.StartDate && d.Date <= model.EndDate
-                    select d).ToList();
-        }
-
-        throw new UnexpectedValueException(model.UserOrGroup);
-    }
-
-    [HttpPost("api/planning/savePlans")]
-    public void SavePlans([FromBody, Required] SavePlansRequest request)
-    {
-        var model = request.model;
-        var newPlan = request.plans.ToDictionary(p => (p.Date, p.User));
-
-        var oldPlan = GetRangePlans(model).ToDictionary(p => (p.Date, p.User));
-
-        using (Transaction tr = new Transaction())
-        {
-            Synchronizer.Synchronize(
-               newPlan,
-               oldPlan,
-                (d, np) => np.Execute(DayPlanOperation.Save),
-                (d, op) => op.Delete(DayPlanOperation.Delete),
-                (d, np, op) =>
+            Domains = dicDomains.Values.SelectMany(d => d.Values).SelectMany(d => d.Keys).Distinct().Distinct().ToList(),
+            Plans = dicDates.OuterJoinDictionaryCC(dicDomains, (key, d1, d2) => new UserPlanningResponse
+            {
+                User = key,
+                Times = d1!.OuterJoinDictionaryCC(d2 ?? new (), (timeKey, timeVal1, timeVal2) => new TimeResponse
                 {
-                    if (np.IsNew)
-                        op.Delete(DayPlanOperation.Delete);
+                    Holidays = timeVal1?.Holiday ?? 0,
+                    OutlookAbsenceTime = timeVal1?.OutlookAbsenceTime ?? 0,
+                    OtherAbsenceTime = timeVal1?.OtherAbsenceTime ?? 0,
+                    OpenForWorkTime = timeVal1?.OpenForWorkTime ?? 0,
+                    DomainTimes = (timeVal2?.SelectDictionary(d=>d.Key(), t => t)) ?? new()
+                })
+            }).Values.ToList()
+        };
+    }
 
-                    if (GraphExplorer.IsGraphModified(np))
-                        np.Execute(DayPlanOperation.Save);
-                });
 
-            tr.Commit();
-        }
+    public class OverviewPlanResponse
+    {
+        public List<Lite<IDomainEntity>> Domains;
+        public List<UserPlanningResponse> Plans;
+    }
+
+    public class UserPlanningResponse
+    {
+        public Lite<UserEntity> User;
+        public Dictionary<DateOnly, TimeResponse> Times;
+    }
+
+    public class TimeResponse
+    {
+        public int Holidays;
+        public decimal OutlookAbsenceTime;
+        public decimal OtherAbsenceTime;
+        public decimal OpenForWorkTime;
+        public Dictionary<string, decimal> DomainTimes;
     }
 
     [HttpPost("api/planning/savePlansUser")]
@@ -114,41 +148,16 @@ public class DayPlanController : ControllerBase
         return newPlan.Values.ToList();
     }
 
-    [HttpPost("api/planning/exportPlansToExcel")]
-    public FileStreamResult ExportPlansToExcel([FromBody, Required] SavePlansRequest request)
-    {
-        byte[] binaryFile = DayPlanLogic.CreateExcelByAmounts(request);
-
-        var fileName = $"{request.model.UserOrGroup} resource planning.xlsx";
-
-        return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
-    }
 
     [HttpPost("api/planning/syncOutlookVacations")]
     public Task<string> SyncOutlookVacations([FromBody, Required] string reqToken, CancellationToken token)
     {
         return DayPlanLogic.SyncOutlookEvents(reqToken, token);
     }
+}
 
-    [HttpPost("api/planning/hideProjectForPlanning")]
-    public void HideProjectForPlanning([FromBody, Required] Lite<MemberEntity> member)
-    {
-        using (AuthLogic.Disable())
-        {
-            var entity = member.Retrieve();
-            entity.OnlyForAccess = true;
-            entity.Execute(MemberOperation.Save);
-        }
-    }
-
-    [HttpPost("api/planning/showProjectForPlanning")]
-    public void ShowProjectForPlanning([FromBody, Required] Lite<MemberEntity> member)
-    {
-        using (AuthLogic.Disable())
-        {
-            var entity = member.Retrieve();
-            entity.OnlyForAccess = false;
-            entity.Execute(MemberOperation.Save);
-        }
-    }
+public class SavePlansUserRequest
+{
+    public Lite<UserEntity> user;
+    public List<DayPlanEntity> plans;
 }

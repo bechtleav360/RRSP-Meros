@@ -92,61 +92,34 @@ public class NewUserPlanningModel : ModelEntity
     public Lite<IDomainEntity> Domain { get; set; }
 }
 
-public class ResourcePlanModel : ModelEntity
+public class UserPlanningRequest : ModelEntity
 {
-    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(ProjectEntity))]
+    public Lite<UserEntity> User { get; set; }
+
+    public DateOnly StartDate { get; set; }
+
+    public DateOnly EndDate { get; set; }
+}
+
+public class OverviewPlanRequest : ModelEntity
+{
+    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(OrganizationalUnitEntity))]
     public Lite<Entity> UserOrGroup { get; set; }
-
-    public string ViewType { get; set; }
-
-    public ResourcePlanValueType ValueType { get; set; }
-
-    public DateOnly StartDate { get; set; }
-
-    public DateOnly EndDate { get; set; }
-
-    public bool ShowWorkLog { get; set; }
-
-    public bool ShowBillable { get; set; }
-
-    public bool ShowForecast { get; set; }
-}
-
-public class AbsenceOverviewModel : ModelEntity
-{
-    public Lite<UserEntity>? User { get; set; }
-    public Lite<PlanningGroupEntity>? UserGroup { get; set; }
-    public Lite<ProjectEntity>? Project { get; set; }
-    public OrganizationalUnitEntity? OrganizationalUnit { get; set; }
-    public Lite<PracticeEntity>? Practice { get; set; }
+    
+    public OverviewViewType ViewType { get; set; }
 
     public DateOnly StartDate { get; set; }
 
     public DateOnly EndDate { get; set; }
 }
-
-public class ResourcePlanRequest : ModelEntity
-{
-    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(ProjectEntity))]
-    public Lite<Entity> UserOrGroup { get; set; }
-
-    public ResourcePlanValueType ValueType { get; set; }
-
-    public DateOnly StartDate { get; set; }
-
-    public DateOnly EndDate { get; set; }
-}
-
-
 
 public class UserWorkLoadModel : ModelEntity
 {
-    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity))]
+    [ImplementedBy(typeof(UserEntity), typeof(PlanningGroupEntity), typeof(OrganizationalUnitEntity))]
+    [Description("User, Group, Project or OU")]
     public Lite<Entity>? UserOrGroup { get; set; }
 
-    public OrganizationalUnitEntity? OrganizationalUnit { get; set; }
-
-    public string ViewType { get; set; }
+    public OverviewViewType ViewType { get; set; }
 
     public DateOnly StartDate { get; set; }
 
@@ -155,23 +128,11 @@ public class UserWorkLoadModel : ModelEntity
 
 [InTypeScript(true)]
 [DescriptionOptions(DescriptionOptions.Members | DescriptionOptions.Description)]
-public enum ResourcePlanViewType
+public enum OverviewViewType
 {
-    Daily,
     Weekly,
     Monthly,
 }
-
-public enum ResourcePlanValueType
-{
-    TotalHours,
-    [Description("Total days (TotalHours / 8)")]
-    TotalDays,
-    [Description("Typical day (TotalHours / (Persons * Days))")]
-    TypicalDay,
-}
-
-
 
 public enum ResourcePlanMessage
 {

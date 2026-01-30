@@ -16,8 +16,8 @@ import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
-import { AbsenceOverviewModel, ResourcePlanMessage } from '../DayPlan/Meros.PlanningWork.DayPlan'
-import { AbsenceTimeEntity, AbsenceTimeMessage, AbsenceTimeState } from './Meros.PlanningWork.Absence'
+import { ResourcePlanMessage } from '../DayPlan/Meros.PlanningWork.DayPlan'
+import { AbsenceOverviewModel, AbsenceTimeEntity, AbsenceTimeMessage, AbsenceTimeState } from './Meros.PlanningWork.Absence'
 import { AbsenceClient, UserAbsence } from './AbsenceClient'
 
 export default function AbsenceOverviewPage(): React.JSX.Element | string {

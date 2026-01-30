@@ -2,7 +2,7 @@ import { RouteObject } from 'react-router'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { EntitySettings, Navigator } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
-import { AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, TaskAbsenceMixin } from './Meros.PlanningWork.Absence';
+import { AbsenceOverviewModel, AbsenceTimeEmailModel, AbsenceTimeEntity, AbsenceTimeOperation, AbsenceTimeState, TaskAbsenceMixin } from './Meros.PlanningWork.Absence';
 import { TaskEntity } from '../../Meros.Tasks/Meros.Tasks';
 import { CheckboxLine, FontAwesomeIcon } from '@framework/Lines';
 import { EntityOperationSettings, Operations } from '@framework/Operations';
@@ -14,7 +14,6 @@ import { getQueryKey } from '@framework/Reflection';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { DateTime } from 'luxon'
 import { ajaxGet, ajaxPost } from '../../../Framework/Signum/React/Services';
-import { AbsenceOverviewModel } from '../DayPlan/Meros.PlanningWork.DayPlan';
 
 export namespace AbsenceClient {
   

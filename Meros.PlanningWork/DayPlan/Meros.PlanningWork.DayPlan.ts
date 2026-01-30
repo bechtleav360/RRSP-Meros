@@ -11,18 +11,6 @@ import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 import * as Scheduler from '../../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
 
 
-export const AbsenceOverviewModel: Type<AbsenceOverviewModel> = new Type<AbsenceOverviewModel>("AbsenceOverviewModel");
-export interface AbsenceOverviewModel extends Entities.ModelEntity {
-  Type: "AbsenceOverviewModel";
-  user: Entities.Lite<Authorization.UserEntity> | null;
-  userGroup: Entities.Lite<Project.PlanningGroupEntity> | null;
-  project: Entities.Lite<Project.ProjectEntity> | null;
-  organizationalUnit: Project.OrganizationalUnitEntity | null;
-  practice: Entities.Lite<Project.PracticeEntity> | null;
-  startDate: string /*DateOnly*/;
-  endDate: string /*DateOnly*/;
-}
-
 export const DayPlanEntity: Type<DayPlanEntity> = new Type<DayPlanEntity>("DayPlan");
 export interface DayPlanEntity extends Entities.Entity {
   Type: "DayPlan";
@@ -108,19 +96,6 @@ export namespace ResourcePlanMessage {
   export const Next: MessageKey = new MessageKey("ResourcePlanMessage", "Next");
 }
 
-export const ResourcePlanModel: Type<ResourcePlanModel> = new Type<ResourcePlanModel>("ResourcePlanModel");
-export interface ResourcePlanModel extends Entities.ModelEntity {
-  Type: "ResourcePlanModel";
-  userOrGroup: Entities.Lite<Entities.Entity>;
-  viewType: string;
-  valueType: ResourcePlanValueType;
-  startDate: string /*DateOnly*/;
-  endDate: string /*DateOnly*/;
-  showWorkLog: boolean;
-  showBillable: boolean;
-  showForecast: boolean;
-}
-
 export const ResourcePlanRequest: Type<ResourcePlanRequest> = new Type<ResourcePlanRequest>("ResourcePlanRequest");
 export interface ResourcePlanRequest extends Entities.ModelEntity {
   Type: "ResourcePlanRequest";
@@ -162,7 +137,7 @@ export interface UserWorkLoadModel extends Entities.ModelEntity {
   Type: "UserWorkLoadModel";
   userOrGroup: Entities.Lite<Entities.Entity> | null;
   organizationalUnit: Project.OrganizationalUnitEntity | null;
-  viewType: string;
+  viewType: ResourcePlanViewType;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
 }

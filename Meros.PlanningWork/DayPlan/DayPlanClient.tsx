@@ -16,7 +16,6 @@ export namespace DayPlanClient {
   
   export function start(options: { routes: RouteObject[] }): void {
 
-    options.routes.push({ path: "/ResourcePlanning", element: <ImportComponent onImport={() => import("./ResourcePlanningPage")} /> });
     options.routes.push({ path: "/WorkLoad", element: <ImportComponent onImport={() => import("./WorkLoadPage")} /> });
     options.routes.push({ path: "/userPlanning/:userId?", element: <ImportComponent onImport={() => import("./UserPlanningPage")} /> });
 
@@ -62,15 +61,7 @@ export namespace DayPlanClient {
       return ajaxPost({ url: `/api/planning/syncOutlookVacations` }, token);
     }
 
-    export function hideProjectForPlanning(projectMember: Lite<MemberEntity>): Promise<void> {
-      return ajaxPost({ url: `/api/planning/hideProjectForPlanning` }, projectMember);
-    }
-
-    export function showProjectForPlanning(projectMember: Lite<MemberEntity>): Promise<void> {
-      return ajaxPost({ url: `/api/planning/showProjectForPlanning` }, projectMember);
-    }
-
-    export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
+    export function usersPlans(model: UserPlanningRequest): Promise<Array<DayPlanEntity>> {
       return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     }
 
