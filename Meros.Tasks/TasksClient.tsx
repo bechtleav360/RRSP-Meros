@@ -14,7 +14,7 @@ import {
   LabelLiteModel,
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
-import { Lite, Entity, toLite, getToString, SearchMessage, registerToString, liteKey } from '@framework/Signum.Entities';
+import { Lite, Entity, toLite, getToString, SearchMessage, registerToString, liteKey, newMListElement } from '@framework/Signum.Entities';
 import { FilePathEmbedded } from '@extensions/Signum.Files/Signum.Files';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { QuickLinkClient, QuickLinkLink, QuickLinkGroup } from '@framework/QuickLinkClient';
@@ -177,11 +177,19 @@ export namespace TasksClient {
 
     Constructor.registerConstructor(BoardEntity, props => (props?.domain ? Promise.resolve(props.domain) :
       Finder.find(ProjectEntity))
-      .then(p => p && BoardEntity.New({
-        state: "Active",
-        domain: p,
-        ...props
-      })));
+      .then(p => {
+        if (!p)
+          return;
+        var board = BoardEntity.New({
+          state: "Active",
+          domain: p,
+          ...props
+        });
+        board.columns.push(newMListElement(ColumnEntity.New({ name: 'To Do', taskState: 'Open' })));
+        board.columns.push(newMListElement(ColumnEntity.New({ name: 'In Progress', taskState: 'InProgress' })));
+        board.columns.push(newMListElement(ColumnEntity.New({ name: 'Done', taskState: 'Done' })));
+        return board;
+      }));
 
     Constructor.registerConstructor(TaskEntity, props => (props?.domain ? Promise.resolve(props.domain) : Finder.find(ProjectEntity, {
       title: TaskMessage.ProjectForNewTask.niceToString(),
