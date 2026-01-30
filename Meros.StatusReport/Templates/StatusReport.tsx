@@ -7,7 +7,7 @@ import { FileLine } from '@extensions/Signum.Files/Files';
 import { SearchValueLine } from '@framework/Search';
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import { EntityControlMessage, getToString, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities';
-import { StatusReportEntity, StatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, MilestoneEmbedded, ProjectStatusReportEmbedded } from '../Meros.StatusReport';
+import { StatusReportEntity, StatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, MilestoneEmbedded, ProjectStatusReportEmbedded, PendingDecisionEmbedded } from '../Meros.StatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType, ProgramEntity } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
@@ -21,7 +21,7 @@ import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 import OrderPosition from '../../Meros.Project/Orders/Templates/OrderPosition';
 import { getTypeInfos, toNumberFormat, typeAllowedInDomain } from '@framework/Reflection';
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
-import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 
 
 export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element | string {
@@ -324,6 +324,69 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
               },
             ]}
           />
+          <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
+            label={<span>
+              {StatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
+              {ctx.readOnly ? null : <LinkButton className="ms-2" title={StatusReportMessage.ImportFromProtocolPoints.niceToString()}
+                onClick={async e => {
+                  var lites = await Finder.findMany({
+                    queryName: ProtocolPointEntity,
+                    filterOptions: [
+                      { token: ProtocolPointEntity.token(pp => pp.domain), value: ctx.value.domain, frozen: true },
+                      { token: ProtocolPointEntity.token(pp => pp.state), value: "Open" }
+                    ]
+                  });
+                  if (lites == null)
+                    return;
+
+                  var protocolPoints = await Finder.getResultTable({
+                    queryName: ProtocolPointEntity,
+                    filterOptions: [{ token: ProtocolPointEntity.token(pp => pp.entity), operation: 'IsIn', value: lites }],
+                    columnOptionsMode: "ReplaceAll",
+                    columnOptions: [
+                      { token: ProtocolPointEntity.token(pp => pp.entity.description) },
+                      { token: ProtocolPointEntity.token(pp => pp.entity.responsible) },
+                      { token: ProtocolPointEntity.token(pp => pp.entity.deadline) },
+                    ],
+                  });
+
+                  if (protocolPoints == null)
+                    return;
+
+                  protocolPoints.rows.map(r => ctx.value.pendingDecisions.push(newMListElement(PendingDecisionEmbedded.New({
+                    description: ProjectClient.stripHtml(r.columns[0]),
+                    responsible: r.columns[1],
+                    date: r.columns[2],
+                  }))));
+                  forceUpdate();
+                }}
+                style={{ color: "gray" }}>
+                <FontAwesomeIcon icon="magnifying-glass" />
+              </LinkButton>}
+            </span>}
+            columns={[
+              {
+                property: p => p.description,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.description)} initiallyFocused />,
+                headerHtmlAttributes: { style: { width: "30%" } },
+              },
+              {
+                property: p => p.responsible,
+                template: (ectx, row) => <EntityCombo ctx={ectx.subCtx(p => p.responsible)} data={responsibles ?? []} toStringFromData />,
+                headerHtmlAttributes: { style: { width: "20%" } },
+              },
+              {
+                property: p => p.date,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.date)} />,
+                headerHtmlAttributes: { style: { width: "20%" } },
+              },
+              {
+                property: p => p.comment,
+                template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.comment)} />,
+                headerHtmlAttributes: { style: { width: "30%" } },
+              },
+            ]}
+          />
 
           {ProgramEntity.isLite(ctx.value.domain) && <EntityTable ctx={ctx.subCtx(p => p.projectStatusReports)}
             create={false}
@@ -364,35 +427,6 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
           />}
         </div>
       </div>}
-
-      {StatusReportClient.HasBilling && <EntityTable ctx={ctx.subCtx(p => p.pendingDecisions)}
-        label={<span>
-          {StatusReportEntity.nicePropertyName(sr => sr.pendingDecisions)}
-          {StatusReportClient.Options.PendingDecsisionLink?.(ctx)}
-        </span>}
-        columns={[
-          {
-            property: p => p.description,
-            template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.description)} initiallyFocused />,
-            headerHtmlAttributes: { style: { width: "30%" } },
-          },
-          {
-            property: p => p.responsible,
-            template: (ectx, row) => <EntityCombo ctx={ectx.subCtx(p => p.responsible)} data={responsibles ?? []} toStringFromData />,
-            headerHtmlAttributes: { style: { width: "20%" } },
-          },
-          {
-            property: p => p.date,
-            template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.date)} />,
-            headerHtmlAttributes: { style: { width: "20%" } },
-          },
-          {
-            property: p => p.comment,
-            template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.comment)} />,
-            headerHtmlAttributes: { style: { width: "30%" } },
-          },
-        ]}
-      />}
     </div>
   );
 }

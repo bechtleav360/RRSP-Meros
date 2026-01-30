@@ -38,6 +38,7 @@ static class StatusReportExcelLogicHelpers
                 AddMilestonesSheet(sr, workbookPart, sheets);
                 AddLastActivitiesSheet(sr, workbookPart, sheets);
                 AddNextActivitiesSheet(sr, workbookPart, sheets);
+                AddDecisionsSheet(sr, workbookPart, sheets);
 
                 workbookPart.Workbook.Save();
             }
@@ -230,6 +231,35 @@ static class StatusReportExcelLogicHelpers
         foreach (var item in sr.NextImportantActivities)
             sheetData.AddRow([ExcelHelpers.ConstructCell(item.Activity, CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.TargetDate?.ToShortDateString() ?? "", CellValues.String, 5)]);
+        worksheetPart.Worksheet.Save();
+    }
+
+    private static void AddDecisionsSheet(StatusReportEntity sr, WorkbookPart workbookPart, Sheets sheets)
+    {
+        WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+        worksheetPart.Worksheet = new Worksheet();
+        worksheetPart.Worksheet.SetColumnWidths(new Dictionary<int, double> {
+                    { 1, 50 },
+                    { 2, 20 },
+                    { 2, 20 },
+                    { 2, 50 },
+                });
+        Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.PendingDecisions).NiceName() };
+        sheets.Append(newSheet);
+
+        SheetData sheetData = worksheetPart.Worksheet.AppendChild(new SheetData());
+
+        sheetData.AddRow([
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.PendingDecisions.First().Description).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.PendingDecisions.First().Responsible).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.PendingDecisions.First().Date).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.PendingDecisions.First().Comment).NiceName(), CellValues.String, 2)]);
+
+        foreach (var item in sr.PendingDecisions)
+            sheetData.AddRow([ExcelHelpers.ConstructCell(item.Description, CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(item.Responsible?.ToString() ?? "", CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(item.Date?.ToShortDateString() ?? "", CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(item.Comment ?? "", CellValues.String, 5)]);
         worksheetPart.Worksheet.Save();
     }
 
