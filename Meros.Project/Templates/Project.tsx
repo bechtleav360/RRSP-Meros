@@ -12,20 +12,11 @@ import { Navigator } from '../../../Framework/Signum/React/Navigator';
 
 export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
-
-  const info = Finder.useInDBMany(p.ctx.value, {
-    isAdmin: ProjectEntity.token(prj => prj.entity).expression("IsAdmin"),
-  });
-
-  if (info === undefined)
-    return JavascriptMessage.loading.niceToString();
-
   var ctx = p.ctx.subCtx({ readOnly: p.ctx.value.state == "Archived" ? true : undefined });
   var ctxBasic = ctx.subCtx({ formGroupStyle: "Basic" });
 
   return (
     <div>
-
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctxBasic.subCtx(p => p.name)} />
@@ -35,7 +26,7 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
             </div>
             <div className="col-sm-6">
               <EnumLine ctx={ctxBasic.subCtx(a => a.classificationType)} readOnly extraButtons={c => [
-                <button className='btn btn-sm btn-outline-secondary' type="button" disabled={info?.isAdmin ? undefined : true}
+                <button className='btn btn-sm btn-outline-secondary' type="button" disabled={ctx.readOnly ? true : undefined}
                   onClick={async e => {
                     e.preventDefault();
                     await ProjectClassificationModal.show(toLite(ctx.value));

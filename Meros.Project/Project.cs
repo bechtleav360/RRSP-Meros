@@ -204,7 +204,6 @@ public enum ProjectMessage
     [Description("Project {0} inside program")]
     Project0InsideProgram,
     Parent,
-    IsAdmin,
     [Description("No {0} assigned to you")]
     No0AssignedToYou,
     [Description("Select {0}")]

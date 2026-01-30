@@ -75,10 +75,6 @@ public static class ProjectLogic
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
             dm.Role!.Entity.GetAccessLevel(typeof(ProjectEntity)) == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
 
-    [AutoExpressionField]
-    public static bool IsAdmin(this ProjectEntity proj) =>
-        As.Expression(() => proj.AdminUsers().Any(u => u.Is(UserEntity.Current)));
-
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder, Func<Lite<DomainRoleEntity>?> getPMRoleConfig, Func<Lite<DomainRoleEntity>?> getMemberRoleConfig)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
@@ -107,7 +103,6 @@ public static class ProjectLogic
         PermissionLogic.RegisterTypes(typeof(ProjectPermission));
 
         QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
-        QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
         QueryLogic.Expressions.Register((UserEntity u) => u.ActiveProjects(), ProjectMessage.ActiveProjects);
 
         projectChartFileFolder.OnlyImages = true;
