@@ -134,7 +134,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                 <div className='d-flex align-items-center justify-content-between w-100 pe-1'>
                   <div className='d-flex'>
                     <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
-                      <FontAwesomeIcon icon="leaf" />
+                      <FontAwesomeIcon icon="tree" />
                     </div>
                     <div><LinkButton title={MyProgramsMessage.ShowDashboard.niceToString()} onClick={e => {
                       if (!programDashboard) {
