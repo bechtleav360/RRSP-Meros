@@ -134,7 +134,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
                 <div className='d-flex align-items-center justify-content-between w-100 pe-1'>
                   <div className='d-flex'>
                     <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
-                      <FontAwesomeIcon icon="leaf" />
+                      <FontAwesomeIcon icon="trees" />
                     </div>
                     <div><LinkButton title={MyPortfoliosMessage.ShowDashboard.niceToString()} onClick={e => {
                       if (!portfolioDashboard) {
