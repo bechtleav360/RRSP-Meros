@@ -46,6 +46,20 @@ export interface NewUserPlanningModel extends Entities.ModelEntity {
   domain: Entities.Lite<Project.IDomainEntity>;
 }
 
+export const OverviewPlanRequest: Type<OverviewPlanRequest> = new Type<OverviewPlanRequest>("OverviewPlanRequest");
+export interface OverviewPlanRequest extends Entities.ModelEntity {
+  Type: "OverviewPlanRequest";
+  userOrGroup: Entities.Lite<Entities.Entity>;
+  viewType: OverviewViewType;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+}
+
+export const OverviewViewType: EnumType<OverviewViewType> = new EnumType<OverviewViewType>("OverviewViewType");
+export type OverviewViewType =
+  "Weekly" |
+  "Monthly";
+
 export namespace PublicHolidayTask {
   export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
 }
@@ -96,32 +110,12 @@ export namespace ResourcePlanMessage {
   export const Next: MessageKey = new MessageKey("ResourcePlanMessage", "Next");
 }
 
-export const ResourcePlanRequest: Type<ResourcePlanRequest> = new Type<ResourcePlanRequest>("ResourcePlanRequest");
-export interface ResourcePlanRequest extends Entities.ModelEntity {
-  Type: "ResourcePlanRequest";
-  userOrGroup: Entities.Lite<Entities.Entity>;
-  valueType: ResourcePlanValueType;
-  startDate: string /*DateOnly*/;
-  endDate: string /*DateOnly*/;
-}
-
-export const ResourcePlanValueType: EnumType<ResourcePlanValueType> = new EnumType<ResourcePlanValueType>("ResourcePlanValueType");
-export type ResourcePlanValueType =
-  "TotalHours" |
-  "TotalDays" |
-  "TypicalDay";
-
-export const ResourcePlanViewType: EnumType<ResourcePlanViewType> = new EnumType<ResourcePlanViewType>("ResourcePlanViewType");
-export type ResourcePlanViewType =
-  "Daily" |
-  "Weekly" |
-  "Monthly";
-
 export namespace UserPlanMessage {
   export const OpenForWork: MessageKey = new MessageKey("UserPlanMessage", "OpenForWork");
   export const PlanSelected: MessageKey = new MessageKey("UserPlanMessage", "PlanSelected");
   export const Overtime: MessageKey = new MessageKey("UserPlanMessage", "Overtime");
   export const PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays: MessageKey = new MessageKey("UserPlanMessage", "PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays");
+  export const WN: MessageKey = new MessageKey("UserPlanMessage", "WN");
 }
 
 export const UserPlanningModel: Type<UserPlanningModel> = new Type<UserPlanningModel>("UserPlanningModel");
@@ -132,12 +126,19 @@ export interface UserPlanningModel extends Entities.ModelEntity {
   endDate: string /*DateOnly*/;
 }
 
+export const UserPlanningRequest: Type<UserPlanningRequest> = new Type<UserPlanningRequest>("UserPlanningRequest");
+export interface UserPlanningRequest extends Entities.ModelEntity {
+  Type: "UserPlanningRequest";
+  user: Entities.Lite<Authorization.UserEntity>;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+}
+
 export const UserWorkLoadModel: Type<UserWorkLoadModel> = new Type<UserWorkLoadModel>("UserWorkLoadModel");
 export interface UserWorkLoadModel extends Entities.ModelEntity {
   Type: "UserWorkLoadModel";
   userOrGroup: Entities.Lite<Entities.Entity> | null;
-  organizationalUnit: Project.OrganizationalUnitEntity | null;
-  viewType: ResourcePlanViewType;
+  viewType: OverviewViewType;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
 }

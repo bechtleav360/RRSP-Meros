@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon'
 import * as React from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, EntityLine, DateTimeLine } from '@framework/Lines'
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
@@ -8,7 +9,7 @@ import { newLite } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import * as AppContext from '@framework/AppContext'
-import { UserPlanningModel, ResourcePlanRequest, ResourcePlanValueType } from './Meros.PlanningWork.DayPlan'
+import { UserPlanningModel,UserPlanningRequest, ResourcePlanMessage } from './Meros.PlanningWork.DayPlan'
 import { DayPlanClient } from './DayPlanClient'
 import "./DayPlan.css"
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
@@ -18,6 +19,8 @@ import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
 import { UserContractEntity, UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
 import { SelectedDaysSummary } from './SelectedDaysSummary';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { nextStart, previousStart, nextEnd, previousEnd } from './WorkLoadPage';
 
 export default function UserPlanningPage(): React.JSX.Element {
   const params = useParams() as { userId?: string };
@@ -56,12 +59,10 @@ export default function UserPlanningPage(): React.JSX.Element {
       if (!(model.user && model.startDate && model.endDate))
         return null;
 
-      return DayPlanClient.API.usersPlans(
-        ResourcePlanRequest.New({
-          userOrGroup: model.user,
+      return DayPlanClient.API.usersPlans(UserPlanningRequest.New({
+          user: model.user,
           startDate: model.startDate,
           endDate: model.endDate,
-          valueType: ResourcePlanValueType.value('TotalHours')
         }));
     },
     [model.user, model.startDate, model.endDate],
@@ -115,7 +116,7 @@ export default function UserPlanningPage(): React.JSX.Element {
           filtered.add(date);
         }
       });
-      
+
       // Only update if something changed
       if (filtered.size !== prev.size) {
         return filtered;
@@ -123,6 +124,16 @@ export default function UserPlanningPage(): React.JSX.Element {
       return prev;
     });
   }, [model.startDate, model.endDate]);
+
+  function arrowStyle(): React.CSSProperties {
+    return {
+      marginLeft: "5px",
+      marginRight: "5px",
+      marginBottom: "5px",
+      color: "var(--bs-tertiary-color)",
+      fontSize: "1.5em",
+    }
+  }
 
   return (
     <div className="container-fluid">
@@ -147,11 +158,31 @@ export default function UserPlanningPage(): React.JSX.Element {
               } />
             </div>
             <div className="col-sm-4">
-              <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
+              <div className="d-flex align-items-end">
+                <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={() => { ctx.value.startDate = previousStart(ctx.value.startDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                  <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
+                </LinkButton>
+
+                <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
+
+                <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={() => { ctx.value.startDate = nextStart(ctx.value.startDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                  <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
+                </LinkButton>
+              </div>
             </div>
-             
+
             <div className="col-sm-4">
-              <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} onChange={forceUpdate} />
+              <div className="d-flex align-items-end">
+                <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={() => { ctx.value.endDate = previousEnd(ctx.value.endDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                  <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
+                </LinkButton>
+
+                <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} onChange={forceUpdate} />
+
+                <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={() => { ctx.value.endDate = nextEnd(ctx.value.endDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                  <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
+                </LinkButton>
+              </div>
             </div>
 
        

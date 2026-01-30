@@ -10,6 +10,7 @@ using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Meros.PlanningWork.DayPlan;
@@ -45,7 +46,6 @@ public class DayPlanController : ControllerBase
             {
                 User = g.Key.User,
                 Date = g.Key.Date,
-                Holiday = g.Count(a => a.IsHolidayFromCalendar),
                 OutlookAbsenceTime = g.Sum(a => a.OutlookAbsenceTime),
                 OtherAbsenceTime = g.Sum(a => a.OtherAbsenceTime),
                 OpenForWorkTime = g.Sum(a => a.OpenForWorkTime),
@@ -55,18 +55,18 @@ public class DayPlanController : ControllerBase
 
 
         var dicDomains = (from dt in result
-                    from dp in dt.DomainPlans
-                    let date = model.ViewType == OverviewViewType.Monthly ? dt.Date.MonthStart() : dt.Date.WeekStart()
-                    group dp by new { dt.User, date, dp.Domain } into g
-                    select new
-                    {
-                        g.Key.User,
-                        g.Key.date,
-                        g.Key.Domain,
-                        TotalTime = g.Sum(a => a.Time)
-                    })
-                    .ToList()
-                     .AgGroupToDictionary(a => a.User, a => a.AgGroupToDictionary(a => a.date, gr => gr.ToDictionaryEx(a => a.Domain, a => a.TotalTime)));
+                          from dp in dt.DomainPlans
+                          let date = model.ViewType == OverviewViewType.Monthly ? dt.Date.MonthStart() : dt.Date.WeekStart()
+                          group dp by new { dt.User, date, dp.Domain } into g
+                          select new
+                          {
+                              g.Key.User,
+                              g.Key.date,
+                              g.Key.Domain,
+                              TotalTime = g.Sum(a => a.Time)
+                          })
+                          .ToList()
+                          .AgGroupToDictionary(a => a.User, a => a.AgGroupToDictionary(a => a.date, gr => gr.ToDictionaryEx(a => a.Domain, a => a.TotalTime)));
 
 
 
@@ -78,11 +78,10 @@ public class DayPlanController : ControllerBase
                 User = key,
                 Times = d1!.OuterJoinDictionaryCC(d2 ?? new (), (timeKey, timeVal1, timeVal2) => new TimeResponse
                 {
-                    Holidays = timeVal1?.Holiday ?? 0,
                     OutlookAbsenceTime = timeVal1?.OutlookAbsenceTime ?? 0,
                     OtherAbsenceTime = timeVal1?.OtherAbsenceTime ?? 0,
                     OpenForWorkTime = timeVal1?.OpenForWorkTime ?? 0,
-                    DomainTimes = (timeVal2?.SelectDictionary(d=>d.Key(), t => t)) ?? new()
+                    DomainTimes = timeVal2?.SelectDictionary(d=>d.Key(), t => t)
                 })
             }).Values.ToList()
         };
@@ -103,11 +102,14 @@ public class DayPlanController : ControllerBase
 
     public class TimeResponse
     {
-        public int Holidays;
+        [JsonIgnore(Condition =  JsonIgnoreCondition.WhenWritingDefault)]
         public decimal OutlookAbsenceTime;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public decimal OtherAbsenceTime;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public decimal OpenForWorkTime;
-        public Dictionary<string, decimal> DomainTimes;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, decimal>? DomainTimes;
     }
 
     [HttpPost("api/planning/savePlansUser")]

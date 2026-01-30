@@ -2,8 +2,8 @@ import { RouteObject } from 'react-router'
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
 import { ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
-import { DayPlanEntity, ResourcePlanRequest } from './Meros.PlanningWork.DayPlan';
-import { MemberEntity } from '../../Meros.Project/Meros.Project';
+import { DayPlanEntity, UserPlanningRequest, OverviewPlanRequest } from './Meros.PlanningWork.DayPlan';
+import { MemberEntity, IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { Lite, liteKey } from '@framework/Signum.Entities';
 import { BaseClient } from '../../Meros.PlanningProject/Base/BaseClient';
 import { Finder } from '@framework/Finder';
@@ -52,6 +52,8 @@ export namespace DayPlanClient {
       .then(at => API.syncOutlookVacations(at))
       .then(message => {
         console.log(message);
+      }, error => {
+        console.error(error);
       });
   }
 
@@ -65,28 +67,36 @@ export namespace DayPlanClient {
       return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     }
 
-    export function savePlans(request: SavePlanRequest): Promise<void> {
-      return ajaxPost({ url: "/api/planning/savePlans" }, request);
+    export function overviewPlans(model: OverviewPlanRequest): Promise<OverviewPlanResponse> {
+      return ajaxPost({ url: "/api/planning/overviewPlans" }, model);
     }
 
-       export function savePlansUser(request: SavePlansUserRequest): Promise<DayPlanEntity[]> {
-    return ajaxPost({ url: "/api/planning/savePlansUser" }, request);
-  }
-
-    export function exportPlansToExcel(request: SavePlanRequest): void {
-      ajaxPostRaw({ url: "/api/planning/exportPlansToExcel" }, request)
-        .then(response => saveFile(response));
+    export function savePlansUser(request: SavePlansUserRequest): Promise<DayPlanEntity[]> {
+      return ajaxPost({ url: "/api/planning/savePlansUser" }, request);
     }
   }
-}
-
-interface SavePlanRequest {
-  model: ResourcePlanRequest;
-  plans: Array<DayPlanEntity>;
 }
 
 interface SavePlansUserRequest {
   user: Lite<UserEntity>;
   plans: Array<DayPlanEntity>;
+}
+
+export interface OverviewPlanResponse {
+  domains: Lite<IDomainEntity>[];
+  plans: UserPlanningResponse[];
+}
+
+export interface UserPlanningResponse {
+  user: Lite<UserEntity>;
+  times: { [date: string]: TimeResponse };
+}
+
+export interface TimeResponse {
+  holidays: number;
+  outlookAbsenceTime: number;
+  otherAbsenceTime: number;
+  openForWorkTime: number;
+  domainTimes: { [domain: string]: number };
 }
 

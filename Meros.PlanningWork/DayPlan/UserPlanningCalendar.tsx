@@ -155,7 +155,7 @@ export function UserPlanningCalendar({
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
               <th key={day} className="text-center bg-body-secondary">{day}</th>
             ))}
-            <th className="text-center bg-body-secondary" style={{ width: '50px' }}>WN</th>
+            <th className="text-center bg-body-secondary" style={{ width: '50px' }}>{UserPlanMessage.WN.niceToString()}</th>
           </tr>
         </thead>
         <tbody>
@@ -220,7 +220,7 @@ export function UserPlanningCalendar({
                     >
                       {date && (
                         <div className="">
-                          <div className="fw-bold">{DateTime.fromISO(date).day} {!dayPlan?.isNew && "*"} {dayPlan && dayPlan.remainingTime < 0 && <span title={UserPlanMessage.Overtime.niceToString()} className="text-danger float-end">+{numberFormatter.format(-dayPlan!.remainingTime)}h</span>} </div>
+                          <div className="fw-bold">{DateTime.fromISO(date).day} {dayPlan && !dayPlan.isNew && "*"} {dayPlan && dayPlan.remainingTime < 0 && <span title={UserPlanMessage.Overtime.niceToString()} className="text-danger float-end">+{numberFormatter.format(-dayPlan!.remainingTime)}h</span>} </div>
                           {dayPlan && <PlanningBar data={createPlanningDataFromSingle(dayPlan)}/>}
                         </div>
                       )}

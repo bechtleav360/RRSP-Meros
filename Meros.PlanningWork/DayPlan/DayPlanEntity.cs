@@ -188,8 +188,6 @@ public enum ResourcePlanMessage
     OnTrack,
     Previous,
     Next,
-
-
 }
 
 public enum UserPlanMessage
@@ -199,6 +197,7 @@ public enum UserPlanMessage
     Overtime,
     [Description("Please select how many hours for {0} you plan on the selected day(s)")]
     PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays,
+    WN,
 }
 
 
