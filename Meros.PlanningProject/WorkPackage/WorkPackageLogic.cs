@@ -22,19 +22,19 @@ public static class WorkPackageLogic
 
     [AutoExpressionField]
     public static int TotalItems(this UserEntity u) => 
-        As.Expression(() => u.Tasks().Count() + u.ProtocolPoints().Count() + u.WorkPackages().Count());
+        As.Expression(() => u.RigidTasks().Count() + u.ProtocolPoints().Count() + u.WorkPackages().Count());
 
     [AutoExpressionField]
     public static int TotalItemsNeedingAttention(this UserEntity u) =>
     As.Expression(() =>
-        u.Tasks().Count(t => t.DueDate != null && t.DueDate < Clock.Now) +
+        u.RigidTasks().Count(t => t.DueDate != null && t.DueDate < Clock.Now) +
         u.ProtocolPoints().Count(pp => pp.Deadline != null && pp.Deadline.Value < Clock.Today) +
         u.WorkPackages().Count(wp => wp.EndDate != null && wp.EndDate < Clock.Now));
 
     [AutoExpressionField]
     public static int ItemsOnTrack(this UserEntity u) =>
     As.Expression(() =>
-        u.Tasks().Count(t => t.DueDate == null || t.DueDate >= Clock.Now) +
+        u.RigidTasks().Count(t => t.DueDate == null || t.DueDate >= Clock.Now) +
         u.ProtocolPoints().Count(pp => pp.Deadline == null || pp.Deadline.Value >= Clock.Today) +
         u.WorkPackages().Count(wp => wp.EndDate == null || wp.EndDate >= Clock.Now));
 

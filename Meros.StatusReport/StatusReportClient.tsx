@@ -111,8 +111,8 @@ export namespace StatusReportClient {
 
       if (domain == null)
         return undefined;
-      if (CustomerEntity.tryTypeInfo()) {        
-        var customers = await ProjectClient.getProjectCustomers(domain);
+      if (CustomerEntity.tryTypeInfo()) {
+        var customers = await ProjectClient.getProjectCustomers(domain as Lite<ProjectEntity>);
 
         var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
 

@@ -68,6 +68,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
     queryName: TaskEntity,
     filterOptions: [
       { token: TaskEntity.token(t => t.entity.assignedTo), value: user },
+      { token: TaskEntity.token(t => t.entity.createdFrom).hasValue(), operation: 'DistinctTo', value: true},
       { token: TaskEntity.token(t => t.entity.domain), operation: 'IsIn', value: portfolios.map(p => p.portfolio) },
       { token: TaskEntity.token(t => t.state), operation: 'IsIn', value: [TaskState.value('Open'), TaskState.value('InProgress')] },
       //{ token: TaskEntity.token(t => t.dueDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() }

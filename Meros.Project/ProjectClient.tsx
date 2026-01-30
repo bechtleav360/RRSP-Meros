@@ -3,6 +3,7 @@ import { RouteObject } from 'react-router'
 import { OverlayTrigger, Popover } from 'react-bootstrap';
 import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
+import { typeInDomain } from '@framework/Reflection'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey, isEntityPack, isLite } from '@framework/Signum.Entities';
@@ -28,7 +29,7 @@ import { OrdersClient } from './Orders/OrdersClient';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { AutoLine, EnumLine, FindOptionsAutocompleteConfig, PropertyRoute, TypeContext } from '@framework/Lines';
 import { SearchControl } from '@framework/Search';
-import { classes } from '@framework/Globals';
+import { Dic, classes } from '@framework/Globals';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
@@ -57,6 +58,8 @@ export namespace ProjectClient {
   export function start(options: { routes: RouteObject[] }): void {
 
     ChangeLogClient.registerChangeLogModule("Meros.Project", () => import("./Changelog"));
+
+    AppContext.clearSettingsActions.push(() => Dic.clear(projectItems));
 
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
@@ -93,6 +96,22 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectArtifactGroupEntity, a => import('./Templates/ProjectArtifactGroup')));
     Navigator.addSettings(new EntitySettings(ProjectArtifactEntity, a => import('./Templates/ProjectArtifact')));
     Navigator.addSettings(new EntitySettings(DomainRoleEntity, a => import('./Templates/DomainRole')));
+
+    Navigator.isCreableEvent.push((type, options) => {
+      if (!options?.fo)
+        return true;
+
+      var tid = typeInDomain?.[type];
+      if (!tid)
+        return true;
+
+      var props = Finder.getPropsFromFiltersSync(type, options.fo.filterOptions);
+      var domain = props.domain ?? props.project;
+      if (domain == null || !isLite(domain))
+        return true;
+
+      return typeAllowedInDomain(type, domain, true);
+    });
 
     Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
 

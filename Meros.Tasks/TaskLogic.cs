@@ -35,6 +35,11 @@ public static class TaskLogic
             (t.State == TaskState.InProgress || t.State == TaskState.Open) && t.Domain.Entity.State == DomainState.Active ));
 
     [AutoExpressionField]
+    public static IQueryable<TaskEntity> RigidTasks(this UserEntity u) =>
+        As.Expression(() => Database.Query<TaskEntity>().Where(t => t.AssignedTo.Is(u) && t.CreatedFrom == null &&
+            (t.State == TaskState.InProgress || t.State == TaskState.Open) && t.Domain.Entity.State == DomainState.Active));
+
+    [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this ColumnEntity c) => As.Expression(() => Database.Query<TaskEntity>().Where(ca => ca.Column.Is(c)));
 
     [AutoExpressionField]
@@ -45,7 +50,6 @@ public static class TaskLogic
 
     [AutoExpressionField]
     public static IQueryable<TaskRelationshipEntity> Relationships(this TaskEntity e) => As.Expression(() => Database.Query<TaskRelationshipEntity>().DisableQueryFilter().Where(a => a.FromTask.Is(e)));
-
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> DescendantTasks(this TaskEntity t) => As.Expression(() => Database.Query<TaskEntity>().Where(des => des.Domain.Is(t.Domain) && (bool)des.Route.IsDescendantOf(t.Route)));

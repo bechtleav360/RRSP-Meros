@@ -81,6 +81,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
     queryName: TaskEntity,
     filterOptions: [
       { token: TaskEntity.token(t => t.entity.assignedTo), value: user },
+      { token: TaskEntity.token(t => t.entity.createdFrom).hasValue(), operation: 'DistinctTo', value: true},
       { token: TaskEntity.token(t => t.entity.domain), operation: 'IsIn', value: projects.map(p => p.project) },
       { token: TaskEntity.token(t => t.state), operation: 'IsIn', value: [TaskState.value('Open'), TaskState.value('InProgress')] },
       //{ token: TaskEntity.token(t => t.dueDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() }
@@ -125,7 +126,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
     filterOptions: [
       { token: ProjectWorkPackageEntity.token(w => w.entity.projectPlan.entity?.project), operation: 'IsIn', value: projects.map(p => p.project) },
       { token: ProjectWorkPackageEntity.token(w => w.entity.progress), operation: 'LessThan', value: 1 },
-     // { token: ProjectWorkPackageEntity.token(w => w.entity.endDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() },
+      // { token: ProjectWorkPackageEntity.token(w => w.entity.endDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() },
       { token: ProjectWorkPackageEntity.token(w => w.entity.assignedTo?.entity?.users).any().append(r => r.user), value: user },
     ]
   }, {
