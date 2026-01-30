@@ -228,9 +228,9 @@ export namespace ProtocolClient {
 
       var cus: Lite<CustomerEntity> | undefined = undefined;
 
-      if (ProjectEntity.isLite(proj)) {
+      if (CustomerEntity.tryTypeInfo()) {
 
-        var customers = await ProjectClient.getProjectCustomers(proj);
+        var customers = await ProjectClient.getProjectCustomers(proj as Lite<ProjectEntity>);
   
         cus = await SelectorModal.chooseLite(CustomerEntity, customers);
   
@@ -243,7 +243,7 @@ export namespace ProtocolClient {
         filterOptions: [
           { token: MeetingProtocolEntity.token(mp => mp.domain), value: proj },
           { token: MeetingProtocolEntity.token(mp => mp.meetingType), value: type },
-          {token: MeetingProtocolEntity.token(mp => mp.customer), value: cus},
+          CustomerEntity.tryTypeInfo() ? { token: MeetingProtocolEntity.token(mp => mp.customer), value: cus } : undefined,
         ]
       });
       var createFollowUp = last.length > 0;
