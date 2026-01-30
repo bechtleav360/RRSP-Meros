@@ -8,7 +8,7 @@ import { getMixin, getToString, Lite, SearchMessage } from '@framework/Signum.En
 import { ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
 import { Finder } from '@framework/Finder';
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { CollectionMessage } from '@framework/Signum.External';
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 
@@ -50,7 +50,10 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={() => refreshAbbreviation()} helpText={getToString(role)} />
+          <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={() => refreshAbbreviation()} helpText={getToString(role)} findOptions={{
+            queryName: UserEntity,
+            filterOptions: [{ token: UserEntity.token(u => u.entity).expression("Domains").notAny(), value: ctx.value.domain, frozen: true }]
+          }} />
         </div>
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(w => w.domain)} onChange={e => { ctx.value.role = null!; forceUpdate(); }} />
