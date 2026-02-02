@@ -111,6 +111,9 @@ export namespace ResourcePlanMessage {
 }
 
 export namespace UserPlanMessage {
+  export const Absence: MessageKey = new MessageKey("UserPlanMessage", "Absence");
+  export const WeekendsAndHolidays: MessageKey = new MessageKey("UserPlanMessage", "WeekendsAndHolidays");
+  export const RemainingTime: MessageKey = new MessageKey("UserPlanMessage", "RemainingTime");
   export const OpenForWork: MessageKey = new MessageKey("UserPlanMessage", "OpenForWork");
   export const PlanSelected: MessageKey = new MessageKey("UserPlanMessage", "PlanSelected");
   export const Overtime: MessageKey = new MessageKey("UserPlanMessage", "Overtime");

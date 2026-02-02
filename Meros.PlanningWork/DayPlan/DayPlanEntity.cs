@@ -192,6 +192,9 @@ public enum ResourcePlanMessage
 
 public enum UserPlanMessage
 {
+    Absence,
+    WeekendsAndHolidays,
+    RemainingTime,
     OpenForWork,
     PlanSelected,
     Overtime,

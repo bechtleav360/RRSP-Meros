@@ -1,12 +1,13 @@
 import * as React from 'react';
 import { DateTime } from 'luxon';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
-import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
+import { DayPlanEntity,UserPlanMessage } from './Meros.PlanningWork.DayPlan';
 import { Options } from './UserPlanningPage';
 import { getToString, Lite, liteKey } from '@framework/Signum.Entities';
 
 export interface PlanningData {
   totalAvailableTime: number;
+  totalWeekendOrHolidays: number;
   totalOpenForWork: number;
   totalRemaining: number;
   totalAbsence: number;
@@ -16,21 +17,39 @@ export interface PlanningData {
   }[];
 }
 
+export function getEffectiveAvailableTime(d: DayPlanEntity) {
+  return isWeekendOrHoliday(d) ? 0 : (d.availableTime ?? 0) - getTotalAbsence(d);
+}
+
+export function recalculateRemainingTime(d: DayPlanEntity) {
+  d.remainingTime = getEffectiveAvailableTime(d) -
+    (d.openForWorkTime ?? 0) -
+    d.domainPlans.sum(a => a.element.time ?? 0);
+
+  d.modified = true;
+}
+
+
 export function getTotalAbsence(dp: DayPlanEntity): number {
+  return (dp.outlookAbsenceTime ?? 0) + (dp.otherAbsenceTime ?? 0);
+}
+
+export function isWeekendOrHoliday(dp: DayPlanEntity): boolean {
+
+  if (dp.isHolidayFromCalendar)
+    return true;
+
   const date = DateTime.fromISO(dp.date);
   const dayOfWeek = date.weekday;
-  const isSaturdayOrSunday = dayOfWeek === 6 || dayOfWeek === 7;
-
-
-  return (dp.outlookAbsenceTime ?? 0) + (dp.otherAbsenceTime ?? 0) + (dp.isHolidayFromCalendar || isSaturdayOrSunday ? dp.availableTime ?? 0 : 0)
+  return dayOfWeek === 6 || dayOfWeek === 7;
 }
 
 export function createPlanningDataFromArray(dayPlans: DayPlanEntity[]): PlanningData {
   const totalAvailableTime = dayPlans.sum(dp => dp.availableTime ?? 0);
+  const totalWeekendOrHolidays = dayPlans.filter(a => isWeekendOrHoliday(a)).sum(a => a.availableTime ?? 0);
   const totalOpenForWork = dayPlans.sum(dp => dp.openForWorkTime ?? 0);
   const totalRemaining = dayPlans.sum(dp => dp.remainingTime ?? 0);
   const totalAbsence = dayPlans.sum(dp => getTotalAbsence(dp));
-
   const domainEntries = dayPlans.flatMap(a => a.domainPlans).map(mle => mle.element)
     .groupBy(entity => entity.domain, d => liteKey(d))
     .orderBy(gr => liteKey(gr.key))
@@ -41,6 +60,7 @@ export function createPlanningDataFromArray(dayPlans: DayPlanEntity[]): Planning
 
   return {
     totalAvailableTime,
+    totalWeekendOrHolidays, 
     totalOpenForWork,
     totalRemaining,
     totalAbsence,
@@ -50,6 +70,7 @@ export function createPlanningDataFromArray(dayPlans: DayPlanEntity[]): Planning
 
 export function createPlanningDataFromSingle(dayPlan: DayPlanEntity): PlanningData {
   const totalAvailableTime = dayPlan.availableTime;
+  const totalWeekendOrHolidays = isWeekendOrHoliday(dayPlan) ? (dayPlan.availableTime ?? 0) : 0;
   const totalOpenForWork = dayPlan.openForWorkTime ?? 0;
   const totalRemaining = dayPlan.remainingTime ?? 0;
   const totalAbsence = getTotalAbsence(dayPlan);
@@ -63,6 +84,7 @@ export function createPlanningDataFromSingle(dayPlan: DayPlanEntity): PlanningDa
 
   return {
     totalAvailableTime,
+    totalWeekendOrHolidays,
     totalOpenForWork,
     totalRemaining,
     totalAbsence,
@@ -73,11 +95,11 @@ export function createPlanningDataFromSingle(dayPlan: DayPlanEntity): PlanningDa
 
 
 export function PlanningBar({ data }: { data: PlanningData; }): React.JSX.Element {
-const { totalAvailableTime, totalOpenForWork, totalRemaining, totalAbsence, domainEntries } = data;
+  const { totalAvailableTime, totalOpenForWork, totalRemaining, totalAbsence, totalWeekendOrHolidays, domainEntries } = data;
   
-if (totalAvailableTime === 0) {
-  return <div className="progress" style={{ height: '20px' }}></div>;
-}
+  if (totalAvailableTime === 0) {
+    return <div className="progress" style={{ height: '20px' }}></div>;
+  }
 
   return (
     <div className="progress" style={{ height: '20px' }}>
@@ -92,7 +114,7 @@ if (totalAvailableTime === 0) {
             role="progressbar"
             style={{ 
               width: `${percentage}%`,
-              backgroundColor: color
+              background: color
             }}
             title={`${getToString(entry.domain)}: ${entry.totalTime.toFixed(2)}h`}
           />
@@ -106,9 +128,9 @@ if (totalAvailableTime === 0) {
           role="progressbar"
           style={{ 
             width: `${(totalOpenForWork / totalAvailableTime) * 100}%`,
-            backgroundColor: Options.openForWorkColor
+            background: Options.openForWorkColor
           }}
-          title={`Open for work: ${totalOpenForWork.toFixed(2)}h`}
+          title={UserPlanMessage.OpenForWork.niceToString() + `: ${totalOpenForWork.toFixed(2)}h`}
         />
       )}
       
@@ -119,9 +141,9 @@ if (totalAvailableTime === 0) {
           role="progressbar"
           style={{ 
             width: `${(totalRemaining / totalAvailableTime) * 100}%`,
-            backgroundColor: Options.remainingColor
+            background: Options.remainingColor
           }}
-          title={`Remaining: ${totalRemaining.toFixed(2)}h`}
+          title={UserPlanMessage.RemainingTime.niceToString() + `: ${totalRemaining.toFixed(2)}h`}
         />
       )}
       
@@ -134,7 +156,20 @@ if (totalAvailableTime === 0) {
             width: `${(totalAbsence / totalAvailableTime) * 100}%`,
             backgroundColor: Options.absenceColor
           }}
-          title={`Absence: ${totalAbsence.toFixed(2)}h`}
+          title={UserPlanMessage.Absence.niceToString() + `: ${totalAbsence.toFixed(2)}h`}
+        />
+      )}
+
+      {/* Absence time */}
+      {totalWeekendOrHolidays > 0 && (
+        <div
+          className="progress-bar"
+          role="progressbar"
+          style={{ 
+            width: `${(totalWeekendOrHolidays / totalAvailableTime) * 100}%`,
+            backgroundColor: Options.weekendOrHolidayColor
+          }}
+          title={UserPlanMessage.WeekendsAndHolidays.niceToString() + `: ${totalWeekendOrHolidays.toFixed(2)}h`}
         />
       )}
     </div>

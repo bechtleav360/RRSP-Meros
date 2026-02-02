@@ -1,7 +1,10 @@
 import * as React from 'react';
 import { Form } from 'react-bootstrap';
 import { DateTime } from 'luxon';
-import { PlanningBar, createPlanningDataFromArray, getTotalAbsence } from './PlanningBar';
+import {
+  isWeekendOrHoliday, getTotalAbsence,
+  PlanningBar, createPlanningDataFromArray, recalculateRemainingTime, getEffectiveAvailableTime
+} from './PlanningBar';
 import { Options } from './UserPlanningPage';
 import {
   getToString,
@@ -36,12 +39,7 @@ interface SelectedDaysSummaryProps {
 
 export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDayPlansUpdated }: SelectedDaysSummaryProps): React.JSX.Element {
 
-
   const [withOvertime, setWithOvertime] = React.useState<boolean>(false);
-
-
-
-
 
   const forceUpdate = useForceUpdate();
   const selectedDayPlans = React.useMemo(() => {
@@ -54,7 +52,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
 
   React.useEffect(() => {
 
-    setWithOvertime(selectedDayPlans != null && selectedDayPlans.every(a => getTotalAbsence(a) == a.availableTime));
+    setWithOvertime(selectedDayPlans != null && selectedDayPlans.every(a => isWeekendOrHoliday(a) || getTotalAbsence(a) == a.availableTime));
   }, [selectedDayPlans]);
 
   const selectedPlanningData = React.useMemo(() => {
@@ -413,7 +411,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
             {selectedPlanningData.totalOpenForWork > 0 && (
               <SelectedDaysItem
                 color={Options.openForWorkColor}
-                title="Open for Work"
+                title={UserPlanMessage.OpenForWork.niceToString()}
                 hours={selectedPlanningData.totalOpenForWork}
                 totalAvailableTime={selectedPlanningData.totalAvailableTime}
                 onDelete={handleDeleteOpenForWork}
@@ -423,7 +421,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
             {selectedPlanningData.totalRemaining > 0 && (
               <SelectedDaysItem
                 color={Options.remainingColor}
-                title="Remaining"
+                title={UserPlanMessage.RemainingTime.niceToString()}
                 hours={selectedPlanningData.totalRemaining}
                 totalAvailableTime={selectedPlanningData.totalAvailableTime}
                 showBorder={true}
@@ -445,6 +443,14 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
                     { token: AbsenceTimeEntity.token(a => a.startDate), operation: "LessThanOrEqual", value: minMax?.max },
                   ]
                 }} />}
+                totalAvailableTime={selectedPlanningData.totalAvailableTime}
+              />
+            )}
+             {selectedPlanningData.totalWeekendOrHolidays > 0 && (
+              <SelectedDaysItem
+                color={Options.weekendOrHolidayColor}
+                title={UserPlanMessage.WeekendsAndHolidays.niceToString()}
+                hours={selectedPlanningData.totalWeekendOrHolidays}
                 totalAvailableTime={selectedPlanningData.totalAvailableTime}
               />
             )}
@@ -519,7 +525,7 @@ export function SelectedDaysItem({ color, title, hours, totalAvailableTime, show
           width: '16px',
           height: '16px',
           borderRadius: '50%',
-          backgroundColor: color,
+          background: color,
           border: showBorder ? '1px solid var(--bs-border-color)' : undefined,
           marginRight: '8px',
           flexShrink: 0
@@ -543,18 +549,3 @@ export function SelectedDaysItem({ color, title, hours, totalAvailableTime, show
   );
 }
 
-function getEffectiveAvailableTime(d: DayPlanEntity) {
-  const date = DateTime.fromISO(d.date);
-  const dayOfWeek = date.weekday;
-  const isSaturdayOrSunday = dayOfWeek === 6 || dayOfWeek === 7;
-  return (isSaturdayOrSunday || d.isHolidayFromCalendar ? 0 :
-    (d.availableTime ?? 0) - (d.outlookAbsenceTime ?? 0) - (d.otherAbsenceTime ?? 0));
-}
-
-function recalculateRemainingTime(d: DayPlanEntity) {
-  d.remainingTime = getEffectiveAvailableTime(d) -
-    (d.openForWorkTime ?? 0) -
-    d.domainPlans.sum(a => a.element.time ?? 0);
-
-  d.modified = true;
-}

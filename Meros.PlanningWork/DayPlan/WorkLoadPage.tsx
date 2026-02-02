@@ -247,34 +247,42 @@ function RenderPlannedPercent( p : {userInfo: UserInfo, model: UserWorkLoadModel
             <LinkButton className="d-flex align-items-center"
               title={undefined}
               onClick={e => {
-                const url = "/UserPlanning/" + p.userInfo.user.id + "?" + QueryString.stringify({
-                  startDate: p.model.startDate,
-                  endDate: p.model.endDate,
-                });
-                if (e.ctrlKey || e.metaKey) {
+                const url = DayPlanClient.userQueryUrl(p.userInfo.user, p.model.startDate, p.model.endDate);
                   window.open(AppContext.toAbsoluteUrl(url));
-                } else {
-                  AppContext.navigate(url);
-                }
+
+
               }}> <SmallProfilePhoto user={p.userInfo.user} className="me-2" /> {getToString(p.userInfo.user)}</LinkButton>
           </td>
           {p.ranges.map(range => {
             return (
               <td key={range.start} className="align-middle text-end" style={{ padding: "2px" }}>
-                {p.userPlan && p.domains && <PlanningBar data={getPlanningDataFromPlanRange(range, p.userInfo.averageWorkDay, p.userPlan?.times[range.key] ?? null, p.domains)} />}
+                {p.userPlan && p.domains && (
+                  <div 
+                    onClick={(e) => {
+                      const url = DayPlanClient.userQueryUrl(p.userInfo.user, p.model.startDate, p.model.endDate,
+                        { min: range.start, max: range.end });
+                        window.open(AppContext.toAbsoluteUrl(url));
+                    }}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <PlanningBar data={getPlanningDataFromPlanRange(range, p.userInfo.averageWorkDay, p.userPlan?.times[range.key] ?? null, p.domains)} />
+                  </div>
+                )}
               </td>);
           })}
         </AccessibleRow>
     );
 }
 
-function getPlanningDataFromPlanRange(range: PlanRange, availableTime: number, timeResponse: TimeResponse | null, domains: Map<string, Lite<IDomainEntity>>) : PlanningData {
+function getPlanningDataFromPlanRange(range: PlanRange, averageWorkDay: number, timeResponse: TimeResponse | null, domains: Map<string, Lite<IDomainEntity>>) : PlanningData {
 
-  const totalAvailableTime = availableTime * range.workingDays;
+  const totalAvailableTime = averageWorkDay * range.workingDays;
+  const totalHolidaysOrWeekends = 0; // averageWorkDay * range.days.length - range.workingDays;
 
   if (!timeResponse) {
     return {
       totalAvailableTime: totalAvailableTime,
+      totalWeekendOrHolidays: totalHolidaysOrWeekends,
       domainEntries: [],
       totalOpenForWork: 0,
       totalAbsence: 0, 
@@ -295,6 +303,7 @@ function getPlanningDataFromPlanRange(range: PlanRange, availableTime: number, t
 
   return {
     totalAvailableTime: totalAvailableTime,
+    totalWeekendOrHolidays: totalHolidaysOrWeekends,
     totalOpenForWork: openForWorkTime,
     totalAbsence: totalAbsence, 
     domainEntries: domainEntries,

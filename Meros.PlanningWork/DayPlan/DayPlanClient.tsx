@@ -36,9 +36,12 @@ export namespace DayPlanClient {
     }
   }
 
-  export function userQueryUrl(user?: Lite<UserEntity>, startDate?: string, endDate?: string): string {
+  export function userQueryUrl(user?: Lite<UserEntity>, startDate?: string, endDate?: string, selected?: {min: string, max: string}): string {
 
-    return `/userPlanning/${user?.id ?? ""}?` + QueryString.stringify({ startDate, endDate });
+    return `/userPlanning/${user?.id ?? ""}?` + QueryString.stringify({
+      startDate, endDate, 
+      selectedMin: selected?.min, 
+      selectedMax: selected?.max });
   }
 
   export function syncOutlookEvents(): null | undefined {

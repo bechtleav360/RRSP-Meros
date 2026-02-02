@@ -28,7 +28,7 @@ export default function UserPlanningPage(): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   const model = React.useMemo(() => {
-    
+
     const startDate = searchParams.get('startDate') ?? DateTime.now().startOf("month").toISODate()!;
     const endDate = searchParams.get('endDate') ?? DateTime.fromISO(startDate).plus({ "month": 1 }).endOf("month").toISODate()!;
     const userLite = params.userId ? newLite(UserEntity, params.userId) : toLite(AuthClient.currentUser());
@@ -39,6 +39,9 @@ export default function UserPlanningPage(): React.JSX.Element {
       endDate: endDate,
     });
   }, [params.userId, searchParams]);
+
+  const selectedMin = searchParams.get('selectedMin');
+  const selectedMax = searchParams.get('selectedMax');
 
   Navigator.useFillToString(model.user);
 
@@ -103,6 +106,9 @@ export default function UserPlanningPage(): React.JSX.Element {
   // Multi-select state
   const [selectedDates, setSelectedDates] = React.useState<Set<string>>(new Set());
 
+  // Track if we've already applied the initial selection from query params
+  const hasAppliedInitialSelection = React.useRef(false);
+
   // Clear selected dates that are outside the current range
   React.useEffect(() => {
     setSelectedDates(prev => {
@@ -124,6 +130,30 @@ export default function UserPlanningPage(): React.JSX.Element {
       return prev;
     });
   }, [model.startDate, model.endDate]);
+
+  // Auto-select dates from selectedMin/selectedMax query parameters (only once on mount)
+  React.useEffect(() => {
+    if (selectedMin && selectedMax && dayPlansByDate && !hasAppliedInitialSelection.current) {
+      const minDate = DateTime.fromISO(selectedMin);
+      const maxDate = DateTime.fromISO(selectedMax);
+      const newSelected = new Set<string>();
+
+      days.forEach(day => {
+        const date = DateTime.fromISO(day);
+        const dayPlan = dayPlansByDate[day];
+
+        // Select if within range, not weekend, and not holiday
+        if (date >= minDate && date <= maxDate && 
+            date.weekday < 6 && 
+            dayPlan && !dayPlan.isHolidayFromCalendar) {
+          newSelected.add(day);
+        }
+      });
+
+      setSelectedDates(newSelected);
+      hasAppliedInitialSelection.current = true;
+    }
+  }, [selectedMin, selectedMax, dayPlansByDate, days]);
 
   function arrowStyle(): React.CSSProperties {
     return {
@@ -206,9 +236,14 @@ export namespace Options {
 
   export let projectColors: string[] = "#750b1c #a4262c #d13438 #ca5010 #986f0b #498205 #0b6a0b #038387 #005b70 #0078d4 #004e8c #4f6bed #5c2e91 #8764b8 #881798 #c239b3 #e3008c #8e562e".split(" ");
 
-  export let absenceColor = "#69797e";
-  export let openForWorkColor = "var(--bs-body-color)"; 
-  export let remainingColor = "var(--bs-body-bg)"; 
+  export let absenceColor = "rgb(128 128 128 / 35%)";
+  export let weekendOrHolidayColor = "rgb(128 128 128 / 15%)";
+  export let openForWorkColor = `repeating-linear-gradient(135deg, 
+    var(--bs-body-color), 
+    var(--bs-tertiary-color) 5px, 
+    var(--bs-body-bg) 5px, 
+    var(--bs-body-bg) 10px)`; 
+  export let remainingColor = "var(--bs-body-bg)";
 
 
   // Cache for domain colors

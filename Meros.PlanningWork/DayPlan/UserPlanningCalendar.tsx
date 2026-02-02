@@ -81,6 +81,9 @@ export function UserPlanningCalendar({
     
     e.preventDefault();
     
+    //var plan = date && dayPlansByDate ? dayPlansByDate[date] : null;
+    //console.log(plan && createPlanningDataFromSingle(plan));
+
     const isCtrlPressed = e.ctrlKey || e.metaKey;
 
     if (isCtrlPressed) {
