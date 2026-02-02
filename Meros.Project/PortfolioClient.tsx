@@ -116,6 +116,11 @@ export namespace PortfolioClient {
           token: ProgramEntity.token(a => a.entity.state),
           value: DomainState.value("Active"),
         }
+      ],
+      defaultOrders: [
+        {
+          token: ProgramEntity.token(a=> a.name), orderType: "Ascending"
+        }
       ]
     });
 
