@@ -34,7 +34,7 @@ public class BoardController : ControllerBase
         boardInfo.Columns.ForEach(a => a.Tasks = taskGroups.TryGetC(a.Lite) ?? new List<TaskInfo>());
 
         boardInfo.TaskPool = Database.Query<TaskEntity>()
-        .Where(t => t.Domain.Is(boardInfo.Domain) && t.Column == null && t.State == TaskState.Open)
+        .Where(t => t.Domain.Is(boardInfo.Domain) && t.Column == null && (t.State == TaskState.Open || t.State == TaskState.InProgress))
         .Select(t => t.ToTaskInfo())
         .OrderBy(t => t.Title)
         .ToList();

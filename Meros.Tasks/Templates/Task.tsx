@@ -151,6 +151,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
               />}>
 
               <TaskRelationships ctx={ctx4} onChanged={() => relRef.current!.refreshValue()} />
+              <AutoLine ctx={ctx.subCtx(t => t.createdFrom, { formGroupStyle: 'Basic' })} readOnly />
             </Tab>
             }
           </Tabs>
