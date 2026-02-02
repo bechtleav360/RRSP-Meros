@@ -54,7 +54,8 @@ export default function StakeholderManagementPage(): React.JSX.Element {
             hideFullScreenButton
             findOptions={{
               queryName: StakeholderEntity,
-              filterOptions: [{ token: StakeholderEntity.token(a => a.domain), value: ctx.value.domain, frozen: true },]
+              filterOptions: [{ token: StakeholderEntity.token(a => a.domain), value: ctx.value.domain, frozen: true },],
+              orderOptions: [{ token: StakeholderEntity.token(s => s.name), orderType: 'Ascending' }]
             }}
             onSearch={() => setRefreshCount(refreshCount + 1)}
             extraButtons={sc => [

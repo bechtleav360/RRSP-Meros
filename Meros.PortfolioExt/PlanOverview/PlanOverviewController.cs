@@ -60,7 +60,7 @@ public class PlanOverviewController : ControllerBase
                 ProjectPlan = null,
                 Milestones = program.Milestones().ToList(),
             });
-            return projects.OrderByDescending(p => p.Level).ToList();
+            return projects.OrderByDescending(p => p.Level).ThenBy(p => p.Lite.ToString()).ToList();
         }
         else if (lite is Lite<PortfolioEntity> portfolio)
         {
@@ -105,7 +105,7 @@ public class PlanOverviewController : ControllerBase
                     Milestones = prog.Milestones().ToList(),
                 }).OrderBy(p => p.StartDate).ToList();
 
-            var result = portfolioInfos.Concat(programInfos).Concat(projectInfos).OrderByDescending(p => p.Level).ToList();
+            var result = portfolioInfos.Concat(programInfos).Concat(projectInfos).OrderByDescending(p => p.Level).ThenBy(p => p.Lite.ToString()).ToList();
 
             return result;
         }
