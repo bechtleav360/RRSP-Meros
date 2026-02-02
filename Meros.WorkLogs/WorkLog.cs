@@ -424,7 +424,8 @@ public enum TaskBudgetMessage
     [Description("{0} can not create new Work Log for [Target], because exceeds task budget limit.")]
     _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit,
 
-    AssignedWorkLogsDuraitonIsMoreThanBudget,
+    [Description("The assigned work log durations exceed the budget for the task '{0}'.")]
+    TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0,
     [Description("Consumed {0} hours of {1} hours task budget ({2} hours remaining)")]
     Consumed0Of1TaskBudget2Rmaining,
 

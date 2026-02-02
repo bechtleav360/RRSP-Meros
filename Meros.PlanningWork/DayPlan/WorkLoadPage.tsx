@@ -18,13 +18,15 @@ import "./DayPlan.css"
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
 import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
+import { IDomainEntity,
+ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
 import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 import { DayPlanEntity, OverviewPlanRequest, OverviewViewType, ResourcePlanMessage, UserPlanMessage, UserWorkLoadModel } from './Meros.PlanningWork.DayPlan'
-import { DayPlanClient, OverviewPlanResponse, UserPlanningResponse } from './DayPlanClient';
+import { DayPlanClient, OverviewPlanResponse, TimeResponse, UserPlanningResponse } from './DayPlanClient';
+import { PlanningBar,PlanningData } from './PlanningBar';
 
 
 export default function WorkLoadPage(): React.JSX.Element {
@@ -57,14 +59,14 @@ export default function WorkLoadPage(): React.JSX.Element {
         : undefined,
 
       UserEntity.isLite(model.userOrGroup) ? { token: UserEntity.token(u => u.entity), value: model.userOrGroup } :
-        PlanningGroupEntity.isLite(model.userOrGroup) ? { token: UserEntity.token(u => u.entity).expression<PlanningGroupEntity[]>("PlanningGroups"), value: model.userOrGroup } :
+        PlanningGroupEntity.isLite(model.userOrGroup) ? { token: UserEntity.token(u => u.entity).expression<PlanningGroupEntity[]>("PlanningGroups").any(), value: model.userOrGroup } :
           OrganizationalUnitEntity.isLite(model.userOrGroup) ? { token: UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.organizationalUnit), value: model.userOrGroup } :
             undefined,
     ],
   }, 
     {
       user: UserEntity.token(a => a.entity),
-      contract: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(u => u.contract!.entity!.averageWorkDay),
+      averageWorkDay: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(u => u.contract!.entity!.averageWorkDay),
     }));
 
   const holidays = useAPI(() => getHolidays(model), [model.startDate, model.endDate]);
@@ -72,8 +74,9 @@ export default function WorkLoadPage(): React.JSX.Element {
   const overview = useAPI<OverviewPlanResponse | null>((signal, oldData) => !(model.startDate && model.endDate && model.userOrGroup) ? null :DayPlanClient.API.overviewPlans(OverviewPlanRequest.New({
     startDate: model.startDate,
     endDate: model.endDate,
-    userOrGroup: model.userOrGroup
-  })), [model.startDate, model.endDate, model.userOrGroup], { avoidReset: true });
+    userOrGroup: model.userOrGroup,
+    viewType: model.viewType,
+  })), [model.startDate, model.endDate, model.userOrGroup, model.viewType], { avoidReset: true });
 
   function arrowStyle(): React.CSSProperties {
     return {
@@ -91,7 +94,7 @@ export default function WorkLoadPage(): React.JSX.Element {
       <h3 className="my-2 display-6"><span>{ResourcePlanMessage.WorkLoads.niceToString()}</span></h3>
       <div className="row ">
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} readOnly={!PlanningGroupEntity.tryTypeInfo()} onChange={forceUpdate}  />
+          <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} onChange={forceUpdate}  />
         </div>
         <div className="col-sm-2">
           <EnumLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
@@ -179,11 +182,11 @@ function WorkLoad(p: {
       workingDays: gr.elements.count(d => DateTime.fromISO(d).weekday < 6 && !p.holidays.has(d)),
     }));
 
-  var format = toNumberFormat("P0");
+  const format = toNumberFormat("P0");
 
+  const userPlans = p.overview?.plans.toMap(a => liteKey(a.user));
 
-
-  
+  const domains = p.overview?.domains.toMap(a => liteKey(a));
 
   return (
     <div className={classes("mt-3")} style={{ maxHeight: '75vh', overflow: 'auto' }} >
@@ -207,8 +210,8 @@ function WorkLoad(p: {
                 return (
                   <th key={range.start}
                     style={{ maxWidth: '150px!important' }} scope="col">
-                    <div>{isWeekly ? `${UserPlanMessage.WN.niceToString()} ${startDate.weekNumber}`
-                        : startDate.toFormat("MMMM") }</div>
+                    <div>{isWeekly ? `${UserPlanMessage.WN.niceToString()} ${startDate.weekNumber}` : startDate.toFormat("MMMM")}
+                    </div>
                     <div style={{ fontSize: '0.85em', fontWeight: 'normal', whiteSpace: "nowrap" }}>
                       <span className={startDate.equals(startDate.startOf(isWeekly ? 'week' : 'month')) ? "text-muted" : ""} title={startDate.toFormat("DDDD")}>
                         {startDate.toFormat(isWeekly ? 'dd MMM' : "EEE dd")}
@@ -224,34 +227,79 @@ function WorkLoad(p: {
             </tr>
           </thead>
           <tbody>
-          {p.users.map(u => <RenderPlannedPercent userInfo={u} model={p.model} ranges={ranges} />)}
+          {p.users.map(u => <RenderPlannedPercent 
+            userInfo={u} 
+            model={p.model} 
+            ranges={ranges} 
+            userPlan={userPlans == undefined ? undefined : (userPlans.get(liteKey(u.user)) ?? null)} 
+            domains={domains} />)}
           </tbody>
         </AccessibleTable>}
     </div>
   );
 }
 
-function RenderPlannedPercent( p : {userInfo: UserInfo, model: UserWorkLoadModel, ranges: PlanRange[], response?: UserPlanningResponse }) {
+function RenderPlannedPercent( p : {userInfo: UserInfo, model: UserWorkLoadModel, ranges: PlanRange[], userPlan: UserPlanningResponse | undefined | null, domains: Map<string, Lite<IDomainEntity>> | undefined }) : React.ReactNode {
+
   return (
       <AccessibleRow key={p.userInfo.user.id} >
           <td className="ps-5">
             <LinkButton className="d-flex align-items-center"
               title={undefined}
               onClick={e => {
-                AppContext.navigate("/UserPlanning/" + p.userInfo.user.id + "?" + QueryString.stringify({
+                const url = "/UserPlanning/" + p.userInfo.user.id + "?" + QueryString.stringify({
                   startDate: p.model.startDate,
                   endDate: p.model.endDate,
-                }));
+                });
+                if (e.ctrlKey || e.metaKey) {
+                  window.open(AppContext.toAbsoluteUrl(url));
+                } else {
+                  AppContext.navigate(url);
+                }
               }}> <SmallProfilePhoto user={p.userInfo.user} className="me-2" /> {getToString(p.userInfo.user)}</LinkButton>
           </td>
           {p.ranges.map(range => {
             return (
               <td key={range.start} className="align-middle text-end" style={{ padding: "2px" }}>
-
+                {p.userPlan && p.domains && <PlanningBar data={getPlanningDataFromPlanRange(range, p.userInfo.averageWorkDay, p.userPlan?.times[range.key] ?? null, p.domains)} />}
               </td>);
           })}
         </AccessibleRow>
     );
+}
+
+function getPlanningDataFromPlanRange(range: PlanRange, availableTime: number, timeResponse: TimeResponse | null, domains: Map<string, Lite<IDomainEntity>>) : PlanningData {
+
+  const totalAvailableTime = availableTime * range.workingDays;
+
+  if (!timeResponse) {
+    return {
+      totalAvailableTime: totalAvailableTime,
+      domainEntries: [],
+      totalOpenForWork: 0,
+      totalAbsence: 0, 
+      totalRemaining: totalAvailableTime,
+    };
+  }
+
+
+  var domainEntries = Dic.map(timeResponse.domainTimes ?? {}, (key, value) => ({
+    domain: domains.get(key)!,
+    totalTime: value
+  }));
+
+  const totalAbsence = (timeResponse.otherAbsenceTime ?? 0) - (timeResponse.outlookAbsenceTime ?? 0);
+  const openForWorkTime = timeResponse.openForWorkTime ?? 0;
+  const effectiveAvailableTime = totalAvailableTime - totalAbsence;
+  const totalRemaining = effectiveAvailableTime - openForWorkTime - domainEntries.sum(a => a.totalTime) ;
+
+  return {
+    totalAvailableTime: totalAvailableTime,
+    totalOpenForWork: openForWorkTime,
+    totalAbsence: totalAbsence, 
+    domainEntries: domainEntries,
+    totalRemaining: totalRemaining,
+  };
 }
 
 export interface ProjectSprintInfo {
@@ -303,7 +351,7 @@ function getSearchFromModel(model: UserWorkLoadModel): string {
 
 interface UserInfo {
   user: Lite<UserEntity>;
-  contract: number;
+  averageWorkDay: number;
 }
 
 

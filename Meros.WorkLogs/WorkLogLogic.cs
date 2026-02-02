@@ -242,7 +242,7 @@ public static class WorkLogLogic
             {
                 if (t.WorkLogs().Sum(w => w.Duration) > tm.Budget.Hours)
                 {
-                    throw new ApplicationException(TaskBudgetMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                    throw new ApplicationException(TaskBudgetMessage.TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0.NiceToString(t));
                 }
             }
         };
@@ -644,7 +644,7 @@ public static class WorkLogLogic
                                     task.CreateAlert(TaskBudgetAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: tm.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
                                     tr.Commit();
                                 }
-                                throw new InvalidOperationException(TaskBudgetMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                                throw new InvalidOperationException(TaskBudgetMessage.TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0.NiceToString(task));
                             }
 
                             if ((consumedBudget / tm.Budget.Hours) >= 0.8m)

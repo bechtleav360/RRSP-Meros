@@ -147,7 +147,7 @@ export interface TaskBudgetEmbedded extends Entities.EmbeddedEntity {
 
 export namespace TaskBudgetMessage {
   export const _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit: MessageKey = new MessageKey("TaskBudgetMessage", "_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit");
-  export const AssignedWorkLogsDuraitonIsMoreThanBudget: MessageKey = new MessageKey("TaskBudgetMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
+  export const TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0: MessageKey = new MessageKey("TaskBudgetMessage", "TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0");
   export const Consumed0Of1TaskBudget2Rmaining: MessageKey = new MessageKey("TaskBudgetMessage", "Consumed0Of1TaskBudget2Rmaining");
   export const Consumed0HoursOf1HoursThatAssignedToTarget: MessageKey = new MessageKey("TaskBudgetMessage", "Consumed0HoursOf1HoursThatAssignedToTarget");
 }

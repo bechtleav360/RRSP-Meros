@@ -93,10 +93,9 @@ export interface UserPlanningResponse {
 }
 
 export interface TimeResponse {
-  holidays: number;
-  outlookAbsenceTime: number;
-  otherAbsenceTime: number;
-  openForWorkTime: number;
-  domainTimes: { [domain: string]: number };
+  outlookAbsenceTime?: number;
+  otherAbsenceTime?: number;
+  openForWorkTime?: number;
+  domainTimes?: { [domain: string]: number };
 }
 
