@@ -100,6 +100,10 @@ export interface MilestoneEntity extends Entities.Entity {
 
 export namespace MilestoneMessage {
   export const MilestonesCount: MessageKey = new MessageKey("MilestoneMessage", "MilestonesCount");
+  export const AllMilestonesCount: MessageKey = new MessageKey("MilestoneMessage", "AllMilestonesCount");
+  export const MilestonesProgress: MessageKey = new MessageKey("MilestoneMessage", "MilestonesProgress");
+  export const AllMilestonesProgress: MessageKey = new MessageKey("MilestoneMessage", "AllMilestonesProgress");
+  export const ProgressFromMilestone: MessageKey = new MessageKey("MilestoneMessage", "ProgressFromMilestone");
 }
 
 export namespace MilestoneOperation {

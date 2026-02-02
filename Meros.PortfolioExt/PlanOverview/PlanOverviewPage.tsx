@@ -22,26 +22,28 @@ import { OverlayInjectedProps } from "react-bootstrap/esm/Overlay"
 import { PlanOverviewClient, PlanOverviewInfo } from './PlanOverviewClient'
 import { StatusReportMessage } from '../../Meros.StatusReport/Meros.StatusReport'
 import * as AppContext from '@framework/AppContext';
+import { MilestoneMessage } from '../../Meros.Protocol/Meros.Protocol'
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
   return params.liteKey == null ? null : <PlanOverview liteKey={params.liteKey} />;
 }
 
-export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
+export function PlanOverview(p: { liteKey: string, progressFromMilestones?: boolean }): string | JSX.Element {
   const [version, updateVersion] = useVersion();
   const expandFirstNode = !ProjectEntity.isLite(parseLite(p.liteKey));
   const [expandedNodes, setExpandedNodes] = React.useState<string[]>([expandFirstNode ? p.liteKey! : '']);
   const [cachedProjects, setCachedProjects] = React.useState<string[]>([]);
   const divRef = React.useRef<HTMLDivElement>(null);
 
-  const nodes = useAPI(() => !p.liteKey ? Promise.resolve(null) : PlanOverviewClient.API.getPlanOverviewInfo(p.liteKey).then(list => {
-    var map = list.toMap(l => liteKey(l.lite));
-    list.orderBy(a => `${PlanLevel.value(a.level)};${a.parent?.id ?? '0'}`).forEach(n => {
-      n.depth = n.parent != null ? map.get(liteKey(n.parent))!.depth + 1 : 0;
-    });
-    return list;
-  }), [p.liteKey]);
+  const nodes = useAPI(() => !p.liteKey ? Promise.resolve(null) : PlanOverviewClient.API.getPlanOverviewInfo(p.liteKey, p.progressFromMilestones ?? false)
+    .then(list => {
+      var map = list.toMap(l => liteKey(l.lite));
+      list.orderBy(a => `${PlanLevel.value(a.level)};${a.parent?.id ?? '0'}`).forEach(n => {
+        n.depth = n.parent != null ? map.get(liteKey(n.parent))!.depth + 1 : 0;
+      });
+      return list;
+    }), [p.liteKey]);
 
   useEffect(() => {
     if (divRef.current) {
@@ -142,6 +144,7 @@ export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
             </div>
           </div>
           {nodes?.filter(n => n.parent == null).map((row, index) => <PlanOverviewRow key={index}
+            progressFromMilestones={p.progressFromMilestones ?? false}
             mainRootKey={p.liteKey}
             row={row}
             nodes={nodes}
@@ -213,12 +216,13 @@ export function PlanOverview(p: { liteKey: string }): string | JSX.Element {
   );
 }
 
-function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }: {
+function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes, progressFromMilestones }: {
   mainRootKey: string;
   row: PlanOverviewInfo,
   nodes: PlanOverviewInfo[],
   setExpanded: (node: PlanOverviewInfo) => void,
-  expandedNodes: string[]
+  expandedNodes: string[],
+  progressFromMilestones: boolean
 }): React.JSX.Element {
   var children = ProjectEntity.isLite(row.lite) && PortfolioEntity.isLite(parseLite(mainRootKey)) ? [] : nodes.filter(n => n.parent && liteKey(n.parent) == liteKey(row.lite));
   var isExpanded = expandedNodes.contains(liteKey(row.lite));
@@ -245,15 +249,25 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes }
       </div>
       <div className="col-sm-5 d-flex">
         <div style={{ minWidth: 100 }} >{row.startDate && DateTime.fromISO(row.startDate).toLocaleString()}</div>
-        <div style={{ marginLeft:5, minWidth: 100 }}>{row.endDate && DateTime.fromISO(row.endDate).toLocaleString()}</div>
+        <div style={{ marginLeft: 5, minWidth: 100 }}>{row.endDate && DateTime.fromISO(row.endDate).toLocaleString()}</div>
         <div style={{ marginLeft: 'auto' }}
-          title={PlanLevel.index(row.level) <= PlanLevel.index('Project') ? StatusReportMessage.ProgressFromLastStatusReport.niceToString() : WorkPackageMessage.ProgressFromPlanner.niceToString()}
+          title={progressFromMilestones ? MilestoneMessage.ProgressFromMilestone.niceToString() :
+            PlanLevel.index(row.level) <= PlanLevel.index('Project') ? StatusReportMessage.ProgressFromLastStatusReport.niceToString() :
+              WorkPackageMessage.ProgressFromPlanner.niceToString()}
         >
           {toNumberFormat("p").format(row.progress)}
         </div>
       </div>
     </div>
-    {isExpanded && children.map(child => <PlanOverviewRow key={child.lite.id} mainRootKey={mainRootKey} row={child} nodes={nodes} setExpanded={setExpanded} expandedNodes={expandedNodes} />)}
+    {isExpanded && children.map(child => <PlanOverviewRow
+      key={child.lite.id}
+      mainRootKey={mainRootKey}
+      row={child}
+      nodes={nodes}
+      setExpanded={setExpanded}
+      expandedNodes={expandedNodes}
+      progressFromMilestones={progressFromMilestones}
+    />)}
   </>
 }
 

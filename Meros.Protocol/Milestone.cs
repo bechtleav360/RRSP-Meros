@@ -36,5 +36,9 @@ public static class MilestoneOperation
 
 public enum MilestoneMessage
 {
-    MilestonesCount
+    MilestonesCount,
+    AllMilestonesCount,
+    MilestonesProgress,
+    AllMilestonesProgress,
+    ProgressFromMilestone
 }
