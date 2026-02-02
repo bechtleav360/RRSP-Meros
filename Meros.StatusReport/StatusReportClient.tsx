@@ -15,7 +15,7 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol'
 import { OperationButton } from '@framework/Operations/EntityOperations'
 import { isPermissionAuthorized }from '@framework/AppContext'
-import { toNumberFormat } from '@framework/Reflection'
+import { getTypeInfo, toNumberFormat } from '@framework/Reflection'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
 import ProgressBar from '../../Framework/Signum/React/Components/ProgressBar'
@@ -44,7 +44,11 @@ export namespace StatusReportClient {
       }
 
       return import('../Meros.StatusReport/Templates/StatusReport');
-    }, { modalSize: "xl", stickyHeader: true }));
+    }, {
+      modalSize: "xl",
+      //isCreableByFilterProps: props => props.domain != null,
+      stickyHeader: true
+    }));
 
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
 
@@ -107,10 +111,21 @@ export namespace StatusReportClient {
     }));
 
     Constructor.registerConstructor(StatusReportEntity, async props => {
-      var domain = props?.domain ?? await ProjectClient.getProject();
+      var domain = props?.domain;
+      if (!domain) {
+        var type = await SelectorModal.chooseType([
+          getTypeInfo(PortfolioEntity),
+          getTypeInfo(ProgramEntity),
+          getTypeInfo(ProjectEntity)
+        ], { title: StatusReportEntity.nicePropertyName(a => a.domain) });
+        if (type == null)
+          return undefined;
 
-      if (domain == null)
-        return undefined;
+        domain = await Finder.find<IDomainEntity>({ queryName: type }, { title: StatusReportEntity.nicePropertyName(a => a.domain), searchControlProps: { create: false } });
+        if (domain == null)
+          return undefined;
+      }
+
       if (CustomerEntity.tryTypeInfo()) {
         var customers = await ProjectClient.getProjectCustomers(domain as Lite<ProjectEntity>);
 
