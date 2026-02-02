@@ -548,7 +548,7 @@ public class DomainRoleGraph : Graph<DomainRoleEntity>
             Execute = (e, _) => 
             {                 
                 var types = DomainRoleLogic.GetAccessLevels(e.MinimumUserRole, e.Level);
-                e.Types.RemoveAll(dr => !types.Keys.Contains(dr.EntityType.ToType()));
+                e.Types.RemoveAll(dr => !types.Keys.Contains(dr.EntityType.ToType()) || types[dr.EntityType.ToType()]?.Count == 0);
                 e.Types.ForEach(dr =>
                 {
                     var access = types[dr.EntityType.ToType()];
