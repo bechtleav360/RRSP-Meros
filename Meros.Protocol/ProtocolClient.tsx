@@ -61,6 +61,7 @@ export namespace ProtocolClient {
   
     Navigator.addSettings(new EntitySettings(ProtocolPointEntity, a => import('./Templates/ProtocolPoint'), {
       isCreable: "Always",
+      isCreableByFilterProps: (props) => getToString(props.type) != 'Problem' && getToString(props.type) != 'Entscheidung',
       onAssignServerChanges: (local: ProtocolPointEntity, server: ProtocolPointEntity) => {
         getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
         local.domain = server.domain;
