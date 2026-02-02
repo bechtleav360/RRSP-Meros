@@ -461,8 +461,20 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
                 variant="primary"
                 onClick={handleOpenForWork}
                 disabled={!selectedDayPlans || selectedDayPlans.length === 0 || !user || selectedPlanningData?.totalRemaining === 0}
-                className="w-100 mt-3">
-                <FontAwesomeIcon icon="box-open" /> {UserPlanMessage.OpenForWork.niceToString()}
+                className="w-100 mt-3 d-flex align-items-center justify-content-center">
+                <div
+                    style={{
+                      display: 'inline-block',
+                      
+                      width: '16px',
+                      height: '16px',
+                      borderRadius: '50%',
+                      background: Options.openForWorkColor,
+                      marginRight: '8px',
+                      flexShrink: 0,
+                      border: '1px solid white'
+                    }}
+                  /> {UserPlanMessage.OpenForWork.niceToString()}
               </Button>
               {user && is(AuthClient.currentUser(), user) &&
                 <Button
@@ -540,7 +552,7 @@ export function SelectedDaysItem({ color, title, hours, totalAvailableTime, show
         </div>
       </div>
       {onDelete && (
-        <LinkButton title={EntityControlMessage.Remove.niceToString()} className="sf-line-button sf-remove" onClick={onDelete}>
+        <LinkButton title={EntityControlMessage.Remove.niceToString()} className="btn-outline-secondary btn-sm btn" onClick={onDelete}>
           <FontAwesomeIcon icon="trash-alt" />
         </LinkButton>
       )}

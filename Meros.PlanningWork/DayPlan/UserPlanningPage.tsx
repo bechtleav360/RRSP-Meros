@@ -21,6 +21,7 @@ import { SelectedDaysSummary } from './SelectedDaysSummary';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 import { nextStart, previousStart, nextEnd, previousEnd } from './WorkLoadPage';
+import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 
 export default function UserPlanningPage(): React.JSX.Element {
   const params = useParams() as { userId?: string };
@@ -244,7 +245,6 @@ export namespace Options {
     var(--bs-body-bg) 5px, 
     var(--bs-body-bg) 10px)`; 
   export let remainingColor = "var(--bs-body-bg)";
-
 
   // Cache for domain colors
   const domainColorCache = new Map<string, string>();

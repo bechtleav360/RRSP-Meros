@@ -501,7 +501,6 @@ export namespace ProjectMessage {
   export const SelectHowToRemoveTheProjectMember: MessageKey = new MessageKey("ProjectMessage", "SelectHowToRemoveTheProjectMember");
   export const OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling: MessageKey = new MessageKey("ProjectMessage", "OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling");
   export const TheProjectWontBeShownInYourBoardsListOrForPlanning: MessageKey = new MessageKey("ProjectMessage", "TheProjectWontBeShownInYourBoardsListOrForPlanning");
-  export const BillingUsers: MessageKey = new MessageKey("ProjectMessage", "BillingUsers");
   export const AdminUsers: MessageKey = new MessageKey("ProjectMessage", "AdminUsers");
   export const OldISOReportOlderThan6Month: MessageKey = new MessageKey("ProjectMessage", "OldISOReportOlderThan6Month");
   export const ActiveProjects: MessageKey = new MessageKey("ProjectMessage", "ActiveProjects");
