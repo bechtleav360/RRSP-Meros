@@ -156,6 +156,12 @@ public enum WorkLoadMessage
     OutlookVacationsAreSyncedWithYourPlan,
     [Description("You can select date ranges by dragging with the mouse. Hold {0} to add multiple selections.")]
     YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections,
+    [Description("Legend:")]
+    Legend,
+    [Description("Show less")]
+    ShowLess,
+    [Description("View all ({0})")]
+    ViewAll0,
 }
 
 public enum UserPlanMessage
@@ -169,6 +175,16 @@ public enum UserPlanMessage
     [Description("Please select how many hours for {0} you plan on the selected day(s)")]
     PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays,
     WN,
+    [Description("User Planning")]
+    UserPlanning,
+    [Description("0 Selected Dates")]
+    ZeroSelectedDates,
+    [Description("{0} Selected Dates")]
+    _0SelectedDates,
+    [Description("Negative")]
+    Negative,
+    [Description("More than 24h per day :)")]
+    MoreThan24hPerDay,
 }
 
 

@@ -72,12 +72,12 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
   const fullyBooked = selectedDayPlans && selectedDayPlans?.length > 0 && selectedDayPlans.every(a => !a.remainingTime && !a.openForWorkTime);
 
   const selectedDateSubtitle = React.useMemo(() => {
-    if (selectedDates.size === 0) return "0 Selected Dates";
+    if (selectedDates.size === 0) return UserPlanMessage.ZeroSelectedDates.niceToString();
     if (selectedDates.size === 1) {
       const date = Array.from(selectedDates)[0];
       return DateTime.fromISO(date).toLocaleString(DateTime.DATE_SHORT);
     }
-    return `${selectedDates.size} Selected Dates`;
+    return UserPlanMessage._0SelectedDates.niceToString(selectedDates.size);
   }, [selectedDates]);
 
   const minMax = React.useMemo(() => {
@@ -221,7 +221,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
       message: UserPlanMessage.PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays.niceToString(label),
       label: label,
       initialValue: current,
-      validateValue: (a) => a < 0 ? "Negative" : a > selectedDates.size * 24 ? "More than 24h per say :)" : undefined,
+      validateValue: (a) => a < 0 ? UserPlanMessage.Negative.niceToString() : a > selectedDates.size * 24 ? UserPlanMessage.MoreThan24hPerDay.niceToString() : undefined,
       customComponent: alp => <NumberLine {...alp}
         helpText={
           <div>
@@ -325,7 +325,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
           message: UserPlanMessage.PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays.niceToString(label),
           label: label + " (" + UserPlanMessage.Overtime.niceToString() + ")",
           initialValue: 0,
-          validateValue: (a) => a < 0 ? "Negative" : a > selectedDates.size * 24 ? "More than 24h per say :)" : undefined,
+          validateValue: (a) => a < 0 ? UserPlanMessage.Negative.niceToString() : a > selectedDates.size * 24 ? UserPlanMessage.MoreThan24hPerDay.niceToString() : undefined,
           customComponent: alp => <NumberLine {...alp}
             helpText={
               <div>
@@ -393,7 +393,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
   return (
     <>
       <div className="mb-3">
-        <h4>User Planning</h4>
+        <h4>{UserPlanMessage.UserPlanning.niceToString()}</h4>
         <h6 className="text-muted">{selectedDateSubtitle}</h6>
       </div>
 
@@ -441,7 +441,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
             {selectedPlanningData.totalAbsence > 0 && (
               <SelectedDaysItem
                 color={Options.absenceColor}
-                title="Absence"
+                title={UserPlanMessage.Absence.niceToString()}
                 hours={selectedPlanningData.totalAbsence}
                 explore={user && <SearchValue isLink isBadge="MoreThanZero" onExplored={onDayPlansUpdated} findOptions={{
                   queryName: AbsenceTimeEntity,

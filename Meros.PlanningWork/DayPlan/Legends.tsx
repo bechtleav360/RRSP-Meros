@@ -6,13 +6,14 @@ import { getOrderPositionTypeToColor } from '../../Meros.WorkLogs/WorkLogsClient
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { Options } from './UserPlanningPage';
 import { toNumberFormat } from '@framework/Reflection';
+import { WorkLoadMessage } from './Meros.PlanningWork.DayPlan';
 
 export function OrderPositionTypeLegend(): React.JSX.Element {
   const types = OrderPositionType.values();
 
   return (
     <div className="mt-3 mb-2 d-flex align-items-center gap-3 p-2 border rounded bg-light">
-      <strong className="me-2">Legend:</strong>
+      <strong className="me-2">{WorkLoadMessage.Legend.niceToString()}</strong>
       {types.map(type => {
         const color = getOrderPositionTypeToColor(type);
         return (
@@ -75,14 +76,14 @@ export function DomainLegend(p: {
   return (
     <div className="mt-3 mb-2 p-2 border rounded bg-light">
       <div className="d-flex align-items-center mb-2">
-        <strong className="me-2">Legend:</strong>
+        <strong className="me-2">{WorkLoadMessage.Legend.niceToString()}</strong>
         {sortedDomains.hasMore && (
           <LinkButton 
             title={undefined}
             onClick={() => setShowAll(!showAll)}
             className="ms-2"
           >
-            {showAll ? 'Show less' : `View all (${sortedDomains.all.length})`}
+            {showAll ? WorkLoadMessage.ShowLess.niceToString() : WorkLoadMessage.ViewAll0.niceToString(sortedDomains.all.length)}
           </LinkButton>
         )}
       </div>

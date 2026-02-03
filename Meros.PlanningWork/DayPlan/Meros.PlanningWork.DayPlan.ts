@@ -77,6 +77,11 @@ export namespace UserPlanMessage {
   export const Overtime: MessageKey = new MessageKey("UserPlanMessage", "Overtime");
   export const PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays: MessageKey = new MessageKey("UserPlanMessage", "PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays");
   export const WN: MessageKey = new MessageKey("UserPlanMessage", "WN");
+  export const UserPlanning: MessageKey = new MessageKey("UserPlanMessage", "UserPlanning");
+  export const ZeroSelectedDates: MessageKey = new MessageKey("UserPlanMessage", "ZeroSelectedDates");
+  export const _0SelectedDates: MessageKey = new MessageKey("UserPlanMessage", "_0SelectedDates");
+  export const Negative: MessageKey = new MessageKey("UserPlanMessage", "Negative");
+  export const MoreThan24hPerDay: MessageKey = new MessageKey("UserPlanMessage", "MoreThan24hPerDay");
 }
 
 export const UserPlanningModel: Type<UserPlanningModel> = new Type<UserPlanningModel>("UserPlanningModel");
@@ -116,5 +121,8 @@ export namespace WorkLoadMessage {
   export const PublicHolidays0: MessageKey = new MessageKey("WorkLoadMessage", "PublicHolidays0");
   export const OutlookVacationsAreSyncedWithYourPlan: MessageKey = new MessageKey("WorkLoadMessage", "OutlookVacationsAreSyncedWithYourPlan");
   export const YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections: MessageKey = new MessageKey("WorkLoadMessage", "YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections");
+  export const Legend: MessageKey = new MessageKey("WorkLoadMessage", "Legend");
+  export const ShowLess: MessageKey = new MessageKey("WorkLoadMessage", "ShowLess");
+  export const ViewAll0: MessageKey = new MessageKey("WorkLoadMessage", "ViewAll0");
 }
 
