@@ -56,8 +56,10 @@ export namespace WorkPackageClient {
     });
 
     Navigator.getSettings(MilestoneEntity)!.overrideView(vr => {
+      if (vr.ctx.value.isNew)
+        return;
       vr.insertAfterLine(m => m.description, ctx => [
-        <div className='mt-2'>
+        <div className='mt-2' >
           <SearchControl
             showTitle='h5'
             create={false}

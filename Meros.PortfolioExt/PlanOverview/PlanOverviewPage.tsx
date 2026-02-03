@@ -35,7 +35,6 @@ export function PlanOverview(p: { liteKey: string, progressFromMilestones?: bool
   const [expandedNodes, setExpandedNodes] = React.useState<string[]>([expandFirstNode ? p.liteKey! : '']);
   const [cachedProjects, setCachedProjects] = React.useState<string[]>([]);
   const divRef = React.useRef<HTMLDivElement>(null);
-
   const nodes = useAPI(() => !p.liteKey ? Promise.resolve(null) : PlanOverviewClient.API.getPlanOverviewInfo(p.liteKey, p.progressFromMilestones ?? false)
     .then(list => {
       var map = list.toMap(l => liteKey(l.lite));
@@ -169,7 +168,8 @@ export function PlanOverview(p: { liteKey: string, progressFromMilestones?: bool
                   progress: ProjectWorkPackageEntity.token(wp => wp.entity.progress),
                   routeId: ProjectWorkPackageEntity.token(wp => wp.routeId),
                 }).then(list => {
-                  var wpis = list.orderBy(l => l.routeId).map(wp => {
+                  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+                  var wpis = list.sort((a, b) => collator.compare(a.routeId!, b.routeId!)).map(wp => {
                     var wpLevel = wp.routeId?.match(/\./g)!.length ?? 0;
                     if (wpLevel > 3)
                       wpLevel = 3;
