@@ -208,7 +208,7 @@
   <Type Name="RiskOperation">
     <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
     <Member Name="CreateRisk" Description="Risiko erstellen" />
-    <Member Name="CreateRiskFromMilestone" Description="Risiko aus Ecktermine erstellen" />
+    <Member Name="CreateRiskFromMilestone" Description="Risiko aus Meilensteine erstellen" />
     <Member Name="CreateRiskFromProtocolPoint" Description="Risiko vom Protokollpunkt aus erstellen" />
     <Member Name="Deescalate" Description="Deeskalieren" />
     <Member Name="Delete" Description="Löschen" />
