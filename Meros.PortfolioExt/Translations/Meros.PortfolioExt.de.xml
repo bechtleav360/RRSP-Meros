@@ -379,7 +379,7 @@
     <Member Name="Programs" Description="Programme" />
   </Type>
   <Type Name="StatusReportExtraOperation">
-    <Member Name="AddMilestoneToProjectStatusReport" Description="Ecktermin zum Projektstatusbericht hinzufügen" />
+    <Member Name="AddMilestoneToProjectStatusReport" Description="Meilenstein zum Projektstatusbericht hinzufügen" />
     <Member Name="AddRiskToProjectStatusReport" Description="Risiko zum Projektstatusbericht hinzufügen" />
   </Type>
 </Translations>
