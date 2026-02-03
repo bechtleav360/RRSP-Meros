@@ -34,7 +34,8 @@ public static class StatusReportExtraLogic
                 psr.RecentMilestones.Add(new MilestoneEmbedded
                 {
                     Milestone = e.Name,
-                    TargetDate = e.TargetDate
+                    TargetDate = e.TargetDate,
+                    LinkedMilestone = e.ToLite()
                 });
                 psr.Execute(StatusReportOperation.Save);
             },

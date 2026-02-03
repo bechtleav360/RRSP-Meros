@@ -22,7 +22,7 @@ public static class OrderLogic
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> BillingUsers(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
-            dm.Role!.Entity.Mixin<DomainRoleBillingMixin>().Billing != AccessLevel.None && !dm.Deleted).Select(a => a.User));
+            dm.Role!.Entity.GetAccessLevel(typeof(OrderProjectEntity)) != null && !dm.Deleted).Select(a => a.User));
 
     [AutoExpressionField]
     public static bool IsInternal(this OrderPositionType type) => As.Expression(() => type == OrderPositionType.NotBillable || type == OrderPositionType.MicroMacro);
@@ -314,13 +314,14 @@ public static class OrderLogic
 
         OrderPositionGraph.Register();
 
-        DomainRoleLogic.RegisterDomains<OrderProjectEntity>(op => op.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
-        DomainRoleLogic.RegisterDomains<OrderPositionEntity>(op => op.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
-            getDomainsFunc: op => op.Order.RetrieveFromCache().Domains);
-        DomainRoleLogic.RegisterDomains<OrderTimeCategoryEntity>(otc => otc.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing,
-            getDomainsFunc: otc => otc.Order.RetrieveFromCache().Domains);
 
-        DomainRoleLogic.RegisterDomains<ExternalBillableConceptEntity>(eb => eb.OrderPosition.Entity.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
+        DomainRoleLogic.RegisterModuleName(typeof(OrderLogic), () => typeof(OrderProjectEntity).NicePluralName());
+
+        DomainRoleLogic.RegisterDomains<OrderProjectEntity>(op => op.Domains, compile: true);
+        DomainRoleLogic.RegisterDomains<OrderPositionEntity>(op => op.Order.Entity.Domains, getDomainsFunc: op => op.Order.RetrieveFromCache().Domains);
+        DomainRoleLogic.RegisterDomains<OrderTimeCategoryEntity>(otc => otc.Order.Entity.Domains, getDomainsFunc: otc => otc.Order.RetrieveFromCache().Domains);
+
+        DomainRoleLogic.RegisterDomains<ExternalBillableConceptEntity>(eb => eb.OrderPosition.Entity.Order.Entity.Domains);
     }
 
     public static void UpdateOrderMaxCost(this Lite<OrderProjectEntity> order)

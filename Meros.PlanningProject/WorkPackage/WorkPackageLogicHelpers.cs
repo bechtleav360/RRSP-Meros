@@ -34,12 +34,12 @@ static class WorkPackageLogicHelpers
 
                 // Adding style
                 WorkbookStylesPart stylePart = workbookPart.AddNewPart<WorkbookStylesPart>();
-                stylePart.Stylesheet = PSCLogic.GenerateStylesheet();
+                stylePart.Stylesheet = ExcelHelpers.GenerateStylesheet();
                 stylePart.Stylesheet.Save();
 
                 WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
                 worksheetPart.Worksheet = new Worksheet();
-                SetColumnWidths(worksheetPart.Worksheet, new Dictionary<int, double> {
+                worksheetPart.Worksheet.SetColumnWidths(new Dictionary<int, double> {
                     { 1, 10 },
                     { 2, 50 },
                     { 3, 10 },
@@ -66,21 +66,21 @@ static class WorkPackageLogicHelpers
                 var hRow = new Row();
                 List<Cell> cells =
                 [
-                    PSCLogic.ConstructCell("Id", CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Title).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.StartDate).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.EndDate).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Prerequisites).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Description).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Progress).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Status).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Purpose).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.MinimumEffort).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
-                    PSCLogic.ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.RiskDrivenEffort).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
-                    PSCLogic.ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.PlannedEffort).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Requirements).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Deliverables).NiceName(), CellValues.String, 2),
-                    PSCLogic.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Risks).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell("Id", CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Title).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.StartDate).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.EndDate).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Prerequisites).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Description).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Progress).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Status).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Purpose).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.MinimumEffort).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
+                    ExcelHelpers.ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.RiskDrivenEffort).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
+                    ExcelHelpers.ConstructCell($"{ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.PlannedEffort).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Requirements).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Deliverables).NiceName(), CellValues.String, 2),
+                    ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ProjectWorkPackageEntity wp) => wp.Risks).NiceName(), CellValues.String, 2),
                 ];
                 hRow.Append(cells);
 
@@ -92,23 +92,23 @@ static class WorkPackageLogicHelpers
                 {
                     var row = new Row();
                     List<Cell> rowCells =
-                        [
-                            PSCLogic.ConstructCell(node.RouteId!, CellValues.String, 6),
-                            PSCLogic.ConstructCell(node.Title, CellValues.String, 5),
-                            PSCLogic.ConstructCell(node.StartDate?.ToShortDateString() ?? "", CellValues.String, 1),
-                            PSCLogic.ConstructCell(node.EndDate?.ToShortDateString() ?? "", CellValues.String, 1),
-                            PSCLogic.ConstructCell(node.Prerequisites.ToString("\n") ?? "", CellValues.String, 5),
-                            PSCLogic.ConstructCell(PSCLogic.ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
-                            PSCLogic.ConstructCell(node.Progress.ToString("p0"), CellValues.String, 1),
-                            PSCLogic.ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
-                            PSCLogic.ConstructCell(PSCLogic.ConvertHtmlToPlainText(node.Purpose ?? ""), CellValues.String, 5),
-                            PSCLogic.ConstructCell(node.MinimumEffort?.ToString() ?? "", CellValues.String, 1),
-                            PSCLogic.ConstructCell(node.RiskDrivenEffort?.ToString() ?? "", CellValues.String, 1),
-                            PSCLogic.ConstructCell(node.PlannedEffort?.ToString() ?? "", CellValues.String, 1),
-                            PSCLogic.ConstructCell(node.Requirements.ToString("\n") ?? "", CellValues.String, 5),
-                            PSCLogic.ConstructCell(node.Deliverables.ToString("\n") ?? "", CellValues.String, 5),
-                            PSCLogic.ConstructCell(node.Risks.ToString("\n") ?? "", CellValues.String, 5),
-                        ];
+                    [
+                        ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 6),
+                        ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
+                        ExcelHelpers.ConstructCell(node.StartDate?.ToShortDateString() ?? "", CellValues.String, 1),
+                        ExcelHelpers.ConstructCell(node.EndDate?.ToShortDateString() ?? "", CellValues.String, 1),
+                        ExcelHelpers.ConstructCell(node.Prerequisites.ToString("\n") ?? "", CellValues.String, 5),
+                        ExcelHelpers.ConstructCell(PSCLogic.ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                        ExcelHelpers.ConstructCell(node.Progress.ToString("p0"), CellValues.String, 1),
+                        ExcelHelpers.ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
+                        ExcelHelpers.ConstructCell(PSCLogic.ConvertHtmlToPlainText(node.Purpose ?? ""), CellValues.String, 5),
+                        ExcelHelpers.ConstructCell(node.MinimumEffort?.ToString() ?? "", CellValues.String, 1),
+                        ExcelHelpers.ConstructCell(node.RiskDrivenEffort?.ToString() ?? "", CellValues.String, 1),
+                        ExcelHelpers.ConstructCell(node.PlannedEffort?.ToString() ?? "", CellValues.String, 1),
+                        ExcelHelpers.ConstructCell(node.Requirements.ToString("\n") ?? "", CellValues.String, 5),
+                        ExcelHelpers.ConstructCell(node.Deliverables.ToString("\n") ?? "", CellValues.String, 5),
+                        ExcelHelpers.ConstructCell(node.Risks.ToString("\n") ?? "", CellValues.String, 5),
+                    ];
 
                     row.Append(rowCells);
 
@@ -352,18 +352,5 @@ static class WorkPackageLogicHelpers
             return (lastNumber - 1).ToString();
 
         return null;
-    }
-
-    private static void SetColumnWidths(Worksheet worksheet, Dictionary<int, double> columnWidths)
-    {
-        Columns columns = new Columns();
-
-        foreach (var columnWidth in columnWidths)
-        {
-            SpreadSheet.Column column = new SpreadSheet.Column() { Min = (uint)columnWidth.Key, Max = (uint)columnWidth.Key, Width = columnWidth.Value, CustomWidth = true };
-            columns.Append(column);
-        }
-
-        worksheet.Append(columns);
     }
 }

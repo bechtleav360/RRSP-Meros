@@ -2,7 +2,6 @@
 <Translations>
   <Type Name="AccessLevel" Description="Zugriffsebene">
     <Member Name="Admin" Description="Admin" />
-    <Member Name="None" Description="Keine" />
     <Member Name="Read" Description="Lesen" />
     <Member Name="Write" Description="Schreiben" />
   </Type>
@@ -69,7 +68,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DomainReportingParentEntity" Description="übergeordnete Bereich für die Berichterstattung" PluralDescription="Übergeordnete Bereiche" Gender="m">
+  <Type Name="DomainReportingParentEntity" Description="Domänen-Berichterstattung übergeordnete Ebene" PluralDescription="Domänen-Berichterstattung übergeordnete Ebene" Gender="m">
     <Member Name="Child" Description="Kind" />
     <Member Name="Parent" Description="Elternteil" />
   </Type>
@@ -77,21 +76,21 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DomainRoleBillingMixin">
-    <Member Name="Billing" Description="Abrechnung" />
-  </Type>
   <Type Name="DomainRoleEntity" Description="Domänenrolle">
     <Member Name="Level" Description="Niveau" />
-    <Member Name="Member" Description="Mitglied" />
+    <Member Name="MinimumUserRole" Description="Mindestnutzerrolle" />
     <Member Name="Name" Description="Name" />
     <Member Name="OnlyFor" Description="Nur für" />
-    <Member Name="Project" Description="Projekt" />
+    <Member Name="Types" Description="Typen" />
   </Type>
   <Type Name="DomainRoleMessage">
     <Member Name="_0CanNotBeSetFor1" Description="{0} kann nicht auf {1} eingestellt werden" />
+    <Member Name="_0IsNotCompatibeWithTheRoleFrom11BecauseDoesNotInheritFrom3" Description="'{0}' ist nicht kompatibel mit der Rolle von '{1}' ('{2}'), da sie nicht von '{3}' erbt" />
     <Member Name="AccessLevelLegend" Description="Zugangslevel-Legende" />
     <Member Name="Affects0" Description="Auswirkungen: {0}" />
+    <Member Name="AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0" Description="Sind Sie sicher, dass Sie die Zugriffsebene aller enthaltenen Entitäten auf {0} setzen wollen?" />
     <Member Name="Children" Description="Untergeordnete" />
+    <Member Name="ConfirmChangeAccessLevel" Description="Bestätigen Sie die Änderung der Zugriffsebene" />
     <Member Name="DomainMembers" Description="Domain-Mitglieder" />
     <Member Name="Domains" Description="Domains" />
     <Member Name="ManagerOrResponsible" Description="Manager oder Verantwortlicher" />
@@ -107,9 +106,9 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DomainRolePortfolioMixin">
-    <Member Name="Portfolio" Description="Portfolio" />
-    <Member Name="Program" Description="Programm" />
+  <Type Name="DomainRoleTypeEmbedded" Description="Domänenrollentyp">
+    <Member Name="AccessLevel" Description="Zugriffsebene" />
+    <Member Name="EntityType" Description="Entitätstyp" />
   </Type>
   <Type Name="DomainState" Description="Domänenzustand">
     <Member Name="Active" Description="Aktiv" />
@@ -166,12 +165,8 @@
     <Member Name="Deleted" Description="Gelöscht" />
     <Member Name="Domain" Description="Domain" />
     <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
-    <Member Name="HasBillingAccess" Description="Verfügt über Abrechnungszugriff" />
     <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
-    <Member Name="OnlySamePractice" Description="Nur gleiche Praxis" />
     <Member Name="Position" Description="Position" />
-    <Member Name="ProjectAccess" Description="Zugang zum Projekt" />
-    <Member Name="ProtocolAccess" Description="Protokollzugriff" />
     <Member Name="Role" Description="Rolle" />
     <Member Name="User" Description="Benutzer" />
   </Type>
@@ -226,6 +221,7 @@
     <Member Name="ExternalBilledTime" Description="Extern abgerechnete Zeit" />
     <Member Name="ExternalConsumedTime" Description="Extern verbrauchte Zeit" />
     <Member Name="IBOFTime" Description="IBOF-Zeit" />
+    <Member Name="IfNotSetTheGlobalDefaultAccountingReceiverInApplicationConfigurationWillBeUsed" Description="Ist dies nicht der Fall, wird der globale &quot;Standard-Buchhaltungsempfänger&quot; in der &quot;Anwendungskonfiguration&quot; verwendet." />
     <Member Name="InternalBilledTime" Description="Intern abgerechnete Zeit" />
     <Member Name="InternalConsumedTime" Description="Intern verbrauchte Zeit" />
     <Member Name="IsComplex" Description="Ist komplex" />
@@ -378,12 +374,15 @@
     <Member Name="PortfolioModuleIsOnlyUsableInPortfolioDomain" Description="Das Portfolio-Modul kann nur im Portfolio-Bereich verwendet werden" />
     <Member Name="ProgramModuleIsNotUsableInProjectDomain" Description="Programmmodul kann in der Projektdomäne nicht verwendet werden" />
     <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ProjectsCount" Description="Projekte zählen" />
     <Member Name="ResourcesAndBudget" Description="Ressourcen und Budget" />
+    <Member Name="RunningProjectsCount" Description="Laufende Projekte zählen" />
     <Member Name="Scope" Description="Umfang" />
     <Member Name="StartDate" Description="Startdatum" />
   </Type>
   <Type Name="PortfolioOperation">
     <Member Name="Archive" Description="Archiv" />
+    <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
@@ -426,6 +425,7 @@
   </Type>
   <Type Name="ProgramOperation">
     <Member Name="Archive" Description="Archiv" />
+    <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
@@ -434,11 +434,6 @@
     <Member Name="Danger" Description="Gefahr" />
     <Member Name="Ok" Description="Ok" />
     <Member Name="Warning" Description="Warnung" />
-  </Type>
-  <Type Name="ProjectAccessType" Description="Projektzugriffstyp">
-    <Member Name="Admin" Description="Admin" />
-    <Member Name="Read" Description="Lesen" />
-    <Member Name="Write" Description="Schreiben" />
   </Type>
   <Type Name="ProjectAlert">
     <Member Name="AddedAsMemberOfProject" Description="Als Projektmitglied hinzugefügt" />
@@ -569,7 +564,6 @@
     <Member Name="From" Description="Von" />
     <Member Name="IncorrectPassword" Description="Falsches Passwort" />
     <Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
-    <Member Name="IsAdmin" Description="Ist admin" />
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
     <Member Name="Members" Description="Mitglieder" />
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
@@ -610,6 +604,7 @@
     <Member Name="ThereIsNotAnyStakeholdersForThisProject" Description="Es gibt keine Stakeholder für dieses Projekt" />
     <Member Name="ThisPasswordIsNoLongerValid" Description="Dieses Passwort ist nicht mehr gültig" />
     <Member Name="To" Description="Bis" />
+    <Member Name="UnableToMigrateTask0BecauseWAsCreatedFrom1" Description="Aufgabe '{0}' kann nicht migriert werden, da sie von '{1}' erstellt wurde" />
     <Member Name="UnlockEncryptedContent" Description="Verschlüsselte Inhalte entsperren" />
     <Member Name="UnSelectAll" Description="Auswahl aufheben" />
     <Member Name="UsersWithProtocolAccess" Description="Benutzer mit Protokollzugriff" />
@@ -654,11 +649,6 @@
     <Member Name="Financials" Description="Finanzen" />
     <Member Name="Initiation" Description="Initialisierung" />
     <Member Name="Planning" Description="Planung" />
-  </Type>
-  <Type Name="ProtocolAccess" Description="Protokollzugriff">
-    <Member Name="None" Description="Keine" />
-    <Member Name="Read" Description="Lesen" />
-    <Member Name="Write" Description="Schreiben" />
   </Type>
   <Type Name="RemoveProjectFromUser">
     <Member Name="DeleteProjectMember" Description="Projektmitglied löschen" />

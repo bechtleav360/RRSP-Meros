@@ -15,6 +15,7 @@ DomainState,
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { typeAllowedInDomain } from '@framework/Reflection'
+import { Constructor } from '../../Framework/Signum/React/Constructor'
 
 export namespace PortfolioClient {
 
@@ -67,6 +68,9 @@ export namespace PortfolioClient {
       }
     }));
 
+    Constructor.registerConstructor(ProgramEntity, () => Operations.API.construct(ProgramEntity, ProgramOperation.Create));
+    Constructor.registerConstructor(PortfolioEntity, () => Operations.API.construct(PortfolioEntity, PortfolioOperation.Create));
+
     Operations.addSettings(new EntityOperationSettings(PortfolioOperation.Delete, {
       isVisible: e => false,
     }));
@@ -92,6 +96,11 @@ export namespace PortfolioClient {
           token: PortfolioEntity.token(a => a.entity.state),
           value: DomainState.value("Active"),
         }
+      ],
+      defaultOrders: [
+        {
+          token: PortfolioEntity.token(a => a.name), orderType: "Ascending"
+        }
       ]
     });
 
@@ -111,6 +120,11 @@ export namespace PortfolioClient {
           pinned: { label: () => ProjectMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 1 },
           token: ProgramEntity.token(a => a.entity.state),
           value: DomainState.value("Active"),
+        }
+      ],
+      defaultOrders: [
+        {
+          token: ProgramEntity.token(a=> a.name), orderType: "Ascending"
         }
       ]
     });

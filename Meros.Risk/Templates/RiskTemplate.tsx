@@ -5,7 +5,7 @@ import { getToString } from '@framework/Signum.Entities';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { PortfolioQuery, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { RiskTemplateEntity } from '../Meros.Risk';
-import { getQueryKey } from '@framework/Reflection';
+import { getQueryKey, getTypeInfos } from '@framework/Reflection';
 
 export default function ProjectRiskTemplate(p: { ctx: TypeContext<RiskTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
@@ -13,7 +13,8 @@ export default function ProjectRiskTemplate(p: { ctx: TypeContext<RiskTemplateEn
   return (
     <div>
       <EntityLine ctx={ctx.subCtx(w => w.domain)} readOnly />
-      {ProjectEntity.isLite(ctx.value.domain) && <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
+      {RiskTemplateEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(RiskTemplateEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0 && 
+        <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
         queryName: CustomerEntity,
         filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
       }} />}

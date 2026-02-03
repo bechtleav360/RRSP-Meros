@@ -81,6 +81,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
     queryName: TaskEntity,
     filterOptions: [
       { token: TaskEntity.token(t => t.entity.assignedTo), value: user },
+      { token: TaskEntity.token(t => t.entity.createdFrom).hasValue(), operation: 'DistinctTo', value: true},
       { token: TaskEntity.token(t => t.entity.domain), operation: 'IsIn', value: projects.map(p => p.project) },
       { token: TaskEntity.token(t => t.state), operation: 'IsIn', value: [TaskState.value('Open'), TaskState.value('InProgress')] },
       //{ token: TaskEntity.token(t => t.dueDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() }
@@ -125,7 +126,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
     filterOptions: [
       { token: ProjectWorkPackageEntity.token(w => w.entity.projectPlan.entity?.project), operation: 'IsIn', value: projects.map(p => p.project) },
       { token: ProjectWorkPackageEntity.token(w => w.entity.progress), operation: 'LessThan', value: 1 },
-     // { token: ProjectWorkPackageEntity.token(w => w.entity.endDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() },
+      // { token: ProjectWorkPackageEntity.token(w => w.entity.endDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() },
       { token: ProjectWorkPackageEntity.token(w => w.entity.assignedTo?.entity?.users).any().append(r => r.user), value: user },
     ]
   }, {
@@ -211,7 +212,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
                   <FontAwesomeIcon icon="file-text" color='var(--bs-primary)' /> <strong className='ms-2' style={{ color: protocolPointColor }}>{ProtocolPointEntity.nicePluralName()} </strong>
                   <span style={{ color: protocolPointColor, fontSize: '1rem' }}>({projectProtocolPoints.length ?? 0})</span>
                 </div>
-                {projectProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate} lite={pp.protocolPoint} />)}
+                {projectProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate ? DateTime.fromISO(pp.dueDate).plus({ day: 1 }).toISODate() : null} lite={pp.protocolPoint} />)}
 
                 <div className='mt-4'>
                   <FontAwesomeIcon icon="check-square" color='var(--bs-success)' /> <strong className='ms-2' style={{ color: taskColor }}>{TaskEntity.nicePluralName()}</strong>
@@ -244,9 +245,6 @@ function TaskItem(p: { title: string, dueDate: string | null, priority?: string,
           <FontAwesomeIcon icon='calendar' />
           <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
         </div>}
-      </div>
-      <div className="d-flex p-2 justify-content-between ">
-        <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")} ><small>{p.priority ?? TaskPriority.niceToString('Medium')}</small></span>
         <LinkButton title={undefined} onClick={e => {
           Navigator.view(p.lite);
         }}>{MyProjectsMessage.ViewDetail.niceToString()}</LinkButton>

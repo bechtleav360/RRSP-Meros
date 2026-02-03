@@ -9,7 +9,7 @@ public class RiskTemplateEntity : Entity
 {
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<CustomerEntity>? Customer { get; set; }
+    public Lite<Entity>? Customer { get; set; }
 
     public Lite<WordTemplateEntity> Template { get; set; }
 

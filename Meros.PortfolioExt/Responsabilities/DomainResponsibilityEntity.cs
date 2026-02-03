@@ -109,7 +109,8 @@ public enum DomainResponsibilityMessage
     Add0ForReportingTo,
     ParentIsNotSet,
     [Description("Max. 1 Person")]
-    Max1Person
+    Max1Person,
+    Governance
 }
 
 public enum DomainResponsibilityLevel

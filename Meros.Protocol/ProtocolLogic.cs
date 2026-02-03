@@ -63,11 +63,13 @@ public static class ProtocolLogic
 
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> UsersWithProtocolAccess(this IDomainEntity domain) =>
-        As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(domain.ToLite()) && !dm.Deleted && dm.Role!.Entity.Mixin<DomainRoleProtocolMixin>().Protocol != AccessLevel.None).Select(a => a.User));
+        As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(domain.ToLite()) && !dm.Deleted && 
+        dm.Role!.Entity.GetAccessLevel(typeof(MeetingProtocolEntity)) != null).Select(a => a.User));
 
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> UsersWithProtocolAccessWrite(this IDomainEntity domain) =>
-        As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(domain.ToLite()) && !dm.Deleted && dm.Role!.Entity.Mixin<DomainRoleProtocolMixin>().Protocol == AccessLevel.Write).Select(a => a.User));
+        As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(domain.ToLite()) && !dm.Deleted && 
+        dm.Role!.Entity.GetAccessLevel(typeof(MeetingProtocolEntity)) > AccessLevel.Read).Select(a => a.User));
 
     [AutoExpressionField]
     public static IQueryable<MeetingProtocolEntity> MeetingProtocols(this IDomainEntity pr) =>
@@ -118,7 +120,6 @@ public static class ProtocolLogic
             return;
 
         MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(DomainProtocolMixin));
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleProtocolMixin));
 
         getExcelTemplate = getExcelTemplateConfig;
         getMeetingProtocolReportTemplate = getMeetingProtocolReportTemplateConfig;
@@ -136,7 +137,6 @@ public static class ProtocolLogic
                 e.Title,
                 e.MeetingType,
                 e.Domain,
-                e.Customer,
                 e.Date,
                 e.StartTime,
                 e.EndTime,
@@ -260,10 +260,12 @@ public static class ProtocolLogic
             ProtocolServer.Start(sb.WebServerBuilder);
         }
 
-        DomainRoleLogic.RegisterDomain<ProtocolTemplateEntity>(pt => pt.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
+        DomainRoleLogic.RegisterModuleName(typeof(ProtocolLogic), () => typeof(MeetingProtocolEntity).NicePluralName());
 
-        DomainRoleLogic.RegisterDomain<MeetingProtocolEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
-        DomainRoleLogic.RegisterDomain<ProtocolPointEntity>(mp => mp.Domain, dr => dr.Mixin<DomainRoleProtocolMixin>().Protocol);
+        DomainRoleLogic.RegisterDomain<ProtocolTemplateEntity>(pt => pt.Domain);
+
+        DomainRoleLogic.RegisterDomain<MeetingProtocolEntity>(mp => mp.Domain);
+        DomainRoleLogic.RegisterDomain<ProtocolPointEntity>(mp => mp.Domain);
 
         TypeConditionLogic.Register(ProtocolCondition.Confidential, (MeetingProtocolEntity pro) => pro.IsConfidential && !pro.Participants.Any(p => p.Member is MemberEntity && ((MemberEntity)p.Member).User.Is(UserEntity.Current)));
         TypeConditionLogic.Register(ProtocolCondition.Confidential, (ProtocolPointEntity pp) => pp.MeetingProtocol != null && pp.MeetingProtocol.Entity.InCondition(ProtocolCondition.Confidential));

@@ -4,8 +4,8 @@
 
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Framework/Signum/React/Reflection'
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
-import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
+import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
@@ -15,7 +15,6 @@ export interface IDynamicTaskScript {}
 
 export const AccessLevel: EnumType<AccessLevel> = new EnumType<AccessLevel>("AccessLevel");
 export type AccessLevel =
-  "None" |
   "Read" |
   "Write" |
   "Admin";
@@ -80,11 +79,10 @@ export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntit
 export interface DomainRoleEntity extends Entities.Entity {
   Type: "DomainRole";
   name: string;
-  minumumUserRole: Entities.Lite<Authorization.RoleEntity> | null;
+  minimumUserRole: Entities.Lite<Authorization.RoleEntity>;
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
-  project: AccessLevel;
-  member: AccessLevel;
+  types: Entities.MList<DomainRoleTypeEmbedded>;
 }
 
 export namespace DomainRoleMessage {
@@ -103,6 +101,8 @@ export namespace DomainRoleMessage {
   export const NotDefined: MessageKey = new MessageKey("DomainRoleMessage", "NotDefined");
   export const ManagerOrResponsible: MessageKey = new MessageKey("DomainRoleMessage", "ManagerOrResponsible");
   export const AccessLevelLegend: MessageKey = new MessageKey("DomainRoleMessage", "AccessLevelLegend");
+  export const AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0: MessageKey = new MessageKey("DomainRoleMessage", "AreYouSureYouWantToSetAccessLevelOfAllContainingEntitiesTo0");
+  export const ConfirmChangeAccessLevel: MessageKey = new MessageKey("DomainRoleMessage", "ConfirmChangeAccessLevel");
 }
 
 export namespace DomainRoleOperation {
@@ -110,11 +110,11 @@ export namespace DomainRoleOperation {
   export const Delete : Operations.DeleteSymbol<DomainRoleEntity> = registerSymbol("Operation", "DomainRoleOperation.Delete");
 }
 
-export const DomainRolePortfolioMixin: Type<DomainRolePortfolioMixin> = new Type<DomainRolePortfolioMixin>("DomainRolePortfolioMixin");
-export interface DomainRolePortfolioMixin extends Entities.MixinEntity {
-  Type: "DomainRolePortfolioMixin";
-  portfolio: AccessLevel;
-  program: AccessLevel;
+export const DomainRoleTypeEmbedded: Type<DomainRoleTypeEmbedded> = new Type<DomainRoleTypeEmbedded>("DomainRoleTypeEmbedded");
+export interface DomainRoleTypeEmbedded extends Entities.EmbeddedEntity {
+  Type: "DomainRoleTypeEmbedded";
+  entityType: Entities.Lite<Basics.TypeEntity>;
+  accessLevel: AccessLevel;
 }
 
 export const DomainState: EnumType<DomainState> = new EnumType<DomainState>("DomainState");
@@ -283,9 +283,12 @@ export namespace PortfolioMessage {
   export const EndDate: MessageKey = new MessageKey("PortfolioMessage", "EndDate");
   export const ActivePortfolios: MessageKey = new MessageKey("PortfolioMessage", "ActivePortfolios");
   export const AllocatedBudget: MessageKey = new MessageKey("PortfolioMessage", "AllocatedBudget");
+  export const ProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "ProjectsCount");
+  export const RunningProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "RunningProjectsCount");
 }
 
 export namespace PortfolioOperation {
+  export const Create : Operations.ConstructSymbol_Simple<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Create");
   export const Archive : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Archive");
   export const Reactivate : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<PortfolioEntity> = registerSymbol("Operation", "PortfolioOperation.Save");
@@ -342,6 +345,7 @@ export namespace ProgramMessage {
 }
 
 export namespace ProgramOperation {
+  export const Create : Operations.ConstructSymbol_Simple<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Create");
   export const Archive : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Archive");
   export const Reactivate : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Save");
@@ -562,7 +566,6 @@ export namespace ProjectMessage {
   export const Plans: MessageKey = new MessageKey("ProjectMessage", "Plans");
   export const Project0InsideProgram: MessageKey = new MessageKey("ProjectMessage", "Project0InsideProgram");
   export const Parent: MessageKey = new MessageKey("ProjectMessage", "Parent");
-  export const IsAdmin: MessageKey = new MessageKey("ProjectMessage", "IsAdmin");
   export const No0AssignedToYou: MessageKey = new MessageKey("ProjectMessage", "No0AssignedToYou");
   export const Select0: MessageKey = new MessageKey("ProjectMessage", "Select0");
   export const UnableToMigrateTask0BecauseWAsCreatedFrom1: MessageKey = new MessageKey("ProjectMessage", "UnableToMigrateTask0BecauseWAsCreatedFrom1");

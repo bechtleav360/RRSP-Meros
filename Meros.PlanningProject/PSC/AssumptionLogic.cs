@@ -37,7 +37,7 @@ public static class AssumptionLogic
 
         AssumptionGraph.Register();
 
-        DomainRoleLogic.RegisterDomain<AssumptionEntity>(pa => pa.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomain<AssumptionEntity>(pa => pa.Domain);
 
     }
 

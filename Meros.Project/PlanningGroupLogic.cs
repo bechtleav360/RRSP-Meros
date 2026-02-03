@@ -1,3 +1,4 @@
+using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.UserAssets;
 
@@ -33,7 +34,7 @@ public static class PlanningGroupLogic
 
         FilterValueConverter.SpecificConverters.Insert(0, new FirstPlanningGroupValueConverter());
 
-        DomainRoleLogic.RegisterDomains<PlanningGroupEntity>(pg => pg.Domains, dr => dr.Project, overridePr: PropertyRoute.Construct((PlanningGroupEntity p) => p.Domains[0]));
+        DomainRoleLogic.RegisterDomains<PlanningGroupEntity>(pg => pg.Domains, overridePr: PropertyRoute.Construct((PlanningGroupEntity p) => p.Domains[0]));
 
     }
 }

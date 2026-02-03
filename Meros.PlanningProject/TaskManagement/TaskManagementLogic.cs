@@ -37,13 +37,13 @@ public static class TaskManagementLogic
                             e.MeetingProtocol != null ? 
                                 (Lite<UserEntity>)e.MeetingProtocol.Retrieve().OperationLogs().First().User : 
                                     (Lite<UserEntity>?)null;
-                    e.CreateTask(domain: e.Domain, title: title, description: e.Description, assignedTo: assignedTo, dueDate: e.Deadline.ToDateTime(),
+                    e.CreateTask(domain: e.Domain, title: title, description: e.Description, assignedTo: assignedTo, dueDate: e.Deadline?.ToDateTime(TimeOnly.MaxValue),
                         state: state);
 
                     return;
                 }
 
-                if (state == TaskState.Done && task.State != state)
+                if (state == TaskState.Done && task.State is (TaskState.Open or TaskState.InProgress))
                 {
                     Transaction.UserData["UpdatedTask"] = task.Id;
                     if (task.Column != null)
@@ -80,13 +80,13 @@ public static class TaskManagementLogic
                 return;
             }
 
-            if (task.State != state)
+            if (task.State != state && task.State != TaskState.Rejected && task.State != TaskState.ArchivedDone)
             {
                 Transaction.UserData["UpdatedTask"] = task.Id;
                 if (task.Column != null)
                 {
                     var column = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == state);
-                    task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite() });
+                    task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite(), SetAsLastTask = true });
                     return;
                 }
 

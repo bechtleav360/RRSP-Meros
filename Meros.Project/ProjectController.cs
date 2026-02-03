@@ -49,14 +49,14 @@ public class ProjectController : ControllerBase
         }
     }
 
-    [HttpPost("api/promt/validateProjectSecret")]
+    [HttpPost("api/domains/validateProjectSecret")]
     public bool ValidateProjectSecret([FromBody, Required] ProjectSecret projectSecret)
     {
         var secret = projectSecret.project.InDB(p => p.EncryptedSecret);
         return secret != null && secret.Equals(projectSecret.secretKey);
     }
 
-    [HttpGet("api/promt/getStakeholderEmailRecipients/{domainKey}")]
+    [HttpGet("api/domains/stakeholderEmailRecipients/{domainKey}")]
     public StakeholderEmailRecipientsModel GetStakeholderEmailRecipients(string domainKey)
     {
         var project = Lite.Parse<ProjectEntity>(domainKey);
@@ -70,7 +70,7 @@ public class ProjectController : ControllerBase
 
     static Lock lockKey = new ();
 
-    [HttpGet("api/promt/propertyRoute")]
+    [HttpGet("api/domains/propertyRoute")]
     public PropertyRouteEntity? GetPropertyRoute(string typeName, string propertyPath)
     {
         var pr = PropertyRoute.Parse(TypeLogic.GetType(typeName), propertyPath);
@@ -86,7 +86,27 @@ public class ProjectController : ControllerBase
         }
     }
 
+    [HttpGet("api/domains/typesAndAccess")]
+    public Dictionary<string, TypeAccessLevel> GetTypesAndAccess(string roleId, DomainLevel domainLevel)
+    {        
+        return DomainRoleLogic.GetAccessLevels(Lite.Create<RoleEntity>( PrimaryKey.Parse(roleId, typeof(RoleEntity))), domainLevel)
+            .Where(d => d.Value.Count > 0)
+            .ToDictionary(t => t.Key.Name, t => new TypeAccessLevel { TypeEntity = t.Key.ToTypeEntity(), AccessLevels = t.Value });
+    }
+
+    [HttpGet("api/domains/moduleNames")]
+    public Dictionary<string, string> GetModuleNames()
+    {
+        return DomainRoleLogic.NamespaceNiceToString.SelectDictionary(ns => ns, niceName => niceName());
+    }
+
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+
+    public class TypeAccessLevel
+    {
+        public TypeEntity TypeEntity;
+        public List<AccessLevel> AccessLevels;
+    }
 
     public class NotificationResult
     {
@@ -101,60 +121,4 @@ public class ProjectController : ControllerBase
     }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
-    [HttpGet("api/promt/accessLevelHelp")]
-    public Dictionary<string, DomainRolePropertyHelp> AccessLevelHelp()
-    {
-        var typesByProperty = DomainRoleLogic.GetAffectedTypesByProperty();
-
-        var standarUser = Database.Query<UserEntity>()
-            .GroupBy(a => a.Role).Where(g => g.Key.Entity.MergeStrategy == MergeStrategy.Union)
-            .OrderByDescending(a => a.Count()).Select(a => a.Key)
-            .FirstEx();
-
-        var accessToTypeCondition = new Dictionary<AccessLevel, TypeConditionSymbol?>
-        {
-            { AccessLevel.Admin , DomainCondition.Domain_Admin },
-            { AccessLevel.Write , DomainCondition.Domain_Write },
-            { AccessLevel.Read , DomainCondition.Domain_Read },
-            { AccessLevel.None , null },
-        };
-
-        var affectedTypes = typesByProperty.Values.SelectMany(a => a).ToHashSet();
-
-        var typesDic = TypeAuthLogic.GetTypeRules(standarUser).Rules
-            .Where(a => affectedTypes.Contains(TypeLogic.ToType(a.Resource)))
-            .ToDictionary(a => TypeLogic.ToType(a.Resource), a =>
-                    accessToTypeCondition.ToDictionary(kvp => kvp.Key, kvp => kvp.Value == null ? a.Allowed.Fallback.GetUI() : a.Allowed.ConditionRules.LastOrDefault(a => a.TypeConditions.Only().Is(kvp.Value))?.Allowed.GetUI() ?? a.Allowed.Fallback.GetUI())
-            );
-
-        return PropertyRoute.GenerateRoutes(typeof(DomainRoleEntity))
-            .Where(pr => pr.Type == typeof(AccessLevel))
-            .Select(or => new DomainRolePropertyHelp
-            {
-                PropertyRoute = or.ToString(),
-                Types = typesByProperty.TryGetC(or).EmptyIfNull()
-                .Select(t => new DomainRoleTypeHelp
-                {
-                    CleanName = Reflector.CleanTypeName(t),
-                    NiceName = t.NiceName(),
-                    AccessMapping = typesDic.TryGetC(t) ?? new Dictionary<AccessLevel, TypeAllowedBasic>()
-                })
-                .ToDictionary(a => a.CleanName)
-            }).ToDictionary(a => a.PropertyRoute);
-    }
-}
-
-
-public class DomainRolePropertyHelp
-{
-    public string PropertyRoute;
-    public Dictionary<string /*typeName*/, DomainRoleTypeHelp> Types;
-}
-
-
-public class DomainRoleTypeHelp
-{
-    public string CleanName;
-    public string NiceName;
-    public Dictionary<AccessLevel, TypeAllowedBasic> AccessMapping;
 }

@@ -162,7 +162,6 @@ public static class RiskLogic
 
         MixinDeclarations.AssertDeclared(typeof(MilestoneEntity), typeof(MilestoneRiskMixin));
         MixinDeclarations.AssertDeclared(typeof(ProtocolPointEntity), typeof(ProtocolRiskMixin));
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleRiskMixin));
 
         sb.Include<RiskEntity>()
             .WithUniqueIndex(pr => new { pr.Domain, pr.Customer, pr.Title })
@@ -198,6 +197,26 @@ public static class RiskLogic
 
 
         QueryLogic.Expressions.Register((RiskEntity r) => r.EscallatedOwners());
+
+        sb.Schema.WhenIncluded<ProgramEntity>(() =>
+        {
+            OperationLogic.FindConstruct(ProgramOperation.Create).OverrideConstruct(oldCostruct => (arg) =>
+            {
+                var program = oldCostruct([]) ?? new ProgramEntity();
+                program.Mixin<DomainRiskMixin>().RiskManagement = new RiskManagementEmbedded();
+                return program;
+            });
+        });
+      
+        sb.Schema.WhenIncluded<PortfolioEntity>(() =>
+        {
+            OperationLogic.FindConstruct(PortfolioOperation.Create).OverrideConstruct(oldCostruct => (arg) =>
+            {
+                var portfolio = oldCostruct([]) ?? new PortfolioEntity();
+                portfolio.Mixin<DomainRiskMixin>().RiskManagement = new RiskManagementEmbedded();
+                return portfolio;
+            });
+        });
 
         MilestoneLogic.CreateRisk = e => 
         {
@@ -291,9 +310,10 @@ public static class RiskLogic
                 e.OnlyPercentTemplate
             });
 
+        DomainRoleLogic.RegisterModuleName(typeof(RiskLogic), () => RiskMessage.RiskManagement.NiceToString());
 
-        DomainRoleLogic.RegisterDomain<RiskEntity>(r => r.Domain, dr => dr.Mixin<DomainRoleRiskMixin>().Risk);
-        DomainRoleLogic.RegisterDomain<RiskTemplateEntity>(rt => rt.Domain, dr => dr.Mixin<DomainRoleRiskMixin>().Risk);
+        DomainRoleLogic.RegisterDomain<RiskEntity>(r => r.Domain);
+        DomainRoleLogic.RegisterDomain<RiskTemplateEntity>(rt => rt.Domain);
     }
 
     public class ProjectRiskGraph : Graph<RiskEntity>

@@ -1,4 +1,6 @@
+using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
+using Meros.Protocol;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
@@ -26,6 +28,10 @@ public static class InitiationRequestLogic
     [AutoExpressionField]
     public static IQueryable<InitiationRequestEntity> IncomingInitiationRequests(this IDomainEntity e) =>
         As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.ParentDomain.Is(e)));
+
+    [AutoExpressionField]
+    public static string RunningProjectsCount(this ProgramEntity e) =>
+        As.Expression(() => $"{e.Projects().Where(p => p.Phase == ProjectPhase.Planning || p.Phase == ProjectPhase.Executing).Count()} / {e.IncomingInitiationRequests().Where(i => i.IsLast).Count()}");
 
     public static void Start(SchemaBuilder sb)
     {
@@ -90,8 +96,10 @@ public static class InitiationRequestLogic
         GlobalConfigurationLazy = sb.GlobalLazy(() => Database.Query<InitiationRequestGlobalConfigurationEntity>().SingleEx(), new InvalidateWith(typeof(InitiationRequestGlobalConfigurationEntity)));
 
         QueryLogic.Expressions.Register((IDomainEntity e) => e.IncomingInitiationRequests()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
-        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyLastInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
-        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyInitiationRequest()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyLastInitiationRequest());
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.MyInitiationRequest());
+        
+        QueryLogic.Expressions.Register((ProgramEntity p) => p.RunningProjectsCount(), PortfolioMessage.RunningProjectsCount);
 
         QueryLogic.Queries.Register(InitiationRequestQuery.InitRequestParents, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
         {
@@ -154,9 +162,10 @@ public static class InitiationRequestLogic
 
         WordModelLogic.RegisterWordModel<ProjectInitiationRequestWordModel>(null);
 
-        DomainRoleLogic.RegisterDomainByParent<InitiationRequestEntity>(ir => ir.ParentDomain!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition, compile: true);
-        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.FromDomain!, dr => dr.Level == DomainLevel.Project ? dr.Project : dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true);
-        DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, dr => dr.Mixin<DomainRolePortfolioExtMixin>().Composition);
+        DomainRoleLogic.RegisterModuleName(typeof(InitiationRequestLogic), () => typeof(InitiationRequestEntity).NicePluralName());
+        DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.FromDomain!, compile: true);
+        DomainRoleLogic.RegisterDomainByParent<InitiationRequestEntity>(ir => ir.ParentDomain!, compile: true);
+        DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, compile: true);
 
         QueryUtils.RegisterOrderAdapter((GoalProgresDTO e) => e.Progress);
     }

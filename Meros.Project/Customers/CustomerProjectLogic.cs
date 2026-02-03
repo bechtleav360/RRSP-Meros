@@ -83,8 +83,10 @@ public static class CustomerProjectLogic
 
         });
 
-        DomainRoleLogic.RegisterDomain<CustomerDomainEntity>(cp => cp.Domain, dr => dr.Project, compile: true);
-        DomainRoleLogic.RegisterDomains<CustomerEntity>(c => c.Domains().Select(a => a.ToLite()), dr => dr.Project, overridePr: PropertyRoute.Construct((CustomerDomainEntity p) => p.Domain), getDomainsFunc: c => c.ToLite().GetDomains());
+        DomainRoleLogic.RegisterModuleName(typeof(CustomerProjectLogic), () => typeof(CustomerEntity).NicePluralName());
+
+        DomainRoleLogic.RegisterDomain<CustomerDomainEntity>(cp => cp.Domain, compile: true);
+        DomainRoleLogic.RegisterDomains<CustomerEntity>(c => c.Domains().Select(a => a.ToLite()), overridePr: PropertyRoute.Construct((CustomerDomainEntity p) => p.Domain), getDomainsFunc: c => c.ToLite().GetDomains());
 
         TypeConditionLogic.Register(DomainCondition.Domain_Read,
            (CustomerGroupEntity cg) => Database.Query<CustomerDomainEntity>().Any(o => o.InCondition(DomainCondition.Domain_Read) && o.Customer.Entity.Groups.Contains(cg)),

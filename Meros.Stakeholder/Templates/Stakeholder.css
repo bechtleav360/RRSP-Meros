@@ -1,0 +1,11 @@
+﻿.stakeholder-affectedness-cell {
+    color: var(--bs-secondary);
+}
+
+.sf-stakeholder-affectednesslevel td.text-center .rounded-circle small {
+    color: var(--bs-body-color);
+}
+
+.sf-stakeholder-affectednesslevel td.text-center .rounded-circle {
+    background-color: var(--bs-body-bg) !important;
+}

@@ -73,11 +73,7 @@ public static class ProjectLogic
     [AutoExpressionField]
     public static IQueryable<Lite<UserEntity>> AdminUsers(this ProjectEntity proj) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
-            dm.Role!.Entity.Project == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
-
-    [AutoExpressionField]
-    public static bool IsAdmin(this ProjectEntity proj) =>
-        As.Expression(() => proj.AdminUsers().Any(u => u.Is(UserEntity.Current)));
+            dm.Role!.Entity.GetAccessLevel(typeof(ProjectEntity)) == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
 
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder, Func<Lite<DomainRoleEntity>?> getPMRoleConfig, Func<Lite<DomainRoleEntity>?> getMemberRoleConfig)
     {
@@ -107,7 +103,6 @@ public static class ProjectLogic
         PermissionLogic.RegisterTypes(typeof(ProjectPermission));
 
         QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
-        QueryLogic.Expressions.Register((ProjectEntity p) => p.IsAdmin(), ProjectMessage.IsAdmin);
         QueryLogic.Expressions.Register((UserEntity u) => u.ActiveProjects(), ProjectMessage.ActiveProjects);
 
         projectChartFileFolder.OnlyImages = true;
@@ -164,8 +159,8 @@ public static class ProjectLogic
         ProjectClassificationLogic.Start(sb);
         DomainRoleLogic.Start(sb);
 
-        DomainRoleLogic.RegisterDomain<ProjectEntity>(prj => prj.ToLite(), dr => dr.Project, compile: true, overridePr: PropertyRoute.Root(typeof(ProjectEntity)));
-
+        DomainRoleLogic.RegisterModuleName(typeof(ProjectLogic), () => typeof(ProjectEntity).NicePluralName());
+        DomainRoleLogic.RegisterDomain<ProjectEntity>(prj => prj.ToLite(), compile: true, overridePr: PropertyRoute.Root(typeof(ProjectEntity)));
     }
 
 

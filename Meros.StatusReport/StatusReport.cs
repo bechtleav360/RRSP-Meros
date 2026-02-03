@@ -13,12 +13,11 @@ public class StatusReportEntity : Entity
 {
     public DateOnly ReportDate { get; set; } = Clock.Today;
 
-    [InTypeScript(false)]
     public bool IsLast { get; private set; }
 
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<CustomerEntity>? Customer { get; set; }
+    public Lite<Entity>? Customer { get; set; }
     
     public ProjectOverallProgressEmbedded LastOverallProgress { get; set; }
     
@@ -47,19 +46,22 @@ public class StatusReportEntity : Entity
     public ConsumedCostStatisticsEmbedded? ConsumedCost { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<RiskOrIssueEmbedded> TopRisksAndIssues { get; set; } = new MList<RiskOrIssueEmbedded>();
+    public MList<RiskOrIssueEmbedded> TopRisksAndIssues { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<MilestoneEmbedded> RecentMilestones { get; set; } = new MList<MilestoneEmbedded>();
+    public MList<MilestoneEmbedded> RecentMilestones { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<CompletedActivityEmbedded> LastImportantActivities { get; set; } = new MList<CompletedActivityEmbedded>();
+    public MList<CompletedActivityEmbedded> LastImportantActivities { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<NextActivityEmbedded> NextImportantActivities { get; set; } = new MList<NextActivityEmbedded>();
+    public MList<NextActivityEmbedded> NextImportantActivities { get; set; } = [];
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<PendingDecisionEmbedded> PendingDecisions { get; set; } = new MList<PendingDecisionEmbedded>();
+    public MList<ProjectStatusReportEmbedded> ProjectStatusReports { get; set; } = [];
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<PendingDecisionEmbedded> PendingDecisions { get; set; } = [];
 
     [DefaultFileType(nameof(ProjectStatusReportFileType.ProjectStatusReport), nameof(ProjectStatusReportFileType))]
     public FilePathEmbedded? GeneratedFile { get; set; }
@@ -79,7 +81,7 @@ public static class StatusReportOperation
     public static readonly ConstructSymbol<StatusReportEntity>.From<StatusReportEntity> Clone;
     public static readonly ExecuteSymbol<StatusReportEntity> Save;
     public static readonly ExecuteSymbol<StatusReportEntity> RecalculateTimeAndCost;
-    public static readonly ExecuteSymbol<StatusReportEntity> Generate;
+    public static readonly ExecuteSymbol<StatusReportEntity> GenerateFile;
     public static readonly ExecuteSymbol<StatusReportEntity> SendEmail;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> AddStatusReport;
 
@@ -178,6 +180,13 @@ public class RiskOrIssueEmbedded : EmbeddedEntity
        };
 }
 
+public enum MilestonePriority
+{
+    Low,
+    Medium,
+    High
+}
+
 public class MilestoneEmbedded : EmbeddedEntity
 {
     [StringLengthValidator(Min = 3, Max = 150)]
@@ -187,13 +196,22 @@ public class MilestoneEmbedded : EmbeddedEntity
     public DateOnly? TargetDate { get; set; }
 
     public DateOnly? ActualDate { get; set; }
+    
+    [StringLengthValidator(Max = 200)]
+    public string? Comment { get; set; }
+
+    public MilestonePriority? Priority { get; set; }
+    public Lite<MilestoneEntity>? LinkedMilestone { get; set; }
 
     public MilestoneEmbedded Clone() =>
       new MilestoneEmbedded
       {
           Milestone = Milestone,
           TargetDate = TargetDate,
-          ActualDate = ActualDate
+          ActualDate = ActualDate,
+          Comment = Comment,
+          Priority = Priority,
+          LinkedMilestone = LinkedMilestone
       };
 }
 
@@ -213,6 +231,12 @@ public class NextActivityEmbedded : EmbeddedEntity
     public DateOnly? TargetDate { get; set; }
 }
 
+public class ProjectStatusReportEmbedded : EmbeddedEntity
+{
+    public Lite<StatusReportEntity> ProjectStatusReport { get; set; }
+    [StringLengthValidator(Max = 200)]
+    public string? Comment { get; set; }
+}
 
 public class PendingDecisionEmbedded : EmbeddedEntity
 {
@@ -283,7 +307,7 @@ public class StatusReportTemplateEntity : Entity
 {    
     public Lite<ProjectEntity> Domain { get; set; }
 
-    public Lite<CustomerEntity>? Customer { get; set; }
+    public Lite<Entity>? Customer { get; set; }
  
     public Lite<WordTemplateEntity> Template { get; set; }
 
@@ -299,7 +323,7 @@ public static class StatusReportTemplateOperation
 }
 
 
-public enum ProjectStatusReportMessage
+public enum StatusReportMessage
 {
     ProjectStatusOverview,
     KeyProjectIndicators,
@@ -315,7 +339,7 @@ public enum ProjectStatusReportMessage
     AlternativeTextFor0IsNotSet,
     ProgressFromLast,
     ReportTemplate,
-    LastProjectStatusReport,
+    LastStatusReport,
     FirstAssignATemplateToThisProject,
     NoComment,
     Next,
@@ -343,6 +367,8 @@ public enum ProjectStatusReportMessage
     Progress,
     ProgressFromLastStatusReport,
     Budget,
+    UpdateOverallProgress,
+    ExportToExcel,
 }
 
 [AutoInit]
@@ -396,17 +422,6 @@ public class DomainRoleStatusReportMixin : MixinEntity
     {
     }
 
-    public AccessLevel StatusReport { get; set; }
     public bool AlertForNewChildStatusReport { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(StatusReport) && StatusReport != AccessLevel.None)
-            return dr.CompatibleWith(pi, (StatusReportEntity r) => r.Domain);
-
-        return base.PropertyValidation(pi);
-    }
 }
 

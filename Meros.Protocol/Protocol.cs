@@ -15,7 +15,7 @@ public class MeetingProtocolEntity : Entity
 
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<CustomerEntity>? Customer { get; set; }
+    public Lite<Entity>? Customer { get; set; }
 
     [StringLengthValidator(Max = 100)]
     public string? Title { get; set; }
@@ -293,26 +293,6 @@ public class ProtocolModel : ModelEntity
     public MList<ProtocolPointEntity> ProtocolPoints { get; set; } = [];
 }
 
-
-public class DomainRoleProtocolMixin : MixinEntity
-{
-    DomainRoleProtocolMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-    
-    public AccessLevel Protocol { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Protocol) && Protocol != AccessLevel.None)
-            return dr.CompatibleWith(pi, (MeetingProtocolEntity mp) => mp.Domain);
-
-        return base.PropertyValidation(pi);
-    }
-}
 
 [AutoInit]
 public static class ProjectProtocolOperation

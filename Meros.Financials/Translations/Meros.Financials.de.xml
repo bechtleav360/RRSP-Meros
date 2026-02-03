@@ -15,9 +15,6 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DomainRoleFinancialMixin">
-    <Member Name="Financial" Description="Finanziell" />
-  </Type>
   <Type Name="ExpenditureEntity" Description="Ausgabe">
     <Member Name="Amount" Description="Betrag" />
     <Member Name="Date" Description="Datum" />
@@ -57,6 +54,11 @@
     <Member Name="Status" Description="Status" />
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
+  </Type>
+  <Type Name="RevenueLiteModel" Description="Revenue Lite">
+    <Member Name="FinancialYear" Description="Haushaltsjahr" />
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="Title" Description="Titel" />
   </Type>
   <Type Name="RevenueOperation">
     <Member Name="Delete" Description="Löschen" />

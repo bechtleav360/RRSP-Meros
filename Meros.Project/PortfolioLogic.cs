@@ -18,6 +18,18 @@ public static class PortfolioLogic
         As.Expression(() => Database.Query<ProgramEntity>().Where(a => a.Portfolio.Is(e)));
 
     [AutoExpressionField]
+    public static IQueryable<ProjectEntity> AllProjects(this PortfolioEntity e) =>
+        As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Parent().Is(e) || a.Parent()!.Parent().Is(e)));
+
+    [AutoExpressionField]
+    public static int ProjectsCount(this PortfolioEntity e) =>
+        As.Expression(() => e.AllProjects().Count());
+
+    [AutoExpressionField]
+    public static int RunningProjectsCount(this PortfolioEntity e) =>
+        As.Expression(() => e.AllProjects().Where(p => p.Phase == ProjectPhase.Planning || p.Phase == ProjectPhase.Executing).Count());
+
+    [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this IDomainEntity e) =>
         As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(e)));
 
@@ -73,7 +85,6 @@ public static class PortfolioLogic
             return;
 
         MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectPortfolioMixin));
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePortfolioMixin));
 
         sb.Include<PortfolioEntity>()
               //.WithSave(PortfolioOperation.Save)
@@ -127,6 +138,10 @@ public static class PortfolioLogic
             e.ForceImplementations = Implementations.By(typeof(PortfolioEntity), typeof(ProgramEntity), typeof(ProjectEntity));
             e.ForceIsAllowed = () => null;
         });
+
+        QueryLogic.Expressions.Register((PortfolioEntity p) => p.AllProjects());
+        QueryLogic.Expressions.Register((PortfolioEntity p) => p.ProjectsCount(), PortfolioMessage.ProjectsCount);
+        QueryLogic.Expressions.Register((PortfolioEntity p) => p.RunningProjectsCount(), PortfolioMessage.RunningProjectsCount);        
 
         QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), PortfolioMessage.ActivePortfolios);
         QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), ProgramMessage.ActivePrograms);
@@ -302,13 +317,12 @@ public static class PortfolioLogic
 
         ReportingParentsCache = sb.GlobalLazy(() => Database.Query<DomainReportingParentEntity>().GroupBy(a => a.Child, a => a.Parent).ToFrozenDictionaryEx(a => a.Key, a => a.ToFrozenSet()), new InvalidateWith(typeof(DomainReportingParentEntity)));
 
-        DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
-        DomainRoleLogic.RegisterDomainByAutoParents<ProgramEntity>(prj => prj.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Portfolio, true);
-        DomainRoleLogic.RegisterDomainByAutoParents<ProjectEntity>(prj => prj.ToLite(), dr => dr.Level == DomainLevel.Portfolio ? dr.Mixin<DomainRolePortfolioMixin>().Portfolio : dr.Mixin<DomainRolePortfolioMixin>().Program, true);
-        DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), dr => dr.Mixin<DomainRolePortfolioMixin>().Program, compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
-        DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, dr => dr.Member, compile: true);
-        DomainRoleLogic.RegisterDomainByParent<DomainReportingParentEntity>(ir => ir.Parent, dr => dr.Member, compile: true);
-
+        DomainRoleLogic.RegisterDomain<PortfolioEntity>(p => p.ToLite(), compile: true, overridePr: PropertyRoute.Root(typeof(PortfolioEntity)));
+        DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
+        DomainRoleLogic.RegisterDomainByAutoParents<ProjectEntity>(prj => prj.ToLite(), compile: true);
+        DomainRoleLogic.RegisterDomainByAutoParents<ProgramEntity>(prj => prj.ToLite(), compile: true);
+        DomainRoleLogic.RegisterDomain<DomainReportingParentEntity>(ir => ir.Child, compile: true);
+        DomainRoleLogic.RegisterDomainByParent<DomainReportingParentEntity>(ir => ir.Parent, compile: true);
     }
 
     private static void RegisterEvents<T>(SchemaBuilder sb) where T : Entity, IDomainEntity
@@ -403,6 +417,15 @@ public class ProgramGraph : Graph<ProgramEntity, DomainState>
     public static void Register()
     {
         GetState = e => e.State;
+        new Construct(ProgramOperation.Create)
+        {
+            ToStates = { DomainState.Active },
+            Construct = (_) => new ProgramEntity 
+            {
+                State = DomainState.Active
+            }
+        }.Register();
+
         new Execute(ProgramOperation.Save)
         {
             FromStates = { DomainState.Active },
@@ -453,6 +476,15 @@ public class PortfolioGraph : Graph<PortfolioEntity, DomainState>
     public static void Register()
     {
         GetState = e => e.State;
+        new Construct(PortfolioOperation.Create)
+        {
+            ToStates = { DomainState.Active },
+            Construct = (_) => new PortfolioEntity
+            {
+                State = DomainState.Active
+            }
+        }.Register();
+
         new Execute(PortfolioOperation.Save)
         {
             FromStates = { DomainState.Active },

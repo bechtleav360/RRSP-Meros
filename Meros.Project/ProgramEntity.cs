@@ -39,6 +39,7 @@ public class ProgramEntity : Entity, IDomainEntity
 [AutoInit]
 public static class ProgramOperation
 {
+    public static readonly ConstructSymbol<ProgramEntity>.Simple Create;
     public static readonly ExecuteSymbol<ProgramEntity> Archive;
     public static readonly ExecuteSymbol<ProgramEntity> Reactivate;
     public static readonly ExecuteSymbol<ProgramEntity> Save;

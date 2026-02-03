@@ -1,3 +1,5 @@
+using Meros.PortfolioExt.ProgramBusinessCase;
+using Meros.Project;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,5 +24,8 @@ public static class ProgramCharterLogic
                 e.Id,
                 e.Program
             });
+
+        DomainRoleLogic.RegisterModuleName(typeof(ProgramCharterLogic), () => typeof(ProgramCharterEntity).NiceName());
+        DomainRoleLogic.RegisterDomain<ProgramCharterEntity>(a => a.Program, compile: true);
     }
 }

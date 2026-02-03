@@ -6,7 +6,6 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
-import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
@@ -15,7 +14,7 @@ import * as Authorization from '../../Framework/Extensions/Signum.Authorization/
 export const StatementOfWorkEntity: Type<StatementOfWorkEntity> = new Type<StatementOfWorkEntity>("StatementOfWork");
 export interface StatementOfWorkEntity extends Entities.Entity {
   Type: "StatementOfWork";
-  customer: Entities.Lite<Customers.CustomerEntity>;
+  customer: Entities.Lite<Entities.Entity>;
   name: string;
   duration: number;
   numberOfUsers: number;
@@ -61,7 +60,7 @@ export const StatementOfWorkModel: Type<StatementOfWorkModel> = new Type<Stateme
 export interface StatementOfWorkModel extends Entities.ModelEntity {
   Type: "StatementOfWorkModel";
   name: string;
-  customer: Entities.Lite<Customers.CustomerEntity>;
+  customer: Entities.Lite<Entities.Entity>;
   numberOfUsers: number;
   requiredServices: Entities.MList<Entities.Lite<StatementOfWorkServiceTemplateEntity>>;
 }

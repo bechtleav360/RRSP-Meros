@@ -40,6 +40,7 @@ export namespace PlanningRoleMessage {
   export const AllocatedCapacityOverwritesCapacityPerWeek: MessageKey = new MessageKey("PlanningRoleMessage", "AllocatedCapacityOverwritesCapacityPerWeek");
   export const _0IsCurrentlyEditable: MessageKey = new MessageKey("PlanningRoleMessage", "_0IsCurrentlyEditable");
   export const _0IsCurrentlyViewableOnly: MessageKey = new MessageKey("PlanningRoleMessage", "_0IsCurrentlyViewableOnly");
+  export const ProjectPlanning: MessageKey = new MessageKey("PlanningRoleMessage", "ProjectPlanning");
 }
 
 export namespace PlanningRoleOperation {

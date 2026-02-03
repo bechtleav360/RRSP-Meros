@@ -7,7 +7,7 @@ import { EntityLink } from '@framework/Search';
 import { useAPI } from '@framework/Hooks';
 import { getToString, liteKey } from '@framework/Signum.Entities';
 import { toLuxonFormat } from '@framework/Reflection';
-import { ProjectStatusReportMessage, StatusReportEntity } from '../../Meros.StatusReport/Meros.StatusReport';
+import { StatusReportMessage, StatusReportEntity } from '../../Meros.StatusReport/Meros.StatusReport';
 import StatusReport from '../../Meros.StatusReport/Templates/StatusReport';
 import { StatusReportClient } from '../StatusReportClient';
 import { PortfolioEntity, ProgramEntity } from '../../Meros.Project/Meros.Project';
@@ -29,11 +29,11 @@ export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<Statu
 
   var errors = children?.map(c => {
     const str =
-      c.statusReport == null ? <span className="text-danger">{ProjectStatusReportMessage.NoReportFound.niceToString()}</span> :
+      c.statusReport == null ? <span className="text-danger">{StatusReportMessage.NoReportFound.niceToString()}</span> :
         lastDate && c.maxReportDate &&
         (
-          c.maxReportDate < lastDate ? <span className="text-danger">{ProjectStatusReportMessage.SourceNotUpdated.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
-            p.ctx.value.reportDate < c.maxReportDate && psr.generatedFile == null ? <span className="text-warning">{ProjectStatusReportMessage.UpdateInTheFutureAvailable.niceToString()} {ProjectStatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
+          c.maxReportDate < lastDate ? <span className="text-danger">{StatusReportMessage.SourceNotUpdated.niceToString()} {StatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
+            p.ctx.value.reportDate < c.maxReportDate && psr.generatedFile == null ? <span className="text-warning">{StatusReportMessage.UpdateInTheFutureAvailable.niceToString()} {StatusReportMessage.LastReportDate0.niceToString().formatHtml(<EntityLink lite={c.maxReport!}>{DateTime.fromISO(c.maxReportDate).toFormat(format)}</EntityLink>)}</span> :
               null
         );
 

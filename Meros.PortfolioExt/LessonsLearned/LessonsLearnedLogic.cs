@@ -1,3 +1,4 @@
+using Meros.PortfolioExt.InitiationRequest;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Tasks;
@@ -9,6 +10,7 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace Meros.PortfolioExt.LessonsLearned;
+
 public static class LessonsLearnedLogic
 {
     public static void Start(SchemaBuilder sb)
@@ -27,7 +29,8 @@ public static class LessonsLearnedLogic
             });
         LessonLearnedGraph.Register();
 
-        DomainRoleLogic.RegisterDomain<LessonsLearnedEntity>(ll => ll.Domain, dr => dr.Mixin<DomainRoleTaskMixin>().Tasks);
+        DomainRoleLogic.RegisterModuleName(typeof(LessonsLearnedLogic), () => typeof(LessonsLearnedEntity).NicePluralName());
+        DomainRoleLogic.RegisterDomain<LessonsLearnedEntity>(ll => ll.Domain);
 
         TypeConditionLogic.Register(LessonsLearnedCondition.OnlyMe, (LessonsLearnedEntity ll) => ll.Visibility == LessonsLearnedVisibility.ForMe && ll.CreatedBy.Is(UserEntity.Current));
         TypeConditionLogic.Register(LessonsLearnedCondition.Private, (LessonsLearnedEntity ll) => ll.Visibility == LessonsLearnedVisibility.ForMe && !ll.CreatedBy.Is(UserEntity.Current));

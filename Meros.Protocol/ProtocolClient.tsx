@@ -24,15 +24,14 @@ import { decryptData, EncryptedProjectStringFormatter, LockedContent, LockedIcon
 import { useAPI } from '@framework/Hooks'
 import {
   MeetingProtocolEntity, MeetingProtocolOperation, MilestoneEntity, ProtocolTemplateEntity, ProtocolEmailRecipientsModel, ProtocolExcelImportModel,
-  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation, 
-  DomainRoleProtocolMixin,
+  ProtocolMessage, ProtocolPointEntity, ProtocolPointOperation,   
   ProjectProtocolOperation,
   MeetingTypeEntity,
   ProtocolPointTypeEntity
 } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { AccessLevel, MemberEntity, ExternalMemberEntity, IDomainMember, MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
-import { DomainRoleOptions, ProjectClient } from '../Meros.Project/ProjectClient'
+import { ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { DateTime } from 'luxon'
 
@@ -62,6 +61,7 @@ export namespace ProtocolClient {
   
     Navigator.addSettings(new EntitySettings(ProtocolPointEntity, a => import('./Templates/ProtocolPoint'), {
       isCreable: "Always",
+      isCreableByFilterProps: (props) => getToString(props.type) != 'Problem' && getToString(props.type) != 'Entscheidung',
       onAssignServerChanges: (local: ProtocolPointEntity, server: ProtocolPointEntity) => {
         getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
         local.domain = server.domain;
@@ -74,8 +74,6 @@ export namespace ProtocolClient {
     Navigator.addSettings(new EntitySettings(MilestoneEntity, m => import('./Templates/Milestone')));
     Navigator.addSettings(new EntitySettings(ProtocolExcelImportModel, m => import('./Templates/ProtocolExcelImport'), { modalSize: "md" }));
     Navigator.addSettings(new EntitySettings(ProtocolTemplateEntity, m => import('./Templates/ProtocolTemplate')));
-
-    DomainRoleOptions.registerMixin(DomainRoleProtocolMixin, b => b.protocol, MeetingProtocolEntity.tryPropertyRoute(a => a.domain));
 
     Operations.addSettings(new EntityOperationSettings(MeetingProtocolOperation.CreateMeetingProtocolFromProject, {
       isVisible: eoc => false,
@@ -231,9 +229,9 @@ export namespace ProtocolClient {
 
       var cus: Lite<CustomerEntity> | undefined = undefined;
 
-      if (ProjectEntity.isLite(proj)) {
+      if (CustomerEntity.tryTypeInfo()) {
 
-        var customers = await ProjectClient.getProjectCustomers(proj);
+        var customers = await ProjectClient.getProjectCustomers(proj as Lite<ProjectEntity>);
   
         cus = await SelectorModal.chooseLite(CustomerEntity, customers);
   
@@ -246,7 +244,7 @@ export namespace ProtocolClient {
         filterOptions: [
           { token: MeetingProtocolEntity.token(mp => mp.domain), value: proj },
           { token: MeetingProtocolEntity.token(mp => mp.meetingType), value: type },
-          {token: MeetingProtocolEntity.token(mp => mp.customer), value: cus},
+          CustomerEntity.tryTypeInfo() ? { token: MeetingProtocolEntity.token(mp => mp.customer), value: cus } : undefined,
         ]
       });
       var createFollowUp = last.length > 0;
@@ -286,22 +284,13 @@ export namespace ProtocolClient {
         filters: [
           { token: MeetingProtocolEntity.token(a => a.title), operation: "Contains" },
           { token: MeetingProtocolEntity.token(a => a.meetingType.name), operation: "Contains" },
-          //{
-          //  groupOperation: 'And',
-          //  filters: [
-          //    { token: MeetingProtocolEntity.token(a => a.project.EntityType), value: ProjectEntity.typeName },
-          //    { token: MeetingProtocolEntity.token(a => a.project.entity).cast(ProjectEntity).append(p => p.name), operation: "Contains" },
-          //  ]
-          //},          
-          { token: MeetingProtocolEntity.token(a => a.customer?.entity?.internalName), operation: "Contains" },
         ]
       },
         {
           token: ProtocolPointEntity.token(a => a.domain),
           pinned: { active: "WhenHasValue", column: 2 },
         }],
-    });
-  
+    });  
     
     Finder.registerPropertyFormatter(ProtocolPointEntity.tryPropertyRoute(a => a.meetingProtocol), new Finder.CellFormatter((a, ctx) => !a ? undefined :
       <EntityLink lite={a} onNavigated={ctx.refresh} extraProps={{ initiallyFocused : ProtocolPointEntity.isLite(ctx.row.entity) ? ctx.row.entity : undefined}} />, false));
@@ -352,32 +341,7 @@ export namespace ProtocolClient {
       customValue: p => <ActiveMilestoneCounter project={p.entity!} />,
       customMessage: p => <MilestoneCustomMessage project={p.entity!} />
     });
-    ProjectClient.Options.GetProtocolAccess = p => {
-  
-      if (p.isNew)
-        return Promise.resolve(AccessLevel.value("None"));
-  
-      var ti = MeetingProtocolEntity.tryTypeInfo();
-      if (!ti)
-        return Promise.resolve(AccessLevel.value("None"));
-  
-      if (ti.maxTypeAllowed == "Write")
-        return Promise.resolve(AccessLevel.value("Write"));
-  
-      if (ti.maxTypeAllowed == "Read")
-        return Promise.resolve(AccessLevel.value("Read"));
-  
-      return Finder.getResultTable({
-        queryName: MemberEntity,
-        filterOptions: [
-          { token: MemberEntity.token(a => a.domain), value: p },
-          { token: MemberEntity.token(a => a.user), value: AppContext.currentUser }
-        ],
-        columnOptions: [{ token: MemberEntity.token(a => a.entity.role?.entity).mixin(DomainRoleProtocolMixin).append(r => r.protocol) }],
-        columnOptionsMode: "ReplaceAll"
-      }).then(a => a.rows[0]?.columns[0] as AccessLevel ?? AccessLevel.value("None"));
-    };
-    
+        
     Finder.registerPropertyFormatter(MilestoneEntity.tryPropertyRoute(m => m.description),
       new Finder.CellFormatter((val, ctx) => <HtmlViewer text={val} />, true));
   }

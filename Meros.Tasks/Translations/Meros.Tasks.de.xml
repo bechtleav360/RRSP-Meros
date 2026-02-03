@@ -65,7 +65,7 @@
     <Member Name="ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23" Description="Es gibt {0} als erledigt archivierte Aufgaben und {1} als abgelehnt archivierte Aufgaben{2} in {3}." />
   </Type>
   <Type Name="BoardOperation">
-    <Member Name="ArchiveTasksAndDeleteAll" Description="Aufgaben archivieren und alle" />
+    <Member Name="ArchiveTasksAndDelete" Description="Aufgaben archivieren und löschen" />
     <Member Name="CreateBoardFromProject" Description="Board aus Projekt erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Discard" Description="Verwerfen" />
@@ -119,9 +119,6 @@
   </Type>
   <Type Name="DevelopmentTask">
     <Member Name="ArchiveTasks" Description="Aufgaben archivieren" />
-  </Type>
-  <Type Name="DomainRoleTaskMixin">
-    <Member Name="Tasks" Description="Aufgaben" />
   </Type>
   <Type Name="DomainTaskMixin">
     <Member Name="AddNewUsersAutomatically" Description="Neue Benutzer automatisch hinzufügen" />

@@ -69,6 +69,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
     queryName: TaskEntity,
     filterOptions: [
       { token: TaskEntity.token(t => t.entity.assignedTo), value: user },
+      { token: TaskEntity.token(t => t.entity.createdFrom).hasValue(), operation: 'DistinctTo', value: true},
       { token: TaskEntity.token(t => t.entity.domain), operation: 'IsIn', value: programs.map(p => p.program) },
       { token: TaskEntity.token(t => t.state), operation: 'IsIn', value: [TaskState.value('Open'), TaskState.value('InProgress')] },
       //{ token: TaskEntity.token(t => t.dueDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() }
@@ -134,7 +135,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                 <div className='d-flex align-items-center justify-content-between w-100 pe-1'>
                   <div className='d-flex'>
                     <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
-                      <FontAwesomeIcon icon="leaf" />
+                      <FontAwesomeIcon icon="tree" />
                     </div>
                     <div><LinkButton title={MyProgramsMessage.ShowDashboard.niceToString()} onClick={e => {
                       if (!programDashboard) {
@@ -175,7 +176,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                   <FontAwesomeIcon icon="file-text" color='var(--bs-primary)' /> <strong className='ms-2' style={{ color: protocolPointColor }}>{ProtocolPointEntity.nicePluralName()} </strong>
                   <span style={{ color: protocolPointColor, fontSize: '1rem' }}>({programProtocolPoints.length ?? 0})</span>
                 </div>
-                {programProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate} lite={pp.protocolPoint} />)}
+                {programProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate ? DateTime.fromISO(pp.dueDate).plus({ day: 1 }).toISODate() : null} lite={pp.protocolPoint} />)}
 
                 <div className='mt-4'>
                   <FontAwesomeIcon icon="check-square" color='var(--bs-success)' /> <strong className='ms-2' style={{ color: taskColor }}>{TaskEntity.nicePluralName()}</strong>

@@ -61,5 +61,6 @@ public enum GoalMessage
 {
     UpdatingByGoals,
     CompletedGoals,
-    Progress
+    Progress,
+    CompletedGoalsCount
 }

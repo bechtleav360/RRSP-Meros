@@ -22,19 +22,19 @@ public static class WorkPackageLogic
 
     [AutoExpressionField]
     public static int TotalItems(this UserEntity u) => 
-        As.Expression(() => u.Tasks().Count() + u.ProtocolPoints().Count() + u.WorkPackages().Count());
+        As.Expression(() => u.RigidTasks().Count() + u.ProtocolPoints().Count() + u.WorkPackages().Count());
 
     [AutoExpressionField]
     public static int TotalItemsNeedingAttention(this UserEntity u) =>
     As.Expression(() =>
-        u.Tasks().Count(t => t.DueDate != null && t.DueDate < Clock.Now) +
+        u.RigidTasks().Count(t => t.DueDate != null && t.DueDate < Clock.Now) +
         u.ProtocolPoints().Count(pp => pp.Deadline != null && pp.Deadline.Value < Clock.Today) +
         u.WorkPackages().Count(wp => wp.EndDate != null && wp.EndDate < Clock.Now));
 
     [AutoExpressionField]
     public static int ItemsOnTrack(this UserEntity u) =>
     As.Expression(() =>
-        u.Tasks().Count(t => t.DueDate == null || t.DueDate >= Clock.Now) +
+        u.RigidTasks().Count(t => t.DueDate == null || t.DueDate >= Clock.Now) +
         u.ProtocolPoints().Count(pp => pp.Deadline == null || pp.Deadline.Value >= Clock.Today) +
         u.WorkPackages().Count(wp => wp.EndDate == null || wp.EndDate >= Clock.Now));
 
@@ -167,6 +167,10 @@ public static class WorkPackageLogic
         }.Register();
 
         Schema.Current.EntityEvents<MilestoneEntity>().Saved += (e, args) => {
+            if(Transaction.UserData.TryGetValue("UpdateByWP", out var id) && id.ToString() == e.Id.ToString())
+                return;
+
+            Transaction.UserData["UpdateByMilestone"] = e.Id.ToString();
             var list = Database.Query<ProjectWorkPackageEntity>().Where(wp => wp.Milestone.Is(e)).ToList();
             foreach (var wp in list)
             {
@@ -174,14 +178,17 @@ public static class WorkPackageLogic
                 wp.EndDate = e.TargetDate.ToDateTime(DateTimeKind.Utc);
                 wp.Title = e.Name;
                 wp.Description = e.Description;
+                wp.Progress = e.Progress;
                 wp.Execute(ProjectWorkPackageOperation.Save);
             }
         };
 
-        DomainRoleLogic.RegisterDomain<ProjectPlanEntity>(pp => pp.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<PlanBaselineEntity>(pb => pb.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectWorkPackageEntity>(wp => wp.ProjectPlan.Entity.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectWorkPackageTemplateEntity>(wpt => wpt.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+
+        DomainRoleLogic.RegisterModuleName(typeof(WorkPackageLogic), () => typeof(ProjectWorkPackageEntity).NicePluralName());
+        DomainRoleLogic.RegisterDomain<ProjectPlanEntity>(pp => pp.Project);
+        DomainRoleLogic.RegisterDomain<PlanBaselineEntity>(pb => pb.ProjectPlan.Entity.Project);
+        DomainRoleLogic.RegisterDomain<ProjectWorkPackageEntity>(wp => wp.ProjectPlan.Entity.Project);
+        DomainRoleLogic.RegisterDomain<ProjectWorkPackageTemplateEntity>(wpt => wpt.Project);
     }
 
     public static void SetPlannedEffort(ProjectWorkPackageEntity e)
@@ -445,6 +452,14 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     {
                         ApplyDateChangeToRelatedWorkPackages(e);
                     }
+                }
+
+                if(e.Milestone != null && e.Progress != oldData?.Progress && !(Transaction.UserData.TryGetValue("UpdateByMilestone", out var id) && id.ToString() == e.Milestone.Id.ToString()))
+                {
+                    Transaction.UserData["UpdateByWP"] = e.Milestone.Id.ToString();
+                    var m = e.Milestone.Retrieve();
+                    m.Progress = e.Progress;
+                    m.Execute(MilestoneOperation.Save);
                 }
 
                 PSCServer.AddProjectPlan(e.ProjectPlan);

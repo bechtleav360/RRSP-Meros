@@ -6,7 +6,7 @@ import { toLite } from '@framework/Signum.Entities';
 import { useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import { Navigator } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';
-import { toNumberFormat } from '@framework/Reflection';
+import { getTypeInfos, toNumberFormat } from '@framework/Reflection';
 import { Tabs, Tab } from 'react-bootstrap'
 import { NumberBox, isDecimalKey } from '@framework/Lines/NumberLine';
 import { FileLine } from '@extensions/Signum.Files/Files';
@@ -36,7 +36,8 @@ export default function StatementOfWork(p: { ctx: TypeContext<StatementOfWorkEnt
     <div>
       <div className="row">
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(r => r.customer)} create={false} />
+          {StatementOfWorkEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatementOfWorkEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0 && 
+            <EntityLine ctx={ctx.subCtx(r => r.customer)} create={false} />}
         </div>
         <div className="col-sm-2">
           <AutoLine ctx={ctx.subCtx(r => r.name)} />

@@ -205,12 +205,6 @@ export namespace DeliverableOperation {
   export const Delete : Operations.DeleteSymbol<DeliverableEntity> = registerSymbol("Operation", "DeliverableOperation.Delete");
 }
 
-export const DomainRolePlanningMixin: Type<DomainRolePlanningMixin> = new Type<DomainRolePlanningMixin>("DomainRolePlanningMixin");
-export interface DomainRolePlanningMixin extends Entities.MixinEntity {
-  Type: "DomainRolePlanningMixin";
-  planning: Project.AccessLevel;
-}
-
 export const EstimationSizeEntity: Type<EstimationSizeEntity> = new Type<EstimationSizeEntity>("EstimationSize");
 export interface EstimationSizeEntity extends Entities.Entity {
   Type: "EstimationSize";
@@ -239,6 +233,7 @@ export namespace GoalMessage {
   export const UpdatingByGoals: MessageKey = new MessageKey("GoalMessage", "UpdatingByGoals");
   export const CompletedGoals: MessageKey = new MessageKey("GoalMessage", "CompletedGoals");
   export const Progress: MessageKey = new MessageKey("GoalMessage", "Progress");
+  export const CompletedGoalsCount: MessageKey = new MessageKey("GoalMessage", "CompletedGoalsCount");
 }
 
 export namespace GoalOperation {
@@ -316,6 +311,7 @@ export namespace PSCMessage {
   export const Id0InFollowingRowsIsRepeated1: MessageKey = new MessageKey("PSCMessage", "Id0InFollowingRowsIsRepeated1");
   export const Expand: MessageKey = new MessageKey("PSCMessage", "Expand");
   export const Collapse: MessageKey = new MessageKey("PSCMessage", "Collapse");
+  export const MasterData: MessageKey = new MessageKey("PSCMessage", "MasterData");
 }
 
 export const PSCMoveModel: Type<PSCMoveModel> = new Type<PSCMoveModel>("PSCMoveModel");

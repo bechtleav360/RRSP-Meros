@@ -30,9 +30,9 @@ public class BoardEntity : Entity
     {
         if(pi.Name == nameof(Columns))
         {
-            if(!Columns.Where(c => c.TaskState == TaskState.Open).Any() || 
-                !Columns.Where(c => c.TaskState == TaskState.InProgress).Any() || 
-                    !Columns.Where(c => c.TaskState == TaskState.Done).Any())
+            if(!Columns.Any(c => c.TaskState == TaskState.Open) || 
+                !Columns.Any(c => c.TaskState == TaskState.InProgress) || 
+                    !Columns.Any(c => c.TaskState == TaskState.Done))
                 return BoardMessage.AtLeastForOneColumnTaskStateShouldBeSetToOpenInProgressAndDone.NiceToString();
         }
 

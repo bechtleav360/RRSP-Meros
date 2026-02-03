@@ -3,10 +3,11 @@ import { RouteObject } from 'react-router'
 import { OverlayTrigger, Popover } from 'react-bootstrap';
 import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
+import { typeInDomain } from '@framework/Reflection'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey, isEntityPack, isLite } from '@framework/Signum.Entities';
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
+import { RoleEntity, UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -18,7 +19,7 @@ import {
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
   DomainState, ProjectTab, StakeholderEmailRecipientsModel,
-  DomainLevel, DomainRolePortfolioMixin, ProgramEntity, PortfolioEntity, DomainRoleMessage, ProgressType
+  DomainLevel, ProgramEntity, PortfolioEntity, DomainRoleMessage, ProgressType
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
@@ -28,13 +29,13 @@ import { OrdersClient } from './Orders/OrdersClient';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { AutoLine, EnumLine, FindOptionsAutocompleteConfig, PropertyRoute, TypeContext } from '@framework/Lines';
 import { SearchControl } from '@framework/Search';
-import { classes } from '@framework/Globals';
+import { Dic, classes } from '@framework/Globals';
 import { useAPI, useForceUpdate } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
 import { QueryString } from '../../Framework/Signum/React/QueryString';
-import { PropertyRouteEntity } from '../../Framework/Signum/React/Signum.Basics';
+import { PropertyRouteEntity, TypeEntity } from '../../Framework/Signum/React/Signum.Basics';
 import CopyLiteButton from '../../Framework/Signum/React/Components/CopyLiteButton';
 import CopyLinkButton from '../../Framework/Signum/React/Components/CopyLinkButton';
 import { isPermissionAuthorized } from '@framework/AppContext';
@@ -57,6 +58,8 @@ export namespace ProjectClient {
   export function start(options: { routes: RouteObject[] }): void {
 
     ChangeLogClient.registerChangeLogModule("Meros.Project", () => import("./Changelog"));
+
+    AppContext.clearSettingsActions.push(() => Dic.clear(projectItems));
 
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
@@ -94,6 +97,22 @@ export namespace ProjectClient {
     Navigator.addSettings(new EntitySettings(ProjectArtifactEntity, a => import('./Templates/ProjectArtifact')));
     Navigator.addSettings(new EntitySettings(DomainRoleEntity, a => import('./Templates/DomainRole')));
 
+    Navigator.isCreableEvent.push((type, options) => {
+      if (!options?.fo)
+        return true;
+
+      var tid = typeInDomain?.[type];
+      if (!tid)
+        return true;
+
+      var props = Finder.getPropsFromFiltersSync(type, options.fo.filterOptions);
+      var domain = props.domain ?? props.project;
+      if (domain == null || !isLite(domain))
+        return true;
+
+      return typeAllowedInDomain(type, domain, true);
+    });
+
     Navigator.getSettings(PlanningGroupEntity)!.autocomplete = (fo, showType) => {
 
       var acc = new FindOptionsAutocompleteConfig({
@@ -124,13 +143,6 @@ export namespace ProjectClient {
         </div> : undefined, false, "centered-cell");
       }
     });
-
-
-
-    DomainRoleOptions.register(d => d.project, ["Project"]);
-    DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.portfolio, ["Portfolio"]);
-    DomainRoleOptions.registerMixin(DomainRolePortfolioMixin, b => b.program, ["Program"]);
-    DomainRoleOptions.register(d => d.member, ["Project", "Program", "Portfolio"]);
 
     AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon aria-hidden={true} icon="users" color={green} />
     AlertToast.icons[ProjectAlert.RemovedAsMemberOfProject.key!] = <FontAwesomeIcon aria-hidden={true} icon="users-slash" color={red} />
@@ -337,10 +349,6 @@ export namespace ProjectClient {
   }
 
   export namespace API {
-    export function getParent(domain: Lite<IDomainEntity>): Promise<Lite<IDomainEntity> | null> {
-      return ajaxPost({ url: `/api/getParent` }, domain);
-    }
-
     export function notificationConfig(target: Lite<IDomainEntity>): Promise<NotificationResult> {
       return ajaxPost({ url: `/api/notificationConfig` }, target);
     }
@@ -350,32 +358,31 @@ export namespace ProjectClient {
     }
 
     export function validateProjectSecret(projectSecret: ProjectSecret): Promise<boolean> {
-      return ajaxPost({ url: `/api/promt/validateProjectSecret` }, projectSecret);
+      return ajaxPost({ url: `/api/domains/validateProjectSecret` }, projectSecret);
     }
 
     export function getStakeholderEmailRecipients(lite: Lite<IDomainEntity>): Promise<StakeholderEmailRecipientsModel> {
-      return ajaxGet({ url: `/api/promt/getStakeholderEmailRecipients/${liteKey(lite)}` });
+      return ajaxGet({ url: `/api/domains/stakeholderEmailRecipients/${liteKey(lite)}` });
+    }
+
+    export function getTypesAndAccess(role: Lite<RoleEntity>, dl: DomainLevel): Promise<{ [name: string]: TypeAccessLevel } > {
+      return ajaxGet({ url: `/api/domains/typesAndAccess?${QueryString.stringify({ roleId: role.id, domainLevel: dl }) }` });
+    }
+
+    export function moduleNames(): Promise<{ [name: string]: string }> {
+      return ajaxGet({ url: `/api/domains/moduleNames` });
     }
 
     export function getPropertyRoute(propertyRoute: PropertyRoute): Promise<PropertyRouteEntity | null> {
-      return ajaxGet({ url: "/api/promt/propertyRoute?" + QueryString.stringify({ typeName: propertyRoute.parent!.rootType!.name, propertyPath: propertyRoute.propertyPath() }) });
-    }
-
-    export function getAccessLevelHelp(): Promise<{ [key: string]: DomainRolePropertyHelp }> {
-      return ajaxGet({ url: `/api/promt/accessLevelHelp` });
+      return ajaxGet({ url: "/api/domains/propertyRoute?" + QueryString.stringify({ typeName: propertyRoute.parent!.rootType!.name, propertyPath: propertyRoute.propertyPath() }) });
     }
   }
 
-  export interface DomainRolePropertyHelp {
-    propertyRoute: string;
-    types: { [typeName: string]: DomainRoleTypeHelp };
+  export interface TypeAccessLevel {
+    typeEntity: TypeEntity;
+    accessLevels: AccessLevel[];
   }
 
-  export interface DomainRoleTypeHelp {
-    cleanName: string;
-    niceName: string;
-    accessMapping: { [key: string]: TypeAllowedBasic };
-  }  
   export interface NotificationResult {
     overriden: boolean;
     receiveNotifications: boolean;
@@ -435,7 +442,7 @@ export namespace ProjectClient {
 
   export function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }): JSX.Element | null {
     var ctx = p.ctx;
-    var protocolAccess = AccessLevel.value("None");
+    let protocolAccess : AccessLevel | undefined = undefined;
 
     if (ctx.value.isNew)
       return null;
@@ -481,7 +488,7 @@ export namespace ProjectClient {
           }
         ],
       }}
-        create={protocolAccess == "Write"}
+      create={typeAllowedInDomain(ExternalMemberEntity, toLite(ctx.value), true)}
       />
     </div>;
   }
@@ -542,87 +549,6 @@ export function downloadSVG(svg: SVGSVGElement, fileName: string): void {
   a.href = url;
   a.click();
   a.remove();
-}
-
-export namespace DomainRoleOptions {
-  export const accessRules: Record<string, AccessRule> = {};
-
-  export function register(field: (m: DomainRoleEntity) => AccessLevel, levelsOrPr: PropertyRoute | DomainLevel[]): void {
-
-
-    if (DomainRoleEntity.tryTypeInfo() == null)
-      return;
-
-    const levels: DomainLevel[] = levelsOrPr instanceof PropertyRoute ? domainLevels(levelsOrPr) : levelsOrPr;
-    const accessPr = PropertyRoute.root(DomainRoleEntity).addLambda(field);
-    accessRules[accessPr.toString()] = {
-      //render: (ctx) => <AutoLine ctx={ctx.subCtx(field)} />,
-      render: (ctx, accessLevelData) => <AccessLevelLine ctx={ctx.subCtx(field)} accessLevelData={accessLevelData} />,
-      clean: d => {
-        var field = accessPr.member!.name.firstLower() as keyof DomainRoleEntity
-        (d[field] as AccessLevel) = "None";
-        d.modified = true;
-      },
-      isCompatible: d => levels.contains(d.level),
-    };
-  }
-
-  export function registerMixin<M extends MixinEntity>(mixin: Type<M>, field: (m: M) => AccessLevel, levelsOrPr: DomainLevel[] | (PropertyRoute | undefined)): void {
-
-    if (DomainRoleEntity.tryTypeInfo() == null || levelsOrPr == null)
-      return;
-
-    const levels: DomainLevel[] = levelsOrPr instanceof PropertyRoute ? domainLevels(levelsOrPr) : levelsOrPr;
-    const accessPr = PropertyRoute.root(DomainRoleEntity).addMixin(mixin, field);
-    accessRules[accessPr.toString()] = {
-      render: (ctx, accessLevelData) => <AccessLevelLine ctx={ctx.subCtx(mixin).subCtx(field)} accessLevelData={accessLevelData} />,
-      clean: d => {
-        var m = getMixin(d, mixin) as M;
-        var field = accessPr.member!.name.afterLast(".").firstLower() as keyof M;
-        (m[field] as AccessLevel) = "None";
-        m.modified = true;
-      },
-      isCompatible: d => levels.contains(d.level),
-    };
-  }
-}
-
-export function AccessLevelLine(p: { ctx: TypeContext<AccessLevel>, accessLevelData?: { [key: string]: ProjectClient.DomainRolePropertyHelp } }): React.ReactElement {
-
-  const forceUpdate = useForceUpdate();
-
-  return <EnumLine ctx={p.ctx} onChange={forceUpdate}
-    helpText={() => p.accessLevelData && <AffectedTypes propHelp={p.accessLevelData[p.ctx.propertyRoute!.toString()]} access={p.ctx.value} />}
-  />;
-
-}
-export function AffectedTypes(p: { propHelp: ProjectClient.DomainRolePropertyHelp, access: AccessLevel | null }): React.ReactElement {
-
-  function getColor(tab: TypeAllowedBasic | null | undefined) {
-    switch (tab) {
-
-      case "None": return "red";
-      case "Read": return "#FFAD00";
-      case "Write": return "green";
-      default: return undefined;
-    }
-  }
-
-  const affectedTypes = Object.values(p.propHelp.types)
-    .map(t => {
-      var tab = p.access && t.accessMapping[p.access];
-      var title = t.niceName + ": " + (tab ? TypeAllowedBasic.niceToString(tab) : DomainRoleMessage.NotDefined.niceToString());
-      return <span style={{ color: getColor(tab) }} title={title} aria-label={title}>{t.niceName}({tab ? TypeAllowedBasic.niceToString(tab)[0] : "ND"})</span>;
-    })
-    .joinHtml(", ");
-
-  return DomainRoleMessage.Affects0.niceToString().formatHtml(affectedTypes);
-}
-
-export interface AccessRule {
-  render: (dr: TypeContext<DomainRoleEntity>, accessLevelData?: { [key: string]: ProjectClient.DomainRolePropertyHelp }) => React.ReactElement;
-  isCompatible: (dr: DomainRoleEntity) => boolean;
-  clean: (dr: DomainRoleEntity) => void;
 }
 
 function domainLevels(pr: PropertyRoute): DomainLevel[] {

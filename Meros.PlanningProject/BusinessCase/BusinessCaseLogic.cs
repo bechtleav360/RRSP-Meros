@@ -1,10 +1,11 @@
 using DocumentFormat.OpenXml;
+using Markdig;
+using Meros.PlanningProject.Base;
+using Meros.PlanningProject.PSC;
+using Meros.Project;
+using Meros.Project.Orders;
 using Signum.Files;
 using Signum.Word;
-using Markdig;
-using Meros.Project.Orders;
-using Meros.Project;
-using Meros.PlanningProject.PSC;
 
 
 namespace Meros.PlanningProject.BusinessCase;
@@ -64,9 +65,11 @@ public static class BusinessCaseLogic
                   e.Template
               });
 
-        DomainRoleLogic.RegisterDomain<BusinessCaseEntity>(bc => bc.Domain, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectBusinessCaseTemplateEntity>(bct => bct.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-        DomainRoleLogic.RegisterDomain<ProjectCharterTemplateEntity>(ct => ct.Source, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+
+        DomainRoleLogic.RegisterModuleName(typeof(BusinessCaseLogic), () => typeof(BusinessCaseEntity).NiceName());
+        DomainRoleLogic.RegisterDomain<BusinessCaseEntity>(bc => bc.Domain);
+        DomainRoleLogic.RegisterDomain<ProjectBusinessCaseTemplateEntity>(bct => bct.Project, copyAccessFromType: typeof(BusinessCaseEntity));
+        DomainRoleLogic.RegisterDomain<ProjectCharterTemplateEntity>(ct => ct.Source, copyAccessFromType: typeof(CharterEntity));
     }
 
 

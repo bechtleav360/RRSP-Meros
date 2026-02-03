@@ -8,7 +8,7 @@ namespace Meros.StatementOfWork;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StatementOfWorkEntity : Entity
 {
-    public Lite<CustomerEntity> Customer { get; set; }
+    public Lite<Entity> Customer { get; set; }
 
     [StringLengthValidator(Max = 200)]
     public string Name { get; set; }
@@ -56,7 +56,7 @@ public class StatementOfWorkModel : ModelEntity
     [StringLengthValidator(Min = 3, Max = 100)]
     public string Name { get; set; }
 
-    public Lite<CustomerEntity> Customer { get; set; }
+    public Lite<Entity> Customer { get; set; }
 
     public int NumberOfUsers { get; set; }
 

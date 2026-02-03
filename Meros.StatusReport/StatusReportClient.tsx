@@ -7,7 +7,7 @@ import { Operations, EntityOperationContext, EntityOperationSettings } from '@fr
 import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueries'
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine, CheckboxLine, TypeContext } from '@framework/Lines';
-import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, ProjectStatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
+import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, StatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
 import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity, MemberEntity, DomainParentEntity, AccessLevel, DomainRoleEntity } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
@@ -15,51 +15,42 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol'
 import { OperationButton } from '@framework/Operations/EntityOperations'
 import { isPermissionAuthorized }from '@framework/AppContext'
-import { toNumberFormat } from '@framework/Reflection'
+import { getTypeInfo, toNumberFormat } from '@framework/Reflection'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
 import ProgressBar from '../../Framework/Signum/React/Components/ProgressBar'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Lite, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entities'
-import { ajaxGet } from '@framework/Services'
+import { Lite, getToString, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entities'
+import { ajaxGet, ajaxPostRaw, saveFile } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
-import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
-import { AuthAdminClient } from '../../Framework/Extensions/Signum.Authorization/AuthAdminClient'
-import { AuthClient } from '../../Framework/Extensions/Signum.Authorization/AuthClient'
+import { typeAllowedInDomain } from '@framework/Reflection'
+import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton'
+import MessageModal from '../../Framework/Signum/React/Modals/MessageModal'
+import { SearchControl } from '../../Framework/Signum/React/Search'
+import StatusReport from '../Meros.StatusReport/Templates/StatusReport'
 
 export namespace StatusReportClient {  
   export let HasBilling: boolean;
-
-  export async function hasDirectStatusReportAccess(domain: Lite<IDomainEntity>): Promise<boolean> {
-    var count = await Finder.getQueryValue(MemberEntity, [
-      { token: MemberEntity.token(a => a.user), value: AuthClient.currentUser() },
-      { token: MemberEntity.token(a => a.domain), value: domain },
-      {
-        token: MemberEntity.token(a => a.entity.role).mixin(DomainRoleStatusReportMixin).append(a => a.statusReport), operation: "DistinctTo", value: AccessLevel.value("None")
-      },
-    ]);
-
-    return count >= 1;
-  }
 
   export function start(options: { routes: RouteObject[], hasBilling: boolean }): void {
     HasBilling = options.hasBilling;
 
     ChangeLogClient.registerChangeLogModule("Meros.ProjectStatusReport", () => import("./Changelog"));
-
     
     Navigator.addSettings(new EntitySettings(StatusReportEntity, async a => {
       if (ProgramEntity.isLite(a.domain) || PortfolioEntity.isLite(a.domain)) {
-        if (StatusReportEntity.typeInfo().minTypeAllowed != "None" || await hasDirectStatusReportAccess(a.domain))
+        if (typeAllowedInDomain(StatusReportEntity, a.domain))
           return import('./Templates/CombinedStatusReport');
       }
 
       return import('../Meros.StatusReport/Templates/StatusReport');
-    }, { modalSize: "xl", stickyHeader: true }));
+    }, {
+      modalSize: "xl",
+      //isCreableByFilterProps: props => props.domain != null,
+      stickyHeader: true
+    }));
 
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
-
-    DomainRoleOptions.registerMixin(DomainRoleStatusReportMixin, b => b.statusReport, StatusReportEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.getSettings(UserQueryEntity)!.overrideView((rep) => {
       rep.insertAfterLine(u => u.includeDefaultFilters, ctx => [
@@ -72,7 +63,7 @@ export namespace StatusReportClient {
       if (rep.ctx.value.level == 'Project')
         return;
       rep.insertAfterLine(dr => dr.onlyFor, ctx => [
-        <CheckboxLine ctx={ctx.subCtx(DomainRoleStatusReportMixin).subCtx(drm => drm.alertForNewChildStatusReport)} inlineCheckbox />,
+        <CheckboxLine ctx={ctx.subCtx(DomainRoleStatusReportMixin).subCtx(drm => drm.alertForNewChildStatusReport)} />,
       ]);
     });
 
@@ -113,19 +104,30 @@ export namespace StatusReportClient {
       },
     }));
   
-    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.Generate, {
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.GenerateFile, {
       hideOnCanExecute: false,
       color: "warning",
       icon: "gear"
     }));
 
     Constructor.registerConstructor(StatusReportEntity, async props => {
-      var domain = props?.domain ?? await ProjectClient.getProject();
+      var domain = props?.domain;
+      if (!domain) {
+        var type = await SelectorModal.chooseType([
+          getTypeInfo(PortfolioEntity),
+          getTypeInfo(ProgramEntity),
+          getTypeInfo(ProjectEntity)
+        ], { title: StatusReportEntity.nicePropertyName(a => a.domain) });
+        if (type == null)
+          return undefined;
 
-      if (domain == null)
-        return undefined;
-      if (ProjectEntity.isLite(domain)) {
-        var customers = await ProjectClient.getProjectCustomers(domain);
+        domain = await Finder.find<IDomainEntity>({ queryName: type }, { title: StatusReportEntity.nicePropertyName(a => a.domain), searchControlProps: { create: false } });
+        if (domain == null)
+          return undefined;
+      }
+
+      if (CustomerEntity.tryTypeInfo()) {
+        var customers = await ProjectClient.getProjectCustomers(domain as Lite<ProjectEntity>);
 
         var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
 
@@ -136,7 +138,6 @@ export namespace StatusReportClient {
       }
       else
         return await Operations.API.constructFromLite(domain, StatusReportOperation.NewStatusReport);
-
     });
 
     Finder.formatRules.push({
@@ -152,6 +153,16 @@ export namespace StatusReportClient {
               backgroundColor: cell < 0 ? 'red' : cell > 100 ? 'purple' : '#2266ff'
             }}>{percentage > 30 ? `${percentage}%` : null}</div>{percentage <= 30 ? <div style={{ marginLeft: 5 }}>{`${percentage}%`}</div> : null}
           </div> : undefined
+        }, false, "centered-cell");
+      }
+    });
+
+    Finder.formatRules.push({
+      name: "ProgramStatusReportProjects",
+      isApplicable: qt => qt.fullKey == "Entity.Projects" && qt.parent!.propertyRoute == '(StatusReport)',
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          return cell ? <ProjectStatusReports lite={ctx.row.entity as Lite<StatusReportEntity>} count={cell} /> : undefined
         }, false, "centered-cell");
       }
     });
@@ -194,8 +205,12 @@ export namespace StatusReportClient {
     export function childProjectStatus(parent: Lite<IDomainEntity>, maxDate: string): Promise<ChildProjectStatusReport[] | undefined> {
       return ajaxGet({ url: `/api/childProjectStatus?` + QueryString.stringify({ parentDomainKey: liteKey(parent), maxDate }) });
     }
-  }
 
+    export function exportToExcel(statusReport: Lite<StatusReportEntity>): void {
+      ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, statusReport)
+        .then(response => saveFile(response));
+    }
+  }
   interface ChildProjectStatusReport {
     domain: Lite<ProjectEntity>;
     statusReport?: StatusReportEntity;
@@ -207,9 +222,7 @@ export namespace StatusReportClient {
   export namespace Options {
     export let Goals: undefined | ((ctx: TypeContext<StatusReportEntity>) => React.ReactElement);
     export let RiskLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
-    export let MilestoneLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
     export let NextActivitiesLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
-    export let PendingDecsisionLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
   }
 }
 
@@ -244,11 +257,11 @@ export function KeyIndicatorCell(p: { cell: ProjectProgressStatusEmbedded }): Re
       overlay={
         <Tooltip >
           < div >
-            {p.cell.comment || ProjectStatusReportMessage.NoComment.niceToString()}
+            {p.cell.comment || StatusReportMessage.NoComment.niceToString()}
           </div>
         </Tooltip>
       }>
-      <div style={{ display: "inline-block", color: ProjectClient.getStatusColor(p.cell.status) }}><FontAwesomeIcon icon={p.cell.comment ? "circle-info" : "circle"} /></div>
+      <div style={{ display: "inline-block", color: ProjectClient.getStatusColor(p.cell.status) }}><FontAwesomeIcon tabIndex={0} icon={p.cell.comment ? "circle-info" : "circle"} /></div>
     </OverlayTrigger>
   );
 }
@@ -259,12 +272,12 @@ export function OverallProgressCell(p: { cell: ProjectOverallProgressEmbedded, s
       placement={"bottom"}
       overlay={
         <Tooltip >
-          <div>
-            {p.cell.comment || <span className="text-muted">{ProjectStatusReportMessage.NoComment.niceToString()}</span>}
+          <div tabIndex={0}>
+            {p.cell.comment || <span className="text-muted">{StatusReportMessage.NoComment.niceToString()}</span>}
           </div>
         </Tooltip>
       }>
-      <div style={{ display: "inline-flex", alignItems: "center" }}>
+      <div tabIndex={0} style={{ display: "inline-flex", alignItems: "center" }}>
         <div style={{ color: ProjectClient.getStatusColor(p.cell.status), marginRight: "4px", display: "flex" }}><FontAwesomeIcon aria-hidden={true} icon="circle" /></div>
         <ProgressBar value={p.cell.progress} showPercentageInMessage={p.showPercentage ?? "P0"}
           containerHtmlAttributes={{ style: { width: "100px", height: "16px" } }}
@@ -346,3 +359,38 @@ export function ConsumedCostCell(p: { cell: ConsumedCostStatisticsEmbedded }): R
   );
 }
 
+function ProjectStatusReports(p: { lite: Lite<StatusReportEntity>, count: number }) {
+  
+  return p.count > 0 ? <LinkButton title={StatusReportEntity.nicePropertyName(sr => sr.projectStatusReports)} onClick={e => {
+    e.preventDefault();
+    MessageModal.show({
+      size: 'xl',
+      title: StatusReportEntity.nicePropertyName(sr => sr.projectStatusReports),
+      message: <SearchControl
+        findOptions={{
+          queryName: StatusReportEntity,
+          filterOptions: [{ token: StatusReportEntity.token(sr => sr.entity), value: p.lite, frozen: true }],
+          columnOptionsMode: 'ReplaceAll',
+          columnOptions: [
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.comment) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.reportDate) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.overallProgress) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.budget) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.scope) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.timeLine) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.resources) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.risksAndIssues) },
+            { token: StatusReportEntity.token(sr => sr.entity.projectStatusReports).element().append(sr => sr.projectStatusReport.entity?.dependencies) },
+          ]
+        }}
+        hideFullScreenButton
+        showHeader={false}
+        showFooter={false}
+        allowSelection={false}
+      />,
+      buttons: 'ok'
+    });
+  }}><FontAwesomeIcon icon='files' />
+  </LinkButton> : null;
+}

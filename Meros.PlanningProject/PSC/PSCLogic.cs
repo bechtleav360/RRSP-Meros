@@ -31,6 +31,8 @@ public static class PSCLogic
             PSCServer.Start(sb.WebServerBuilder);
         }
 
+
+        DomainRoleLogic.RegisterModuleName(typeof(PSCLogic), () => PSCMessage.MasterData.NiceToString());
         GoalLogic.Start(sb);
         RequirementLogic.Start(sb);
         AssumptionLogic.Start(sb);
@@ -183,7 +185,7 @@ public static class PSCLogic
 
                 // Adding style
                 WorkbookStylesPart stylePart = workbookPart.AddNewPart<WorkbookStylesPart>();
-                stylePart.Stylesheet = GenerateStylesheet();
+                stylePart.Stylesheet = ExcelHelpers.GenerateStylesheet();
                 stylePart.Stylesheet.Save();
 
                 if (pscType == typeof(GoalEntity))
@@ -244,8 +246,8 @@ public static class PSCLogic
         Row projectRow = new Row();
 
         projectRow.Append(
-            ConstructCell("Projekt", CellValues.String, 2),
-            ConstructCell($"{domain}", CellValues.String, 5)
+ExcelHelpers.ConstructCell("Projekt", CellValues.String, 2),
+ExcelHelpers.ConstructCell($"{domain}", CellValues.String, 5)
         );
 
         sheetData.AppendChild(projectRow);
@@ -256,14 +258,14 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.KeyResults).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.AcceptedBy).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.KeyResults).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.AcceptedBy).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
@@ -276,14 +278,14 @@ public static class PSCLogic
             var row = new Row();
             List<Cell> rowCells =
             [
-                ConstructCell(goal.UniqID, CellValues.String, 1),
-                ConstructCell(goal.RouteId!, CellValues.String, 1),
-                ConstructCell(goal.Title, CellValues.String, 5),
-                ConstructCell(ConvertHtmlToPlainText(goal.Description ?? ""), CellValues.String, 5),
-                ConstructCell(ConvertHtmlToPlainText(goal.KeyResults ?? ""), CellValues.String, 5),
-                ConstructCell(goal.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
-                ConstructCell(goal.AcceptedBy?.ToString() ?? "", CellValues.String, 1),
-                ConstructCell(ConvertHtmlToPlainText(goal.OtherInformation ?? ""), CellValues.String, 5),
+ExcelHelpers.ConstructCell(goal.UniqID, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(goal.RouteId!, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(goal.Title, CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(goal.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(goal.KeyResults ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(goal.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(goal.AcceptedBy?.ToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(goal.OtherInformation ?? ""), CellValues.String, 5),
             ];
                     
 
@@ -309,21 +311,21 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.InOut).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.CreationDate).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Source).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Type).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Priority).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Status).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.TargetGoals).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Estimation).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Order).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.AcceptanceCriteria).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Dependencies).NiceName(), CellValues.String, 2),
+ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.InOut).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.CreationDate).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Source).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Type).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Priority).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Status).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.TargetGoals).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Estimation).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Order).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.AcceptanceCriteria).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((RequirementEntity pg) => pg.Dependencies).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
@@ -337,21 +339,21 @@ public static class PSCLogic
             var row = new Row();
             List<Cell> rowCells =
                 [
-                    ConstructCell(node.pr.UniqID, CellValues.String, 1),
-                    ConstructCell(node.pr.RouteId!, CellValues.String, 1),
-                    ConstructCell(node.pr.InOut.NiceToString()!, CellValues.String, 1),
-                    ConstructCell(node.pr.CreationDate.ToShortDateString()!, CellValues.String, 1),
-                    ConstructCell(node.pr.Source ?? "", CellValues.String, 1),
-                    ConstructCell(node.pr.Type?.NiceToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.pr.Priority?.NiceToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.pr.Status?.NiceToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.pr.Title, CellValues.String, 5),
-                    ConstructCell(node.Goals, CellValues.String, 5),
-                    ConstructCell(node.pr.Estimation?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.pr.Order?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(ConvertHtmlToPlainText(node.pr.Description ?? ""), CellValues.String, 5),
-                    ConstructCell(ConvertHtmlToPlainText(node.pr.AcceptanceCriteria ?? ""), CellValues.String, 5),
-                    ConstructCell(node.Dependencies, CellValues.String, 5),
+ExcelHelpers.ConstructCell(node.pr.UniqID, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.pr.RouteId!, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.pr.InOut.NiceToString()!, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.pr.CreationDate.ToShortDateString()!, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.pr.Source ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.pr.Type?.NiceToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.pr.Priority?.NiceToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.pr.Status?.NiceToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.pr.Title, CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.Goals, CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.pr.Estimation?.ToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.pr.Order?.ToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.pr.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.pr.AcceptanceCriteria ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.Dependencies, CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -376,14 +378,14 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.ValidatedBy).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.ValidationStatus).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.ValidatedBy).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.Deadline).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.ValidationStatus).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
@@ -396,14 +398,14 @@ public static class PSCLogic
             var row = new Row();
             List<Cell> rowCells =
                 [
-                    ConstructCell(node.UniqID, CellValues.String, 1),
-                    ConstructCell(node.RouteId!, CellValues.String, 1),
-                    ConstructCell(node.Title, CellValues.String, 5),
-                    ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
-                    ConstructCell(node.ValidatedBy?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.ValidationStatus?.NiceToString() ?? "", CellValues.String, 1),
-                    ConstructCell(ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
+ExcelHelpers.ConstructCell(node.UniqID, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.ValidatedBy?.ToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.ValidationStatus?.NiceToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -428,12 +430,12 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
@@ -446,12 +448,12 @@ public static class PSCLogic
             var row = new Row();
             List<Cell> rowCells =
                 [
-                    ConstructCell(node.UniqID, CellValues.String, 1),
-                    ConstructCell(node.RouteId!, CellValues.String, 1),
-                    ConstructCell(node.Title, CellValues.String, 5),
-                    ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
-                    ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
+ExcelHelpers.ConstructCell(node.UniqID, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -476,13 +478,13 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.AssignedTo).NiceName(), CellValues.String, 2),
-            ConstructCell($"{ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.Estimation).NiceName()} ({ProjectMessage.PD.NiceToString()})" , CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.AssignedTo).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell($"{ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.Estimation).NiceName()} ({ProjectMessage.PD.NiceToString()})" , CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
@@ -495,13 +497,13 @@ public static class PSCLogic
             var row = new Row();
             List<Cell> rowCells =
                 [
-                    ConstructCell(node.UniqID, CellValues.String, 1),
-                    ConstructCell(node.RouteId!, CellValues.String, 1),
-                    ConstructCell(node.Title, CellValues.String, 5),
-                    ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
-                    ConstructCell(node.AssignedTo?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(node.Estimation?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
+ExcelHelpers.ConstructCell(node.UniqID, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.AssignedTo?.ToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Estimation?.ToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -526,12 +528,12 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
+ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.UniqID).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.RouteId).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.Title).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.Description).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.Owner).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg) => pg.OtherInformation).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
@@ -544,12 +546,12 @@ public static class PSCLogic
             var row = new Row();
             List<Cell> rowCells =
                 [
-                    ConstructCell(node.UniqID, CellValues.String, 1),
-                    ConstructCell(node.RouteId!, CellValues.String, 1),
-                    ConstructCell(node.Title, CellValues.String, 5),
-                    ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
-                    ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
-                    ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
+ExcelHelpers.ConstructCell(node.UniqID, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -588,19 +590,19 @@ public static class PSCLogic
         var hRow = new Row();
         List<Cell> cells =
         [
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.UniqID).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.RouteId).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Title).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.RequestDate).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Priority).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Status).NiceName(), CellValues.String, 2),
-            ConstructCell($"{ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.ExactCost).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Summary).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.AffectedComponentsOrSystems).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.AffectedThirdPartySystems).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.PlannedReleaseDate).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.ImplementationRisks).NiceName(), CellValues.String, 2),
-            ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.NonImplementationRisks).NiceName(), CellValues.String, 2),
+ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.UniqID).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.RouteId).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Title).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.RequestDate).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Priority).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Status).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell($"{ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.ExactCost).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Summary).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.AffectedComponentsOrSystems).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.AffectedThirdPartySystems).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.PlannedReleaseDate).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.ImplementationRisks).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.NonImplementationRisks).NiceName(), CellValues.String, 2),
         ];
         hRow.Append(cells);
 
@@ -613,19 +615,19 @@ public static class PSCLogic
             var row = new Row();
             List<Cell> rowCells =
                 [
-                    ConstructCell(node.UniqID, CellValues.String, 1),
-                    ConstructCell(node.RouteId!, CellValues.String, 1),
-                    ConstructCell(node.Title, CellValues.String, 5),
-                    ConstructCell(node.RequestDate.ToShortDateString(), CellValues.String, 1),
-                    ConstructCell(node.Priority.NiceToString(), CellValues.String, 1),
-                    ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
-                    ConstructCell(node.Cost, CellValues.String, 1),
-                    ConstructCell(ConvertHtmlToPlainText(node.Summary ?? ""), CellValues.String, 5),
-                    ConstructCell(ConvertHtmlToPlainText(node.AffectedComponentsOrSystems ?? ""), CellValues.String, 5),
-                    ConstructCell(ConvertHtmlToPlainText(node.AffectedThirdPartySystems ?? ""), CellValues.String, 5),
-                    ConstructCell(node.PlannedReleaseDate?.ToShortDateString() ?? "", CellValues.String, 1),
-                    ConstructCell(ConvertHtmlToPlainText(node.ImplementationRisks?? ""), CellValues.String, 5),
-                    ConstructCell(ConvertHtmlToPlainText(node.NonImplementationRisks?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.UniqID, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.RequestDate.ToShortDateString(), CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Priority.NiceToString(), CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
+                ExcelHelpers.ConstructCell(node.Cost, CellValues.String, 1),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Summary ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.AffectedComponentsOrSystems ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.AffectedThirdPartySystems ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(node.PlannedReleaseDate?.ToShortDateString() ?? "", CellValues.String, 1),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.ImplementationRisks?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.NonImplementationRisks?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -633,110 +635,6 @@ public static class PSCLogic
             sheetData.AppendChild(row);
         }
         worksheetPart.Worksheet.Save();
-    }
-
-    public static Cell ConstructCell(string value, CellValues dataType, uint styleIndex = 0)
-    {
-        return new Cell()
-        {
-            CellValue = new CellValue(value),
-            DataType = new EnumValue<CellValues>(dataType),
-            StyleIndex = styleIndex
-        };
-    }
-
-    public static Stylesheet GenerateStylesheet()
-    {
-        Fonts fonts = new Fonts(
-            new Font( // Index 0 - default
-                new FontSize() { Val = 10 }
-            ),
-            new Font( // Index 1 - header
-                new FontSize() { Val = 10 },
-                new Bold(),
-                new Color() { Rgb = "FFFFFF" }
-            ),
-            new Font( // Index 2 - body bold
-                new FontSize() { Val = 10 },
-                new Bold()
-            ));
-
-        Fills fills = new Fills(
-                new Fill(new PatternFill() { PatternType = PatternValues.None }), // Index 0 - default
-                new Fill(new PatternFill() { PatternType = PatternValues.Gray125 }), // Index 1 - default
-                new Fill(new PatternFill(new ForegroundColor { Rgb = new HexBinaryValue() { Value = "66666666" } })
-                { PatternType = PatternValues.Solid }) // Index 2 - header
-            );
-
-        Borders borders = new Borders(
-                new Border(), // index 0 default
-                new Border( // index 1 black border
-                    new LeftBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
-                    new RightBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
-                    new TopBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
-                    new BottomBorder(new Color() { Auto = true }) { Style = BorderStyleValues.Thin },
-                    new DiagonalBorder())
-            );
-
-        CellFormats cellFormats = new CellFormats(
-                new CellFormat(), // default
-                new CellFormat // 1 body
-                {
-                    FontId = 0,
-                    FillId = 0,
-                    BorderId = 0,
-                    NumberFormatId = 49, // Text
-                    ApplyNumberFormat = true,
-                    ApplyBorder = true,
-                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top }
-                }, 
-                new CellFormat // 2 header
-                {
-                    FontId = 1,
-                    FillId = 2,
-                    BorderId = 1,
-                    ApplyFill = true,
-                    Alignment = new Alignment() { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center }
-                }, 
-                new CellFormat // 3 vertical header
-                {
-                    FontId = 1,
-                    FillId = 2,
-                    BorderId = 1,
-                    ApplyFill = true,
-                    Alignment = new Alignment() { TextRotation = (UInt32Value)180, Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center }
-                }, 
-                new CellFormat // 4 bold body
-                {
-                    FontId = 2,
-                    FillId = 0,
-                    BorderId = 0,
-                    ApplyBorder = true,
-                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top }
-                }, 
-                new CellFormat // 5 wrap text
-                {
-                    FontId = 0,
-                    FillId = 0,
-                    BorderId = 0,
-                    ApplyBorder = true,
-                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top, WrapText = true }
-                },
-                new CellFormat // 6 Text
-                {
-                    FontId = 0,
-                    FillId = 0,
-                    BorderId = 0,
-                    NumberFormatId = 49, // Text
-                    ApplyNumberFormat = true,
-                    ApplyBorder = true,
-                    Alignment = new Alignment() { Vertical = VerticalAlignmentValues.Top }
-                }
-            );
-
-        Stylesheet styleSheet = new Stylesheet(fonts, fills, borders, cellFormats);
-
-        return styleSheet;
     }
 
     public static string ConvertHtmlToPlainText(string html)

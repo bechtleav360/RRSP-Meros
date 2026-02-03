@@ -6,7 +6,6 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
-import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Protocol from '../Meros.Protocol/Meros.Protocol'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
@@ -16,12 +15,6 @@ export const DomainRiskMixin: Type<DomainRiskMixin> = new Type<DomainRiskMixin>(
 export interface DomainRiskMixin extends Entities.MixinEntity {
   Type: "DomainRiskMixin";
   riskManagement: RiskManagementEmbedded | null;
-}
-
-export const DomainRoleRiskMixin: Type<DomainRoleRiskMixin> = new Type<DomainRoleRiskMixin>("DomainRoleRiskMixin");
-export interface DomainRoleRiskMixin extends Entities.MixinEntity {
-  Type: "DomainRoleRiskMixin";
-  risk: Project.AccessLevel;
 }
 
 export const EscalationLevel: EnumType<EscalationLevel> = new EnumType<EscalationLevel>("EscalationLevel");
@@ -129,7 +122,7 @@ export const RiskEntity: Type<RiskEntity> = new Type<RiskEntity>("Risk");
 export interface RiskEntity extends Entities.Entity {
   Type: "Risk";
   domain: Entities.Lite<Project.IDomainEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  customer: Entities.Lite<Entities.Entity> | null;
   riskLibrary: Entities.Lite<RiskLibraryEntity> | null;
   date: string /*DateOnly*/;
   riskNumber: number | null;
@@ -309,7 +302,7 @@ export const RiskTemplateEntity: Type<RiskTemplateEntity> = new Type<RiskTemplat
 export interface RiskTemplateEntity extends Entities.Entity {
   Type: "RiskTemplate";
   domain: Entities.Lite<Project.IDomainEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  customer: Entities.Lite<Entities.Entity> | null;
   template: Entities.Lite<Word.WordTemplateEntity>;
   onlyPercentTemplate: Entities.Lite<Word.WordTemplateEntity>;
 }

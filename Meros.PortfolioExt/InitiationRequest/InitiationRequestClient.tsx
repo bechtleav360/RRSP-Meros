@@ -22,7 +22,10 @@ export namespace InitiationRequestClient {
   export function start(options: { routes: RouteObject[] }): void {
 
     Navigator.addSettings(new EntitySettings(InitiationRequestGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { modalSize: 'xl' }));
-    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), { modalSize: 'xl' }));
+    Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), {
+      isCreableByFilterProps: props => props.parentDomain == null,
+      modalSize: 'xl'
+    }));
     Navigator.addSettings(new EntitySettings(InitiationRequestPropertyEntity, a => import('./Templates/InitiationRequestProperty')));
     Navigator.addSettings(new EntitySettings(PortfolioEvaluationCriteriaEntity, a => import('./Templates/PortfolioEvaluationCriteria')));
 

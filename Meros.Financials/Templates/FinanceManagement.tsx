@@ -13,6 +13,7 @@ import { DateTime } from 'luxon'
 import './FinanceManagement.css'
 import { Navigator } from '../../../Framework/Signum/React/Navigator';
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { classes } from '../../../Framework/Signum/React/Globals';
 
 export default function FinanceManagement(): React.JSX.Element | string {
   const params = useParams() as { domainKey: string };
@@ -161,7 +162,7 @@ function ProjectRevenue(p: { revenue: RevenueEntity, expenditures: ExpenditureEn
             <div className=''>{getToString(rev.type)}</div>
           </div>
           <div className="col-sm-3">
-            <div className=''>{RevenueStatus.niceToString(rev.status)}</div>
+            <div className={classes(rev.status == 'Inactive' ? 'text-danger' : undefined)}>{RevenueStatus.niceToString(rev.status)}</div>
           </div>
           <div className="col-sm-3">
             {p.editable && <button className='btn btn-sm btn-outline-secondary' style={{ fontSize: 14 }}

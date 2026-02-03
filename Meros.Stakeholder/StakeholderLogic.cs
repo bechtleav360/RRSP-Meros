@@ -36,7 +36,7 @@ public static class StakeholderLogic
     [AutoExpressionField]
     public static bool HasStakeholderAccess(this IDomainEntity domain) => 
         As.Expression(() => StakeholderPermission.AccessToStakeholder.IsAuthorized() || domain.MyMember() != null && 
-            domain.MyMember()!.Role!.InDB(r => r.Mixin<DomainRoleStakeholderMixin>().Stakeholder) != AccessLevel.None);
+            domain.MyMember()!.Role!.Entity.GetAccessLevel(typeof(StakeholderEntity)) != null);
 
     [AutoExpressionField]
     public static IQueryable<StakeholderEntity> Stakeholders(this IDomainEntity e) =>
@@ -49,8 +49,6 @@ public static class StakeholderLogic
 
         foreach (var type in sb.Schema.FindImplementations((StakeholderEntity e) => e.Domain).Types)
             MixinDeclarations.AssertDeclared(type, typeof(DomainStakeholderMixin));
-
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleStakeholderMixin));
 
         getContactTemplate = getContactTemplateConfig;
 
@@ -140,9 +138,11 @@ public static class StakeholderLogic
                 e.Template
             });
 
-        DomainRoleLogic.RegisterDomain<StakeholderEntity>(s => s.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
-        DomainRoleLogic.RegisterDomain<StakeholderLogEntity>(s => s.Stakeholder.Entity.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
-        DomainRoleLogic.RegisterDomain<StakeholderTemplateEntity>(s => s.Domain, dr => dr.Mixin<DomainRoleStakeholderMixin>().Stakeholder);
+        DomainRoleLogic.RegisterModuleName(typeof(StakeholderLogic), () => StakeholderMessage.StakeholderManagement.NiceToString());
+
+        DomainRoleLogic.RegisterDomain<StakeholderEntity>(s => s.Domain);
+        DomainRoleLogic.RegisterDomain<StakeholderLogEntity>(s => s.Stakeholder.Entity.Domain);
+        DomainRoleLogic.RegisterDomain<StakeholderTemplateEntity>(s => s.Domain);
     }
 
 }

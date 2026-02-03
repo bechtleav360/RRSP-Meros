@@ -5,6 +5,7 @@ import { getToString } from '@framework/Signum.Entities';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { MeetingProtocolEntity, ProtocolTemplateEntity } from '../Meros.Protocol';
+import { getTypeInfos } from '@framework/Reflection';
 
 export default function ProtocolTemplate(p: { ctx: TypeContext<ProtocolTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
@@ -12,10 +13,10 @@ export default function ProtocolTemplate(p: { ctx: TypeContext<ProtocolTemplateE
   return (
     <div>
       <EntityLine ctx={ctx.subCtx(w => w.domain)} readOnly />
-      <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
+      {ProtocolTemplateEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(ProtocolTemplateEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0 && <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
         queryName: CustomerEntity,
         filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
-      }}/>
+      }} />}
       <EntityLine ctx={ctx.subCtx(w => w.template)}
         findOptions={{
           queryName: WordTemplateEntity,

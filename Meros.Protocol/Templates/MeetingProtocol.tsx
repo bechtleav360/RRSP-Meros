@@ -24,6 +24,7 @@ import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Autho
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 import { Navigator } from '../../../Framework/Signum/React/Navigator';
 import Member from '../../Meros.Project/Templates/Member';
+import { getTypeInfo, getTypeInfos } from '@framework/Reflection';
 
 
 export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEntity>, initiallyFocused?: Lite<ProtocolPointEntity>, innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
@@ -137,7 +138,7 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
             </div>
           </div>
 
-          {ProjectEntity.isLite(ctx.value.domain) && <EntityCombo ctx={ctx3.subCtx(w => w.customer)} findOptions={{
+          {MeetingProtocolEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(MeetingProtocolEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0 && <EntityCombo ctx={ctx3.subCtx(w => w.customer)} findOptions={{
             queryName: CustomerEntity,
             filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
           }} />}

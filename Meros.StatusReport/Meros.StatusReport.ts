@@ -7,11 +7,10 @@ import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Project from '../Meros.Project/Meros.Project'
-import * as Customers from '../Meros.Project/Customers/Meros.Project.Customers'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Protocol from '../Meros.Protocol/Meros.Protocol'
 import * as Word from '../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Templates from '../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates'
-import * as Protocol from '../Meros.Protocol/Meros.Protocol'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 
@@ -41,7 +40,6 @@ export interface ConsumedTimeStatisticsEmbedded extends Entities.EmbeddedEntity 
 export const DomainRoleStatusReportMixin: Type<DomainRoleStatusReportMixin> = new Type<DomainRoleStatusReportMixin>("DomainRoleStatusReportMixin");
 export interface DomainRoleStatusReportMixin extends Entities.MixinEntity {
   Type: "DomainRoleStatusReportMixin";
-  statusReport: Project.AccessLevel;
   alertForNewChildStatusReport: boolean;
 }
 
@@ -57,7 +55,16 @@ export interface MilestoneEmbedded extends Entities.EmbeddedEntity {
   milestone: string;
   targetDate: string /*DateOnly*/ | null;
   actualDate: string /*DateOnly*/ | null;
+  comment: string | null;
+  priority: MilestonePriority | null;
+  linkedMilestone: Entities.Lite<Protocol.MilestoneEntity> | null;
 }
+
+export const MilestonePriority: EnumType<MilestonePriority> = new EnumType<MilestonePriority>("MilestonePriority");
+export type MilestonePriority =
+  "Low" |
+  "Medium" |
+  "High";
 
 export const NextActivityEmbedded: Type<NextActivityEmbedded> = new Type<NextActivityEmbedded>("NextActivityEmbedded");
 export interface NextActivityEmbedded extends Entities.EmbeddedEntity {
@@ -95,48 +102,15 @@ export interface ProjectProgressStatusEmbedded extends Entities.EmbeddedEntity {
   tempReportingReason: string | null;
 }
 
-export namespace ProjectStatusReportFileType {
-  export const ProjectStatusReport : Files.FileTypeSymbol = registerSymbol("FileType", "ProjectStatusReportFileType.ProjectStatusReport");
+export const ProjectStatusReportEmbedded: Type<ProjectStatusReportEmbedded> = new Type<ProjectStatusReportEmbedded>("ProjectStatusReportEmbedded");
+export interface ProjectStatusReportEmbedded extends Entities.EmbeddedEntity {
+  Type: "ProjectStatusReportEmbedded";
+  projectStatusReport: Entities.Lite<StatusReportEntity>;
+  comment: string | null;
 }
 
-export namespace ProjectStatusReportMessage {
-  export const ProjectStatusOverview: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProjectStatusOverview");
-  export const KeyProjectIndicators: MessageKey = new MessageKey("ProjectStatusReportMessage", "KeyProjectIndicators");
-  export const TopRisksAndIssues: MessageKey = new MessageKey("ProjectStatusReportMessage", "TopRisksAndIssues");
-  export const RecentMilestones: MessageKey = new MessageKey("ProjectStatusReportMessage", "RecentMilestones");
-  export const KeyIndicator: MessageKey = new MessageKey("ProjectStatusReportMessage", "KeyIndicator");
-  export const ImportantActivitiesInTheLastTwoWeeks: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportantActivitiesInTheLastTwoWeeks");
-  export const ImportantActivitiesInTheNextTwoWeeks: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportantActivitiesInTheNextTwoWeeks");
-  export const PendingDecisionsOpenItemsInformation: MessageKey = new MessageKey("ProjectStatusReportMessage", "PendingDecisionsOpenItemsInformation");
-  export const InvalidPresentationFormat: MessageKey = new MessageKey("ProjectStatusReportMessage", "InvalidPresentationFormat");
-  export const AlternativeTextFor0IsNotSet: MessageKey = new MessageKey("ProjectStatusReportMessage", "AlternativeTextFor0IsNotSet");
-  export const ProgressFromLast: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProgressFromLast");
-  export const ReportTemplate: MessageKey = new MessageKey("ProjectStatusReportMessage", "ReportTemplate");
-  export const LastProjectStatusReport: MessageKey = new MessageKey("ProjectStatusReportMessage", "LastProjectStatusReport");
-  export const FirstAssignATemplateToThisProject: MessageKey = new MessageKey("ProjectStatusReportMessage", "FirstAssignATemplateToThisProject");
-  export const NoComment: MessageKey = new MessageKey("ProjectStatusReportMessage", "NoComment");
-  export const Next: MessageKey = new MessageKey("ProjectStatusReportMessage", "Next");
-  export const Previous: MessageKey = new MessageKey("ProjectStatusReportMessage", "Previous");
-  export const ReportDate: MessageKey = new MessageKey("ProjectStatusReportMessage", "ReportDate");
-  export const ImportFromProjectRisks: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportFromProjectRisks");
-  export const ImportFromMilestones: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportFromMilestones");
-  export const ImportFromProtocolPoints: MessageKey = new MessageKey("ProjectStatusReportMessage", "ImportFromProtocolPoints");
-  export const ThereIsNotAnyProjectStatusReportForThisProject: MessageKey = new MessageKey("ProjectStatusReportMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
-  export const PleaseFirstGenerateTheReportFile: MessageKey = new MessageKey("ProjectStatusReportMessage", "PleaseFirstGenerateTheReportFile");
-  export const StatusReportEmailTemplateIsNotConfigured: MessageKey = new MessageKey("ProjectStatusReportMessage", "StatusReportEmailTemplateIsNotConfigured");
-  export const TheStatusReportFileIsNotGenerated: MessageKey = new MessageKey("ProjectStatusReportMessage", "TheStatusReportFileIsNotGenerated");
-  export const StatusReportTemplateNotFound: MessageKey = new MessageKey("ProjectStatusReportMessage", "StatusReportTemplateNotFound");
-  export const NoReportFound: MessageKey = new MessageKey("ProjectStatusReportMessage", "NoReportFound");
-  export const SourceNotUpdated: MessageKey = new MessageKey("ProjectStatusReportMessage", "SourceNotUpdated");
-  export const UpdateInTheFutureAvailable: MessageKey = new MessageKey("ProjectStatusReportMessage", "UpdateInTheFutureAvailable");
-  export const LastReportDate0: MessageKey = new MessageKey("ProjectStatusReportMessage", "LastReportDate0");
-  export const AggregateChildrens: MessageKey = new MessageKey("ProjectStatusReportMessage", "AggregateChildrens");
-  export const Reason: MessageKey = new MessageKey("ProjectStatusReportMessage", "Reason");
-  export const Simple: MessageKey = new MessageKey("ProjectStatusReportMessage", "Simple");
-  export const Full: MessageKey = new MessageKey("ProjectStatusReportMessage", "Full");
-  export const Progress: MessageKey = new MessageKey("ProjectStatusReportMessage", "Progress");
-  export const ProgressFromLastStatusReport: MessageKey = new MessageKey("ProjectStatusReportMessage", "ProgressFromLastStatusReport");
-  export const Budget: MessageKey = new MessageKey("ProjectStatusReportMessage", "Budget");
+export namespace ProjectStatusReportFileType {
+  export const ProjectStatusReport : Files.FileTypeSymbol = registerSymbol("FileType", "ProjectStatusReportFileType.ProjectStatusReport");
 }
 
 export const RiskOrIssueEmbedded: Type<RiskOrIssueEmbedded> = new Type<RiskOrIssueEmbedded>("RiskOrIssueEmbedded");
@@ -172,8 +146,9 @@ export const StatusReportEntity: Type<StatusReportEntity> = new Type<StatusRepor
 export interface StatusReportEntity extends Entities.Entity {
   Type: "StatusReport";
   reportDate: string /*DateOnly*/;
+  isLast: boolean;
   domain: Entities.Lite<Project.IDomainEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  customer: Entities.Lite<Entities.Entity> | null;
   lastOverallProgress: ProjectOverallProgressEmbedded;
   overallProgress: ProjectOverallProgressEmbedded;
   budget: ProjectProgressStatusEmbedded;
@@ -188,10 +163,53 @@ export interface StatusReportEntity extends Entities.Entity {
   recentMilestones: Entities.MList<MilestoneEmbedded>;
   lastImportantActivities: Entities.MList<CompletedActivityEmbedded>;
   nextImportantActivities: Entities.MList<NextActivityEmbedded>;
+  projectStatusReports: Entities.MList<ProjectStatusReportEmbedded>;
   pendingDecisions: Entities.MList<PendingDecisionEmbedded>;
   generatedFile: Files.FilePathEmbedded | null;
   addOrderPositionsToReport: boolean;
   includeNonBillableOrderPositions: boolean;
+}
+
+export namespace StatusReportMessage {
+  export const ProjectStatusOverview: MessageKey = new MessageKey("StatusReportMessage", "ProjectStatusOverview");
+  export const KeyProjectIndicators: MessageKey = new MessageKey("StatusReportMessage", "KeyProjectIndicators");
+  export const TopRisksAndIssues: MessageKey = new MessageKey("StatusReportMessage", "TopRisksAndIssues");
+  export const RecentMilestones: MessageKey = new MessageKey("StatusReportMessage", "RecentMilestones");
+  export const KeyIndicator: MessageKey = new MessageKey("StatusReportMessage", "KeyIndicator");
+  export const ImportantActivitiesInTheLastTwoWeeks: MessageKey = new MessageKey("StatusReportMessage", "ImportantActivitiesInTheLastTwoWeeks");
+  export const ImportantActivitiesInTheNextTwoWeeks: MessageKey = new MessageKey("StatusReportMessage", "ImportantActivitiesInTheNextTwoWeeks");
+  export const PendingDecisionsOpenItemsInformation: MessageKey = new MessageKey("StatusReportMessage", "PendingDecisionsOpenItemsInformation");
+  export const InvalidPresentationFormat: MessageKey = new MessageKey("StatusReportMessage", "InvalidPresentationFormat");
+  export const AlternativeTextFor0IsNotSet: MessageKey = new MessageKey("StatusReportMessage", "AlternativeTextFor0IsNotSet");
+  export const ProgressFromLast: MessageKey = new MessageKey("StatusReportMessage", "ProgressFromLast");
+  export const ReportTemplate: MessageKey = new MessageKey("StatusReportMessage", "ReportTemplate");
+  export const LastStatusReport: MessageKey = new MessageKey("StatusReportMessage", "LastStatusReport");
+  export const FirstAssignATemplateToThisProject: MessageKey = new MessageKey("StatusReportMessage", "FirstAssignATemplateToThisProject");
+  export const NoComment: MessageKey = new MessageKey("StatusReportMessage", "NoComment");
+  export const Next: MessageKey = new MessageKey("StatusReportMessage", "Next");
+  export const Previous: MessageKey = new MessageKey("StatusReportMessage", "Previous");
+  export const ReportDate: MessageKey = new MessageKey("StatusReportMessage", "ReportDate");
+  export const ImportFromProjectRisks: MessageKey = new MessageKey("StatusReportMessage", "ImportFromProjectRisks");
+  export const ImportFromMilestones: MessageKey = new MessageKey("StatusReportMessage", "ImportFromMilestones");
+  export const ImportFromProtocolPoints: MessageKey = new MessageKey("StatusReportMessage", "ImportFromProtocolPoints");
+  export const ThereIsNotAnyProjectStatusReportForThisProject: MessageKey = new MessageKey("StatusReportMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
+  export const PleaseFirstGenerateTheReportFile: MessageKey = new MessageKey("StatusReportMessage", "PleaseFirstGenerateTheReportFile");
+  export const StatusReportEmailTemplateIsNotConfigured: MessageKey = new MessageKey("StatusReportMessage", "StatusReportEmailTemplateIsNotConfigured");
+  export const TheStatusReportFileIsNotGenerated: MessageKey = new MessageKey("StatusReportMessage", "TheStatusReportFileIsNotGenerated");
+  export const StatusReportTemplateNotFound: MessageKey = new MessageKey("StatusReportMessage", "StatusReportTemplateNotFound");
+  export const NoReportFound: MessageKey = new MessageKey("StatusReportMessage", "NoReportFound");
+  export const SourceNotUpdated: MessageKey = new MessageKey("StatusReportMessage", "SourceNotUpdated");
+  export const UpdateInTheFutureAvailable: MessageKey = new MessageKey("StatusReportMessage", "UpdateInTheFutureAvailable");
+  export const LastReportDate0: MessageKey = new MessageKey("StatusReportMessage", "LastReportDate0");
+  export const AggregateChildrens: MessageKey = new MessageKey("StatusReportMessage", "AggregateChildrens");
+  export const Reason: MessageKey = new MessageKey("StatusReportMessage", "Reason");
+  export const Simple: MessageKey = new MessageKey("StatusReportMessage", "Simple");
+  export const Full: MessageKey = new MessageKey("StatusReportMessage", "Full");
+  export const Progress: MessageKey = new MessageKey("StatusReportMessage", "Progress");
+  export const ProgressFromLastStatusReport: MessageKey = new MessageKey("StatusReportMessage", "ProgressFromLastStatusReport");
+  export const Budget: MessageKey = new MessageKey("StatusReportMessage", "Budget");
+  export const UpdateOverallProgress: MessageKey = new MessageKey("StatusReportMessage", "UpdateOverallProgress");
+  export const ExportToExcel: MessageKey = new MessageKey("StatusReportMessage", "ExportToExcel");
 }
 
 export namespace StatusReportOperation {
@@ -199,7 +217,7 @@ export namespace StatusReportOperation {
   export const Clone : Operations.ConstructSymbol_From<StatusReportEntity, StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Clone");
   export const Save : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Save");
   export const RecalculateTimeAndCost : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.RecalculateTimeAndCost");
-  export const Generate : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Generate");
+  export const GenerateFile : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.GenerateFile");
   export const SendEmail : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.SendEmail");
   export const AddStatusReport : Operations.ExecuteSymbol<Protocol.MeetingProtocolEntity> = registerSymbol("Operation", "StatusReportOperation.AddStatusReport");
   export const Delete : Operations.DeleteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Delete");
@@ -209,7 +227,7 @@ export const StatusReportTemplateEntity: Type<StatusReportTemplateEntity> = new 
 export interface StatusReportTemplateEntity extends Entities.Entity {
   Type: "StatusReportTemplate";
   domain: Entities.Lite<Project.ProjectEntity>;
-  customer: Entities.Lite<Customers.CustomerEntity> | null;
+  customer: Entities.Lite<Entities.Entity> | null;
   template: Entities.Lite<Word.WordTemplateEntity>;
 }
 

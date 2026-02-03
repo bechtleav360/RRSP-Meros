@@ -7,9 +7,6 @@
   <Type Name="DomainProtocolMixin">
     <Member Name="EmailTemplate" Description="E-Mail-Vorlage" />
   </Type>
-  <Type Name="DomainRoleProtocolMixin">
-    <Member Name="Protocol" Description="Protokoll" />
-  </Type>
   <Type Name="MeetingProtocolEmailTemplateType" Description="E-Mail-Vorlagentyp für Besprechungsprotokolle">
     <Member Name="External" Description="Extern" />
     <Member Name="Internal" Description="Intern" />
@@ -57,7 +54,15 @@
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Bestellung" />
+    <Member Name="Progress" Description="Fortschritt" />
     <Member Name="TargetDate" Description="Zieldatum" />
+  </Type>
+  <Type Name="MilestoneMessage">
+    <Member Name="AccomplishedMilestones" Description="Erreichte Meilensteine" />
+    <Member Name="AllAccomplishedMilestones" Description="Alle erreichten Meilensteine" />
+    <Member Name="AllMilestonesProgress" Description="Gesamtfortschritt aller Meilensteine" />
+    <Member Name="MilestonesProgress" Description="Fortschritt der Meilensteine" />
+    <Member Name="ProgressIsReferencingTheAssociatedMilestones" Description="Fortschritt wird aus den verknüpften Meilensteinen ausgelesen" />
   </Type>
   <Type Name="MilestoneOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -69,7 +74,7 @@
     <Member Name="State" Description="Status" />
   </Type>
   <Type Name="ParticupantState" Description="Particupantstatus">
-    <Member Name="Notified" Description="Verteiler" />
+    <Member Name="Notified" Description="abwesend" />
     <Member Name="Present" Description="Anwesend" />
   </Type>
   <Type Name="ProjectCompanyEntity" Description="Projektgesellschaft">

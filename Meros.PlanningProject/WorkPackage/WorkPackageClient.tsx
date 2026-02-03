@@ -8,9 +8,11 @@ import { Finder } from '@framework/Finder';
 import { ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import * as AppContext from "@framework/AppContext"
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { SearchControl } from '../../../Framework/Signum/React/Search';
 
 export namespace WorkPackageClient {
-  
+
   export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/projectPlanner/:projectKey/:projectPlanId?", element: <ImportComponent onImport={() => import("./Templates/ProjectPlannerPage")} /> });
@@ -38,9 +40,9 @@ export namespace WorkPackageClient {
     }));
 
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.CreateSibling, { isVisible: e => false }));
-    Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.UpdateManualByEffort, { isVisible: e => false}));
+    Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.UpdateManualByEffort, { isVisible: e => false }));
     Operations.addSettings(new EntityOperationSettings(ProjectWorkPackageOperation.Move, { isVisible: e => false }));
-    
+
     Finder.addSettings({
       queryName: ProjectPlanEntity,
       formatters: {
@@ -51,6 +53,25 @@ export namespace WorkPackageClient {
           );
         }, true)
       },
+    });
+
+    Navigator.getSettings(MilestoneEntity)!.overrideView(vr => {
+      if (vr.ctx.value.isNew)
+        return;
+      vr.insertAfterLine(m => m.description, ctx => [
+        <div className='mt-2' >
+          <SearchControl
+            showTitle='h5'
+            create={false}
+            showHeader={false}
+            hideFullScreenButton
+            showFooter={false}
+            findOptions={{
+              queryName: ProjectWorkPackageEntity,
+              filterOptions: [{ token: ProjectWorkPackageEntity.token(wp => wp.entity.milestone), value: ctx.value, frozen: true }]
+            }}
+          />
+        </div>]);
     });
   }
 
@@ -63,12 +84,6 @@ export namespace WorkPackageClient {
     export function importFromExcel(model: WorkPackageImportModel): Promise<WorkPackageImportResultModel> {
       return ajaxPost({ url: `/api/wp/importFromExcel` }, model);
     }
-  }
-
-  export interface JiraField{
-    id: string;
-    name: string;
-    custom: boolean;
   }
 }
 

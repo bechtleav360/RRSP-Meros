@@ -76,7 +76,8 @@ public enum PSCMessage
     [Description("Id {0} in following rows is repeated. {1} ")]
     Id0InFollowingRowsIsRepeated1,
     Expand,
-    Collapse
+    Collapse,
+    MasterData
 }
 
 public class PSCConnection
@@ -128,23 +129,4 @@ public enum PSCMoveTo
     Before,
     After,
 }
-public class DomainRolePlanningMixin : MixinEntity
-{
-    DomainRolePlanningMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
 
-    public AccessLevel Planning { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Planning) && Planning != AccessLevel.None)
-            return dr.CompatibleWith(pi, (GoalEntity g) => g.Domain);
-
-        return base.PropertyValidation(pi);
-    }
-
-}

@@ -64,6 +64,7 @@ export function WizardHeader(p: {
               p.currentIndex > index ? "completed" : null,
             !clickable && "non-clickable"
           )}
+          tabIndex={clickable ? 0 : -1}
           aria-current={p.currentIndex === index ? "step" : undefined}
           aria-label={`${index + 1} ${step}`}
           onClick={() => p.onStepClick?.(index)}>

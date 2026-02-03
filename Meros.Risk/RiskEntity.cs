@@ -10,7 +10,7 @@ public class RiskEntity : Entity
 {
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<CustomerEntity>? Customer { get; set; }
+    public Lite<Entity>? Customer { get; set; }
 
     public Lite<RiskLibraryEntity>? RiskLibrary { get; set; }
 
@@ -314,24 +314,4 @@ public enum RiskOrigin
 {
     Internal,
     External
-}
-
-public class DomainRoleRiskMixin : MixinEntity
-{
-    DomainRoleRiskMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel Risk { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Risk) && Risk != AccessLevel.None)
-            return dr.CompatibleWith(pi, (RiskEntity r) => r.Domain);
-
-        return base.PropertyValidation(pi);
-    }
 }

@@ -213,23 +213,3 @@ public static class StakeholderTemplateOperation
     public static readonly ExecuteSymbol<StakeholderTemplateEntity> Save;
     public static readonly DeleteSymbol<StakeholderTemplateEntity> Delete;
 }
-
-public class DomainRoleStakeholderMixin : MixinEntity
-{
-    DomainRoleStakeholderMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel Stakeholder { get; set; }
-    
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Stakeholder) && Stakeholder != AccessLevel.None)
-            return dr.CompatibleWith(pi, (StakeholderEntity r) => r.Domain);
-
-        return base.PropertyValidation(pi);
-    }
-}
