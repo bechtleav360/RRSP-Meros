@@ -2,18 +2,20 @@ import { DateTime } from 'luxon'
 import * as React from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { TypeContext, EntityLine, DateTimeLine } from '@framework/Lines'
-import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { TypeContext, EntityLine, DateTimeLine,EnumLine } from '@framework/Lines'
+import { useAPI,
+useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { newLite } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import * as AppContext from '@framework/AppContext'
-import { UserPlanningModel,UserPlanningRequest, ResourcePlanMessage } from './Meros.PlanningWork.DayPlan'
+import { PlanningColorBy,
+UserPlanningModel,UserPlanningRequest, ResourcePlanMessage } from './Meros.PlanningWork.DayPlan'
 import { DayPlanClient } from './DayPlanClient'
 import "./DayPlan.css"
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
-import { Lite, toLite } from '@framework/Signum.Entities';
+import { Lite, liteKey, toLite } from '@framework/Signum.Entities';
 import { UserPlanningCalendar } from './UserPlanningCalendar';
 import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
 import { UserContractEntity, UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
@@ -22,6 +24,7 @@ import { IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
 import { nextStart, previousStart, nextEnd, previousEnd } from './WorkLoadPage';
 import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import { OrderPositionTypeLegend, DomainLegend, DomainWithHours } from './Legends';
 
 export default function UserPlanningPage(): React.JSX.Element {
   const params = useParams() as { userId?: string };
@@ -32,14 +35,18 @@ export default function UserPlanningPage(): React.JSX.Element {
 
     const startDate = searchParams.get('startDate') ?? DateTime.now().startOf("month").toISODate()!;
     const endDate = searchParams.get('endDate') ?? DateTime.fromISO(startDate).plus({ "month": 1 }).endOf("month").toISODate()!;
+    const colorBy = searchParams.get('colorBy') as PlanningColorBy | undefined;
     const userLite = params.userId ? newLite(UserEntity, params.userId) : toLite(AuthClient.currentUser());
 
     return UserPlanningModel.New({
       user: userLite,
       startDate: startDate,
       endDate: endDate,
+      colorBy: "Project"
     });
   }, [params.userId, searchParams]);
+
+  
 
   const selectedMin = searchParams.get('selectedMin');
   const selectedMax = searchParams.get('selectedMax');
@@ -72,6 +79,31 @@ export default function UserPlanningPage(): React.JSX.Element {
     [model.user, model.startDate, model.endDate],
     { avoidReset: true }
   );
+
+  const allDomains = dayPlans?.flatMap(a => a.domainPlans.map(dp => dp.element.domain)).distinctBy(a => liteKey(a));
+  const allDomainsKey = allDomains?.groupBy(a => a.EntityType).orderBy(a => a.key).map(gr => gr.key + ":" + gr.elements.orderBy(a => a.id).map(a => a.id).join(",")).join("\n");
+
+  const typicalOrderTypes = useAPI(() => DayPlanClient.getTypicalOrderTypes(allDomains ?? []), [allDomainsKey]);
+
+  // Calculate total hours per domain for legend
+  const domainsWithHours = React.useMemo<DomainWithHours[] | null>(() => {
+    if (!dayPlans)
+      return null;
+
+    const hoursMap = new Map<string, number>();
+
+    dayPlans.forEach(dayPlan => {
+      dayPlan.domainPlans.forEach(dp => {
+        const key = liteKey(dp.element.domain);
+        hoursMap.set(key, (hoursMap.get(key) ?? 0) + dp.element.time);
+      });
+    });
+
+    return allDomains?.map(domain => ({
+      domain: domain,
+      totalHours: hoursMap.get(liteKey(domain)) ?? 0
+    })) ?? [];
+  }, [dayPlans, allDomains]);
 
   const days = React.useMemo(() => {
     const result: string[] = [];
@@ -174,7 +206,9 @@ export default function UserPlanningPage(): React.JSX.Element {
             selectedDates={selectedDates}
             dayPlansByDate={dayPlansByDate}
             user={model.user}
+            colorBy={model.colorBy}
             onDayPlansUpdated={reloadDayPlans}
+            typicalOrderTypes={typicalOrderTypes}
           />
         </div>
 
@@ -188,7 +222,10 @@ export default function UserPlanningPage(): React.JSX.Element {
                    <span className="text-success">{UserContractEntity.nicePropertyName(wlm => wlm.averageWorkDay)}: {availableTime}{UserContractEntity.memberInfo(wlm => wlm.averageWorkDay).unit}s</span>
               } />
             </div>
-            <div className="col-sm-4">
+            <div className="col-sm-2">
+              <EnumLine ctx={ctx.subCtx(m => m.colorBy)} onChange={forceUpdate}  />
+            </div>
+            <div className="col-sm-3">
               <div className="d-flex align-items-end">
                 <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={() => { ctx.value.startDate = previousStart(ctx.value.startDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
                   <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
@@ -202,7 +239,7 @@ export default function UserPlanningPage(): React.JSX.Element {
               </div>
             </div>
 
-            <div className="col-sm-4">
+            <div className="col-sm-3">
               <div className="d-flex align-items-end">
                 <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={() => { ctx.value.endDate = previousEnd(ctx.value.endDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
                   <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
@@ -222,11 +259,16 @@ export default function UserPlanningPage(): React.JSX.Element {
             <UserPlanningCalendar 
               startDate={model.startDate}
               endDate={model.endDate}
+              colorBy={model.colorBy}
+              typicalOrderTypes={typicalOrderTypes}
               dayPlansByDate={dayPlansByDate}
               selectedDates={selectedDates}
               setSelectedDates={setSelectedDates}
             />
           )}
+
+          {model.colorBy === 'TypicalOrderType' && <OrderPositionTypeLegend />}
+          {model.colorBy === 'Project' && domainsWithHours && <DomainLegend domains={domainsWithHours} />}
         </div>
       </div>
     </div>
@@ -271,5 +313,21 @@ export namespace Options {
     }
 
     return color;
+  }
+
+  const domainColorIndexCache = new Map<string, number>();
+
+  export function getDomainColorIndex(u: Lite<IDomainEntity>): number {
+    const liteKey = u.EntityType + ";" + u.id;
+    
+    // Check cache first
+    let index = domainColorIndexCache.get(liteKey);
+    if (index === undefined) {
+      const hash = hashLiteKey(liteKey);
+      index = hash % projectColors.length;
+      domainColorIndexCache.set(liteKey, index);
+    }
+
+    return index;
   }
 }

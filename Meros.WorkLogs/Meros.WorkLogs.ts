@@ -111,6 +111,7 @@ export interface DomainWorkLogMixin extends Entities.MixinEntity {
   workLogCommentMandatory: boolean;
   alignNewWorklogsToSlotsOf15Mins: boolean;
   allowCreateWorkLogOnClosedTask: boolean;
+  typicalOrderType: Orders.OrderPositionType;
 }
 
 export const OulookEventInfoEmbedded: Type<OulookEventInfoEmbedded> = new Type<OulookEventInfoEmbedded>("OulookEventInfoEmbedded");

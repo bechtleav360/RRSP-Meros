@@ -1,9 +1,11 @@
 import * as React from 'react';
 import { DateTime } from 'luxon';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
-import { DayPlanEntity,UserPlanMessage } from './Meros.PlanningWork.DayPlan';
+import { DayPlanEntity,PlanningColorBy,UserPlanMessage } from './Meros.PlanningWork.DayPlan';
 import { Options } from './UserPlanningPage';
 import { getToString, Lite, liteKey } from '@framework/Signum.Entities';
+import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import { getOrderPositionTypeToColor } from '../../Meros.WorkLogs/WorkLogsClient';
 
 export interface PlanningData {
   totalAvailableTime: number;
@@ -11,10 +13,13 @@ export interface PlanningData {
   totalOpenForWork: number;
   totalRemaining: number;
   totalAbsence: number;
-  domainEntries: {
+  domainEntries: PlanningDomainEntry[];
+}
+
+export interface PlanningDomainEntry {
     domain: Lite<IDomainEntity>;
+    typicalOrderType?: OrderPositionType;
     totalTime: number;
-  }[];
 }
 
 export function getEffectiveAvailableTime(d: DayPlanEntity) {
@@ -44,17 +49,20 @@ export function isWeekendOrHoliday(dp: DayPlanEntity): boolean {
   return dayOfWeek === 6 || dayOfWeek === 7;
 }
 
-export function createPlanningDataFromArray(dayPlans: DayPlanEntity[]): PlanningData {
+export function createPlanningDataFromArray(dayPlans: DayPlanEntity[], typicalOrderTypes: Record<string, OrderPositionType> | undefined): PlanningData {
+
   const totalAvailableTime = dayPlans.sum(dp => dp.availableTime ?? 0);
   const totalWeekendOrHolidays = dayPlans.filter(a => isWeekendOrHoliday(a)).sum(a => a.availableTime ?? 0);
   const totalOpenForWork = dayPlans.sum(dp => dp.openForWorkTime ?? 0);
   const totalRemaining = dayPlans.sum(dp => dp.remainingTime ?? 0);
   const totalAbsence = dayPlans.sum(dp => getTotalAbsence(dp));
+
   const domainEntries = dayPlans.flatMap(a => a.domainPlans).map(mle => mle.element)
     .groupBy(entity => entity.domain, d => liteKey(d))
     .orderBy(gr => liteKey(gr.key))
-    .map(gr => ({
+    .map<PlanningDomainEntry>(gr => ({
       domain: gr.key,
+      typicalOrderType: typicalOrderTypes?.[liteKey(gr.key)],
       totalTime: gr.elements.sum(e => e.time)
     }));
 
@@ -68,7 +76,7 @@ export function createPlanningDataFromArray(dayPlans: DayPlanEntity[]): Planning
   };
 }
 
-export function createPlanningDataFromSingle(dayPlan: DayPlanEntity): PlanningData {
+export function createPlanningDataFromSingle(dayPlan: DayPlanEntity, typicalOrderTypes: Record<string, OrderPositionType> | undefined): PlanningData {
   const totalAvailableTime = dayPlan.availableTime;
   const totalWeekendOrHolidays = isWeekendOrHoliday(dayPlan) ? (dayPlan.availableTime ?? 0) : 0;
   const totalOpenForWork = dayPlan.openForWorkTime ?? 0;
@@ -77,8 +85,9 @@ export function createPlanningDataFromSingle(dayPlan: DayPlanEntity): PlanningDa
 
   const domainEntries = dayPlan.domainPlans.map(mle => mle.element)
     .orderBy(entry => liteKey(entry.domain))
-    .map(entry => ({
+    .map<PlanningDomainEntry>(entry => ({
       domain: entry.domain,
+      typicalOrderType: typicalOrderTypes?.[liteKey(entry.domain)],
       totalTime: entry.time
     }));
 
@@ -94,7 +103,10 @@ export function createPlanningDataFromSingle(dayPlan: DayPlanEntity): PlanningDa
 
 
 
-export function PlanningBar({ data }: { data: PlanningData; }): React.JSX.Element {
+export function PlanningBar({ data, colorBy }: { 
+  data: PlanningData; 
+  colorBy: PlanningColorBy;
+}): React.JSX.Element {
   const { totalAvailableTime, totalOpenForWork, totalRemaining, totalAbsence, totalWeekendOrHolidays, domainEntries } = data;
   
   if (totalAvailableTime === 0) {
@@ -106,7 +118,9 @@ export function PlanningBar({ data }: { data: PlanningData; }): React.JSX.Elemen
       {/* Domain plans */}
       {domainEntries.map(entry => {
         const percentage = (entry.totalTime / totalAvailableTime) * 100;
-        const color = Options.getDomainColor(entry.domain);
+        const color = colorBy == "Project" ? Options.getDomainColor(entry.domain) : 
+          getOrderPositionTypeToColor(entry.typicalOrderType);
+
         return (
           <div
             key={entry.domain.EntityType + ";" + entry.domain.id}
@@ -116,7 +130,7 @@ export function PlanningBar({ data }: { data: PlanningData; }): React.JSX.Elemen
               width: `${percentage}%`,
               background: color
             }}
-            title={`${getToString(entry.domain)}: ${entry.totalTime.toFixed(2)}h`}
+            title={`${getToString(entry.domain)} (${entry.typicalOrderType == null ? "?" : OrderPositionType.niceToString(entry.typicalOrderType)}): ${entry.totalTime.toFixed(2)}h`}
           />
         );
       })}

@@ -226,7 +226,7 @@ export namespace WorkLogsClient {
           return cell == undefined ? "" :
             cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
 
-              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? billableLeftColor : undefined }}>
+              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? getOrderPositionTypeToColor("Billable") : undefined }}>
                 {numberFormat.format(cell) + "\u00a0" + qt.unit}
               </span>;
 
@@ -260,7 +260,7 @@ export namespace WorkLogsClient {
           return cell == undefined ? "" :
             cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
 
-              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? IBOFLeftColor : undefined }}>
+              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? getOrderPositionTypeToColor("IBOF") : undefined }}>
                 {numberFormat.format(cell) + "\u00a0" + qt.unit}
               </span>;
 
@@ -294,7 +294,7 @@ export namespace WorkLogsClient {
           return cell == undefined ? "" :
             cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
 
-              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? microMacroLeftColor : undefined }}>
+              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? getOrderPositionTypeToColor("MicroMacro") : undefined }}>
                 {numberFormat.format(cell) + "\u00a0" + qt.unit}
               </span>;
 
@@ -372,7 +372,7 @@ export namespace WorkLogsClient {
       name: "BillableHoursDuration",
       isApplicable: qt => qt.fullKey.endsWith("BillableTime"),
       formatter: qt => {
-        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: billableLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: getOrderPositionTypeToColor("Billable") }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
       }
     });
 
@@ -380,7 +380,7 @@ export namespace WorkLogsClient {
       name: "MicroMacroHoursDuration",
       isApplicable: qt => qt.fullKey.endsWith("MicroMacroTime"),
       formatter: qt => {
-        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: microMacroLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: getOrderPositionTypeToColor("MicroMacro") }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
       }
     });
 
@@ -388,7 +388,7 @@ export namespace WorkLogsClient {
       name: "IBOFHoursDuration",
       isApplicable: qt => qt.fullKey.endsWith("IBOFTime"),
       formatter: qt => {
-        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: IBOFLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: getOrderPositionTypeToColor("IBOF") }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
       }
     });
 
@@ -945,17 +945,16 @@ export namespace WorkLogsClient {
 
 }
 
-export const billableLeftColor = "forestgreen";
-export const IBOFLeftColor = "#ae00ff";
-export const microMacroLeftColor = "#39cbcb";
-export const notBillableLeftColor = "#2780e3";
+const orderPositionTypeColors: Record<OrderPositionType, string> = {
+  "Billable": "forestgreen",
+  "IBOF": "#ae00ff",
+  "MicroMacro": "#39cbcb",
+  "NotBillable": "#2780e3",
+  "Presale": "rgb(194 250 111)",
+};
 
-export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#ae00ff" | "#39cbcb" | "#2780e3" | undefined {
-  return type == null ? undefined :
-    type == OrderPositionType.value('Billable') ? billableLeftColor :
-      type == OrderPositionType.value('IBOF') ? IBOFLeftColor :
-        type == OrderPositionType.value('MicroMacro') ? microMacroLeftColor :
-          type == OrderPositionType.value('NotBillable') ? notBillableLeftColor : undefined;
+export function getOrderPositionTypeToColor(type?: OrderPositionType): string | undefined {
+  return type == null ? undefined : orderPositionTypeColors[type];
 }
 
 export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, user: Lite<UserEntity>, setRefreshCount: () => void, refreshCount?: number; extraHelpText?: React.ReactNode }): React.JSX.Element {

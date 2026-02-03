@@ -3,9 +3,10 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { classes } from '@framework/Globals'
 import "./DayPlan.css"
-import { DayPlanEntity, ResourcePlanMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
+import { DayPlanEntity, PlanningColorBy, ResourcePlanMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
 import { PlanningBar, createPlanningDataFromSingle } from './PlanningBar';
 import { toNumberFormat } from '@framework/Reflection'
+import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 
 interface UserPlanningCalendarProps {
   startDate: string;
@@ -13,6 +14,8 @@ interface UserPlanningCalendarProps {
   dayPlansByDate: { [date: string]: DayPlanEntity } | null;
   selectedDates: Set<string>;
   setSelectedDates: (dates: Set<string>) => void;
+  colorBy: PlanningColorBy;
+  typicalOrderTypes: Record<string, OrderPositionType> | undefined;
 }
 
 type DragState = {
@@ -26,7 +29,9 @@ export function UserPlanningCalendar({
   endDate, 
   dayPlansByDate,
   selectedDates,
-  setSelectedDates
+  setSelectedDates,
+  typicalOrderTypes,
+  colorBy,
 }: UserPlanningCalendarProps): React.JSX.Element {
   const start = DateTime.fromISO(startDate);
   const weeks = getWeeks(start, DateTime.fromISO(endDate));
@@ -224,7 +229,7 @@ export function UserPlanningCalendar({
                       {date && (
                         <div className="">
                           <div className="fw-bold">{DateTime.fromISO(date).day} {dayPlan && !dayPlan.isNew && "*"} {dayPlan && dayPlan.remainingTime < 0 && <span title={UserPlanMessage.Overtime.niceToString()} className="text-danger float-end">+{numberFormatter.format(-dayPlan!.remainingTime)}h</span>} </div>
-                          {dayPlan && <PlanningBar data={createPlanningDataFromSingle(dayPlan)}/>}
+                          {dayPlan && <PlanningBar data={createPlanningDataFromSingle(dayPlan, typicalOrderTypes)} colorBy={colorBy}/>}
                         </div>
                       )}
                     </td>

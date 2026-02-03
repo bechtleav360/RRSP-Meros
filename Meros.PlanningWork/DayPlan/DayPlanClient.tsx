@@ -3,13 +3,15 @@ import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent
 import { ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
 import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
 import { DayPlanEntity, UserPlanningRequest, OverviewPlanRequest } from './Meros.PlanningWork.DayPlan';
-import { MemberEntity, IDomainEntity } from '../../Meros.Project/Meros.Project';
+import { MemberEntity, IDomainEntity,ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { Lite, liteKey } from '@framework/Signum.Entities';
 import { BaseClient } from '../../Meros.PlanningProject/Base/BaseClient';
 import { Finder } from '@framework/Finder';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
-import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
+import { DomainWorkLogMixin,
+UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
 import { QueryString } from '@framework/QueryString';
+import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 
 
 export namespace DayPlanClient {
@@ -60,6 +62,44 @@ export namespace DayPlanClient {
       });
   }
 
+  const typicalOrderTypeCache: Record<string, OrderPositionType> = {};
+
+  export async function getTypicalOrderTypes(domains: Lite<IDomainEntity>[]): Promise<Record<string, OrderPositionType>> {
+    if (domains.length === 0)
+      return {};
+
+    // Filter out domains that are already in cache
+    const uncachedDomains = domains.filter(d => !(liteKey(d) in typicalOrderTypeCache));
+
+    // If all domains are cached, return from cache
+    if (uncachedDomains.length === 0) {
+      return domains.toObject(d => liteKey(d), d => typicalOrderTypeCache[liteKey(d)]);
+    }
+
+    // Query only uncached domains
+    const list = uncachedDomains.groupBy(a => a.EntityType).map(gr =>
+      Finder.getResultTableTyped({
+        queryName: gr.key,
+        filterOptions: [
+          { token: "Entity", operation: 'IsIn', value: gr.elements },
+        ],
+      },
+        {
+          domain: "Entity",
+          typicalOrderType: ProjectEntity.token(a => a.entity).mixin(DomainWorkLogMixin).append(a => a.typicalOrderType)
+        }));
+
+    const results = await Promise.all(list).then(results => results.flat());
+
+    // Update cache with new results
+    results.forEach(r => {
+      typicalOrderTypeCache[liteKey(r.domain as Lite<IDomainEntity>)] = r.typicalOrderType;
+    });
+
+    // Return combined results from cache
+    return domains.toObject(d => liteKey(d), d => typicalOrderTypeCache[liteKey(d)]);
+  }
+
   export namespace API {
 
     export function syncOutlookVacations(token: string): Promise<string | null> {
@@ -86,8 +126,13 @@ interface SavePlansUserRequest {
 }
 
 export interface OverviewPlanResponse {
-  domains: Lite<IDomainEntity>[];
+  domains: DomainWithType[];
   plans: UserPlanningResponse[];
+}
+
+export interface DomainWithType {
+  domain: Lite<IDomainEntity>;
+  typicalOrderType: OrderPositionType;
 }
 
 export interface UserPlanningResponse {

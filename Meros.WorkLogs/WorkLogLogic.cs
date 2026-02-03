@@ -163,6 +163,7 @@ public static class WorkLogLogic
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory).ForceIsAllowed = () => null;
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AlignNewWorklogsToSlotsOf15Mins);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().TypicalOrderType);
 
         getWarningConfig = getDisplayWarningConfig;
 

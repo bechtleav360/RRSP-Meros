@@ -485,4 +485,6 @@ public class DomainWorkLogMixin : MixinEntity
     public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }
 
     public bool AllowCreateWorkLogOnClosedTask { get; set; }
+
+    public OrderPositionType TypicalOrderType { get; set; }
 }

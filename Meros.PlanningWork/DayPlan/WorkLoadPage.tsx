@@ -25,8 +25,10 @@ import { getUserInitials } from '@extensions/Signum.Authorization/Templates/User
 import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
 import { DayPlanEntity, OverviewPlanRequest, OverviewViewType, ResourcePlanMessage, UserPlanMessage, UserWorkLoadModel } from './Meros.PlanningWork.DayPlan'
-import { DayPlanClient, OverviewPlanResponse, TimeResponse, UserPlanningResponse } from './DayPlanClient';
-import { PlanningBar,PlanningData } from './PlanningBar';
+import { DayPlanClient, DomainWithType, OverviewPlanResponse, TimeResponse, UserPlanningResponse } from './DayPlanClient';
+import { PlanningBar, PlanningData,PlanningDomainEntry } from './PlanningBar';
+import { OrderPositionTypeLegend, DomainLegend, DomainWithHours } from './Legends';
+import { Options } from './UserPlanningPage';
 
 
 export default function WorkLoadPage(): React.JSX.Element {
@@ -78,6 +80,24 @@ export default function WorkLoadPage(): React.JSX.Element {
     viewType: model.viewType,
   })), [model.startDate, model.endDate, model.userOrGroup, model.viewType], { avoidReset: true });
 
+  // Calculate total hours per domain for legend
+  const domainsWithHours = React.useMemo<DomainWithHours[] | null>(() => {
+    if (!overview)
+      return null;
+
+    const hoursMap = overview.plans
+      .flatMap(plan => Object.values(plan.times))
+      .flatMap(a => Object.entries(a.domainTimes ?? {}))
+      .groupBy(([key, value]) => key, k => k, ([key, value]) => value)
+      .toMap(a => a.key, a => a.elements.sum());
+
+    return overview.domains
+      .map(dt => ({
+        domain: dt.domain,
+        totalHours: hoursMap.get(liteKey(dt.domain)) ?? 0
+      }));
+  }, [overview]);
+
   function arrowStyle(): React.CSSProperties {
     return {
       marginLeft: "5px",
@@ -105,7 +125,8 @@ export default function WorkLoadPage(): React.JSX.Element {
             forceUpdate();
           }} />
         </div>
-        <div className="col-sm-1">
+        <div className="col-sm-2">
+          <EnumLine ctx={ctx.subCtx(m => m.colorBy)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
@@ -137,6 +158,9 @@ export default function WorkLoadPage(): React.JSX.Element {
         users={users}
         holidays={holidays}
       />}
+
+      {model.colorBy === 'TypicalOrderType' && <OrderPositionTypeLegend />}
+      {model.colorBy === 'Project' && domainsWithHours && <DomainLegend domains={domainsWithHours} />}
     </div>
   );
 }
@@ -186,10 +210,10 @@ function WorkLoad(p: {
 
   const userPlans = p.overview?.plans.toMap(a => liteKey(a.user));
 
-  const domains = p.overview?.domains.toMap(a => liteKey(a));
+  const domains = p.overview?.domains.toMap(a => liteKey(a.domain));
 
   return (
-    <div className={classes("mt-3")} style={{ maxHeight: '75vh', overflow: 'auto' }} >
+    <div className={classes("mt-3")} style={{ maxHeight: '75vh', overflow: 'auto', width: 'fit-content' }} >
       {ranges && ranges.length > 0 &&
         <AccessibleTable
           aria-label={UserWorkLoadModel.niceName()}
@@ -239,7 +263,13 @@ function WorkLoad(p: {
   );
 }
 
-function RenderPlannedPercent( p : {userInfo: UserInfo, model: UserWorkLoadModel, ranges: PlanRange[], userPlan: UserPlanningResponse | undefined | null, domains: Map<string, Lite<IDomainEntity>> | undefined }) : React.ReactNode {
+function RenderPlannedPercent( p : {
+  userInfo: UserInfo, 
+  model: UserWorkLoadModel,
+  ranges: PlanRange[], 
+  userPlan: UserPlanningResponse | undefined | null,
+  domains: Map<string, DomainWithType> | undefined
+}): React.ReactNode {
 
   return (
       <AccessibleRow key={p.userInfo.user.id} >
@@ -265,7 +295,10 @@ function RenderPlannedPercent( p : {userInfo: UserInfo, model: UserWorkLoadModel
                     }}
                     style={{ cursor: 'pointer' }}
                   >
-                    <PlanningBar data={getPlanningDataFromPlanRange(range, p.userInfo.averageWorkDay, p.userPlan?.times[range.key] ?? null, p.domains)} />
+                    <PlanningBar 
+                      data={getPlanningDataFromPlanRange(range, p.userInfo.averageWorkDay, p.userPlan?.times[range.key] ?? null, p.domains)} 
+                      colorBy={p.model.colorBy}
+                    />
                   </div>
                 )}
               </td>);
@@ -274,7 +307,7 @@ function RenderPlannedPercent( p : {userInfo: UserInfo, model: UserWorkLoadModel
     );
 }
 
-function getPlanningDataFromPlanRange(range: PlanRange, averageWorkDay: number, timeResponse: TimeResponse | null, domains: Map<string, Lite<IDomainEntity>>) : PlanningData {
+function getPlanningDataFromPlanRange(range: PlanRange, averageWorkDay: number, timeResponse: TimeResponse | null, domains: Map<string, DomainWithType>) : PlanningData {
 
   const totalAvailableTime = averageWorkDay * range.workingDays;
   const totalHolidaysOrWeekends = 0; // averageWorkDay * range.days.length - range.workingDays;
@@ -291,10 +324,14 @@ function getPlanningDataFromPlanRange(range: PlanRange, averageWorkDay: number, 
   }
 
 
-  var domainEntries = Dic.map(timeResponse.domainTimes ?? {}, (key, value) => ({
-    domain: domains.get(key)!,
-    totalTime: value
-  }));
+  var domainEntries = Dic.map(timeResponse.domainTimes ?? {}, (key, value) => { 
+    var dt = domains.get(key)!;
+    return softCast<PlanningDomainEntry>({
+      domain: dt.domain,
+      typicalOrderType: dt.typicalOrderType,
+      totalTime: value
+    });
+  });
 
   const totalAbsence = (timeResponse.otherAbsenceTime ?? 0) - (timeResponse.outlookAbsenceTime ?? 0);
   const openForWorkTime = timeResponse.openForWorkTime ?? 0;
@@ -344,6 +381,7 @@ function getModelFromSearch(search: string): UserWorkLoadModel {
     endDate: p.endDate ?? DateTime.now().endOf("month").toISODate()!,
     viewType: OverviewViewType.isDefined(p.viewType) ? viewType as OverviewViewType : "Monthly",
     userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : null,
+    colorBy: "Project",
   });
 
   return model;

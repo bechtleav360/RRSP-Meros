@@ -10,7 +10,7 @@ import {
   getToString,
   liteKey, Lite, EntityControlMessage, OperationMessage, is, newMListElement
 } from '@framework/Signum.Entities';
-import { DayPlanEntity, DomainPlanEmbedded, NewUserPlanningModel, ResourcePlanMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
+import { DayPlanEntity, DomainPlanEmbedded, NewUserPlanningModel, PlanningColorBy, ResourcePlanMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
 import { UserEntity, UserMessage } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { DayPlanClient } from './DayPlanClient';
 import { Button } from 'react-bootstrap';
@@ -29,15 +29,19 @@ import { useForceUpdate } from '@framework/Hooks';
 import { DomainTaskMixin } from '../../Meros.Tasks/Meros.Tasks';
 import AutoLineModal from '@framework/AutoLineModal';
 import { toNumberFormat } from '@framework/Reflection';
+import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import { getOrderPositionTypeToColor } from '../../Meros.WorkLogs/WorkLogsClient';
 
 interface SelectedDaysSummaryProps {
   selectedDates: Set<string>;
   dayPlansByDate: { [date: string]: DayPlanEntity } | null;
+  colorBy: PlanningColorBy;
+  typicalOrderTypes: Record<string, OrderPositionType> | undefined;
   user: Lite<UserEntity> | null;
   onDayPlansUpdated: () => void;
 }
 
-export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDayPlansUpdated }: SelectedDaysSummaryProps): React.JSX.Element {
+export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDayPlansUpdated, typicalOrderTypes, colorBy }: SelectedDaysSummaryProps): React.JSX.Element {
 
   const [withOvertime, setWithOvertime] = React.useState<boolean>(false);
 
@@ -57,7 +61,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
 
   const selectedPlanningData = React.useMemo(() => {
     if (!selectedDayPlans || selectedDayPlans.length === 0) return null;
-    return createPlanningDataFromArray(selectedDayPlans);
+    return createPlanningDataFromArray(selectedDayPlans, typicalOrderTypes);
   }, [selectedDayPlans]);
 
   const fullyBooked = selectedDayPlans && selectedDayPlans?.length > 0 && selectedDayPlans.every(a => !a.remainingTime && !a.openForWorkTime);
@@ -392,10 +396,15 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
 
       {selectedPlanningData && (
         <div className="mb-3">
-          <PlanningBar data={selectedPlanningData} />
+          <PlanningBar data={selectedPlanningData} colorBy={colorBy} />
           <div className="mt-3">
             {selectedPlanningData.domainEntries.map(entry => {
-              const color = Options.getDomainColor(entry.domain);
+
+
+              const color = colorBy == "Project" ? 
+                Options.getDomainColor(entry.domain) : 
+                getOrderPositionTypeToColor(typicalOrderTypes?.[liteKey(entry.domain)]);
+
               return (
                 <SelectedDaysItem
                   key={liteKey(entry.domain)}
@@ -486,12 +495,12 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
                 </Button>
               }
             </div>
-            <div className="col-sm-6">
+            <div className="col-sm-6 pt-2">
               <EntityLine ctx={workingInCtx.subCtx(a => a.domain)} findOptions={getDomainFindOptions()} formGroupStyle="Basic"
                 onChange={forceUpdate}
                 autocomplete={new FindOptionsAutocompleteConfig(getDomainFindOptions(), {
                   minLength: 0,
-                  customRenderItem: (row, rt, hl) => {
+                  customRenderItem:  (row, rt, hl) => {
 
                     var toStr = getToString(row.entity!);
                     var html = Navigator.renderLite(row.entity!, hl);
@@ -515,7 +524,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
 }
 
 interface SelectedDaysItemProps {
-  color: string;
+  color?: string;
   title: string;
   hours: number;
   totalAvailableTime: number;

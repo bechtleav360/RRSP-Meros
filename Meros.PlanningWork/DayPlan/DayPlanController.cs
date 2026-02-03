@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.EMMA;
 using Meros.Project;
+using Meros.Project.Orders;
 using Meros.WorkLogs;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
@@ -44,8 +45,8 @@ public class DayPlanController : ControllerBase
         var dicDates = result.GroupBy(a => new { a.User, Date = model.ViewType == OverviewViewType.Monthly ? a.Date.MonthStart() : a.Date.WeekStart() })
             .Select(g => new
             {
-                User = g.Key.User,
-                Date = g.Key.Date,
+                g.Key.User,
+                g.Key.Date,
                 OutlookAbsenceTime = g.Sum(a => a.OutlookAbsenceTime),
                 OtherAbsenceTime = g.Sum(a => a.OtherAbsenceTime),
                 OpenForWorkTime = g.Sum(a => a.OpenForWorkTime),
@@ -54,34 +55,43 @@ public class DayPlanController : ControllerBase
             .AgGroupToDictionary(a => a.User, a => a.ToDictionaryEx(a => a.Date));
 
 
-        var dicDomains = (from dt in result
-                          from dp in dt.DomainPlans
-                          let date = model.ViewType == OverviewViewType.Monthly ? dt.Date.MonthStart() : dt.Date.WeekStart()
-                          group dp by new { dt.User, date, dp.Domain } into g
-                          select new
-                          {
-                              g.Key.User,
-                              g.Key.date,
-                              g.Key.Domain,
-                              TotalTime = g.Sum(a => a.Time)
-                          })
-                          .ToList()
-                          .AgGroupToDictionary(a => a.User, a => a.AgGroupToDictionary(a => a.date, gr => gr.ToDictionaryEx(a => a.Domain, a => a.TotalTime)));
 
+        var listDomainTime = (from dt in result
+                              from dp in dt.DomainPlans
+                              let date = model.ViewType == OverviewViewType.Monthly ? dt.Date.MonthStart() : dt.Date.WeekStart()
+                              group dp by new { dt.User, date, dp.Domain } into g
+                              select new
+                              {
+                                  g.Key.User,
+                                  g.Key.date,
+                                  g.Key.Domain,
+                                  g.Key.Domain.Entity.Mixin<DomainWorkLogMixin>().TypicalOrderType,
+                                  TotalTime = g.Sum(a => a.Time)
+                              })
+                          .ToList();
+
+
+        var dicDomains = listDomainTime
+                          .AgGroupToDictionary(a => a.User, a => a.AgGroupToDictionary(a => a.date, gr => gr.ToDictionaryEx(a => a.Domain, a => a.TotalTime)));
 
 
         return new OverviewPlanResponse
         {
-            Domains = dicDomains.Values.SelectMany(d => d.Values).SelectMany(d => d.Keys).Distinct().Distinct().ToList(),
+            Domains = listDomainTime
+            .Select(a => new { a.Domain, a.TypicalOrderType })
+            .Distinct()
+            .Select(a => new DomainWithType { Domain = a.Domain, TypicalOrderType = a.TypicalOrderType })
+            .ToList(),
+
             Plans = dicDates.OuterJoinDictionaryCC(dicDomains, (key, d1, d2) => new UserPlanningResponse
             {
                 User = key,
-                Times = d1!.OuterJoinDictionaryCC(d2 ?? new (), (timeKey, timeVal1, timeVal2) => new TimeResponse
+                Times = d1!.OuterJoinDictionaryCC(d2 ?? new(), (timeKey, timeVal1, timeVal2) => new TimeResponse
                 {
                     OutlookAbsenceTime = timeVal1?.OutlookAbsenceTime ?? 0,
                     OtherAbsenceTime = timeVal1?.OtherAbsenceTime ?? 0,
                     OpenForWorkTime = timeVal1?.OpenForWorkTime ?? 0,
-                    DomainTimes = timeVal2?.SelectDictionary(d=>d.Key(), t => t)
+                    DomainTimes = timeVal2?.SelectDictionary(d => d.Key(), t => t)
                 })
             }).Values.ToList()
         };
@@ -90,8 +100,14 @@ public class DayPlanController : ControllerBase
 
     public class OverviewPlanResponse
     {
-        public List<Lite<IDomainEntity>> Domains;
+        public List<DomainWithType> Domains;
         public List<UserPlanningResponse> Plans;
+    }
+
+    public class DomainWithType
+    {
+        public Lite<IDomainEntity> Domain;
+        public OrderPositionType TypicalOrderType;
     }
 
     public class UserPlanningResponse

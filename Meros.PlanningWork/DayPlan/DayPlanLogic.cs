@@ -114,7 +114,7 @@ public static class DayPlanLogic
             return null;
         });
 
-        DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.DomainPlans.Select(a => a.Domain), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.DomainPlans[0].Domain));
+        DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.User.Members().Select(a => a.Domain), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.DomainPlans[0].Domain));
         DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
     }
 

@@ -60,6 +60,11 @@ export type OverviewViewType =
   "Weekly" |
   "Monthly";
 
+export const PlanningColorBy: EnumType<PlanningColorBy> = new EnumType<PlanningColorBy>("PlanningColorBy");
+export type PlanningColorBy =
+  "Project" |
+  "TypicalOrderType";
+
 export namespace PublicHolidayTask {
   export const SyncWorkLogs : Scheduler.SimpleTaskSymbol = registerSymbol("SimpleTask", "PublicHolidayTask.SyncWorkLogs");
 }
@@ -127,6 +132,7 @@ export interface UserPlanningModel extends Entities.ModelEntity {
   user: Entities.Lite<Authorization.UserEntity>;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
+  colorBy: PlanningColorBy;
 }
 
 export const UserPlanningRequest: Type<UserPlanningRequest> = new Type<UserPlanningRequest>("UserPlanningRequest");
@@ -144,5 +150,6 @@ export interface UserWorkLoadModel extends Entities.ModelEntity {
   viewType: OverviewViewType;
   startDate: string /*DateOnly*/;
   endDate: string /*DateOnly*/;
+  colorBy: PlanningColorBy;
 }
 

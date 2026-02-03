@@ -84,6 +84,8 @@ public class UserPlanningModel : ModelEntity
     public DateOnly StartDate { get; set; }
 
     public DateOnly EndDate { get; set; }
+
+    public PlanningColorBy ColorBy { get; set; }
 }
 
 public class NewUserPlanningModel : ModelEntity
@@ -124,6 +126,14 @@ public class UserWorkLoadModel : ModelEntity
     public DateOnly StartDate { get; set; }
 
     public DateOnly EndDate { get; set; }
+
+    public PlanningColorBy ColorBy { get; set; }
+}
+
+public enum PlanningColorBy
+{
+    Project,
+    TypicalOrderType
 }
 
 [InTypeScript(true)]
