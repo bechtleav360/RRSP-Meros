@@ -7,7 +7,7 @@ import ContextMenu, { ContextMenuPosition, getPositionElement } from '@framework
 import { Dropdown } from 'react-bootstrap';
 import { BoardMessage, TaskEntity, TaskPriority } from '../Meros.Tasks';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 
 export interface PrioritySelectorProps {
@@ -42,11 +42,11 @@ export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelecto
         {priority == null ? <FontAwesomeIcon aria-hidden={true} icon={"circle"} className="prio-icon" /> : <PrioIcon prio={priority} />}
       </LinkButton>
       {contextMenu &&
-        <ContextMenu position={contextMenu!} onHide={handleOnHide} alignRight itemsCount={TaskPriority.values().length}>
-          <Dropdown.Item onClick={e => { e.stopPropagation(); onChange(null); }}>
+        <ContextMenu position={contextMenu!} onHide={handleOnHide} alignRight itemsCount={TaskPriority.values().length} className="meros-board">
+          <Dropdown.Item onClick={e => { e.stopPropagation(); onChange(null); handleOnHide(); }}>
             <FontAwesomeIcon aria-hidden={true} icon={"circle"} className="prio-icon prio-icon-none" /> {BoardMessage.None.niceToString()}
           </Dropdown.Item>
-          {TaskPriority.values().clone().reverse().map(u => <Dropdown.Item key={u} onClick={e => { e.stopPropagation(); onChange(u); }}><PrioIcon prio={u} /> {TaskPriority.niceToString(u)}</Dropdown.Item>)}
+          {TaskPriority.values().clone().reverse().map(u => <Dropdown.Item key={u} onClick={e => { e.stopPropagation(); onChange(u); handleOnHide(); }}><PrioIcon prio={u} /> {TaskPriority.niceToString(u)}</Dropdown.Item>)}
         </ContextMenu>
       }
     </div>
