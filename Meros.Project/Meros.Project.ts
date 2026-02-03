@@ -6,6 +6,7 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
+import * as UserAssets from '../../Framework/Extensions/Signum.UserAssets/Signum.UserAssets'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
@@ -76,13 +77,14 @@ export namespace DomainReportingParentOperation {
 }
 
 export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntity>("DomainRole");
-export interface DomainRoleEntity extends Entities.Entity {
+export interface DomainRoleEntity extends Entities.Entity, UserAssets.IUserAssetEntity {
   Type: "DomainRole";
   name: string;
   minimumUserRole: Entities.Lite<Authorization.RoleEntity>;
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   types: Entities.MList<DomainRoleTypeEmbedded>;
+  guid: string /*Guid*/;
 }
 
 export namespace DomainRoleMessage {

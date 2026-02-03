@@ -11,6 +11,7 @@
     { "path": "../../Framework/Signum" },
     { "path": "../../Framework/Extensions/Signum.Alerts" },
     { "path": "../../Framework/Extensions/Signum.HtmlEditor" },
+    { "path": "../../Framework/Extensions/Signum.UserAssets" },
     { "path": "../../Framework/Extensions/Signum.Files" },
     { "path": "../../Framework/Extensions/Signum.Word" },
     { "path": "../../Framework/Extensions/Signum.Authorization" },
