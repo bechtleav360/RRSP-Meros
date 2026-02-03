@@ -97,7 +97,7 @@
     <Member Name="ImpactOnTime" Description="Auswirkungen auf die Zeit" />
     <Member Name="MeasuredImpact" Description="Gemessene Wirkung" />
     <Member Name="MeasuredProbability" Description="Gemessene Wahrscheinlichkeit" />
-    <Member Name="Milestone" Description="Ecktermin" />
+    <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="Origin" Description="Herkunft" />
     <Member Name="PESTELCategory" Description="PESTEL Kategorie" />
     <Member Name="Preventive" Description="Präventiv" />
@@ -208,7 +208,7 @@
   <Type Name="RiskOperation">
     <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
     <Member Name="CreateRisk" Description="Risiko erstellen" />
-    <Member Name="CreateRiskFromMilestone" Description="Risiko aus Ecktermine erstellen" />
+    <Member Name="CreateRiskFromMilestone" Description="Risiko aus Meilensteine erstellen" />
     <Member Name="CreateRiskFromProtocolPoint" Description="Risiko vom Protokollpunkt aus erstellen" />
     <Member Name="Deescalate" Description="Deeskalieren" />
     <Member Name="Delete" Description="Löschen" />

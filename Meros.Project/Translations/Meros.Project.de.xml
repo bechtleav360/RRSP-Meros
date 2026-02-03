@@ -364,6 +364,7 @@
     <Member Name="ActivePortfolios" Description="Aktive Portfolios" />
     <Member Name="AllocatedBudget" Description="Zugewiesenes Budget" />
     <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
+    <Member Name="CompletedProjectsCount" Description="Abgeschlossene Projekte zählen" />
     <Member Name="Components" Description="Komponenten" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="GovernanceStructure" Description="Governance-Struktur" />
@@ -628,6 +629,7 @@
   </Type>
   <Type Name="ProjectPhase" Description="Projektphase">
     <Member Name="Closing" Description="Abschluss" />
+    <Member Name="Completed" Description="Abgeschlossen" />
     <Member Name="Executing" Description="Durchführung" />
     <Member Name="Initiating" Description="Initiierung" />
     <Member Name="Planning" Description="Planung" />

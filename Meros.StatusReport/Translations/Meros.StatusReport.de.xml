@@ -20,11 +20,11 @@
   <Type Name="DomainStatusReportMixin">
     <Member Name="StatusReportEmailTemplate" Description="Statusbericht-E-Mail-Vorlage" />
   </Type>
-  <Type Name="MilestoneEmbedded" Description="Ecktermin">
+  <Type Name="MilestoneEmbedded" Description="Meilenstein">
     <Member Name="ActualDate" Description="Tatsächliches Datum" />
     <Member Name="Comment" Description="Kommentar" />
     <Member Name="LinkedMilestone" Description="Verknüpfter Meilenstein" />
-    <Member Name="Milestone" Description="Ecktermin" />
+    <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="TargetDate" Description="Zieldatum" />
   </Type>
@@ -104,7 +104,7 @@
     <Member Name="OverallProgress" Description="Gesamtfortschritt" />
     <Member Name="PendingDecisions" Description="Ausstehende Entscheidungen" />
     <Member Name="ProjectStatusReports" Description="Projektstatusberichte" />
-    <Member Name="RecentMilestones" Description="Jüngste Ecktermine" />
+    <Member Name="RecentMilestones" Description="Jüngste Meilensteine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="Resources" Description="Ressourcen" />
     <Member Name="RisksAndIssues" Description="Risiken und Probleme" />
@@ -140,7 +140,7 @@
     <Member Name="ProgressFromLastStatusReport" Description="Fortschritt seit dem letzten Statusbericht" />
     <Member Name="ProjectStatusOverview" Description="Projektstatusübersicht" />
     <Member Name="Reason" Description="Grund" />
-    <Member Name="RecentMilestones" Description="Jüngste Ecktermine" />
+    <Member Name="RecentMilestones" Description="Jüngste Meilensteine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="ReportTemplate" Description="Berichtsvorlage" />
     <Member Name="Simple" Description="Einfach" />

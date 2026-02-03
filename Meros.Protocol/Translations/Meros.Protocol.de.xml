@@ -49,7 +49,7 @@
     <Member Name="ForProtocolPoint" Description="Für Protokollpunkt" />
     <Member Name="Name" Description="Name" />
   </Type>
-  <Type Name="MilestoneEntity" Description="Ecktermin" PluralDescription="Ecktermine" Gender="m">
+  <Type Name="MilestoneEntity" Description="Meilenstein" PluralDescription="Meilensteine" Gender="m">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Name" Description="Name" />
@@ -145,7 +145,7 @@
     <Member Name="MeetingProtocolEmailRecipients" Description="E-Mail-Empfänger des Besprechungsprotokolls" />
     <Member Name="MeetingProtocolTemplateNotFound" Description="Vorlage für Besprechungsprotokoll nicht gefunden" />
     <Member Name="MigrateRelatedProtocol" Description="Migrieren Sie das zugehörige Protokoll" />
-    <Member Name="Milestone" Description="Ecktermin" />
+    <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="MissedProjectMembers" Description="Vermisste Projektmitglieder" />
     <Member Name="OpenLink" Description="Link öffnen" />
     <Member Name="OpenProtocolPoints" Description="Offene Punkte" />
@@ -224,7 +224,7 @@
     <Member Name="IsPrivate" Description="Ist privat" />
     <Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
     <Member Name="MeetingType" Description="Besprechungstyp" />
-    <Member Name="Milestone" Description="Ecktermin" />
+    <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Print" Description="Drucken" />
     <Member Name="Priority" Description="Priorität" />
