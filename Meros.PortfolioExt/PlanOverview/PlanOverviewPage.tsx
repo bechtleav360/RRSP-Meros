@@ -251,7 +251,7 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes, 
         <div style={{ minWidth: 100 }} >{row.startDate && DateTime.fromISO(row.startDate).toLocaleString()}</div>
         <div style={{ marginLeft: 5, minWidth: 100 }}>{row.endDate && DateTime.fromISO(row.endDate).toLocaleString()}</div>
         <div style={{ marginLeft: 'auto' }}
-          title={progressFromMilestones ? MilestoneMessage.ProgressFromMilestone.niceToString() :
+          title={progressFromMilestones ? MilestoneMessage.ProgressIsReferencingTheAssociatedMilestones.niceToString() :
             PlanLevel.index(row.level) <= PlanLevel.index('Project') ? StatusReportMessage.ProgressFromLastStatusReport.niceToString() :
               WorkPackageMessage.ProgressFromPlanner.niceToString()}
         >

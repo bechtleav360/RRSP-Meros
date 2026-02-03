@@ -382,6 +382,7 @@
   </Type>
   <Type Name="PortfolioOperation">
     <Member Name="Archive" Description="Archiv" />
+    <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
@@ -424,6 +425,7 @@
   </Type>
   <Type Name="ProgramOperation">
     <Member Name="Archive" Description="Archiv" />
+    <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
@@ -562,7 +564,6 @@
     <Member Name="From" Description="Von" />
     <Member Name="IncorrectPassword" Description="Falsches Passwort" />
     <Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
-    <Member Name="IsAdmin" Description="Ist admin" />
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
     <Member Name="Members" Description="Mitglieder" />
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />

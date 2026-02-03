@@ -15,20 +15,20 @@ public static class MilestoneLogic
         As.Expression(() => Database.Query<MilestoneEntity>().Where(a => a.Domain.Is(e) || a.Domain.Parent().Is(e) || a.Domain.Parent()!.Parent().Is(e)));
 
     [AutoExpressionField]
-    public static string MilestonesCount(this IDomainEntity domain) =>
+    public static string AccomplishedMilestones(this IDomainEntity domain) =>
         As.Expression(() => $"{domain.Milestones().Count(m => m.Progress >= 1)} / {domain.Milestones().Count()}");
 
     [AutoExpressionField]
-    public static string AllMilestonesCount(this IDomainEntity domain) =>
+    public static string AllAccomplishedMilestones(this IDomainEntity domain) =>
         As.Expression(() => $"{domain.AllMilestones().Count(m => m.Progress >= 1)} / {domain.AllMilestones().Count()}");
 
     [AutoExpressionField]
     public static decimal MilestonesProgress(this IDomainEntity domain) =>
-        As.Expression(() => domain.Milestones().Average(m => m.Progress));
+        As.Expression(() => domain.Milestones().Average(m => (decimal?)m.Progress) ?? 0);
 
     [AutoExpressionField]
     public static decimal AllMilestonesProgress(this IDomainEntity domain) =>
-        As.Expression(() => domain.AllMilestones().Average(m => m.Progress));
+        As.Expression(() => domain.AllMilestones().Average(m => (decimal?)m.Progress) ?? 0);
 
     public static void Start(SchemaBuilder sb)
     {
@@ -49,8 +49,8 @@ public static class MilestoneLogic
 
         MilestoneGraph.Register();
 
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.MilestonesCount(), MilestoneMessage.MilestonesCount);
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.AllMilestonesCount(), MilestoneMessage.AllMilestonesCount);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.AccomplishedMilestones(), MilestoneMessage.AccomplishedMilestones);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.AllAccomplishedMilestones(), MilestoneMessage.AllAccomplishedMilestones);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.MilestonesProgress(), MilestoneMessage.MilestonesProgress);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.AllMilestonesProgress(), MilestoneMessage.AllMilestonesProgress);
 

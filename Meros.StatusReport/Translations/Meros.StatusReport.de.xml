@@ -22,8 +22,16 @@
   </Type>
   <Type Name="MilestoneEmbedded" Description="Ecktermin">
     <Member Name="ActualDate" Description="Tatsächliches Datum" />
+    <Member Name="Comment" Description="Kommentar" />
+    <Member Name="LinkedMilestone" Description="Verknüpfter Meilenstein" />
     <Member Name="Milestone" Description="Ecktermin" />
+    <Member Name="Priority" Description="Priorität" />
     <Member Name="TargetDate" Description="Zieldatum" />
+  </Type>
+  <Type Name="MilestonePriority" Description="Priorität des Meilensteins">
+    <Member Name="High" Description="Hoch" />
+    <Member Name="Low" Description="Niedrig" />
+    <Member Name="Medium" Description="Mittel" />
   </Type>
   <Type Name="NextActivityEmbedded" Description="Nächste Aktivität">
     <Member Name="Activity" Description="Aktivität" />
@@ -51,47 +59,12 @@
     <Member Name="TempReportingReason" Description="Grund" />
     <Member Name="TempReportingStatus" Description="Status" />
   </Type>
-  <Type Name="ProjectStatusReportFileType">
+  <Type Name="ProjectStatusReportEmbedded" Description="Projektstatusbericht">
+    <Member Name="Comment" Description="Kommentar" />
     <Member Name="ProjectStatusReport" Description="Projektstatusbericht" />
   </Type>
-  <Type Name="ProjectStatusReportMessage">
-    <Member Name="AggregateChildrens" Description="Untergeordnete Elemente aggregieren" />
-    <Member Name="AlternativeTextFor0IsNotSet" Description="Alternativtext für {0} ist nicht gesetzt!" />
-    <Member Name="Budget" Description="Budget" />
-    <Member Name="FirstAssignATemplateToThisProject" Description="Weisen Sie diesem Projekt zunächst eine Vorlage zu" />
-    <Member Name="Full" Description="Voll" />
-    <Member Name="ImportantActivitiesInTheLastTwoWeeks" Description="Wichtige Aktivitäten in den letzten zwei Wochen" />
-    <Member Name="ImportantActivitiesInTheNextTwoWeeks" Description="Wichtige Aktivitäten in den nächsten zwei Wochen" />
-    <Member Name="ImportFromMilestones" Description="Import aus Ecktermine" />
-    <Member Name="ImportFromProjectRisks" Description="Import aus Projektrisiken" />
-    <Member Name="ImportFromProtocolPoints" Description="Import aus Protokollpunkten" />
-    <Member Name="InvalidPresentationFormat" Description="Ungültiges Präsentationsformat" />
-    <Member Name="KeyIndicator" Description="Schlüsselindikator" />
-    <Member Name="KeyProjectIndicators" Description="Wichtige Projektindikatoren" />
-    <Member Name="LastReportDate0" Description="(Letztes Berichtsdatum {0})" />
-    <Member Name="LastStatusReport" Description="Letzter Statusbericht" />
-    <Member Name="Next" Description="Nächster" />
-    <Member Name="NoComment" Description="kein Kommentar" />
-    <Member Name="NoReportFound" Description="Kein Bericht gefunden" />
-    <Member Name="PendingDecisionsOpenItemsInformation" Description="Anhängige Entscheidungen / Offene Punkte / Informationen" />
-    <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
-    <Member Name="Previous" Description="Vorherige" />
-    <Member Name="Progress" Description="Fortschritt" />
-    <Member Name="ProgressFromLast" Description="Fortschritte vom letzten" />
-    <Member Name="ProgressFromLastStatusReport" Description="Fortschritt gemäß letztem Statusbericht" />
-    <Member Name="ProjectStatusOverview" Description="Überblick über den Projektstatus" />
-    <Member Name="Reason" Description="Grund" />
-    <Member Name="RecentMilestones" Description="Jüngste Ecktermine" />
-    <Member Name="ReportDate" Description="Berichtsdatum" />
-    <Member Name="ReportTemplate" Description="Berichtsvorlage" />
-    <Member Name="Simple" Description="Einfach" />
-    <Member Name="SourceNotUpdated" Description="Quelle nicht aktualisiert" />
-    <Member Name="StatusReportEmailTemplateIsNotConfigured" Description="E-Mail-Vorlage für den Statusbericht ist nicht konfiguriert" />
-    <Member Name="StatusReportTemplateNotFound" Description="Statusberichtsvorlage nicht gefunden" />
-    <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
-    <Member Name="TheStatusReportFileIsNotGenerated" Description="Die Statusberichtsdatei wird nicht erstellt" />
-    <Member Name="TopRisksAndIssues" Description="Wichtigste Risiken und Probleme" />
-    <Member Name="UpdateInTheFutureAvailable" Description="Update in Zukunft verfügbar" />
+  <Type Name="ProjectStatusReportFileType">
+    <Member Name="ProjectStatusReport" Description="Projektstatusbericht" />
   </Type>
   <Type Name="RiskOrIssueEmbedded" Description="Risiko oder Problem">
     <Member Name="MitigationMeasure" Description="Maßnahme zur Risikominderung" />
@@ -130,6 +103,7 @@
     <Member Name="NextImportantActivities" Description="Nächste wichtige Aktivitäten" />
     <Member Name="OverallProgress" Description="Gesamtfortschritt" />
     <Member Name="PendingDecisions" Description="Ausstehende Entscheidungen" />
+    <Member Name="ProjectStatusReports" Description="Projektstatusberichte" />
     <Member Name="RecentMilestones" Description="Jüngste Ecktermine" />
     <Member Name="ReportDate" Description="Berichtsdatum" />
     <Member Name="Resources" Description="Ressourcen" />
@@ -138,11 +112,52 @@
     <Member Name="TimeLine" Description="Zeitleiste" />
     <Member Name="TopRisksAndIssues" Description="Wichtigste Risiken und Probleme" />
   </Type>
+  <Type Name="StatusReportMessage">
+    <Member Name="AggregateChildrens" Description="Gesamtkinder" />
+    <Member Name="AlternativeTextFor0IsNotSet" Description="Alternativtext für {0} ist nicht festgelegt!" />
+    <Member Name="Budget" Description="Budget" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
+    <Member Name="FirstAssignATemplateToThisProject" Description="Weisen Sie zunächst diesem Projekt eine Vorlage zu" />
+    <Member Name="Full" Description="Voll" />
+    <Member Name="ImportantActivitiesInTheLastTwoWeeks" Description="Wichtige Aktivitäten der letzten zwei Wochen" />
+    <Member Name="ImportantActivitiesInTheNextTwoWeeks" Description="Wichtige Aktivitäten in den nächsten zwei Wochen" />
+    <Member Name="ImportFromMilestones" Description="Import aus Meilensteinen" />
+    <Member Name="ImportFromProjectRisks" Description="Import aus Projektrisiken" />
+    <Member Name="ImportFromProtocolPoints" Description="Import aus Protokollpunkten" />
+    <Member Name="InvalidPresentationFormat" Description="Ungültiges Präsentationsformat" />
+    <Member Name="KeyIndicator" Description="Schlüsselindikator" />
+    <Member Name="KeyProjectIndicators" Description="Wichtige Projektindikatoren" />
+    <Member Name="LastReportDate0" Description="(Letzter Bericht {0})" />
+    <Member Name="LastStatusReport" Description="Letzter Statusbericht" />
+    <Member Name="Next" Description="Nächster" />
+    <Member Name="NoComment" Description="Kein Kommentar" />
+    <Member Name="NoReportFound" Description="Kein Bericht gefunden" />
+    <Member Name="PendingDecisionsOpenItemsInformation" Description="Ausstehende Entscheidungen / Offene Punkte / Informationen" />
+    <Member Name="PleaseFirstGenerateTheReportFile" Description="Bitte erzeugen Sie zunächst die Berichtsdatei" />
+    <Member Name="Previous" Description="Vorherige" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ProgressFromLast" Description="Fortschritte vom letzten" />
+    <Member Name="ProgressFromLastStatusReport" Description="Fortschritt seit dem letzten Statusbericht" />
+    <Member Name="ProjectStatusOverview" Description="Projektstatusübersicht" />
+    <Member Name="Reason" Description="Grund" />
+    <Member Name="RecentMilestones" Description="Jüngste Ecktermine" />
+    <Member Name="ReportDate" Description="Berichtsdatum" />
+    <Member Name="ReportTemplate" Description="Berichtsvorlage" />
+    <Member Name="Simple" Description="Einfach" />
+    <Member Name="SourceNotUpdated" Description="Quelle nicht aktualisiert" />
+    <Member Name="StatusReportEmailTemplateIsNotConfigured" Description="Die Statusbericht-E-Mail-Vorlage ist nicht konfiguriert" />
+    <Member Name="StatusReportTemplateNotFound" Description="Statusbericht-Vorlage nicht gefunden" />
+    <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
+    <Member Name="TheStatusReportFileIsNotGenerated" Description="Die Statusberichtsdatei wird nicht generiert" />
+    <Member Name="TopRisksAndIssues" Description="Wichtigste Risiken und Probleme" />
+    <Member Name="UpdateInTheFutureAvailable" Description="Update in Zukunft verfügbar" />
+    <Member Name="UpdateOverallProgress" Description="Aktualisieren Sie den Gesamtfortschritt" />
+  </Type>
   <Type Name="StatusReportOperation">
     <Member Name="AddStatusReport" Description="Statusbericht hinzufügen" />
     <Member Name="Clone" Description="Klonen" />
     <Member Name="Delete" Description="Löschen" />
-    <Member Name="Generate" Description="Generieren" />
+    <Member Name="GenerateFile" Description="Datei generieren" />
     <Member Name="NewStatusReport" Description="Neuer Statusbericht" />
     <Member Name="RecalculateTimeAndCost" Description="Neuberechnung von Zeit und Kosten" />
     <Member Name="Save" Description="Speichern" />
