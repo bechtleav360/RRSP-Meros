@@ -285,6 +285,7 @@ export namespace PortfolioMessage {
   export const AllocatedBudget: MessageKey = new MessageKey("PortfolioMessage", "AllocatedBudget");
   export const ProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "ProjectsCount");
   export const RunningProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "RunningProjectsCount");
+  export const CompletedProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "CompletedProjectsCount");
 }
 
 export namespace PortfolioOperation {
@@ -590,7 +591,8 @@ export type ProjectPhase =
   "Initiating" |
   "Planning" |
   "Executing" |
-  "Closing";
+  "Closing" |
+  "Completed";
 
 export const ProjectPortfolioMixin: Type<ProjectPortfolioMixin> = new Type<ProjectPortfolioMixin>("ProjectPortfolioMixin");
 export interface ProjectPortfolioMixin extends Entities.MixinEntity {

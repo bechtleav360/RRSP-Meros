@@ -30,6 +30,10 @@ public static class PortfolioLogic
         As.Expression(() => e.AllProjects().Where(p => p.Phase == ProjectPhase.Planning || p.Phase == ProjectPhase.Executing).Count());
 
     [AutoExpressionField]
+    public static int CompletedProjectsCount(this PortfolioEntity e) =>
+        As.Expression(() => e.AllProjects().Where(p => p.Phase == ProjectPhase.Completed).Count());
+
+    [AutoExpressionField]
     public static IQueryable<ProjectEntity> Projects(this IDomainEntity e) =>
         As.Expression(() => Database.Query<ProjectEntity>().Where(a => a.Mixin<ProjectPortfolioMixin>().ParentDomain.Is(e)));
 
@@ -142,6 +146,7 @@ public static class PortfolioLogic
         QueryLogic.Expressions.Register((PortfolioEntity p) => p.AllProjects());
         QueryLogic.Expressions.Register((PortfolioEntity p) => p.ProjectsCount(), PortfolioMessage.ProjectsCount);
         QueryLogic.Expressions.Register((PortfolioEntity p) => p.RunningProjectsCount(), PortfolioMessage.RunningProjectsCount);        
+        QueryLogic.Expressions.Register((PortfolioEntity p) => p.CompletedProjectsCount(), PortfolioMessage.CompletedProjectsCount);
 
         QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), PortfolioMessage.ActivePortfolios);
         QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), ProgramMessage.ActivePrograms);
