@@ -424,7 +424,7 @@
     <Member Name="Procedure" Description="Verfahren" />
     <Member Name="Resources" Description="Ressourcen" />
     <Member Name="RiskAssessment" Description="Risikobewertung" />
-    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Ecktermine" />
+    <Member Name="ScheduleAndMilestones" Description="Zeitplan und Meilensteine" />
     <Member Name="Scope" Description="Umfang" />
     <Member Name="Summary" Description="Zusammenfassung" />
     <Member Name="ThisTextIsUsedInChartersIfYouChangeItWillBeChangedEveryWhere" Description="Dieser Text wird in Chartas verwendet, wenn Sie ihn ändern, wird er überall geändert." />
