@@ -275,7 +275,7 @@ export function UserPlanningCalendar({
                         title={warning === "warning"
                         ? UserPlanMessage.WeekIsPartiallyPlanned.niceToString()
                         : UserPlanMessage.WeekIsNotPlanned.niceToString()}
-                      className={warning == "warning" ? "text-warning" : warning == "error" ? "text-danger" : null}>
+                      className={warning == "warning" ? "text-warning" : warning == "error" ? "text-danger" : undefined}>
                       {weekNumber}
   </span>);
                   })()}
