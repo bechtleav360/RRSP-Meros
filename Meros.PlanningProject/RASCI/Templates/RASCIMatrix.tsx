@@ -21,7 +21,7 @@ export default function RasciMatrix(p: { ctx: TypeContext<RASCIMatrixEntity> }):
   const [taskHasFocus, setTaskHasFocus] = React.useState(false);
 
   const tableRef = React.useRef<EntityTableController<RASCIMatrixTaskEntity, undefined>>(null);
-  var headerBackground = '#eae9e990';
+  var headerBackground = "var(--bs-secondary-bg)";
 
   var modelCtx = React.useMemo(() => {
     return TypeContext.root(RasciFilterModel.New()).subCtx({ labelColumns: 4 });
