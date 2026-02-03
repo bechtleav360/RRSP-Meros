@@ -185,6 +185,10 @@ public enum UserPlanMessage
     Negative,
     [Description("More than 24h per day :)")]
     MoreThan24hPerDay,
+    [Description("Week is partially planned")]
+    WeekIsPartiallyPlanned,
+    [Description("Week is not planned")]
+    WeekIsNotPlanned,
 }
 
 

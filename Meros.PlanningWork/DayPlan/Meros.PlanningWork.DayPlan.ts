@@ -82,6 +82,8 @@ export namespace UserPlanMessage {
   export const _0SelectedDates: MessageKey = new MessageKey("UserPlanMessage", "_0SelectedDates");
   export const Negative: MessageKey = new MessageKey("UserPlanMessage", "Negative");
   export const MoreThan24hPerDay: MessageKey = new MessageKey("UserPlanMessage", "MoreThan24hPerDay");
+  export const WeekIsPartiallyPlanned: MessageKey = new MessageKey("UserPlanMessage", "WeekIsPartiallyPlanned");
+  export const WeekIsNotPlanned: MessageKey = new MessageKey("UserPlanMessage", "WeekIsNotPlanned");
 }
 
 export const UserPlanningModel: Type<UserPlanningModel> = new Type<UserPlanningModel>("UserPlanningModel");

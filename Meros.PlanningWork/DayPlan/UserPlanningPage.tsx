@@ -34,7 +34,7 @@ export default function UserPlanningPage(): React.JSX.Element {
   const model = React.useMemo(() => {
 
     const startDate = searchParams.get('startDate') ?? DateTime.now().startOf("month").toISODate()!;
-    const endDate = searchParams.get('endDate') ?? DateTime.fromISO(startDate).plus({ "month": 1 }).endOf("month").toISODate()!;
+    const endDate = searchParams.get('endDate') ?? DateTime.fromISO(startDate).plus({ "month": 2 }).endOf("month").toISODate()!;
     const colorBy = searchParams.get('colorBy') as PlanningColorBy | undefined;
     const userLite = params.userId ? newLite(UserEntity, params.userId) : toLite(AuthClient.currentUser());
 

@@ -4,7 +4,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { classes } from '@framework/Globals'
 import "./DayPlan.css"
 import { DayPlanEntity, PlanningColorBy, WorkLoadMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
-import { PlanningBar, createPlanningDataFromSingle } from './PlanningBar';
+import { getTotalAbsence,
+PlanningBar, createPlanningDataFromSingle } from './PlanningBar';
 import { toNumberFormat } from '@framework/Reflection'
 import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 
@@ -154,6 +155,37 @@ export function UserPlanningCalendar({
 
   const numberFormatter = toNumberFormat("0.0");
 
+  const now = DateTime.now();
+  const currentWeek = now.weekNumber;
+  const currentYear = now.year;
+
+  function getWeekWarning(week: (string | null)[]): null | "error" | "warning" {
+    const firstValidDate = week.find(d => d !== null);
+    
+    if (!firstValidDate) 
+      return null;
+
+    const weekDateTime = DateTime.fromISO(firstValidDate);
+    const weekYear = weekDateTime.year;
+
+    const weekDiff = weekYear === currentYear 
+      ? weekDateTime.weekNumber - currentWeek 
+      : (52 - currentWeek) + weekDateTime.weekNumber;
+
+    if (weekDiff < 0 || weekDiff > 8) 
+    return null;
+
+    const dates = week.map(date => date == null ? null : dayPlansByDate?.[date]).notNull();
+
+    if (dates.every(a => a.remainingTime <= 0))
+      return null;
+
+    if (dates.some(a => a.openForWorkTime > 0 || getTotalAbsence(a) > 0 || a.domainPlans.length > 0))
+      return "warning";
+
+    return "error";
+  }
+
   return (
     <div className="calendar-container" style={{ userSelect: 'none' }}>
       <table className="table table-bordered mb-1" style={{ tableLayout: 'fixed', width: '100%' }}>
@@ -236,7 +268,17 @@ export function UserPlanningCalendar({
                   );
                 })}
                 <td className="text-center align-middle fw-bold bg-body-secondary">
-                  {weekNumber}
+                  {(() => {
+                    const warning = getWeekWarning(week);
+
+                    return (<span 
+                        title={warning === "warning"
+                        ? UserPlanMessage.WeekIsPartiallyPlanned.niceToString()
+                        : UserPlanMessage.WeekIsNotPlanned.niceToString()}
+                      className={warning == "warning" ? "text-warning" : warning == "error" ? "text-danger" : null}>
+                      {weekNumber}
+  </span>);
+                  })()}
                 </td>
               </tr>
             );
