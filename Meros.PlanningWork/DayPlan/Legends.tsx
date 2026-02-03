@@ -12,7 +12,7 @@ export function OrderPositionTypeLegend(): React.JSX.Element {
   const types = OrderPositionType.values();
 
   return (
-    <div className="mt-3 mb-2 d-flex align-items-center gap-3 p-2 border rounded bg-light">
+    <div className="mt-3 mb-2 d-flex align-items-center gap-3 p-2 border rounded bg-tertiary">
       <strong className="me-2">{WorkLoadMessage.Legend.niceToString()}</strong>
       {types.map(type => {
         const color = getOrderPositionTypeToColor(type);
@@ -74,7 +74,7 @@ export function DomainLegend(p: {
   const displayDomains = showAll ? sortedDomains.all : sortedDomains.visible;
 
   return (
-    <div className="mt-3 mb-2 p-2 border rounded bg-light">
+    <div className="mt-3 mb-2 p-2 border rounded bg-tertiary">
       <div className="d-flex align-items-center mb-2">
         <strong className="me-2">{WorkLoadMessage.Legend.niceToString()}</strong>
         {sortedDomains.hasMore && (

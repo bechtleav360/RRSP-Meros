@@ -4,7 +4,7 @@ import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, AutoLine, EntityLine, DateTimeLine, EnumLine, OptionItem, EntityCombo } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
+import { UserEntity,UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getMixin, getToString, is, isLite, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
@@ -49,15 +49,16 @@ export default function WorkLoadPage(): React.JSX.Element {
       model.startDate != sm.startDate ||
       model.endDate != sm.endDate ||
       model.viewType != sm.viewType ||
+      model.colorBy != sm.colorBy ||
       !is(model.userOrGroup, sm.userOrGroup))
       AppContext.navigate("/WorkLoad?" + getSearchFromModel(model), { replace: true });
-  }, [model.startDate, model.endDate, model.viewType, model.userOrGroup]);
+  }, [model.startDate, model.endDate, model.viewType, model.colorBy, model.userOrGroup]);
 
   var users = softCast<UserInfo[] | undefined | null>(Finder.useResultTableTyped(model.userOrGroup && {
     queryName: UserEntity,
     filterOptions: [
       !UserEntity.isLite(model.userOrGroup) ?
-        { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: 'Deactivated' } 
+        { token: UserEntity.token(a => a.state), value: UserState.value("Active") } 
         : undefined,
 
       UserEntity.isLite(model.userOrGroup) ? { token: UserEntity.token(u => u.entity), value: model.userOrGroup } :
@@ -114,7 +115,7 @@ export default function WorkLoadPage(): React.JSX.Element {
       <h3 className="my-2 display-6"><span>{WorkLoadMessage.WorkLoads.niceToString()}</span></h3>
       <div className="row ">
         <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} onChange={forceUpdate}  />
+          <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} onChange={forceUpdate} mandatory />
         </div>
         <div className="col-sm-2">
           <EnumLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
@@ -273,7 +274,7 @@ function RenderPlannedPercent( p : {
 
   return (
       <AccessibleRow key={p.userInfo.user.id} >
-          <td className="ps-5">
+          <td className="ps-5" style={{ whiteSpace: 'nowrap' }}>
             <LinkButton className="d-flex align-items-center"
               title={undefined}
               onClick={e => {
@@ -374,14 +375,14 @@ function getModelFromSearch(search: string): UserWorkLoadModel {
 
   var p = QueryString.parse(search);
 
-  var viewType = window.localStorage.getItem("PlanningViewType");
+  const defaultStartDate = DateTime.now().startOf("month").toISODate()!;
 
   var model = UserWorkLoadModel.New({
-    startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate()!,
-    endDate: p.endDate ?? DateTime.now().endOf("month").toISODate()!,
-    viewType: OverviewViewType.isDefined(p.viewType) ? viewType as OverviewViewType : "Monthly",
+    startDate: p.startDate ?? defaultStartDate,
+    endDate: p.endDate ?? DateTime.fromISO(p.startDate ?? defaultStartDate).plus({ month: 2 }).endOf("month").toISODate()!,
+    viewType: OverviewViewType.isDefined(p.viewType) ? p.viewType as OverviewViewType : "Weekly",
     userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : null,
-    colorBy: "Project",
+    colorBy: (p.colorBy as any) ?? "TypicalOrderType",
   });
 
   return model;
@@ -393,6 +394,7 @@ function getSearchFromModel(model: UserWorkLoadModel): string {
     endDate: model.endDate,
     userOrGroup: model.userOrGroup && liteKey(model.userOrGroup),
     viewType: model.viewType,
+    colorBy: model.colorBy,
   });
 }
 
