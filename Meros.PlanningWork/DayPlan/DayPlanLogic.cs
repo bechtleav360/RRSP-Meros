@@ -26,6 +26,8 @@ public static class DayPlanLogic
     public static bool HasArchivedProject(this DayPlanEntity e) => As.Expression(() => 
         e.DomainPlans.Any(pp => ((ProjectEntity)pp.Domain.Entity).State == DomainState.Archived && ((ProjectEntity)pp.Domain.Entity).LastOperationLog()!.Start.ToDateOnly() < e.Date));
 
+    public static string CountryCode = "DE";
+    public static string SubDivisionCode = "NW";
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
@@ -79,18 +81,10 @@ public static class DayPlanLogic
             },
         }.Register();
 
-        new Graph<HolidayCalendarEntity>.Execute(DayPlanOperation.AddPublicHolidays)
-        {
-            Execute = (e, _) =>
-            {
-                AddYearPublicHolidays(e, Clock.Now.AddMonths(6).Year);
-            },
-        }.Register();
-
         SimpleTaskLogic.Register(PublicHolidayTask.SyncWorkLogs, stc =>
         {
             var year = Clock.Now.Year;
-            var yearCalendar = Database.Query<HolidayCalendarEntity>().SingleOrDefault(c => c.Holidays.First().Date.Year == year);
+            var yearCalendar = Database.Query<HolidayCalendarEntity>().SingleOrDefault(c => c.FromYear <= year && year <= c.ToYear && c.CountryCode == CountryCode && c.SubDivisionCode == SubDivisionCode);
 
             using (CultureInfoUtils.ChangeBothCultures(CultureInfo.GetCultureInfo("de-DE")))
             {
@@ -98,12 +92,15 @@ public static class DayPlanLogic
                 {
                     yearCalendar = new HolidayCalendarEntity
                     {
-                        Name = ResourcePlanMessage.PublicHolidays0.NiceToString(year)
+                        Name = WorkLoadMessage.PublicHolidays0.NiceToString(year),
+                        FromYear = year,
+                        ToYear = year,
+                        CountryCode = CountryCode,
+                        SubDivisionCode = SubDivisionCode
                     };
 
                     yearCalendar.Execute(HolidayCalendarOperation.Save);
-
-                    AddYearPublicHolidays(yearCalendar, year);
+                    yearCalendar.Execute(HolidayCalendarOperation.ImportPublicHolidays);
                 }
 
                 SyncPlans(yearCalendar);
@@ -116,59 +113,6 @@ public static class DayPlanLogic
 
         DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.User.Members().Select(a => a.Domain), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.DomainPlans[0].Domain));
         DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-    }
-
-
-    public static void AddYearPublicHolidays(HolidayCalendarEntity entity, int year)
-    {
-        var holidays = new List<HolidayEmbedded>();
-
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 1, 1), Name = PublicHolidays.NewYearsDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(-2), Name = PublicHolidays.GoodFriday.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(1), Name = PublicHolidays.EasterMonday.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 5, 1), Name = PublicHolidays.LabourDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(39), Name = PublicHolidays.AscensionDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(50), Name = PublicHolidays.WhitMonday.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(60), Name = PublicHolidays.CorpusChristi.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 10, 3), Name = PublicHolidays.DayOfGermanUnity.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 11, 1), Name = PublicHolidays.AllSaintsDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 12, 25), Name = PublicHolidays.ChristmasDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 12, 26), Name = PublicHolidays._2ndDayOfChristmas.NiceToString() });
-
-        var modified = false;
-
-        holidays.ForEach(holiday =>
-        {
-            if (!entity.Holidays.Any(h => h.Date == holiday.Date))
-            {
-                entity.Holidays.Add(holiday);
-                modified = true;
-            }
-        });
-
-        if (modified)
-            entity.Execute(HolidayCalendarOperation.Save);
-    }
-
-    private static DateOnly EasterSunday(int year)
-    {
-        int g = year % 19;
-        int c = year / 100;
-        int h = (c - c / 4 - (8 * c + 13) / 25
-                                            + 19 * g + 15) % 30;
-        int i = h - h / 28 * (1 - h / 28 *
-                    (29 / (h + 1)) * ((21 - g) / 11));
-
-        var day = i - (year + year / 4 +
-                      i + 2 - c + c / 4) % 7 + 28;
-        var month = 3;
-
-        if (day > 31)
-        {
-            month++;
-            day -= 31;
-        }
-        return new DateOnly(year, month, day);
     }
 
     public static void SyncPlans(HolidayCalendarEntity e, Lite<UserEntity>? user = null)
@@ -305,7 +249,7 @@ public static class DayPlanLogic
                           changes.Add((n.Date, VacationChange.NoChange));
                   });
 
-            var message = ResourcePlanMessage.OutlookVacationsAreSyncedWithYourPlan.NiceToString() + "\n" +
+            var message = WorkLoadMessage.OutlookVacationsAreSyncedWithYourPlan.NiceToString() + "\n" +
                 changes.OrderBy(d => d.date).Select(d => $"{d.date.ToShortDateString()} {d.change.NiceToString()}").ToString("\n");
 
             return tr.Commit(message);

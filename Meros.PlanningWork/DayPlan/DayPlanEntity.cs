@@ -73,7 +73,6 @@ public static class DayPlanOperation
 {
     public static readonly ExecuteSymbol<DayPlanEntity> Save;
     public static readonly ExecuteSymbol<HolidayCalendarEntity> SyncPlans;
-    public static readonly ExecuteSymbol<HolidayCalendarEntity> AddPublicHolidays;
     public static readonly DeleteSymbol<DayPlanEntity> Delete;
 }
 
@@ -144,60 +143,17 @@ public enum OverviewViewType
     Monthly,
 }
 
-public enum ResourcePlanMessage
+public enum WorkLoadMessage
 {
-    ApplyFilters,
-    GetDefault,
-    SavePlans,
-    UnsavedPlans,
-    [Description("There are some unsaved plans, continue anyway?")]
-    ThereAreSomeUnsavedPlansContinueAnyway,
-    [Description("Lose changes and continue")]
-    LoseChangesAndContinue,
-    AddProjects,
-    RemoveProject,
-    ShowUsers,
-    HideUsers,
-    OtherProjects,
-    RemoveProjectFromGroup,
-    [Description("Are you sure, you want to remove {0} project from {1} group?")]
-    AreYouSureYouWantToRemove0ProjectFrom1Group,
-    ProjectsCanNotHavePlannedTimeOnHolidays,
-    OtherAbsenceTimeCanNotSetOnHolidays,
-    OutlookVacationsAreSyncedWithYourPlan,
-    SyncOutlookVacations,
-    HolidayAndAbsences,
-    ExportToExcel,
-    [Description("From {0} to {1}")]
-    From0To1,
-    SumInHours,
-    SumInDays,
-    [Description("PD in days")]
-    PDInDays,
-    TimePerWeek,
-    ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay,
-    AverageDailyRateIsNotDefined,
-    [Description("Average daily rate is {0} €")]
-    AverageDailyRateIs0,
-    ResourcePlanning,
     WorkLoads,
+    Previous,
+    Next,
+    AbsenceOverview,
     ShowFilter,
     HideFilter,
     [Description("Public Holidays {0}")]
     PublicHolidays0,
-    [Description("These are projects that are currently being planned, such as projects that arise from winning tenders.")]
-    TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders,
-    AbsenceOverview,
-    ResourcePlanTableForProjects,
-    CollapseDetails,
-    ExpandDetails,
-    OptionsForProjectMember,
-
-    ActiveProjects,
-    TotalItems,
-    OnTrack,
-    Previous,
-    Next,
+    OutlookVacationsAreSyncedWithYourPlan,
     [Description("You can select date ranges by dragging with the mouse. Hold {0} to add multiple selections.")]
     YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections,
 }
@@ -225,23 +181,7 @@ public enum VacationChange
     NoChange,
 }
 
-[DescriptionOptions(DescriptionOptions.Members)]
-public enum PublicHolidays
-{
-    [Description("New Year's Day")]
-    NewYearsDay,
-    GoodFriday,
-    EasterMonday,
-    LabourDay,
-    AscensionDay,
-    WhitMonday,
-    CorpusChristi,
-    DayOfGermanUnity,
-    AllSaintsDay,
-    ChristmasDay,
-    [Description("2nd Day Of Christmas")]
-    _2ndDayOfChristmas,
-}
+
 
 [AutoInit]
 public static class PublicHolidayTask

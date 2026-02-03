@@ -3,7 +3,7 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { classes } from '@framework/Globals'
 import "./DayPlan.css"
-import { DayPlanEntity, PlanningColorBy, ResourcePlanMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
+import { DayPlanEntity, PlanningColorBy, WorkLoadMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
 import { PlanningBar, createPlanningDataFromSingle } from './PlanningBar';
 import { toNumberFormat } from '@framework/Reflection'
 import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
@@ -245,7 +245,7 @@ export function UserPlanningCalendar({
       </table>
                <div className="text-muted d-flex align-items-center ms-5">
         <FontAwesomeIcon icon="info-circle" className="me-2"  />
-        <small>{ResourcePlanMessage.YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections.niceToString().formatHtml(<kbd>Ctrl</kbd>)}</small>
+        <small>{WorkLoadMessage.YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections.niceToString().formatHtml(<kbd>Ctrl</kbd>)}</small>
       </div>
     </div>
   );

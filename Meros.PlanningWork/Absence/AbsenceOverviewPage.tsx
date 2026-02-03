@@ -16,7 +16,7 @@ import { AutoFocus } from '@framework/Components/AutoFocus'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
-import { ResourcePlanMessage } from '../DayPlan/Meros.PlanningWork.DayPlan'
+import { WorkLoadMessage } from '../DayPlan/Meros.PlanningWork.DayPlan'
 import { AbsenceOverviewModel, AbsenceTimeEntity, AbsenceTimeMessage, AbsenceTimeState } from './Meros.PlanningWork.Absence'
 import { AbsenceClient, UserAbsence } from './AbsenceClient'
 
@@ -50,7 +50,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
 
   return (
     <div>
-      {showFilter && <h3 className="my-2"><span className="display-6">{ResourcePlanMessage.AbsenceOverview.niceToString()}</span></h3>}
+      {showFilter && <h3 className="my-2"><span className="display-6">{WorkLoadMessage.AbsenceOverview.niceToString()}</span></h3>}
       {showFilter && <div className="row ">
         <div className="col-sm-2">
           <AutoFocus>
@@ -142,7 +142,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
         <LinkButton style={{ float: 'right' }}
           tabIndex={0}
           onClick={e => { setShowFilter(!showFilter); }}
-          title={showFilter ? ResourcePlanMessage.HideFilter.niceToString() : ResourcePlanMessage.ShowFilter.niceToString()}>
+          title={showFilter ? WorkLoadMessage.HideFilter.niceToString() : WorkLoadMessage.ShowFilter.niceToString()}>
           <FontAwesomeIcon aria-hidden={true} icon={showFilter ? "chevron-circle-up" : "chevron-circle-down"}  />
         </LinkButton>
       </div>}
@@ -211,7 +211,7 @@ function AbsenceOverview(p: {
     <div className={classes("mt-3")} style={{ maxHeight: p.showFilter ? '75vh' : '85vh', overflow: 'auto' }} >
       {usersAbsences && users && days && days.length > 0 &&
         <AccessibleTable
-          aria-label={ResourcePlanMessage.AbsenceOverview.niceToString()}
+          aria-label={WorkLoadMessage.AbsenceOverview.niceToString()}
           className="table fix-header-first-column-absence"
           style={{ width: "initial" }}
           multiselectable={false}>

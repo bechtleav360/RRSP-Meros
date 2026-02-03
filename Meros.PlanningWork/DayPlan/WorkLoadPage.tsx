@@ -24,7 +24,7 @@ import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
 import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
 import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
-import { DayPlanEntity, OverviewPlanRequest, OverviewViewType, ResourcePlanMessage, UserPlanMessage, UserWorkLoadModel } from './Meros.PlanningWork.DayPlan'
+import { DayPlanEntity, OverviewPlanRequest, OverviewViewType, WorkLoadMessage, UserPlanMessage, UserWorkLoadModel } from './Meros.PlanningWork.DayPlan'
 import { DayPlanClient, DomainWithType, OverviewPlanResponse, TimeResponse, UserPlanningResponse } from './DayPlanClient';
 import { PlanningBar, PlanningData,PlanningDomainEntry } from './PlanningBar';
 import { OrderPositionTypeLegend, DomainLegend, DomainWithHours } from './Legends';
@@ -111,7 +111,7 @@ export default function WorkLoadPage(): React.JSX.Element {
 
   return (
     <div>
-      <h3 className="my-2 display-6"><span>{ResourcePlanMessage.WorkLoads.niceToString()}</span></h3>
+      <h3 className="my-2 display-6"><span>{WorkLoadMessage.WorkLoads.niceToString()}</span></h3>
       <div className="row ">
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} onChange={forceUpdate}  />
@@ -130,23 +130,23 @@ export default function WorkLoadPage(): React.JSX.Element {
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={() => { ctx.value.startDate = previousStart(ctx.value.startDate, unit); forceUpdate(); }} style={arrowStyle()}>
+            <LinkButton className="me-1" title={WorkLoadMessage.Previous.niceToString()} onClick={() => { ctx.value.startDate = previousStart(ctx.value.startDate, unit); forceUpdate(); }} style={arrowStyle()}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </LinkButton>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={forceUpdate} />
-            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={() => {  ctx.value.startDate = nextStart(ctx.value.startDate, unit); forceUpdate(); }} style={arrowStyle()}>
+            <LinkButton title={WorkLoadMessage.Next.niceToString()} onClick={() => {  ctx.value.startDate = nextStart(ctx.value.startDate, unit); forceUpdate(); }} style={arrowStyle()}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </LinkButton>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={() => { ctx.value.endDate = previousEnd(ctx.value.endDate, unit); forceUpdate(); }} style={arrowStyle()}>
+            <LinkButton className="me-1" title={WorkLoadMessage.Previous.niceToString()} onClick={() => { ctx.value.endDate = previousEnd(ctx.value.endDate, unit); forceUpdate(); }} style={arrowStyle()}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </LinkButton>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
-            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={() => { ctx.value.endDate = nextEnd(ctx.value.endDate, unit); forceUpdate(); }} style={arrowStyle()}>
+            <LinkButton title={WorkLoadMessage.Next.niceToString()} onClick={() => { ctx.value.endDate = nextEnd(ctx.value.endDate, unit); forceUpdate(); }} style={arrowStyle()}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </LinkButton>
           </div>

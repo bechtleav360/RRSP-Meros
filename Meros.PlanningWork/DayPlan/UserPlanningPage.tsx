@@ -11,7 +11,7 @@ import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import * as AppContext from '@framework/AppContext'
 import { PlanningColorBy,
-UserPlanningModel,UserPlanningRequest, ResourcePlanMessage } from './Meros.PlanningWork.DayPlan'
+UserPlanningModel,UserPlanningRequest, WorkLoadMessage } from './Meros.PlanningWork.DayPlan'
 import { DayPlanClient } from './DayPlanClient'
 import "./DayPlan.css"
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
@@ -227,13 +227,13 @@ export default function UserPlanningPage(): React.JSX.Element {
             </div>
             <div className="col-sm-3">
               <div className="d-flex align-items-end">
-                <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={() => { ctx.value.startDate = previousStart(ctx.value.startDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                <LinkButton className="me-1" title={WorkLoadMessage.Previous.niceToString()} onClick={() => { ctx.value.startDate = previousStart(ctx.value.startDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
                   <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
                 </LinkButton>
 
                 <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
 
-                <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={() => { ctx.value.startDate = nextStart(ctx.value.startDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                <LinkButton title={WorkLoadMessage.Next.niceToString()} onClick={() => { ctx.value.startDate = nextStart(ctx.value.startDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
                   <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
                 </LinkButton>
               </div>
@@ -241,13 +241,13 @@ export default function UserPlanningPage(): React.JSX.Element {
 
             <div className="col-sm-3">
               <div className="d-flex align-items-end">
-                <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={() => { ctx.value.endDate = previousEnd(ctx.value.endDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                <LinkButton className="me-1" title={WorkLoadMessage.Previous.niceToString()} onClick={() => { ctx.value.endDate = previousEnd(ctx.value.endDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
                   <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
                 </LinkButton>
 
                 <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} onChange={forceUpdate} />
 
-                <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={() => { ctx.value.endDate = nextEnd(ctx.value.endDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                <LinkButton title={WorkLoadMessage.Next.niceToString()} onClick={() => { ctx.value.endDate = nextEnd(ctx.value.endDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
                   <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
                 </LinkButton>
               </div>

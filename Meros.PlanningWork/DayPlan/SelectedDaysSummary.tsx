@@ -10,7 +10,7 @@ import {
   getToString,
   liteKey, Lite, EntityControlMessage, OperationMessage, is, newMListElement
 } from '@framework/Signum.Entities';
-import { DayPlanEntity, DomainPlanEmbedded, NewUserPlanningModel, PlanningColorBy, ResourcePlanMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
+import { DayPlanEntity, DomainPlanEmbedded, NewUserPlanningModel, PlanningColorBy, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
 import { UserEntity, UserMessage } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { DayPlanClient } from './DayPlanClient';
 import { Button } from 'react-bootstrap';
