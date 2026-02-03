@@ -105,6 +105,7 @@ public enum ProjectPhase
     Planning, 
     Executing, 
     Closing,
+    Completed
 }
 
 public enum ProjectMessage
