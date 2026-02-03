@@ -267,6 +267,7 @@ export default function UserPlanningPage(): React.JSX.Element {
             />
           )}
 
+
           {model.colorBy === 'TypicalOrderType' && <OrderPositionTypeLegend />}
           {model.colorBy === 'Project' && domainsWithHours && <DomainLegend domains={domainsWithHours} />}
         </div>

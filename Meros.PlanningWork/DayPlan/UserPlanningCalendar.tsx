@@ -156,7 +156,7 @@ export function UserPlanningCalendar({
 
   return (
     <div className="calendar-container" style={{ userSelect: 'none' }}>
-      <table className="table table-bordered" style={{ tableLayout: 'fixed', width: '100%' }}>
+      <table className="table table-bordered mb-1" style={{ tableLayout: 'fixed', width: '100%' }}>
         <thead>
           <tr>
             <th className="bg-body-secondary" style={{ width: '40px' }}></th>
@@ -243,6 +243,10 @@ export function UserPlanningCalendar({
           })}
         </tbody>
       </table>
+               <div className="text-muted d-flex align-items-center ms-5">
+        <FontAwesomeIcon icon="info-circle" className="me-2"  />
+        <small>{ResourcePlanMessage.YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections.niceToString().formatHtml(<kbd>Ctrl</kbd>)}</small>
+      </div>
     </div>
   );
 }

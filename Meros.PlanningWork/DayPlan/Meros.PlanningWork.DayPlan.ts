@@ -113,6 +113,7 @@ export namespace ResourcePlanMessage {
   export const OnTrack: MessageKey = new MessageKey("ResourcePlanMessage", "OnTrack");
   export const Previous: MessageKey = new MessageKey("ResourcePlanMessage", "Previous");
   export const Next: MessageKey = new MessageKey("ResourcePlanMessage", "Next");
+  export const YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections: MessageKey = new MessageKey("ResourcePlanMessage", "YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections");
 }
 
 export namespace UserPlanMessage {

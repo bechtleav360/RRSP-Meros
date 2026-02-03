@@ -198,6 +198,8 @@ public enum ResourcePlanMessage
     OnTrack,
     Previous,
     Next,
+    [Description("You can select date ranges by dragging with the mouse. Hold {0} to add multiple selections.")]
+    YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections,
 }
 
 public enum UserPlanMessage
