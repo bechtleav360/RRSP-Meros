@@ -103,8 +103,8 @@ public static class BillingDocumentLogic
         FileTypeLogic.Register(BillingDocumentFileType.BillingDocument, billingDocumentFolder);
         FileTypeLogic.Register(BillingDocumentFileType.BillingDocumentWeak, billingDocumentWeak);
 
-        DomainRoleLogic.RegisterDomains<BillingDocumentEntity>(bd => bd.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
-        DomainRoleLogic.RegisterDomains<BillingDocumentFileEntity>(bd => bd.BillingDocument.Entity.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
+        DomainRoleLogic.RegisterDomains<BillingDocumentEntity>(bd => bd.Order.Entity.Domains);
+        DomainRoleLogic.RegisterDomains<BillingDocumentFileEntity>(bd => bd.BillingDocument.Entity.Order.Entity.Domains);
     }
 
     public static FileContent CombineDocuments(List<Lite<BillingDocumentEntity>> documents)

@@ -213,8 +213,8 @@ public static class BillingScriptLogic
                   UsersCount = e.Users.Count
               });
 
-        DomainRoleLogic.RegisterDomain<BillingScriptEntity>(bs => bs.Domain, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, compile: true);
-        DomainRoleLogic.RegisterDomain<BillingRuleEntity>(br => br.BillingScript.Entity.Domain, dr => dr.Mixin<DomainRoleBillingMixin>().Billing, getDomainFunc: br => br.BillingScript.RetrieveFromCache().Domain);
+        DomainRoleLogic.RegisterDomain<BillingScriptEntity>(bs => bs.Domain, compile: true);
+        DomainRoleLogic.RegisterDomain<BillingRuleEntity>(br => br.BillingScript.Entity.Domain, getDomainFunc: br => br.BillingScript.RetrieveFromCache().Domain);
     }
 
     private static IDisposable? BillingScriptLogic_PreUnsafeDelete<T>(IQueryable<T> entityQuery) where T : IDomainEntity

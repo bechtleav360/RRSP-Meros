@@ -452,7 +452,7 @@ public static class WorkLogLogic
 
         QueryAuthLogic.SetMaxAutomaticUpgrade(typeof(UserDayStateEntity), QueryAllowed.EmbeddedOnly);
 
-        DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Domain, dr => dr.Mixin<DomainRoleWorkLogMixin>().WorkLogs);
+        DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Domain);
     }
 
     [AutoExpressionField]

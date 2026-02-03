@@ -33,9 +33,6 @@ public static class DayPlanLogic
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePlanningMixin));
-
-   
 
         sb.Include<DayPlanEntity>()
             .WithUniqueIndex(dp => new { dp.User, dp.Date })
@@ -111,8 +108,8 @@ public static class DayPlanLogic
             return null;
         });
 
-        DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.User.Members().Select(a => a.Domain), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.DomainPlans[0].Domain));
-        DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
+        DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.User.Members().Select(a => a.Domain), overridePr: PropertyRoute.Construct((MemberEntity p) => p.Domain));
+        DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project);
     }
 
     public static void SyncPlans(HolidayCalendarEntity e, Lite<UserEntity>? user = null)

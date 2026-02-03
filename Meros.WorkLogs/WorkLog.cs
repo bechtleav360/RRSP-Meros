@@ -452,26 +452,6 @@ public class TaskBudgetEmbedded : EmbeddedEntity
     }
 }
 
-public class DomainRoleWorkLogMixin : MixinEntity
-{
-    DomainRoleWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel WorkLogs { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(WorkLogs) && WorkLogs != AccessLevel.None)
-            return dr.CompatibleWith(pi, (WorkLogEntity wl) => wl.Task.Entity.Domain);
-
-        return base.PropertyValidation(pi);
-    }
-}
-
 public class DomainWorkLogMixin : MixinEntity
 {
     DomainWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)

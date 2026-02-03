@@ -8,7 +8,6 @@ import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
-import * as Project from '../Meros.Project/Meros.Project'
 import * as Documents from './Documents/Meros.WorkLogs.Documents'
 import * as Tasks from '../Meros.Tasks/Meros.Tasks'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
@@ -98,12 +97,6 @@ export type DayLogWarning =
   "Overlapping" |
   "ExceedsConsecutiveTimeLimit" |
   "ExceedsCustomerLimitPerDay";
-
-export const DomainRoleWorkLogMixin: Type<DomainRoleWorkLogMixin> = new Type<DomainRoleWorkLogMixin>("DomainRoleWorkLogMixin");
-export interface DomainRoleWorkLogMixin extends Entities.MixinEntity {
-  Type: "DomainRoleWorkLogMixin";
-  workLogs: Project.AccessLevel;
-}
 
 export const DomainWorkLogMixin: Type<DomainWorkLogMixin> = new Type<DomainWorkLogMixin>("DomainWorkLogMixin");
 export interface DomainWorkLogMixin extends Entities.MixinEntity {
