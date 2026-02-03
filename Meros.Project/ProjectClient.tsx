@@ -488,7 +488,7 @@ export namespace ProjectClient {
           }
         ],
       }}
-        create={protocolAccess == "Write"}
+      create={typeAllowedInDomain(ExternalMemberEntity, toLite(ctx.value), true)}
       />
     </div>;
   }
