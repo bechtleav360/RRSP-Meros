@@ -25,7 +25,7 @@ import { DateTime } from 'luxon'
 import { useEffect } from 'react'
 import { PlanningRoleEntity } from '../../Base/Meros.PlanningProject.Base'
 import { DraggedOverInfo, ProjectPlannerRow } from './ProjectPlannerRow'
-import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
+import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR, PLAN_TEXT_COLOR, ProjectPlannerChart } from './ProjectPlannerChart'
 import { downloadSVG } from '../../../Meros.Project/ProjectClient'
 import { ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { NavDropdown } from 'react-bootstrap';
@@ -905,7 +905,7 @@ function handleDownloadChartClick(svgRef: React.RefObject<SVGSVGElement | null>,
     text.setAttribute("y", (headerHeight / 2).toString());
     text.setAttribute("font-size", "14");
     text.setAttribute("font-weight", "bold");
-    text.setAttribute("fill", "black");
+    text.setAttribute("fill", PLAN_TEXT_COLOR);
     text.textContent = header;
     textGroup.appendChild(text);
   });
