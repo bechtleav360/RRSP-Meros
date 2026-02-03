@@ -7,9 +7,9 @@ import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Proje
 import { AssumptionEntity, AssumptionOperation } from '../Meros.PlanningProject.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { IHasChanges } from '@framework/TypeContext'
 import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
-import { softCast } from '../../../../Framework/Signum/React/Globals'
+import { softCast } from '@framework/Globals'
 
 export default function Assumptions(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 

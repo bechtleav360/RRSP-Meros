@@ -20,9 +20,10 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
 import { ProjectClient } from '../Meros.Project/ProjectClient';
 import {
-  BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin,
-  DomainWorkLogMixin, TaskWorkLogMixin, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity,
-  WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState
+  BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, 
+  TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity,
+  WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState,
+  DomainWorkLogMixin
 } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
 import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
@@ -42,12 +43,11 @@ import { ScriptsClient } from './Scripts/ScriptsClient';
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers';
 import * as OrderPosition from '../Meros.Project/Orders/Templates/OrderPosition';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
-import { FilterFieldMessage } from '../../Framework/Signum/React/Signum.DynamicQuery.Tokens';
+import { FilterFieldMessage } from '@framework/Signum.DynamicQuery.Tokens';
 import { StyleContext } from '@framework/TypeContext';
-import { useAPI } from '../../Framework/Signum/React/Hooks';
-import { CheckboxLine, EntityCombo, EntityDetail, EntityStrip, FormGroup, NumberLine } from '../../Framework/Signum/React/Lines';
-import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
-import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
+import { useAPI } from '@framework/Hooks';
+import { CheckboxLine, EntityCombo, EntityDetail, EntityStrip, FormGroup, NumberLine } from '@framework/Lines';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 const TaskWorklog = React.lazy(() => import('./Templates/TaskWorklog'));
 
@@ -74,8 +74,6 @@ export namespace WorkLogsClient {
     Navigator.addSettings(new EntitySettings(WorkLogReminderChangeEntity, t => import('./Templates/WorkLogReminderChange')));
 
     Navigator.addSettings(new EntitySettings(TypicalDayEmbedded, a => import('./TypicalDay')));
-
-    DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, TaskEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.getSettings(OrderProjectEntity)!.overrideView((rep) => {
 

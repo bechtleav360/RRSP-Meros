@@ -18,15 +18,15 @@ import { isPermissionAuthorized }from '@framework/AppContext'
 import { getTypeInfo, toNumberFormat } from '@framework/Reflection'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
-import ProgressBar from '../../Framework/Signum/React/Components/ProgressBar'
+import ProgressBar from '@framework/Components/ProgressBar'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Lite, getToString, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entities'
+import { Lite, getToString, liteKey, toLite } from '@framework/Signum.Entities'
 import { ajaxGet, ajaxPostRaw, saveFile } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
 import { typeAllowedInDomain } from '@framework/Reflection'
-import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton'
-import MessageModal from '../../Framework/Signum/React/Modals/MessageModal'
-import { SearchControl } from '../../Framework/Signum/React/Search'
+import { LinkButton } from '@framework/Basics/LinkButton'
+import MessageModal from '@framework/Modals/MessageModal'
+import { SearchControl } from '@framework/Search'
 import StatusReport from '../Meros.StatusReport/Templates/StatusReport'
 
 export namespace StatusReportClient {  

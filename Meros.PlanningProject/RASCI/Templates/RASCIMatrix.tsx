@@ -10,7 +10,7 @@ import MessageModal from '@framework/Modals/MessageModal';
 import { EntityTableController } from '@framework/Lines/EntityTable';
 import { KeyNames } from '@framework/Components';
 import { AutoFocus } from '@framework/Components/AutoFocus';
-import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 import { RASCIClient } from '../RASCIClient';
 import { PSCMessage } from '../../PSC/Meros.PlanningProject.PSC';
 

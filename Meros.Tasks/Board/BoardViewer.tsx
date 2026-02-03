@@ -30,7 +30,7 @@ import { WorkingNotificationConfigIcon } from '../Templates/WorkingNotificationC
 import { ValidationError } from '@framework/Services'
 import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { KeyNames } from '@framework/Components'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { LinkButton } from '@framework/Basics/LinkButton'
 import { getContrastingTextColor } from '../Templates/Label'
 import { CreatedFromSelector } from './CreatedFromSelector'
 

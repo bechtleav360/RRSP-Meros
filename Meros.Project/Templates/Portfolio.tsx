@@ -1,7 +1,7 @@
 import React from "react";
-import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "../../../Framework/Signum/React/Lines";
+import { AutoLine, EntityDetail, EntityLine, EntityTable, TypeContext } from "@framework/Lines";
 import { Tabs, Tab } from 'react-bootstrap';
-import { addAdditionalTabs } from "../../../Framework/Signum/React/Frames/WidgetEmbedded";
+import { addAdditionalTabs } from "@framework/Frames/WidgetEmbedded";
 import { SearchControl, SearchValue } from "@framework/Search";
 import { useForceUpdate } from "@framework/Hooks";
 import { PortfolioEntity, PortfolioMessage, PortfolioType } from "../Meros.Project";

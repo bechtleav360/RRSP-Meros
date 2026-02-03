@@ -7,7 +7,7 @@ import { getMixin } from "@framework/Signum.Entities";
 import { SearchValueLine } from "@framework/Search";
 import { ProjectMessage, ProjectTab } from "../../Meros.Project/Meros.Project";
 import { CurrentBillableRulePickUser } from "../WorkLogsClient";
-import { Finder } from "../../../Framework/Signum/React/Finder";
+import { Finder } from "@framework/Finder";
 import { BillingRuleEntity } from "../Scripts/Meros.WorkLogs.Scripts";
 
 export default function TaskWorklog(p: { ctx: TypeContext<TaskEntity> }): React.ReactElement {

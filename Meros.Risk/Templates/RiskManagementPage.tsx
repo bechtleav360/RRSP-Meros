@@ -21,7 +21,7 @@ import { RiskEntity, RiskMeasureEmbedded, RiskMessage, DomainRiskMixin, RiskOper
 import { IDomainEntity, ProjectMessage } from '../../Meros.Project/Meros.Project';
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
-import { Constructor } from '../../../Framework/Signum/React/Constructor';
+import { Constructor } from '@framework/Constructor';
 
 export default function RiskManagementPage(): React.JSX.Element {
   const url = useParams() as { domainKey: string };

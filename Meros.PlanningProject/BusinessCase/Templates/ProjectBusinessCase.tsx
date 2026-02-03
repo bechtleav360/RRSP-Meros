@@ -1,10 +1,10 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
 import { BusinessCaseEntity } from '../Meros.PlanningProject.BusinessCase';
-import { Finder } from '../../../../Framework/Signum/React/Finder';
-import { Navigator } from '../../../../Framework/Signum/React/Navigator';
+import { Finder } from '@framework/Finder';
+import { Navigator } from '@framework/Navigator';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { useAPI, useVersion } from '../../../../Framework/Signum/React/Hooks';
+import { useAPI, useVersion } from '@framework/Hooks';
 import { toLite } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 

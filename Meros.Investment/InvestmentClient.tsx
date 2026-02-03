@@ -6,7 +6,7 @@ import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EntityLine, TextAreaLine } from '@framework/Lines';
 import { InternalProjectModel, InvestmentEntity, InvestmentMessage, InvestmentOperation, InvestmentState, OrderPositionInvestmentMixin } from './Meros.Investment'
 import AutoLineModal from '@framework/AutoLineModal';
-import { DomainRoleOptions, ProjectClient } from '../Meros.Project/ProjectClient'
+import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { OrderPositionEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'

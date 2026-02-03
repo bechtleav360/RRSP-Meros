@@ -7,12 +7,12 @@ import { Navigator } from '@framework/Navigator'
 import { IDomainEntity, PlanningGroupEntity, ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { EstimationSizeEntity, PSCImportModel, PSCMessage, GoalEntity, RequirementEntity, RequirementOperation, RequirementFilterModel, RequirementMessage } from '../Meros.PlanningProject.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import MessageModal from '../../../../Framework/Signum/React/Modals/MessageModal'
+import MessageModal from '@framework/Modals/MessageModal'
 import { PSCClient } from '../PSCClient'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
-import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { IHasChanges } from '@framework/TypeContext'
 import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
-import { softCast } from '../../../../Framework/Signum/React/Globals'
+import { softCast } from '@framework/Globals'
 import { DateTime } from 'luxon'
 import { SearchValueLine } from '@framework/Search';
 import { ProjectWorkPackageEntity } from '../../WorkPackage/Meros.PlanningProject.WorkPackage';

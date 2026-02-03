@@ -13,7 +13,7 @@ import { MemberEntity, ProjectMessage } from '../../Meros.Project/Meros.Project'
 import { getQueryKey } from '@framework/Reflection';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { DateTime } from 'luxon'
-import { ajaxGet, ajaxPost } from '../../../Framework/Signum/React/Services';
+import { ajaxGet, ajaxPost } from '@framework/Services';
 
 export namespace AbsenceClient {
   

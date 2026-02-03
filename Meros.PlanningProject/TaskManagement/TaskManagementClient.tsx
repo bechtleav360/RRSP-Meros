@@ -1,14 +1,14 @@
 import { RouteObject } from 'react-router'
-import { Navigator } from '../../../Framework/Signum/React/Navigator';
+import { Navigator } from '@framework/Navigator';
 import { ProtocolPointEntity, ProtocolPointTypeEntity } from '../../Meros.Protocol/Meros.Protocol';
-import { AutoLine, FontAwesomeIcon } from '../../../Framework/Signum/React/Lines';
-import { useAPI } from '../../../Framework/Signum/React/Hooks';
+import { AutoLine, FontAwesomeIcon } from '@framework/Lines';
+import { useAPI } from '@framework/Hooks';
 import { JavascriptMessage, getMixin } from '@framework/Signum.Entities';
-import { Finder } from '../../../Framework/Signum/React/Finder';
+import { Finder } from '@framework/Finder';
 import { TaskEntity, TaskState } from '../../Meros.Tasks/Meros.Tasks';
 import { ProtocolClient } from '../../Meros.Protocol/ProtocolClient'
 import { TasksClient } from '../../Meros.Tasks/TasksClient'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 import { ICreateTask } from '../../Meros.Project/Meros.Project';
 import { ProjectWorkPackageEntity } from '../WorkPackage/Meros.PlanningProject.WorkPackage';
 import { ProtocolPointTypeTaskMixin } from './Meros.PlanningProject.TaskManagement';

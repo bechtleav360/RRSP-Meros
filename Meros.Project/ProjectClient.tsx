@@ -27,6 +27,7 @@ import { CustomerEntity } from './Customers/Meros.Project.Customers';
 import { CustomersClient } from './Customers/CustomersClient';
 import { OrdersClient } from './Orders/OrdersClient';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
+import { UserAssetClient } from '@extensions/Signum.UserAssets/UserAssetClient';
 import { AutoLine, EnumLine, FindOptionsAutocompleteConfig, PropertyRoute, TypeContext } from '@framework/Lines';
 import { SearchControl } from '@framework/Search';
 import { Dic, classes } from '@framework/Globals';
@@ -34,16 +35,16 @@ import { useAPI, useForceUpdate } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
-import { QueryString } from '../../Framework/Signum/React/QueryString';
-import { PropertyRouteEntity, TypeEntity } from '../../Framework/Signum/React/Signum.Basics';
-import CopyLiteButton from '../../Framework/Signum/React/Components/CopyLiteButton';
-import CopyLinkButton from '../../Framework/Signum/React/Components/CopyLinkButton';
+import { QueryString } from '@framework/QueryString';
+import { PropertyRouteEntity, TypeEntity } from '@framework/Signum.Basics';
+import CopyLiteButton from '@framework/Components/CopyLiteButton';
+import CopyLinkButton from '@framework/Components/CopyLinkButton';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { JSX } from 'react/jsx-runtime';
-import { Constructor } from '../../Framework/Signum/React/Constructor';
+import { Constructor } from '@framework/Constructor';
 import { getTypeInfos, typeAllowedInDomain, Type } from '@framework/Reflection';
-import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
-import { TypeBadge } from '../../Framework/Signum/React/Lines/AutoCompleteConfig';
+import { LinkButton } from '@framework/Basics/LinkButton';
+import { TypeBadge } from '@framework/Lines/AutoCompleteConfig';
 import { TypeAllowed, TypeAllowedBasic } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
 
 export namespace ProjectClient {
@@ -60,6 +61,7 @@ export namespace ProjectClient {
     ChangeLogClient.registerChangeLogModule("Meros.Project", () => import("./Changelog"));
 
     AppContext.clearSettingsActions.push(() => Dic.clear(projectItems));
+    UserAssetClient.registerExportAssertLink(DomainRoleEntity);
 
     Navigator.addSettings(new EntitySettings(ProjectEntity, a => import('./Templates/Project'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
@@ -365,8 +367,8 @@ export namespace ProjectClient {
       return ajaxGet({ url: `/api/domains/stakeholderEmailRecipients/${liteKey(lite)}` });
     }
 
-    export function getTypesAndAccess(role: Lite<RoleEntity>, dl: DomainLevel): Promise<{ [name: string]: TypeAccessLevel } > {
-      return ajaxGet({ url: `/api/domains/typesAndAccess?${QueryString.stringify({ roleId: role.id, domainLevel: dl }) }` });
+    export function getTypesAndAccess(role: Lite<RoleEntity>, dl: DomainLevel): Promise<{ [name: string]: TypeAccessLevel }> {
+      return ajaxGet({ url: `/api/domains/typesAndAccess?${QueryString.stringify({ roleId: role.id, domainLevel: dl })}` });
     }
 
     export function moduleNames(): Promise<{ [name: string]: string }> {
@@ -442,7 +444,7 @@ export namespace ProjectClient {
 
   export function ProjectExecutionProjectMember(p: { ctx: TypeContext<ProjectEntity> }): JSX.Element | null {
     var ctx = p.ctx;
-    let protocolAccess : AccessLevel | undefined = undefined;
+    let protocolAccess: AccessLevel | undefined = undefined;
 
     if (ctx.value.isNew)
       return null;
@@ -488,7 +490,7 @@ export namespace ProjectClient {
           }
         ],
       }}
-      create={typeAllowedInDomain(ExternalMemberEntity, toLite(ctx.value), true)}
+        create={typeAllowedInDomain(ExternalMemberEntity, toLite(ctx.value), true)}
       />
     </div>;
   }

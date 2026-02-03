@@ -2,7 +2,7 @@ import * as React from 'react'
 import { BoardEntity, ColumnEntity, TaskEntity, TaskState } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, CheckboxLine, EnumLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
-import { Finder } from '../../../Framework/Signum/React/Finder'
+import { Finder } from '@framework/Finder'
 
 export default function Column(p: { ctx: TypeContext<ColumnEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });

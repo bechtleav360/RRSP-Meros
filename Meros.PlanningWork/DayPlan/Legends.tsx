@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { getToString, Lite, liteKey } from '@framework/Signum.Entities';
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { getOrderPositionTypeToColor } from '../../Meros.WorkLogs/WorkLogsClient';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';

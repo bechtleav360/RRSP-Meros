@@ -33,7 +33,7 @@ import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/Pr
 import { FilterConditionOption, FilterGroupOption } from '@framework/FindOptions';
 import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { LexicalEditor } from 'lexical'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Element {
 

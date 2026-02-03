@@ -9,15 +9,15 @@ import { ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Me
 import { Entity, getToString, JavascriptMessage, Lite, liteKey, toLite } from '@framework/Signum.Entities'
 import { DateTime } from 'luxon'
 import { Accordion, ProgressBar } from 'react-bootstrap'
-import { classes, softCast } from '../../../Framework/Signum/React/Globals'
+import { classes, softCast } from '@framework/Globals'
 import { toNumberFormat } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
 import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
+import MessageModal from '@framework/Modals/MessageModal'
 import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { LinkButton } from '@framework/Basics/LinkButton'
 import { ProjectWorkPackageEntity } from '../WorkPackage/Meros.PlanningProject.WorkPackage'
 import { MyProjectsMessage } from './Meros.PlanningProject.MyProjects'
 

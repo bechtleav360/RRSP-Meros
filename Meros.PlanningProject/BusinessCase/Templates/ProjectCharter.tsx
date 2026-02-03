@@ -1,11 +1,11 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, ReadonlyBinding } from '@framework/Lines'
-import { SearchValueLine } from '../../../../Framework/Signum/React/Search';
+import { SearchValueLine } from '@framework/Search';
 import { CharterEntity, ProjectCharterMessage } from '../Meros.PlanningProject.BusinessCase';
-import { Finder } from '../../../../Framework/Signum/React/Finder';
+import { Finder } from '@framework/Finder';
 import * as Services from '@framework/Services'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
-import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
+import { useForceUpdate } from '@framework/Hooks';
 import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity, RequirementScope } from '../../PSC/Meros.PlanningProject.PSC';
 import { getToString, JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'

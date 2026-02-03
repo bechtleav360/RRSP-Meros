@@ -16,8 +16,8 @@ import { ColorCircle, StatusReportClient } from '../StatusReportClient';
 import { classes } from '@framework/Globals';
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import SelectorModal from '@framework/SelectorModal';
-import { AccessibleTable, AccessibleRow } from '../../../Framework/Signum/React/Basics/AccessibleTable';
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { AccessibleTable, AccessibleRow } from '@framework/Basics/AccessibleTable';
+import { LinkButton } from '@framework/Basics/LinkButton';
 import OrderPosition from '../../Meros.Project/Orders/Templates/OrderPosition';
 import { getTypeInfos, toNumberFormat, typeAllowedInDomain } from '@framework/Reflection';
 import { ProjectClient } from '../../Meros.Project/ProjectClient';

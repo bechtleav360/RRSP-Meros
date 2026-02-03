@@ -3,7 +3,7 @@ import { EntityLine, LineBaseProps, TypeContext } from "@framework/Lines";
 import { Entity, Lite } from "@framework/Signum.Entities";
 import { Finder } from "@framework/Finder";
 import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity } from "../Meros.Project";
-import { EntityLineProps } from "../../../Framework/Signum/React/Lines/EntityLine";
+import { EntityLineProps } from "@framework/Lines/EntityLine";
 import { OrderProjectEntity } from "../Orders/Meros.Project.Orders";
 
 export default function MemberLine<T extends IDomainMember | Lite<IDomainMember> | null>({ project, selectedMembers, ...p }: EntityLineProps<T> & { project: Lite<Entity>, selectedMembers?: Lite<MemberEntity>[] }): React.JSX.Element {

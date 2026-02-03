@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, ColorLine, EntityStrip } from '@framework/Lines'
 import { EventEntity, PlanBaselineEntity, ProjectPlanEntity } from '../Meros.PlanningProject.WorkPackage';
-import { SearchControl } from '../../../../Framework/Signum/React/Search';
+import { SearchControl } from '@framework/Search';
 import { PlanningRoleEntity } from '../../Base/Meros.PlanningProject.Base';
 
 export default function ProjectPlan(p: { ctx: TypeContext<ProjectPlanEntity> }): React.JSX.Element {

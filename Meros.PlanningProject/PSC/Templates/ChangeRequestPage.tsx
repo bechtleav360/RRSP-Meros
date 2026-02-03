@@ -7,7 +7,7 @@ import { IHasChanges } from '@framework/TypeContext';
 import { getToString, Lite, parseLite } from '@framework/Signum.Entities';
 import * as AppContext from "@framework/AppContext"
 import { ChangeRequestEntity } from '../Meros.PlanningProject.PSC';
-import { EntityLink } from '../../../../Framework/Signum/React/Search';
+import { EntityLink } from '@framework/Search';
 import ChangeRequestsPSC from './ChangeRequestsPSC';
 
 

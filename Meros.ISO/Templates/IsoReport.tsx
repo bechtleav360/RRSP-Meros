@@ -9,7 +9,7 @@ import { SearchValueLine } from '@framework/Search';
 import { ISODocumentEmbedded, ISOReportEntity, ISOReportMessage } from '../Meros.ISO';
 import { ProjectEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
-import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
+import { AccessibleRow, AccessibleTable } from '@framework/Basics/AccessibleTable';
 
 
 export default function IsoReport(p: { ctx: TypeContext<ISOReportEntity> }): React.JSX.Element {

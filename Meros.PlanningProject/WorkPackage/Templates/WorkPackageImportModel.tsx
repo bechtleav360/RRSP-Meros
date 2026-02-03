@@ -1,5 +1,5 @@
 import React from "react";
-import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { AutoLine, TypeContext } from "@framework/Lines";
 import { WorkPackageImportModel } from "../Meros.PlanningProject.WorkPackage";
 
 export default function WorkPackageImport(p: { ctx: TypeContext<WorkPackageImportModel> }): React.JSX.Element {

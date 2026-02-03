@@ -22,8 +22,8 @@ import { IDomainEntity,
 ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
-import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { AccessibleRow, AccessibleTable } from '@framework/Basics/AccessibleTable'
+import { LinkButton } from '@framework/Basics/LinkButton'
 import { DayPlanEntity, OverviewPlanRequest, OverviewViewType, WorkLoadMessage, UserPlanMessage, UserWorkLoadModel } from './Meros.PlanningWork.DayPlan'
 import { DayPlanClient, DomainWithType, OverviewPlanResponse, TimeResponse, UserPlanningResponse } from './DayPlanClient';
 import { PlanningBar, PlanningData,PlanningDomainEntry } from './PlanningBar';

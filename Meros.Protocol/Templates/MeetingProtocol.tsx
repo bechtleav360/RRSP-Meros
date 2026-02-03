@@ -17,12 +17,12 @@ import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Cust
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import OutlookEventSelectorModal from './OutlookEventSelectorModal';
 import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
-import { useSignalRConnection } from '../../../Framework/Signum/React/useSignalR';
+import { useSignalRConnection } from '@framework/useSignalR';
 import { ProtocolPointTable } from './ProtocolPointTable';
-import { IHasChanges } from '../../../Framework/Signum/React/TypeContext';
+import { IHasChanges } from '@framework/TypeContext';
 import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
-import { Navigator } from '../../../Framework/Signum/React/Navigator';
+import { LinkButton } from '@framework/Basics/LinkButton';
+import { Navigator } from '@framework/Navigator';
 import Member from '../../Meros.Project/Templates/Member';
 import { getTypeInfo, getTypeInfos } from '@framework/Reflection';
 

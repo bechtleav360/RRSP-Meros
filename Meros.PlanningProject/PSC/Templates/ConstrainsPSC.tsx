@@ -7,9 +7,9 @@ import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Proje
 import { ConstraintEntity, ConstraintOperation } from '../Meros.PlanningProject.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
-import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { IHasChanges } from '@framework/TypeContext'
 import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
-import { softCast } from '../../../../Framework/Signum/React/Globals'
+import { softCast } from '@framework/Globals'
 
 export default function ConstrainstPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();

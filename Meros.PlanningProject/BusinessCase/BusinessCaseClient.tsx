@@ -2,13 +2,13 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { EntityOperationSettings, Operations } from '@framework/Operations'
 import { BusinessCaseEntity, BusinessCaseMessage, BusinessCaseOperation, CharterEntity, ProjectCharterMessage, CharterOperation, CharterTextBlockEntity } from './Meros.PlanningProject.BusinessCase';
-import AutoLineModal from '../../../Framework/Signum/React/AutoLineModal';
-import { PropertyRouteEntity } from '../../../Framework/Signum/React/Signum.Basics';
+import AutoLineModal from '@framework/AutoLineModal';
+import { PropertyRouteEntity } from '@framework/Signum.Basics';
 import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { Finder } from '../../../Framework/Signum/React/Finder';
-import { Constructor } from '../../../Framework/Signum/React/Constructor';
-import { ajaxGet } from '../../../Framework/Signum/React/Services';
+import { Finder } from '@framework/Finder';
+import { Constructor } from '@framework/Constructor';
+import { ajaxGet } from '@framework/Services';
 
 export namespace BusinessCaseClient {
   

@@ -1,12 +1,12 @@
 import React, { version } from "react";
-import { AutoLine, EntityCombo, EntityLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { AutoLine, EntityCombo, EntityLine, TypeContext } from "@framework/Lines";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
-import { SearchControl, SearchValueLine } from "../../../../Framework/Signum/React/Search";
+import { SearchControl, SearchValueLine } from "@framework/Search";
 import { Navigator } from "@framework/Navigator";
 import { EventEntity, ProjectPlanEntity, ProjectPlanMixin, WorkPackageMessage } from "../Meros.PlanningProject.WorkPackage";
 import { PlanningRoleEntity } from "../../Base/Meros.PlanningProject.Base";
 import { getMixin, liteKey, toLite } from "@framework/Signum.Entities";
-import { useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
+import { useForceUpdate, useVersion } from "@framework/Hooks";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as AppContext from "@framework/AppContext"
 import { MilestoneEntity } from "../../../Meros.Protocol/Meros.Protocol";

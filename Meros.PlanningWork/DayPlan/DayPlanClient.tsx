@@ -1,6 +1,6 @@
 import { RouteObject } from 'react-router'
-import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
-import { ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
+import { ImportComponent } from '@framework/ImportComponent';
+import { ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services';
 import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
 import { DayPlanEntity, UserPlanningRequest, OverviewPlanRequest } from './Meros.PlanningWork.DayPlan';
 import { MemberEntity, IDomainEntity,ProjectEntity } from '../../Meros.Project/Meros.Project';

@@ -2,14 +2,14 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { EventEntity, PlanBaselineEntity, PlanLevelColorConfigEntity, ProjectPlanEntity, ProjectWorkPackageEntity, ProjectWorkPackageOperation, ProjectWorkPackageTemplateEntity, WorkPackageImportModel, WorkPackageImportResultModel, WorkPackageMessage } from './Meros.PlanningProject.WorkPackage';
-import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
+import { ImportComponent } from '@framework/ImportComponent';
 import { Lite, liteKey } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
-import { ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
+import { ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services';
 import * as AppContext from "@framework/AppContext"
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
-import { SearchControl } from '../../../Framework/Signum/React/Search';
+import { SearchControl } from '@framework/Search';
 
 export namespace WorkPackageClient {
 

@@ -2,11 +2,11 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { EntityOperationSettings, Operations } from '@framework/Operations'
 import { ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { Finder } from '../../../Framework/Signum/React/Finder';
+import { Finder } from '@framework/Finder';
 import { SubsClient } from '../../../Framework/Extensions/Signum.Toolbar/Subs/SubsClient';
 import { RASCIMatrixEntity, RASCIMatrixOperation, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, RASCIRoleEntity } from './Meros.PlanningProject.RASCI';
-import { Constructor } from '../../../Framework/Signum/React/Constructor';
-import { ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
+import { Constructor } from '@framework/Constructor';
+import { ajaxPostRaw, saveFile } from '@framework/Services';
 import { Lite } from '@framework/Signum.Entities';
 
 export namespace RASCIClient {

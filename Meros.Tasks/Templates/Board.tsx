@@ -2,7 +2,7 @@ import * as React from 'react'
 import { BoardEntity, ColumnEntity, TaskEntity, TaskState } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, EntityCombo, EntityList, EntityDetail, EntityStrip, EntityRepeater, EntityTable, FormGroup, EnumLine } from '@framework/Lines'
 import { SearchControl, SearchValue, FilterOperation, OrderType, PaginationMode, SearchValueLine } from '@framework/Search'
-import { Constructor } from '../../../Framework/Signum/React/Constructor';
+import { Constructor } from '@framework/Constructor';
 import Task from './Task';
 
 export default function Board(p: { ctx: TypeContext<BoardEntity> }): React.JSX.Element {

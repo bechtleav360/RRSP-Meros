@@ -21,7 +21,7 @@ import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
 import { UserContractEntity, UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
 import { SelectedDaysSummary } from './SelectedDaysSummary';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 import { nextStart, previousStart, nextEnd, previousEnd } from './WorkLoadPage';
 import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { OrderPositionTypeLegend, DomainLegend, DomainWithHours } from './Legends';
