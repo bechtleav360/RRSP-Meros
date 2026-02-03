@@ -19,7 +19,7 @@ import { LinkButton } from '@framework/Basics/LinkButton';
 import { DomainState, IDomainEntity, MemberEntity, PortfolioQuery, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { AbsenceTimeEntity, AbsenceTimeMessage, AbsenceTimeState } from '../Absence/Meros.PlanningWork.Absence';
 import { Navigator } from '@framework/Navigator';
-import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient';
 import { Finder } from '@framework/Finder';
 import { EntityLine, FindOptionsAutocompleteConfig, NumberLine, TypeContext } from '@framework/Lines';
 import { DomainWorkLogMixin, WorkDayModelMessage, WorkLogMessage } from '../../Meros.WorkLogs/Meros.WorkLogs';
@@ -44,6 +44,11 @@ interface SelectedDaysSummaryProps {
 export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDayPlansUpdated, typicalOrderTypes, colorBy }: SelectedDaysSummaryProps): React.JSX.Element {
 
   const [withOvertime, setWithOvertime] = React.useState<boolean>(false);
+
+  const readonly = React.useMemo(() => {
+    const ti = DayPlanEntity.typeInfo();
+    return ti.maxTypeAllowed == "Read" || ti.minTypeAllowed == "Read" && !is(user, AuthClient.currentUser())
+  }, [user]);
 
   const forceUpdate = useForceUpdate();
   const selectedDayPlans = React.useMemo(() => {
@@ -132,8 +137,6 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
 
     onDayPlansUpdated();
   }
-
-
 
   async function handleCreateAbsence() {
     if (!user)
@@ -400,7 +403,6 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
           <div className="mt-3">
             {selectedPlanningData.domainEntries.map(entry => {
 
-
               const color = colorBy == "Project" ? 
                 Options.getDomainColor(entry.domain) : 
                 getOrderPositionTypeToColor(typicalOrderTypes?.[liteKey(entry.domain)]);
@@ -411,7 +413,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
                   color={color}
                   title={getToString(entry.domain)}
                   hours={entry.totalTime}
-                  onDelete={() => handleDeleteDomain(entry.domain)}
+                  onDelete={readonly ? undefined :  () => handleDeleteDomain(entry.domain)}
                   totalAvailableTime={selectedPlanningData.totalAvailableTime}
                   onChange={() => changeTimeModal(entry.domain)}
                 />
@@ -423,7 +425,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
                 title={UserPlanMessage.OpenForWork.niceToString()}
                 hours={selectedPlanningData.totalOpenForWork}
                 totalAvailableTime={selectedPlanningData.totalAvailableTime}
-                onDelete={handleDeleteOpenForWork}
+                onDelete={readonly ? undefined : handleDeleteOpenForWork}
                 onChange={() => changeTimeModal("openForWork")}
               />
             )}
@@ -466,25 +468,24 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
           </div>
           <div className="row mt-4">
             <div className="col-sm-6">
-              <Button
-                variant="primary"
-                onClick={handleOpenForWork}
-                disabled={!selectedDayPlans || selectedDayPlans.length === 0 || !user || selectedPlanningData?.totalRemaining === 0}
-                className="w-100 mt-3 d-flex align-items-center justify-content-center">
-                <div
-                    style={{
-                      display: 'inline-block',
-                      
-                      width: '16px',
-                      height: '16px',
-                      borderRadius: '50%',
-                      background: Options.openForWorkColor,
-                      marginRight: '8px',
-                      flexShrink: 0,
-                      border: '1px solid white'
-                    }}
-                  /> {UserPlanMessage.OpenForWork.niceToString()}
-              </Button>
+            {!readonly &&
+                <Button
+                  variant="primary"
+                  onClick={handleOpenForWork}
+                  disabled={!selectedDayPlans || selectedDayPlans.length === 0 || !user || selectedPlanningData?.totalRemaining === 0}
+                  className="w-100 mt-3 d-flex align-items-center justify-content-center">
+                  <div style={{
+                    display: 'inline-block',
+                    width: '16px',
+                    height: '16px',
+                    borderRadius: '50%',
+                    background: Options.openForWorkColor,
+                    marginRight: '8px',
+                    flexShrink: 0,
+                    border: '1px solid white'
+                  }} /> {UserPlanMessage.OpenForWork.niceToString()}
+                </Button>
+              }
               {user && is(AuthClient.currentUser(), user) &&
                 <Button
                   variant="secondary"
@@ -495,27 +496,29 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
                 </Button>
               }
             </div>
-            <div className="col-sm-6 pt-2">
-              <EntityLine ctx={workingInCtx.subCtx(a => a.domain)} findOptions={getDomainFindOptions()} formGroupStyle="Basic"
-                onChange={forceUpdate}
-                autocomplete={new FindOptionsAutocompleteConfig(getDomainFindOptions(), {
-                  minLength: 0,
-                  customRenderItem:  (row, rt, hl) => {
+            {!readonly &&
+              <div className="col-sm-6 pt-2">
+                <EntityLine ctx={workingInCtx.subCtx(a => a.domain)} findOptions={getDomainFindOptions()} formGroupStyle="Basic"
+                  onChange={forceUpdate}
+                  autocomplete={new FindOptionsAutocompleteConfig(getDomainFindOptions(), {
+                    minLength: 0,
+                    customRenderItem: (row, rt, hl) => {
 
-                    var toStr = getToString(row.entity!);
-                    var html = Navigator.renderLite(row.entity!, hl);
-                    return <span title={toStr}><span style={{ backgroundColor: Options.getDomainColor(row.entity as Lite<IDomainEntity>) }} className="a-circle"></span> {html} <TypeBadge entity={row.entity!} /></span>;
-                  }
-                })} />
-              <Button
-                variant="success"
-                onClick={handlePlanSelected}
-                disabled={selectedDates.size == 0 || !newModel.domain}
-                className="w-100">
-                <FontAwesomeIcon icon="hammer" /> {UserPlanMessage.PlanSelected.niceToString()}
-              </Button>
-              {fullyBooked && <Form.Check className="float-end" checked={withOvertime} onChange={() => setWithOvertime(!withOvertime)} label={UserPlanMessage.Overtime.niceToString()} />}
-            </div>
+                      var toStr = getToString(row.entity!);
+                      var html = Navigator.renderLite(row.entity!, hl);
+                      return <span title={toStr}><span style={{ backgroundColor: Options.getDomainColor(row.entity as Lite<IDomainEntity>) }} className="a-circle"></span> {html} <TypeBadge entity={row.entity!} /></span>;
+                    }
+                  })} />
+                <Button
+                  variant="success"
+                  onClick={handlePlanSelected}
+                  disabled={selectedDates.size == 0 || !newModel.domain}
+                  className="w-100">
+                  <FontAwesomeIcon icon="hammer" /> {UserPlanMessage.PlanSelected.niceToString()}
+                </Button>
+                {fullyBooked && <Form.Check className="float-end" checked={withOvertime} onChange={() => setWithOvertime(!withOvertime)} label={UserPlanMessage.Overtime.niceToString()} />}
+              </div>
+            }
           </div>
         </div>
       )}
