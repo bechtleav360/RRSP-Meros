@@ -104,5 +104,6 @@ public enum BoardMessage
     _0TasksInPool,
     Show,
     Hide,
-    AllTypes
+    AllTypes,
+    ViewBoard
 }
