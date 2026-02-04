@@ -496,7 +496,7 @@ public static class RiskLogic
 
             new Execute(RiskOperation.Deescalate)
             {
-                CanExecute = e => e.EscalationHistory.Count == 0 ? RiskMessage.OnlyEscalatedRiskCanDeescalte.NiceToString() :
+                CanExecute = e => e.Domain.GetMyMember() == null ? RiskMessage.YouAreNotAMemberOfThisDomain.NiceToString() : e.EscalationHistory.Count == 0 ? RiskMessage.OnlyEscalatedRiskCanDeescalte.NiceToString() :
                     !e.EscalationHistory.Any(s => s.To.Is(e.Domain) && s.Type == EscalationType.Escalation) ?
                     RiskMessage.ThereIsNotAnyEscalationTo0.NiceToString(e.Domain.ToString()) : null,
 
