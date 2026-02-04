@@ -37,7 +37,7 @@ public static class TaskManagementLogic
                             e.MeetingProtocol != null ? 
                                 (Lite<UserEntity>)e.MeetingProtocol.Retrieve().OperationLogs().First().User : 
                                     (Lite<UserEntity>?)null;
-                    e.CreateTask(domain: e.Domain, title: title, description: e.Description, assignedTo: assignedTo, dueDate: e.Deadline?.ToDateTime(TimeOnly.MaxValue),
+                    e.CreateTask(domain: e.Domain, title: title, description: e.Description, assignedTo: assignedTo, dueDate: e.Deadline?.ToDateTime(TimeOnly.Parse("23:59"), DateTimeKind.Local).ToUniversalTime(),
                         state: state);
 
                     return;
