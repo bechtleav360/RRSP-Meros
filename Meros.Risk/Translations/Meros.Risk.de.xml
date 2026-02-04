@@ -97,7 +97,7 @@
     <Member Name="ImpactOnTime" Description="Auswirkungen auf die Zeit" />
     <Member Name="MeasuredImpact" Description="Gemessene Wirkung" />
     <Member Name="MeasuredProbability" Description="Gemessene Wahrscheinlichkeit" />
-    <Member Name="Milestone" Description="Ecktermin" />
+    <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="Origin" Description="Herkunft" />
     <Member Name="PESTELCategory" Description="PESTEL Kategorie" />
     <Member Name="Preventive" Description="Präventiv" />

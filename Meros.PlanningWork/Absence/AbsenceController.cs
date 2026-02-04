@@ -198,3 +198,15 @@ public class UserAbsence
     public bool IsFullDay;
 }
 
+public class AbsenceOverviewModel : ModelEntity
+{
+    public Lite<UserEntity>? User { get; set; }
+    public Lite<PlanningGroupEntity>? UserGroup { get; set; }
+    public Lite<ProjectEntity>? Project { get; set; }
+    public OrganizationalUnitEntity? OrganizationalUnit { get; set; }
+    public Lite<PracticeEntity>? Practice { get; set; }
+
+    public DateOnly StartDate { get; set; }
+
+    public DateOnly EndDate { get; set; }
+}

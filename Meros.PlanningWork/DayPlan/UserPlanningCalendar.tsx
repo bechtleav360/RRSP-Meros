@@ -3,8 +3,11 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { classes } from '@framework/Globals'
 import "./DayPlan.css"
-import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
-import { PlanningBar, createPlanningDataFromSingle } from './PlanningBar';
+import { DayPlanEntity, PlanningColorBy, WorkLoadMessage, UserPlanMessage } from './Meros.PlanningWork.DayPlan';
+import { getTotalAbsence,
+PlanningBar, createPlanningDataFromSingle } from './PlanningBar';
+import { toNumberFormat } from '@framework/Reflection'
+import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 
 interface UserPlanningCalendarProps {
   startDate: string;
@@ -12,6 +15,8 @@ interface UserPlanningCalendarProps {
   dayPlansByDate: { [date: string]: DayPlanEntity } | null;
   selectedDates: Set<string>;
   setSelectedDates: (dates: Set<string>) => void;
+  colorBy: PlanningColorBy;
+  typicalOrderTypes: Record<string, OrderPositionType> | undefined;
 }
 
 type DragState = {
@@ -25,7 +30,9 @@ export function UserPlanningCalendar({
   endDate, 
   dayPlansByDate,
   selectedDates,
-  setSelectedDates
+  setSelectedDates,
+  typicalOrderTypes,
+  colorBy,
 }: UserPlanningCalendarProps): React.JSX.Element {
   const start = DateTime.fromISO(startDate);
   const weeks = getWeeks(start, DateTime.fromISO(endDate));
@@ -80,6 +87,9 @@ export function UserPlanningCalendar({
     
     e.preventDefault();
     
+    //var plan = date && dayPlansByDate ? dayPlansByDate[date] : null;
+    //console.log(plan && createPlanningDataFromSingle(plan));
+
     const isCtrlPressed = e.ctrlKey || e.metaKey;
 
     if (isCtrlPressed) {
@@ -143,16 +153,49 @@ export function UserPlanningCalendar({
     };
   }, [dragState]);
 
+  const numberFormatter = toNumberFormat("0.0");
+
+  const now = DateTime.now();
+  const currentWeek = now.weekNumber;
+  const currentYear = now.year;
+
+  function getWeekWarning(week: (string | null)[]): null | "error" | "warning" {
+    const firstValidDate = week.find(d => d !== null);
+    
+    if (!firstValidDate) 
+      return null;
+
+    const weekDateTime = DateTime.fromISO(firstValidDate);
+    const weekYear = weekDateTime.year;
+
+    const weekDiff = weekYear === currentYear 
+      ? weekDateTime.weekNumber - currentWeek 
+      : (52 - currentWeek) + weekDateTime.weekNumber;
+
+    if (weekDiff < 0 || weekDiff > 8) 
+    return null;
+
+    const dates = week.map(date => date == null ? null : dayPlansByDate?.[date]).notNull();
+
+    if (dates.every(a => a.remainingTime <= 0))
+      return null;
+
+    if (dates.some(a => a.openForWorkTime > 0 || getTotalAbsence(a) > 0 || a.domainPlans.length > 0))
+      return "warning";
+
+    return "error";
+  }
+
   return (
     <div className="calendar-container" style={{ userSelect: 'none' }}>
-      <table className="table table-bordered" style={{ tableLayout: 'fixed', width: '100%' }}>
+      <table className="table table-bordered mb-1" style={{ tableLayout: 'fixed', width: '100%' }}>
         <thead>
           <tr>
             <th className="bg-body-secondary" style={{ width: '40px' }}></th>
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
               <th key={day} className="text-center bg-body-secondary">{day}</th>
             ))}
-            <th className="text-center bg-body-secondary" style={{ width: '50px' }}>WN</th>
+            <th className="text-center bg-body-secondary" style={{ width: '50px' }}>{UserPlanMessage.WN.niceToString()}</th>
           </tr>
         </thead>
         <tbody>
@@ -217,21 +260,35 @@ export function UserPlanningCalendar({
                     >
                       {date && (
                         <div className="">
-                          <div className="fw-bold">{DateTime.fromISO(date).day}</div>
-                          {dayPlan && <PlanningBar data={createPlanningDataFromSingle(dayPlan)}/>}
+                          <div className="fw-bold">{DateTime.fromISO(date).day} {dayPlan && !dayPlan.isNew && "*"} {dayPlan && dayPlan.remainingTime < 0 && <span title={UserPlanMessage.Overtime.niceToString()} className="text-danger float-end">+{numberFormatter.format(-dayPlan!.remainingTime)}h</span>} </div>
+                          {dayPlan && <PlanningBar data={createPlanningDataFromSingle(dayPlan, typicalOrderTypes)} colorBy={colorBy}/>}
                         </div>
                       )}
                     </td>
                   );
                 })}
                 <td className="text-center align-middle fw-bold bg-body-secondary">
-                  {weekNumber}
+                  {(() => {
+                    const warning = getWeekWarning(week);
+
+                    return (<span 
+                        title={warning === "warning"
+                        ? UserPlanMessage.WeekIsPartiallyPlanned.niceToString()
+                        : UserPlanMessage.WeekIsNotPlanned.niceToString()}
+                      className={warning == "warning" ? "text-warning" : warning == "error" ? "text-danger" : undefined}>
+                      {weekNumber}
+  </span>);
+                  })()}
                 </td>
               </tr>
             );
           })}
         </tbody>
       </table>
+               <div className="text-muted d-flex align-items-center ms-5">
+        <FontAwesomeIcon icon="info-circle" className="me-2"  />
+        <small>{WorkLoadMessage.YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections.niceToString().formatHtml(<kbd>Ctrl</kbd>)}</small>
+      </div>
     </div>
   );
 }

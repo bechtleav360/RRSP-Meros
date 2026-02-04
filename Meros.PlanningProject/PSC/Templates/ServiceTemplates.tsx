@@ -7,9 +7,9 @@ import { Navigator } from '@framework/Navigator'
 import { ServiceTemplateEntity, ServiceTemplateOperation, ServiceEstimationModel } from '../Meros.PlanningProject.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
-import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { IHasChanges } from '@framework/TypeContext'
 import PSCEditor, { applyOldData, NodeInfo } from './PSCEditor'
-import { softCast } from '../../../../Framework/Signum/React/Globals'
+import { softCast } from '@framework/Globals'
 
 export function ServiceTemplates(p: { innerRef: React.Ref<IHasChanges> }): React.JSX.Element {
 

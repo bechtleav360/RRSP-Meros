@@ -7,10 +7,10 @@ import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Proje
 import { GoalEntity, GoalMessage, GoalOperation,RequirementEntity } from '../Meros.PlanningProject.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
-import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { IHasChanges } from '@framework/TypeContext'
 import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
-import { softCast } from '../../../../Framework/Signum/React/Globals'
-import { SearchValueLine } from '../../../../Framework/Signum/React/Search'
+import { softCast } from '@framework/Globals'
+import { SearchValueLine } from '@framework/Search'
 import { ProjectClient } from '../../../Meros.Project/ProjectClient'
 
 export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {

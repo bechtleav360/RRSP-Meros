@@ -15,7 +15,7 @@ DomainState,
 import { FindOptionsAutocompleteConfig } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { typeAllowedInDomain } from '@framework/Reflection'
-import { Constructor } from '../../Framework/Signum/React/Constructor'
+import { Constructor } from '@framework/Constructor'
 
 export namespace PortfolioClient {
 

@@ -265,27 +265,3 @@ public enum IsoMessage
     IsoModuleIsOnlyEditableInProjectDomain,
     DocumentQMIsOnlyEditableInProjectDomain
 }
-
-public class DomainRoleIsoMixin : MixinEntity
-{
-    DomainRoleIsoMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel Iso { get; set; }
-    public AccessLevel DocumentQM { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(Iso) && Iso != AccessLevel.None)
-            return dr.CompatibleWith(pi, (OrderProjectEntity ir) => ir.Domains.FirstEx());
-
-        if (pi.Name == nameof(DocumentQM) && DocumentQM != AccessLevel.None)
-            return dr.CompatibleWith(pi, (DocumentQMEntity ir) => ir.Source);
-
-        return base.PropertyValidation(pi);
-    }
-}

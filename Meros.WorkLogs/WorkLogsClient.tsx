@@ -20,9 +20,10 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { EntityLink, FilterGroupOption, FilterOption, FindOptions, SearchControl, SearchControlLoaded, SearchValueLine } from '@framework/Search';
 import { ProjectClient } from '../Meros.Project/ProjectClient';
 import {
-  BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, DomainRoleWorkLogMixin,
-  DomainWorkLogMixin, TaskWorkLogMixin, TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity,
-  WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState
+  BillableChangeBehaviour, BillableDayRequestModel, BillingQuery, CalendarModelEntiy, DayLogWarning, 
+  TypicalDayEmbedded, UserDayStateEntity, WorkDayRequestModel, WorkLocation, WorkLocationLogEntity,
+  WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState,
+  DomainWorkLogMixin
 } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
 import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
@@ -42,12 +43,11 @@ import { ScriptsClient } from './Scripts/ScriptsClient';
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers';
 import * as OrderPosition from '../Meros.Project/Orders/Templates/OrderPosition';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
-import { FilterFieldMessage } from '../../Framework/Signum/React/Signum.DynamicQuery.Tokens';
+import { FilterFieldMessage } from '@framework/Signum.DynamicQuery.Tokens';
 import { StyleContext } from '@framework/TypeContext';
-import { useAPI } from '../../Framework/Signum/React/Hooks';
-import { CheckboxLine, EntityCombo, EntityDetail, EntityStrip, FormGroup, NumberLine } from '../../Framework/Signum/React/Lines';
-import { DomainRoleOptions } from '../Meros.Project/ProjectClient'
-import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton';
+import { useAPI } from '@framework/Hooks';
+import { CheckboxLine, EntityCombo, EntityDetail, EntityStrip, FormGroup, NumberLine } from '@framework/Lines';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 const TaskWorklog = React.lazy(() => import('./Templates/TaskWorklog'));
 
@@ -74,8 +74,6 @@ export namespace WorkLogsClient {
     Navigator.addSettings(new EntitySettings(WorkLogReminderChangeEntity, t => import('./Templates/WorkLogReminderChange')));
 
     Navigator.addSettings(new EntitySettings(TypicalDayEmbedded, a => import('./TypicalDay')));
-
-    DomainRoleOptions.registerMixin(DomainRoleWorkLogMixin, b => b.workLogs, TaskEntity.tryPropertyRoute(a => a.domain));
 
     Navigator.getSettings(OrderProjectEntity)!.overrideView((rep) => {
 
@@ -226,7 +224,7 @@ export namespace WorkLogsClient {
           return cell == undefined ? "" :
             cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
 
-              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? billableLeftColor : undefined }}>
+              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? getOrderPositionTypeToColor("Billable") : undefined }}>
                 {numberFormat.format(cell) + "\u00a0" + qt.unit}
               </span>;
 
@@ -260,7 +258,7 @@ export namespace WorkLogsClient {
           return cell == undefined ? "" :
             cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
 
-              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? IBOFLeftColor : undefined }}>
+              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? getOrderPositionTypeToColor("IBOF") : undefined }}>
                 {numberFormat.format(cell) + "\u00a0" + qt.unit}
               </span>;
 
@@ -294,7 +292,7 @@ export namespace WorkLogsClient {
           return cell == undefined ? "" :
             cell == 0 ? <span className="try-no-wrap text-muted">{numberFormat.format(cell) + "\u00a0" + qt.unit}</span> :
 
-              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? microMacroLeftColor : undefined }}>
+              <span className={classes("try-no-wrap")} style={{ color: worked != undefined && worked != cell ? getOrderPositionTypeToColor("MicroMacro") : undefined }}>
                 {numberFormat.format(cell) + "\u00a0" + qt.unit}
               </span>;
 
@@ -372,7 +370,7 @@ export namespace WorkLogsClient {
       name: "BillableHoursDuration",
       isApplicable: qt => qt.fullKey.endsWith("BillableTime"),
       formatter: qt => {
-        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: billableLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: getOrderPositionTypeToColor("Billable") }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
       }
     });
 
@@ -380,7 +378,7 @@ export namespace WorkLogsClient {
       name: "MicroMacroHoursDuration",
       isApplicable: qt => qt.fullKey.endsWith("MicroMacroTime"),
       formatter: qt => {
-        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: microMacroLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: getOrderPositionTypeToColor("MicroMacro") }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
       }
     });
 
@@ -388,7 +386,7 @@ export namespace WorkLogsClient {
       name: "IBOFHoursDuration",
       isApplicable: qt => qt.fullKey.endsWith("IBOFTime"),
       formatter: qt => {
-        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: IBOFLeftColor }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
+        return new Finder.CellFormatter((cell: number | undefined) => cell == undefined || cell == 0 ? "" : <span className="try-no-wrap" style={{ color: getOrderPositionTypeToColor("IBOF") }}>{hoursToDuration(cell) + "\u00a0" + qt.unit}</span>, false, "numeric-cell");
       }
     });
 
@@ -945,17 +943,16 @@ export namespace WorkLogsClient {
 
 }
 
-export const billableLeftColor = "forestgreen";
-export const IBOFLeftColor = "#ae00ff";
-export const microMacroLeftColor = "#39cbcb";
-export const notBillableLeftColor = "#2780e3";
+const orderPositionTypeColors: Record<OrderPositionType, string> = {
+  "Billable": "forestgreen",
+  "IBOF": "#ae00ff",
+  "MicroMacro": "#39cbcb",
+  "NotBillable": "#2780e3",
+  "Presale": "rgb(194 250 111)",
+};
 
-export function getOrderPositionTypeToColor(type?: OrderPositionType): "forestgreen" | "#ae00ff" | "#39cbcb" | "#2780e3" | undefined {
-  return type == null ? undefined :
-    type == OrderPositionType.value('Billable') ? billableLeftColor :
-      type == OrderPositionType.value('IBOF') ? IBOFLeftColor :
-        type == OrderPositionType.value('MicroMacro') ? microMacroLeftColor :
-          type == OrderPositionType.value('NotBillable') ? notBillableLeftColor : undefined;
+export function getOrderPositionTypeToColor(type?: OrderPositionType): string | undefined {
+  return type == null ? undefined : orderPositionTypeColors[type];
 }
 
 export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, user: Lite<UserEntity>, setRefreshCount: () => void, refreshCount?: number; extraHelpText?: React.ReactNode }): React.JSX.Element {

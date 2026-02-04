@@ -7,11 +7,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { PSCClient, isReadOnly } from '../PSCClient';
 import { urlProviders } from '../../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { isPromise } from '../../../../Framework/Signum/React/Globals';
+import { isPromise } from '@framework/Globals';
 import { Rule } from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/Rule';
 import { translate } from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/ChartUtils';
 import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/TextEllipsis';
-import { Color } from '../../../../Framework/Signum/React/Basics/Color';
+import { Color } from '@framework/Basics/Color';
 import { Options, getUserInitials } from '../../../../Framework/Extensions/Signum.Authorization/Templates/UserCircle';
 
 

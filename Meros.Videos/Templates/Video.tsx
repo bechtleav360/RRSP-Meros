@@ -3,7 +3,7 @@ import { EntityLine, TypeContext, AutoLine, TextBoxLine, TimeLine, CheckboxLine,
 import { FileLine } from '@extensions/Signum.Files/Files';
 import { DocumentationImageEntity, VideoEntity } from '../Meros.Videos';
 import { CustomHtmlEditor } from './CustomHtmlEditor';
-import { useForceUpdate } from '../../../Framework/Signum/React/Hooks';
+import { useForceUpdate } from '@framework/Hooks';
 
 export default function Video(p: { ctx: TypeContext<VideoEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();

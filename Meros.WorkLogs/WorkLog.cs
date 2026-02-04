@@ -424,7 +424,8 @@ public enum TaskBudgetMessage
     [Description("{0} can not create new Work Log for [Target], because exceeds task budget limit.")]
     _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit,
 
-    AssignedWorkLogsDuraitonIsMoreThanBudget,
+    [Description("The assigned work log durations exceed the budget for the task '{0}'.")]
+    TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0,
     [Description("Consumed {0} hours of {1} hours task budget ({2} hours remaining)")]
     Consumed0Of1TaskBudget2Rmaining,
 
@@ -451,26 +452,6 @@ public class TaskBudgetEmbedded : EmbeddedEntity
     }
 }
 
-public class DomainRoleWorkLogMixin : MixinEntity
-{
-    DomainRoleWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)
-        : base(mainEntity, next)
-    {
-    }
-
-    public AccessLevel WorkLogs { get; set; }
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        var dr = (DomainRoleEntity)MainEntity;
-
-        if (pi.Name == nameof(WorkLogs) && WorkLogs != AccessLevel.None)
-            return dr.CompatibleWith(pi, (WorkLogEntity wl) => wl.Task.Entity.Domain);
-
-        return base.PropertyValidation(pi);
-    }
-}
-
 public class DomainWorkLogMixin : MixinEntity
 {
     DomainWorkLogMixin(ModifiableEntity mainEntity, MixinEntity? next)
@@ -484,4 +465,6 @@ public class DomainWorkLogMixin : MixinEntity
     public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }
 
     public bool AllowCreateWorkLogOnClosedTask { get; set; }
+
+    public OrderPositionType TypicalOrderType { get; set; }
 }

@@ -4,7 +4,7 @@ import { useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { TypeContext, AutoLine, EntityLine, DateTimeLine, EnumLine, OptionItem, EntityCombo } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
-import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
+import { UserEntity,UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { getMixin, getToString, is, isLite, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities'
 import { GraphExplorer, toNumberFormat } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
@@ -18,18 +18,18 @@ import "./DayPlan.css"
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
 import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
-import { ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
+import { IDomainEntity,
+ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
 import { getUserInitials } from '@extensions/Signum.Authorization/Templates/UserCircle'
-import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
-import { DayPlanEntity, ResourcePlanMessage, ResourcePlanViewType, UserWorkLoadModel } from './Meros.PlanningWork.DayPlan'
+import { AccessibleRow, AccessibleTable } from '@framework/Basics/AccessibleTable'
+import { LinkButton } from '@framework/Basics/LinkButton'
+import { DayPlanEntity, OverviewPlanRequest, OverviewViewType, WorkLoadMessage, UserPlanMessage, UserWorkLoadModel } from './Meros.PlanningWork.DayPlan'
+import { DayPlanClient, DomainWithType, OverviewPlanResponse, TimeResponse, UserPlanningResponse } from './DayPlanClient';
+import { PlanningBar, PlanningData,PlanningDomainEntry } from './PlanningBar';
+import { OrderPositionTypeLegend, DomainLegend, DomainWithHours } from './Legends';
+import { Options } from './UserPlanningPage';
 
-interface PlanPack {
-  dictionary: {
-    [date: string]: { [user: string]: DayPlanEntity }
-  }
-}
 
 export default function WorkLoadPage(): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -39,7 +39,7 @@ export default function WorkLoadPage(): React.JSX.Element {
   var model = React.useMemo(() => {
     var m = getModelFromSearch(location.search);
     return m;
-  }, []);
+  }, [location.search]);
 
   var ctx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
@@ -49,258 +49,127 @@ export default function WorkLoadPage(): React.JSX.Element {
       model.startDate != sm.startDate ||
       model.endDate != sm.endDate ||
       model.viewType != sm.viewType ||
+      model.colorBy != sm.colorBy ||
       !is(model.userOrGroup, sm.userOrGroup))
       AppContext.navigate("/WorkLoad?" + getSearchFromModel(model), { replace: true });
-  }, [model.startDate, model.endDate, model.viewType, model.userOrGroup]);
+  }, [model.startDate, model.endDate, model.viewType, model.colorBy, model.userOrGroup]);
 
-  const [group, reloadGroup] = Navigator.useFetchInStateWithReload(PlanningGroupEntity.isLite(model.userOrGroup) ? model.userOrGroup : null);
+  var users = softCast<UserInfo[] | undefined | null>(Finder.useResultTableTyped(model.userOrGroup && {
+    queryName: UserEntity,
+    filterOptions: [
+      !UserEntity.isLite(model.userOrGroup) ?
+        { token: UserEntity.token(a => a.state), value: UserState.value("Active") } 
+        : undefined,
 
-  var users = useAPI(() => {
-
-    var userLites = model.userOrGroup == null ? [] :
-      UserEntity.isLite(model.userOrGroup) ? [model.userOrGroup] :
-        group ? group.users.map(a => a.element) : [];
-
-    return getUsers(userLites, model.organizationalUnit);
-
-  }, [model.userOrGroup, group, model.organizationalUnit]);
+      UserEntity.isLite(model.userOrGroup) ? { token: UserEntity.token(u => u.entity), value: model.userOrGroup } :
+        PlanningGroupEntity.isLite(model.userOrGroup) ? { token: UserEntity.token(u => u.entity).expression<PlanningGroupEntity[]>("PlanningGroups").any(), value: model.userOrGroup } :
+          OrganizationalUnitEntity.isLite(model.userOrGroup) ? { token: UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.organizationalUnit), value: model.userOrGroup } :
+            undefined,
+    ],
+  }, 
+    {
+      user: UserEntity.token(a => a.entity),
+      averageWorkDay: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(u => u.contract!.entity!.averageWorkDay),
+    }));
 
   const holidays = useAPI(() => getHolidays(model), [model.startDate, model.endDate]);
 
-  const sprintInfos = useAPI(() => getProjectSprintInfo(model.userOrGroup as Lite<UserEntity> | Lite<PlanningGroupEntity> | null, group), [model.userOrGroup, group]);
+  const overview = useAPI<OverviewPlanResponse | null>((signal, oldData) => !(model.startDate && model.endDate && model.userOrGroup) ? null :DayPlanClient.API.overviewPlans(OverviewPlanRequest.New({
+    startDate: model.startDate,
+    endDate: model.endDate,
+    userOrGroup: model.userOrGroup,
+    viewType: model.viewType,
+  })), [model.startDate, model.endDate, model.userOrGroup, model.viewType], { avoidReset: true });
 
-  const dayPlans = useAPI<PlanPack | null>((signal, oldData) => Finder.fetchEntities({
-    queryName: DayPlanEntity,
-    filterOptions: [
-      { token: DayPlanEntity.token(dp => dp.date), operation: 'GreaterThanOrEqual', value: model.startDate },
-      { token: DayPlanEntity.token(dp => dp.date), operation: 'LessThanOrEqual', value: model.endDate },
-      model.organizationalUnit ? { token: DayPlanEntity.token(dp => dp.user).mixin(UserProjectMixin).append(u => u.organizationalUnit), value: model.organizationalUnit } : undefined
-    ]
-  }).then(array => {
-    var result: PlanPack = {
-      dictionary: array.groupBy(p => p.date).toObject(gr => gr.key, gr => gr.elements.toObject(a => liteKey(a.user)))
-    };
+  // Calculate total hours per domain for legend
+  const domainsWithHours = React.useMemo<DomainWithHours[] | null>(() => {
+    if (!overview)
+      return null;
 
-    if (oldData != null) {
-      allDays(model.startDate, model.endDate).forEach(d => {
-        var previousData = Dic.getValues(oldData.dictionary[d]).notNull()
-          .filter(dp => GraphExplorer.hasChanges(dp))
-          .toObject(a => liteKey(a.user));
+    const hoursMap = overview.plans
+      .flatMap(plan => Object.values(plan.times))
+      .flatMap(a => Object.entries(a.domainTimes ?? {}))
+      .groupBy(([key, value]) => key, k => k, ([key, value]) => value)
+      .toMap(a => a.key, a => a.elements.sum());
 
-        if (previousData)
-          result.dictionary[d] = { ...result.dictionary[d], ...previousData };
-      })
-    }
-    return result;
-  }), [model.startDate, model.endDate], { avoidReset: true });
+    return overview.domains
+      .map(dt => ({
+        domain: dt.domain,
+        totalHours: hoursMap.get(liteKey(dt.domain)) ?? 0
+      }));
+  }, [overview]);
 
-  const currentSprints = ResourcePlanViewType.isDefined(model.viewType) ? null :
-    (sprintInfos?.singleOrNull(g => (liteKey(g.project) + "\\" + g.level) == model.viewType)?.sprints ?? []);
-
-  const canIncreaseRangeEnd = ResourcePlanViewType.isDefined(model.viewType) ? true :
-    currentSprints!.some(s => s.sprintEnd > model.endDate || s.sprintStart >= model.endDate);
-
-  const canDecreaseRangeEnd = ResourcePlanViewType.isDefined(model.viewType) ?
-    Interval.fromDateTimes(DateTime.fromISO(model.startDate), DateTime.fromISO(model.endDate))
-      .length(model.viewType == 'Daily' ? 'day' : model.viewType == 'Weekly' ? 'week' : 'month') > 1 :
-    (currentSprints!.filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate).length > 1 ||
-      !currentSprints!.some(s => s.sprintStart <= model.endDate && s.sprintEnd >= model.endDate));
-
-  const canIncreaseRangeStart = ResourcePlanViewType.isDefined(model.viewType) ? true :
-    currentSprints!.some(s => s.sprintStart < model.startDate || s.sprintEnd <= model.startDate);
-
-  const canDecreaseRangeStart = ResourcePlanViewType.isDefined(model.viewType) ?
-    Interval.fromDateTimes(DateTime.fromISO(model.startDate), DateTime.fromISO(model.endDate))
-      .length(model.viewType == 'Daily' ? 'day' : model.viewType == 'Weekly' ? 'week' : 'month') > 1 :
-    (currentSprints!.filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate).length > 1 ||
-      !currentSprints!.some(s => s.sprintStart <= model.startDate && s.sprintEnd >= model.startDate));
-
-  function handleNextStartDate() {
-    var day = DateTime.fromISO(ctx.value.startDate);
-    var newValue: string;
-    switch (ctx.value.viewType) {
-      case 'Daily':
-        newValue = day.plus({ day: 1 }).toISODate()!;
-        break;
-      case 'Weekly':
-        newValue = day.plus({ week: 1 }).startOf('week').toISODate()!;
-        break;
-      case 'Monthly':
-        newValue = day.plus({ month: 1 }).startOf('month').toISODate()!;
-        break;
-      default:
-        newValue = !currentSprints!.some(s => s.sprintStart <= model.startDate && s.sprintEnd >= model.startDate) ? // model.start is before first sprint in range
-          currentSprints!.first(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate).sprintStart :
-          currentSprints!.filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate)[1].sprintStart;
-        break;
-    }
-    ctx.value.startDate = newValue;
-    forceUpdate();
-  }
-
-  function handlePreviousStartDate() {
-    var day = DateTime.fromISO(ctx.value.startDate);
-    var newValue: string;
-    switch (ctx.value.viewType) {
-      case 'Daily':
-        newValue = day.minus({ day: 1 }).toISODate()!;
-        break;
-      case 'Weekly':
-        newValue = day.equals(day.startOf('week').startOf('day')) ? day.minus({ week: 1 }).toISODate()! : day.startOf('week').toISODate()!;
-        break;
-      case 'Monthly':
-        newValue = day.equals(day.startOf('month').startOf('day')) ? day.minus({ month: 1 }).toISODate()! : day.startOf('month').toISODate()!;
-        break;
-      default:
-        newValue = currentSprints!.filter(s => s.sprintStart < model.startDate).last().sprintStart;
-        break;
-    }
-
-    ctx.value.startDate = newValue;
-    forceUpdate();
-  }
-
-  function handleNextEndDate() {
-    var day = DateTime.fromISO(ctx.value.endDate);
-    var newValue = ctx.value.endDate;
-    switch (ctx.value.viewType) {
-      case 'Daily':
-        newValue = day.plus({ day: 1 }).toISODate()!;
-        break;
-      case 'Weekly':
-        newValue = day.equals(day.endOf('week').startOf('day')) ? day.plus({ week: 1 }).toISODate()! : day.endOf('week').toISODate()!;
-        break;
-      case 'Monthly':
-        newValue = day.equals(day.endOf('month').startOf('day')) ? day.startOf("month").plus({ month: 1 }).endOf("month").toISODate()! : day.endOf('month').toISODate()!;
-        break;
-      default:
-        newValue = currentSprints!.filter(s => s.sprintEnd > model.endDate).first().sprintEnd;
-        break;
-    }
-
-    ctx.value.endDate = newValue;
-    forceUpdate();
-  }
-
-  function handlePreviousEndDate() {
-    var day = DateTime.fromISO(ctx.value.endDate);
-    var newValue: string;
-    switch (ctx.value.viewType) {
-      case 'Daily':
-        newValue = day.minus({ day: 1 }).toISODate()!;
-        break;
-      case 'Weekly':
-        newValue = day.minus({ week: 1 }).endOf('week').toISODate()!;
-        break;
-      case 'Monthly':
-        newValue = day.minus({ month: 1 }).endOf('month').toISODate()!;
-        break;
-      default:
-
-        const overlappingSprints = currentSprints!
-          .filter(s => s.sprintStart < model.endDate && s.sprintEnd > model.startDate);
-
-        if (!currentSprints!.some(s => s.sprintStart <= model.endDate && s.sprintEnd >= model.endDate)) {
-          newValue = overlappingSprints.last(s => s.sprintEnd < model.endDate)?.sprintEnd!;
-        } else {
-          const count = overlappingSprints.length;
-          newValue = count >= 2 ? overlappingSprints[count - 2].sprintEnd : overlappingSprints[0].sprintEnd;
-        }
-        break;
-    }
-
-    ctx.value.endDate = newValue;
-    forceUpdate();
-  }
-
-  function arrowStyle(isEnabled: boolean): React.CSSProperties {
+  function arrowStyle(): React.CSSProperties {
     return {
       marginLeft: "5px",
       marginRight: "5px",
       marginBottom: "5px",
       color: "var(--bs-tertiary-color)",
       fontSize: "1.5em",
-      opacity: isEnabled ? undefined : 0.2,
-      pointerEvents: isEnabled ? undefined : "none"
     }
   }
-
-  if (users === undefined || holidays === undefined)
-    return <div>{JavascriptMessage.loading.niceToString()}</div>;
+  const unit = ctx.value.viewType === 'Weekly' ? 'week' : 'month';
 
   return (
     <div>
-      <h3 className="my-2 display-6"><span>{ResourcePlanMessage.WorkLoads.niceToString()}</span></h3>
+      <h3 className="my-2 display-6"><span>{WorkLoadMessage.WorkLoads.niceToString()}</span></h3>
       <div className="row ">
-        <div className="col-sm-2">
-          <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} readOnly={!PlanningGroupEntity.tryTypeInfo()} onChange={reloadGroup} />
-        </div>
-        <div className="col-sm-2">
-          <EntityCombo ctx={ctx.subCtx(m => m.organizationalUnit)} onChange={forceUpdate} />
+        <div className="col-sm-3">
+          <EntityLine ctx={ctx.subCtx(m => m.userOrGroup)} onChange={forceUpdate} mandatory />
         </div>
         <div className="col-sm-2">
           <EnumLine ctx={ctx.subCtx(m => m.viewType)} onChange={(val) => {
             try {
-              window.localStorage.setItem("PlanningViewType", ResourcePlanViewType.isDefined(val.newValue) ? val.newValue : "Monthly");
+              window.localStorage.setItem("PlanningViewType", val.newValue);
             } catch (e) { }
 
             forceUpdate();
-          }} optionItems={[
-            ...ResourcePlanViewType.values().map(v => softCast<OptionItem>({ value: v, label: ResourcePlanViewType.niceToString(v) })),
-            ...sprintInfos?.map(v => softCast<OptionItem>({
-              value: liteKey(v.project) + "\\" + v.level,
-              label: "Sprints from " + getToString(v.project) + " level: " + v.level
-            })) ?? []
-          ]} />
+          }} />
         </div>
         <div className="col-sm-2">
+          <EnumLine ctx={ctx.subCtx(m => m.colorBy)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousStartDate(); }} style={arrowStyle(canIncreaseRangeStart)}>
+            <LinkButton className="me-1" title={WorkLoadMessage.Previous.niceToString()} onClick={() => { ctx.value.startDate = previousStart(ctx.value.startDate, unit); forceUpdate(); }} style={arrowStyle()}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </LinkButton>
 
             <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} calendarAlignEnd onChange={forceUpdate} />
-            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextStartDate(); }} style={arrowStyle(canDecreaseRangeStart)}>
+            <LinkButton title={WorkLoadMessage.Next.niceToString()} onClick={() => {  ctx.value.startDate = nextStart(ctx.value.startDate, unit); forceUpdate(); }} style={arrowStyle()}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </LinkButton>
           </div>
         </div>
         <div className="col-sm-2">
           <div className="d-flex align-items-end">
-            <LinkButton className="me-1" title={ResourcePlanMessage.Previous.niceToString()} onClick={e => { handlePreviousEndDate(); }} style={arrowStyle(canDecreaseRangeEnd)}>
+            <LinkButton className="me-1" title={WorkLoadMessage.Previous.niceToString()} onClick={() => { ctx.value.endDate = previousEnd(ctx.value.endDate, unit); forceUpdate(); }} style={arrowStyle()}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
             </LinkButton>
             <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} calendarAlignEnd onChange={forceUpdate} />
-            <LinkButton title={ResourcePlanMessage.Next.niceToString()} onClick={e => { handleNextEndDate(); }} style={arrowStyle(canIncreaseRangeEnd)}>
+            <LinkButton title={WorkLoadMessage.Next.niceToString()} onClick={() => { ctx.value.endDate = nextEnd(ctx.value.endDate, unit); forceUpdate(); }} style={arrowStyle()}>
               <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
             </LinkButton>
           </div>
         </div>
       </div>
-      <div className="row align-items-end">
-        <div className="col-sm-2">
-          <button type="button" className="btn btn-sm btn-primary" onClick={forceUpdate}>{SearchMessage.Refresh.niceToString()}</button>
-        </div>
-
-      </div>
-      {dayPlans && <WorkLoad
+      {users && holidays && Boolean(model.startDate) && Boolean(model.endDate) && <WorkLoad
         model={model}
-        dayPlans={dayPlans!.dictionary}
+        overview={overview}
         users={users}
-        group={group}
-        currentSprints={currentSprints}
         holidays={holidays}
       />}
+
+      {model.colorBy === 'TypicalOrderType' && <OrderPositionTypeLegend />}
+      {model.colorBy === 'Project' && domainsWithHours && <DomainLegend domains={domainsWithHours} />}
     </div>
   );
 }
 
 interface PlanRange {
-  sprint?: Lite<LabelEntity> | string;
   start: string;
   end: string;
+  key: string;
   days: Array<string>;
   workingDays: number;
 }
@@ -319,11 +188,9 @@ function allDays(startDate: string, endDate: string): string[] {
 
 function WorkLoad(p: {
   model: UserWorkLoadModel,
-  dayPlans: { [date: string]: { [user: string]: DayPlanEntity } },
+  overview: OverviewPlanResponse | null | undefined,
   users: UserInfo[],
-  currentSprints: SprintInfo[] | null;
-  group: PlanningGroupEntity | null | undefined,
-  holidays: string[]
+  holidays: Set<string>
 }) {
 
   const viewType = p.model.viewType;
@@ -331,81 +198,23 @@ function WorkLoad(p: {
   const days = allDays(p.model.startDate, p.model.endDate);
 
   const ranges = days
-    .groupBy(a => {
-      if (ResourcePlanViewType.isDefined(viewType))
-        return DateTime.fromISO(a).startOf(viewType == 'Daily' ? 'day' : viewType == 'Weekly' ? 'week' : 'month').toISODate()!;
+    .groupBy(a => DateTime.fromISO(a).startOf(viewType == 'Weekly' ? 'week' : 'month').toISODate()!)
+    .map<PlanRange>(gr => ({
+      key: gr.key,
+      start: gr.elements.first(),
+      end: gr.elements.last(),
+      days: gr.elements,
+      workingDays: gr.elements.count(d => DateTime.fromISO(d).weekday < 6 && !p.holidays.has(d)),
+    }));
 
-      var result = p.currentSprints?.singleOrNull(s => s.sprintStart <= a && a <= s.sprintEnd);
-      if (result != null)
-        return result.label;
+  const format = toNumberFormat("P0");
 
-      var index = p.currentSprints?.findIndex(s => a < s.sprintStart);
+  const userPlans = p.overview?.plans.toMap(a => liteKey(a.user));
 
-      return index == -1 ? p.currentSprints!.length : index;
-
-    }, s => isLite(s) ? s.id!.toString() : s!.toString())
-    .map(gr => {
-      var isWeekend = gr.elements.every(d => DateTime.fromISO(d).weekday >= 6);
-
-      var workingDaysCount = isWeekend ? gr.elements.length :
-        gr.elements.filter(d => DateTime.fromISO(d).weekday <= 5 && !p.holidays.contains(d)).length;
-
-
-      return softCast<PlanRange>({
-        sprint: isLite(gr.key) ? gr.key : typeof gr.key == "number" ? "No Sprint" : undefined,
-        days: gr.elements,
-        end: gr.elements.last(),
-        start: gr.elements.first(),
-        workingDays: workingDaysCount,
-      });
-    });
-
-  var format = toNumberFormat("P0");
-
-  function getRangePlans(range: PlanRange) {
-    return range.days.map(d => p.dayPlans[d]).notNull().flatMap(dic => Object.values(dic));
-  }
-
-  function RenderPlannedPercent() {
-    return (
-      <>
-        {p.users.orderBy(ui => getToString(ui.user)).map(ui => <AccessibleRow key={ui.user.id} >
-          <td className="ps-5">
-            <LinkButton className="d-flex align-items-center"
-              title={undefined}
-              onClick={e => {
-                var model = p.model;
-                model.userOrGroup = ui.user;
-                AppContext.navigate("/ResourcePlanning?" + getSearchFromModel(model));
-              }
-              }> <SmallProfilePhoto user={ui.user} className="me-2" /> {getToString(ui.user)}</LinkButton>
-          </td>
-          {ranges.map(range => {
-            var plans = getRangePlans(range).map(dp => clearAsNull(dp)).notNull().filter(dp => is(dp.user, ui.user) && !p.holidays.contains(dp.date));
-            var percent = 0;
-            if (plans.length > 0) {
-              var available = range.workingDays * (ui.contract > 0 ? ui.contract : 8);
-              var planned = plans.sum(p => p.availableTime - p.remainingTime);
-              percent = planned / available;
-            }
-            return (
-              <td key={range.start} className="align-middle text-end" style={{ padding: "2px" }}>
-                <div className="px-1"
-                  style={{
-                    backgroundColor: percent <= 0.9 ? "var(--bs-success)" : percent < 1.2 ? "var(--bs-warning)" : "var(--bs-danger)",
-                    border: "1px solid var(--bs-border-color)"
-                  }}>
-                  <small>{format.format(percent)}</small>
-                </div>
-              </td>);
-          })}
-        </AccessibleRow>)}
-      </>
-    );
-  }
+  const domains = p.overview?.domains.toMap(a => liteKey(a.domain));
 
   return (
-    <div className={classes("mt-3")} style={{ maxHeight: '75vh', overflow: 'auto' }} >
+    <div className={classes("mt-3")} style={{ maxHeight: '75vh', overflow: 'auto', width: 'fit-content' }} >
       {ranges && ranges.length > 0 &&
         <AccessibleTable
           aria-label={UserWorkLoadModel.niceName()}
@@ -418,35 +227,126 @@ function WorkLoad(p: {
               <th style={{ minWidth: '250px' }} scope="col">{UserEntity.nicePluralName()}&nbsp;
               </th>
               {ranges.map(range => {
-                var caption =
-                  viewType == ResourcePlanViewType.value('Daily') ? DateTime.fromISO(range.start).toFormat("EEE dd") :
-                    viewType == ResourcePlanViewType.value('Weekly') ? `${DateTime.fromISO(range.start).toFormat("EEE dd")} - ${DateTime.fromISO(range.end).toFormat("EEE dd")}` :
-                      viewType == ResourcePlanViewType.value('Monthly') ? `${DateTime.fromISO(range.start).toFormat("EEE dd")} - ${DateTime.fromISO(range.end).toFormat("EEE dd MMMM")}` :
-                        `${DateTime.fromISO(range.start).toFormat("EEE dd MMMM")}\n${DateTime.fromISO(range.end).toFormat("EEE dd MMMM")}`;
+                const startDate = DateTime.fromISO(range.start);
+                const endDate = DateTime.fromISO(range.end);
 
-                var isWeekend = viewType == "Daily" && DateTime.fromISO(range.start).weekday >= 6;
-                var isModified = getRangePlans(range).some(d => GraphExplorer.hasChanges(d));
+                const isWeekly = viewType == OverviewViewType.value('Weekly');
 
                 return (
-                  <th key={range.start} className={classes(isWeekend && "bg-light", isModified && "text-warning")}
+                  <th key={range.start}
                     style={{ maxWidth: '150px!important' }} scope="col">
-
-                    {range.sprint && <>
-                      {isLite(range.sprint) ? <EntityLink lite={range.sprint}>{getToString(range.sprint)!.etc(25)}</EntityLink> : <span className="text-muted">{range.sprint}</span>}
-                      <br />
-                    </>}
-                    <span style={{ whiteSpace: "pre" }}>{caption}</span>
+                    <div>{isWeekly ? `${UserPlanMessage.WN.niceToString()} ${startDate.weekNumber}` : startDate.toFormat("MMMM")}
+                    </div>
+                    <div style={{ fontSize: '0.85em', fontWeight: 'normal', whiteSpace: "nowrap" }}>
+                      <span className={startDate.equals(startDate.startOf(isWeekly ? 'week' : 'month')) ? "text-muted" : ""} title={startDate.toFormat("DDDD")}>
+                        {startDate.toFormat(isWeekly ? 'dd MMM' : "EEE dd")}
+                      </span>
+                      {" - "}
+                      <span className={endDate.equals(endDate.endOf(isWeekly ? 'week' : 'month').startOf('day')) ? "text-muted" : ""} title={endDate.toFormat("DDDD")}>
+                        {endDate.toFormat(isWeekly ? 'dd MMM' : "EEE dd")}
+                      </span>
+                    </div>
                   </th>
                 );
               })}
             </tr>
           </thead>
           <tbody>
-            <RenderPlannedPercent />
+          {p.users.map(u => <RenderPlannedPercent 
+            userInfo={u} 
+            model={p.model} 
+            ranges={ranges} 
+            userPlan={userPlans == undefined ? undefined : (userPlans.get(liteKey(u.user)) ?? null)} 
+            domains={domains} />)}
           </tbody>
         </AccessibleTable>}
     </div>
   );
+}
+
+function RenderPlannedPercent( p : {
+  userInfo: UserInfo, 
+  model: UserWorkLoadModel,
+  ranges: PlanRange[], 
+  userPlan: UserPlanningResponse | undefined | null,
+  domains: Map<string, DomainWithType> | undefined
+}): React.ReactNode {
+
+  return (
+      <AccessibleRow key={p.userInfo.user.id} >
+          <td className="ps-5" style={{ whiteSpace: 'nowrap' }}>
+            <LinkButton className="d-flex align-items-center"
+              title={undefined}
+              onClick={e => {
+                const url = DayPlanClient.userQueryUrl(p.userInfo.user, p.model.startDate, p.model.endDate);
+                  window.open(AppContext.toAbsoluteUrl(url));
+
+
+              }}> <SmallProfilePhoto user={p.userInfo.user} className="me-2" /> {getToString(p.userInfo.user)}</LinkButton>
+          </td>
+          {p.ranges.map(range => {
+            return (
+              <td key={range.start} className="align-middle text-end" style={{ padding: "2px" }}>
+                {p.userPlan && p.domains && (
+                  <div 
+                    onClick={(e) => {
+                      const url = DayPlanClient.userQueryUrl(p.userInfo.user, p.model.startDate, p.model.endDate,
+                        { min: range.start, max: range.end });
+                        window.open(AppContext.toAbsoluteUrl(url));
+                    }}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <PlanningBar 
+                      data={getPlanningDataFromPlanRange(range, p.userInfo.averageWorkDay, p.userPlan?.times[range.key] ?? null, p.domains)} 
+                      colorBy={p.model.colorBy}
+                    />
+                  </div>
+                )}
+              </td>);
+          })}
+        </AccessibleRow>
+    );
+}
+
+function getPlanningDataFromPlanRange(range: PlanRange, averageWorkDay: number, timeResponse: TimeResponse | null, domains: Map<string, DomainWithType>) : PlanningData {
+
+  const totalAvailableTime = averageWorkDay * range.workingDays;
+  const totalHolidaysOrWeekends = 0; // averageWorkDay * range.days.length - range.workingDays;
+
+  if (!timeResponse) {
+    return {
+      totalAvailableTime: totalAvailableTime,
+      totalWeekendOrHolidays: totalHolidaysOrWeekends,
+      domainEntries: [],
+      totalOpenForWork: 0,
+      totalAbsence: 0, 
+      totalRemaining: totalAvailableTime,
+    };
+  }
+
+
+  var domainEntries = Dic.map(timeResponse.domainTimes ?? {}, (key, value) => { 
+    var dt = domains.get(key)!;
+    return softCast<PlanningDomainEntry>({
+      domain: dt.domain,
+      typicalOrderType: dt.typicalOrderType,
+      totalTime: value
+    });
+  });
+
+  const totalAbsence = (timeResponse.otherAbsenceTime ?? 0) - (timeResponse.outlookAbsenceTime ?? 0);
+  const openForWorkTime = timeResponse.openForWorkTime ?? 0;
+  const effectiveAvailableTime = totalAvailableTime - totalAbsence;
+  const totalRemaining = effectiveAvailableTime - openForWorkTime - domainEntries.sum(a => a.totalTime) ;
+
+  return {
+    totalAvailableTime: totalAvailableTime,
+    totalWeekendOrHolidays: totalHolidaysOrWeekends,
+    totalOpenForWork: openForWorkTime,
+    totalAbsence: totalAbsence, 
+    domainEntries: domainEntries,
+    totalRemaining: totalRemaining,
+  };
 }
 
 export interface ProjectSprintInfo {
@@ -459,50 +359,6 @@ export interface SprintInfo {
   sprintStart: string;
   sprintEnd: string;
   label: Lite<LabelEntity>;
-}
-
-async function getProjectSprintInfo(userOrGroup: Lite<UserEntity> | Lite<PlanningGroupEntity> | null, group: PlanningGroupEntity | null | undefined): Promise<ProjectSprintInfo[] | null> {
-
-  if (userOrGroup == null)
-    return null;
-
-
-  if (PlanningGroupEntity.isLite(userOrGroup) && group == null)
-    return null;
-
-  var labels = await Finder.getResultTableTyped(
-    {
-      queryName: LabelEntity,
-      filterOptions: [
-        UserEntity.isLite(userOrGroup) ?
-          { token: LabelEntity.token(a => a.domain).expression<UserEntity[]>("InvolvedUsers").any(), value: userOrGroup } :
-          { token: LabelEntity.token(a => a.domain), operation: 'IsIn', value: group?.domains.map(p => p.element) ?? [] },
-        { token: LabelEntity.token(a => a.entity.type?.kind), value: LabelKind.value("Iteration") },
-        { token: LabelEntity.token(a => a.entity.sprintStart), operation: "DistinctTo", value: null },
-        { token: LabelEntity.token(a => a.entity.sprintEnd), operation: "DistinctTo", value: null },
-      ]
-    },
-    {
-      project: LabelEntity.token(a => a.entity.domain),
-      sprintStart: LabelEntity.token(a => a.entity.sprintStart),
-      sprintEnd: LabelEntity.token(a => a.entity.sprintEnd),
-      label: LabelEntity.token(a => a.entity),
-    });
-
-  return labels.groupBy(a => ({
-    proj: a.project,
-    level: (getToString(a.label).match(/\\/g) || []).length
-  }), p => p.proj.id!.toString() + "\\" + p.level)
-    .map(gr => softCast<ProjectSprintInfo>({
-      project: gr.key.proj as Lite<ProjectEntity>,
-      level: gr.key.level,
-      sprints: gr.elements.map(r => softCast<SprintInfo>({
-        sprintStart: r.sprintStart!,
-        sprintEnd: r.sprintEnd!,
-        label: r.label
-      }))
-        .orderBy(a => a.sprintStart)
-    }));
 }
 
 function clearAsNull(p: DayPlanEntity | undefined | null): DayPlanEntity | undefined | null {
@@ -519,14 +375,14 @@ function getModelFromSearch(search: string): UserWorkLoadModel {
 
   var p = QueryString.parse(search);
 
-  var viewType = window.localStorage.getItem("PlanningViewType");
+  const defaultStartDate = DateTime.now().startOf("month").toISODate()!;
 
   var model = UserWorkLoadModel.New({
-    startDate: p.startDate ?? DateTime.now().startOf("month").plus({ month: -1 }).toISODate()!,
-    endDate: p.endDate ?? DateTime.now().endOf("month").toISODate()!,
-    viewType: p.viewType as ResourcePlanViewType ?? (viewType || "Monthly"),
-    organizationalUnit: getMixin(AuthClient.currentUser(), UserProjectMixin).organizationalUnit,
-    userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : PlanningGroupEntity.tryTypeInfo() == null ? toLite(AuthClient.currentUser()) : undefined,
+    startDate: p.startDate ?? defaultStartDate,
+    endDate: p.endDate ?? DateTime.fromISO(p.startDate ?? defaultStartDate).plus({ month: 2 }).endOf("month").toISODate()!,
+    viewType: OverviewViewType.isDefined(p.viewType) ? p.viewType as OverviewViewType : "Weekly",
+    userOrGroup: p.userOrGroup ? parseLite(p.userOrGroup) : null,
+    colorBy: (p.colorBy as any) ?? "TypicalOrderType",
   });
 
   return model;
@@ -538,36 +394,18 @@ function getSearchFromModel(model: UserWorkLoadModel): string {
     endDate: model.endDate,
     userOrGroup: model.userOrGroup && liteKey(model.userOrGroup),
     viewType: model.viewType,
+    colorBy: model.colorBy,
   });
 }
 
 interface UserInfo {
   user: Lite<UserEntity>;
-  contract: number;
+  averageWorkDay: number;
 }
 
-async function getUsers(users: Lite<UserEntity>[], ou: OrganizationalUnitEntity | null): Promise<UserInfo[]> {
-  var rows = Finder.getResultTable({
-    queryName: UserEntity,
-    filterOptions: [
-      { token: UserEntity.token(a => a.state), operation: 'DistinctTo', value: 'Deactivated' },
-      ou ? { token: UserEntity.token(u => u.entity).mixin(UserProjectMixin).append(u => u.organizationalUnit), value: ou } : undefined,
-      users.length ? {
-        token: UserEntity.token(a => a.entity),
-        operation: 'IsIn',
-        value: [...users]
-      } : undefined,
-    ],
-    columnOptionsMode: "ReplaceAll",
-    columnOptions: [
-      { token: UserEntity.token(a => a.entity).mixin(UserWorkLogMixin).append(u => u.contract?.entity?.averageWorkDay) },
-    ],
-  });
-  var result = (await rows).rows.map(r => softCast<UserInfo>({ user: r.entity! as Lite<UserEntity>, contract: r.columns[0] as number }));
-  return result;
-}
 
-async function getHolidays(model: UserWorkLoadModel): Promise<string[]> {
+
+async function getHolidays(model: UserWorkLoadModel): Promise<Set<string>> {
   var rows = Finder.getResultTable({
     queryName: HolidayCalendarEntity,
     filterOptions: [
@@ -580,5 +418,29 @@ async function getHolidays(model: UserWorkLoadModel): Promise<string[]> {
     ],
   });
   var result = (await rows).rows.map(r => r.columns[0]);
-  return result;
+  return new Set<string>(result);
+}
+
+export function nextStart(date: string, unit: "week" | "month"): string {
+  const day = DateTime.fromISO(date);
+  return day.plus({ [unit]: 1 }).startOf(unit).toISODate()!;
+}
+
+export function previousStart(date: string, unit: "week" | "month"): string {
+  const day = DateTime.fromISO(date);
+  return day.equals(day.startOf(unit).startOf('day')) ? 
+    day.minus({ [unit]: 1 }).toISODate()! : 
+    day.startOf(unit).toISODate()!;
+}
+
+export function nextEnd(date: string, unit: "week" | "month"): string {
+  const day = DateTime.fromISO(date);
+  return day.equals(day.endOf(unit).startOf('day')) ? 
+    day.startOf(unit).plus({ [unit]: 1 }).endOf(unit).toISODate()! :
+    day.endOf(unit).toISODate()!;
+}
+
+export function previousEnd(date: string, unit: "week" | "month"): string {
+  const day = DateTime.fromISO(date);
+  return day.minus({ [unit]: 1 }).endOf(unit).toISODate()!;;
 }

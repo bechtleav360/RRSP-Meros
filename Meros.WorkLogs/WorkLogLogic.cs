@@ -163,6 +163,7 @@ public static class WorkLogLogic
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory).ForceIsAllowed = () => null;
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AlignNewWorklogsToSlotsOf15Mins);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().TypicalOrderType);
 
         getWarningConfig = getDisplayWarningConfig;
 
@@ -242,7 +243,7 @@ public static class WorkLogLogic
             {
                 if (t.WorkLogs().Sum(w => w.Duration) > tm.Budget.Hours)
                 {
-                    throw new ApplicationException(TaskBudgetMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                    throw new ApplicationException(TaskBudgetMessage.TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0.NiceToString(t));
                 }
             }
         };
@@ -451,7 +452,7 @@ public static class WorkLogLogic
 
         QueryAuthLogic.SetMaxAutomaticUpgrade(typeof(UserDayStateEntity), QueryAllowed.EmbeddedOnly);
 
-        DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Domain, dr => dr.Mixin<DomainRoleWorkLogMixin>().WorkLogs);
+        DomainRoleLogic.RegisterDomain<WorkLogEntity>(wl => wl.Task.Entity.Domain);
     }
 
     [AutoExpressionField]
@@ -644,7 +645,7 @@ public static class WorkLogLogic
                                     task.CreateAlert(TaskBudgetAlert.TaskBudgetExceedsLimit, textArguments: new[] { wl.User.ToString() }, recipient: tm.Budget.Creator, groupTarget: ((Lite<Entity>)task.Domain));
                                     tr.Commit();
                                 }
-                                throw new InvalidOperationException(TaskBudgetMessage.AssignedWorkLogsDuraitonIsMoreThanBudget.NiceToString());
+                                throw new InvalidOperationException(TaskBudgetMessage.TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0.NiceToString(task));
                             }
 
                             if ((consumedBudget / tm.Budget.Hours) >= 0.8m)

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { StakeholderDegreeOfAffectedness, StakeholderMessage } from '../Meros.Stakeholder';
-import { AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
+import { AccessibleTable } from '@framework/Basics/AccessibleTable';
 import './Stakeholder.css'
 
 export interface CellContext {

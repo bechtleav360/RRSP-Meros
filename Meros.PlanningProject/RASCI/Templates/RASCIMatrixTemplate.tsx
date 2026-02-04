@@ -10,7 +10,7 @@ import { EntityTableController } from '@framework/Lines/EntityTable';
 import { KeyNames } from '@framework/Components';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { RasciFilterModel, RASCIMatrixTaskRoleEmbedded, RASCIMatrixTemplateEntity, RASCIMatrixTemplateTaskEntity, RasciMessage, RASCIRoleEntity } from '../Meros.PlanningProject.RASCI';
-import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 import { PSCMessage } from '../../PSC/Meros.PlanningProject.PSC';
 
 export default function RasciMatrixTemplate(p: { ctx: TypeContext<RASCIMatrixTemplateEntity> }): React.JSX.Element {

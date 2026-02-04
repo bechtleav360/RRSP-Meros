@@ -1,17 +1,17 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Lines';
 import { AccessLevel, DomainRoleEntity, DomainRoleMessage, DomainRoleTypeEmbedded } from '../Meros.Project';
-import { useAPI, useForceUpdate } from '../../../Framework/Signum/React/Hooks';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { ProjectClient } from '../ProjectClient';
 import { TypeAllowedBasic } from '../../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
-import { JavascriptMessage, SearchMessage, is, newMListElement, toLite } from '../../../Framework/Signum/React/Signum.Entities';
-import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
-import { TypeEntity } from '../../../Framework/Signum/React/Signum.Basics';
+import { JavascriptMessage, SearchMessage, is, newMListElement, toLite } from '@framework/Signum.Entities';
+import { AccessibleRow, AccessibleTable } from '@framework/Basics/AccessibleTable';
+import { TypeEntity } from '@framework/Signum.Basics';
 import { ColorRadio } from '@extensions/Signum.Authorization/Rules/ColoredRadios';
 import { getTypeInfo } from '@framework/Reflection';
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
+import MessageModal from '@framework/Modals/MessageModal';
 import { Dic } from '@framework/Globals';
-import { SearchControl } from '../../../Framework/Signum/React/Search';
+import { SearchControl } from '@framework/Search';
 
 export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

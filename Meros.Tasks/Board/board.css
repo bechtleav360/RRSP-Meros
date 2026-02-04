@@ -49,6 +49,12 @@
     min-width: 270px;
 }
 
+
+.meros-board .sf-context-menu.dropdown-menu.show {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
 .column {
     padding: 5px 5px;
     background-color: var(--bs-secondary-bg);

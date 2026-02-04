@@ -5,18 +5,18 @@ import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { ContractDocumentEntity, ContractEntity, ContractMessage, ContractOperation, ContractProductEntity, ContractStatus, OptionalProductDataEmbedded, ProductActivationEntity, ProductPhysicalPlaceEmbedded } from './Meros.Contract';
-import { Constructor } from '../../Framework/Signum/React/Constructor'
+import { Constructor } from '@framework/Constructor'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import './Templates/Contract.css';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Lite, toLite } from '@framework/Signum.Entities'
 import { DateTime } from 'luxon';
-import MessageModal from '../../Framework/Signum/React/Modals/MessageModal'
+import MessageModal from '@framework/Modals/MessageModal'
 
 import { TypeContext } from '@framework/Lines'
 import { TypeAllowedBasic, QueryAllowed, PropertyAllowed } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import { UserEntity } from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
-import { ajaxPost } from '../../Framework/Signum/React/Services'
+import { ajaxPost } from '@framework/Services'
 
 export namespace ContractClient {
 

@@ -2,13 +2,13 @@ import * as React from 'react'
 import { EntityStrip, TypeContext, AutoLine, EntityTable, FontAwesomeIcon } from '@framework/Lines';
 import { PlanningGroupEntity, ProjectArtifactEntity, ProjectClassificationAnswerEmbedded, ProjectClassificationEntity, ProjectClassificationItemEntity, ProjectClassificationMessage, ProjectClassificationOperation, ProjectClassificationType, ProjectEntity } from '../Meros.Project';
 import HtmlEditorLine from '../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine';
-import { useAPI, useForceUpdate } from '../../../Framework/Signum/React/Hooks';
-import { Finder } from '../../../Framework/Signum/React/Finder';
-import { getToString, is, JavascriptMessage, Lite, newMListElement, SearchMessage, toLite } from '../../../Framework/Signum/React/Signum.Entities';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
+import { Finder } from '@framework/Finder';
+import { getToString, is, JavascriptMessage, Lite, newMListElement, SearchMessage, toLite } from '@framework/Signum.Entities';
 import HtmlViewer from './HtmlViewer';
 import { Modal } from 'react-bootstrap';
-import { IModalProps, openModal } from '../../../Framework/Signum/React/Modals';
-import { Operations } from '../../../Framework/Signum/React/Operations';
+import { IModalProps, openModal } from '@framework/Modals';
+import { Operations } from '@framework/Operations';
 
 function ProjectClassificationModal(p: { project: Lite<ProjectEntity> } & IModalProps<null>): React.JSX.Element | string {
   const [show, setShow] = React.useState(true);

@@ -81,15 +81,15 @@
     <Member Name="CalculateReminingTime" Description="Berechnung der Remanenzzeit" />
     <Member Name="Date" Description="Datum" />
     <Member Name="DomainPlans" Description="Domänenpläne" />
+    <Member Name="EffectiveAvailableTime" Description="Effektiv verfügbare Zeit" />
     <Member Name="IsHolidayFromCalendar" Description="Ist Urlaub vom Kalender" />
+    <Member Name="OpenForWorkTime" Description="Offen für Arbeit Zeit" />
     <Member Name="OtherAbsenceTime" Description="Sonstige Abwesenheitszeiten" />
     <Member Name="OutlookAbsenceTime" Description="Outlook-Abwesenheitszeit" />
     <Member Name="RemainingTime" Description="Verbleibende Zeit" />
-    <Member Name="UpcomingProjectsTime" Description="Zeit für anstehende Projekte" />
     <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="DayPlanOperation">
-    <Member Name="AddPublicHolidays" Description="Feiertage hinzufügen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="SyncPlans" Description="Synchronisationspläne" />
@@ -110,11 +110,38 @@
     <Member Name="SoSo" Description="So so" />
     <Member Name="Worst" Description="Schlechteste" />
   </Type>
+  <Type Name="NewUserPlanningModel" Description="Planung neuer Nutzer">
+    <Member Name="Domain" Description="Domäne" />
+  </Type>
+  <Type Name="OverviewPlanRequest" Description="Anfrage zum Übersichtsplan">
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="UserOrGroup" Description="Nutzer oder Gruppe" />
+    <Member Name="ViewType" Description="Ansichtstyp" />
+  </Type>
+  <Type Name="OverviewViewType" Description="Übersichtsansichtstyp">
+    <Member Name="Monthly" Description="Monatlich" />
+    <Member Name="Weekly" Description="Wöchentlich" />
+  </Type>
+  <Type Name="PlanningColorBy" Description="Planungsfarbe nach">
+    <Member Name="Project" Description="Projekt" />
+    <Member Name="TypicalOrderType" Description="Typische Auftragsart" />
+  </Type>
   <Type Name="ProjectSprintMixin">
     <Member Name="ImportantLinks" Description="Wichtige Links" />
     <Member Name="ProjectRules" Description="Projektregeln" />
     <Member Name="ProjectValues" Description="Projektwerte" />
     <Member Name="SprintSetting" Description="Sprint-Einstellung" />
+  </Type>
+  <Type Name="ProjectTeamEntity" Description="Projektteam" PluralDescription="Projektteams" Gender="n">
+    <Member Name="Color" Description="Farbe" />
+    <Member Name="Members" Description="Mitglieder" />
+    <Member Name="Name" Description="Name" />
+    <Member Name="Project" Description="Projekt" />
+  </Type>
+  <Type Name="ProjectTeamOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectTopicEntity" Description="Projektthema" Gender="n">
     <Member Name="Fines" Description="Regelbruch" />
@@ -125,92 +152,8 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="PublicHolidays">
-    <Member Name="_2ndDayOfChristmas" Description="2. Weihnachtstag" />
-    <Member Name="AllSaintsDay" Description="Allerheiligen" />
-    <Member Name="AscensionDay" Description="Christi Himmelfahrt" />
-    <Member Name="ChristmasDay" Description="Weihnachtstag" />
-    <Member Name="CorpusChristi" Description="Fronleichnam" />
-    <Member Name="DayOfGermanUnity" Description="Tag der deutschen Einheit" />
-    <Member Name="EasterMonday" Description="Ostermontag" />
-    <Member Name="GoodFriday" Description="Karfreitag" />
-    <Member Name="LabourDay" Description="Tag der Arbeit" />
-    <Member Name="NewYearsDay" Description="Neujahr" />
-    <Member Name="WhitMonday" Description="Pfingstmontag" />
-  </Type>
   <Type Name="PublicHolidayTask">
     <Member Name="SyncWorkLogs" Description="Arbeitsprotokolle synchronisieren" />
-  </Type>
-  <Type Name="ResourcePlanMessage">
-    <Member Name="AbsenceOverview" Description="Abwesenheitsübersicht" />
-    <Member Name="ActiveProjects" Description="Aktive Projekte" />
-    <Member Name="AddProjects" Description="Projekte hinzufügen" />
-    <Member Name="ApplyFilters" Description="Filter anwenden" />
-    <Member Name="AreYouSureYouWantToRemove0ProjectFrom1Group" Description="Sind Sie sicher, dass Sie das Projekt {0} aus der Gruppe {1} entfernen möchten?" />
-    <Member Name="AverageDailyRateIs0" Description="Durchschnittlicher Tagessatz beträgt {0} €" />
-    <Member Name="AverageDailyRateIsNotDefined" Description="Durchschnittlicher Tagessatz ist nicht definiert" />
-    <Member Name="CollapseDetails" Description="Details einklappen" />
-    <Member Name="ExpandDetails" Description="Details erweitern" />
-    <Member Name="ExportIsPossibleOnlyWhenViewTypeIsMonthlyAndValueTypeIsNotTypicalDay" Description="Der Export ist nur möglich, wenn der Ansichtstyp monatlich ist und der Werttyp kein typischer Tag ist" />
-    <Member Name="ExportToExcel" Description="Exportieren nach Excel" />
-    <Member Name="From0To1" Description="Von {0} bis {1}" />
-    <Member Name="GetDefault" Description="Default übernehmen" />
-    <Member Name="HideFilter" Description="Filter ausblenden" />
-    <Member Name="HideUsers" Description="Benutzer ausblenden" />
-    <Member Name="HolidayAndAbsences" Description="Urlaub und Abwesenheiten" />
-    <Member Name="LoseChangesAndContinue" Description="Änderungen verlieren und fortfahren" />
-    <Member Name="Next" Description="Nächster" />
-    <Member Name="OnTrack" Description="Artikel auf der Spur" />
-    <Member Name="OptionsForProjectMember" Description="Optionen für Projekt-Eigenschaft" />
-    <Member Name="OtherAbsenceTimeCanNotSetOnHolidays" Description="Andere Abwesenheitszeiten können an Feiertagen nicht eingestellt werden" />
-    <Member Name="OtherProjects" Description="Andere Projekte" />
-    <Member Name="OutlookVacationsAreSyncedWithYourPlan" Description="Outlook-Ferien werden mit Ihrem Plan synchronisiert" />
-    <Member Name="PDInDays" Description="PT in Tagen" />
-    <Member Name="Previous" Description="Vorherige" />
-    <Member Name="ProjectsCanNotHavePlannedTimeOnHolidays" Description="Projekte können keine geplante Zeit an Feiertagen haben" />
-    <Member Name="PublicHolidays0" Description="Gesetzliche Feiertage {0}" />
-    <Member Name="RemoveProject" Description="Projekt entfernen" />
-    <Member Name="RemoveProjectFromGroup" Description="Projekt aus der Gruppe entfernen" />
-    <Member Name="ResourcePlanning" Description="Ressourcenplanung" />
-    <Member Name="ResourcePlanTableForProjects" Description="Ressourcenplantabelle für Projekte" />
-    <Member Name="SavePlans" Description="Pläne speichern" />
-    <Member Name="ShowFilter" Description="Filter anzeigen" />
-    <Member Name="ShowUsers" Description="Benutzer anzeigen" />
-    <Member Name="SumInDays" Description="Summe in Tagen" />
-    <Member Name="SumInHours" Description="Summe in Stunden" />
-    <Member Name="SyncOutlookVacations" Description="Synchronisieren von Outlook-Ferien" />
-    <Member Name="ThereAreSomeUnsavedPlansContinueAnyway" Description="Es gibt einige nicht gespeicherte Pläne, fahren Sie trotzdem fort?" />
-    <Member Name="TheseAreProjectsThatAreCurrentlyBeingPlannedSuchAsProjectsThatAriseFromWinningTenders" Description="Hierbei handelt es sich um Projekte, die derzeit in Planung sind, z. B. Projekte, die sich aus gewonnenen Ausschreibungen ergeben." />
-    <Member Name="TimePerWeek" Description="Zeit pro Woche" />
-    <Member Name="TotalItems" Description="Artikel insgesamt" />
-    <Member Name="UnsavedPlans" Description="Nicht gespeicherte Pläne" />
-    <Member Name="WorkLoads" Description="Arbeitsbelastung" />
-  </Type>
-  <Type Name="ResourcePlanModel" Description="Ressourcenplan">
-    <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="ShowBillable" Description="Abrechenbar anzeigen" />
-    <Member Name="ShowForecast" Description="Prognose anzeigen" />
-    <Member Name="ShowWorkLog" Description="Arbeitsprotokoll anzeigen" />
-    <Member Name="StartDate" Description="Startdatum" />
-    <Member Name="UserOrGroup" Description="Benutzer oder Gruppe" />
-    <Member Name="ValueType" Description="Wertetyp" />
-    <Member Name="ViewType" Description="Ansichtstyp" />
-  </Type>
-  <Type Name="ResourcePlanRequest" Description="Ressourcenplan-Request">
-    <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="StartDate" Description="Startdatum" />
-    <Member Name="UserOrGroup" Description="Benutzer oder Gruppe" />
-    <Member Name="ValueType" Description="Wertetyp" />
-  </Type>
-  <Type Name="ResourcePlanValueType" Description="Ressourcenplan-Werttyp">
-    <Member Name="TotalDays" Description="Tage insgesamt (TotalHours / 8)" />
-    <Member Name="TotalHours" Description="Stunden insgesamt" />
-    <Member Name="TypicalDay" Description="Typischer Tag (Gesamtstunden / (Personen * Tage))" />
-  </Type>
-  <Type Name="ResourcePlanViewType" Description="Ressourcenplan-Ansichtstyp ">
-    <Member Name="Daily" Description="Täglich" />
-    <Member Name="Monthly" Description="Monatlich" />
-    <Member Name="Weekly" Description="Wöchentlich" />
   </Type>
   <Type Name="SprintConfigurationEmbedded" Description="Sprint-Konfiguration">
     <Member Name="Duration" Description="Dauer" />
@@ -285,9 +228,37 @@
     <Member Name="Project" Description="Projekt" />
     <Member Name="Search" Description="Suche" />
   </Type>
-  <Type Name="UserWorkLoadModel" Description="Arbeitsauslastung der Benutzer">
+  <Type Name="UserPlanMessage">
+    <Member Name="_0SelectedDates" Description="{0} Ausgewählte Termine" />
+    <Member Name="Absence" Description="Abwesenheit" />
+    <Member Name="MoreThan24hPerDay" Description="Mehr als 24 Stunden pro Tag :)" />
+    <Member Name="Negative" Description="Negativ" />
+    <Member Name="OpenForWork" Description="Offen für Arbeit" />
+    <Member Name="Overtime" Description="Überstunden" />
+    <Member Name="PlanSelected" Description="Plan ausgewählt" />
+    <Member Name="PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays" Description="Bitte wählen Sie, wie viele Stunden Sie für {0} an den ausgewählten Tagen planen" />
+    <Member Name="RemainingTime" Description="Verbleibende Zeit" />
+    <Member Name="UserPlanning" Description="Benutzerplanung" />
+    <Member Name="WeekendsAndHolidays" Description="Wochenenden und Feiertage" />
+    <Member Name="WeekIsNotPlanned" Description="Woche ist nicht geplant" />
+    <Member Name="WeekIsPartiallyPlanned" Description="Woche ist teilweise geplant" />
+    <Member Name="WN" Description="WN" />
+    <Member Name="ZeroSelectedDates" Description="0 Ausgewählte Daten" />
+  </Type>
+  <Type Name="UserPlanningModel" Description="Benutzerplanung">
+    <Member Name="ColorBy" Description="Farbe nach" />
     <Member Name="EndDate" Description="Enddatum" />
-    <Member Name="OrganizationalUnit" Description="Organisatorische Abteilung" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="UserPlanningRequest" Description="Nutzerplanungsanfrage">
+    <Member Name="EndDate" Description="Enddatum" />
+    <Member Name="StartDate" Description="Startdatum" />
+    <Member Name="User" Description="Benutzer" />
+  </Type>
+  <Type Name="UserWorkLoadModel" Description="Arbeitsauslastung der Benutzer">
+    <Member Name="ColorBy" Description="Farbe nach" />
+    <Member Name="EndDate" Description="Enddatum" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="UserOrGroup" Description="Benutzer oder Gruppe" />
     <Member Name="ViewType" Description="Ansichtstyp" />
@@ -297,5 +268,19 @@
     <Member Name="Inserted" Description="Eingefügt" />
     <Member Name="NoChange" Description="Keine Änderung" />
     <Member Name="Updated" Description="Aktualisierte" />
+  </Type>
+  <Type Name="WorkLoadMessage">
+    <Member Name="AbsenceOverview" Description="Abwesenheitsübersicht" />
+    <Member Name="HideFilter" Description="Hide Filter" />
+    <Member Name="Legend" Description="Legende:" />
+    <Member Name="Next" Description="Nächster" />
+    <Member Name="OutlookVacationsAreSyncedWithYourPlan" Description="Outlook-Urlaube werden mit deinem Plan synchronisiert" />
+    <Member Name="Previous" Description="Vorherige" />
+    <Member Name="PublicHolidays0" Description="Feiertage {0}" />
+    <Member Name="ShowFilter" Description="Show-Filter" />
+    <Member Name="ShowLess" Description="Weniger anzeigen" />
+    <Member Name="ViewAll0" Description="Alle anzeigen ({0})" />
+    <Member Name="WorkLoads" Description="Arbeitsbelastungen" />
+    <Member Name="YouCanSelectDateRangesByDraggingWithTheMouseHold0ToAddMultipleSelections" Description="Du kannst Datumsbereiche auswählen, indem du mit der Maus ziehst. Halten Sie {0}, um mehrere Auswahlmöglichkeiten hinzuzufügen." />
   </Type>
 </Translations>

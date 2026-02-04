@@ -44,7 +44,7 @@
     <Member Name="ExpectedNegativeSideEffect" Description="Erwarteter negativer Nebeneffekt" />
     <Member Name="InvestmentCalculation" Description="Investitionsrechnung" />
     <Member Name="MainRisks" Description="Hauptrisiken" />
-    <Member Name="Milestons" Description="Ecktermin" />
+    <Member Name="Milestons" Description="Meilenstein" />
     <Member Name="Options" Description="Optionen" />
     <Member Name="ReasonGoals" Description="Grund Ziele" />
     <Member Name="Reasons" Description="Gründe" />
@@ -364,7 +364,7 @@
     <Member Name="ControlHelp" Description="Steuerungshilfe" />
     <Member Name="ControllingTheTimeline" Description="Steuerung der Zeitachse" />
     <Member Name="EventsAreDisplayedBelowTheTimelineAndHighlightedByALineMarkingInTheCorrespondingTimePeriod" Description="Events werden unterhalb der Zeitachse dargestellt und durch eine Linien-Markierung im entsprechenden Zeitraum hervorgehoben." />
-    <Member Name="MileStoneFlag" Description="Für Ecktermin erscheint eine Flagge mit gestrichelter Linie, die sich über die gesamte Höhe der Zeitachse und der dargestellten Arbeitspakete erstreckt." />
+    <Member Name="MileStoneFlag" Description="Für Meilenstein erscheint eine Flagge mit gestrichelter Linie, die sich über die gesamte Höhe der Zeitachse und der dargestellten Arbeitspakete erstreckt." />
     <Member Name="MilestonesAndEventsCanAlsoBeVisualizedOnTheTimeline" Description="Auf der Zeitachse können ergänzend Meilensteine und Events visualisiert werden:" />
     <Member Name="MovingTheTimeline" Description="Bewegung der Zeitachse" />
     <Member Name="TheTimeLineViewCanBeAdjustedUsingThe0Function" Description="Die Ansicht des Zeitstrahls kann über die {0}-Funktion angepasst werden." />
@@ -477,7 +477,7 @@
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="IssueKey" Description="Ausgabeschlüssel" />
-    <Member Name="Milestone" Description="Ecktermin" />
+    <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
@@ -875,7 +875,7 @@
     <Member Name="WorkPackageTemplateNotFound" Description="Arbeitspaketvorlage nicht gefunden" />
     <Member Name="WorkPackageTypeIsNotDefined0" Description="Der Arbeitspakettyp ist nicht definiert. &#xA; {0} " />
     <Member Name="WorkPackageTypes0AreNotMappedIn1Settings2" Description="Arbeitspaket-Typen {0}, werden nicht in {1} abgebildet.&#xA; {2}" />
-    <Member Name="WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask" Description="Arbeitspaket (WP) Name mit Hierarchie (Projekt / Phase / Arbeitspaket (WP) / Ecktermin (MS) / User Story (US) / Aufgabe)" />
+    <Member Name="WorkPackageWPNameWithHierarchyProjectPhaseWorkPackageWPMilestoneMSUserStoryUSTask" Description="Arbeitspaket (WP) Name mit Hierarchie (Projekt / Phase / Arbeitspaket (WP) / Meilenstein (MS) / User Story (US) / Aufgabe)" />
   </Type>
   <Type Name="WorkPackageStatus" Description="Status des Arbeitspakets">
     <Member Name="Done" Description="Fertig" />

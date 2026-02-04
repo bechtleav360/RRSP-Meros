@@ -3,12 +3,12 @@ import { TypeContext, AutoLine, EntityLine, CheckboxLine, FormGroup, EnumLine } 
 import { Tabs, Tab } from 'react-bootstrap';
 import { ProjectClassificationEntity, ProjectClassificationMessage, ProjectClassificationType, ProjectEntity, ProjectMessage, ProjectPhase, ProjectTab } from '../Meros.Project';
 import { ProjectClient, ProjectItemsComponent } from '../ProjectClient';
-import { EntityLink } from '../../../Framework/Signum/React/Search';
+import { EntityLink } from '@framework/Search';
 import ProjectClassificationModal from './ProjectClassification';
-import { JavascriptMessage, toLite } from '../../../Framework/Signum/React/Signum.Entities';
-import { Finder } from '../../../Framework/Signum/React/Finder';
-import { useForceUpdate } from '../../../Framework/Signum/React/Hooks';
-import { Navigator } from '../../../Framework/Signum/React/Navigator';
+import { JavascriptMessage, toLite } from '@framework/Signum.Entities';
+import { Finder } from '@framework/Finder';
+import { useForceUpdate } from '@framework/Hooks';
+import { Navigator } from '@framework/Navigator';
 
 export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();

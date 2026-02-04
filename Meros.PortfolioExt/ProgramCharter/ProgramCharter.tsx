@@ -10,8 +10,8 @@ import { StakeholderEntity } from '../../Meros.Stakeholder/Meros.Stakeholder';
 import GoalsPSC from '../../Meros.PlanningProject/PSC/Templates/GoalsPSC';
 import { ProgramCharterEntity, ProgramCharterMessage } from './Meros.PortfolioExt.ProgramCharter';
 import { ProgramBusinessCaseMessage } from '../ProgramBusinessCase/Meros.PortfolioExt.ProgramBusinessCase';
-import { EntityLine, FontAwesomeIcon, TypeContext } from '../../../Framework/Signum/React/Lines';
-import { SearchControl } from '../../../Framework/Signum/React/Search';
+import { EntityLine, FontAwesomeIcon, TypeContext } from '@framework/Lines';
+import { SearchControl } from '@framework/Search';
 
 export default function ProgramCharter(p: { ctx: TypeContext<ProgramCharterEntity> }): React.JSX.Element | string {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });

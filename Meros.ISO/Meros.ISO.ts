@@ -159,13 +159,6 @@ export namespace DocumentTypeOperation {
   export const Delete : Operations.DeleteSymbol<DocumentTypeEntity> = registerSymbol("Operation", "DocumentTypeOperation.Delete");
 }
 
-export const DomainRoleIsoMixin: Type<DomainRoleIsoMixin> = new Type<DomainRoleIsoMixin>("DomainRoleIsoMixin");
-export interface DomainRoleIsoMixin extends Entities.MixinEntity {
-  Type: "DomainRoleIsoMixin";
-  iso: Project.AccessLevel;
-  documentQM: Project.AccessLevel;
-}
-
 export const ISO9001ProjectType: EnumType<ISO9001ProjectType> = new EnumType<ISO9001ProjectType>("ISO9001ProjectType");
 export type ISO9001ProjectType =
   "ISO9001UseSEF" |

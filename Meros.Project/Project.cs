@@ -124,7 +124,6 @@ public enum ProjectMessage
     OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling,
     [Description("The project won't be shown in your Boards list or for planning")]
     TheProjectWontBeShownInYourBoardsListOrForPlanning,
-    BillingUsers,
     AdminUsers,
     [Description("Old ISO report (no report or older than 6 month")]
     OldISOReportOlderThan6Month,

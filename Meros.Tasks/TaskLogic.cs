@@ -257,6 +257,8 @@ public static class TaskLogic
         foreach (var type in sb.Schema.FindImplementations((TaskEntity r) => r.Domain).Types)
             MixinDeclarations.AssertDeclared(type, typeof(DomainTaskMixin));
 
+        QueryLogic.Expressions.Register((IDomainEntity a) => a.Mixin<DomainTaskMixin>().DontShowInMyWorkDropDownMenu);
+
         getConfig = getTaskConfig;
 
         sb.Include<TaskEntity>()

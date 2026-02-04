@@ -6,7 +6,7 @@ import { JavascriptMessage, MList, MListElement, newMListElement } from '@framew
 import { toNumberFormat } from '@framework/Reflection';
 import { roundTwoDecimals } from '@framework/Globals';
 import { RiskCategoryEntity, RiskCategoryTableEntity, RiskCategoryTableMessage, RiskCellEmbedded, RiskRangeEmbedded } from '../Meros.Risk';
-import { Finder } from '../../../Framework/Signum/React/Finder';
+import { Finder } from '@framework/Finder';
 
 export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTableEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();

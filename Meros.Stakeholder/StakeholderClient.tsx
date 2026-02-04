@@ -8,7 +8,7 @@ import { ProjectEntity, StakeholderEmailRecipientsModel } from '../Meros.Project
 import { ajaxGet } from '@framework/Services'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
-import { Constructor } from '../../Framework/Signum/React/Constructor'
+import { Constructor } from '@framework/Constructor'
 
 export namespace StakeholderClient {
   

@@ -1,9 +1,9 @@
 import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
-import { Constructor } from '../../../Framework/Signum/React/Constructor';
+import { Constructor } from '@framework/Constructor';
 import { LessonsLearnedEntity } from './Meros.PortfolioExt.LessonsLearned';
-import { Finder } from '../../../Framework/Signum/React/Finder';
+import { Finder } from '@framework/Finder';
 import { SearchMessage } from '@framework/Signum.Entities';
 
 

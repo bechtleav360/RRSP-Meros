@@ -2,9 +2,9 @@ import React from "react";
 import { GoalEntity, AssumptionEntity, PSCMessage } from "../Meros.PlanningProject.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 import { ProjectEntity } from "../../../Meros.Project/Meros.Project";
-import { Finder } from "../../../../Framework/Signum/React/Finder";
-import { JavascriptMessage, Lite } from "../../../../Framework/Signum/React/Signum.Entities";
-import { useAPI } from "../../../../Framework/Signum/React/Hooks";
+import { Finder } from "@framework/Finder";
+import { JavascriptMessage, Lite } from "@framework/Signum.Entities";
+import { useAPI } from "@framework/Hooks";
 
 export default function GoalsCustomMessage(p: { project: Lite<ProjectEntity> }): React.JSX.Element {
   return <span className="text-muted">{GoalEntity.nicePluralName()}</span>;

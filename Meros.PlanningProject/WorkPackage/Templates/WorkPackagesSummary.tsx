@@ -2,12 +2,12 @@ import * as React from 'react';
 import { JavascriptMessage, Lite, getToString, is } from '@framework/Signum.Entities';
 import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from '../Meros.PlanningProject.WorkPackage';
 import { DateTime } from 'luxon';
-import { useAPI, useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { Finder } from '../../../../Framework/Signum/React/Finder';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
+import { Finder } from '@framework/Finder';
 import { PlanningRoleEntity } from '../../Base/Meros.PlanningProject.Base';
 import { toNumberFormat } from '@framework/Reflection';
-import { AggregateFunction } from '../../../../Framework/Signum/React/Signum.DynamicQuery.Tokens';
-import { classes, softCast } from '../../../../Framework/Signum/React/Globals';
+import { AggregateFunction } from '@framework/Signum.DynamicQuery.Tokens';
+import { classes, softCast } from '@framework/Globals';
 import { ServiceEntity } from '../../PSC/Meros.PlanningProject.PSC';
 import { ProjectEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project';
 

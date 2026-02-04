@@ -6,10 +6,23 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Project from '../../Meros.Project/Meros.Project'
 import * as Tasks from '../../Meros.Tasks/Meros.Tasks'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
 import * as Alerts from '../../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
+
+export const AbsenceOverviewModel: Type<AbsenceOverviewModel> = new Type<AbsenceOverviewModel>("AbsenceOverviewModel");
+export interface AbsenceOverviewModel extends Entities.ModelEntity {
+  Type: "AbsenceOverviewModel";
+  user: Entities.Lite<Authorization.UserEntity> | null;
+  userGroup: Entities.Lite<Project.PlanningGroupEntity> | null;
+  project: Entities.Lite<Project.ProjectEntity> | null;
+  organizationalUnit: Project.OrganizationalUnitEntity | null;
+  practice: Entities.Lite<Project.PracticeEntity> | null;
+  startDate: string /*DateOnly*/;
+  endDate: string /*DateOnly*/;
+}
 
 export namespace AbsenceTimeAlert {
   export const AbsenceTimeCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "AbsenceTimeAlert.AbsenceTimeCreated");

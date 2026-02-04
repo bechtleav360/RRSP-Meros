@@ -3,10 +3,10 @@ import { TypeContext } from '@framework/TypeContext';
 import { ErrorBoundary } from '@framework/Components';
 import { classes } from '@framework/Globals';
 import Markdown, { Options } from 'react-markdown';
-import { TextAreaLineProps } from '../../../../Framework/Signum/React/Lines/TextAreaLine';
-import { AutoLine } from '../../../../Framework/Signum/React/Lines/AutoLine';
+import { TextAreaLineProps } from '@framework/Lines/TextAreaLine';
+import { AutoLine } from '@framework/Lines/AutoLine';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 import { PlanningRoleMessage } from '../Meros.PlanningProject.Base';
 
 export interface MarkdownLineProps extends TextAreaLineProps {
