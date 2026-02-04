@@ -9,6 +9,7 @@ using Microsoft.SqlServer.Types;
 using Signum.Files;
 using Signum.Utilities.Reflection;
 using Signum.Word;
+using System.ComponentModel.DataAnnotations.Schema;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Meros.PlanningProject.WorkPackage;
@@ -145,7 +146,8 @@ public class ProjectWorkPackageEntity : Entity, ICreateTask
 
     public decimal EffectiveDuration { get; set; }
 
-    [NumberBetweenValidator(0, 1), Format("p0")]
+    [NumberBetweenValidator(0, 1), Format("p2")]
+    [DbType(Precision = 3, Scale = 2)]
     public decimal Progress { get; set; }
 
     public WorkPackageStatus Status { get; internal set; }
