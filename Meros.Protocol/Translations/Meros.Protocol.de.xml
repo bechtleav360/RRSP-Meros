@@ -58,8 +58,8 @@
     <Member Name="TargetDate" Description="Zieldatum" />
   </Type>
   <Type Name="MilestoneMessage">
-    <Member Name="AccomplishedMilestones" Description="Erreichte Meilensteine" />
-    <Member Name="AllAccomplishedMilestones" Description="Alle erreichten Meilensteine" />
+    <Member Name="AccomplishedMilestones" Description="Abgeschlossene Meilensteine" />
+    <Member Name="AllAccomplishedMilestones" Description="Alle abgeschlossene Meilensteine" />
     <Member Name="AllMilestonesProgress" Description="Gesamtfortschritt aller Meilensteine" />
     <Member Name="MilestonesProgress" Description="Fortschritt der Meilensteine" />
     <Member Name="ProgressIsReferencingTheAssociatedMilestones" Description="Fortschritt wird aus den verknüpften Meilensteinen ausgelesen" />
