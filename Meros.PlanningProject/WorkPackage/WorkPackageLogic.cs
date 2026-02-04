@@ -359,6 +359,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         StartDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
                         EndDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
                         Title = item.Name,
+                        Progress = item.Progress,
                         Description = item.Description,
                         EffectiveDuration = 0,
                         MinimumEffort = 0,
