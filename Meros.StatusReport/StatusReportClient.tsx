@@ -15,7 +15,7 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol'
 import { OperationButton } from '@framework/Operations/EntityOperations'
 import { isPermissionAuthorized }from '@framework/AppContext'
-import { getTypeInfo, toNumberFormat } from '@framework/Reflection'
+import { getTypeInfo, getTypeInfos, toNumberFormat } from '@framework/Reflection'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
 import ProgressBar from '@framework/Components/ProgressBar'
@@ -126,7 +126,7 @@ export namespace StatusReportClient {
           return undefined;
       }
 
-      if (CustomerEntity.tryTypeInfo()) {
+      if (StatusReportTemplateEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatusReportTemplateEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0) {
         var customers = await ProjectClient.getProjectCustomers(domain as Lite<ProjectEntity>);
 
         var cus = await SelectorModal.chooseLite(CustomerEntity, customers);

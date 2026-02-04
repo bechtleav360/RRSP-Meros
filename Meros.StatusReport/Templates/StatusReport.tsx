@@ -27,7 +27,7 @@ import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros
 export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
-
+  const hasCustomer = StatusReportEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatusReportEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0;
   const [isFull, setIsFull] = React.useState(false);
 
   var responsibles = useAPI(() => ProjectEntity.isLite(ctx.value.domain) ? getResponsibles(ctx.value.domain) : Promise.resolve(null), []);
@@ -85,18 +85,17 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
           )}
         </div>
         <div className="col-sm-2 text-start">
-          <PreviousProjectStatusReport psr={ctx.value} />
+          <PreviousProjectStatusReport psr={ctx.value} hasCustomer={hasCustomer} />
         </div>
         <div className="col-sm-4 text-end">
-          <NextProjectStatusReport psr={ctx.value} />
+          <NextProjectStatusReport psr={ctx.value} hasCustomer={hasCustomer} />
         </div>
       </div>
       <div className="row bg-tertiary" >
         <div className="col-sm-3">
           <EntityLine ctx={ctx.subCtx(p => p.domain)} readOnly />
           <AutoLine ctx={ctx.subCtx(p => p.reportDate)} />
-          {StatusReportEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatusReportEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0 && 
-            <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
+          {hasCustomer && <EntityCombo ctx={ctx.subCtx(w => w.customer)} findOptions={{
               queryName: CustomerEntity,
               filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
             }} onChange={forceUpdate} />}
@@ -621,14 +620,13 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
   );
 }
 
-export function NextProjectStatusReport(p: { psr: StatusReportEntity }): React.JSX.Element | null {
-
+export function NextProjectStatusReport(p: { psr: StatusReportEntity, hasCustomer: boolean }): React.JSX.Element | null {
   const nextPSR = Finder.useQuery(p.psr.isNew ? null : {
     queryName: StatusReportEntity,
     filterOptions: [
       { token: StatusReportEntity.token(a => a.domain), value: p.psr.domain },
       { token: StatusReportEntity.token(a => a.reportDate), operation: 'GreaterThan', value: p.psr.reportDate },
-      CustomerEntity.tryTypeInfo() ? { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer } : undefined,
+      p.hasCustomer ? { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer } : undefined,
     ],
     orderOptions: [{ token: StatusReportEntity.token(a => a.reportDate), orderType: "Ascending" }],
     columnOptions: [],
@@ -642,14 +640,14 @@ export function NextProjectStatusReport(p: { psr: StatusReportEntity }): React.J
   return <a href={toAbsoluteUrl(Navigator.navigateRoute(lite))} target="_blank"><strong>{StatusReportMessage.Next.niceToString()}</strong> </a>
 }
 
-export function PreviousProjectStatusReport(p: { psr: StatusReportEntity }): React.JSX.Element | null {
+export function PreviousProjectStatusReport(p: { psr: StatusReportEntity, hasCustomer: boolean }): React.JSX.Element | null {
 
   const previousPSR = Finder.useQuery(p.psr.isNew ? null : {
     queryName: StatusReportEntity,
     filterOptions: [
       { token: StatusReportEntity.token(a => a.domain), value: p.psr.domain },
       { token: StatusReportEntity.token(a => a.reportDate), operation: 'LessThan', value: p.psr.reportDate },
-      CustomerEntity.tryTypeInfo() ? { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer } : undefined,
+      p.hasCustomer ? { token: StatusReportEntity.token(a => a.customer), value: p.psr.customer } : undefined,
     ],
     orderOptions: [{ token: StatusReportEntity.token(a => a.reportDate), orderType: "Descending" }],
     columnOptions: [],
