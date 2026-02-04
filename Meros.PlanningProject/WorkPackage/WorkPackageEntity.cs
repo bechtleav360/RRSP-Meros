@@ -41,6 +41,9 @@ public class ProjectPlanEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<EventEntity>> Events { get; set; } = [];
 
+    public DateTime PlanUpdatedOn { get; set; }
+    public Lite<ProjectWorkPackageEntity> PlanUpdatedBy { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 
@@ -348,7 +351,9 @@ public enum WorkPackageMessage
     ItemsOnTrack, 
     ProgressFromPlanner,
     StartDateCanNotBeBefore2000,
-    EndDateCanNotBeAfter3000
+    EndDateCanNotBeAfter3000,
+    [Description("Last changes: {0}")]
+    LastChanges0,
 }
 
 public class SavePlanModel : ModelEntity

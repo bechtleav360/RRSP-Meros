@@ -490,6 +490,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
   useSignalRCallback(signalRConnection, "ReloadNodes", () => {
     reloadNodes();
+    reloadProjectPlan();
   }, []);
 
   useSignalRCallback(signalRConnection, "UsersChanged", () => reloadConnections(), []);
@@ -617,6 +618,10 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         </div>
         <div className="col-sm-10 p-0 d-flex justify-content-end align-items-center">
           <CollaboratedUsers connections={connections} />
+          {projectPlan?.planUpdatedOn && <span
+            title={`${getToString(projectPlan.planUpdatedBy)} \n ${DateTime.fromISO(projectPlan.planUpdatedOn).toLocaleString(DateTime.DATETIME_MED)}`}>
+            {WorkPackageMessage.LastChanges0.niceToString(DateTime.fromISO(projectPlan.planUpdatedOn).toRelative())}
+          </span>}
           {model.selectedView == 'Effort' && <div className='mx-2'><CheckboxLine ctx={modelCtx.subCtx(m => m.earliestPossibleEnd)} inlineCheckbox onChange={forceUpdate} /></div>}
           <NavDropdown title={WorkPackageMessage.Options.niceToString()} className="mx-3" >
             {nodes && <NavDropdown.Item onClick={e => {

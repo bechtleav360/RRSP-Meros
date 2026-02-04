@@ -463,6 +463,11 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     m.Execute(MilestoneOperation.Save);
                 }
 
+                e.ProjectPlan.InDB().UnsafeUpdate()
+                    .Set(p => p.PlanUpdatedOn, p => Clock.Now)
+                    .Set(p => p.PlanUpdatedBy, p => e.ToLite())
+                    .Execute();
+
                 PSCServer.AddProjectPlan(e.ProjectPlan);
             },
         }.Register();
