@@ -147,7 +147,7 @@ public class ProjectWorkPackageEntity : Entity, ICreateTask
     public decimal EffectiveDuration { get; set; }
 
     [NumberBetweenValidator(0, 1), Format("p2")]
-    [DbType(Precision = 3, Scale = 2)]
+    [DbType(Precision = 5, Scale = 4)]
     public decimal Progress { get; set; }
 
     public WorkPackageStatus Status { get; internal set; }

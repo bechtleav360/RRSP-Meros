@@ -23,7 +23,7 @@ public class MilestoneEntity : Entity, ICanBeOrdered
     public int Order { get; set; }
 
     [NumberBetweenValidator(0, 1), Format("p2")]
-    [DbType(Precision = 3, Scale = 2)]
+    [DbType(Precision = 5, Scale = 4)]
     public decimal Progress { get; set; }
 
     [AutoExpressionField]
