@@ -6,12 +6,11 @@ import { JavascriptMessage, MList, MListElement, newMListElement } from '@framew
 import { toNumberFormat } from '@framework/Reflection';
 import { roundTwoDecimals } from '@framework/Globals';
 import { RiskCategoryEntity, RiskCategoryTableEntity, RiskCategoryTableMessage, RiskCellEmbedded, RiskRangeEmbedded } from '../Meros.Risk';
-import { Finder } from '../../../Framework/Signum/React/Finder';
+import { Finder } from '@framework/Finder';
 
 export default function RiskCategoryTable(p: { ctx: TypeContext<RiskCategoryTableEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
-  const isUsed = useAPI(() => p.ctx.value.isNew ? Promise.resolve(true) :
-    Finder.inDB<boolean>(p.ctx.value, RiskCategoryTableEntity.token(c => c.entity).expression("IsUsed")), [p.ctx.value]);
+  const isUsed = useAPI(() => !p.ctx.value.isNew && Finder.inDB<boolean>(p.ctx.value, RiskCategoryTableEntity.token(c => c.entity).expression("IsUsed")), [p.ctx.value]);
   if (isUsed === undefined)
     return JavascriptMessage.loading.niceToString();
 

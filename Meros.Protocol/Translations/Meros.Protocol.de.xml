@@ -54,10 +54,15 @@
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Name" Description="Bezeichnung" />
     <Member Name="Order" Description="Bestellung" />
+    <Member Name="Progress" Description="Fortschritt" />
     <Member Name="TargetDate" Description="Zieldatum" />
   </Type>
   <Type Name="MilestoneMessage">
-    <Member Name="MilestonesCount" Description="Meilensteine zählen" />
+    <Member Name="AccomplishedMilestones" Description="Abgeschlossene Meilensteine" />
+    <Member Name="AllAccomplishedMilestones" Description="Alle abgeschlossene Meilensteine" />
+    <Member Name="AllMilestonesProgress" Description="Gesamtfortschritt aller Meilensteine" />
+    <Member Name="MilestonesProgress" Description="Fortschritt der Meilensteine" />
+    <Member Name="ProgressIsReferencingTheAssociatedMilestones" Description="Fortschritt wird aus den verknüpften Meilensteinen ausgelesen" />
   </Type>
   <Type Name="MilestoneOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -69,7 +74,7 @@
     <Member Name="State" Description="Status" />
   </Type>
   <Type Name="ParticupantState" Description="Particupantstatus">
-    <Member Name="Notified" Description="abwesend" />
+    <Member Name="Notified" Description="Abwesend" />
     <Member Name="Present" Description="Anwesend" />
   </Type>
   <Type Name="ProjectCompanyEntity" Description="Projektgesellschaft">

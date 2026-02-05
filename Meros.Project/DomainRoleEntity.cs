@@ -1,13 +1,15 @@
 using Meros.Project.Orders;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
+using Signum.UserAssets;
 using Signum.Utilities;
 using System.Linq.Expressions;
+using System.Xml.Linq;
 
 namespace Meros.Project;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class DomainRoleEntity : Entity
+public class DomainRoleEntity : Entity, IUserAssetEntity
 {
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
@@ -20,6 +22,9 @@ public class DomainRoleEntity : Entity
     [NoRepeatValidator]
     public MList<DomainRoleTypeEmbedded> Types { get; set; } = [];
 
+    [UniqueIndex]
+    public Guid Guid { get; set; } = Guid.NewGuid();
+
     static Expression<Func<DomainRoleEntity, Type, AccessLevel?>> GetAccessLevelExpression =
         (d, type) => (AccessLevel?)d.Types.SingleOrDefaultEx(a => a.EntityType.Is(type.ToTypeEntity()))!.AccessLevel;
     [ExpressionField("GetAccessLevelExpression")]
@@ -28,6 +33,32 @@ public class DomainRoleEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
+
+    public XElement ToXml(IToXmlContext ctx)
+    {
+        return new XElement("DomainRole",
+            new XAttribute("Guid", Guid),
+            new XAttribute("Name", Name),
+            MinimumUserRole == null ? null : new XAttribute("MinimumUserRole", MinimumUserRole.KeyLong()),
+            new XAttribute("Level", Level),
+            OnlyFor == null ? null : new XAttribute("OnlyFor", OnlyFor.KeyLong()),
+            Types.IsNullOrEmpty() ? null : new XElement("Types", Types.Select(t => new XElement("Type",
+                new XAttribute("EntityType", ctx.RetrieveLite(t.EntityType).CleanName),
+                new XAttribute("AccessLevel", t.AccessLevel))).ToList()));
+    }
+
+    public void FromXml(XElement element, IFromXmlContext ctx)
+    {
+        Name = element.Attribute("Name")!.Value;
+        MinimumUserRole = element.Attribute("MinimumUserRole")?.Let(a => ctx.ParseLite(a.Value, this, dr => dr.MinimumUserRole))!;
+        Level = element.Attribute("Level")!.Value.ToEnum<DomainLevel>();
+        OnlyFor = element.Attribute("OnlyFor")?.Let(a => ctx.ParseLite(a.Value, this, dr => dr.OnlyFor))!;
+        Types.Synchronize(element.Element("Types")?.Elements().ToList(), (t, x) =>
+        {
+            t.EntityType = ctx.GetTypeLite(x.Attribute("EntityType")!.Value);
+            t.AccessLevel = x.Attribute("AccessLevel")!.Value.ToEnum<AccessLevel>();
+        });
+    }
 }
 
 

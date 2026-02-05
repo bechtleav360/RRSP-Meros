@@ -23,10 +23,10 @@ import { KeyNames } from '@framework/Components';
 import { DecryptCtx, LockedContent } from '../../Meros.Project/Cryptography';
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import * as AppContext from '@framework/AppContext'
-import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../Framework/Signum/React/useSignalR';
+import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '@framework/useSignalR';
 import { HubConnection, HubConnectionState } from '@microsoft/signalr'
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
-import { ValidationError } from '../../../Framework/Signum/React/Services';
+import { ValidationError } from '@framework/Services';
 import { ExternalMemberEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 export function ProtocolPointTable(p: {

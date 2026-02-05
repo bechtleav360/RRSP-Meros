@@ -1,9 +1,9 @@
 import React from "react";
-import { IModalProps, openModal } from "../../../../Framework/Signum/React/Modals";
+import { IModalProps, openModal } from "@framework/Modals";
 import { Modal } from 'react-bootstrap';
-import MessageModal from "../../../../Framework/Signum/React/Modals/MessageModal";
+import MessageModal from "@framework/Modals/MessageModal";
 import { EntityControlMessage, JavascriptMessage } from "@framework/Signum.Entities";
-import { IHasChanges } from "../../../../Framework/Signum/React/TypeContext";
+import { IHasChanges } from "@framework/TypeContext";
 
 interface PSCModalProps extends IModalProps<undefined> {
   title: string;

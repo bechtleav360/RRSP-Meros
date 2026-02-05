@@ -1,7 +1,7 @@
 import React from "react";
 import { Lite, JavascriptMessage } from "@framework/Signum.Entities";
-import { Finder } from "../../../Framework/Signum/React/Finder";
-import { useAPI } from "../../../Framework/Signum/React/Hooks";
+import { Finder } from "@framework/Finder";
+import { useAPI } from "@framework/Hooks";
 import { ProjectEntity } from "../../Meros.Project/Meros.Project";
 import { MilestoneEntity, ProtocolMessage } from "../Meros.Protocol";
 

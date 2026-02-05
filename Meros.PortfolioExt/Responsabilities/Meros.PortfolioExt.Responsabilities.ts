@@ -19,6 +19,7 @@ export interface DomainResponsibilityEntity extends Entities.Entity {
   dutyDescription: string;
   iconName: string;
   onlyOneMember: boolean;
+  displayAsOwner: boolean;
 }
 
 export const DomainResponsibilityGroupEntity: Type<DomainResponsibilityGroupEntity> = new Type<DomainResponsibilityGroupEntity>("DomainResponsibilityGroup");

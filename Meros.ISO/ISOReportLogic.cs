@@ -20,7 +20,6 @@ public static class ISOReportLogic
 
         MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(OrderProjectIsoMixin));
         MixinDeclarations.AssertDeclared(typeof(OrderProjectEntity), typeof(OrderProjectIsoMixin));
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRoleIsoMixin));
 
         sb.Include<ISOReportEntity>()
             .WithDelete(ISOReportOperation.Delete)
@@ -78,7 +77,7 @@ public static class ISOReportLogic
 
         ISOReportGraph.Register();
 
-        DomainRoleLogic.RegisterDomains<ISOReportEntity>(iso => iso.OrderProject!.Entity.Domains, dr => dr.Mixin<DomainRoleIsoMixin>().Iso);
+        DomainRoleLogic.RegisterDomains<ISOReportEntity>(iso => iso.OrderProject!.Entity.Domains);
 
     }
 

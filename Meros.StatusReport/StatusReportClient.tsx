@@ -15,18 +15,18 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol'
 import { OperationButton } from '@framework/Operations/EntityOperations'
 import { isPermissionAuthorized }from '@framework/AppContext'
-import { toNumberFormat } from '@framework/Reflection'
+import { getTypeInfo, getTypeInfos, toNumberFormat } from '@framework/Reflection'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
-import ProgressBar from '../../Framework/Signum/React/Components/ProgressBar'
+import ProgressBar from '@framework/Components/ProgressBar'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Lite, getToString, liteKey, toLite } from '../../Framework/Signum/React/Signum.Entities'
+import { Lite, getToString, liteKey, toLite } from '@framework/Signum.Entities'
 import { ajaxGet, ajaxPostRaw, saveFile } from '@framework/Services'
 import { QueryString } from '@framework/QueryString'
 import { typeAllowedInDomain } from '@framework/Reflection'
-import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton'
-import MessageModal from '../../Framework/Signum/React/Modals/MessageModal'
-import { SearchControl } from '../../Framework/Signum/React/Search'
+import { LinkButton } from '@framework/Basics/LinkButton'
+import MessageModal from '@framework/Modals/MessageModal'
+import { SearchControl } from '@framework/Search'
 import StatusReport from '../Meros.StatusReport/Templates/StatusReport'
 
 export namespace StatusReportClient {  
@@ -44,7 +44,11 @@ export namespace StatusReportClient {
       }
 
       return import('../Meros.StatusReport/Templates/StatusReport');
-    }, { modalSize: "xl", stickyHeader: true }));
+    }, {
+      modalSize: "xl",
+      //isCreableByFilterProps: props => props.domain != null,
+      stickyHeader: true
+    }));
 
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
 
@@ -107,11 +111,22 @@ export namespace StatusReportClient {
     }));
 
     Constructor.registerConstructor(StatusReportEntity, async props => {
-      var domain = props?.domain ?? await ProjectClient.getProject();
+      var domain = props?.domain;
+      if (!domain) {
+        var type = await SelectorModal.chooseType([
+          getTypeInfo(PortfolioEntity),
+          getTypeInfo(ProgramEntity),
+          getTypeInfo(ProjectEntity)
+        ], { title: StatusReportEntity.nicePropertyName(a => a.domain) });
+        if (type == null)
+          return undefined;
 
-      if (domain == null)
-        return undefined;
-      if (CustomerEntity.tryTypeInfo()) {
+        domain = await Finder.find<IDomainEntity>({ queryName: type }, { title: StatusReportEntity.nicePropertyName(a => a.domain), searchControlProps: { create: false } });
+        if (domain == null)
+          return undefined;
+      }
+
+      if (StatusReportTemplateEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatusReportTemplateEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0) {
         var customers = await ProjectClient.getProjectCustomers(domain as Lite<ProjectEntity>);
 
         var cus = await SelectorModal.chooseLite(CustomerEntity, customers);

@@ -363,6 +363,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         StartDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
                         EndDate = item.TargetDate.ToDateTime(DateTimeKind.Utc),
                         Title = item.Name,
+                        Progress = item.Progress,
                         Description = item.Description,
                         EffectiveDuration = 0,
                         MinimumEffort = 0,
@@ -465,6 +466,11 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     m.Progress = e.Progress;
                     m.Execute(MilestoneOperation.Save);
                 }
+
+                e.ProjectPlan.InDB().UnsafeUpdate()
+                    .Set(p => p.PlanUpdatedOn, p => Clock.Now)
+                    .Set(p => p.PlanUpdatedBy, p => e.ToLite())
+                    .Execute();
 
                 PSCServer.AddProjectPlan(e.ProjectPlan);
             },

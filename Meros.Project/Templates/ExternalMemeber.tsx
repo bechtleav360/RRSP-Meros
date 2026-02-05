@@ -5,8 +5,8 @@ import { useForceUpdate } from '@framework/Hooks';
 import { ExternalMemberEntity } from '../Meros.Project';
 import { ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
-import { SearchMessage } from '../../../Framework/Signum/React/Signum.Entities';
+import { LinkButton } from '@framework/Basics/LinkButton';
+import { SearchMessage } from '@framework/Signum.Entities';
 
 export default function ExternalMember(p: { ctx: TypeContext<ExternalMemberEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

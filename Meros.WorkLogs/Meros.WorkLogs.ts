@@ -8,7 +8,6 @@ import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Orders from '../Meros.Project/Orders/Meros.Project.Orders'
-import * as Project from '../Meros.Project/Meros.Project'
 import * as Documents from './Documents/Meros.WorkLogs.Documents'
 import * as Tasks from '../Meros.Tasks/Meros.Tasks'
 import * as Scheduler from '../../Framework/Extensions/Signum.Scheduler/Signum.Scheduler'
@@ -99,18 +98,13 @@ export type DayLogWarning =
   "ExceedsConsecutiveTimeLimit" |
   "ExceedsCustomerLimitPerDay";
 
-export const DomainRoleWorkLogMixin: Type<DomainRoleWorkLogMixin> = new Type<DomainRoleWorkLogMixin>("DomainRoleWorkLogMixin");
-export interface DomainRoleWorkLogMixin extends Entities.MixinEntity {
-  Type: "DomainRoleWorkLogMixin";
-  workLogs: Project.AccessLevel;
-}
-
 export const DomainWorkLogMixin: Type<DomainWorkLogMixin> = new Type<DomainWorkLogMixin>("DomainWorkLogMixin");
 export interface DomainWorkLogMixin extends Entities.MixinEntity {
   Type: "DomainWorkLogMixin";
   workLogCommentMandatory: boolean;
   alignNewWorklogsToSlotsOf15Mins: boolean;
   allowCreateWorkLogOnClosedTask: boolean;
+  typicalOrderType: Orders.OrderPositionType;
 }
 
 export const OulookEventInfoEmbedded: Type<OulookEventInfoEmbedded> = new Type<OulookEventInfoEmbedded>("OulookEventInfoEmbedded");
@@ -147,7 +141,7 @@ export interface TaskBudgetEmbedded extends Entities.EmbeddedEntity {
 
 export namespace TaskBudgetMessage {
   export const _0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit: MessageKey = new MessageKey("TaskBudgetMessage", "_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit");
-  export const AssignedWorkLogsDuraitonIsMoreThanBudget: MessageKey = new MessageKey("TaskBudgetMessage", "AssignedWorkLogsDuraitonIsMoreThanBudget");
+  export const TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0: MessageKey = new MessageKey("TaskBudgetMessage", "TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0");
   export const Consumed0Of1TaskBudget2Rmaining: MessageKey = new MessageKey("TaskBudgetMessage", "Consumed0Of1TaskBudget2Rmaining");
   export const Consumed0HoursOf1HoursThatAssignedToTarget: MessageKey = new MessageKey("TaskBudgetMessage", "Consumed0HoursOf1HoursThatAssignedToTarget");
 }

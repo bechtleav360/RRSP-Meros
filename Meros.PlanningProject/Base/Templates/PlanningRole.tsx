@@ -2,8 +2,8 @@ import * as React from 'react'
 import { TypeContext, AutoLine, EntityTable, EntityLine } from '@framework/Lines'
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { DefaultWeeklyProjectPlanEntity, PlanningRoleEntity, PlanningRoleMessage, UserWeeklyPlanModel } from '../Meros.PlanningProject.Base';
-import { useAPI, useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
-import { Finder } from '../../../../Framework/Signum/React/Finder';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
+import { Finder } from '@framework/Finder';
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { JavascriptMessage, Lite, is, liteKey } from '@framework/Signum.Entities';
 import { toNumberFormat } from '@framework/Reflection';

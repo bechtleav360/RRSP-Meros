@@ -12,6 +12,7 @@ import {
   LabelOperation, TaskState, CommentEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
   CommentAlert, LabelState, BoardState, TaskPriority, DueDateState, DynamicTaskScriptEntity, DynamicTaskScriptEval,
   LabelLiteModel,
+  BoardMessage,
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, Entity, toLite, getToString, SearchMessage, registerToString, liteKey, newMListElement } from '@framework/Signum.Entities';
@@ -88,7 +89,7 @@ export namespace TasksClient {
       eval: DynamicTaskScriptEval.New(),
     }));
 
-    QuickLinkClient.registerQuickLink(BoardEntity, new QuickLinkLink("Viewboard", () => "View Board", async ctx => getBoardUrl(ctx.lite, ctx.widgetContext?.ctx.value.domain ?? (await Finder.inDB(ctx.lite, BoardEntity.token(a => a.domain)))!),
+    QuickLinkClient.registerQuickLink(BoardEntity, new QuickLinkLink("Viewboard", () => BoardMessage.ViewBoard.niceToString(), async ctx => getBoardUrl(ctx.lite, ctx.widgetContext?.ctx.value.domain ?? (await Finder.inDB(ctx.lite, BoardEntity.token(a => a.domain)))!),
       { icon: "border-all", group: null, iconColor: "ProjectClient.violet", color: "info" }));
 
     AlertToast.icons[TaskAlert.NewTaskAssignedToYou.key!] = <FontAwesomeIcon aria-hidden={true} icon="user-tag" color={ProjectClient.green} />
@@ -133,8 +134,8 @@ export namespace TasksClient {
       color: "info",
       name: "Boards",
       icon: "border-all",
-      title: (links) => "View Boards " + links.length,
-      text: links => "View Boards " + links.length,
+      title: (links) => BoardMessage.ViewBoard.niceToString() +' ' + links.length,
+      text: links => BoardMessage.ViewBoard.niceToString() + ' ' + links.length,
     };
 
     QuickLinkClient.registerDynamicQuickLink(ProjectEntity, ctx => {

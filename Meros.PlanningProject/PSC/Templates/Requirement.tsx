@@ -1,5 +1,5 @@
 import React from "react";
-import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { AutoLine, TypeContext } from "@framework/Lines";
 import { RequirementEntity } from "../Meros.PlanningProject.PSC";
 import { renderBorderedHtml } from "../PSCClient";
 

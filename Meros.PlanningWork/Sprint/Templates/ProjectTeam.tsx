@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityStrip } from '@framework/Lines'
-import { SearchControl } from '../../../../Framework/Signum/React/Search';
+import { SearchControl } from '@framework/Search';
 import { MemberEntity } from '../../../Meros.Project/Meros.Project';
 import { ProjectTeamEntity } from '../Meros.PlanningWork.Sprint';
 

@@ -64,7 +64,7 @@ public static class ResourceLedgerLogic
 
         ResourceLedgerGraph.Register();
 
-        DomainRoleLogic.RegisterDomains<ResourceLedgerEntity>(rl => rl.BillingDocument!.Entity.Order.Entity.Domains, dr => dr.Mixin<DomainRoleBillingMixin>().Billing);
+        DomainRoleLogic.RegisterDomains<ResourceLedgerEntity>(rl => rl.BillingDocument!.Entity.Order.Entity.Domains);
     }
     public class ResourceLedgerGraph : Graph<ResourceLedgerEntity, ResourceLedgerState>
     {

@@ -241,8 +241,8 @@ static class StatusReportExcelLogicHelpers
         worksheetPart.Worksheet.SetColumnWidths(new Dictionary<int, double> {
                     { 1, 50 },
                     { 2, 20 },
-                    { 2, 20 },
-                    { 2, 50 },
+                    { 3, 20 },
+                    { 4, 50 },
                 });
         Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.PendingDecisions).NiceName() };
         sheets.Append(newSheet);

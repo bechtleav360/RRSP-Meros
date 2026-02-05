@@ -1,33 +1,21 @@
 using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Spreadsheet;
 using Meros.PlanningProject.Base;
-using Meros.PlanningProject.BusinessCase;
 using Meros.PlanningProject.PSC;
-using Meros.PlanningProject.WorkPackage;
 using Meros.PlanningWork.Sprint;
 using Meros.Project;
 using Meros.Tasks;
 using Meros.WorkLogs;
 using Signum.Authorization;
 using Signum.Authorization.AzureAD;
-using Signum.Authorization.Rules;
 using Signum.Engine.Sync;
-using Signum.Excel;
-using Signum.Files;
 using Signum.Scheduler;
-using Signum.Utilities.Reflection;
 using Signum.Word;
 using System.Globalization;
-using System.IO;
-using Spreadsheet = DocumentFormat.OpenXml.Spreadsheet;
 
 namespace Meros.PlanningWork.DayPlan;
 
 public static class DayPlanLogic
 {
-
-
     [AutoExpressionField]
     public static bool IsAbsence(this DayPlanEntity e) => As.Expression(() => e.IsHolidayFromCalendar || e.OutlookAbsenceTime > 0 || e.OtherAbsenceTime > 0);
 
@@ -38,14 +26,13 @@ public static class DayPlanLogic
     public static bool HasArchivedProject(this DayPlanEntity e) => As.Expression(() => 
         e.DomainPlans.Any(pp => ((ProjectEntity)pp.Domain.Entity).State == DomainState.Archived && ((ProjectEntity)pp.Domain.Entity).LastOperationLog()!.Start.ToDateOnly() < e.Date));
 
+    public static string CountryCode = "DE";
+    public static string SubDivisionCode = "NW";
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
 
-        MixinDeclarations.AssertDeclared(typeof(DomainRoleEntity), typeof(DomainRolePlanningMixin));
-
-   
 
         sb.Include<DayPlanEntity>()
             .WithUniqueIndex(dp => new { dp.User, dp.Date })
@@ -91,18 +78,10 @@ public static class DayPlanLogic
             },
         }.Register();
 
-        new Graph<HolidayCalendarEntity>.Execute(DayPlanOperation.AddPublicHolidays)
-        {
-            Execute = (e, _) =>
-            {
-                AddYearPublicHolidays(e, Clock.Now.AddMonths(6).Year);
-            },
-        }.Register();
-
         SimpleTaskLogic.Register(PublicHolidayTask.SyncWorkLogs, stc =>
         {
             var year = Clock.Now.Year;
-            var yearCalendar = Database.Query<HolidayCalendarEntity>().SingleOrDefault(c => c.Holidays.First().Date.Year == year);
+            var yearCalendar = Database.Query<HolidayCalendarEntity>().SingleOrDefault(c => c.FromYear <= year && year <= c.ToYear && c.CountryCode == CountryCode && c.SubDivisionCode == SubDivisionCode);
 
             using (CultureInfoUtils.ChangeBothCultures(CultureInfo.GetCultureInfo("de-DE")))
             {
@@ -110,12 +89,15 @@ public static class DayPlanLogic
                 {
                     yearCalendar = new HolidayCalendarEntity
                     {
-                        Name = ResourcePlanMessage.PublicHolidays0.NiceToString(year)
+                        Name = WorkLoadMessage.PublicHolidays0.NiceToString(year),
+                        FromYear = year,
+                        ToYear = year,
+                        CountryCode = CountryCode,
+                        SubDivisionCode = SubDivisionCode
                     };
 
                     yearCalendar.Execute(HolidayCalendarOperation.Save);
-
-                    AddYearPublicHolidays(yearCalendar, year);
+                    yearCalendar.Execute(HolidayCalendarOperation.ImportPublicHolidays);
                 }
 
                 SyncPlans(yearCalendar);
@@ -126,61 +108,8 @@ public static class DayPlanLogic
             return null;
         });
 
-        DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.DomainPlans.Select(a => a.Domain), dr => dr.Mixin<DomainRolePlanningMixin>().Planning, overridePr: PropertyRoute.Construct((DayPlanEntity p) => p.DomainPlans[0].Domain));
-        DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project, dr => dr.Mixin<DomainRolePlanningMixin>().Planning);
-    }
-
-
-    public static void AddYearPublicHolidays(HolidayCalendarEntity entity, int year)
-    {
-        var holidays = new List<HolidayEmbedded>();
-
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 1, 1), Name = PublicHolidays.NewYearsDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(-2), Name = PublicHolidays.GoodFriday.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(1), Name = PublicHolidays.EasterMonday.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 5, 1), Name = PublicHolidays.LabourDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(39), Name = PublicHolidays.AscensionDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(50), Name = PublicHolidays.WhitMonday.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = EasterSunday(year).AddDays(60), Name = PublicHolidays.CorpusChristi.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 10, 3), Name = PublicHolidays.DayOfGermanUnity.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 11, 1), Name = PublicHolidays.AllSaintsDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 12, 25), Name = PublicHolidays.ChristmasDay.NiceToString() });
-        holidays.Add(new HolidayEmbedded { Date = new DateOnly(year, 12, 26), Name = PublicHolidays._2ndDayOfChristmas.NiceToString() });
-
-        var modified = false;
-
-        holidays.ForEach(holiday =>
-        {
-            if (!entity.Holidays.Any(h => h.Date == holiday.Date))
-            {
-                entity.Holidays.Add(holiday);
-                modified = true;
-            }
-        });
-
-        if (modified)
-            entity.Execute(HolidayCalendarOperation.Save);
-    }
-
-    private static DateOnly EasterSunday(int year)
-    {
-        int g = year % 19;
-        int c = year / 100;
-        int h = (c - c / 4 - (8 * c + 13) / 25
-                                            + 19 * g + 15) % 30;
-        int i = h - h / 28 * (1 - h / 28 *
-                    (29 / (h + 1)) * ((21 - g) / 11));
-
-        var day = i - (year + year / 4 +
-                      i + 2 - c + c / 4) % 7 + 28;
-        var month = 3;
-
-        if (day > 31)
-        {
-            month++;
-            day -= 31;
-        }
-        return new DateOnly(year, month, day);
+        DomainRoleLogic.RegisterDomains<DayPlanEntity>(a => a.User.Members().Select(a => a.Domain), overridePr: PropertyRoute.Construct((MemberEntity p) => p.Domain));
+        DomainRoleLogic.RegisterDomain<SprintEntity>(s => s.Project);
     }
 
     public static void SyncPlans(HolidayCalendarEntity e, Lite<UserEntity>? user = null)
@@ -317,325 +246,11 @@ public static class DayPlanLogic
                           changes.Add((n.Date, VacationChange.NoChange));
                   });
 
-            var message = ResourcePlanMessage.OutlookVacationsAreSyncedWithYourPlan.NiceToString() + "\n" +
+            var message = WorkLoadMessage.OutlookVacationsAreSyncedWithYourPlan.NiceToString() + "\n" +
                 changes.OrderBy(d => d.date).Select(d => $"{d.date.ToShortDateString()} {d.change.NiceToString()}").ToString("\n");
 
             return tr.Commit(message);
         }
     }
-
-    public static byte[] CreateExcelByHours(SavePlansRequest request)
-    {
-        var domains = request.model.UserOrGroup is Lite<PlanningGroupEntity> pg ? pg.Retrieve().Domains.ToList() : null;
-        var valueIsDay = request.model.ValueType == ResourcePlanValueType.TotalDays;
-        var plans = request.plans
-            .SelectMany(dp => dp.DomainPlans, (dp, d) => new { dp.User, dp.Date, d.Domain, d.Label, d.Time })
-            .Where(p => domains == null ? true : domains.Any(d => d.Is(p.Domain))).ToList();
-
-        ExcelPermission.PlainExcel.AssertAuthorized();
-
-        var pivot = plans.ToPivotTable(a => a.Date.MonthStart(), a => new { a.User, a.Domain, a.Label }, valueIsDay ? a => a.Time / 8 : a => a.Time, a => a.ToString(), a => a.ToString()!);
-
-        using (MemoryStream stream = new MemoryStream())
-        {
-            ExcelPermission.PlainExcel.AssertAuthorized();
-
-            stream.WriteAllBytes(PlainExcelGenerator.Template);
-
-            if (pivot.Rows == null)
-                throw new ApplicationException(ExcelMessage.ThereAreNoResultsToWrite.NiceToString());
-
-            if (pivot.Columns.Count() > 24)
-                throw new ApplicationException("This report does not supports more than 24 monthes!");
-
-            using (SpreadsheetDocument document = SpreadsheetDocument.Open(stream, true))
-            {
-                document.PackageProperties.Creator = "";
-                document.PackageProperties.LastModifiedBy = "";
-
-                WorkbookPart workbookPart = document.WorkbookPart!;
-
-                WorksheetPart worksheetPart = document.GetWorksheetPartById("rId1");
-
-                worksheetPart.Worksheet = new Worksheet();
-
-                var header = new List<string>();
-                header.Add(typeof(UserEntity).NiceName());
-                header.Add(typeof(ProjectEntity).NiceName());
-                header.AddRange(pivot.Columns.Select(a => a.ToString("MMMMM yyyy") + (valueIsDay ? " (days)" : " (hrs)")).ToArray());
-
-                var columns = new List<Spreadsheet.Column>();
-
-                columns.Add(new Spreadsheet.Column()
-                {
-                    Min = 1,
-                    Max = 1,
-                    Width = PlainExcelGenerator.GetColumnWidth(typeof(Lite<UserEntity>)),
-                    BestFit = true,
-                    CustomWidth = true
-                });
-
-                columns.Add(new Spreadsheet.Column()
-                {
-                    Min = 2,
-                    Max = 2,
-                    Width = PlainExcelGenerator.GetColumnWidth(typeof(Lite<ProjectEntity>)),
-                    BestFit = true,
-                    CustomWidth = true
-                });
-
-                int index = 3;
-                foreach (var item in pivot.Columns)
-                {
-                    columns.Add(new Spreadsheet.Column()
-                    {
-                        Min = (uint)index,
-                        Max = (uint)index,
-                        Width = PlainExcelGenerator.GetColumnWidth(typeof(decimal)),
-                        BestFit = true,
-                        CustomWidth = true
-                    });
-                    index++;
-                }
-
-                worksheetPart.Worksheet.Append(columns.ToArray());
-
-                var rows = new List<Row>();
-                rows.Add(header.Select(h => PlainExcelGenerator.CellBuilder.Cell(h, DefaultStyle.Header)).ToRow());
-
-                var c = new List<Cell>();
-                pivot.Rows.ForEach(r =>
-                {
-                    c.Clear();
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell(r.Row.User.ToString(), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell((object)(r.Row.Domain.ToString() + (r.Row.Label == null ? "" : " - " + r.Row.Label.ToString())), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                    foreach (var item in r.Values)
-                    {
-                        c.Add(PlainExcelGenerator.CellBuilder.Cell(item, PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(decimal))));
-                    }
-
-                    rows.Add(new Row(c));
-                });
-
-                // add sum 
-                c.Clear();
-                c.Add(PlainExcelGenerator.CellBuilder.Cell("", PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                c.Add(PlainExcelGenerator.CellBuilder.Cell(valueIsDay ? ResourcePlanMessage.SumInDays.NiceToString() : ResourcePlanMessage.SumInHours.NiceToString(), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                foreach (var item in pivot.Columns)
-                {
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell(plans.Where(p => p.Date.MonthStart() == item).Sum(p => p.Time) / (valueIsDay ? 8 : 1), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(decimal))));
-                }
-                rows.Add(new Row(c));
-
-                if (!valueIsDay)
-                {
-                    // add PD 
-                    c.Clear();
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell("", PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell(ResourcePlanMessage.PDInDays.NiceToString(), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                    foreach (var item in pivot.Columns)
-                    {
-                        c.Add(PlainExcelGenerator.CellBuilder.Cell(plans.Where(p => p.Date.MonthStart() == item).Sum(p => p.Time) / 8, PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(decimal))));
-                    }
-                    rows.Add(new Row(c));
-                }
-
-                worksheetPart.Worksheet.Append(rows.ToSheetDataWithIndexes());
-                worksheetPart.Worksheet.Save();
-                workbookPart.Workbook!.Save();
-            }
-            return stream.ToArray();
-        }
-    }
-
-    static GenericInvoker<Func<IEnumerable<Lite<IDomainEntity>>, Dictionary<Lite<IDomainEntity>, decimal>>> giGetAverageDailyRate =
-        new GenericInvoker<Func<IEnumerable<Lite<IDomainEntity>>, Dictionary<Lite<IDomainEntity>, decimal>>>(list => GetAverageDailyRate<ProjectEntity>(list));
-    public static Dictionary<Lite<IDomainEntity>, decimal> GetAverageDailyRate<T>(this IEnumerable<Lite<IDomainEntity>> domainList)
-        where T : Entity, IDomainEntity
-    {
-        return Database.Query<T>()
-            .Where(p => domainList.Contains(p.ToLite()))
-            .ToDictionary(p => (Lite<IDomainEntity>)p.ToLite(), p => p.AverageDailyRate);
-    }
-
-    public static byte[] CreateExcelByAmounts(SavePlansRequest request)
-    {        
-        var projectsList = request.model.UserOrGroup is Lite<PlanningGroupEntity> pg ? pg.Retrieve().Domains.ToList() :
-            request.plans.SelectMany(dp => dp.DomainPlans, (dp, prj) => prj.Domain).Distinct().ToList();
-
-        var domainDic = projectsList.GroupBy(a => a.EntityType).SelectMany(gr => giGetAverageDailyRate.GetInvoker(gr.Key)(gr)).ToDictionary();
-
-        var valueIsDay = request.model.ValueType == ResourcePlanValueType.TotalDays;
-
-        var plans = request.plans
-            .SelectMany(dp => dp.DomainPlans, (dp, prj) => new { dp.User, dp.Date, prj.Domain, prj.Label, Amount = (valueIsDay ? prj.Time : prj.Time / 8) * domainDic.GetValueOrDefault(prj.Domain) })
-            .Where(p => projectsList.Contains(p.Domain)).ToList();
-
-        ExcelPermission.PlainExcel.AssertAuthorized();
-
-        var pivot = plans.ToPivotTable(a => a.Date.MonthStart(), a => new { a.User, a.Domain, a.Label }, a => a.Amount, a => a.ToString(), a => a.ToString()!);
-
-        using (MemoryStream stream = new MemoryStream())
-        {
-            ExcelPermission.PlainExcel.AssertAuthorized();
-
-            stream.WriteAllBytes(PlainExcelGenerator.Template);
-
-            if (pivot.Rows == null)
-                throw new ApplicationException(ExcelMessage.ThereAreNoResultsToWrite.NiceToString());
-
-            if (pivot.Columns.Count() > 24)
-                throw new ApplicationException("This report does not supports more than 24 monthes!");
-
-            using (SpreadsheetDocument document = SpreadsheetDocument.Open(stream, true))
-            {
-                document.PackageProperties.Creator = "";
-                document.PackageProperties.LastModifiedBy = "";
-
-                WorkbookPart workbookPart = document.WorkbookPart!;
-
-                WorksheetPart worksheetPart = document.GetWorksheetPartById("rId1");
-
-                worksheetPart.Worksheet = new Worksheet();
-
-                var header = new List<string>();
-                header.Add(typeof(UserEntity).NiceName());
-                header.Add(typeof(ProjectEntity).NiceName());
-                header.AddRange(pivot.Columns.Select(a => a.ToString("MMMMM yyyy") + " (€)").ToArray());
-
-                var columns = new List<Spreadsheet.Column>();
-
-                columns.Add(new Spreadsheet.Column()
-                {
-                    Min = 1,
-                    Max = 1,
-                    Width = PlainExcelGenerator.GetColumnWidth(typeof(Lite<UserEntity>)),
-                    BestFit = true,
-                    CustomWidth = true
-                });
-
-                columns.Add(new Spreadsheet.Column()
-                {
-                    Min = 2,
-                    Max = 2,
-                    Width = PlainExcelGenerator.GetColumnWidth(typeof(Lite<ProjectEntity>)),
-                    BestFit = true,
-                    CustomWidth = true
-                });
-
-                int index = 3;
-                foreach (var item in pivot.Columns)
-                {
-                    columns.Add(new Spreadsheet.Column()
-                    {
-                        Min = (uint)index,
-                        Max = (uint)index,
-                        Width = PlainExcelGenerator.GetColumnWidth(typeof(decimal)),
-                        BestFit = true,
-                        CustomWidth = true
-                    });
-                    index++;
-                }
-
-                worksheetPart.Worksheet.Append(columns.ToArray());
-
-                var rows = new List<Row>();
-                rows.Add(header.Select(h => PlainExcelGenerator.CellBuilder.Cell(h, DefaultStyle.Header)).ToRow());
-
-                var c = new List<Cell>();
-                pivot.Rows.ForEach(r =>
-                {
-                    c.Clear();
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell(r.Row.User.ToString(), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell(r.Row.Domain.ToString() + (r.Row.Label == null ? "" : " - " + r.Row.Label.ToString()), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                    foreach (var item in r.Values)
-                    {
-                        c.Add(PlainExcelGenerator.CellBuilder.Cell(item, PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(decimal))));
-                    }
-
-                    rows.Add(new Row(c));
-                });
-
-                // add sum 
-                c.Clear();
-                c.Add(PlainExcelGenerator.CellBuilder.Cell("", PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                c.Add(PlainExcelGenerator.CellBuilder.Cell("Sum", PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(string))));
-                foreach (var item in pivot.Columns)
-                {
-                    c.Add(PlainExcelGenerator.CellBuilder.Cell(plans.Where(p => p.Date.MonthStart() == item).Sum(p => p.Amount), PlainExcelGenerator.CellBuilder.GetDefaultStyle(typeof(decimal))));
-                }
-                rows.Add(new Row(c));
-
-                worksheetPart.Worksheet.Append(rows.ToSheetDataWithIndexes());
-                worksheetPart.Worksheet.Save();
-                workbookPart.Workbook!.Save();
-            }
-            return stream.ToArray();
-        }
-    }
 }
-
-public class PivotTable<C, R, V>
-{
-    public readonly C[] Columns;
-
-    public readonly List<PivotRow<R, V>> Rows;
-
-    public PivotTable(C[] columns, List<PivotRow<R, V>> rows)
-    {
-        Columns = columns;
-        Rows = rows;
-    }
-}
-
-public class PivotRow<R, V>
-{
-    public readonly R Row;
-    public readonly V[] Values;
-
-    public PivotRow(R row, V[] values)
-    {
-        Row = row;
-        Values = values;
-    }
-}
-
-public static class PivotTableExtensions
-{
-    public static PivotTable<C, R, decimal?> ToPivotTable<C, R, T>(this IEnumerable<T> collection, Func<T, C> getColumn, Func<T, R> getRow, Func<T, decimal?> getValue,
-        Func<C, IComparable> orderByColumns, Func<R, IComparable> orderByRows)
-    {
-        var columns = collection.Select(getColumn).OrderBy(orderByColumns).Distinct().ToArray();
-
-        var rows = collection.GroupBy(getRow).OrderBy(g => orderByRows(g.Key))
-            .Select(gr =>
-            {
-                var values = new decimal?[columns.Length];
-
-                foreach (var group in gr.GroupBy(getColumn))
-                {
-                    values[columns.IndexOf(group.Key)] = group.Sum(a => getValue(a));
-                }
-
-                return new PivotRow<R, decimal?>(gr.Key, values);
-            })
-            .ToList();
-
-        return new PivotTable<C, R, decimal?>(columns, rows);
-    }
-}
-
-#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
-public class SavePlansRequest
-{
-    public ResourcePlanRequest model;
-    public List<DayPlanEntity> plans;
-}
-
-public class SavePlansUserRequest
-{
-    public Lite<UserEntity> user;
-    public List<DayPlanEntity> plans;
-}
-#pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 

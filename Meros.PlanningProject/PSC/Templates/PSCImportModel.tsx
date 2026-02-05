@@ -1,5 +1,5 @@
 import React from "react";
-import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { AutoLine, TypeContext } from "@framework/Lines";
 import { PSCImportModel } from "../Meros.PlanningProject.PSC";
 
 export default function PSCImport(p: { ctx: TypeContext<PSCImportModel> }): React.JSX.Element {

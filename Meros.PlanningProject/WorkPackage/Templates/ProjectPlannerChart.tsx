@@ -8,7 +8,7 @@ import { FontAwesomeIcon } from '@framework/Lines';
 import { ProjectWorkPackageEntity, PlannerView, ProjectPlanEntity, ProjectPlannerModel, EventEntity, PlanLevelColorConfigEntity, PlanLevel } from '../Meros.PlanningProject.WorkPackage';
 import { minusWorkingDays, NodeInfo, plusWorkingDays, PreviousVersionInfo, WPInfo } from './ProjectPlannerPage';
 import { isLockedByUser, isReadOnly, PSCClient } from '../../PSC/PSCClient';
-import { Finder } from '../../../../Framework/Signum/React/Finder';
+import { Finder } from '@framework/Finder';
 import TextEllipsis from '../../../../Framework/Extensions/Signum.Chart/D3Scripts/Components/TextEllipsis';
 import { Color } from '@framework/Basics/Color'
 import { Navigator } from '@framework/Navigator'

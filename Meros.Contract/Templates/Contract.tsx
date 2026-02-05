@@ -5,12 +5,12 @@ import { ContractDocumentEntity, ContractEntity, ContractMessage, ContractProduc
 import './Contract.css';
 import ContractProduct from './ContractProduct';
 import { Tabs, Tab } from 'react-bootstrap';
-import { SearchControl } from '../../../Framework/Signum/React/Search';
+import { SearchControl } from '@framework/Search';
 import { DateTime } from 'luxon';
 import { AuthClient } from '../../../Framework/Extensions/Signum.Authorization/AuthClient';
 import { AuthAdminClient } from '../../../Framework/Extensions/Signum.Authorization/AuthAdminClient';
-import { is, Lite, toLite } from '../../../Framework/Signum/React/Signum.Entities';
-import { Finder } from '../../../Framework/Signum/React/Finder';
+import { is, Lite, toLite } from '@framework/Signum.Entities';
+import { Finder } from '@framework/Finder';
 import { Navigator } from '@framework/Navigator'
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { ContractClient } from '../ContractClient';

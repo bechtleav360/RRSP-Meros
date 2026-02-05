@@ -29,7 +29,7 @@ export namespace RiskClient {
     Navigator.addSettings(new EntitySettings(RiskEntity, b => import('./Templates/Risk'), { supportsAdditionalTabs: true, modalSize:'xl' }));
     Navigator.addSettings(new EntitySettings(RiskMeasureEmbedded, b => import('./Templates/RiskMeasure')));
   
-    Navigator.addSettings(new EntitySettings(RiskCategoryTableEntity, b => import('./Templates/RiskCategoryTable'), { isCreable: 'Never' }));
+    Navigator.addSettings(new EntitySettings(RiskCategoryTableEntity, b => import('./Templates/RiskCategoryTable')));
   
     Navigator.addSettings(new EntitySettings(RiskTemplateEntity, b => import('./Templates/RiskTemplate')));
     Navigator.addSettings(new EntitySettings(RiskManagementEmbedded, b => import('./Templates/RiskManagement')));

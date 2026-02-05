@@ -1,23 +1,30 @@
 import { DateTime } from 'luxon'
 import * as React from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
-import { TypeContext, EntityLine, DateTimeLine } from '@framework/Lines'
-import { useAPIWithReload, useForceUpdate } from '@framework/Hooks'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { TypeContext, EntityLine, DateTimeLine,EnumLine } from '@framework/Lines'
+import { useAPI,
+useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { newLite } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import * as AppContext from '@framework/AppContext'
-import { UserPlanningModel, ResourcePlanRequest, ResourcePlanValueType } from './Meros.PlanningWork.DayPlan'
+import { PlanningColorBy,
+UserPlanningModel,UserPlanningRequest, WorkLoadMessage } from './Meros.PlanningWork.DayPlan'
 import { DayPlanClient } from './DayPlanClient'
 import "./DayPlan.css"
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
-import { Lite, toLite } from '@framework/Signum.Entities';
+import { Lite, liteKey, toLite } from '@framework/Signum.Entities';
 import { UserPlanningCalendar } from './UserPlanningCalendar';
 import { DayPlanEntity } from './Meros.PlanningWork.DayPlan';
 import { UserContractEntity, UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs';
 import { SelectedDaysSummary } from './SelectedDaysSummary';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
+import { LinkButton } from '@framework/Basics/LinkButton';
+import { nextStart, previousStart, nextEnd, previousEnd } from './WorkLoadPage';
+import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
+import { OrderPositionTypeLegend, DomainLegend, DomainWithHours } from './Legends';
 
 export default function UserPlanningPage(): React.JSX.Element {
   const params = useParams() as { userId?: string };
@@ -25,17 +32,24 @@ export default function UserPlanningPage(): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   const model = React.useMemo(() => {
-    
+
     const startDate = searchParams.get('startDate') ?? DateTime.now().startOf("month").toISODate()!;
-    const endDate = searchParams.get('endDate') ?? DateTime.fromISO(startDate).plus({ "month": 1 }).endOf("month").toISODate()!;
+    const endDate = searchParams.get('endDate') ?? DateTime.fromISO(startDate).plus({ "month": 2 }).endOf("month").toISODate()!;
+    const colorBy = searchParams.get('colorBy') as PlanningColorBy | undefined;
     const userLite = params.userId ? newLite(UserEntity, params.userId) : toLite(AuthClient.currentUser());
 
     return UserPlanningModel.New({
       user: userLite,
       startDate: startDate,
       endDate: endDate,
+      colorBy: "Project"
     });
   }, [params.userId, searchParams]);
+
+  
+
+  const selectedMin = searchParams.get('selectedMin');
+  const selectedMax = searchParams.get('selectedMax');
 
   Navigator.useFillToString(model.user);
 
@@ -56,17 +70,40 @@ export default function UserPlanningPage(): React.JSX.Element {
       if (!(model.user && model.startDate && model.endDate))
         return null;
 
-      return DayPlanClient.API.usersPlans(
-        ResourcePlanRequest.New({
-          userOrGroup: model.user,
+      return DayPlanClient.API.usersPlans(UserPlanningRequest.New({
+          user: model.user,
           startDate: model.startDate,
           endDate: model.endDate,
-          valueType: ResourcePlanValueType.value('TotalHours')
         }));
     },
     [model.user, model.startDate, model.endDate],
     { avoidReset: true }
   );
+
+  const allDomains = dayPlans?.flatMap(a => a.domainPlans.map(dp => dp.element.domain)).distinctBy(a => liteKey(a));
+  const allDomainsKey = allDomains?.groupBy(a => a.EntityType).orderBy(a => a.key).map(gr => gr.key + ":" + gr.elements.orderBy(a => a.id).map(a => a.id).join(",")).join("\n");
+
+  const typicalOrderTypes = useAPI(() => DayPlanClient.getTypicalOrderTypes(allDomains ?? []), [allDomainsKey]);
+
+  // Calculate total hours per domain for legend
+  const domainsWithHours = React.useMemo<DomainWithHours[] | null>(() => {
+    if (!dayPlans)
+      return null;
+
+    const hoursMap = new Map<string, number>();
+
+    dayPlans.forEach(dayPlan => {
+      dayPlan.domainPlans.forEach(dp => {
+        const key = liteKey(dp.element.domain);
+        hoursMap.set(key, (hoursMap.get(key) ?? 0) + dp.element.time);
+      });
+    });
+
+    return allDomains?.map(domain => ({
+      domain: domain,
+      totalHours: hoursMap.get(liteKey(domain)) ?? 0
+    })) ?? [];
+  }, [dayPlans, allDomains]);
 
   const days = React.useMemo(() => {
     const result: string[] = [];
@@ -90,12 +127,20 @@ export default function UserPlanningPage(): React.JSX.Element {
 
     const realDayPlans = dayPlans.toObject(a => a.date);
 
-    return days.toObject(d => d, d => realDayPlans[d] ?? DayPlanEntity.New({ date: d, availableTime: availableTime!, remainingTime: availableTime! }));
+    return days.toObject(d => d, d => realDayPlans[d] ?? DayPlanEntity.New({
+      date: d,
+      availableTime: availableTime!,
+      remainingTime: DateTime.fromISO(d).isWeekend ? 0 : availableTime!,
+      user: model.user
+    }));
 
   }, [dayPlans, days, availableTime]);
 
   // Multi-select state
   const [selectedDates, setSelectedDates] = React.useState<Set<string>>(new Set());
+
+  // Track if we've already applied the initial selection from query params
+  const hasAppliedInitialSelection = React.useRef(false);
 
   // Clear selected dates that are outside the current range
   React.useEffect(() => {
@@ -110,7 +155,7 @@ export default function UserPlanningPage(): React.JSX.Element {
           filtered.add(date);
         }
       });
-      
+
       // Only update if something changed
       if (filtered.size !== prev.size) {
         return filtered;
@@ -119,9 +164,39 @@ export default function UserPlanningPage(): React.JSX.Element {
     });
   }, [model.startDate, model.endDate]);
 
-  const handleDayPlansUpdated = React.useCallback((updatedPlans: DayPlanEntity[]) => {
-    reloadDayPlans();
-  }, [reloadDayPlans]);
+  // Auto-select dates from selectedMin/selectedMax query parameters (only once on mount)
+  React.useEffect(() => {
+    if (selectedMin && selectedMax && dayPlansByDate && !hasAppliedInitialSelection.current) {
+      const minDate = DateTime.fromISO(selectedMin);
+      const maxDate = DateTime.fromISO(selectedMax);
+      const newSelected = new Set<string>();
+
+      days.forEach(day => {
+        const date = DateTime.fromISO(day);
+        const dayPlan = dayPlansByDate[day];
+
+        // Select if within range, not weekend, and not holiday
+        if (date >= minDate && date <= maxDate && 
+            date.weekday < 6 && 
+            dayPlan && !dayPlan.isHolidayFromCalendar) {
+          newSelected.add(day);
+        }
+      });
+
+      setSelectedDates(newSelected);
+      hasAppliedInitialSelection.current = true;
+    }
+  }, [selectedMin, selectedMax, dayPlansByDate, days]);
+
+  function arrowStyle(): React.CSSProperties {
+    return {
+      marginLeft: "5px",
+      marginRight: "5px",
+      marginBottom: "5px",
+      color: "var(--bs-tertiary-color)",
+      fontSize: "1.5em",
+    }
+  }
 
   return (
     <div className="container-fluid">
@@ -131,7 +206,9 @@ export default function UserPlanningPage(): React.JSX.Element {
             selectedDates={selectedDates}
             dayPlansByDate={dayPlansByDate}
             user={model.user}
-            onDayPlansUpdated={handleDayPlansUpdated}
+            colorBy={model.colorBy}
+            onDayPlansUpdated={reloadDayPlans}
+            typicalOrderTypes={typicalOrderTypes}
           />
         </div>
 
@@ -145,12 +222,35 @@ export default function UserPlanningPage(): React.JSX.Element {
                    <span className="text-success">{UserContractEntity.nicePropertyName(wlm => wlm.averageWorkDay)}: {availableTime}{UserContractEntity.memberInfo(wlm => wlm.averageWorkDay).unit}s</span>
               } />
             </div>
-            <div className="col-sm-4">
-              <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
+            <div className="col-sm-2">
+              <EnumLine ctx={ctx.subCtx(m => m.colorBy)} onChange={forceUpdate}  />
             </div>
-             
-            <div className="col-sm-4">
-              <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} onChange={forceUpdate} />
+            <div className="col-sm-3">
+              <div className="d-flex align-items-end">
+                <LinkButton className="me-1" title={WorkLoadMessage.Previous.niceToString()} onClick={() => { ctx.value.startDate = previousStart(ctx.value.startDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                  <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
+                </LinkButton>
+
+                <DateTimeLine ctx={ctx.subCtx(m => m.startDate)} onChange={forceUpdate} />
+
+                <LinkButton title={WorkLoadMessage.Next.niceToString()} onClick={() => { ctx.value.startDate = nextStart(ctx.value.startDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                  <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
+                </LinkButton>
+              </div>
+            </div>
+
+            <div className="col-sm-3">
+              <div className="d-flex align-items-end">
+                <LinkButton className="me-1" title={WorkLoadMessage.Previous.niceToString()} onClick={() => { ctx.value.endDate = previousEnd(ctx.value.endDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                  <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-left" />
+                </LinkButton>
+
+                <DateTimeLine ctx={ctx.subCtx(m => m.endDate)} onChange={forceUpdate} />
+
+                <LinkButton title={WorkLoadMessage.Next.niceToString()} onClick={() => { ctx.value.endDate = nextEnd(ctx.value.endDate, 'month'); forceUpdate(); }} style={arrowStyle()}>
+                  <FontAwesomeIcon aria-hidden={true} icon="circle-arrow-right" />
+                </LinkButton>
+              </div>
             </div>
 
        
@@ -159,11 +259,17 @@ export default function UserPlanningPage(): React.JSX.Element {
             <UserPlanningCalendar 
               startDate={model.startDate}
               endDate={model.endDate}
+              colorBy={model.colorBy}
+              typicalOrderTypes={typicalOrderTypes}
               dayPlansByDate={dayPlansByDate}
               selectedDates={selectedDates}
               setSelectedDates={setSelectedDates}
             />
           )}
+
+
+          {model.colorBy === 'TypicalOrderType' && <OrderPositionTypeLegend />}
+          {model.colorBy === 'Project' && domainsWithHours && <DomainLegend domains={domainsWithHours} />}
         </div>
       </div>
     </div>
@@ -174,10 +280,14 @@ export namespace Options {
 
   export let projectColors: string[] = "#750b1c #a4262c #d13438 #ca5010 #986f0b #498205 #0b6a0b #038387 #005b70 #0078d4 #004e8c #4f6bed #5c2e91 #8764b8 #881798 #c239b3 #e3008c #8e562e".split(" ");
 
-  export let absenceColor = "#69797e";
-  export let openForWorkColor = "var(--bs-body-color)"; 
-  export let remainingColor = "var(--bs-body-bg)"; 
-
+  export let absenceColor = "rgb(128 128 128 / 35%)";
+  export let weekendOrHolidayColor = "rgb(128 128 128 / 15%)";
+  export let openForWorkColor = `repeating-linear-gradient(135deg, 
+    var(--bs-body-color), 
+    var(--bs-tertiary-color) 5px, 
+    var(--bs-body-bg) 5px, 
+    var(--bs-body-bg) 10px)`; 
+  export let remainingColor = "var(--bs-body-bg)";
 
   // Cache for domain colors
   const domainColorCache = new Map<string, string>();
@@ -204,5 +314,21 @@ export namespace Options {
     }
 
     return color;
+  }
+
+  const domainColorIndexCache = new Map<string, number>();
+
+  export function getDomainColorIndex(u: Lite<IDomainEntity>): number {
+    const liteKey = u.EntityType + ";" + u.id;
+    
+    // Check cache first
+    let index = domainColorIndexCache.get(liteKey);
+    if (index === undefined) {
+      const hash = hashLiteKey(liteKey);
+      index = hash % projectColors.length;
+      domainColorIndexCache.set(liteKey, index);
+    }
+
+    return index;
   }
 }

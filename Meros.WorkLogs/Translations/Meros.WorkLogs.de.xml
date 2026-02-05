@@ -174,13 +174,10 @@
     <Member Name="ExceedsCustomerLimitPerDay" Description="Überschreitet das Kundenlimit pro Tag" />
     <Member Name="Overlapping" Description="Überlappend" />
   </Type>
-  <Type Name="DomainRoleWorkLogMixin">
-    <Member Name="WorkLogs" Description="Arbeitsprotokolle" />
-  </Type>
   <Type Name="DomainWorkLogMixin">
     <Member Name="AlignNewWorklogsToSlotsOf15Mins" Description="Neue WorkLogs auf Zeitfenster von 15 Minuten ausrichten" />
     <Member Name="AllowCreateWorkLogOnClosedTask" Description="Arbeitsprotokoll für abgeschlossene Aufgaben erlauben" />
-    <Member Name="ShareWorkLogsBetweenMembers" Description="Arbeitsprotokolle unter Mitgliedern teilen" />
+    <Member Name="TypicalOrderType" Description="Typische Auftragsart" />
     <Member Name="WorkLogCommentMandatory" Description="Kommentar zum Arbeitsprotokoll verpflichtend" />
   </Type>
   <Type Name="OrderDocumentMixin">
@@ -251,9 +248,9 @@
   </Type>
   <Type Name="TaskBudgetMessage">
     <Member Name="_0CanNotCreateNewWorkLogForTargetBecauseExceedsTaskBudgetLimit" Description="{0} können kein neues Arbeitsprotokoll für [Target] erstellen, da das Aufgabenbudgetlimit überschritten wird." />
-    <Member Name="AssignedWorkLogsDuraitonIsMoreThanBudget" Description="Zugewiesene Arbeitsprotokolle duraiton ist mehr als das Budget" />
     <Member Name="Consumed0HoursOf1HoursThatAssignedToTarget" Description="Verbraucht {0} Stunden von {1} Stunden, die [Target] zugewiesen wurden" />
     <Member Name="Consumed0Of1TaskBudget2Rmaining" Description="Verbraucht {0} Stunden {1} Stunden Aufgabenbudget ({2} verbleibende Stunden)" />
+    <Member Name="TheASsignedWorkLogDurationsExceedTheBudgetForTheTask0" Description="Die zugewiesenen Dauern des Arbeitsprotokolls überschreiten das Budget für die Aufgabe '{0}'." />
   </Type>
   <Type Name="TaskWorkLogMixin">
     <Member Name="AllowedUsers" Description="Erlaubte Benutzer" />

@@ -129,7 +129,8 @@ public enum PortfolioMessage
     ActivePortfolios,
     AllocatedBudget,
     ProjectsCount,
-    RunningProjectsCount
+    RunningProjectsCount,
+    CompletedProjectsCount
 }
 
 public class PortfolioLiteModel : ModelEntity

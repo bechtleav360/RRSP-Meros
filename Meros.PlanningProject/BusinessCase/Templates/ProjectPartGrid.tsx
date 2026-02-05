@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
-import { ColumnOption, FilterOption, FindOptions, SearchControl } from '../../../../Framework/Signum/React/Search';
+import { ColumnOption, FilterOption, FindOptions, SearchControl } from '@framework/Search';
 import { BusinessCaseEntity, CharterEntity, ProjectCharterMessage } from '../Meros.PlanningProject.BusinessCase';
-import { Finder } from '../../../../Framework/Signum/React/Finder';
-import { useForceUpdate } from '../../../../Framework/Signum/React/Hooks';
+import { Finder } from '@framework/Finder';
+import { useForceUpdate } from '@framework/Hooks';
 import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, RequirementEntity } from '../../PSC/Meros.PlanningProject.PSC';
 import { Entity, is, Lite, MList, newMListElement, SearchMessage } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -17,7 +17,7 @@ import DeliverablesPSC from '../../PSC/Templates/DeliverablesPSC';
 import Constraints from '../../PSC/Templates/ConstrainsPSC';
 import Assumptions from '../../PSC/Templates/AssumptionsPSC';
 import { IDomainEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project';
-import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[], tokenEntity: QueryTokenString<Lite<IDomainEntity>> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();

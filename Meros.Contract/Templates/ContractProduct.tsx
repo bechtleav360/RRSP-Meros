@@ -2,9 +2,9 @@ import * as React from 'react'
 import { AutoLine, EntityStrip, RenderEntity, TypeContext } from '@framework/Lines'
 import { ContractMessage, ContractProductEntity, ContractProductMessage, ProductActivationEntity, ProductPhysicalPlaceEmbedded } from '../Meros.Contract';
 import { Tabs, Tab } from 'react-bootstrap';
-import { SearchControl, SearchValueLine } from '../../../Framework/Signum/React/Search';
-import { useAPI, useForceUpdate } from '../../../Framework/Signum/React/Hooks';
-import { Finder } from '../../../Framework/Signum/React/Finder';
+import { SearchControl, SearchValueLine } from '@framework/Search';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
+import { Finder } from '@framework/Finder';
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 
 export default function ContractProduct(p: { ctx: TypeContext<ContractProductEntity>, currency: string, onChangeValues: () => void }): React.JSX.Element {

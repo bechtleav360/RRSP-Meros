@@ -1,8 +1,8 @@
 import React from "react";
-import { AutoLine, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { AutoLine, TypeContext } from "@framework/Lines";
 import { ChangeRequestCommentEntity, ChangeRequestEntity, GoalEntity } from "../Meros.PlanningProject.PSC";
 import { renderBorderedHtml } from "../PSCClient";
-import { SearchControl } from "../../../../Framework/Signum/React/Search";
+import { SearchControl } from "@framework/Search";
 
 export default function ChangeRequest(p: { ctx: TypeContext<ChangeRequestEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, readOnly: true });

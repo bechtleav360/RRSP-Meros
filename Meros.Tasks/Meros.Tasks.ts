@@ -92,6 +92,7 @@ export namespace BoardMessage {
   export const Show: MessageKey = new MessageKey("BoardMessage", "Show");
   export const Hide: MessageKey = new MessageKey("BoardMessage", "Hide");
   export const AllTypes: MessageKey = new MessageKey("BoardMessage", "AllTypes");
+  export const ViewBoard: MessageKey = new MessageKey("BoardMessage", "ViewBoard");
 }
 
 export namespace BoardOperation {

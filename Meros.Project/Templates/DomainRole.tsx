@@ -1,22 +1,22 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine, CheckboxLine } from '@framework/Lines';
 import { AccessLevel, DomainRoleEntity, DomainRoleMessage, DomainRoleTypeEmbedded } from '../Meros.Project';
-import { useAPI, useForceUpdate } from '../../../Framework/Signum/React/Hooks';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { ProjectClient } from '../ProjectClient';
 import { TypeAllowedBasic } from '../../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
-import { JavascriptMessage, SearchMessage, is, newMListElement, toLite } from '../../../Framework/Signum/React/Signum.Entities';
-import { AccessibleRow, AccessibleTable } from '../../../Framework/Signum/React/Basics/AccessibleTable';
-import { TypeEntity } from '../../../Framework/Signum/React/Signum.Basics';
+import { JavascriptMessage, SearchMessage, is, newMListElement, toLite } from '@framework/Signum.Entities';
+import { AccessibleRow, AccessibleTable } from '@framework/Basics/AccessibleTable';
+import { TypeEntity } from '@framework/Signum.Basics';
 import { ColorRadio } from '@extensions/Signum.Authorization/Rules/ColoredRadios';
 import { getTypeInfo } from '@framework/Reflection';
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
+import MessageModal from '@framework/Modals/MessageModal';
 import { Dic } from '@framework/Globals';
-import { SearchControl } from '../../../Framework/Signum/React/Search';
+import { SearchControl } from '@framework/Search';
 
 export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   const forceUpdate = useForceUpdate();
-  const types = useAPI(() => ctx.value.level && ProjectClient.API.getTypesAndAccess(ctx.value.minimumUserRole, ctx.value.level), [ctx.value.minimumUserRole, ctx.value.level]);
+  const types = useAPI(() => ctx.value.isNew ? Promise.resolve(null) : ProjectClient.API.getTypesAndAccess(ctx.value.minimumUserRole, ctx.value.level), [ctx.value.isNew, ctx.value.minimumUserRole, ctx.value.level]);
   const moduleNames = useAPI(() => ProjectClient.API.moduleNames(), []);
   const [filter, setFilter] = React.useState<string>("");
 
@@ -27,13 +27,13 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
     return moduleNames![namespace] ?? namespace;
   }
 
-  const typesMap = Object.values(types).groupToMap(t => t.typeEntity.namespace, t => t.typeEntity);
+  const typesMap = ctx.value.isNew ? undefined : Object.values(types!).groupToMap(t => t.typeEntity.namespace, t => t.typeEntity);
 
   function showNamespaceChecked(namespace: string | null, access: AccessLevel | "None") {
     if (!namespace)
       return false;
 
-    var allTypes = Array.from(typesMap.get(namespace)!);
+    var allTypes = Array.from(typesMap!.get(namespace)!);
     var savedTypes = ctx.value.types.filter(t => allTypes.some(nt => is(t.element.entityType, nt)));
     if (access == "None" && savedTypes.length == 0)
       return true;
@@ -49,7 +49,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
     if (type) {
       return types?.[type.className].accessLevels.includes(access);
     } else if (nameSpace) {
-      return Array.from(typesMap.get(nameSpace)!).some(t => types?.[t.className].accessLevels.includes(access))
+      return Array.from(typesMap!.get(nameSpace)!).some(t => types?.[t.className].accessLevels.includes(access))
     }
     return false;
   }
@@ -77,13 +77,13 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
           if (result == 'no')
             return;
 
-          var allTypes = Array.from(typesMap.get(nameSpace)!);
+          var allTypes = Array.from(typesMap!.get(nameSpace)!);
           var savedTypes = ctx.value.types.filter(t => allTypes.some(nt => is(t.element.entityType, nt)));
 
           if (access == 'None')
             savedTypes.forEach(st => ctx.value.types.remove(st));
           else {
-            Array.from(typesMap.get(nameSpace)!).forEach(t => {
+            Array.from(typesMap!.get(nameSpace)!).forEach(t => {
               let i = ctx.value.types.singleOrNull(st => is(st.element.entityType, t));
               let maxAccess = types?.[t.className].accessLevels.includes(access) ? access : types?.[t.className].accessLevels.last()!;
               if (i) {
@@ -133,7 +133,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
     return false;
   }
 
-  var hasAdmin = Dic.getValues(types).some(t => t.accessLevels.includes("Admin"));
+  var hasAdmin = types && Dic.getValues(types).some(t => t.accessLevels.includes("Admin"));
 
   return (
     <div>
@@ -147,7 +147,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
           <EntityLine ctx={ctx.subCtx(b => b.onlyFor)} create={false} />
         </div>
       </div>
-      <div className='container'>
+      {types && <div className='container'>
         <AccessibleTable
           aria-label={DomainRoleMessage.ModulesAccessLevel.niceToString()}
           className="table table-sm mt-5">
@@ -198,7 +198,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
                   </td>
                   {hasAdmin && <td style={{ textAlign: "center" }} >
                     {renderRadio(t, null, AccessLevel.value('Admin'), "navy")}
-                  </td> }
+                  </td>}
                   <td style={{ textAlign: "center" }} >
                     {renderRadio(t, null, AccessLevel.value('Write'), "green")}
                   </td>
@@ -213,7 +213,7 @@ export default function DomainRole(p: { ctx: TypeContext<DomainRoleEntity> }): R
             </>)}
           </tbody>
         </AccessibleTable>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -1,10 +1,10 @@
 import React from "react";
-import { AutoLine, ColorLine, EntityLine, EntityStrip, TypeContext } from "../../../../Framework/Signum/React/Lines";
+import { AutoLine, ColorLine, EntityLine, EntityStrip, TypeContext } from "@framework/Lines";
 import { ProjectPlanEntity, ProjectWorkPackageEntity, WorkPackageMessage } from "../Meros.PlanningProject.WorkPackage";
 import { MultiFileLine, FileLine } from "../../../../Framework/Extensions/Signum.Files/Files";
 import HtmlEditorLine from "../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine";
-import { Finder } from "../../../../Framework/Signum/React/Finder";
-import { useForceUpdate } from "../../../../Framework/Signum/React/Hooks";
+import { Finder } from "@framework/Finder";
+import { useForceUpdate } from "@framework/Hooks";
 import { RiskEntity } from "../../../Meros.Risk/Meros.Risk";
 import { PlanningRoleEntity } from "../../Base/Meros.PlanningProject.Base";
 import { RequirementEntity, DeliverableEntity } from "../../PSC/Meros.PlanningProject.PSC";

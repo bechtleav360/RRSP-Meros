@@ -6,14 +6,14 @@ import { Finder } from '@framework/Finder'
 import { IDomainEntity, ProjectMessage } from '../../../Meros.Project/Meros.Project'
 import { ChangeRequestMessage, ChangeRequestCommentEntity, ChangeRequestEntity, ChangeRequestOperation } from '../Meros.PlanningProject.PSC'
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
-import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { IHasChanges } from '@framework/TypeContext'
 import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
-import { Constructor } from '../../../../Framework/Signum/React/Constructor'
+import { Constructor } from '@framework/Constructor'
 import { FileLine, MultiFileLine } from '../../../../Framework/Extensions/Signum.Files/Files'
-import { Operations } from '../../../../Framework/Signum/React/Operations'
+import { Operations } from '@framework/Operations'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { SearchValueLine } from '../../../../Framework/Signum/React/Search'
-import { softCast } from '../../../../Framework/Signum/React/Globals'
+import { SearchValueLine } from '@framework/Search'
+import { softCast } from '@framework/Globals'
 
 export default function ChangeRequestsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 

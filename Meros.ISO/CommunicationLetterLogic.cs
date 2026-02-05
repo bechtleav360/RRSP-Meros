@@ -46,7 +46,7 @@ public static class CommunicationLetterLogic
               });
         FileTypeLogic.Register(CommunicationLetterFileType.Attachment, communicationLetterFolder);
 
-        DomainRoleLogic.RegisterDomains<CommunicationLetterEntity>(cl => cl.OrderProject!.Entity.Domains, dr => dr.Mixin<DomainRoleIsoMixin>().Iso);
+        DomainRoleLogic.RegisterDomains<CommunicationLetterEntity>(cl => cl.OrderProject!.Entity.Domains);
 
     }
 

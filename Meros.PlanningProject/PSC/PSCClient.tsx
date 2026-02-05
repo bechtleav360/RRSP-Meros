@@ -2,29 +2,29 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { Entity, JavascriptMessage, Lite, OperationMessage, SearchMessage, getMixin, getToString, is, toLite } from '@framework/Signum.Entities';
-import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '../../../Framework/Signum/React/Services';
+import { ajaxGet, ajaxGetRaw, ajaxPost, ajaxPostRaw, saveFile } from '@framework/Services';
 import { SmallProfilePhoto } from '../../../Framework/Extensions/Signum.Authorization/Templates/ProfilePhoto';
 import { IProjectScope, PSCImportModel, PSCImportResultModel, PSCMessage, AssumptionEntity, AssumptionOperation, ChangeRequestCommentEntity, ChangeRequestEntity, ChangeRequestOperation,  ChangeRequestTemplateEntity,  ConstraintEntity,  ConstraintOperation, DeliverableEntity, DeliverableOperation, GoalEntity, GoalOperation, RequirementEntity, RequirementOperation, ServiceEntity, ServiceOperation, RiskAssumptionMixin, ServiceEstimationModel, ServiceTemplateEntity, ServiceTemplateOperation} from './Meros.PlanningProject.PSC';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { EntityLink, FindOptions } from '../../../Framework/Signum/React/Search';
-import { AutoLine, EntityDetail, FindOptionsAutocompleteConfig, TypeContext } from '../../../Framework/Signum/React/Lines';
+import { EntityLink, FindOptions } from '@framework/Search';
+import { AutoLine, EntityDetail, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines';
 import { IDomainEntity, ProjectEntity, ProjectOperation } from '../../Meros.Project/Meros.Project';
-import { AutoFocus } from '../../../Framework/Signum/React/Components/AutoFocus';
+import { AutoFocus } from '@framework/Components/AutoFocus';
 import HtmlViewer from '../../Meros.Project/Templates/HtmlViewer';
 import * as AppContext from '@framework/AppContext'
 import { HelpIcon } from '../../../Framework/Extensions/Signum.Help/HelpWidget';
 import { TypeHelpEntity } from '../../../Framework/Extensions/Signum.Help/Signum.Help';
 import { MemberInfo, Type, toNumberFormat } from '@framework/Reflection';
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
-import { CollectionMessage } from '../../../Framework/Signum/React/Signum.External';
+import MessageModal from '@framework/Modals/MessageModal';
+import { CollectionMessage } from '@framework/Signum.External';
 import { RiskEntity } from '../../Meros.Risk/Meros.Risk';
 import { ImportComponent } from '@framework/ImportComponent'
 import { BigValueClient } from '../../../Framework/Extensions/Signum.UserQueries/BigValueClient';
 import GoalsCustomMessage, { ActiveGoalsCounter } from './Templates/GoalsCustomMessage';
-import { Finder } from '../../../Framework/Signum/React/Finder';
-import { useAPI } from '../../../Framework/Signum/React/Hooks';
-import { Constructor } from '../../../Framework/Signum/React/Constructor';
+import { Finder } from '@framework/Finder';
+import { useAPI } from '@framework/Hooks';
+import { Constructor } from '@framework/Constructor';
 import { DateTime } from 'luxon'
 
 export namespace PSCClient {

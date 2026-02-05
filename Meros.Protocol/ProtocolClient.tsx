@@ -40,6 +40,7 @@ import ChangeEncryptionPassModal from './Templates/ChangeEncryptionPassModal'
 import { BigValueClient } from '../../Framework/Extensions/Signum.UserQueries/BigValueClient'
 import ProtocolCustomMessage, { ActiveProtocolCounter } from './Templates/ProtocolCustomMessage'
 import MilestoneCustomMessage, { ActiveMilestoneCounter } from './Templates/MilestoneCustomMessage'
+import { getTypeInfos } from '@framework/Reflection'
 
 export namespace ProtocolClient {
   
@@ -61,6 +62,7 @@ export namespace ProtocolClient {
   
     Navigator.addSettings(new EntitySettings(ProtocolPointEntity, a => import('./Templates/ProtocolPoint'), {
       isCreable: "Always",
+      isCreableByFilterProps: (props) => getToString(props.type) != 'Problem' && getToString(props.type) != 'Entscheidung',
       onAssignServerChanges: (local: ProtocolPointEntity, server: ProtocolPointEntity) => {
         getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
         local.domain = server.domain;
@@ -216,6 +218,7 @@ export namespace ProtocolClient {
     });
   
     Constructor.registerConstructor(MeetingProtocolEntity, async props => {
+      var hasCustomerEntity = MeetingProtocolEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(MeetingProtocolEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0;
       var proj = props?.domain ?? await ProjectClient.getProject()
   
       if (proj == null)
@@ -228,7 +231,7 @@ export namespace ProtocolClient {
 
       var cus: Lite<CustomerEntity> | undefined = undefined;
 
-      if (CustomerEntity.tryTypeInfo()) {
+      if (hasCustomerEntity) {
 
         var customers = await ProjectClient.getProjectCustomers(proj as Lite<ProjectEntity>);
   
@@ -243,7 +246,7 @@ export namespace ProtocolClient {
         filterOptions: [
           { token: MeetingProtocolEntity.token(mp => mp.domain), value: proj },
           { token: MeetingProtocolEntity.token(mp => mp.meetingType), value: type },
-          CustomerEntity.tryTypeInfo() ? { token: MeetingProtocolEntity.token(mp => mp.customer), value: cus } : undefined,
+          hasCustomerEntity ? { token: MeetingProtocolEntity.token(mp => mp.customer), value: cus } : undefined,
         ]
       });
       var createFollowUp = last.length > 0;

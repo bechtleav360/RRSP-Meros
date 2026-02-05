@@ -10,9 +10,9 @@ import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
 import PSCModal from './PSCModal'
 import DeliverablesChart from './DeliverablesChart'
-import { IHasChanges } from '../../../../Framework/Signum/React/TypeContext'
+import { IHasChanges } from '@framework/TypeContext'
 import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
-import { softCast } from '../../../../Framework/Signum/React/Globals'
+import { softCast } from '@framework/Globals'
 import { SearchValueLine } from '@framework/Search';
 import { ProjectWorkPackageEntity } from '../../WorkPackage/Meros.PlanningProject.WorkPackage';
 

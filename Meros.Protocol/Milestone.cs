@@ -1,5 +1,7 @@
 using Meros.Project;
 using Signum.Authorization;
+using Signum.Entities;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Meros.Protocol;
 
@@ -20,7 +22,8 @@ public class MilestoneEntity : Entity, ICanBeOrdered
 
     public int Order { get; set; }
 
-    [NumberBetweenValidator(0, 1), Format("p0")]
+    [NumberBetweenValidator(0, 1), Format("p2")]
+    [DbType(Precision = 5, Scale = 4)]
     public decimal Progress { get; set; }
 
     [AutoExpressionField]
@@ -36,5 +39,9 @@ public static class MilestoneOperation
 
 public enum MilestoneMessage
 {
-    MilestonesCount
+    AccomplishedMilestones,
+    AllAccomplishedMilestones,
+    MilestonesProgress,
+    AllMilestonesProgress,
+    ProgressIsReferencingTheAssociatedMilestones
 }

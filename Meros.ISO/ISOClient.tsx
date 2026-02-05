@@ -11,16 +11,16 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ajaxPostRaw, saveFile } from '@framework/Services'
 import {
   CommunicationLetterEntity, CommunicationLetterOperation, DocumentQMCommentEntity, DocumentQMCriteriaEntity, DocumentQMEntity, DocumentQMOperation,
-  DocumentTypeCriteriaEntity, DomainRoleIsoMixin, ISO9001SettingsEmbedded, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, OrderProjectIsoMixin,  
+  DocumentTypeCriteriaEntity, ISO9001SettingsEmbedded, ISODocumentEmbedded, ISODocumentSettingEntity, ISOReportEntity, ISOReportMessage, ISOReportOperation, OrderProjectIsoMixin,  
 } from './Meros.ISO'
 import { ProjectEntity, ProjectMessage, StakeholderEmailRecipientsModel } from '../Meros.Project/Meros.Project'
-import { DomainRoleOptions, ProjectClient } from '../Meros.Project/ProjectClient'
+import { ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { OrderProjectEntity, OrderState } from '../Meros.Project/Orders/Meros.Project.Orders'
 import { Tab } from 'react-bootstrap';
 import OrderProjectIso from './Templates/OrderProjectIso'
-import SelectorModal from '../../Framework/Signum/React/SelectorModal'
+import SelectorModal from '@framework/SelectorModal'
 import { getTypeInfos, TypeInfo } from '@framework/Reflection'
 
 export namespace ISOClient {
@@ -38,9 +38,6 @@ export namespace ISOClient {
     Navigator.addSettings(new EntitySettings(DocumentTypeCriteriaEntity, t => import('./Templates/DocumentTypeCriteria'), { modalSize: "md" }));
     Navigator.addSettings(new EntitySettings(DocumentQMCommentEntity, t => import('./Templates/DocumentQMComment')));
     Navigator.addSettings(new EntitySettings(ISODocumentSettingEntity, t => import('./Templates/ISODocumentSetting')));
-
-    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.iso, OrderProjectEntity.tryPropertyRoute(a => a.domains[0]));
-    DomainRoleOptions.registerMixin(DomainRoleIsoMixin, b => b.documentQM, DocumentQMEntity.tryPropertyRoute(a => a.source));
 
     Operations.addSettings(new EntityOperationSettings(DocumentQMOperation.CreateISODocuments, {
       isVisible: eoc => false,

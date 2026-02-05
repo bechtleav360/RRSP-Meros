@@ -6,12 +6,12 @@ import { getMixin, getToString, newMListElement } from '@framework/Signum.Entiti
 import { CommunicationLetterEntity, DocumentQMEntity, DocumentQMOperation, ISO9001SettingsEmbedded, ISOReportEntity, OrderProjectIsoMixin} from '../Meros.ISO';
 import { EntityOperationContext } from '@framework/Operations';
 import { EntityOperations, OperationButton } from '@framework/Operations/EntityOperations';
-import { useAPI, useForceUpdate } from '../../../Framework/Signum/React/Hooks';
+import { useAPI, useForceUpdate } from '@framework/Hooks';
 import { OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { EmailTemplateEntity, EmailTemplateMessageEmbedded } from '../../../Framework/Extensions/Signum.Mailing/Signum.Mailing.Templates';
 import { Finder } from '@framework/Finder'
 import { EmailModelEntity } from '../../../Framework/Extensions/Signum.Mailing/Signum.Mailing';
-import { QueryEntity } from '../../../Framework/Signum/React/Signum.Basics';
+import { QueryEntity } from '@framework/Signum.Basics';
 import { MailingClient } from '@extensions/Signum.Mailing/MailingClient'
 import CommunicationLetterSimpleEmailTemplate from './CommunicationLetterSimpleEmailTemplate';
 

@@ -6,6 +6,7 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Basics from '../../Framework/Signum/React/Signum.Basics'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
+import * as UserAssets from '../../Framework/Extensions/Signum.UserAssets/Signum.UserAssets'
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
@@ -76,13 +77,14 @@ export namespace DomainReportingParentOperation {
 }
 
 export const DomainRoleEntity: Type<DomainRoleEntity> = new Type<DomainRoleEntity>("DomainRole");
-export interface DomainRoleEntity extends Entities.Entity {
+export interface DomainRoleEntity extends Entities.Entity, UserAssets.IUserAssetEntity {
   Type: "DomainRole";
   name: string;
   minimumUserRole: Entities.Lite<Authorization.RoleEntity>;
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
   types: Entities.MList<DomainRoleTypeEmbedded>;
+  guid: string /*Guid*/;
 }
 
 export namespace DomainRoleMessage {
@@ -285,6 +287,7 @@ export namespace PortfolioMessage {
   export const AllocatedBudget: MessageKey = new MessageKey("PortfolioMessage", "AllocatedBudget");
   export const ProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "ProjectsCount");
   export const RunningProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "RunningProjectsCount");
+  export const CompletedProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "CompletedProjectsCount");
 }
 
 export namespace PortfolioOperation {
@@ -505,7 +508,6 @@ export namespace ProjectMessage {
   export const SelectHowToRemoveTheProjectMember: MessageKey = new MessageKey("ProjectMessage", "SelectHowToRemoveTheProjectMember");
   export const OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling: MessageKey = new MessageKey("ProjectMessage", "OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling");
   export const TheProjectWontBeShownInYourBoardsListOrForPlanning: MessageKey = new MessageKey("ProjectMessage", "TheProjectWontBeShownInYourBoardsListOrForPlanning");
-  export const BillingUsers: MessageKey = new MessageKey("ProjectMessage", "BillingUsers");
   export const AdminUsers: MessageKey = new MessageKey("ProjectMessage", "AdminUsers");
   export const OldISOReportOlderThan6Month: MessageKey = new MessageKey("ProjectMessage", "OldISOReportOlderThan6Month");
   export const ActiveProjects: MessageKey = new MessageKey("ProjectMessage", "ActiveProjects");
@@ -590,7 +592,8 @@ export type ProjectPhase =
   "Initiating" |
   "Planning" |
   "Executing" |
-  "Closing";
+  "Closing" |
+  "Completed";
 
 export const ProjectPortfolioMixin: Type<ProjectPortfolioMixin> = new Type<ProjectPortfolioMixin>("ProjectPortfolioMixin");
 export interface ProjectPortfolioMixin extends Entities.MixinEntity {

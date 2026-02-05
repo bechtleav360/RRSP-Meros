@@ -16,16 +16,13 @@ export namespace PlanOverviewClient {
 
   }
 
-
   export namespace API {
-    export function getPlanOverviewInfo(litekey: string): Promise<PlanOverviewInfo[]> {
-      return ajaxGet({ url: `/api/wp/getPlanOverviewInfo/${litekey}` });
+    export function getPlanOverviewInfo(litekey: string, progressFromMilestones: boolean): Promise<PlanOverviewInfo[]> {
+      return ajaxGet({ url: `/api/wp/getPlanOverviewInfo/${litekey}/${progressFromMilestones}` });
     }
-
-
   }
-
 }
+
 export interface PlanOverviewInfo {
   lite: Lite<ProjectEntity> | Lite<ProgramEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity>;
   parent: Lite<ProjectEntity> | Lite<ProgramEntity> | Lite<PortfolioEntity> | Lite<ProjectWorkPackageEntity> | null;

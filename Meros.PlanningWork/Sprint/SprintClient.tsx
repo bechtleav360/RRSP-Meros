@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
+import { ImportComponent } from '@framework/ImportComponent';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Constructor } from '@framework/Constructor'
@@ -8,8 +8,8 @@ import { Operations } from '@framework/Operations'
 import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
 import { liteKey } from '@framework/Signum.Entities';
-import { QueryString } from '../../../Framework/Signum/React/QueryString';
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { QueryString } from '@framework/QueryString';
+import { LinkButton } from '@framework/Basics/LinkButton';
 import { SprintDayEntity, SprintEntity, SprintMessage, SprintOperation, ProjectTeamEntity } from './Meros.PlanningWork.Sprint';
 
 export namespace SprintClient {

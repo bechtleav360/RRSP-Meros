@@ -10,7 +10,7 @@ import { classes } from '@framework/Globals';
 import { Finder } from '@framework/Finder';
 import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { CollectionMessage } from '@framework/Signum.External';
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { LinkButton } from '@framework/Basics/LinkButton';
 
 export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });

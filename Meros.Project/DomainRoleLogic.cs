@@ -4,6 +4,7 @@ using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.Entities.Reflection;
 using Signum.Security;
+using Signum.UserAssets;
 using Signum.Utilities.Reflection;
 using Signum.Word;
 using System.Collections.Concurrent;
@@ -77,6 +78,8 @@ public static class DomainRoleLogic
                 e.OnlyFor,
             });
         DomainRoleGraph.Register();
+
+        UserAssetsImporter.Register<DomainRoleEntity>("DomainRole", DomainRoleOperation.Save);
 
         sb.Include<MemberEntity>()
             .WithExpressionFrom((IDomainEntity domain) => domain.Members())
@@ -367,13 +370,12 @@ public static class DomainRoleLogic
     public static void RegisterDomainDomainsCondition<T>(TypeConditionSymbol typeCondition,
         Expression<Func<T, Lite<IDomainEntity>>> getDomain,
         Expression<Func<T, IEnumerable<Lite<IDomainEntity>>>> getDomains,
-        Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel,
         AccessLevel accesLevel)
        where T : Entity
     {
         TypeConditionLogic.Register<T>(typeCondition, e =>
-        (AccessLevel?)getAccessLevel.Evaluate(getDomain.Evaluate(e).Entity.MyMember()!.Role!.Entity) == accesLevel ||
-        getDomains.Evaluate(e).Any(d => (AccessLevel?)getAccessLevel.Evaluate(d.Entity.MyMember()!.Role!.Entity) == accesLevel));
+        (AccessLevel?)getDomain.Evaluate(e).Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T)) == accesLevel ||
+        getDomains.Evaluate(e).Any(d => (AccessLevel?)d.Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T)) == accesLevel));
     }
 
     public static void RegisterDomainQueryContext<T>(PropertyRoute prDomain, Type? copyAccessFromType = null) where T : Entity
@@ -512,13 +514,12 @@ public static class DomainRoleLogic
 
     public static void RegisterDomainDomains<T>(
         Expression<Func<T, Lite<IDomainEntity>>> getDomain,
-        Expression<Func<T, IEnumerable<Lite<IDomainEntity>>>> getDomains,
-        Expression<Func<DomainRoleEntity, AccessLevel>> getAccessLevel, PropertyRoute pr)
+        Expression<Func<T, IEnumerable<Lite<IDomainEntity>>>> getDomains, PropertyRoute pr)
         where T : Entity
     {
-        RegisterDomainDomainsCondition<T>(DomainCondition.Domain_Read, getDomain, getDomains, getAccessLevel, AccessLevel.Read);
-        RegisterDomainDomainsCondition<T>(DomainCondition.Domain_Write, getDomain, getDomains, getAccessLevel, AccessLevel.Write);
-        RegisterDomainDomainsCondition<T>(DomainCondition.Domain_Admin, getDomain, getDomains, getAccessLevel, AccessLevel.Admin);
+        RegisterDomainDomainsCondition<T>(DomainCondition.Domain_Read, getDomain, getDomains, AccessLevel.Read);
+        RegisterDomainDomainsCondition<T>(DomainCondition.Domain_Write, getDomain, getDomains, AccessLevel.Write);
+        RegisterDomainDomainsCondition<T>(DomainCondition.Domain_Admin, getDomain, getDomains, AccessLevel.Admin);
 
         RegisterDomainQueryContext<T>(pr);
     }
@@ -548,7 +549,7 @@ public class DomainRoleGraph : Graph<DomainRoleEntity>
             Execute = (e, _) => 
             {                 
                 var types = DomainRoleLogic.GetAccessLevels(e.MinimumUserRole, e.Level);
-                e.Types.RemoveAll(dr => !types.Keys.Contains(dr.EntityType.ToType()));
+                e.Types.RemoveAll(dr => !types.Keys.Contains(dr.EntityType.ToType()) || types[dr.EntityType.ToType()]?.Count == 0);
                 e.Types.ForEach(dr =>
                 {
                     var access = types[dr.EntityType.ToType()];

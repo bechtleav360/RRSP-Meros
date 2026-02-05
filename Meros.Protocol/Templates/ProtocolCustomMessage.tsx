@@ -1,8 +1,8 @@
 import React from "react";
 import {  ProtocolMessage, ProtocolPointEntity } from "../Meros.Protocol";
 import { JavascriptMessage, Lite } from "@framework/Signum.Entities";
-import { Finder } from "../../../Framework/Signum/React/Finder";
-import { useAPI } from "../../../Framework/Signum/React/Hooks";
+import { Finder } from "@framework/Finder";
+import { useAPI } from "@framework/Hooks";
 import { ProjectEntity } from "../../Meros.Project/Meros.Project";
 
 export default function ProtocolCustomMessage(p: { project: Lite<ProjectEntity> }): React.JSX.Element {

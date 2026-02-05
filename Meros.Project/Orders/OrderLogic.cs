@@ -25,6 +25,9 @@ public static class OrderLogic
             dm.Role!.Entity.GetAccessLevel(typeof(OrderProjectEntity)) != null && !dm.Deleted).Select(a => a.User));
 
     [AutoExpressionField]
+    public static bool IsInternal(this OrderPositionType type) => As.Expression(() => type == OrderPositionType.NotBillable || type == OrderPositionType.MicroMacro);
+
+    [AutoExpressionField]
     public static IQueryable<OrderProjectEntity> Orders(this CustomerEntity c) =>
         As.Expression(() => Database.Query<OrderProjectEntity>().Where(o => o.Customer.Is(c)));
 
@@ -191,7 +194,8 @@ public static class OrderLogic
 
         QueryLogic.Expressions.Register((OrderProjectEntity e) => e.AccountingEmailOwnerData());
         QueryLogic.Expressions.Register((ProjectEntity e) => e.Orders());
-        QueryLogic.Expressions.Register((ProjectEntity p) => p.BillingUsers(), ProjectMessage.BillingUsers);
+        QueryLogic.Expressions.Register((ProjectEntity p) => p.BillingUsers(), OrderMessage.BillingUsers);
+        QueryLogic.Expressions.Register((OrderPositionType p) => p.IsInternal(), OrderMessage.IsInternal);
 
         sb.Include<BillingTypeEntity>()
               .WithSave(BillingTypeOperation.Save)

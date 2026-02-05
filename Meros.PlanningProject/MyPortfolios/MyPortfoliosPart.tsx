@@ -8,14 +8,14 @@ import { ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Me
 import { Entity, getToString, JavascriptMessage, Lite, liteKey, toLite } from '@framework/Signum.Entities'
 import { DateTime } from 'luxon'
 import { Accordion, ProgressBar } from 'react-bootstrap'
-import { classes, softCast } from '../../../Framework/Signum/React/Globals'
+import { classes, softCast } from '@framework/Globals'
 import { toNumberFormat } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
 import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
-import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal'
+import MessageModal from '@framework/Modals/MessageModal'
 import * as AppContext from "@framework/AppContext"
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
+import { LinkButton } from '@framework/Basics/LinkButton'
 import { DomainState, MemberEntity, PortfolioEntity } from '../../Meros.Project/Meros.Project'
 import { MyPortfoliosMessage } from './Meros.PlanningProject.MyPortfolios'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
@@ -175,7 +175,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
                   <FontAwesomeIcon icon="file-text" color='var(--bs-primary)' /> <strong className='ms-2' style={{ color: protocolPointColor }}>{ProtocolPointEntity.nicePluralName()} </strong>
                   <span style={{ color: protocolPointColor, fontSize: '1rem' }}>({portfolioProtocolPoints.length ?? 0})</span>
                 </div>
-                {portfolioProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate} lite={pp.protocolPoint} />)}
+                {portfolioProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate ? DateTime.fromISO(pp.dueDate).plus({ day: 1 }).toISODate() : null} lite={pp.protocolPoint} />)}
 
                 <div className='mt-4'>
                   <FontAwesomeIcon icon="check-square" color='var(--bs-success)' /> <strong className='ms-2' style={{ color: taskColor }}>{TaskEntity.nicePluralName()}</strong>

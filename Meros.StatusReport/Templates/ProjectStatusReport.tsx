@@ -3,9 +3,9 @@ import { TypeContext } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { AccessLevel, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { StatusReportEntity, StatusReportTemplateEntity } from '../Meros.StatusReport';
-import { Constructor } from '../../../Framework/Signum/React/Constructor';
-import { toLite } from '../../../Framework/Signum/React/Signum.Entities';
-import { Navigator } from '../../../Framework/Signum/React/Navigator';
+import { Constructor } from '@framework/Constructor';
+import { toLite } from '@framework/Signum.Entities';
+import { Navigator } from '@framework/Navigator';
 import * as Reflection from '@framework/Reflection';
 
 export default function ProjectStatusReport(p: { ctx: TypeContext<ProjectEntity>}): React.JSX.Element {

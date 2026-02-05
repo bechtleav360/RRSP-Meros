@@ -95,6 +95,8 @@ export namespace OrderMessage {
   export const Date0IsNotInValidBookableDuration1: MessageKey = new MessageKey("OrderMessage", "Date0IsNotInValidBookableDuration1");
   export const IBOFTime: MessageKey = new MessageKey("OrderMessage", "IBOFTime");
   export const IfNotSetTheGlobalDefaultAccountingReceiverInApplicationConfigurationWillBeUsed: MessageKey = new MessageKey("OrderMessage", "IfNotSetTheGlobalDefaultAccountingReceiverInApplicationConfigurationWillBeUsed");
+  export const IsInternal: MessageKey = new MessageKey("OrderMessage", "IsInternal");
+  export const BillingUsers: MessageKey = new MessageKey("OrderMessage", "BillingUsers");
 }
 
 export const OrderPositionBudgetModel: Type<OrderPositionBudgetModel> = new Type<OrderPositionBudgetModel>("OrderPositionBudgetModel");
