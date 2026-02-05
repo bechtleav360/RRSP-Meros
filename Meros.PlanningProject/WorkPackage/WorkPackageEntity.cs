@@ -41,8 +41,8 @@ public class ProjectPlanEntity : Entity
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<EventEntity>> Events { get; set; } = [];
 
-    public DateTime PlanUpdatedOn { get; set; }
-    public Lite<ProjectWorkPackageEntity> PlanUpdatedBy { get; set; }
+    public DateTime? PlanUpdatedOn { get; set; }
+    public Lite<ProjectWorkPackageEntity>? PlanUpdatedBy { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

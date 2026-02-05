@@ -85,10 +85,10 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
           )}
         </div>
         <div className="col-sm-2 text-start">
-          <PreviousProjectStatusReport psr={ctx.value} hasCustomer={hasCustomer} />
+          <PreviousProjectStatusReport psr={ctx.value} hasCustomer={hasCustomer ?? false} />
         </div>
         <div className="col-sm-4 text-end">
-          <NextProjectStatusReport psr={ctx.value} hasCustomer={hasCustomer} />
+          <NextProjectStatusReport psr={ctx.value} hasCustomer={hasCustomer ?? false} />
         </div>
       </div>
       <div className="row bg-tertiary" >

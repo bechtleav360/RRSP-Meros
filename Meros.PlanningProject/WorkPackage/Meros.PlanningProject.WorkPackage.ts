@@ -113,8 +113,8 @@ export interface ProjectPlanEntity extends Entities.Entity {
   riskDrivenEffortWeight: number;
   baselineColor: string | null;
   events: Entities.MList<Entities.Lite<EventEntity>>;
-  planUpdatedOn: string /*DateTime*/;
-  planUpdatedBy: Entities.Lite<ProjectWorkPackageEntity>;
+  planUpdatedOn: string /*DateTime*/ | null;
+  planUpdatedBy: Entities.Lite<ProjectWorkPackageEntity> | null;
 }
 
 export const ProjectPlanMixin: Type<ProjectPlanMixin> = new Type<ProjectPlanMixin>("ProjectPlanMixin");
