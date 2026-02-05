@@ -22,7 +22,7 @@ import { LinkButton } from '../../../../Framework/Signum/React/Basics/LinkButton
 export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, parentEntity: CharterEntity | BusinessCaseEntity, type: Type<Entity>, columns: ColumnOption[], tokenEntity: QueryTokenString<Lite<IDomainEntity>> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   const ctx = p.ctx;
-
+  console.log(ctx);
   return (
     <div>
       <span>{ctx.niceName()}</span>

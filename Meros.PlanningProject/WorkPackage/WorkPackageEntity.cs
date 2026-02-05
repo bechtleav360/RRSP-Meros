@@ -346,7 +346,8 @@ public enum WorkPackageMessage
     ItemsOnTrack, 
     ProgressFromPlanner,
     StartDateCanNotBeBefore2000,
-    EndDateCanNotBeAfter3000
+    EndDateCanNotBeAfter3000,
+    LinkToPlan
 }
 
 public class SavePlanModel : ModelEntity

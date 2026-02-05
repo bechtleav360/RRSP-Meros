@@ -3,9 +3,6 @@
   <Type Name="DomainRiskMixin">
     <Member Name="RiskManagement" Description="Risikomanagement" />
   </Type>
-  <Type Name="DomainRoleRiskMixin">
-    <Member Name="Risk" Description="Risiko" />
-  </Type>
   <Type Name="EscalationLevel" Description="Eskalationsstufe">
     <Member Name="Portfolio" Description="Portfolio" />
     <Member Name="Program" Description="Programm" />
@@ -82,13 +79,13 @@
   </Type>
   <Type Name="RiskEntity" Description="Risiko" Gender="n">
     <Member Name="AssessmentHistory" Description="Verlauf der Bewertung" />
-    <Member Name="Category" Description="Kategorie" />
+    <Member Name="Category" Description="Risikobewertung" />
     <Member Name="CauseDescription" Description="Beschreibung der Ursache" />
     <Member Name="Corrective" Description="Korrektiv" />
     <Member Name="CurrentEscalationLevel" Description="Aktuelle Eskalationsstufe" />
     <Member Name="Customer" Description="Kunde" />
     <Member Name="Date" Description="Datum" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="EscalationHistory" Description="Verlauf der Eskalation" />
     <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="ImpactDescription" Description="Beschreibung der Auswirkungen" />
@@ -102,16 +99,16 @@
     <Member Name="PESTELCategory" Description="PESTEL Kategorie" />
     <Member Name="Preventive" Description="Präventiv" />
     <Member Name="Priority" Description="Priorität" />
-    <Member Name="Probability" Description="Wahrscheinlichkeit" />
+    <Member Name="Probability" Description="Eintrittswahrscheinlichkeit" />
     <Member Name="ProtocolPoint" Description="Protokollpunkt" />
-    <Member Name="RiskDescription" Description="Beschreibung des Risikos" />
+    <Member Name="RiskDescription" Description="Beschreibung" />
     <Member Name="RiskLibrary" Description="Risikobibliothek" />
     <Member Name="RiskNumber" Description="Risikonummer" />
-    <Member Name="RiskOwner" Description="Risiko-Owner" />
+    <Member Name="RiskOwner" Description="Risiko-Eigner" />
     <Member Name="RiskReporter" Description="Risikomelder" />
     <Member Name="SelectedMeasure" Description="Ausgewählte Maßnahme" />
     <Member Name="Status" Description="Status" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="RiskEscalationEmbedded" Description="Risikoeskalation">

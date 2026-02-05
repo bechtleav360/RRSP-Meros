@@ -133,9 +133,9 @@
   </Type>
   <Type Name="ExternalMemberEntity" Description="externes Mitglied" PluralDescription="Externe Mitglieder" Gender="n">
     <Member Name="Abbreviation" Description="Abkürzung" />
-    <Member Name="Company" Description="Unternehmen" />
+    <Member Name="Company" Description="Organisation/Unternehmen" />
     <Member Name="Deleted" Description="Gelöscht" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="Email" Description="E-Mail" />
     <Member Name="FirstName" Description="Vorname" />
     <Member Name="ImplicitlyAddedAsParticipant" Description="Implizit als Teilnehmer hinzugefügt" />
@@ -161,13 +161,13 @@
   </Type>
   <Type Name="MemberEntity" Description="Mitglied" PluralDescription="Mitglieder" Gender="n">
     <Member Name="Abbreviation" Description="Abkürzung" />
-    <Member Name="Company" Description="Unternehmen" />
+    <Member Name="Company" Description="Organisation" />
     <Member Name="Deleted" Description="Gelöscht" />
-    <Member Name="Domain" Description="Domain" />
+    <Member Name="Domain" Description="Domäne" />
     <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
     <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
     <Member Name="Position" Description="Position" />
-    <Member Name="Role" Description="Rolle" />
+    <Member Name="Role" Description="Projektrolle" />
     <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="MemberOperation">
@@ -382,6 +382,7 @@
   </Type>
   <Type Name="PortfolioOperation">
     <Member Name="Archive" Description="Archiv" />
+    <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
@@ -424,6 +425,7 @@
   </Type>
   <Type Name="ProgramOperation">
     <Member Name="Archive" Description="Archiv" />
+    <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
@@ -525,7 +527,7 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EnableEncryption" Description="Verschlüsselung aktivieren" />
     <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
-    <Member Name="Manager" Description="Manager/in" />
+    <Member Name="Manager" Description="Projektmanager/in" />
     <Member Name="Name" Description="Name" />
     <Member Name="OrganizationChart" Description="Organigramm" />
     <Member Name="Phase" Description="Phase" />
@@ -562,7 +564,6 @@
     <Member Name="From" Description="Von" />
     <Member Name="IncorrectPassword" Description="Falsches Passwort" />
     <Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
-    <Member Name="IsAdmin" Description="Ist admin" />
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
     <Member Name="Members" Description="Mitglieder" />
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />

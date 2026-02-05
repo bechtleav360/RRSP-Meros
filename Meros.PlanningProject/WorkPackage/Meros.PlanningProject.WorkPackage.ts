@@ -306,6 +306,7 @@ export namespace WorkPackageMessage {
   export const ProgressFromPlanner: MessageKey = new MessageKey("WorkPackageMessage", "ProgressFromPlanner");
   export const StartDateCanNotBeBefore2000: MessageKey = new MessageKey("WorkPackageMessage", "StartDateCanNotBeBefore2000");
   export const EndDateCanNotBeAfter3000: MessageKey = new MessageKey("WorkPackageMessage", "EndDateCanNotBeAfter3000");
+  export const LinkToPlan: MessageKey = new MessageKey("WorkPackageMessage", "LinkToPlan");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

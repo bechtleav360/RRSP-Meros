@@ -8,7 +8,7 @@ import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Proje
 import { IProjectScope, PSCMessage, PSCMoveModel, PSCMoveTo } from '../Meros.PlanningProject.PSC'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useSignalRCallback, useSignalRConnection, useSignalRGroup } from '../../../../Framework/Signum/React/useSignalR'
-import { GraphExplorer, newLite, Type } from '@framework/Reflection'
+import { GraphExplorer, newLite, tryGetTypeInfos, Type } from '@framework/Reflection'
 import { HubConnectionState } from '@microsoft/signalr'
 import { UserEntity } from '../../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as AppContext from '@framework/AppContext'
@@ -302,6 +302,11 @@ function NodeWithChildren<T extends IProjectScope>(p: {
   var nodeInfo = nodes.single(n => is(n.node, node));
   var index = nodes.indexOf(nodeInfo);
 
+  function localizedTypeName(typeName: string): string {
+    const infos = tryGetTypeInfos(typeName);
+    return infos[0]?.niceName ?? typeName;
+  }  
+
   function handleDragStart(e: React.DragEvent<any>) {
     e.dataTransfer.setData('text', "start"); //cannot be empty string
     e.dataTransfer.effectAllowed = "move";
@@ -449,7 +454,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
             flexGrow: 1,
           }} >
             <div className='mx-1' style={{ backgroundColor: ctx.readOnly ? '#e9ecef' : undefined, minWidth: 70 }} >
-              {node.routeId!}
+              {localizedTypeName(node.Type)}: {node.routeId!}
             </div >
             <div style={{ flexGrow: 1, marginRight: 5 }}>
               <AutoFocus disabled={!is(node, p.focusedNode)}>

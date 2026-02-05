@@ -115,7 +115,7 @@ export default function BusinessCase(p: { ctx: TypeContext<BusinessCaseEntity> }
               <MarkdownLine ctx={ctx.subCtx(b => b.timeFrame)} />
             </div>
             <div className="col-sm-6">
-              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestons)} type={MilestoneEntity} parentEntity={ctx.value} tokenEntity={MilestoneEntity.token(a => a.domain)} columns={[
+              <ProjectPartGrid ctx={ctx.subCtx(bc => bc.milestones)} type={MilestoneEntity} parentEntity={ctx.value} tokenEntity={MilestoneEntity.token(a => a.domain)} columns={[
                 { token: MilestoneEntity.token(r => r.name) },
                 { token: MilestoneEntity.token(r => r.entity.description) },
               ]} />
