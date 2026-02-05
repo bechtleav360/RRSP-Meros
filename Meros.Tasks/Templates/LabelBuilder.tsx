@@ -11,7 +11,7 @@ export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, doma
 
   return (
     <EntityStrip ctx={p.ctx} vertical={p.vertical}
-      label="Extra labels"
+      label="Labels"
       filterRows={(ctxs: TypeContext<LabelEntity>[]) => ctxs.filter(a => a.value.type == null)}
       findOptions={{
         queryName: LabelEntity,

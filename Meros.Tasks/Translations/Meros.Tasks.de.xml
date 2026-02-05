@@ -34,12 +34,12 @@
     <Member Name="Columns" Description="Spalten" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
-    <Member Name="Name" Description="Name" />
+    <Member Name="Name" Description="Boardbezeichnung" />
     <Member Name="State" Description="Status" />
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
   </Type>
   <Type Name="BoardFilterModel" Description="Board filter">
-    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="AssignedTo" Description="Verantwortliche Person" />
     <Member Name="Labels" Description="Label" />
     <Member Name="ParentTask" Description="Übergeordnete Aufgabe" />
     <Member Name="ParentTaskRoute" Description="Übergeordnete Aufgabenroute" />
@@ -77,7 +77,7 @@
     <Member Name="Discarded" Description="Verworfen" />
   </Type>
   <Type Name="ColumnEntity" Description="Spalte">
-    <Member Name="ArchiveTasksOlderThan" Description="Archivieren (erledigte) Aufgaben älter als" />
+    <Member Name="ArchiveTasksOlderThan" Description="erledigte Aufgaben archivieren wenn älter als" />
     <Member Name="AssignedToMandatory" Description="Zugewiesen an obligatorisch" />
     <Member Name="AutomaticallyAssignTo" Description="Automatische Zuweisung an" />
     <Member Name="Board" Description="Board" />
@@ -85,7 +85,7 @@
     <Member Name="LegacyWorkItemType" Description="Legacy-WorkItemType" />
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Bestellung" />
-    <Member Name="TaskState" Description="Aufgabenstatus" />
+    <Member Name="TaskState" Description="verknüpfter Aufgabenstatus" />
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
   </Type>
   <Type Name="ColumnOperation">
@@ -287,7 +287,7 @@
   <Type Name="TaskEntity" Description="Aufgabe">
     <Member Name="ArchivedOn" Description="Archiviert auf" />
     <Member Name="AssignedTo" Description="Zugewiesen an" />
-    <Member Name="Column" Description="Spalte" />
+    <Member Name="Column" Description="Kanban-Status" />
     <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="CreatedFrom" Description="Erstellt aus" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
@@ -306,7 +306,7 @@
     <Member Name="State" Description="Status" />
     <Member Name="TaskCode" Description="Aufgabencode" />
     <Member Name="TaskNumber" Description="Aufgabennummer" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Aufgabenbezeichnung" />
   </Type>
   <Type Name="TaskMessage">
     <Member Name="AddComment" Description="Kommentar hinzufügen" />
@@ -407,7 +407,7 @@
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Related" Description="Verknüpft" />
   </Type>
-  <Type Name="TaskState" Description="Aufgabenstatus">
+  <Type Name="TaskState" Description="verknüpfter Aufgabenstatus">
     <Member Name="ArchivedDone" Description="Archiviert (erledigt)" />
     <Member Name="Done" Description="Erledigt" />
     <Member Name="InProgress" Description="In Bearbeitung" />

@@ -352,6 +352,7 @@ public enum WorkPackageMessage
     ProgressFromPlanner,
     StartDateCanNotBeBefore2000,
     EndDateCanNotBeAfter3000,
+    LinkToPlan,
     [Description("Last changes: {0}")]
     LastChanges0,
 }

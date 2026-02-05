@@ -6,10 +6,10 @@
     <Member Name="Domain" Description="Domäne" />
     <Member Name="IsRisk" Description="Ist ein Risiko" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Parent" Description="übergeordnete Annahme" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="UniqID" Description="Uniq-ID" />
     <Member Name="ValidatedBy" Description="Validiert von" />
     <Member Name="ValidationStatus" Description="Status der Validierung" />
@@ -98,21 +98,21 @@
     <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
     <Member Name="Attachments" Description="Anhänge" />
     <Member Name="Cost" Description="Kosten" />
-    <Member Name="CostEstimate" Description="Kostenschätzung" />
+    <Member Name="CostEstimate" Description="Aufwandseinschätzung" />
     <Member Name="Domain" Description="Domäne" />
-    <Member Name="ExactCost" Description="Genaue Kosten" />
+    <Member Name="ExactCost" Description="tatsächlicher Aufwand" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
     <Member Name="ImplementationRisks" Description="Risiken bei der Umsetzung" />
     <Member Name="NonImplementationRisks" Description="Risiken bei Nichtumsetzung" />
     <Member Name="Parent" Description="Elternteil" />
     <Member Name="PlannedReleaseDate" Description="Geplantes Veröffentlichungsdatum" />
     <Member Name="Priority" Description="Priorität" />
-    <Member Name="RequestDate" Description="Datum der Anfrage" />
+    <Member Name="RequestDate" Description="Einrichtungsdatum" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Status" Description="Status" />
-    <Member Name="Summary" Description="Zusammenfassung" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Summary" Description="Beschreibung" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ChangeRequestFileType">
@@ -200,10 +200,10 @@
     <Member Name="IsEvent" Description="Ist Ereignis" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Owner" Description="Eigentümer" />
-    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Parent" Description="übergeordnete Einschränkung" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ConstraintOperation">
@@ -227,10 +227,10 @@
     <Member Name="Domain" Description="Domäne" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
     <Member Name="Owner" Description="Eigentümer" />
-    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Parent" Description="übergeordneter Liefergegenstand" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="DeliverableOperation">
@@ -266,11 +266,11 @@
     <Member Name="Domain" Description="Domäne" />
     <Member Name="KeyResults" Description="Wichtigste Ergebnisse" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Parent" Description="übergeordnetes Ziel" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="GoalMessage">
@@ -443,10 +443,10 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectPlanEntity" Description="Projektplan" PluralDescription="Projektpläne" Gender="m">
-    <Member Name="BaselineColor" Description="Grundlinienfarbe" />
+    <Member Name="BaselineColor" Description="Farbe der Baseline" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="Events" Description="Veranstaltungen" />
-    <Member Name="Name" Description="Name" />
+    <Member Name="Name" Description="Planbezeichnung" />
     <Member Name="PlanTolerance" Description="Toleranz planen" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="RiskDrivenEffortWeight" Description="Risikogetriebenes Aufwandsgewicht" />
@@ -468,10 +468,10 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectWorkPackageEntity" Description="Projektarbeitspaket" PluralDescription="Projektarbeitspakete" Gender="n">
-    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="AssignedTo" Description="Verantwortliche Person" />
     <Member Name="Attachments" Description="Anhänge" />
     <Member Name="Color" Description="Farbe" />
-    <Member Name="Deliverables" Description="Lieferumfang" />
+    <Member Name="Deliverables" Description="verknüpfte Liefergegenstände" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EffectiveDuration" Description="Effektive Dauer" />
     <Member Name="EndDate" Description="Enddatum" />
@@ -479,21 +479,21 @@
     <Member Name="IssueKey" Description="Ausgabeschlüssel" />
     <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
-    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Parent" Description="übergeordnetes Arbeitspaket" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
-    <Member Name="Prerequisites" Description="Voraussetzungen" />
+    <Member Name="Prerequisites" Description="vorausgesetzte Arbeitspakete" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ProjectPlan" Description="Projektplan" />
     <Member Name="Purpose" Description="Zweck" />
-    <Member Name="Requirements" Description="Anforderungen" />
+    <Member Name="Requirements" Description="verknüpfte Anforderungen" />
     <Member Name="RiskDrivenEffort" Description="Risikoorientierter Aufwand" />
-    <Member Name="Risks" Description="Risiken" />
+    <Member Name="Risks" Description="verknüpfte Risiken" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="SprintNumber" Description="Sprint-Nummer" />
     <Member Name="StartDate" Description="Startdatum" />
     <Member Name="Status" Description="Status" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="Type" Description="Typ" />
     <Member Name="UniqID" Description="Uniq-ID" />
     <Member Name="WaitingDuration" Description="Wartezeit" />
@@ -654,17 +654,17 @@
     <Member Name="Dependencies" Description="Abhängigkeiten" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
-    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="Estimation" Description="geschätzter Aufwand" />
     <Member Name="InOut" Description="EIN / AUS" />
     <Member Name="Order" Description="Auftrag" />
-    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Parent" Description="übergeordnete Anforderung" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Source" Description="Quelle" />
     <Member Name="Status" Description="Status" />
-    <Member Name="TargetGoals" Description="Zielvorgaben" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="TargetGoals" Description="verknüpfte Ziele" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="Type" Description="Art" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
@@ -722,12 +722,12 @@
     <Member Name="AssignedTo" Description="Zugewiesen an" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
-    <Member Name="Estimation" Description="Schätzung" />
+    <Member Name="Estimation" Description="geschätzter Aufwand" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
-    <Member Name="Parent" Description="Elternteil" />
+    <Member Name="Parent" Description="übergeordnete Leistung" />
     <Member Name="Route" Description="Route" />
     <Member Name="RouteId" Description="Routen-ID" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="UniqID" Description="Uniq-ID" />
   </Type>
   <Type Name="ServiceEstimationModel" Description="Service-Schätzung">
@@ -820,6 +820,7 @@
     <Member Name="JiraIssuesAreChangedAfterSyncStart" Description="Jira-Issues werden nach dem Sync-Start geändert" />
     <Member Name="JiraProjectSettingsErrorCustomField0InIssueType1NotFound" Description="JIRA Projekt Einstellungen Fehler: Benutzerdefiniertes Feld {0} in Issue-Typ {1} nicht gefunden." />
     <Member Name="JiraSettingInSyncConfigIsEmpty" Description="Jira-Einstellung in der Sync-Konfiguration ist leer" />
+    <Member Name="LinkToPlan" Description="Link zum Plan" />
     <Member Name="Name" Description="Name" />
     <Member Name="NewBaseline" Description="Neue Baseline" />
     <Member Name="NotAssignedToAnyRole" Description="keiner Rolle zugewiesen" />
@@ -885,7 +886,7 @@
   <Type Name="WorkPackageType" Description="Art des Arbeitspakets">
     <Member Name="Epic" Description="Epic" />
     <Member Name="Feature" Description="Feature" />
-    <Member Name="Task" Description="Aufgabe" />
+    <Member Name="Task" Description="Aufgabenpaket" />
     <Member Name="UserStory" Description="User story" />
   </Type>
   <Type Name="WPMoveModel" Description="WP-Umzug">

@@ -86,10 +86,13 @@ public static class WorkPackageLogic
                         project.Save();
                     }
                 }
-            })
-            .WithDelete(ProjectPlanOperation.Delete)
-            .WithUniqueIndex(e => new { e.Project, e.Name })
-            .WithQuery(() => e => new
+        })
+        .WithDelete(ProjectPlanOperation.Delete)
+        .WithUniqueIndex(e => new { e.Project, e.Name });
+
+        QueryLogic.Queries.Register(typeof(ProjectPlanEntity), () => DynamicQueryCore.Auto(
+            from e in Database.Query<ProjectPlanEntity>()
+            select new
             {
                 Entity = e,
                 e.Id,
@@ -98,7 +101,8 @@ public static class WorkPackageLogic
                 e.EndDate,
                 e.Project,
                 Plan = e.Id.ToString()
-            });
+            }
+        ).ColumnDisplayName(a => a.Plan, () => WorkPackageMessage.LinkToPlan.NiceToString()));
 
         sb.Include<PlanBaselineEntity>()
               .WithQuery(() => e => new
