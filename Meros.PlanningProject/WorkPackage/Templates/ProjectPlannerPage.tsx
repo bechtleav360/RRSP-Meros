@@ -37,6 +37,7 @@ import { OverlayTrigger, Popover } from "react-bootstrap";
 import { VisualTipIcon } from '@framework/Basics/VisualTipIcon'
 import { SearchVisualTip } from '@framework/Signum.Basics'
 import { OverlayInjectedProps } from "react-bootstrap/esm/Overlay";
+import ErrorModal from '../../../../Framework/Signum/React/Modals/ErrorModal'
 
 
 export interface NodeInfo {
@@ -130,7 +131,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   var hasWriteAccess = React.useMemo(() => ProjectWorkPackageEntity.tryTypeInfo()?.maxTypeAllowed == 'Write', []);
 
   const collator = React.useMemo(() => new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }), []);
-  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo[] | null) => projectPlan == null ? null : Finder.fetchEntities({
+  const [nodes, reloadNodes] = useAPIWithReload((signal, oldData?: NodeInfo[] | null) => Finder.fetchEntities({
     queryName: ProjectWorkPackageEntity,
     filterOptions: [
       { token: ProjectWorkPackageEntity.token(p => p.entity.projectPlan), value: projectPlan },
@@ -168,7 +169,8 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
 
     if (hasWriteAccess) {
       var prevNewNode = oldData?.singleOrNull(g => Boolean(g.node.isNew) && g.newMode == null);
-      var newNode = prevNewNode && prevNewNode.node.saving != 'saved' ? prevNewNode.node : ProjectWorkPackageEntity.New({ projectPlan: toLite(projectPlan!) });
+      var newNode = prevNewNode && prevNewNode.node.saving != 'saved' ? prevNewNode.node :
+        ProjectWorkPackageEntity.New({ projectPlan: toLite(projectPlan!) });
       nodeInfoList.push({ node: newNode, level: 1 });
     }
 
@@ -192,7 +194,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
       }
     }
     return nodeInfoList;
-  }), [projectPlan], { avoidReset: true });
+  }), [projectPlan?.id], { avoidReset: true });
   const baseline = useAPI(() => model.compareWith == null || model.selectedView != 'Baseline' ? Promise.resolve(null) : Navigator.API.fetch(model.compareWith),
     [model.compareWith, model.selectedView], { avoidReset: true });
 
@@ -548,6 +550,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
         ni.newMode == 'sibling' ? ni.source : null).then(g => {
           nodes!.filter(n => n.source && is(n.source, node)).forEach(n => n.source = toLite(g.entity));
           node.saving = "saved";
+          forceUpdate();
           if (lite.id) {
             signalRConnection?.send("RemoveLock", hubKey, lite);
           }
@@ -555,7 +558,11 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
           if (error instanceof ValidationError) {
             GraphExplorer.setModelState(node, error.modelState, "");
           }
+          else {
+            ErrorModal.showErrorModal(error);
+          }
           node.saving = "error";
+          forceUpdate();
         });
     } else {
       if (node.modified)
@@ -805,6 +812,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
               wpInfoMap={wpInfos}
               viewMode={model.selectedView}
               project={projectPlan!.project}
+              onReload={reloadNodes}
             />
           )}
         </div>

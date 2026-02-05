@@ -24,6 +24,7 @@ import './ProjectPlanner.css';
 import { ValidationMessage } from '@framework/Signum.Entities.Validation';
 import { filterOperations } from '@framework/FindOptions';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { Constructor } from '../../../../Framework/Signum/React/Constructor';
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -57,6 +58,7 @@ export function ProjectPlannerRow(p: {
   wpInfoMap: Map<string | number, WPInfo> | null;
   viewMode: PlannerView;
   project: Lite<ProjectEntity>;
+  onReload: () => void
 }): React.JSX.Element {
   var node = p.node;
   const forceUpdate = useForceUpdate();
@@ -161,7 +163,7 @@ export function ProjectPlannerRow(p: {
       return;
 
     var model = WPMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
-    Operations.API.executeLite(toLite(dragged), ProjectWorkPackageOperation.Move, model);
+    Operations.API.executeLite(toLite(dragged), ProjectWorkPackageOperation.Move, model).then(() => p.onReload());
   }
 
   function draggingStyle(): React.CSSProperties | undefined {
@@ -256,10 +258,10 @@ export function ProjectPlannerRow(p: {
                     style: {
                       cursor: ctx.readOnly ? 'not-allowed' : undefined,
                       color: ctx.readOnly ? PLAN_TEXT_READONLY : undefined,
-                      border: 0,
+                      border: node.saving == 'error' ? '1px solid red' : 0,
                       backgroundColor: rowBG
                     },
-                    onKeyDown: key => {
+                    onKeyDown: async key => {
                       if (key.key == KeyNames.esc && nodeInfo.newMode != null) {
                         key.preventDefault();
                         key.stopPropagation();
@@ -274,7 +276,10 @@ export function ProjectPlannerRow(p: {
                           p.onSaveAndRemoveLock(nodeInfo);
                         }
                         else if (!node.isNew || nodeInfo.source != null) {
-                          var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
+                          var newSibling = await Constructor.construct(ProjectWorkPackageEntity, { projectPlan: node.projectPlan, parent: node.parent });
+                          if (!newSibling)
+                            throw "Error in new sibling!";
+
                           p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node, node.isNew), level: nodeInfo.level, newMode: 'sibling' });
                           p.onFocus(newSibling);
                         }
@@ -463,10 +468,13 @@ export function ProjectPlannerRow(p: {
                   </LinkButton>
                 </div>
                 {node.milestone == null && <div className='ms-1 text-center'>
-                  <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                  <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={async e => {
                     if (!isExpanded)
                       p.setExpanded(node);
-                    var child = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: toLite(node) } as any);
+                    var child = await Constructor.construct(ProjectWorkPackageEntity, { projectPlan: node.projectPlan, parent: toLite(node) });
+                    if (!child)
+                      throw "Error in create child!";
+
                     var lastChild = p.nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
                     var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
                     p.nodes.insertAt(newChildIndex, { node: child, source: toLite(node), level: nodeInfo.level + 1, newMode: 'child' });
@@ -475,8 +483,10 @@ export function ProjectPlannerRow(p: {
                   </LinkButton>
                 </div>}
                 <div className='ms-1 text-center'>
-                  <LinkButton className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
-                    var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
+                  <LinkButton className='' title={PSCMessage.InsertSibling.niceToString()} onClick={async e => {
+                    var newSibling = await Constructor.construct(ProjectWorkPackageEntity, { projectPlan: node.projectPlan, parent: node.parent });
+                    if (!newSibling)
+                      throw "Error in new sibling!";
                     p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node), level: nodeInfo.level, newMode: 'sibling' });
                     p.onFocus(newSibling);
                   }}><FontAwesomeIcon aria-hidden={true} fontSize={buttonFontSize} icon={"diagram-next"} color='var(--bs-body-color)' />
