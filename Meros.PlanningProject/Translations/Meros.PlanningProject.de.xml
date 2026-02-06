@@ -44,7 +44,7 @@
     <Member Name="ExpectedNegativeSideEffect" Description="Erwarteter negativer Nebeneffekt" />
     <Member Name="InvestmentCalculation" Description="Investitionsrechnung" />
     <Member Name="MainRisks" Description="Hauptrisiken" />
-    <Member Name="Milestons" Description="Meilenstein" />
+    <Member Name="Milestones" Description="Meilensteine" />
     <Member Name="Options" Description="Optionen" />
     <Member Name="ReasonGoals" Description="Grund Ziele" />
     <Member Name="Reasons" Description="Gründe" />
@@ -164,7 +164,7 @@
     <Member Name="Domain" Description="Domain" />
     <Member Name="InScopeRequirements" Description="Anforderungen im Geltungsbereich" />
     <Member Name="Method" Description="Methode" />
-    <Member Name="Milestons" Description="Meilensteine" />
+    <Member Name="Milestones" Description="Meilensteine" />
     <Member Name="OutOfScopeRequirements" Description="Anforderungen außerhalb des Geltungsbereichs" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />
     <Member Name="Requirement" Description="Anforderung" />
@@ -392,6 +392,7 @@
   <Type Name="PlanningRoleMessage">
     <Member Name="_0IsCurrentlyEditable" Description="{0} ist derzeit bearbeitbar" />
     <Member Name="_0IsCurrentlyViewableOnly" Description="{0} ist derzeit nur einsehbar" />
+    <Member Name="AllocatedCapacityCanNotBeMoreThanCapacityPerWeek" Description="Die zugewiesene Kapazität darf nicht mehr als die Kapazität pro Woche betragen" />
     <Member Name="AllocatedCapacityOverwritesCapacityPerWeek" Description="Zugewiesene Kapazität überschreibt Kapazität pro Woche" />
     <Member Name="ProjectPlanning" Description="Projektplanung" />
     <Member Name="RequiresAtLeast0Persons" Description="Benötigt mindestens {0} Personen" />
@@ -448,6 +449,8 @@
     <Member Name="Events" Description="Veranstaltungen" />
     <Member Name="Name" Description="Planbezeichnung" />
     <Member Name="PlanTolerance" Description="Toleranz planen" />
+    <Member Name="PlanUpdatedBy" Description="Plan aktualisiert von" />
+    <Member Name="PlanUpdatedOn" Description="Plan aktualisiert am" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="RiskDrivenEffortWeight" Description="Risikogetriebenes Aufwandsgewicht" />
     <Member Name="StartDate" Description="Startdatum" />
@@ -820,6 +823,7 @@
     <Member Name="JiraIssuesAreChangedAfterSyncStart" Description="Jira-Issues werden nach dem Sync-Start geändert" />
     <Member Name="JiraProjectSettingsErrorCustomField0InIssueType1NotFound" Description="JIRA Projekt Einstellungen Fehler: Benutzerdefiniertes Feld {0} in Issue-Typ {1} nicht gefunden." />
     <Member Name="JiraSettingInSyncConfigIsEmpty" Description="Jira-Einstellung in der Sync-Konfiguration ist leer" />
+    <Member Name="LastChanges0" Description="Letzte Änderungen: {0}" />
     <Member Name="LinkToPlan" Description="Link zum Plan" />
     <Member Name="Name" Description="Name" />
     <Member Name="NewBaseline" Description="Neue Baseline" />
