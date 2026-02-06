@@ -204,6 +204,7 @@ public static class InitiationRequestOperation
     public static readonly ExecuteSymbol<InitiationRequestEntity> Rollback;
     public static readonly ExecuteSymbol<InitiationRequestEntity> StartEvaluation;
     public static readonly ExecuteSymbol<InitiationRequestEntity> FinishEvaluation;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> ReopenEvaluation;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Approve;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Decline;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Suspend;
