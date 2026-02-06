@@ -286,7 +286,7 @@
   </Type>
   <Type Name="TaskEntity" Description="Aufgabe">
     <Member Name="ArchivedOn" Description="Archiviert auf" />
-    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="AssignedTo" Description="Verantwortliche Person" />
     <Member Name="Column" Description="Kanban-Status" />
     <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="CreatedFrom" Description="Erstellt aus" />
@@ -313,6 +313,7 @@
     <Member Name="AncestorsBillableLabels" Description="Vorfahren Billable Label" />
     <Member Name="AncestorTasks" Description="Vorfahren Aufgaben" />
     <Member Name="AreYouSureYouWantoToArchiveAllTheTasksIn0" Description="Möchten Sie wirklich alle Aufgaben in {0} archivieren?" />
+    <Member Name="Basic" Description="Basisinformationen" />
     <Member Name="BilledTask" Description="Fakturierte Aufgabe" />
     <Member Name="CanNotMigrateIsCreatedFrom0" Description="Kann nicht migrieren, wird aus {0} erstellt" />
     <Member Name="Change" Description="Veränderung" />
@@ -326,6 +327,7 @@
     <Member Name="DescendantTasks" Description="Descendant Aufgaben" />
     <Member Name="DoYouStillWantToRemoveTheLabel" Description="Möchten Sie das Label trotzdem entfernen?" />
     <Member Name="DropHere" Description="Datei hier ablegen" />
+    <Member Name="Extra" Description="Systeminformationen" />
     <Member Name="Include0" Description="{0} einschließen" />
     <Member Name="InheritedLabel" Description="Vererbtes Label" />
     <Member Name="InheritedLabelsWithoutType" Description="Vererbte Labels ohne Typ" />
@@ -344,7 +346,7 @@
     <Member Name="Project0HasNoLabelsWithTypeBillable" Description="Project {0} hat kein Labels mit dem Typ Fakturierbar" />
     <Member Name="ProjectForNewTask" Description="Projekt für neue Aufgabe" />
     <Member Name="RecalculateBillableForAllSelectedWorkLogs" Description="Neuberechnung der abrechenbaren Kosten für alle ausgewählten Arbeitsprotokolle" />
-    <Member Name="Relationships" Description="Links" />
+    <Member Name="Relationships" Description="Verknüpfungen" />
     <Member Name="SelectNewBillableLabel" Description="Neues Billable Label auswählen" />
     <Member Name="Synchronizing0WithTFS" Description="Synchronisiert {0} mit TFS" />
     <Member Name="TasksHaveChildren" Description="Manche Aufgaben haben Kindselemente." />

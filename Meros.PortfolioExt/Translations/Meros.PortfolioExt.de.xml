@@ -87,13 +87,13 @@
     <Member Name="IsActive" Description="Ist aktiv" />
     <Member Name="IsLast" Description="Ist letzte" />
     <Member Name="LegalBasis" Description="Rechtsgrundlage" />
-    <Member Name="Manager" Description="Manager" />
+    <Member Name="Manager" Description="Projektmanager" />
     <Member Name="MessageForRequester" Description="Nachricht an Antragssteller" />
     <Member Name="MessageForRequesterFrom" Description="Nachricht an Antragssteller von" />
     <Member Name="OrganizationUnit" Description="Organisation / Einheit" />
     <Member Name="Outcomes" Description="Ergebnisse" />
-    <Member Name="Owner" Description="Eigentümer" />
-    <Member Name="ParentDomain" Description="Übergeordnete Domäne" />
+    <Member Name="Owner" Description="Projekteigner" />
+    <Member Name="ParentDomain" Description="Portfolio-/Programmauswahl" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="Risks" Description="Risiken" />
     <Member Name="Sensitivity" Description="Empfindlichkeit" />
@@ -119,6 +119,7 @@
     <Member Name="InvalidValue0InProperty1" Description="Ungültiger Wert '{0}' in der Eigenschaft '{1}'" />
     <Member Name="MissingMandatoryProperty0" Description="Fehlende obligatorische Eigenschaft '{0}'" />
     <Member Name="Outgoing" Description="Ausgehende" />
+    <Member Name="SpecifyThePortfolioOrProgrammInWhichYourProjectShouldBeIncluded" Description="Geben Sie das Portfolio oder Programm an in das ihr Projekt aufgenommen werden soll." />
   </Type>
   <Type Name="InitiationRequestOperation">
     <Member Name="Approve" Description="Genehmigen" />

@@ -391,6 +391,9 @@ public enum TaskMessage
     [Description("Can not migrate, is created from {0}")]
     CanNotMigrateIsCreatedFrom0,
     ThisCommentIsNotCreatedByYou,
+
+    Basic,
+    Extra,
 }
 
 public enum NotificationType

@@ -25,6 +25,7 @@ import PortfolioHtmlEditor from "../../PortfolioHtmlEditor";
 import { PortfolioRelationshipEntity } from "../../PortfolioRelationship/Meros.PortfolioExt.PortfolioRelationship";
 import * as AppContext from '@framework/AppContext';
 import { PortfolioEntity, ProgramEntity, ProjectEntity } from "../../../Meros.Project/Meros.Project";
+import { OverlayTrigger, Popover } from "react-bootstrap";
 
 export interface WizardStepInfo {
   id: number;
@@ -181,6 +182,22 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
 
   }
 
+  function InfoIcon({ message }: { message: string }) {
+    const popover = (
+      <Popover>
+        <Popover.Body>{message}</Popover.Body>
+      </Popover>
+    );
+
+    return (
+      <OverlayTrigger trigger={["hover", "focus"]} placement="top" overlay={popover}>
+        <span className="ms-1" style={{ cursor: "pointer" }}>
+          <FontAwesomeIcon icon="circle-info" />
+        </span>
+      </OverlayTrigger>
+    );
+  }  
+
 
   return (
     <div className="pmflex-wizard">
@@ -243,7 +260,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                   orderOptions: [ /*For AutoComplete*/
                     { token: "Name", orderType: "Ascending" },
                   ]
-                }} />
+                }}
+                labelIcon={<InfoIcon message={InitiationRequestMessage.SpecifyThePortfolioOrProgrammInWhichYourProjectShouldBeIncluded.niceToString()} />} />
             </div>
 
           </div>

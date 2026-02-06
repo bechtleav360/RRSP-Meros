@@ -210,6 +210,7 @@ public enum ProjectMessage
     Select0,
     [Description("Unable to migrate task '{0}' because was created from '{1}'")]
     UnableToMigrateTask0BecauseWAsCreatedFrom1,
+    Systemrole,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

@@ -17,11 +17,11 @@
   </Type>
   <Type Name="ExpenditureEntity" Description="Ausgabe">
     <Member Name="Amount" Description="Betrag" />
-    <Member Name="Date" Description="Datum" />
-    <Member Name="Partner" Description="Partner" />
+    <Member Name="Date" Description="Jahr" />
+    <Member Name="Partner" Description="Vertragspartner" />
     <Member Name="Revenue" Description="Einnahmen" />
     <Member Name="Title" Description="Titel" />
-    <Member Name="Type" Description="Typ" />
+    <Member Name="Type" Description="Ausgabentyp" />
   </Type>
   <Type Name="ExpenditureOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -51,7 +51,6 @@
     <Member Name="CameralisticAllocation" Description="Kameralistische Zuordnung" />
     <Member Name="FinancialYear" Description="Haushaltsjahr" />
     <Member Name="Project" Description="Projekt" />
-    <Member Name="RevenueStatus" Description="Einnahmestatus" />
     <Member Name="Status" Description="Status" />
     <Member Name="Title" Description="Bezeichnung" />
     <Member Name="Type" Description="Typ" />
@@ -64,10 +63,6 @@
   <Type Name="RevenueOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
-  </Type>
-  <Type Name="RevenuePlanStatus" Description="Einnahmestatus">
-    <Member Name="Approved" Description="bewilligt (BfdH)" />
-    <Member Name="Planned" Description="geplant" />
   </Type>
   <Type Name="RevenueStatus" Description="Einnahmestatus">
     <Member Name="Active" Description="Aktiv" />

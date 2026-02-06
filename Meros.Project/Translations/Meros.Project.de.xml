@@ -600,6 +600,7 @@
     <Member Name="SelectHowToRemoveTheProjectMember" Description="Wählen Sie aus, wie das Projektmitglied entfernt werden soll" />
     <Member Name="ShowChildren" Description="Kinder anzeigen" />
     <Member Name="Stakeholders" Description="Stakeholders" />
+    <Member Name="Systemrole" Description="Systemrolle" />
     <Member Name="ThePasswordIsNotCorrectPleaseTryAgain" Description="Das Passwort ist nicht korrekt, bitte versuchen Sie es erneut" />
     <Member Name="TheProjectWontBeShownInYourBoardsListOrForPlanning" Description="Das Projekt wird nicht in Ihrer Boards-Liste oder für die Planung angezeigt." />
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />

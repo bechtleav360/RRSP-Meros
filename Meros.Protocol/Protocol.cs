@@ -241,7 +241,8 @@ public enum ProtocolMessage
     UsersWithProtocolAccess,
     UsersWithProtocolAccessWrite,
     OpenProtocolPoints,
-    Milestone
+    Milestone,
+    MeetingTypeSelector,
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
