@@ -27,7 +27,7 @@ import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros
 export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
-  const hasCustomer = StatusReportEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatusReportEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0;
+  const hasCustomer = StatusReportEntity.tryPropertyRoute(a => a.customer) != null && getTypeInfos(StatusReportEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0;
   const [isFull, setIsFull] = React.useState(false);
 
   var responsibles = useAPI(() => ProjectEntity.isLite(ctx.value.domain) ? getResponsibles(ctx.value.domain) : Promise.resolve(null), []);
