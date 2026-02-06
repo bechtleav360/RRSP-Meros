@@ -444,6 +444,9 @@ export namespace TaskMessage {
   export const IsActive: MessageKey = new MessageKey("TaskMessage", "IsActive");
   export const CanNotMigrateIsCreatedFrom0: MessageKey = new MessageKey("TaskMessage", "CanNotMigrateIsCreatedFrom0");
   export const ThisCommentIsNotCreatedByYou: MessageKey = new MessageKey("TaskMessage", "ThisCommentIsNotCreatedByYou");
+  export const Overdue: MessageKey = new MessageKey("TaskMessage", "Overdue");
+  export const _0Days: MessageKey = new MessageKey("TaskMessage", "_0Days");
+  export const _0Weeks1Days: MessageKey = new MessageKey("TaskMessage", "_0Weeks1Days");
 }
 
 export const TaskMoveOptionsModel: Type<TaskMoveOptionsModel> = new Type<TaskMoveOptionsModel>("TaskMoveOptionsModel");
