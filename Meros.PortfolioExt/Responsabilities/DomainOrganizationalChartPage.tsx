@@ -337,7 +337,7 @@ function ReportingParent(p: {
               p.onRefresh();
             });
           }}>
-          <FontAwesomeIcon icon='xmark-circle' />
+          <FontAwesomeIcon icon='xmark-circle' color='var(--bs-body) !important' />
         </LinkButton>
         <div className="dom-resp-member-name">{pi.name}</div>
         <div className="dom-resp-member-role">{pi.responsible}</div>
