@@ -203,7 +203,7 @@ export default function RiskManagementPage(): React.JSX.Element {
           />
           <br />
         {(riskCategoryTable == null || chanceCategoryTable == null) ?
-          <div className="alert alert-danger">{RiskMessage.RiskManagementSettingsIsEmpty.niceToString()} </div> :
+          <div className="alert alert-danger">{RiskMessage.RiskManagementSettingsIsEmpty0.niceToString(domain.EntityType)} </div> :
           <div className="row">
             <div className="col-sm-0 col-lg-1 col-xl-2">
             </div>
