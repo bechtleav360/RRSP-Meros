@@ -231,7 +231,7 @@ export namespace RiskMessage {
   export const PreventiveTotalValue: MessageKey = new MessageKey("RiskMessage", "PreventiveTotalValue");
   export const CorrectiveTotalValue: MessageKey = new MessageKey("RiskMessage", "CorrectiveTotalValue");
   export const Export: MessageKey = new MessageKey("RiskMessage", "Export");
-  export const RiskManagementSettingsIsEmpty: MessageKey = new MessageKey("RiskMessage", "RiskManagementSettingsIsEmpty");
+  export const RiskManagementSettingsIsEmpty0: MessageKey = new MessageKey("RiskMessage", "RiskManagementSettingsIsEmpty0");
   export const GetRiskFromLibrary: MessageKey = new MessageKey("RiskMessage", "GetRiskFromLibrary");
   export const TotalRiskValue: MessageKey = new MessageKey("RiskMessage", "TotalRiskValue");
   export const TotalMeasuredRiskValue: MessageKey = new MessageKey("RiskMessage", "TotalMeasuredRiskValue");
