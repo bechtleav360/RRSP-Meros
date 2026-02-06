@@ -90,8 +90,8 @@ export default function ConstrainstPSC(p: { domain: Lite<IDomainEntity>, innerRe
             <MemberLine ctx={ctx.subCtx(g => g.owner)} project={ctx.value.domain} />
           </div>
           <div className="col-sm-4">
-            <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} inlineCheckbox='block' onChange={forceUpdate}
-              helpText={ctx.value.isEvent && <AutoLine ctx={ctx.subCtx(g => g.eventDate, { formGroupStyle: 'None' })} />} />            
+            <CheckboxLine ctx={ctx.subCtx(g => g.isEvent)} inlineCheckbox='block' onChange={forceUpdate} />
+            {ctx.value.isEvent && <AutoLine ctx={ctx.subCtx(g => g.eventDate, { formGroupStyle: 'None' })} />}
           </div>
         </div>
         <HtmlEditorLine ctx={ctx.subCtx(g => g.description)}
