@@ -4,6 +4,7 @@ using Microsoft.Graph.Models;
 using Signum.Authorization;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
+using System.IO.Compression;
 
 namespace Meros.StatusReport;
 
@@ -12,7 +13,7 @@ public class StatusReportController : ControllerBase
     [HttpGet("api/childProjectStatus")]
     public List<ChildProjectStatusReport> GetChildProjectStatus([FromQuery][Required] string parentDomainKey, [FromQuery][Required] string maxDate)
     {
-        if(parentDomainKey.IsNullOrEmpty())
+        if (parentDomainKey.IsNullOrEmpty())
             throw new ArgumentNullException(nameof(parentDomainKey));
 
         //using (AuthLogic.Disable())
@@ -55,12 +56,43 @@ public class StatusReportController : ControllerBase
     [HttpPost("api/statusReport/exportToExcel")]
     public FileStreamResult ExportToExcel([FromBody, Required] Lite<StatusReportEntity> statusReport)
     {
-        byte[] binaryFile = StatusReportExcelLogicHelpers.CreateExcel(statusReport);
-
         var sr = statusReport.Retrieve();
+        byte[] binaryFile = StatusReportExcelLogicHelpers.CreateExcel(sr);
         var fileName = $"{sr.Domain} {typeof(StatusReportEntity).NiceName()} {sr.ReportDate:yyyyMMdd}.xlsx";
-
         return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
+    }
+
+    [HttpPost("api/statusReport/exportToExcelZip")]
+    public FileStreamResult ExportToExcelZip([FromBody, Required] List<Lite<StatusReportEntity>> statusReports)
+    {
+        if (statusReports == null || statusReports.Count == 0)
+            throw new ValidationException(ValidationMessage._0IsNotSet.NiceToString(typeof(StatusReportEntity).NicePluralName()));
+
+        var ms = new MemoryStream();
+        using (var archive = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var srLite in statusReports.Distinct().ToList())
+            {
+                var sr = srLite.Retrieve();
+                byte[] excel = StatusReportExcelLogicHelpers.CreateExcel(sr);
+
+                var entryName = $"{sr.Domain} {typeof(StatusReportEntity).NiceName()} {sr.ReportDate:yyyyMMdd}.xlsx"
+                    .Replace("/", "-")
+                    .Replace("\\", "-")
+                    .Replace(":", "-");
+
+                var entry = archive.CreateEntry(entryName, CompressionLevel.Fastest);
+                using (var entryStream = entry.Open())
+                {
+                    entryStream.Write(excel, 0, excel.Length);
+                }
+            }
+        }
+
+        ms.Position = 0;
+
+        var zipName = $"{typeof(StatusReportEntity).NicePluralName()} {Clock.Now:yyyyMMdd_HHmm}.zip";
+        return MimeMapping.GetFileStreamResult(ms, zipName);
     }
 }
 

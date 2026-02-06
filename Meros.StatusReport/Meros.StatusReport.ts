@@ -220,6 +220,7 @@ export namespace StatusReportOperation {
   export const GenerateFile : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.GenerateFile");
   export const SendEmail : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.SendEmail");
   export const AddStatusReport : Operations.ExecuteSymbol<Protocol.MeetingProtocolEntity> = registerSymbol("Operation", "StatusReportOperation.AddStatusReport");
+  export const ExportToExcel : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.ExportToExcel");
   export const Delete : Operations.DeleteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Delete");
 }
 

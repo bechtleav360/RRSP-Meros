@@ -84,7 +84,7 @@ public static class StatusReportOperation
     public static readonly ExecuteSymbol<StatusReportEntity> GenerateFile;
     public static readonly ExecuteSymbol<StatusReportEntity> SendEmail;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> AddStatusReport;
-
+    public static readonly ExecuteSymbol<StatusReportEntity> ExportToExcel;
     public static readonly DeleteSymbol<StatusReportEntity> Delete;
 }
 

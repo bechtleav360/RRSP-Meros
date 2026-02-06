@@ -15,13 +15,13 @@ namespace Meros.StatusReport;
 
 static class StatusReportExcelLogicHelpers
 {
-    public static byte[] CreateExcel(Lite<StatusReportEntity> srLite)
+    public static byte[] CreateExcel(StatusReportEntity sr)
     {
         ExcelPermission.PlainExcel.AssertAuthorized();
 
+        sr.Execute(StatusReportOperation.Save);
         using (MemoryStream stream = new MemoryStream())
         {
-            var sr = srLite.Retrieve();
             using (SpreadsheetDocument document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
             {
                 WorkbookPart workbookPart = document.AddWorkbookPart();

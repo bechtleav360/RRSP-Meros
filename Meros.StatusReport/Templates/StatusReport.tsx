@@ -71,19 +71,6 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
             <label className="fw-semibold" htmlFor={"viewModeSelector"}>{StatusReportMessage.Full.niceToString()}</label>
           </div>
         </div>
-        <div className="col-sm-2 ">
-          {!ctx.value.isNew && (
-            <button
-              className="btn btn-sm btn-outline-secondary"
-              onClick={e => {
-                e.preventDefault();
-                StatusReportClient.API.exportToExcel(toLite(ctx.value));
-              }}
-            >
-              <FontAwesomeIcon icon="file-excel" className='me-1' />{StatusReportMessage.ExportToExcel.niceToString()}
-            </button>
-          )}
-        </div>
         <div className="col-sm-2 text-start">
           <PreviousProjectStatusReport psr={ctx.value} hasCustomer={hasCustomer ?? false} />
         </div>
