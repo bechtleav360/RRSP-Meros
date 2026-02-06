@@ -44,14 +44,6 @@ public class ChangeRequestEntity : Entity, IProjectScope
     public decimal? ExactCost { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
-    public string? AffectedComponentsOrSystems { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
-    public string? AffectedThirdPartySystems { get; set; }
-
-    public DateOnly? PlannedReleaseDate { get; set; }
-
-    [StringLengthValidator(MultiLine = true)]
     public string? ImplementationRisks { get; set; }
 
     [StringLengthValidator(MultiLine = true)]

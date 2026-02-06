@@ -369,6 +369,9 @@ public enum TaskMessage
     [Description("This rule will apply to new WorkLogs from {0} ({1})")]
     ThisRuleWillApplyToNewWorkLogsFrom01,
     InheritedLabelsWithoutType,
+    RelatedTasks,
+    CreateRelatedTasks,
+    LinkRelatedTaks,
    
 
     MoveTo,

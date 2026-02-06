@@ -47,12 +47,12 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
           <FormGroup ctx={ctx4} label="Index"
             helpText={ctx.value.previous && <EntityLink lite={ctx.value.previous}>{ctx.niceName(a => a.previous)}</EntityLink>}>
             {() => <div className="row">
-              <div className="col-sm-6">
+              <div className="col-sm-12">
                 <AutoLine ctx={ctx4.subCtx(w => w.agendaIndex)} readOnly formGroupStyle="SrOnly" />
               </div>
-              <div className="col-sm-6">
-                <AutoLine ctx={ctx4.subCtx(w => w.subIndex)} readOnly formGroupStyle="SrOnly" />
-              </div>
+              {/*<div className="col-sm-6">*/}
+              {/*  <AutoLine ctx={ctx4.subCtx(w => w.subIndex)} readOnly formGroupStyle="SrOnly" />*/}
+              {/*</div>*/}
             </div>}
           </FormGroup>
         </div>
@@ -146,14 +146,14 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
           }} />
           <Followers pp={ctx.value} />
         </div>
-        <div className="col-sm-3">
-          <AutoLine ctx={ctx4.subCtx(w => w.deadline)} mandatory={ctx4.value.type?.requiresDate ? "warning" : undefined} />
-        </div>
+        {/*<div className="col-sm-3">*/}
+        {/*  <AutoLine ctx={ctx4.subCtx(w => w.deadline)} mandatory={ctx4.value.type?.requiresDate ? "warning" : undefined} />*/}
+        {/*</div>*/}
 
-        <div className="col-sm-3">
-          <AutoLine ctx={ctx4.subCtx(w => w.doneOn)} readOnly={!isDone} />
-          {ctx.value.meetingProtocol && <CheckboxLine ctx={ctx4.subCtx(w => w.print)} inlineCheckbox />}
-        </div>
+        {/*<div className="col-sm-3">*/}
+        {/*  <AutoLine ctx={ctx4.subCtx(w => w.doneOn)} readOnly={!isDone} />*/}
+        {/*  {ctx.value.meetingProtocol && <CheckboxLine ctx={ctx4.subCtx(w => w.print)} inlineCheckbox />}*/}
+        {/*</div>*/}
       </div>
 
     </div>

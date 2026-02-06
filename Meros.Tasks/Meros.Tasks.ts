@@ -432,6 +432,9 @@ export namespace TaskMessage {
   export const ThisRuleWillApplyToNewWorkLogs: MessageKey = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogs");
   export const ThisRuleWillApplyToNewWorkLogsFrom01: MessageKey = new MessageKey("TaskMessage", "ThisRuleWillApplyToNewWorkLogsFrom01");
   export const InheritedLabelsWithoutType: MessageKey = new MessageKey("TaskMessage", "InheritedLabelsWithoutType");
+  export const RelatedTasks: MessageKey = new MessageKey("TaskMessage", "RelatedTasks");
+  export const CreateRelatedTasks: MessageKey = new MessageKey("TaskMessage", "CreateRelatedTasks");
+  export const LinkRelatedTaks: MessageKey = new MessageKey("TaskMessage", "LinkRelatedTaks");
   export const MoveTo: MessageKey = new MessageKey("TaskMessage", "MoveTo");
   export const Label: MessageKey = new MessageKey("TaskMessage", "Label");
   export const InheritedLabel: MessageKey = new MessageKey("TaskMessage", "InheritedLabel");

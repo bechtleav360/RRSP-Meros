@@ -310,6 +310,8 @@
     <Member Name="Title" Description="Aufgabenbezeichnung" />
   </Type>
   <Type Name="TaskMessage">
+    <Member Name="_0Days" Description="{0} Tage" />
+    <Member Name="_0Weeks1Days" Description="{0} Wochen {1} Tage" />
     <Member Name="AddComment" Description="Kommentar hinzufügen" />
     <Member Name="AncestorsBillableLabels" Description="Vorfahren Billable Label" />
     <Member Name="AncestorTasks" Description="Vorfahren Aufgaben" />
@@ -324,6 +326,7 @@
     <Member Name="Column0ArchivesTasksAsDiscarded" Description="Spalte {0} archiviert Aufgaben als verworfen" />
     <Member Name="Column0ArchivesTasksAsDone" Description="Spalte {0} archiviert Aufgaben als erledigt" />
     <Member Name="Create" Description="Erstellen" />
+    <Member Name="CreateRelatedTasks" Description="Verknüpfte Aufgaben erstellen" />
     <Member Name="CreateTask" Description="Aufgabe erstellen..." />
     <Member Name="DescendantTasks" Description="Descendant Aufgaben" />
     <Member Name="DoYouStillWantToRemoveTheLabel" Description="Möchten Sie das Label trotzdem entfernen?" />
@@ -336,17 +339,20 @@
     <Member Name="IsActive" Description="Ist aktiv" />
     <Member Name="Label" Description="Label" />
     <Member Name="LabelInUse" Description="Label verwendet" />
+    <Member Name="LinkRelatedTaks" Description="Vorhandene Aufgaben verknüpfen" />
     <Member Name="Migrate" Description="Migrieren..." />
     <Member Name="MoveTo" Description="Verschieben nach" />
     <Member Name="OnlyActive" Description="Nur aktive" />
     <Member Name="OnlyApplicable" Description="Nur anwendbar" />
     <Member Name="OnlyFrom0" Description="Nur aus {0}" />
+    <Member Name="Overdue" Description="Überfällig" />
     <Member Name="ParentTask" Description="Übergeordnete Aufgabe" />
     <Member Name="PleaseSelectALabelForTask0" Description="Bitte wählen Sie das neue Label für Aufgabe {0}:" />
     <Member Name="PleaseSelectTheProjectForTheNewTask" Description="Bitte wählen Sie das Projekt für die neue Aufgabe aus" />
     <Member Name="Project0HasNoLabelsWithTypeBillable" Description="Project {0} hat kein Labels mit dem Typ Fakturierbar" />
     <Member Name="ProjectForNewTask" Description="Projekt für neue Aufgabe" />
     <Member Name="RecalculateBillableForAllSelectedWorkLogs" Description="Neuberechnung der abrechenbaren Kosten für alle ausgewählten Arbeitsprotokolle" />
+    <Member Name="RelatedTasks" Description="Verknüpfte Aufgaben" />
     <Member Name="Relationships" Description="Verknüpfungen" />
     <Member Name="SelectNewBillableLabel" Description="Neues Billable Label auswählen" />
     <Member Name="Synchronizing0WithTFS" Description="Synchronisiert {0} mit TFS" />

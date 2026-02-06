@@ -82,7 +82,7 @@
     <Member Name="EstimatedEffortComment" Description="Geschätzter Aufwand Kommentar" />
     <Member Name="EvaluationCriteriaValues" Description="Werte der Bewertungskriterien" />
     <Member Name="EvaluationDimensionScores" Description="Noten für die Bewertungsdimensionen" />
-    <Member Name="FromDomain" Description="Von Domäne" />
+    <Member Name="FromDomain" Description="Anfragende Domäne" />
     <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="Initiator" Description="Initiator" />
     <Member Name="IsActive" Description="Ist aktiv" />

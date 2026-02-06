@@ -69,8 +69,8 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ParticipantEmbedded" Description="Teilnehmer">
-    <Member Name="Member" Description="Mitglied" />
-    <Member Name="Position" Description="Position" />
+    <Member Name="Member" Description="Besprechungsteilnehmer" />
+    <Member Name="Position" Description="Projektrolle" />
     <Member Name="State" Description="Status" />
   </Type>
   <Type Name="ParticupantState" Description="Particupantstatus">
@@ -213,7 +213,7 @@
     <Member Name="ChainId" Description="Ketten-ID" />
     <Member Name="Confluence" Description="Confluence" />
     <Member Name="CreatedBy" Description="Erstellt von" />
-    <Member Name="Date" Description="Datum" />
+    <Member Name="Date" Description="Erfassungsdatum" />
     <Member Name="Deadline" Description="Erledigen bis" />
     <Member Name="Decision" Description="Entscheidung" />
     <Member Name="Description" Description="Beschreibung" />
@@ -221,9 +221,9 @@
     <Member Name="DoneOn" Description="Erledigt am" />
     <Member Name="FileLocationLink" Description="Link zum Dateispeicherort" />
     <Member Name="IsAll" Description="Ist alles" />
-    <Member Name="IsPrivate" Description="Ist privat" />
+    <Member Name="IsPrivate" Description="Nur für Teilnehmer sichtbar" />
     <Member Name="MeetingProtocol" Description="Besprechungsprotokoll" />
-    <Member Name="MeetingType" Description="Besprechungstyp" />
+    <Member Name="MeetingType" Description="Typ" />
     <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Print" Description="Drucken" />
