@@ -11,6 +11,20 @@ using System.Text;
 namespace Meros.PlanningProject.TaskManagement;
 public static class TaskManagementLogic
 {
+    static readonly TimeOnly EndOfDayTime = new(23, 59);
+
+    static DateTime? DueDateAtUserEndOfDay(DateOnly? date)
+    {
+        if (date == null)
+            return null;
+
+        // Interpret deadline end-of-day in the current user's time zone, then convert to UTC for storage
+        var userZone = TimeZoneInfo.Local;
+        var local = date.Value.ToDateTime(EndOfDayTime, DateTimeKind.Local);
+        var utc = TimeZoneInfo.ConvertTimeToUtc(local, userZone);
+        return DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+    }
+
     [AutoExpressionField]
     public static TaskEntity? ChainTask(this ProtocolPointEntity e) =>
         As.Expression(() => Database.Query<ProtocolPointEntity>().Where(pp => pp.ChainId.Equals(e.ChainId) && pp.Task() != null)
@@ -37,7 +51,7 @@ public static class TaskManagementLogic
                             e.MeetingProtocol != null ? 
                                 (Lite<UserEntity>)e.MeetingProtocol.Retrieve().OperationLogs().First().User : 
                                     (Lite<UserEntity>?)null;
-                    e.CreateTask(domain: e.Domain, title: title, description: e.Description, assignedTo: assignedTo, dueDate: e.Deadline?.ToDateTime(TimeOnly.Parse("23:59"), DateTimeKind.Local).ToUniversalTime(),
+                    e.CreateTask(domain: e.Domain, title: title, description: e.Description, assignedTo: assignedTo, dueDate: DueDateAtUserEndOfDay(e.Deadline),
                         state: state);
 
                     return;
