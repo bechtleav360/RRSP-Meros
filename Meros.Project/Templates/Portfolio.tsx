@@ -5,6 +5,7 @@ import { addAdditionalTabs } from "@framework/Frames/WidgetEmbedded";
 import { SearchControl, SearchValue } from "@framework/Search";
 import { useForceUpdate } from "@framework/Hooks";
 import { PortfolioEntity, PortfolioMessage, PortfolioType } from "../Meros.Project";
+import { DomainManager } from "./Project";
 
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -47,7 +48,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               }} />}
             </div>
             <div className="col-sm-2">
-              <AutoLine ctx={ctx.subCtx(a => a.responsible)} />
+              {!ctx.value.isNew && <DomainManager ctx={ctx.subCtx(p => p.responsible)} domain={ctx.value} />}
             </div>
           </div>
 
