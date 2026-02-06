@@ -408,6 +408,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
         {
             FromStates = { InitiationRequestState.Approved, InitiationRequestState.EvaluationFinished },
             ToStates = { InitiationRequestState.InEvaluation},
+            CanExecute = e => e.IsLast ? null : InitiationRequestMessage._0AlreadyHasActiveInitiationRequest.NiceToString(e.ToString()),
             CanBeModified = true,
             Execute = (e, _) =>
             {

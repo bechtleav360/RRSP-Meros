@@ -95,7 +95,7 @@ export default function StakeholderManagementPage(): React.JSX.Element {
         { token: StakeholderEntity.token(a => a.domain), value: model.domain },
         { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
         { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
-        { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },
+        { token: StakeholderEntity.token(a => a.entity.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },
       ]
     }}
       initialValue={stakeholders?.filter(s => s.degreeOfAffectedness == cc.affectedness && s.degreeOfInfluenceOrPower == cc.influence && s.typeOfAffectedness == (isNegative ? "Negative" : "Positive")).length ?? 0}

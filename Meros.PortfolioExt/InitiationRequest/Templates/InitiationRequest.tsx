@@ -115,12 +115,12 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       { token: StakeholderEntity.token(a => a.domain), value: ctx.value.fromDomain },
       { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), operation: "DistinctTo" },
       { token: StakeholderEntity.token(a => a.degreeOfAffectedness), operation: "DistinctTo" },
-      { token: StakeholderEntity.token(a => a.typeOfAffectedness), operation: "DistinctTo" },
+      { token: StakeholderEntity.token(a => a.entity.typeOfAffectedness), operation: "DistinctTo" },
     ]
   }, {
     degreeOfInfluence: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower),
     degreeOfAffectedness: StakeholderEntity.token(a => a.degreeOfAffectedness),
-    typeOfAffectedness: StakeholderEntity.token(a => a.typeOfAffectedness),
+    typeOfAffectedness: StakeholderEntity.token(a => a.entity.typeOfAffectedness),
     count: StakeholderEntity.token().count(),
   }).then(list => list.groupToMap(a => `${a.typeOfAffectedness}-${a.degreeOfInfluence}-${a.typeOfAffectedness}`, a => a.count)), [ctx.value.isNew, stakeholderVersion]);
 
@@ -161,7 +161,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           { token: StakeholderEntity.token(a => a.domain), value: ctx.value },
           { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
           { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
-          { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: typeOfAffectedness },
+          { token: StakeholderEntity.token(a => a.entity.typeOfAffectedness), value: typeOfAffectedness },
         ]
       });
 
