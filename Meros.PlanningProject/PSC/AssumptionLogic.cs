@@ -53,10 +53,11 @@ public static class AssumptionLogic
                 {
                     e.HandleSave();
 
-                    if (e.IsRisk && e.AssumptionRisk() == null)
+                    if (e.IsRisk && (e.IsNew || e.AssumptionRisk() == null))
                     {
                         e.Save();
-                        var customer = ((Lite<ProjectEntity>)e.Domain).RetrieveFromCache().Customers().Select(c => c.ToLite()).FirstOrDefault();
+                        var customer = (PropertyRoute.Construct((RiskEntity r) => r.Customer).GetImplementations().Types.Count() > 0) ?
+                            ((Lite<ProjectEntity>)e.Domain).RetrieveFromCache().Customers().Select(c => c.ToLite()).FirstOrDefault() : null;
                         using (OperationLogic.AllowSave<RiskEntity>())
                         {
                             var risk = new RiskEntity
