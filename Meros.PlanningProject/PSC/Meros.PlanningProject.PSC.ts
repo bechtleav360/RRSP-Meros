@@ -111,9 +111,6 @@ export interface ChangeRequestEntity extends Entities.Entity, IProjectScope {
   status: ChangeRequestStatus;
   costEstimate: EstimationSizeEntity | null;
   exactCost: number | null;
-  affectedComponentsOrSystems: string | null;
-  affectedThirdPartySystems: string | null;
-  plannedReleaseDate: string /*DateOnly*/ | null;
   implementationRisks: string | null;
   nonImplementationRisks: string | null;
   generatedFile: Files.FilePathEmbedded | null;

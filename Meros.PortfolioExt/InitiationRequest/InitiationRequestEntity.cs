@@ -182,6 +182,7 @@ public enum InitiationRequestMessage
     InvalidValue0InProperty1,
     [Description("'{0}' already has active initiation requests")]
     _0AlreadyHasActiveInitiationRequest,
+    SpecifyThePortfolioOrProgrammInWhichYourProjectShouldBeIncluded,
 }
 
 public enum EvaluationValue

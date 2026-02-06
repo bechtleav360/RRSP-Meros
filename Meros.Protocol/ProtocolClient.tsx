@@ -354,6 +354,7 @@ export namespace ProtocolClient {
       filterOptions: [{ token: MeetingTypeEntity.token(a => a.forProtocolPoint), value: false }]
     })
       .then(types => SelectorModal.chooseLite(MeetingTypeEntity, types, {
+        title: ProtocolMessage.MeetingTypeSelector.niceToString(),
         buttonDisplay: lite => <span>{getToString(lite)} <SearchValue findOptions={{
           queryName: MeetingProtocolEntity,
           filterOptions: [

@@ -213,45 +213,45 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
           </div>} />}
         </Tab>
 
-        <Tab eventKey="measures" title={RiskMessage.PlanningOfMeasures.niceToString()}>
-          <div className="row">
-            <div className="col-sm-6">
-              <EntityDetail ctx={ctx.subCtx(b => b.preventive)} onChange={() => {
-                if (!ctx.value.corrective) {
-                  ctx.value.selectedMeasure = ctx.value.preventive ? 'Preventive' : null;
-                  ctx.value.modified = true;
-                }
-                forceUpdate();
-              }}
-                getComponent={ectx => <RiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={true} />}
-              />
-              {ctx.value.preventive && <ReadOnlyNumber
-                label={RiskMessage.PreventiveMeasureCost.niceToString()}
-                value={ctx.value.preventive.costsInPD && projectDetail?.averageDailyRate ? ctx.value.preventive.costsInPD * projectDetail?.averageDailyRate : 0}
-                format="currency"
-                unit="€"
-              />}
-            </div>
-            <div className="col-sm-6">
-              <EntityDetail ctx={ctx.subCtx(b => b.corrective)} onChange={() => {
-                if (!ctx.value.preventive) {
-                  ctx.value.selectedMeasure = ctx.value.corrective ? 'Corrective' : null;
-                  ctx.value.modified = true;
-                }
-                forceUpdate();
-              }}
-                getComponent={ectx => <RiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={false} />}
-              />
-              {ctx.value.corrective && <ReadOnlyNumber
-                label={RiskMessage.PreventiveMeasureCost.niceToString()}
-                value={ctx.value.corrective.costsInPD && projectDetail?.averageDailyRate ? ctx.value.corrective.costsInPD * projectDetail?.averageDailyRate : 0}
-                format="currency"
-                unit="€"
-              />}
-            </div>
-          </div>
-          <AutoLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly={!ctx.value.preventive && !ctx.value.corrective} onChange={forceUpdate} />
-        </Tab>
+        {/*<Tab eventKey="measures" title={RiskMessage.PlanningOfMeasures.niceToString()}>*/}
+        {/*  <div className="row">*/}
+        {/*    <div className="col-sm-6">*/}
+        {/*      <EntityDetail ctx={ctx.subCtx(b => b.preventive)} onChange={() => {*/}
+        {/*        if (!ctx.value.corrective) {*/}
+        {/*          ctx.value.selectedMeasure = ctx.value.preventive ? 'Preventive' : null;*/}
+        {/*          ctx.value.modified = true;*/}
+        {/*        }*/}
+        {/*        forceUpdate();*/}
+        {/*      }}*/}
+        {/*        getComponent={ectx => <RiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={true} />}*/}
+        {/*      />*/}
+        {/*      {ctx.value.preventive && <ReadOnlyNumber*/}
+        {/*        label={RiskMessage.PreventiveMeasureCost.niceToString()}*/}
+        {/*        value={ctx.value.preventive.costsInPD && projectDetail?.averageDailyRate ? ctx.value.preventive.costsInPD * projectDetail?.averageDailyRate : 0}*/}
+        {/*        format="currency"*/}
+        {/*        unit="€"*/}
+        {/*      />}*/}
+        {/*    </div>*/}
+        {/*    <div className="col-sm-6">*/}
+        {/*      <EntityDetail ctx={ctx.subCtx(b => b.corrective)} onChange={() => {*/}
+        {/*        if (!ctx.value.preventive) {*/}
+        {/*          ctx.value.selectedMeasure = ctx.value.corrective ? 'Corrective' : null;*/}
+        {/*          ctx.value.modified = true;*/}
+        {/*        }*/}
+        {/*        forceUpdate();*/}
+        {/*      }}*/}
+        {/*        getComponent={ectx => <RiskMeasure ctx={ectx} riskCtx={ctx} overallValue={projectDetail?.overallValue ?? 0} isPreventive={false} />}*/}
+        {/*      />*/}
+        {/*      {ctx.value.corrective && <ReadOnlyNumber*/}
+        {/*        label={RiskMessage.PreventiveMeasureCost.niceToString()}*/}
+        {/*        value={ctx.value.corrective.costsInPD && projectDetail?.averageDailyRate ? ctx.value.corrective.costsInPD * projectDetail?.averageDailyRate : 0}*/}
+        {/*        format="currency"*/}
+        {/*        unit="€"*/}
+        {/*      />}*/}
+        {/*    </div>*/}
+        {/*  </div>*/}
+        {/*  <AutoLine ctx={ctx.subCtx(b => b.selectedMeasure)} readOnly={!ctx.value.preventive && !ctx.value.corrective} onChange={forceUpdate} />*/}
+        {/*</Tab>*/}
 
         {!ctx.value.isNew && (ctx.value.preventive || ctx.value.corrective) && ctx.value.selectedMeasure && < Tab eventKey="riskRegister" title={RiskMessage.MeasureEvaluation.niceToString()}>
           <div className="row">

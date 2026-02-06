@@ -598,9 +598,6 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity 
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Status).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell($"{ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.ExactCost).NiceName()} ({ProjectMessage.PD.NiceToString()})", CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.Summary).NiceName(), CellValues.String, 2),
-            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.AffectedComponentsOrSystems).NiceName(), CellValues.String, 2),
-            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.AffectedThirdPartySystems).NiceName(), CellValues.String, 2),
-            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.PlannedReleaseDate).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.ImplementationRisks).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity cr) => cr.NonImplementationRisks).NiceName(), CellValues.String, 2),
         ];
@@ -623,9 +620,6 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity 
                 ExcelHelpers.ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Cost, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Summary ?? ""), CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.AffectedComponentsOrSystems ?? ""), CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.AffectedThirdPartySystems ?? ""), CellValues.String, 5),
-                ExcelHelpers.ConstructCell(node.PlannedReleaseDate?.ToShortDateString() ?? "", CellValues.String, 1),
                 ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.ImplementationRisks?? ""), CellValues.String, 5),
                 ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.NonImplementationRisks?? ""), CellValues.String, 5),
                 ];
