@@ -27,7 +27,7 @@ import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros
 export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
-  const hasCustomer = StatusReportEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatusReportEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0;
+  const hasCustomer = StatusReportEntity.tryPropertyRoute(a => a.customer) != null && getTypeInfos(StatusReportEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0;
   const [isFull, setIsFull] = React.useState(false);
 
   var responsibles = useAPI(() => ProjectEntity.isLite(ctx.value.domain) ? getResponsibles(ctx.value.domain) : Promise.resolve(null), []);
@@ -70,19 +70,6 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
             </div>
             <label className="fw-semibold" htmlFor={"viewModeSelector"}>{StatusReportMessage.Full.niceToString()}</label>
           </div>
-        </div>
-        <div className="col-sm-2 ">
-          {!ctx.value.isNew && (
-            <button
-              className="btn btn-sm btn-outline-secondary"
-              onClick={e => {
-                e.preventDefault();
-                StatusReportClient.API.exportToExcel(toLite(ctx.value));
-              }}
-            >
-              <FontAwesomeIcon icon="file-excel" className='me-1' />{StatusReportMessage.ExportToExcel.niceToString()}
-            </button>
-          )}
         </div>
         <div className="col-sm-2 text-start">
           <PreviousProjectStatusReport psr={ctx.value} hasCustomer={hasCustomer ?? false} />

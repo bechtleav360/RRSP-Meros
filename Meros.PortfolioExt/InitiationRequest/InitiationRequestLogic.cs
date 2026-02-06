@@ -404,6 +404,18 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
             },
         }.Register();
 
+        new Execute(InitiationRequestOperation.ReopenEvaluation)
+        {
+            FromStates = { InitiationRequestState.Approved, InitiationRequestState.EvaluationFinished },
+            ToStates = { InitiationRequestState.InEvaluation},
+            CanExecute = e => e.IsLast ? null : InitiationRequestMessage._0AlreadyHasActiveInitiationRequest.NiceToString(e.ToString()),
+            CanBeModified = true,
+            Execute = (e, _) =>
+            {
+                e.State = InitiationRequestState.InEvaluation;
+            },
+        }.Register();
+
         new Execute(InitiationRequestOperation.Approve)
         {
             FromStates = { InitiationRequestState.EvaluationFinished},

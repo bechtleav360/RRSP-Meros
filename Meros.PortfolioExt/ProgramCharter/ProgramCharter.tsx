@@ -81,7 +81,7 @@ export default function ProgramCharter(p: { ctx: TypeContext<ProgramCharterEntit
                   { token: StakeholderEntity.token(s => s.name) },
                   { token: StakeholderEntity.token(s => s.role) },
                   { token: StakeholderEntity.token(s => s.degreeOfAffectedness) },
-                  { token: StakeholderEntity.token(s => s.typeOfAffectedness) },
+                  { token: StakeholderEntity.token(s => s.entity.typeOfAffectedness) },
                 ]
             }}
           />

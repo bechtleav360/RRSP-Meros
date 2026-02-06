@@ -7,6 +7,7 @@
   </Type>
   <Type Name="DomainResponsibilityEntity" Description="Domänenverantwortung" PluralDescription="Domänenverantwortlichkeiten">
     <Member Name="Description" Description="Beschreibung" />
+    <Member Name="DisplayAsOwner" Description="Anzeigen als Eigentümer" />
     <Member Name="DomainLevel" Description="Domain-Ebene" />
     <Member Name="DutyDescription" Description="Dienstbeschreibung" />
     <Member Name="IconName" Description="Symbolname" />

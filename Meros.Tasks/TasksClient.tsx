@@ -39,6 +39,24 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 export namespace TasksClient {
   
   export const defaultGray = "rgb(248, 249, 250)";
+
+  function getDueDateRemainingText(dueDateIso: string): string {
+    const due = DateTime.fromISO(dueDateIso).startOf("day");
+    const today = DateTime.local().startOf("day");
+
+    const days = Math.floor(due.diff(today, "days").days);
+
+    if (days < 0)
+      return TaskMessage.Overdue.niceToString();
+
+    if (days < 7)
+      return TaskMessage._0Days.niceToString(days);
+
+    const weeks = Math.floor(days / 7);
+    const remainingDays = days % 7;
+
+    return TaskMessage._0Weeks1Days.niceToString(weeks, remainingDays);
+  }
   
   export function start(options: { routes: RouteObject[] }): void {
 
@@ -502,7 +520,7 @@ export namespace TasksClient {
         Boolean(ti.dueDate) &&
         <li className={dueDateStateClass(ti.dueDateState)}
           title={TaskEntity.nicePropertyName(t => t.dueDate) + " " + DateTime.fromISO(ti.dueDate!).toFormat("DDD") + (ti.dueDateState ? (" (" + DueDateState.niceToString(ti.dueDateState) + ")") : "")} >
-          <FontAwesomeIcon aria-hidden={true} icon="clock" /> <span>&nbsp;{DateTime.fromISO(ti.dueDate!).toRelativeCalendar()}</span>
+          <FontAwesomeIcon aria-hidden={true} icon="clock" /> <span>&nbsp;{getDueDateRemainingText(ti.dueDate!)}</span>
         </li >
       ,
       ti =>

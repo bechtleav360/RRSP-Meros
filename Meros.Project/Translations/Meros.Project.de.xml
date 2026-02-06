@@ -567,6 +567,7 @@
     <Member Name="From" Description="Von" />
     <Member Name="IncorrectPassword" Description="Falsches Passwort" />
     <Member Name="InvolvedUsers" Description="Beteiligte Benutzer" />
+    <Member Name="IsNotAMember" Description="Ist kein Mitglied" />
     <Member Name="MeetingProtocols" Description="Besprechungsprotokoll" />
     <Member Name="Members" Description="Mitglieder" />
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
@@ -611,6 +612,7 @@
     <Member Name="UnableToMigrateTask0BecauseWAsCreatedFrom1" Description="Aufgabe '{0}' kann nicht migriert werden, da sie von '{1}' erstellt wurde" />
     <Member Name="UnlockEncryptedContent" Description="Verschlüsselte Inhalte entsperren" />
     <Member Name="UnSelectAll" Description="Auswahl aufheben" />
+    <Member Name="User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember" Description="Der Benutzer {0} ist noch nicht Mitglied in diesem {1}. Bitte fügen Sie ihn zusätzlich als Mitglied hinzu." />
     <Member Name="UsersWithProtocolAccess" Description="Benutzer mit Protokollzugriff" />
     <Member Name="UsersWithProtocolAccessWrite" Description="Benutzer mit Protokollzugriff schreiben" />
     <Member Name="Working" Description="Arbeiten" />

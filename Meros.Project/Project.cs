@@ -211,6 +211,9 @@ public enum ProjectMessage
     [Description("Unable to migrate task '{0}' because was created from '{1}'")]
     UnableToMigrateTask0BecauseWAsCreatedFrom1,
     Systemrole,
+    [Description("User {0} is not a member of this {1} yet. Please add him as a member.")]
+    User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember,
+    IsNotAMember
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

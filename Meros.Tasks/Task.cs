@@ -394,6 +394,13 @@ public enum TaskMessage
 
     Basic,
     Extra,
+    Overdue,
+
+    [Description("{0} days")]
+    _0Days,
+
+    [Description("{0} weeks {1} days")]
+    _0Weeks1Days,
 }
 
 public enum NotificationType

@@ -201,6 +201,7 @@
     <Member Name="TotalMeasuredChanceValue" Description="Gesamter gemessener Zufallswert" />
     <Member Name="TotalMeasuredRiskValue" Description="Gemessener Gesamtrisikowert" />
     <Member Name="TotalRiskValue" Description="Gesamter Risikowert" />
+    <Member Name="YouAreNotAMemberOfThisDomain" Description="Sie sind kein Mitglied dieser Domain" />
   </Type>
   <Type Name="RiskOperation">
     <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />

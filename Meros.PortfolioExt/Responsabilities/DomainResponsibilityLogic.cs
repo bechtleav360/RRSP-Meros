@@ -18,7 +18,7 @@ public static class DomainResponsibilityLogic
         sb.Include<DomainResponsibilityEntity>()
             .WithSave(DomainResponsibilityOperation.Save)
             .WithDelete(DomainResponsibilityOperation.Delete)
-            .WithUniqueIndex(d => new {d.Level, d.DisplayAsOwner}, d => d.DisplayAsOwner)
+            .WithUniqueIndex(d => new {d.DomainLevel, d.DisplayAsOwner}, d => d.DisplayAsOwner == true)
             .WithQuery(() => e => new
             {
                 Entity = e,
