@@ -24,6 +24,7 @@ import './ProjectPlanner.css';
 import { ValidationMessage } from '@framework/Signum.Entities.Validation';
 import { filterOperations } from '@framework/FindOptions';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { Constructor } from '@framework/Constructor';
 
 type DraggedPosition = "Top" | "Bottom";
 type DraggedError = "Error" | "Ok";
@@ -57,6 +58,7 @@ export function ProjectPlannerRow(p: {
   wpInfoMap: Map<string | number, WPInfo> | null;
   viewMode: PlannerView;
   project: Lite<ProjectEntity>;
+  onReload: () => void
 }): React.JSX.Element {
   var node = p.node;
   const forceUpdate = useForceUpdate();
@@ -161,7 +163,7 @@ export function ProjectPlannerRow(p: {
       return;
 
     var model = WPMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
-    Operations.API.executeLite(toLite(dragged), ProjectWorkPackageOperation.Move, model);
+    Operations.API.executeLite(toLite(dragged), ProjectWorkPackageOperation.Move, model).then(() => p.onReload());
   }
 
   function draggingStyle(): React.CSSProperties | undefined {
@@ -172,6 +174,93 @@ export function ProjectPlannerRow(p: {
     var borderStyle = `8px solid ${over.error == 'Error' ? 'var(--bs-danger)' : 'lightgray'}`;
 
     return over.position == 'Top' ? { borderTop: borderStyle } : { borderBottom: borderStyle };
+  }
+
+  function isNodeVisible(ni: NodeInfo): boolean {
+    let par = ni.node.parent;
+    while (par != null) {
+      if (!p.expandedNodes.contains(Number(par.id)))
+        return false;
+      par = p.nodes.singleOrNull(n => is(n.node, par))?.node.parent ?? null;
+    }
+    return true;
+  }
+
+  function getNextVisibleNode(fromIndex: number): NodeInfo | undefined {
+    for (let i = fromIndex + 1; i < p.nodes.length; i++) {
+      const ni = p.nodes[i];
+      if (isNodeVisible(ni))
+        return ni;
+    }
+    return undefined;
+  }
+
+  function focusRowAndTitle(next: NodeInfo) {
+    p.onFocus(next.node);
+
+    const id = next.node.id;
+    if (id == null)
+      return;
+
+    requestAnimationFrame(() => {
+      const row = document.querySelector(`div.wp-row[data-psc-id='${id}']`) as HTMLElement | null;
+      if (!row)
+        return;
+
+      const input = row.querySelector("input:not([type='hidden']), textarea") as (HTMLInputElement | HTMLTextAreaElement | null);
+      if (!input)
+        return;
+
+      input.focus();
+      (input as HTMLInputElement).select?.();
+    });
+  }
+
+  async function createSibling(afterIndex: number): Promise<void> {
+    setDisableAutoFocus(true);
+    const newSibling = await Constructor.construct<ProjectWorkPackageEntity>(ProjectWorkPackageEntity, { projectPlan: node.projectPlan, parent: node.parent } as any);
+    if (!newSibling) {
+      setDisableAutoFocus(false);
+      return;
+    }
+
+    p.nodes.insertAt(afterIndex, { node: newSibling, source: toLite(node, node.isNew), level: nodeInfo.level, newMode: 'sibling', localIndex: afterIndex } as any);
+    p.onFocus(newSibling);
+    setDisableAutoFocus(false);
+  }
+
+  async function createChild(insertIndex: number): Promise<void> {
+    setDisableAutoFocus(true);
+    const child = await Constructor.construct<ProjectWorkPackageEntity>(ProjectWorkPackageEntity, { projectPlan: node.projectPlan, parent: toLite(node) } as any);
+    if (!child) {
+      setDisableAutoFocus(false);
+      return;
+    }
+
+    p.nodes.insertAt(insertIndex, { node: child, source: toLite(node), level: nodeInfo.level + 1, newMode: 'child', localIndex: insertIndex } as any);
+    p.onFocus(child);
+    setDisableAutoFocus(false);
+  }
+
+  function handleEnterNavigation(currentIndex: number, currentTarget?: HTMLElement, options?: { ctrlKey?: boolean }) {
+    currentTarget?.blur?.();
+
+    if (options?.ctrlKey && (!node.isNew || nodeInfo.source != null)) {
+      setIsClickInside(true);
+      void createSibling(currentIndex + 1);
+      return;
+    }
+
+    var nextVisible = getNextVisibleNode(currentIndex);
+    if (nextVisible) {
+      focusRowAndTitle(nextVisible);
+      return;
+    }
+
+    if (node.isNew && nodeInfo.newMode == null) {
+      p.onSaveAndRemoveLock(nodeInfo);
+      return;
+    }
   }
 
   return (
@@ -223,6 +312,14 @@ export function ProjectPlannerRow(p: {
           setDisableAutoFocus(true);
           p.onFocus(ctx.value);
         }}
+
+        onKeyDown={e => {
+          if (e.key == KeyNames.enter) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleEnterNavigation(index, e.currentTarget, { ctrlKey: e.ctrlKey });
+          }
+        }}
       >
         <div className={classes('d-flex align-items-center', p.isInfoExpanded ? 'col-sm-3' : 'col-sm-9')}>
           <LinkButton
@@ -256,7 +353,7 @@ export function ProjectPlannerRow(p: {
                     style: {
                       cursor: ctx.readOnly ? 'not-allowed' : undefined,
                       color: ctx.readOnly ? PLAN_TEXT_READONLY : undefined,
-                      border: 0,
+                      border: node.saving == 'error' ? '1px solid red' : 0,
                       backgroundColor: rowBG
                     },
                     onKeyDown: key => {
@@ -267,21 +364,20 @@ export function ProjectPlannerRow(p: {
                         p.nodes.remove(nodeInfo);
                         p.onFocus(sn.node);
                       }
-                      else if (key.ctrlKey && key.key == KeyNames.enter) {
+                      else if (key.key == KeyNames.enter) {
                         key.preventDefault();
                         key.stopPropagation();
-                        if (node.isNew && nodeInfo.newMode == null) {
-                          p.onSaveAndRemoveLock(nodeInfo);
-                        }
-                        else if (!node.isNew || nodeInfo.source != null) {
-                          var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
-                          p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node, node.isNew), level: nodeInfo.level, newMode: 'sibling' });
-                          p.onFocus(newSibling);
-                        }
+
+                        handleEnterNavigation(index, key.currentTarget as any, { ctrlKey: key.ctrlKey });
                       }
                     }
                   }} />
               </AutoFocus>
+              <span
+                data-wp-focus-target="true"
+                tabIndex={-1}
+                style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', outline: 'none' }}
+              />
               <span style={{ position: 'absolute', marginTop: -15 }}>{errorMsg(node, ctx.memberInfo(n => n.title))}</span>
             </div>
           </div>
@@ -463,22 +559,25 @@ export function ProjectPlannerRow(p: {
                   </LinkButton>
                 </div>
                 {node.milestone == null && <div className='ms-1 text-center'>
-                  <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={e => {
+                  <LinkButton className='' title={PSCMessage.AddChild.niceToString()} onClick={async e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsClickInside(true);
+
                     if (!isExpanded)
                       p.setExpanded(node);
-                    var child = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: toLite(node) } as any);
                     var lastChild = p.nodes.filter(n => is(n.node.parent, node)).orderBy(n => n.node.routeId).lastOrNull();
                     var newChildIndex = (lastChild ? p.nodes.indexOf(lastChild) : index) + 1;
-                    p.nodes.insertAt(newChildIndex, { node: child, source: toLite(node), level: nodeInfo.level + 1, newMode: 'child' });
-                    p.onFocus(child);
+                    await createChild(newChildIndex);
                   }}><FontAwesomeIcon aria-hidden={true} fontSize={buttonFontSize} icon={"diagram-subtask"} color='var(--bs-body-color)' />
                   </LinkButton>
                 </div>}
                 <div className='ms-1 text-center'>
-                  <LinkButton className='' title={PSCMessage.InsertSibling.niceToString()} onClick={e => {
-                    var newSibling = ProjectWorkPackageEntity.New({ projectPlan: node.projectPlan, parent: node.parent });
-                    p.nodes.insertAt(index + 1, { node: newSibling, source: toLite(node), level: nodeInfo.level, newMode: 'sibling' });
-                    p.onFocus(newSibling);
+                  <LinkButton className='' title={PSCMessage.InsertSibling.niceToString()} onClick={async e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsClickInside(true);
+                    await createSibling(index + 1);
                   }}><FontAwesomeIcon aria-hidden={true} fontSize={buttonFontSize} icon={"diagram-next"} color='var(--bs-body-color)' />
                   </LinkButton>
                 </div>

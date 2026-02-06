@@ -263,7 +263,8 @@ public enum RiskMessage
     ParentPortfolioNotFound,
     OpenRisks,
     [Description("Risk from protocol point: {0}")]
-    RiskFromProtocolPoint0
+    RiskFromProtocolPoint0,
+    YouAreNotAMemberOfThisDomain
 }
 
 public class RiskManagementEmbedded : EmbeddedEntity

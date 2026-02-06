@@ -1,8 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
-  <Type Name="DomainRoleStakeholderMixin">
-    <Member Name="Stakeholder" Description="Stakeholder" />
-  </Type>
   <Type Name="DomainStakeholderMixin">
     <Member Name="StakeholderStrategies" Description="Stakeholder-Strategien" />
   </Type>
@@ -39,13 +36,13 @@
     <Member Name="BehavioralStrategy" Description="Verhaltensstrategie" />
     <Member Name="ContactGroup" Description="Kontaktgruppe" />
     <Member Name="DegreeOfAffectedness" Description="Grad der Betroffenheit" />
-    <Member Name="DegreeOfInfluenceOrPower" Description="Grad des Einflusses / der Macht" />
+    <Member Name="DegreeOfInfluenceOrPower" Description="Grad des Einflusses" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="Email" Description="E-Mail" />
     <Member Name="Email2" Description="E-Mail2" />
     <Member Name="Expectations" Description="Erwartungshaltung" />
     <Member Name="ListeningReactiveMeasure" Description="Anhörend reaktive Maßnahme" />
-    <Member Name="Member" Description="Mitglied" />
+    <Member Name="Member" Description="Stakeholder" />
     <Member Name="Name" Description="Name" />
     <Member Name="PartnershipInclusionMeasure" Description="Partnerschaftliche Einbindungsmaßnahme" />
     <Member Name="Phone" Description="Telefon" />
@@ -53,10 +50,10 @@
     <Member Name="PreferredCommunicationType" Description="Bevorzugter Kommunikationstyp" />
     <Member Name="Responsible" Description="Verantwortlich" />
     <Member Name="RestrictiveListeningMeasure" Description="restriktiert anhörende Maßnahme" />
-    <Member Name="Role" Description="Rolle" />
+    <Member Name="Role" Description="Projektrolle" />
     <Member Name="TypeOfAffectedness" Description="Art der Betroffenheit" />
   </Type>
-  <Type Name="StakeholderLogEntity" Description="Stakeholder-Protokoll" PluralDescription="Stakeholder-Protokolle" Gender="n">
+  <Type Name="StakeholderLogEntity" Description="Stakeholdervermerk" PluralDescription="Stakeholdervermerke" Gender="m">
     <Member Name="Comment" Description="Kommentar" />
     <Member Name="Date" Description="Datum" />
     <Member Name="Stakeholder" Description="Stakeholder" />

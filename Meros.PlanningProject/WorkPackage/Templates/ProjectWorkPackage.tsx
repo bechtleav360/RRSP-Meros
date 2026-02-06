@@ -72,30 +72,6 @@ export default function ProjectWorkPackage(p: { ctx: TypeContext<ProjectWorkPack
             helpText={<AutoLine ctx={ctx.subCtx(wp => wp.waitingDuration, { formGroupStyle: 'LabelColumns', labelColumns: 6})} readOnly={hasChild ? true : undefined} />}
           />
           <AutoLine ctx={ctx.subCtx(wp => wp.endDate)} readOnly={hasChild ? true : undefined} />
-          
-          {/*<FormGroup ctx={ctx.subCtx(wp => wp.sprintNumber)} >*/}
-          {/*  {inputId =>*/}
-          {/*    <DropdownList*/}
-          {/*      id={inputId}*/}
-          {/*      className={classes(ctx.formControlClass)}*/}
-          {/*      data={sprints}*/}
-          {/*      dataKey={'id'}*/}
-          {/*      textField='name'*/}
-          {/*      defaultValue={ctx.value.sprintNumber ? sprints?.single(sp => sp.id == ctx.value.sprintNumber).name : undefined}*/}
-          {/*      onChange={value => {*/}
-          {/*        if (typeof value != 'string') {*/}
-          {/*          ctx.value.sprintNumber = value.id;*/}
-          {/*          ctx.value.modified = true;*/}
-          {/*          forceUpdate();*/}
-          {/*        }*/}
-          {/*      }}*/}
-          {/*    />}*/}
-          {/*</FormGroup>*/}
-          {/*<AutoLine ctx={ctx.subCtx(wp => wp.weekNumber)} onChange={e => {*/}
-          {/*  if (ctx.value.weekNumber && configuration?.weeksPerSprint && ctx.value.weekNumber > configuration.weeksPerSprint)*/}
-          {/*    ctx.value.weekNumber = configuration.weeksPerSprint;*/}
-          {/*  forceUpdate();*/}
-          {/*}} />*/}
           <AutoLine ctx={ctx.subCtx(wp => wp.minimumEffort)} readOnly={hasChild || ctx.value.milestone ? true : undefined} />
           <AutoLine ctx={ctx.subCtx(wp => wp.riskDrivenEffort)} readOnly={hasChild || ctx.value.milestone  ? true : undefined} />
           <AutoLine ctx={ctx.subCtx(wp => wp.plannedEffort)} readOnly />

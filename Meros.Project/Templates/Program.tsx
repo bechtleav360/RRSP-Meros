@@ -2,6 +2,7 @@ import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { Tabs } from 'react-bootstrap';
 import { ProgramEntity } from '../Meros.Project';
+import { DomainManager } from './Project';
 
 export default function Program(p: { ctx: TypeContext<ProgramEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
@@ -15,17 +16,16 @@ export default function Program(p: { ctx: TypeContext<ProgramEntity> }): React.J
           <AutoLine ctx={ctx.subCtx(s => s.portfolio)} readOnly />
         </div>
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(p => p.manager)} />
-
+          {!ctx.value.isNew && <DomainManager ctx={ctx.subCtx(p => p.manager)} domain={ctx.value} />}
           <div className="row">
             <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(p => p.plannedStartDate)} />
+              <AutoLine ctx={ctx.subCtx(p => p.plannedStartDate)} />
             </div>
             <div className="col-sm-4">
-          <AutoLine ctx={ctx.subCtx(p => p.plannedEndDate)} />
+              <AutoLine ctx={ctx.subCtx(p => p.plannedEndDate)} />
             </div>
             <div className="col-sm-4">
-          {ProgramEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctx.subCtx(p => p.averageDailyRate)} />}
+              {ProgramEntity.tryPropertyRoute(p => p.averageDailyRate) && <AutoLine ctx={ctx.subCtx(p => p.averageDailyRate)} />}
             </div>
           </div>
         </div>
