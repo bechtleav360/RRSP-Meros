@@ -3,7 +3,7 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { isEntityPack, isLite, Lite, SearchMessage, toLite } from '@framework/Signum.Entities';
+import { isEntityPack, isLite, Lite, SearchMessage, toLite, getToString } from '@framework/Signum.Entities';
 import {
 DomainState,
   PortfolioEntity,
@@ -12,7 +12,7 @@ DomainState,
   PortfolioOperation,
   ProgramOperation, 
 } from './Meros.Project';
-import { FindOptionsAutocompleteConfig } from '@framework/Lines';
+import { FindOptionsAutocompleteConfig, FontAwesomeIcon } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { typeAllowedInDomain } from '@framework/Reflection'
 import { Constructor } from '@framework/Constructor'
@@ -24,6 +24,9 @@ export namespace PortfolioClient {
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(ProgramEntity, lite),
+      renderLite: (lite, hl) => {
+        return <span><FontAwesomeIcon icon="tree" className="me-1" title={ProgramEntity.niceName()} />{hl.highlight(getToString(lite))}</span>;
+      },
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProgramEntity,
@@ -48,6 +51,9 @@ export namespace PortfolioClient {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(PortfolioEntity, lite),
       modalSize: "xl",
+      renderLite: (lite, hl) => {
+        return <span><FontAwesomeIcon icon="trees" className="me-1" title={PortfolioEntity.niceName()} />{hl.highlight(getToString(lite))}</span>;
+      },
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: PortfolioEntity,
