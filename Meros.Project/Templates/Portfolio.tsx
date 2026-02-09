@@ -48,7 +48,7 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
               }} />}
             </div>
             <div className="col-sm-2">
-              {!ctx.value.isNew && <DomainManager ctx={ctx.subCtx(p => p.responsible)} domain={ctx.value} />}
+              <DomainManager ctx={ctx.subCtx(p => p.responsible)} domain={ctx.value} />
             </div>
           </div>
 

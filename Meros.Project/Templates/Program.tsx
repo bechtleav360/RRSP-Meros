@@ -16,7 +16,7 @@ export default function Program(p: { ctx: TypeContext<ProgramEntity> }): React.J
           <AutoLine ctx={ctx.subCtx(s => s.portfolio)} readOnly />
         </div>
         <div className="col-sm-6">
-          {!ctx.value.isNew && <DomainManager ctx={ctx.subCtx(p => p.manager)} domain={ctx.value} />}
+          <DomainManager ctx={ctx.subCtx(p => p.manager)} domain={ctx.value} />
           <div className="row">
             <div className="col-sm-4">
               <AutoLine ctx={ctx.subCtx(p => p.plannedStartDate)} />

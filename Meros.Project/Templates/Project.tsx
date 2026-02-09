@@ -91,7 +91,7 @@ function getDefaultTab() {
 }
 
 export function DomainManager(p: { ctx: TypeContext<Lite<UserEntity> | null>, domain: IDomainEntity }) {
-
+  const forceUpdate = useForceUpdate();
   var fo = {
     queryName: MemberEntity,
     filterOptions: [
@@ -100,20 +100,16 @@ export function DomainManager(p: { ctx: TypeContext<Lite<UserEntity> | null>, do
     ]
   };
 
-  const [managerMember, reloadMember] = useAPIWithReload(() => !p.ctx.value || p.domain.isNew ? Promise.resolve(null) : Finder.fetchLites(fo)
-    .then(list => list.singleOrNull()), [p.ctx.value], { avoidReset: true });
+  const managerMember = useAPI(() => !p.ctx.value || p.domain.isNew ? Promise.resolve(null) : Finder.fetchLites(fo)
+    .then(list => list.singleOrNull()), [p.ctx.value, p.domain], { avoidReset: true });
 
   return (<EntityLine ctx={p.ctx.subCtx({ formGroupStyle: 'Basic' })}
     onChange={async () => {
-      if (!p.ctx.value) {
-        reloadMember();
+      if (!p.ctx.value || p.domain.isNew || await Finder.getQueryValue(fo.queryName, fo.filterOptions) != 0) {
+        forceUpdate();
         return;
       }
-      var member = await Finder.fetchLites(fo);
-      if (member.length > 0) {
-        reloadMember();
-        return;
-      }
+
       var res = await MessageModal.show({
         title: ProjectMessage.IsNotAMember.niceToString(),
         message: ProjectMessage.User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember.niceToString(getToString(p.ctx.value), getTypeInfo(p.domain.Type).niceName!),
@@ -122,15 +118,15 @@ export function DomainManager(p: { ctx: TypeContext<Lite<UserEntity> | null>, do
       if (res == 'ok') {
         var m = await Constructor.construct(MemberEntity, { domain: toLite(p.domain), user: p.ctx.value! });
         if (m)
-          Navigator.view(m).then(() => reloadMember());
+          await Navigator.view(m);
       }
-      reloadMember();
+      forceUpdate();
     }}
-    helpText={!p.ctx.value || managerMember ? undefined : <LinkButton href='#'
+    helpText={!p.ctx.value || p.domain.isNew || managerMember ? undefined : <LinkButton href='#'
       title={ProjectMessage.User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember.niceToString(getToString(p.ctx.value), ProjectEntity.niceName())}
       onClick={e => {
         e.preventDefault();
-        Constructor.construct(MemberEntity, { domain: toLite(p.domain), user: p.ctx.value! }).then(m => m && Navigator.view(m)).then(() => reloadMember());
+        Constructor.construct(MemberEntity, { domain: toLite(p.domain), user: p.ctx.value! }).then(m => m && Navigator.view(m)).then(() => forceUpdate());
       }}><FontAwesomeIcon className='me-1' icon='warning' color='red' />{ProjectMessage.IsNotAMember.niceToString()}</LinkButton>
     }
   />);
