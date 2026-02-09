@@ -116,6 +116,7 @@
     <Member Name="AggregateChildrens" Description="Gesamtkinder" />
     <Member Name="AlternativeTextFor0IsNotSet" Description="Alternativtext für {0} ist nicht festgelegt!" />
     <Member Name="Budget" Description="Budget" />
+    <Member Name="Comment" Description="Kommentar" />
     <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="FirstAssignATemplateToThisProject" Description="Weisen Sie zunächst diesem Projekt eine Vorlage zu" />
     <Member Name="Full" Description="Voll" />

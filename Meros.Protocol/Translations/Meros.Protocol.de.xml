@@ -188,10 +188,10 @@
     <Member Name="ProtocolPointHasBeenModified" Description="Protokollpunkt wurde geändert" />
   </Type>
   <Type Name="ProtocolPointAlertMessage">
-    <Member Name="FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated" Description="Follow-up-Protokollpunkt [Ziel] für vorherigen Überwachungsprotokollpunkt wurde erstellt" />
+    <Member Name="FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated" Description="Follow-up-Protokollpunkt [Target] für vorherigen überwachten Protokollpunkt wurde erstellt" />
     <Member Name="YouAreNoLongerAssignedToTarget" Description="Sie sind nicht mehr dem [Target] zugewiesen." />
     <Member Name="YouHaveBeenAssignedToTarget" Description="Sie wurden [Target] zugewiesen" />
-    <Member Name="YourWatchingProtocolPointHasBeenModified" Description="Ihr Überwachungsprotokollpunkt [Ziel] wurde geändert" />
+    <Member Name="YourWatchingProtocolPointHasBeenModified" Description="Ihr überwachter Protokollpunkt [Target] wurde geändert" />
   </Type>
   <Type Name="ProtocolPointDeadlineRange" Description="Protokollpunkt-Fristbereich">
     <Member Name="NextDays" Description="Nächste Tage" />

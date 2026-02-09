@@ -599,7 +599,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
           {!hasFicticious && <LinkButton tabIndex={0} className="sf-line-button sf-remove" onClick={e => { setForceShow(false); }} title={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`} aria-label={`${p.ctx.niceName(a => a.tempReportingStatus)} ${EntityControlMessage.Remove.niceToString()}`}><FontAwesomeIcon icon="xmark" aria-hidden={true} /></LinkButton>}
         </td>
         <td className="bg-tertiary py-1">
-          <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
+          <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingComment)} label={StatusReportMessage.Comment.niceToString()} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
           <TextBoxLine ctx={ctx.subCtx(p => p.tempReportingReason)} formGroupStyle="LabelColumns" label={StatusReportMessage.Reason.niceToString()} labelColumns={2} mandatory={ctx.value.tempReportingStatus != null} formSize="xs" onChange={forceUpdate} />
         </td>
       </AccessibleRow>}
