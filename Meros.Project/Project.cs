@@ -54,7 +54,7 @@ public class ProjectEntity : Entity, IDomainEntity
         if (pi.Name == nameof(Phase))
             return (pi, Phase).IsSetOnlyWhen(State == DomainState.Active);
 
-        if (pi.Name == nameof(Manager) && Manager != null && State == DomainState.Active && Manager.Members().None(m => m.Domain.Is(this)))
+        if (pi.Name == nameof(Manager) && Manager != null && State == DomainState.Active && !IsNew && Manager.Members().None(m => m.Domain.Is(this)))
             return ProjectMessage.User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember.NiceToString(Manager.ToString(), typeof(ProjectEntity).NiceName());
 
         return base.PropertyValidation(pi);
