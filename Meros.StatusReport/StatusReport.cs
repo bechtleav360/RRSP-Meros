@@ -150,6 +150,9 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
         if (pi.Name == nameof(TempReportingReason) && TempReportingReason.IsNullOrEmpty() && TempReportingStatus.HasValue)
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
 
+        if (pi.Name == nameof(TempReportingComment) && TempReportingComment.IsNullOrEmpty() && TempReportingStatus.HasValue)
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
         return base.PropertyValidation(pi);
     }
 }
@@ -369,6 +372,7 @@ public enum StatusReportMessage
     Budget,
     UpdateOverallProgress,
     ExportToExcel,
+    Comment
 }
 
 [AutoInit]
