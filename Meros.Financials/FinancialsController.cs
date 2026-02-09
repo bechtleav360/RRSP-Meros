@@ -46,10 +46,7 @@ public class FinancialsController : ControllerBase
                 }).ToList();
             }
         }
-    }
-
-
-   
+    }   
 }
 
 public class FinancialInfo

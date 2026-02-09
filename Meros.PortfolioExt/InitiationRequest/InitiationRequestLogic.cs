@@ -165,6 +165,8 @@ public static class InitiationRequestLogic
         DomainRoleLogic.RegisterModuleName(typeof(InitiationRequestLogic), () => typeof(InitiationRequestEntity).NicePluralName());
         DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.FromDomain!, compile: true);
         DomainRoleLogic.RegisterDomainByParent<InitiationRequestEntity>(ir => ir.ParentDomain!, compile: true);
+        
+        DomainRoleLogic.RegisterDomain<InitiationRequestPropertyEntity>(irp => irp.Parent!, compile: true);
         DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, compile: true);
 
         QueryUtils.RegisterOrderAdapter((GoalProgresDTO e) => e.Progress);
