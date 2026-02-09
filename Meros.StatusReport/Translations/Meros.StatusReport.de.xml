@@ -158,6 +158,7 @@
     <Member Name="AddStatusReport" Description="Statusbericht hinzufügen" />
     <Member Name="Clone" Description="Klonen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="GenerateFile" Description="Datei generieren" />
     <Member Name="NewStatusReport" Description="Neuer Statusbericht" />
     <Member Name="RecalculateTimeAndCost" Description="Neuberechnung von Zeit und Kosten" />

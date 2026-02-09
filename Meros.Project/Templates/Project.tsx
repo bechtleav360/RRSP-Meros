@@ -122,7 +122,7 @@ export function DomainManager(p: { ctx: TypeContext<Lite<UserEntity> | null>, do
       }
       forceUpdate();
     }}
-    helpText={!p.ctx.value || p.domain.isNew || managerMember ? undefined : <LinkButton href='#'
+    helpText={!p.ctx.value || p.domain.isNew || managerMember ? undefined : <LinkButton href='#'  className='text-danger'
       title={ProjectMessage.User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember.niceToString(getToString(p.ctx.value), ProjectEntity.niceName())}
       onClick={e => {
         e.preventDefault();
