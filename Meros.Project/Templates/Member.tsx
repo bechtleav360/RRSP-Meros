@@ -50,7 +50,7 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={() => refreshAbbreviation()} helpText={getToString(role)} findOptions={{
+          <EntityLine ctx={ctx.subCtx(w => w.user)} onChange={() => refreshAbbreviation()} helpText={role ? ProjectMessage.Systemrole.niceToString() + " " + getToString(role):""} findOptions={{
             queryName: UserEntity,
             filterOptions: [{ token: UserEntity.token(u => u.entity).expression("Domains").notAny(), value: ctx.value.domain, frozen: true }]
           }} />

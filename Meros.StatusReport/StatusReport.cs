@@ -84,7 +84,7 @@ public static class StatusReportOperation
     public static readonly ExecuteSymbol<StatusReportEntity> GenerateFile;
     public static readonly ExecuteSymbol<StatusReportEntity> SendEmail;
     public static readonly ExecuteSymbol<MeetingProtocolEntity> AddStatusReport;
-
+    public static readonly ExecuteSymbol<StatusReportEntity> ExportToExcel;
     public static readonly DeleteSymbol<StatusReportEntity> Delete;
 }
 
@@ -148,6 +148,9 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
     protected override string? PropertyValidation(PropertyInfo pi)
     {
         if (pi.Name == nameof(TempReportingReason) && TempReportingReason.IsNullOrEmpty() && TempReportingStatus.HasValue)
+            return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
+
+        if (pi.Name == nameof(TempReportingComment) && TempReportingComment.IsNullOrEmpty() && TempReportingStatus.HasValue)
             return ValidationMessage._0IsNotSet.NiceToString(pi.NiceName());
 
         return base.PropertyValidation(pi);
@@ -369,6 +372,7 @@ public enum StatusReportMessage
     Budget,
     UpdateOverallProgress,
     ExportToExcel,
+    Comment
 }
 
 [AutoInit]

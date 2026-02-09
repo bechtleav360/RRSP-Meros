@@ -3,27 +3,32 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { isEntityPack, isLite, Lite, SearchMessage, toLite } from '@framework/Signum.Entities';
+import { isEntityPack, isLite, Lite, SearchMessage, toLite, getToString } from '@framework/Signum.Entities';
 import {
-DomainState,
+  DomainState,
   PortfolioEntity,
   ProgramEntity,
   MemberEntity, ProjectMessage, ProjectPermission, PortfolioQuery,
   PortfolioOperation,
   ProgramOperation, 
 } from './Meros.Project';
-import { FindOptionsAutocompleteConfig } from '@framework/Lines';
+import { FindOptionsAutocompleteConfig, FontAwesomeIcon } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
-import { typeAllowedInDomain } from '@framework/Reflection'
+import { reloadTypesInDomains,
+  typeAllowedInDomain } from '@framework/Reflection'
 import { Constructor } from '@framework/Constructor'
+  import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 
 export namespace PortfolioClient {
 
   export function start(options: { routes: RouteObject[] }): void {
-
+    
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
-      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
+      isCreable: ProgramEntity.tryTypeInfo()?.minTypeAllowed == "Write" ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(ProgramEntity, lite),
+      renderLite: (lite, hl) => {
+        return <span><FontAwesomeIcon icon="tree" className="me-1" title={ProgramEntity.niceName()} />{hl.highlight(getToString(lite))}</span>;
+      },
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: ProgramEntity,
@@ -45,9 +50,12 @@ export namespace PortfolioClient {
     }));
 
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
-      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
+      isCreable: PortfolioEntity.tryTypeInfo()?.minTypeAllowed == "Write" ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(PortfolioEntity, lite),
       modalSize: "xl",
+      renderLite: (lite, hl) => {
+        return <span><FontAwesomeIcon icon="trees" className="me-1" title={PortfolioEntity.niceName()} />{hl.highlight(getToString(lite))}</span>;
+      },
       autocomplete: (fo, showType) => {
         return new FindOptionsAutocompleteConfig(str => fo?.filterOptions ? fo : ({
           queryName: PortfolioEntity,
@@ -68,8 +76,15 @@ export namespace PortfolioClient {
       }
     }));
 
-    Constructor.registerConstructor(ProgramEntity, () => Operations.API.construct(ProgramEntity, ProgramOperation.Create));
+    Constructor.registerConstructor(ProgramEntity, () => Operations.API.construct(ProgramEntity, ProgramOperation.Create))
     Constructor.registerConstructor(PortfolioEntity, () => Operations.API.construct(PortfolioEntity, PortfolioOperation.Create));
+
+    Operations.addSettings(new EntityOperationSettings(PortfolioOperation.Save, {
+      onClick: async eoc => {
+        await eoc.defaultClick();
+        reloadTypesInDomains();
+      }
+    }));
 
     Operations.addSettings(new EntityOperationSettings(PortfolioOperation.Delete, {
       isVisible: e => false,
@@ -77,6 +92,13 @@ export namespace PortfolioClient {
 
     Operations.addSettings(new EntityOperationSettings(ProgramOperation.Delete, {
       isVisible: e => false,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProgramOperation.Save, {
+      onClick: async eoc => {
+        await eoc.defaultClick();
+        reloadTypesInDomains();
+      }
     }));
 
     Finder.addSettings({
@@ -124,7 +146,7 @@ export namespace PortfolioClient {
       ],
       defaultOrders: [
         {
-          token: ProgramEntity.token(a=> a.name), orderType: "Ascending"
+          token: ProgramEntity.token(a => a.name), orderType: "Ascending"
         }
       ]
     });

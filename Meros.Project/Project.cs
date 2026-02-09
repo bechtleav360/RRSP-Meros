@@ -54,6 +54,9 @@ public class ProjectEntity : Entity, IDomainEntity
         if (pi.Name == nameof(Phase))
             return (pi, Phase).IsSetOnlyWhen(State == DomainState.Active);
 
+        if (pi.Name == nameof(Manager) && Manager != null && State == DomainState.Active && Manager.Members().None(m => m.Domain.Is(this)))
+            return ProjectMessage.User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember.NiceToString(Manager.ToString(), typeof(ProjectEntity).NiceName());
+
         return base.PropertyValidation(pi);
     }
 }
@@ -210,6 +213,10 @@ public enum ProjectMessage
     Select0,
     [Description("Unable to migrate task '{0}' because was created from '{1}'")]
     UnableToMigrateTask0BecauseWAsCreatedFrom1,
+    Systemrole,
+    [Description("User {0} is not a member of this {1} yet. Please add him as a member.")]
+    User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember,
+    IsNotAMember
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

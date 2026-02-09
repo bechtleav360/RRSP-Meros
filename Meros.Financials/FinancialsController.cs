@@ -42,14 +42,11 @@ public class FinancialsController : ControllerBase
                     Lite = gr.Key,
                     Parent = gr.Key.Parent(),
                     Revenues = gr.ToList(),
-                    Expenditures = expenditures.Where(e => revenues.Any(r => r.Is(e.Revenue))).ToList()
+                    Expenditures = expenditures.Where(e => gr.ToList().Any(r => r.Is(e.Revenue))).ToList()
                 }).ToList();
             }
         }
-    }
-
-
-   
+    }   
 }
 
 public class FinancialInfo

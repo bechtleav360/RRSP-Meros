@@ -233,8 +233,8 @@ public enum RiskMessage
     PreventiveTotalValue,
     CorrectiveTotalValue,
     Export,
-    [Description("Risk Management settings is empty, please complete the Risk Management settings in the Project.")]
-    RiskManagementSettingsIsEmpty,
+    [Description("Risk Management settings is empty, please complete the Risk Management settings in the {0}.")]
+    RiskManagementSettingsIsEmpty0,
     GetRiskFromLibrary,
     TotalRiskValue,
     TotalMeasuredRiskValue,
@@ -263,7 +263,8 @@ public enum RiskMessage
     ParentPortfolioNotFound,
     OpenRisks,
     [Description("Risk from protocol point: {0}")]
-    RiskFromProtocolPoint0
+    RiskFromProtocolPoint0,
+    YouAreNotAMemberOfThisDomain
 }
 
 public class RiskManagementEmbedded : EmbeddedEntity

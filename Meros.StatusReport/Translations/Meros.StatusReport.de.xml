@@ -116,6 +116,7 @@
     <Member Name="AggregateChildrens" Description="Gesamtkinder" />
     <Member Name="AlternativeTextFor0IsNotSet" Description="Alternativtext für {0} ist nicht festgelegt!" />
     <Member Name="Budget" Description="Budget" />
+    <Member Name="Comment" Description="Kommentar" />
     <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="FirstAssignATemplateToThisProject" Description="Weisen Sie zunächst diesem Projekt eine Vorlage zu" />
     <Member Name="Full" Description="Voll" />
@@ -157,6 +158,7 @@
     <Member Name="AddStatusReport" Description="Statusbericht hinzufügen" />
     <Member Name="Clone" Description="Klonen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="GenerateFile" Description="Datei generieren" />
     <Member Name="NewStatusReport" Description="Neuer Statusbericht" />
     <Member Name="RecalculateTimeAndCost" Description="Neuberechnung von Zeit und Kosten" />

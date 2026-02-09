@@ -182,6 +182,7 @@ public enum InitiationRequestMessage
     InvalidValue0InProperty1,
     [Description("'{0}' already has active initiation requests")]
     _0AlreadyHasActiveInitiationRequest,
+    SpecifyThePortfolioOrProgrammInWhichYourProjectShouldBeIncluded,
 }
 
 public enum EvaluationValue
@@ -204,6 +205,7 @@ public static class InitiationRequestOperation
     public static readonly ExecuteSymbol<InitiationRequestEntity> Rollback;
     public static readonly ExecuteSymbol<InitiationRequestEntity> StartEvaluation;
     public static readonly ExecuteSymbol<InitiationRequestEntity> FinishEvaluation;
+    public static readonly ExecuteSymbol<InitiationRequestEntity> ReopenEvaluation;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Approve;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Decline;
     public static readonly ExecuteSymbol<InitiationRequestEntity> Suspend;

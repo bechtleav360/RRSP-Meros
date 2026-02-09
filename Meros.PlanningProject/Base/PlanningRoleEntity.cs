@@ -33,6 +33,13 @@ public class PlanningRoleEntity : Entity
         base.PreSaving(ctx);
     }
 
+    protected override string? PropertyValidation(PropertyInfo pi)
+    {
+        if(pi.Name == nameof(Users) && Users.Sum(m => m.AllocatedCapacity) > CapacityPerWeek)
+            return PlanningRoleMessage.AllocatedCapacityCanNotBeMoreThanCapacityPerWeek.NiceToString();
+        return base.PropertyValidation(pi);
+    }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
@@ -82,6 +89,7 @@ public enum PlanningRoleMessage
     [Description("{0} is currently viewable only")]
     _0IsCurrentlyViewableOnly,
     ProjectPlanning,
+    AllocatedCapacityCanNotBeMoreThanCapacityPerWeek,
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]

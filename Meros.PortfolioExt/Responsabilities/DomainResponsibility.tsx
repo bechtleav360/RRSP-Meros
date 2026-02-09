@@ -41,7 +41,8 @@ export default function DomainResponsibility(p: { ctx: TypeContext<DomainRespons
           {icon && <FontAwesomeIcon icon={icon} size='2x' />}         
         </div>
         <div className="col-sm-6">
-          <CheckboxLine ctx={ctx.subCtx(a => a.onlyOneMember)} inlineCheckbox />
+          <CheckboxLine ctx={ctx.subCtx(a => a.onlyOneMember)} inlineCheckbox='block' />
+          <CheckboxLine ctx={ctx.subCtx(a => a.displayAsOwner)} inlineCheckbox='block' />
         </div>
       </div>
     </div>

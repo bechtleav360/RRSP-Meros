@@ -2,6 +2,7 @@ import * as React from 'react'
 import { StakeholderDegreeOfAffectedness, StakeholderMessage } from '../Meros.Stakeholder';
 import { AccessibleTable } from '@framework/Basics/AccessibleTable';
 import './Stakeholder.css'
+import { getTypeInfo } from '@framework/Reflection'
 
 export interface CellContext {
   influence: StakeholderDegreeOfAffectedness;
@@ -39,7 +40,7 @@ export function StakeholderMap(p: {
           {
             influenceLevels.map((influence, i) => <tr key={i} >
               <th className="text-end" scope="row" style={{ borderWidth: "0px" }}>
-                <small>{influence}</small>
+                <small>{StakeholderDegreeOfAffectedness.niceToString(influence)}</small>
               </th>
               {affectednessLevels.map((affectedness, j) => {
                 var color = i < 3 && j < 3 ? yellow : i >= 3 && j < 3 ? green :
@@ -63,7 +64,7 @@ export function StakeholderMap(p: {
             {
               affectednessLevels.map((affectedness, i) =>
                 <th className="text-center" key={i} scope="col" style={{ borderWidth: "0px", paddingTop: 0 }}>
-                  <small className="stakeholder-affectedness-cell">{affectedness}</small>
+                  <small className="stakeholder-affectedness-cell">{StakeholderDegreeOfAffectedness.niceToString(affectedness)}</small>
                 </th>
               )
             }

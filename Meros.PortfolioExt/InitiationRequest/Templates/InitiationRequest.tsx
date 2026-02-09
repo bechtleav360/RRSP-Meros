@@ -25,6 +25,7 @@ import PortfolioHtmlEditor from "../../PortfolioHtmlEditor";
 import { PortfolioRelationshipEntity } from "../../PortfolioRelationship/Meros.PortfolioExt.PortfolioRelationship";
 import * as AppContext from '@framework/AppContext';
 import { PortfolioEntity, ProgramEntity, ProjectEntity } from "../../../Meros.Project/Meros.Project";
+import { OverlayTrigger, Popover } from "react-bootstrap";
 
 export interface WizardStepInfo {
   id: number;
@@ -115,12 +116,12 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       { token: StakeholderEntity.token(a => a.domain), value: ctx.value.fromDomain },
       { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), operation: "DistinctTo" },
       { token: StakeholderEntity.token(a => a.degreeOfAffectedness), operation: "DistinctTo" },
-      { token: StakeholderEntity.token(a => a.typeOfAffectedness), operation: "DistinctTo" },
+      { token: StakeholderEntity.token(a => a.entity.typeOfAffectedness), operation: "DistinctTo" },
     ]
   }, {
     degreeOfInfluence: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower),
     degreeOfAffectedness: StakeholderEntity.token(a => a.degreeOfAffectedness),
-    typeOfAffectedness: StakeholderEntity.token(a => a.typeOfAffectedness),
+    typeOfAffectedness: StakeholderEntity.token(a => a.entity.typeOfAffectedness),
     count: StakeholderEntity.token().count(),
   }).then(list => list.groupToMap(a => `${a.typeOfAffectedness}-${a.degreeOfInfluence}-${a.typeOfAffectedness}`, a => a.count)), [ctx.value.isNew, stakeholderVersion]);
 
@@ -161,7 +162,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           { token: StakeholderEntity.token(a => a.domain), value: ctx.value },
           { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
           { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
-          { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: typeOfAffectedness },
+          { token: StakeholderEntity.token(a => a.entity.typeOfAffectedness), value: typeOfAffectedness },
         ]
       });
 
@@ -180,6 +181,22 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       }}><small>{val} </small></div>
 
   }
+
+  function InfoIcon({ message }: { message: string }) {
+    const popover = (
+      <Popover>
+        <Popover.Body>{message}</Popover.Body>
+      </Popover>
+    );
+
+    return (
+      <OverlayTrigger trigger={["hover", "focus"]} placement="top" overlay={popover}>
+        <span className="ms-1" style={{ cursor: "pointer" }}>
+          <FontAwesomeIcon icon="circle-info" />
+        </span>
+      </OverlayTrigger>
+    );
+  }  
 
 
   return (
@@ -243,7 +260,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                   orderOptions: [ /*For AutoComplete*/
                     { token: "Name", orderType: "Ascending" },
                   ]
-                }} />
+                }}
+                labelIcon={<InfoIcon message={InitiationRequestMessage.SpecifyThePortfolioOrProgrammInWhichYourProjectShouldBeIncluded.niceToString()} />} />
             </div>
 
           </div>

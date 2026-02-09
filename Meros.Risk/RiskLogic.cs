@@ -175,23 +175,16 @@ public static class RiskLogic
                     e.Id,
                     e.Type,
                     Escalated = e.Escalated(),
-                    e.Origin,
                     e.Domain,
                     e.Customer,
                     e.RiskNumber,
                     e.Date,
                     e.Title,
-                    e.RiskReporter,
                     e.Status,
-                    e.PESTELCategory,
                     e.RiskOwner,
-                    e.ImpactOnTime,
-                    e.ImpactOnBudget,
-                    e.ImpactOnQuality,
                     e.Probability,
                     e.Impact,
                     e.Category,
-                    e.SelectedMeasure,
                     e.Priority,
                 }).ColumnDisplayName(a => a.Escalated, RiskMessage.Escalated));
 
@@ -496,7 +489,7 @@ public static class RiskLogic
 
             new Execute(RiskOperation.Deescalate)
             {
-                CanExecute = e => e.EscalationHistory.Count == 0 ? RiskMessage.OnlyEscalatedRiskCanDeescalte.NiceToString() :
+                CanExecute = e => e.Domain.GetMyMember() == null ? RiskMessage.YouAreNotAMemberOfThisDomain.NiceToString() : e.EscalationHistory.Count == 0 ? RiskMessage.OnlyEscalatedRiskCanDeescalte.NiceToString() :
                     !e.EscalationHistory.Any(s => s.To.Is(e.Domain) && s.Type == EscalationType.Escalation) ?
                     RiskMessage.ThereIsNotAnyEscalationTo0.NiceToString(e.Domain.ToString()) : null,
 

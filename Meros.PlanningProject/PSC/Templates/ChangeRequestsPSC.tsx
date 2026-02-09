@@ -41,9 +41,6 @@ export default function ChangeRequestsPSC(p: { domain: Lite<IDomainEntity>, inne
         newItem.costEstimate = oldItem.node.costEstimate;
         newItem.generatedFile = oldItem.node.generatedFile;
         newItem.attachments = [...oldItem.node.attachments];
-        newItem.affectedComponentsOrSystems = oldItem.node.affectedComponentsOrSystems;
-        newItem.affectedThirdPartySystems = oldItem.node.affectedThirdPartySystems;
-        newItem.plannedReleaseDate = oldItem.node.plannedReleaseDate;
         newItem.implementationRisks = oldItem.node.implementationRisks;
         newItem.nonImplementationRisks = oldItem.node.nonImplementationRisks;
         newItem.mixins = structuredClone(oldItem.node.mixins);
@@ -98,7 +95,6 @@ export default function ChangeRequestsPSC(p: { domain: Lite<IDomainEntity>, inne
                 <AutoLine ctx={ctx.subCtx(cr => cr.status)} />
               </div>
               <div className="col-sm-6">
-                <AutoLine ctx={ctx.subCtx(cr => cr.plannedReleaseDate)} />
                 <EntityCombo ctx={ctx.subCtx(cr => cr.costEstimate)} extraButtons={vl => <span className="input-group-text">{ProjectMessage.PD.niceToString()}</span>} />
                 <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} />
                 {!ctx.value.isNew && <SearchValueLine ctx={ctx.subCtx({ formGroupStyle: 'Basic' })} label={ChangeRequestMessage.Comments.niceToString()}
@@ -120,18 +116,6 @@ export default function ChangeRequestsPSC(p: { domain: Lite<IDomainEntity>, inne
 
 
             <HtmlEditorLine ctx={ctx.subCtx(cr => cr.summary)}
-              small
-              toolbarButtons={() => null}
-              htmlAttributes={{ style: { minHeight: 140 } }}
-            />
-
-            <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedComponentsOrSystems)}
-              small
-              toolbarButtons={() => null}
-              htmlAttributes={{ style: { minHeight: 140 } }}
-            />
-
-            <HtmlEditorLine ctx={ctx.subCtx(cr => cr.affectedThirdPartySystems)}
               small
               toolbarButtons={() => null}
               htmlAttributes={{ style: { minHeight: 140 } }}

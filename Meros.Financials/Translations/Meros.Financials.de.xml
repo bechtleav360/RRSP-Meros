@@ -17,11 +17,11 @@
   </Type>
   <Type Name="ExpenditureEntity" Description="Ausgabe">
     <Member Name="Amount" Description="Betrag" />
-    <Member Name="Date" Description="Datum" />
-    <Member Name="Partner" Description="Partner" />
+    <Member Name="Date" Description="Jahr" />
+    <Member Name="Partner" Description="Vertragspartner" />
     <Member Name="Revenue" Description="Einnahmen" />
     <Member Name="Title" Description="Titel" />
-    <Member Name="Type" Description="Typ" />
+    <Member Name="Type" Description="Ausgabentyp" />
   </Type>
   <Type Name="ExpenditureOperation">
     <Member Name="Delete" Description="Löschen" />
@@ -46,13 +46,13 @@
     <Member Name="Utilization" Description="Auslastung" />
     <Member Name="YearShouldBe0" Description="Jahr sollte {0} sein" />
   </Type>
-  <Type Name="RevenueEntity" Description="Einnahmen" Gender="f">
+  <Type Name="RevenueEntity" Description="Einnahme">
     <Member Name="Amount" Description="Betrag" />
     <Member Name="CameralisticAllocation" Description="Kameralistische Zuordnung" />
     <Member Name="FinancialYear" Description="Haushaltsjahr" />
     <Member Name="Project" Description="Projekt" />
     <Member Name="Status" Description="Status" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Bezeichnung" />
     <Member Name="Type" Description="Typ" />
   </Type>
   <Type Name="RevenueLiteModel" Description="Revenue Lite">

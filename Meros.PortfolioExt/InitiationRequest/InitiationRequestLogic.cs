@@ -165,6 +165,8 @@ public static class InitiationRequestLogic
         DomainRoleLogic.RegisterModuleName(typeof(InitiationRequestLogic), () => typeof(InitiationRequestEntity).NicePluralName());
         DomainRoleLogic.RegisterDomain<InitiationRequestEntity>(ir => ir.FromDomain!, compile: true);
         DomainRoleLogic.RegisterDomainByParent<InitiationRequestEntity>(ir => ir.ParentDomain!, compile: true);
+        
+        DomainRoleLogic.RegisterDomain<InitiationRequestPropertyEntity>(irp => irp.Parent!, compile: true);
         DomainRoleLogic.RegisterDomain<ProjectPrioritizationEntity>(ir => ir.Portfolio!, compile: true);
 
         QueryUtils.RegisterOrderAdapter((GoalProgresDTO e) => e.Progress);
@@ -401,6 +403,18 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
             Execute = (e, _) =>
             {
                 e.State = InitiationRequestState.EvaluationFinished;
+            },
+        }.Register();
+
+        new Execute(InitiationRequestOperation.ReopenEvaluation)
+        {
+            FromStates = { InitiationRequestState.Approved, InitiationRequestState.EvaluationFinished },
+            ToStates = { InitiationRequestState.InEvaluation},
+            CanExecute = e => e.IsLast ? null : InitiationRequestMessage._0AlreadyHasActiveInitiationRequest.NiceToString(e.ToString()),
+            CanBeModified = true,
+            Execute = (e, _) =>
+            {
+                e.State = InitiationRequestState.InEvaluation;
             },
         }.Register();
 

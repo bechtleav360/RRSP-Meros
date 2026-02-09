@@ -15,7 +15,7 @@ import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { MeetingProtocolEntity } from '../Meros.Protocol/Meros.Protocol'
 import { OperationButton } from '@framework/Operations/EntityOperations'
 import { isPermissionAuthorized }from '@framework/AppContext'
-import { getTypeInfo, toNumberFormat } from '@framework/Reflection'
+import { getTypeInfo, getTypeInfos, toNumberFormat } from '@framework/Reflection'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import StackedProgressBar from '../Meros.Project/Templates/StackedProgressBar';
 import ProgressBar from '@framework/Components/ProgressBar'
@@ -28,6 +28,8 @@ import { LinkButton } from '@framework/Basics/LinkButton'
 import MessageModal from '@framework/Modals/MessageModal'
 import { SearchControl } from '@framework/Search'
 import StatusReport from '../Meros.StatusReport/Templates/StatusReport'
+import OrderProject from '../Meros.Project/Orders/Templates/OrderProject'
+import { OrderProjectEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
 
 export namespace StatusReportClient {  
   export let HasBilling: boolean;
@@ -46,8 +48,7 @@ export namespace StatusReportClient {
       return import('../Meros.StatusReport/Templates/StatusReport');
     }, {
       modalSize: "xl",
-      //isCreableByFilterProps: props => props.domain != null,
-      stickyHeader: true
+      stickyHeader: true,
     }));
 
     Navigator.addSettings(new EntitySettings(StatusReportTemplateEntity, a => import('./Templates/StatusReportTemplate')));
@@ -76,8 +77,53 @@ export namespace StatusReportClient {
         ]);
     });
   
+
+  
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.AddStatusReport, {
+      icon: "plus",
+      isVisible: () => false,
+      onClick: async eoc => {
+        Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key)
+          .then(pack => pack && eoc.frame.onReload(pack));
+      },
+    }));
+    
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.ExportToExcel, {
+      icon: "file-excel",
+      hideOnCanExecute: false,
+      onClick: async eoc => {
+        const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, eoc.getLite());
+        saveFile(resp);
+      },
+      contextual: {
+        icon: "file-excel",
+        text: () => StatusReportMessage.ExportToExcel.niceToString(),
+        onClick: async eoc => {
+          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, eoc.getLite());
+          saveFile(resp);
+        },
+      },
+      contextualFromMany: {
+        icon: "file-zipper",
+        color: "success",
+        text: () => StatusReportMessage.ExportToExcel.niceToString() + '(ZIP)',
+        onClick: async coc => {
+          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcelZip` }, coc.context.lites!);
+          saveFile(resp);
+        },
+      },
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.GenerateFile, {
+      hideOnCanExecute: false,
+      order: 2,
+      color: "warning",
+      icon: "gear"
+    }));
+
     Operations.addSettings(new EntityOperationSettings(StatusReportOperation.SendEmail, {
       icon: "envelope",
+      order: 3,
       onClick: async eoc => {
         Navigator.view(StakeholderEmailRecipientsModel.New({ domain: eoc.entity.domain }))
           .then(m => {
@@ -94,20 +140,13 @@ export namespace StatusReportClient {
         isVisible: () => false,
       }
     }));
-  
-    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.AddStatusReport, {
-      icon: "plus",
-      isVisible: () => false,
-      onClick: async eoc => {
-        Operations.API.executeLite(toLite(eoc.entity), eoc.operationInfo.key)
-          .then(pack => pack && eoc.frame.onReload(pack));
-      },
+
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.Delete, {
+      order: 4,
     }));
-  
-    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.GenerateFile, {
-      hideOnCanExecute: false,
-      color: "warning",
-      icon: "gear"
+
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.RecalculateTimeAndCost, {
+      isVisible: e => OrderProjectEntity.tryTypeInfo() != null,
     }));
 
     Constructor.registerConstructor(StatusReportEntity, async props => {
@@ -126,7 +165,7 @@ export namespace StatusReportClient {
           return undefined;
       }
 
-      if (CustomerEntity.tryTypeInfo()) {
+      if (StatusReportTemplateEntity.tryPropertyRoute(a => a.customer) && getTypeInfos(StatusReportTemplateEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0) {
         var customers = await ProjectClient.getProjectCustomers(domain as Lite<ProjectEntity>);
 
         var cus = await SelectorModal.chooseLite(CustomerEntity, customers);
@@ -205,12 +244,8 @@ export namespace StatusReportClient {
     export function childProjectStatus(parent: Lite<IDomainEntity>, maxDate: string): Promise<ChildProjectStatusReport[] | undefined> {
       return ajaxGet({ url: `/api/childProjectStatus?` + QueryString.stringify({ parentDomainKey: liteKey(parent), maxDate }) });
     }
-
-    export function exportToExcel(statusReport: Lite<StatusReportEntity>): void {
-      ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, statusReport)
-        .then(response => saveFile(response));
-    }
   }
+
   interface ChildProjectStatusReport {
     domain: Lite<ProjectEntity>;
     statusReport?: StatusReportEntity;

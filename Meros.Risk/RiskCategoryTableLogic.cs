@@ -65,7 +65,7 @@ public static class RiskCategoryTableLogic
                     ProbabilityRanges = e.ProbabilityRanges.Select(i => new RiskRangeEmbedded { Name = i.Name, MinValue = i.MinValue, MaxValue = i.MaxValue }).ToMList(),
                     Categories = e.Categories.Select(c => new RiskCategoryEntity { Name = c.Name, Color = c.Color, Order = c.Order }).ToMList(),
                     Cells = e.Cells.Select(i => new RiskCellEmbedded { Impact = i.Impact, Probability = i.Probability, Category = i.Category }).ToMList(),
-                }.Save(),
+                },
             }.Register();
 
             new Execute(RiskCategoryTableOperation.Save)

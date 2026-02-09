@@ -117,6 +117,12 @@ export namespace InitiationRequestClient {
       color: 'success',
     }));
 
+    Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.ReopenEvaluation, {
+      hideOnCanExecute: true,
+      icon: 'clipboard-check',
+      color: 'warning',
+    }));
+
     Operations.addSettings(new EntityOperationSettings(InitiationRequestOperation.Suspend, {
       hideOnCanExecute: true,
       icon: 'pause-circle',

@@ -35,7 +35,7 @@ public class BusinessCaseEntity : Entity
     public string? TimeFrame { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<MilestoneEntity>> Milestons { get; set; } = [];
+    public MList<Lite<MilestoneEntity>> Milestones { get; set; } = [];
     
     [StringLengthValidator(MultiLine = true)]
     public string? ExpectedNegativeSideEffect { get; set; }

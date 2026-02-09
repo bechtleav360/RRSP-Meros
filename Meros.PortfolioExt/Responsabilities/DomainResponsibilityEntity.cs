@@ -29,6 +29,8 @@ public class DomainResponsibilityEntity : Entity
 
     public bool OnlyOneMember { get; set; }
 
+    public bool DisplayAsOwner { get; set; }
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{DomainLevel} - {Name}");  
 

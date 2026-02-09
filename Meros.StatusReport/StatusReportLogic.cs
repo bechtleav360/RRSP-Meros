@@ -394,6 +394,13 @@ public class ProjectStatusReportGraph : Graph<StatusReportEntity>
             },
         }.Register();
 
+        new Execute(StatusReportOperation.ExportToExcel)
+        {
+            Execute = (sr, args) =>
+            {
+            },
+        }.Register();
+
         new Delete(StatusReportOperation.Delete)
         {
             Delete = (e, _) =>

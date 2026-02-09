@@ -55,7 +55,19 @@ export default function StakeholderManagementPage(): React.JSX.Element {
             findOptions={{
               queryName: StakeholderEntity,
               filterOptions: [{ token: StakeholderEntity.token(a => a.domain), value: ctx.value.domain, frozen: true },],
-              orderOptions: [{ token: StakeholderEntity.token(s => s.name), orderType: 'Ascending' }]
+              orderOptions: [{ token: StakeholderEntity.token(s => s.name), orderType: 'Ascending' }],
+              columnOptionsMode: 'ReplaceAll',
+              columnOptions: [
+                {token: StakeholderEntity.token(s => s.id) },
+                {token: StakeholderEntity.token(s => s.member) },
+                {token: StakeholderEntity.token(s => s.role) },
+                {token: StakeholderEntity.token(s => s.email) },
+                {token: StakeholderEntity.token(s => s.phone) },
+                { token: StakeholderEntity.token(s => s.degreeOfAffectedness) },
+                { token: StakeholderEntity.token(s => s.degreeOfInfluenceOrPower) },
+                {token: StakeholderEntity.token(s => s.behavioralStrategy) },
+                {token: StakeholderEntity.token(s => s.responsible) },
+                ],  
             }}
             onSearch={() => setRefreshCount(refreshCount + 1)}
             extraButtons={sc => [
@@ -95,8 +107,8 @@ export default function StakeholderManagementPage(): React.JSX.Element {
         { token: StakeholderEntity.token(a => a.domain), value: model.domain },
         { token: StakeholderEntity.token(a => a.degreeOfInfluenceOrPower), value: cc.influence },
         { token: StakeholderEntity.token(a => a.degreeOfAffectedness), value: cc.affectedness },
-        { token: StakeholderEntity.token(a => a.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },
-      ]
+        { token: StakeholderEntity.token(a => a.entity.typeOfAffectedness), value: isNegative ? "Negative" : "Positive" },
+      ],
     }}
       initialValue={stakeholders?.filter(s => s.degreeOfAffectedness == cc.affectedness && s.degreeOfInfluenceOrPower == cc.influence && s.typeOfAffectedness == (isNegative ? "Negative" : "Positive")).length ?? 0}
       isLink

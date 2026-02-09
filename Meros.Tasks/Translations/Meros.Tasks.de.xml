@@ -34,12 +34,12 @@
     <Member Name="Columns" Description="Spalten" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="JiraLegacyId" Description="Jira Legacy-ID" />
-    <Member Name="Name" Description="Name" />
+    <Member Name="Name" Description="Boardbezeichnung" />
     <Member Name="State" Description="Status" />
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
   </Type>
   <Type Name="BoardFilterModel" Description="Board filter">
-    <Member Name="AssignedTo" Description="Zugewiesen an" />
+    <Member Name="AssignedTo" Description="Verantwortliche Person" />
     <Member Name="Labels" Description="Label" />
     <Member Name="ParentTask" Description="Übergeordnete Aufgabe" />
     <Member Name="ParentTaskRoute" Description="Übergeordnete Aufgabenroute" />
@@ -63,9 +63,10 @@
     <Member Name="Show" Description="Zeigen" />
     <Member Name="ShowOnlyBillableTasks" Description="Nur fakturierbare Aufgaben anzeigen" />
     <Member Name="ThereAre0TasksArchivedAsDoneAnd1TaskArchivedAsDiscardedIn23" Description="Es gibt {0} als erledigt archivierte Aufgaben und {1} als abgelehnt archivierte Aufgaben{2} in {3}." />
+    <Member Name="ViewBoard" Description="Board anzeigen" />
   </Type>
   <Type Name="BoardOperation">
-    <Member Name="ArchiveTasksAndDelete" Description="Aufgaben archivieren und löschen" />
+    <Member Name="ArchiveTasksAndDelete" Description="Aufgaben archivieren und Board löschen" />
     <Member Name="CreateBoardFromProject" Description="Board aus Projekt erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Discard" Description="Verwerfen" />
@@ -77,7 +78,7 @@
     <Member Name="Discarded" Description="Verworfen" />
   </Type>
   <Type Name="ColumnEntity" Description="Spalte">
-    <Member Name="ArchiveTasksOlderThan" Description="Archivieren (erledigte) Aufgaben älter als" />
+    <Member Name="ArchiveTasksOlderThan" Description="erledigte Aufgaben archivieren wenn älter als" />
     <Member Name="AssignedToMandatory" Description="Zugewiesen an obligatorisch" />
     <Member Name="AutomaticallyAssignTo" Description="Automatische Zuweisung an" />
     <Member Name="Board" Description="Board" />
@@ -85,7 +86,7 @@
     <Member Name="LegacyWorkItemType" Description="Legacy-WorkItemType" />
     <Member Name="Name" Description="Name" />
     <Member Name="Order" Description="Bestellung" />
-    <Member Name="TaskState" Description="Aufgabenstatus" />
+    <Member Name="TaskState" Description="verknüpfter Aufgabenstatus" />
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
   </Type>
   <Type Name="ColumnOperation">
@@ -286,8 +287,8 @@
   </Type>
   <Type Name="TaskEntity" Description="Aufgabe">
     <Member Name="ArchivedOn" Description="Archiviert auf" />
-    <Member Name="AssignedTo" Description="Zugewiesen an" />
-    <Member Name="Column" Description="Spalte" />
+    <Member Name="AssignedTo" Description="Verantwortliche Person" />
+    <Member Name="Column" Description="Kanban-Status" />
     <Member Name="CreatedBy" Description="Erstellt von" />
     <Member Name="CreatedFrom" Description="Erstellt aus" />
     <Member Name="CreationDate" Description="Erstellungsdatum" />
@@ -306,13 +307,16 @@
     <Member Name="State" Description="Status" />
     <Member Name="TaskCode" Description="Aufgabencode" />
     <Member Name="TaskNumber" Description="Aufgabennummer" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Aufgabenbezeichnung" />
   </Type>
   <Type Name="TaskMessage">
+    <Member Name="_0Days" Description="{0} Tage" />
+    <Member Name="_0Weeks1Days" Description="{0} Wochen {1} Tage" />
     <Member Name="AddComment" Description="Kommentar hinzufügen" />
     <Member Name="AncestorsBillableLabels" Description="Vorfahren Billable Label" />
     <Member Name="AncestorTasks" Description="Vorfahren Aufgaben" />
     <Member Name="AreYouSureYouWantoToArchiveAllTheTasksIn0" Description="Möchten Sie wirklich alle Aufgaben in {0} archivieren?" />
+    <Member Name="Basic" Description="Basisinformationen" />
     <Member Name="BilledTask" Description="Fakturierte Aufgabe" />
     <Member Name="CanNotMigrateIsCreatedFrom0" Description="Kann nicht migrieren, wird aus {0} erstellt" />
     <Member Name="Change" Description="Veränderung" />
@@ -322,10 +326,12 @@
     <Member Name="Column0ArchivesTasksAsDiscarded" Description="Spalte {0} archiviert Aufgaben als verworfen" />
     <Member Name="Column0ArchivesTasksAsDone" Description="Spalte {0} archiviert Aufgaben als erledigt" />
     <Member Name="Create" Description="Erstellen" />
+    <Member Name="CreateRelatedTasks" Description="Verknüpfte Aufgaben erstellen" />
     <Member Name="CreateTask" Description="Aufgabe erstellen..." />
     <Member Name="DescendantTasks" Description="Descendant Aufgaben" />
     <Member Name="DoYouStillWantToRemoveTheLabel" Description="Möchten Sie das Label trotzdem entfernen?" />
     <Member Name="DropHere" Description="Datei hier ablegen" />
+    <Member Name="Extra" Description="Systeminformationen" />
     <Member Name="Include0" Description="{0} einschließen" />
     <Member Name="InheritedLabel" Description="Vererbtes Label" />
     <Member Name="InheritedLabelsWithoutType" Description="Vererbte Labels ohne Typ" />
@@ -333,18 +339,21 @@
     <Member Name="IsActive" Description="Ist aktiv" />
     <Member Name="Label" Description="Label" />
     <Member Name="LabelInUse" Description="Label verwendet" />
+    <Member Name="LinkRelatedTaks" Description="Vorhandene Aufgaben verknüpfen" />
     <Member Name="Migrate" Description="Migrieren..." />
     <Member Name="MoveTo" Description="Verschieben nach" />
     <Member Name="OnlyActive" Description="Nur aktive" />
     <Member Name="OnlyApplicable" Description="Nur anwendbar" />
     <Member Name="OnlyFrom0" Description="Nur aus {0}" />
+    <Member Name="Overdue" Description="Überfällig" />
     <Member Name="ParentTask" Description="Übergeordnete Aufgabe" />
     <Member Name="PleaseSelectALabelForTask0" Description="Bitte wählen Sie das neue Label für Aufgabe {0}:" />
     <Member Name="PleaseSelectTheProjectForTheNewTask" Description="Bitte wählen Sie das Projekt für die neue Aufgabe aus" />
     <Member Name="Project0HasNoLabelsWithTypeBillable" Description="Project {0} hat kein Labels mit dem Typ Fakturierbar" />
     <Member Name="ProjectForNewTask" Description="Projekt für neue Aufgabe" />
     <Member Name="RecalculateBillableForAllSelectedWorkLogs" Description="Neuberechnung der abrechenbaren Kosten für alle ausgewählten Arbeitsprotokolle" />
-    <Member Name="Relationships" Description="Links" />
+    <Member Name="RelatedTasks" Description="Verknüpfte Aufgaben" />
+    <Member Name="Relationships" Description="Verknüpfungen" />
     <Member Name="SelectNewBillableLabel" Description="Neues Billable Label auswählen" />
     <Member Name="Synchronizing0WithTFS" Description="Synchronisiert {0} mit TFS" />
     <Member Name="TasksHaveChildren" Description="Manche Aufgaben haben Kindselemente." />
@@ -407,7 +416,7 @@
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="Related" Description="Verknüpft" />
   </Type>
-  <Type Name="TaskState" Description="Aufgabenstatus">
+  <Type Name="TaskState" Description="verknüpfter Aufgabenstatus">
     <Member Name="ArchivedDone" Description="Archiviert (erledigt)" />
     <Member Name="Done" Description="Erledigt" />
     <Member Name="InProgress" Description="In Bearbeitung" />

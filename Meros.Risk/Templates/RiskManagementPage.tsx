@@ -97,23 +97,15 @@ export default function RiskManagementPage(): React.JSX.Element {
                 { token: RiskEntity.token(r => r.id) },
                 { token: RiskEntity.token(r => r.type) },
                 { token: RiskEntity.token(r => r.entity).expression("Escalated") },
-                { token: RiskEntity.token(r => r.origin) },
                 { token: RiskEntity.token(r => r.customer) },
                 { token: RiskEntity.token(r => r.riskNumber) },
                 { token: RiskEntity.token(r => r.date) },
                 { token: RiskEntity.token(r => r.title) },
-                { token: RiskEntity.token(r => r.riskReporter) },
-                { token: RiskEntity.token(r => r.pESTELCategory) },
                 { token: RiskEntity.token(r => r.riskOwner) },
-                { token: RiskEntity.token(r => r.impactOnTime) },
-                { token: RiskEntity.token(r => r.impactOnBudget) },
-                { token: RiskEntity.token(r => r.impactOnQuality) },
                 { token: RiskEntity.token(r => r.probability) },
                 { token: RiskEntity.token(r => r.impact) },
                 { token: RiskEntity.token(r => r.entity).expression("RiskValue"), summaryToken: RiskEntity.token(r => r.entity).expression("RiskValue").sum() },
                 { token: RiskEntity.token(r => r.category) },
-                { token: RiskEntity.token(r => r.selectedMeasure) },
-                { token: RiskEntity.token(r => r.entity).expression("MeasuredRiskValue"), summaryToken: RiskEntity.token(r => r.entity).expression("MeasuredRiskValue").sum() },
                 { token: RiskEntity.token(r => r.priority) },
                 { token: RiskEntity.token(r => r.status) },
               ]
@@ -203,7 +195,7 @@ export default function RiskManagementPage(): React.JSX.Element {
           />
           <br />
         {(riskCategoryTable == null || chanceCategoryTable == null) ?
-          <div className="alert alert-danger">{RiskMessage.RiskManagementSettingsIsEmpty.niceToString()} </div> :
+          <div className="alert alert-danger">{RiskMessage.RiskManagementSettingsIsEmpty0.niceToString(domain.EntityType)} </div> :
           <div className="row">
             <div className="col-sm-0 col-lg-1 col-xl-2">
             </div>

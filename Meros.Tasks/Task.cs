@@ -369,6 +369,9 @@ public enum TaskMessage
     [Description("This rule will apply to new WorkLogs from {0} ({1})")]
     ThisRuleWillApplyToNewWorkLogsFrom01,
     InheritedLabelsWithoutType,
+    RelatedTasks,
+    CreateRelatedTasks,
+    LinkRelatedTaks,
    
 
     MoveTo,
@@ -391,6 +394,16 @@ public enum TaskMessage
     [Description("Can not migrate, is created from {0}")]
     CanNotMigrateIsCreatedFrom0,
     ThisCommentIsNotCreatedByYou,
+
+    Basic,
+    Extra,
+    Overdue,
+
+    [Description("{0} days")]
+    _0Days,
+
+    [Description("{0} weeks {1} days")]
+    _0Weeks1Days,
 }
 
 public enum NotificationType

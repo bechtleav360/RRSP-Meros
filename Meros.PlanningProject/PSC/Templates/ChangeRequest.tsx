@@ -19,15 +19,12 @@ export default function ChangeRequest(p: { ctx: TypeContext<ChangeRequestEntity>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(cr => cr.costEstimate)} />
           <AutoLine ctx={ctx.subCtx(cr => cr.exactCost)} />
-          <AutoLine ctx={ctx.subCtx(cr => cr.plannedReleaseDate)} />
           <AutoLine ctx={ctx.subCtx(cr => cr.attachments)} />
           <AutoLine ctx={ctx.subCtx(cr => cr.generatedFile)} hideIfNull />
         </div>
       </div>
       <AutoLine ctx={ctx.subCtx(cr => cr.title, { formGroupStyle: 'Basic' })} />
       {renderBorderedHtml(ctx.subCtx(cr => cr.summary), () => null, { minHeight: 52 })}
-      {renderBorderedHtml(ctx.subCtx(cr => cr.affectedComponentsOrSystems), () => null, { minHeight: 52 })}
-      {renderBorderedHtml(ctx.subCtx(cr => cr.affectedThirdPartySystems), () => null, { minHeight: 52 })}
       {renderBorderedHtml(ctx.subCtx(cr => cr.implementationRisks), () => null, { minHeight: 52 })}
       {renderBorderedHtml(ctx.subCtx(cr => cr.nonImplementationRisks), () => null, { minHeight: 52 })}
       <SearchControl

@@ -97,7 +97,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
   return (
     <div>
       <div className="row">
-        <div className="col-sm-8">
+        <div className="col-sm-7">
           <LabelsRow ctx={ctx4} onLabelsChanged={() => ctx.frame?.onReload()} />
           <AutoLine ctx={ctx4.subCtx(t => t.title)} formGroupStyle="Basic" />
           {TaskEntity.tryPropertyRoute(t => t.description) && <>
@@ -105,9 +105,9 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
             <TaskHtmlEditor ctx={ctx.subCtx(t => t.description, { formGroupStyle: 'None' })} readonly={ctx.readOnly} />
           </>}
         </div>
-        <div className="col-sm-4 card-left">
+        <div className="col-sm-5 card-left">
           <Tabs id="appTabs">
-            <Tab eventKey="basic" title="Basic" >
+            <Tab eventKey="basic" title={TaskMessage.Basic.niceToString()}>
               <EntityLine ctx={ctx4.subCtx(t => t.domain)} readOnly={true} onChange={forceUpdate} />
               <EntityLine ctx={ctx4.subCtx(t => t.column)} readOnly={true}
                 extraButtons={vl => [!ctx.readOnly && !ctx.value.isNew && columns && <LinkButton className='sf-line-button input-group-text' title={TaskMessage.MoveTo.niceToString()} onClick={async e => {
@@ -132,7 +132,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
 
             </Tab>
-            {!ctx4.value.isNew && < Tab eventKey="extra" title="Extra">
+            {!ctx4.value.isNew && < Tab eventKey="extra" title={TaskMessage.Extra.niceToString()}>
               <AutoLine ctx={ctx4.subCtx(t => t.creationDate)} readOnly />
               <EntityLine ctx={ctx4.subCtx(t => t.createdBy)} readOnly />
 
@@ -328,11 +328,11 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
       {
         !p.ctx.readOnly &&
         <div className="btn-toolbar">
-          {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelatedTask}>
-            <FontAwesomeIcon aria-hidden={true} icon="plus" /> {TaskEntity.nicePluralName()}
+            {EntityOperationContext.fromTypeContext(p.ctx, TaskOperation.CreateTaskFromTask) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelatedTask}>
+              <FontAwesomeIcon aria-hidden={true} icon="plus" /> {TaskMessage.CreateRelatedTasks.niceToString()}
           </button>}
           {Navigator.isCreable(TaskRelationshipEntity, { isSearch: true }) && <button type="button" className="btn btn-tertiary btn-sm" onClick={handleCreateRelationship}>
-            <FontAwesomeIcon aria-hidden={true} icon="link" /> {TaskRelationshipEntity.nicePluralName()}
+            <FontAwesomeIcon aria-hidden={true} icon="link" /> {TaskMessage.LinkRelatedTaks.niceToString()}
           </button>}
         </div>
       }
