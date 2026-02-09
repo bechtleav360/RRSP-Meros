@@ -130,8 +130,7 @@
     <Member Name="Decline" Description="Ablehnen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="FinishEvaluation" Description="Bewertung beenden" />
-    <Member Name="ReopenEvaluation" Description="Bewertung korrigieren" />
-	<Member Name="Request" Description="Anfragen" />
+    <Member Name="Request" Description="Anfragen" />
     <Member Name="Retry" Description="Nochmals versuchen" />
     <Member Name="Rollback" Description="Zurücknehmen" />
     <Member Name="Save" Description="Speichern" />
