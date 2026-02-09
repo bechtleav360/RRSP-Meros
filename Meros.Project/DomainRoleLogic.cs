@@ -79,7 +79,13 @@ public static class DomainRoleLogic
             });
         DomainRoleGraph.Register();
 
-        UserAssetsImporter.Register<DomainRoleEntity>("DomainRole", DomainRoleOperation.Save);
+        UserAssetsImporter.Register<DomainRoleEntity>("DomainRole", d =>
+        {
+            if (UserEntity.Current == null)
+                d.Save();
+            else
+                d.Execute(DomainRoleOperation.Save);
+        });
 
         sb.Include<MemberEntity>()
             .WithExpressionFrom((IDomainEntity domain) => domain.Members())
@@ -351,7 +357,7 @@ public static class DomainRoleLogic
             var compiledDomain = getDomain.Compile();
 
             TypeConditionLogic.Register<T>(DomainCondition.ByChildrenDomain,
-                e => getDomain.Evaluate(e).Children().Any(c => (AccessLevel?)getDomain.Evaluate(e).Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T)) != null),
+                e => getDomain.Evaluate(e).Children().Any(c => (AccessLevel?)c.Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T)) != null),
                 e =>
                 {
                     var children = compiledDomain(e).Children();
@@ -363,7 +369,7 @@ public static class DomainRoleLogic
         else
         {
             TypeConditionLogic.Register<T>(DomainCondition.ByChildrenDomain,
-            e => getDomain.Evaluate(e).Entity.Parent()!.Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T)) != null);
+                e => getDomain.Evaluate(e).Children().Any(c => (AccessLevel?)c.Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T)) != null));
         }
     }
 
