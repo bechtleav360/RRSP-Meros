@@ -102,9 +102,10 @@ export function TeamsImporterModal(p: TeamsImporterModalProps): React.ReactEleme
         <ol>
           <li>Go to <a href="https://teams.microsoft.com/v2/" target="_blank">Teams PWA</a></li>
           <li>Press <kbd>F12</kbd> (or <kbd>Ctrl + Shift + I</kbd>) to open Developer Tools</li>
-          <li>Go to tab <kbd>Network</kbd> and in filter write <code>messagePageSize</code></li>
-          <li>In Teams PWA, click in Calls</li>
-          <li>Once you see the request, click in <kbd>Response</kbd> tab</li>
+          <li>Go to Application tab, Storage and press <kbd>Clean site data</kbd></li>
+          <li>Go to tab <kbd>Network</kbd> and in filter write <code>https://teams.microsoft.com/api/chatsvc/emea/v1/users/ME/conversations/48%3Acalllogs/messages?view=msnp24Equivalent|supportsMessageProperties&pageSize=200</code></li>
+          <li>Refresh the tab and log-in again</li>
+          <li>Once you see the requests, click in <kbd>Response</kbd> tab</li>
           <li>Copy the whole thing and paste it below</li>
         </ol>
         <TextArea value={jsonText} className="form-control" onChange={e => setJsonText(e.currentTarget.value)} placeholder="Paste response from 'messages?messagePageSize=200' request here" />
