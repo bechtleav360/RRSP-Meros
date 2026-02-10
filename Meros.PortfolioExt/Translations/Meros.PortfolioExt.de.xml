@@ -102,7 +102,7 @@
     <Member Name="State" Description="Zustand" />
     <Member Name="SuccessCriteria" Description="Erfolgskriterien" />
     <Member Name="TargetDeliveryDate" Description="Ziel-Liefertermin" />
-    <Member Name="Title" Description="Titel" />
+    <Member Name="Title" Description="Projektbezeichnung" />
     <Member Name="TotalScore" Description="Gesamtpunktzahl" />
     <Member Name="TypeOfDelivery" Description="Art der Lieferung" />
     <Member Name="Version" Description="Version" />

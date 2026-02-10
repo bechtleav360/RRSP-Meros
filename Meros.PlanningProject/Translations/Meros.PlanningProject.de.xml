@@ -94,8 +94,6 @@
     <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ChangeRequestEntity" Description="Änderungsantrag" PluralDescription="Änderungsregister" Gender="m">
-    <Member Name="AffectedComponentsOrSystems" Description="Betroffene Komponenten oder Systeme" />
-    <Member Name="AffectedThirdPartySystems" Description="Betroffene Drittsysteme" />
     <Member Name="Attachments" Description="Anhänge" />
     <Member Name="Cost" Description="Kosten" />
     <Member Name="CostEstimate" Description="Aufwandseinschätzung" />
@@ -105,7 +103,6 @@
     <Member Name="ImplementationRisks" Description="Risiken bei der Umsetzung" />
     <Member Name="NonImplementationRisks" Description="Risiken bei Nichtumsetzung" />
     <Member Name="Parent" Description="Elternteil" />
-    <Member Name="PlannedReleaseDate" Description="Geplantes Veröffentlichungsdatum" />
     <Member Name="Priority" Description="Priorität" />
     <Member Name="RequestDate" Description="Einrichtungsdatum" />
     <Member Name="Route" Description="Route" />
@@ -222,7 +219,7 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="DeliverableEntity" Description="Liefergegenstände" PluralDescription="Liefergegenstände" Gender="n">
+  <Type Name="DeliverableEntity" Description="Liefergegenstand" PluralDescription="Liefergegenstände" Gender="m">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="OtherInformation" Description="Andere Informationen" />
