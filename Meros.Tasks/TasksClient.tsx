@@ -11,8 +11,8 @@ import {
   TaskRelationshipType, LabelTypeEntity, TaskMessage, BoardOperation, ColumnOperation, SyncIntegrationEmbedded,
   LabelOperation, TaskState, CommentEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
   CommentAlert, LabelState, BoardState, TaskPriority, DueDateState, DynamicTaskScriptEntity, DynamicTaskScriptEval,
-  LabelLiteModel,
-  BoardMessage,
+  LabelLiteModel, LabelMessage,
+  BoardMessage, ChildDomainLabelOperation, ChildDomainLabelEntity,
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, Entity, toLite, getToString, SearchMessage, registerToString, liteKey, newMListElement } from '@framework/Signum.Entities';
@@ -303,6 +303,76 @@ export namespace TasksClient {
       group: groupDeleteLabel,
       commonOnClick: eoc => eoc.getEntity().then(e => getAlternativeLabel(toLite(e), e.domain))
         .then(alt => alt && eoc.defaultClick(alt)),
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ChildDomainLabelOperation.AssignToParentLabel, {
+      isVisible: () => false,
+      contextual: {
+        isVisible: () => true,
+        hideOnCanExecute: true,
+        icon: "tags",
+        color: "primary",
+        onClick: async coc => {
+          const domainLite = coc.getLite();
+          const parent = await ProjectClient.API.getParent(domainLite);
+
+          // Get already assigned labels to exclude them
+          const assignedLabels = await Finder.getResultTableTyped({
+            queryName: ChildDomainLabelEntity,
+            filterOptions: [
+              { token: ChildDomainLabelEntity.token(a => a.child), value: domainLite }
+            ]
+          }, {
+            label: ChildDomainLabelEntity.token(a => a.label)
+          });
+
+          const labelLites = assignedLabels.map(row => row.label);
+
+          const label = await Finder.find({
+            queryName: LabelEntity,
+            filterOptions: [
+              { token: LabelEntity.token(a => a.domain), value: parent, frozen: true },
+              { token: LabelEntity.token(a => a.state), value: LabelState.value("Active"), frozen: true },
+              labelLites.length > 0 ? { token: LabelEntity.token(a => a.entity), operation: "IsNotIn" as any, value: labelLites, frozen: true } : undefined,
+            ]
+          }, { 
+            message: LabelMessage.SelectLabelFromParentDomain0ToAssignTo1.niceToString(getToString(parent!), getToString(domainLite))
+          });
+
+          if (label)
+            coc.defaultClick(label);
+        }
+      }
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ChildDomainLabelOperation.RemoveAssignedLabel, {
+      isVisible: () => false,
+      contextual: {
+        isVisible: () => true,
+        hideOnCanExecute: true,
+        icon: "tag",
+        iconColor: "danger",
+        onClick: async coc => {
+          const domainLite = coc.getLite();
+
+          const label = await Finder.find({
+            queryName: ChildDomainLabelEntity,
+            filterOptions: [
+              { token: ChildDomainLabelEntity.token(a => a.child), value: domainLite, frozen: true },
+            ],
+            columnOptions: [
+              { token: ChildDomainLabelEntity.token(a => a.label) }
+            ],
+            columnOptionsMode: "ReplaceAll"
+          }, { 
+            message: LabelMessage.SelectLabelToRemoveFrom0.niceToString(getToString(domainLite))
+          });
+
+          if (label) {
+            coc.defaultClick(label);
+          }
+        }
+      }
     }));
 
 

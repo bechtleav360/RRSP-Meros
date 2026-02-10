@@ -12,6 +12,11 @@ public static class LabelLogic
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this LabelEntity e) => As.Expression(() => Database.Query<TaskEntity>().Where(a => a.Labels.Contains(e)));
 
+
+    [AutoExpressionField]
+    public static IQueryable<LabelEntity> ParentLabels(this IDomainEntity e) =>
+        As.Expression(() => Database.Query<ChildDomainLabelEntity>().Where(a => a.Child.Is(e)).Select(l => l.Label.Entity));
+
     public static ResetLazy<FrozenSet<LabelTypeEntity>> LabelTypesCache = null!;
     public static ResetLazy<FrozenDictionary<Lite<LabelEntity>, LabelEntity>> LabelCache = null!;
 
@@ -59,6 +64,43 @@ public static class LabelLogic
             Type = l.Type,
         });
 
+        sb.Include<ChildDomainLabelEntity>()
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Child,
+                e.Label
+            });
+
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.ParentLabels(), LabelMessage.ParentLabels);
+
+        new Graph<IDomainEntity>.Execute(ChildDomainLabelOperation.AssignToParentLabel)
+        {
+            CanExecute = e => e.Parent() != null ? null : LabelMessage.ParentDomainIsNotSet.NiceToString(),
+            Execute = (e, args) => 
+            { 
+                var label = args.GetArg<Lite<LabelEntity>>();
+                var parent = e.Parent();
+                new ChildDomainLabelEntity
+                {
+                    Parent = parent!,
+                    Child = e.ToLite(),
+                    Label = label
+                }.Save();
+            },
+        }.Register();
+
+        new Graph<IDomainEntity>.Execute(ChildDomainLabelOperation.RemoveAssignedLabel)
+        {
+            CanExecute = e => Database.Query<ChildDomainLabelEntity>().Any(a => a.Child.Is(e)) ? null : LabelMessage.NoAssignedParentLabels.NiceToString(),
+            Execute = (e, args) => 
+            { 
+                var label = args.GetArg<Lite<ChildDomainLabelEntity>>();
+                label.InDB().UnsafeDelete();
+            },
+        }.Register();
+
         sb.Include<TeamMemberEntity>()
           .WithSave(TeamMemberOperation.Save)
           .WithDelete(TeamMemberOperation.Delete)
@@ -69,6 +111,8 @@ public static class LabelLogic
               e.Team,
               e.User
           });
+
+
     }
 
     public static LabelEntity RetrieveFromCache(this Lite<LabelEntity> lite)
