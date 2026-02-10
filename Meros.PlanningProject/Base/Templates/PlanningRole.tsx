@@ -15,7 +15,7 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
   const forceUpdate = useForceUpdate();
   const [refreshCount, setRefreshCount] = React.useState(1);
 
-  var weeklyPlans = useAPI(() => getDefaultPlans(ctx.value.project, ctx.value.users.map(m => m.element.user))
+  var weeklyPlans = useAPI(() => getDefaultPlans(ctx.value.project, ctx.value.users.map(m => m.element.user).notNull())
     .then(list => list.toMap(l => l.user.id!)), [refreshCount, ctx.frame?.refreshCount], { avoidReset: true });
 
   if (weeklyPlans === undefined)
@@ -44,7 +44,7 @@ export default function PlanningRole(p: { ctx: TypeContext<PlanningRoleEntity> }
 
           <AutoLine ctx={ctx.subCtx(s => s.unallocated)} readOnly />
         </div>
-        <EntityTable ctx={ctx.subCtx(r => r.users)}
+        <EntityTable ctx={ctx.subCtx(r => r.users)} onChange={updateAllocated}
           columns={[
             {
               property: a => a.user,
@@ -90,7 +90,7 @@ async function getDefaultPlans(project: Lite<ProjectEntity>, users: Lite<UserEnt
 
   var contracts = await BaseClient.getWorkHoursPerDay(users);
 
-  return Promise.resolve(users.map(u => {
+  return Promise.resolve(users.notNull().map(u => {
     var totalPD = (contracts?.[liteKey(u)] ?? 8) * 5 / 8;
     return UserWeeklyPlanModel.New({
       user: u,
