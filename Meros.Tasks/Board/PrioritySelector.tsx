@@ -1,4 +1,5 @@
 import * as React from 'react'
+import ReactDOM from 'react-dom';
 import { JavascriptMessage, Lite, SearchMessage } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -42,12 +43,14 @@ export function PrioritySelector({ priority, onChange, onOpen }: PrioritySelecto
         {priority == null ? <FontAwesomeIcon aria-hidden={true} icon={"circle"} className="prio-icon" /> : <PrioIcon prio={priority} />}
       </LinkButton>
       {contextMenu &&
+        ReactDOM.createPortal(
         <ContextMenu position={contextMenu!} onHide={handleOnHide} alignRight itemsCount={TaskPriority.values().length} className="meros-board">
           <Dropdown.Item onClick={e => { e.stopPropagation(); onChange(null); handleOnHide(); }}>
             <FontAwesomeIcon aria-hidden={true} icon={"circle"} className="prio-icon prio-icon-none" /> {BoardMessage.None.niceToString()}
           </Dropdown.Item>
           {TaskPriority.values().clone().reverse().map(u => <Dropdown.Item key={u} onClick={e => { e.stopPropagation(); onChange(u); handleOnHide(); }}><PrioIcon prio={u} /> {TaskPriority.niceToString(u)}</Dropdown.Item>)}
-        </ContextMenu>
+        </ContextMenu>,
+          document.body)
       }
     </div>
   );

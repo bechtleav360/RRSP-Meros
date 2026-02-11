@@ -514,7 +514,7 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
                   onClick={handlePlanSelected}
                   disabled={selectedDates.size == 0 || !newModel.domain}
                   className="w-100">
-                  <FontAwesomeIcon icon="hammer" /> {fullyBooked ? WorkDayModelMessage.Replace.niceToString() : WorkDayModelMessage.Add.niceToString()}
+                  <FontAwesomeIcon icon="hammer" /> {fullyBooked ? UserPlanMessage.Replace.niceToString() : UserPlanMessage.Add.niceToString()}
                 </Button>
                 {fullyBooked && <Form.Check className="float-end" checked={withOvertime} onChange={() => setWithOvertime(!withOvertime)} label={UserPlanMessage.Overtime.niceToString()} />}
               </div>

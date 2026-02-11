@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Dropdown } from 'react-bootstrap';
 import { BoardMessage, TaskEntity, TaskPoolFilterModel } from '../Meros.Tasks';
-import { getTypeInfos } from '@framework/Reflection';
+import { tryGetTypeInfos } from '@framework/Reflection';
 
 
 export interface CreatedFromSelectorProps {
@@ -13,8 +13,8 @@ export function CreatedFromSelector({ model, onChange }: CreatedFromSelectorProp
 
   const [isOpen, setIsOpen] = React.useState(false);
 
-  const ti = TaskEntity.tryPropertyRoute(t => t.createdFrom)?.typeReference();
-  const types = ti ? getTypeInfos(ti) : undefined;
+  const tr = TaskEntity.tryPropertyRoute(t => t.createdFrom)?.typeReference();
+  const types = tr ? tryGetTypeInfos(tr).notNull() : [];
 
   return (
     <Dropdown className='' onToggle={() => setIsOpen(!isOpen)} show={isOpen}>
