@@ -7,27 +7,27 @@ namespace Meros.Tasks;
 public static class LabelLogic
 {
     [AutoExpressionField]
-    public static IQueryable<LabelEntity> Labels(this IDomainEntity e) => As.Expression(() => Database.Query<LabelEntity>().Where(t => t.Domain.Is(e)));
+    public static IQueryable<TaskLabelEntity> Labels(this IDomainEntity e) => As.Expression(() => Database.Query<TaskLabelEntity>().Where(t => t.Domain.Is(e)));
 
     [AutoExpressionField]
-    public static IQueryable<TaskEntity> Tasks(this LabelEntity e) => As.Expression(() => Database.Query<TaskEntity>().Where(a => a.Labels.Contains(e)));
+    public static IQueryable<TaskEntity> Tasks(this TaskLabelEntity e) => As.Expression(() => Database.Query<TaskEntity>().Where(a => a.Labels.Contains(e)));
 
 
     [AutoExpressionField]
-    public static IQueryable<LabelEntity> ParentLabels(this IDomainEntity e) =>
+    public static IQueryable<TaskLabelEntity> ParentLabels(this IDomainEntity e) =>
         As.Expression(() => Database.Query<ChildDomainLabelEntity>().Where(a => a.Child.Is(e)).Select(l => l.Label.Entity));
 
-    public static ResetLazy<FrozenSet<LabelTypeEntity>> LabelTypesCache = null!;
-    public static ResetLazy<FrozenDictionary<Lite<LabelEntity>, LabelEntity>> LabelCache = null!;
+    public static ResetLazy<FrozenSet<TaskLabelTypeEntity>> LabelTypesCache = null!;
+    public static ResetLazy<FrozenDictionary<Lite<TaskLabelEntity>, TaskLabelEntity>> LabelCache = null!;
 
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        sb.Include<LabelTypeEntity>()
-          .WithSave(LabelTypeOperation.Save)
-          .WithDelete(LabelTypeOperation.Delete)
+        sb.Include<TaskLabelTypeEntity>()
+          .WithSave(TaskLabelTypeOperation.Save)
+          .WithDelete(TaskLabelTypeOperation.Delete)
           .WithQuery(() => e => new
           {
               Entity = e,
@@ -36,10 +36,10 @@ public static class LabelLogic
           });
 
 
-        LabelTypesCache = sb.GlobalLazy(() => Database.Query<LabelTypeEntity>().ToFrozenSet(), new InvalidateWith(typeof(LabelTypeEntity)));
+        LabelTypesCache = sb.GlobalLazy(() => Database.Query<TaskLabelTypeEntity>().ToFrozenSet(), new InvalidateWith(typeof(TaskLabelTypeEntity)));
 
-        sb.Include<LabelEntity>()
-          .WithUniqueIndex(l => new { l.Name, l.Domain, l.Type }, l => l.State == LabelState.Active)
+        sb.Include<TaskLabelEntity>()
+          .WithUniqueIndex(l => new { l.Name, l.Domain, l.Type }, l => l.State == TaskLabelState.Active)
           .WithUniqueIndex(l => new { l.Domain,l.JiraLegacyId})
           .WithExpressionFrom((IDomainEntity p) => p.Labels())
           .WithExpressionTo(l => l.Tasks())
@@ -53,11 +53,11 @@ public static class LabelLogic
               t.State,
           });
 
-        LabelCache = sb.GlobalLazy(() => Database.Query<LabelEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(LabelEntity)));
+        LabelCache = sb.GlobalLazy(() => Database.Query<TaskLabelEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(TaskLabelEntity)));
 
         LabelGraph.Register();
 
-        Lite.RegisterLiteModelConstructor((LabelEntity l) => new LabelLiteModel
+        Lite.RegisterLiteModelConstructor((TaskLabelEntity l) => new TaskLabelLiteModel
         {
             Name = l.Name,
             Color = l.Color,
@@ -73,14 +73,14 @@ public static class LabelLogic
                 e.Label
             });
 
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.ParentLabels(), LabelMessage.ParentLabels);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.ParentLabels(), TaskLabelMessage.ParentLabels);
 
         new Graph<IDomainEntity>.Execute(ChildDomainLabelOperation.AssignToParentLabel)
         {
-            CanExecute = e => e.Parent() != null ? null : LabelMessage.ParentDomainIsNotSet.NiceToString(),
+            CanExecute = e => e.Parent() != null ? null : TaskLabelMessage.ParentDomainIsNotSet.NiceToString(),
             Execute = (e, args) => 
             { 
-                var label = args.GetArg<Lite<LabelEntity>>();
+                var label = args.GetArg<Lite<TaskLabelEntity>>();
                 var parent = e.Parent();
                 new ChildDomainLabelEntity
                 {
@@ -93,7 +93,7 @@ public static class LabelLogic
 
         new Graph<IDomainEntity>.Execute(ChildDomainLabelOperation.RemoveAssignedLabel)
         {
-            CanExecute = e => Database.Query<ChildDomainLabelEntity>().Any(a => a.Child.Is(e)) ? null : LabelMessage.NoAssignedParentLabels.NiceToString(),
+            CanExecute = e => Database.Query<ChildDomainLabelEntity>().Any(a => a.Child.Is(e)) ? null : TaskLabelMessage.NoAssignedParentLabels.NiceToString(),
             Execute = (e, args) => 
             { 
                 var label = args.GetArg<Lite<ChildDomainLabelEntity>>();
@@ -115,40 +115,40 @@ public static class LabelLogic
 
     }
 
-    public static LabelEntity RetrieveFromCache(this Lite<LabelEntity> lite)
+    public static TaskLabelEntity RetrieveFromCache(this Lite<TaskLabelEntity> lite)
     {
         return LabelCache.Value.GetOrThrow(lite);
     }
 }
 
-public class LabelGraph : Graph<LabelEntity, LabelState>
+public class LabelGraph : Graph<TaskLabelEntity, TaskLabelState>
 {
     public static void Register()
     {
         GetState = f => f.State;
 
-        new Graph<LabelEntity>.Execute(LabelOperation.Save)
+        new Graph<TaskLabelEntity>.Execute(TaskLabelOperation.Save)
         {
             CanBeNew = true,
             CanBeModified = true,
             Execute = (l, _) => { },
         }.Register();
 
-        new Execute(LabelOperation.Discard)
+        new Execute(TaskLabelOperation.Discard)
         {
-            FromStates = { LabelState.Active },
-            ToStates = { LabelState.Discarded },
-            Execute = (l, _) => { l.State = LabelState.Discarded; },
+            FromStates = { TaskLabelState.Active },
+            ToStates = { TaskLabelState.Discarded },
+            Execute = (l, _) => { l.State = TaskLabelState.Discarded; },
         }.Register();
 
-        new Execute(LabelOperation.Reactivate)
+        new Execute(TaskLabelOperation.Reactivate)
         {
-            FromStates = { LabelState.Discarded },
-            ToStates = { LabelState.Active },
-            Execute = (l, _) => { l.State = LabelState.Active; },
+            FromStates = { TaskLabelState.Discarded },
+            ToStates = { TaskLabelState.Active },
+            Execute = (l, _) => { l.State = TaskLabelState.Active; },
         }.Register();
 
-        new Graph<LabelEntity>.Delete(LabelOperation.Delete)
+        new Graph<TaskLabelEntity>.Delete(TaskLabelOperation.Delete)
         {
             Delete = (l, _) =>
             {
@@ -160,11 +160,11 @@ public class LabelGraph : Graph<LabelEntity, LabelState>
             },
         }.Register();
 
-        new Graph<LabelEntity>.Delete(LabelOperation.DeleteWithAlternative)
+        new Graph<TaskLabelEntity>.Delete(TaskLabelOperation.DeleteWithAlternative)
         {
             Delete = (lab, args) =>
             {
-                var alternative = args.GetArg<Lite<LabelEntity>>();
+                var alternative = args.GetArg<Lite<TaskLabelEntity>>();
                 if (!alternative.InDB(a => a.Domain).Is(lab.Domain))
                     throw new InvalidOperationException("Different project");
 

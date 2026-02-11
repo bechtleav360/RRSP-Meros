@@ -15,7 +15,7 @@ export interface DefaultWeeklyProjectPlanEntity extends Entities.Entity {
   Type: "DefaultWeeklyProjectPlan";
   user: Entities.Lite<Authorization.UserEntity>;
   project: Entities.Lite<Project.ProjectEntity>;
-  label: Entities.Lite<Tasks.LabelEntity> | null;
+  label: Entities.Lite<Tasks.TaskLabelEntity> | null;
   time: number;
 }
 

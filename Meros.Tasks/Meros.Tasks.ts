@@ -71,7 +71,7 @@ export interface BoardFilterModel extends Entities.ModelEntity {
   assignedTo: Entities.Lite<Authorization.UserEntity> | null;
   parentTask: Entities.Lite<TaskEntity> | null;
   parentTaskRoute: string | null;
-  labels: Entities.MList<LabelEntity>;
+  labels: Entities.MList<TaskLabelEntity>;
 }
 
 export namespace BoardMessage {
@@ -114,7 +114,7 @@ export interface ChildDomainLabelEntity extends Entities.Entity {
   Type: "ChildDomainLabel";
   parent: Entities.Lite<Project.IDomainEntity>;
   child: Entities.Lite<Project.IDomainEntity>;
-  label: Entities.Lite<LabelEntity>;
+  label: Entities.Lite<TaskLabelEntity>;
 }
 
 export namespace ChildDomainLabelOperation {
@@ -182,7 +182,7 @@ export const DomainTaskMixin: Type<DomainTaskMixin> = new Type<DomainTaskMixin>(
 export interface DomainTaskMixin extends Entities.MixinEntity {
   Type: "DomainTaskMixin";
   prefix: string;
-  labelTypes: Entities.MList<LabelTypeEntity>;
+  labelTypes: Entities.MList<TaskLabelTypeEntity>;
   addNewUsersAutomatically: boolean;
   hidePriority: boolean;
   complexTaskCreate: boolean;
@@ -220,72 +220,6 @@ export namespace DynamicTaskScriptOperation {
 
 export interface ITextWithImagesEntity extends Entities.Entity {
   textWithImages: string | null;
-}
-
-export const LabelEntity: Type<LabelEntity> = new Type<LabelEntity>("Label");
-export interface LabelEntity extends Entities.Entity {
-  Type: "Label";
-  name: string;
-  tfsLegacyId: string /*Guid*/ | null;
-  jiraLegacyId: string | null;
-  color: string | null;
-  domain: Entities.Lite<Project.IDomainEntity>;
-  type: LabelTypeEntity | null;
-  state: LabelState;
-  sprintStart: string /*DateOnly*/ | null;
-  sprintEnd: string /*DateOnly*/ | null;
-  forPlanning: boolean;
-}
-
-export const LabelKind: EnumType<LabelKind> = new EnumType<LabelKind>("LabelKind");
-export type LabelKind =
-  "Team" |
-  "Iteration" |
-  "TaskType" |
-  "Billable";
-
-export const LabelLiteModel: Type<LabelLiteModel> = new Type<LabelLiteModel>("LabelLiteModel");
-export interface LabelLiteModel extends Entities.ModelEntity {
-  Type: "LabelLiteModel";
-  name: string;
-  color: string | null;
-  type: LabelTypeEntity | null;
-}
-
-export namespace LabelMessage {
-  export const SettingTheTypeGroupsLabelsTogetherInADropDownList: MessageKey = new MessageKey("LabelMessage", "SettingTheTypeGroupsLabelsTogetherInADropDownList");
-  export const WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration: MessageKey = new MessageKey("LabelMessage", "WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration");
-  export const ControlsTheDropDownListsThatWillBeShownInATaskBoard: MessageKey = new MessageKey("LabelMessage", "ControlsTheDropDownListsThatWillBeShownInATaskBoard");
-  export const ParentDomainIsNotSet: MessageKey = new MessageKey("LabelMessage", "ParentDomainIsNotSet");
-  export const SelectLabelFromParentDomain0ToAssignTo1: MessageKey = new MessageKey("LabelMessage", "SelectLabelFromParentDomain0ToAssignTo1");
-  export const SelectLabelToRemoveFrom0: MessageKey = new MessageKey("LabelMessage", "SelectLabelToRemoveFrom0");
-  export const NoAssignedParentLabels: MessageKey = new MessageKey("LabelMessage", "NoAssignedParentLabels");
-  export const ParentLabels: MessageKey = new MessageKey("LabelMessage", "ParentLabels");
-}
-
-export namespace LabelOperation {
-  export const Save : Operations.ExecuteSymbol<LabelEntity> = registerSymbol("Operation", "LabelOperation.Save");
-  export const Discard : Operations.ExecuteSymbol<LabelEntity> = registerSymbol("Operation", "LabelOperation.Discard");
-  export const Reactivate : Operations.ExecuteSymbol<LabelEntity> = registerSymbol("Operation", "LabelOperation.Reactivate");
-  export const DeleteWithAlternative : Operations.DeleteSymbol<LabelEntity> = registerSymbol("Operation", "LabelOperation.DeleteWithAlternative");
-  export const Delete : Operations.DeleteSymbol<LabelEntity> = registerSymbol("Operation", "LabelOperation.Delete");
-}
-
-export const LabelState: EnumType<LabelState> = new EnumType<LabelState>("LabelState");
-export type LabelState =
-  "Active" |
-  "Discarded";
-
-export const LabelTypeEntity: Type<LabelTypeEntity> = new Type<LabelTypeEntity>("LabelType");
-export interface LabelTypeEntity extends Entities.Entity {
-  Type: "LabelType";
-  name: string;
-  kind: LabelKind | null;
-}
-
-export namespace LabelTypeOperation {
-  export const Save : Operations.ExecuteSymbol<LabelTypeEntity> = registerSymbol("Operation", "LabelTypeOperation.Save");
-  export const Delete : Operations.DeleteSymbol<LabelTypeEntity> = registerSymbol("Operation", "LabelTypeOperation.Delete");
 }
 
 export const NotificationType: EnumType<NotificationType> = new EnumType<NotificationType>("NotificationType");
@@ -408,10 +342,76 @@ export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   dueDate: string /*DateTime*/ | null;
   priority: TaskPriority | null;
   effort: number | null;
-  labels: Entities.MList<LabelEntity>;
+  labels: Entities.MList<TaskLabelEntity>;
   assignedTo: Entities.Lite<Authorization.UserEntity> | null;
   fromTask: Entities.Lite<TaskEntity> | null;
   fromTaskRelationship: TaskRelationshipType | null;
+}
+
+export const TaskLabelEntity: Type<TaskLabelEntity> = new Type<TaskLabelEntity>("TaskLabel");
+export interface TaskLabelEntity extends Entities.Entity {
+  Type: "TaskLabel";
+  name: string;
+  tfsLegacyId: string /*Guid*/ | null;
+  jiraLegacyId: string | null;
+  color: string | null;
+  domain: Entities.Lite<Project.IDomainEntity>;
+  type: TaskLabelTypeEntity | null;
+  state: TaskLabelState;
+  sprintStart: string /*DateOnly*/ | null;
+  sprintEnd: string /*DateOnly*/ | null;
+  forPlanning: boolean;
+}
+
+export const TaskLabelKind: EnumType<TaskLabelKind> = new EnumType<TaskLabelKind>("TaskLabelKind");
+export type TaskLabelKind =
+  "Team" |
+  "Iteration" |
+  "TaskType" |
+  "Billable";
+
+export const TaskLabelLiteModel: Type<TaskLabelLiteModel> = new Type<TaskLabelLiteModel>("TaskLabelLiteModel");
+export interface TaskLabelLiteModel extends Entities.ModelEntity {
+  Type: "TaskLabelLiteModel";
+  name: string;
+  color: string | null;
+  type: TaskLabelTypeEntity | null;
+}
+
+export namespace TaskLabelMessage {
+  export const SettingTheTypeGroupsLabelsTogetherInADropDownList: MessageKey = new MessageKey("TaskLabelMessage", "SettingTheTypeGroupsLabelsTogetherInADropDownList");
+  export const WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration: MessageKey = new MessageKey("TaskLabelMessage", "WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration");
+  export const ControlsTheDropDownListsThatWillBeShownInATaskBoard: MessageKey = new MessageKey("TaskLabelMessage", "ControlsTheDropDownListsThatWillBeShownInATaskBoard");
+  export const ParentDomainIsNotSet: MessageKey = new MessageKey("TaskLabelMessage", "ParentDomainIsNotSet");
+  export const SelectLabelFromParentDomain0ToAssignTo1: MessageKey = new MessageKey("TaskLabelMessage", "SelectLabelFromParentDomain0ToAssignTo1");
+  export const SelectLabelToRemoveFrom0: MessageKey = new MessageKey("TaskLabelMessage", "SelectLabelToRemoveFrom0");
+  export const NoAssignedParentLabels: MessageKey = new MessageKey("TaskLabelMessage", "NoAssignedParentLabels");
+  export const ParentLabels: MessageKey = new MessageKey("TaskLabelMessage", "ParentLabels");
+}
+
+export namespace TaskLabelOperation {
+  export const Save : Operations.ExecuteSymbol<TaskLabelEntity> = registerSymbol("Operation", "TaskLabelOperation.Save");
+  export const Discard : Operations.ExecuteSymbol<TaskLabelEntity> = registerSymbol("Operation", "TaskLabelOperation.Discard");
+  export const Reactivate : Operations.ExecuteSymbol<TaskLabelEntity> = registerSymbol("Operation", "TaskLabelOperation.Reactivate");
+  export const DeleteWithAlternative : Operations.DeleteSymbol<TaskLabelEntity> = registerSymbol("Operation", "TaskLabelOperation.DeleteWithAlternative");
+  export const Delete : Operations.DeleteSymbol<TaskLabelEntity> = registerSymbol("Operation", "TaskLabelOperation.Delete");
+}
+
+export const TaskLabelState: EnumType<TaskLabelState> = new EnumType<TaskLabelState>("TaskLabelState");
+export type TaskLabelState =
+  "Active" |
+  "Discarded";
+
+export const TaskLabelTypeEntity: Type<TaskLabelTypeEntity> = new Type<TaskLabelTypeEntity>("TaskLabelType");
+export interface TaskLabelTypeEntity extends Entities.Entity {
+  Type: "TaskLabelType";
+  name: string;
+  kind: TaskLabelKind | null;
+}
+
+export namespace TaskLabelTypeOperation {
+  export const Save : Operations.ExecuteSymbol<TaskLabelTypeEntity> = registerSymbol("Operation", "TaskLabelTypeOperation.Save");
+  export const Delete : Operations.DeleteSymbol<TaskLabelTypeEntity> = registerSymbol("Operation", "TaskLabelTypeOperation.Delete");
 }
 
 export namespace TaskMessage {
@@ -562,7 +562,7 @@ export interface TaskTransitionEntity extends Entities.Entity {
 export const TeamMemberEntity: Type<TeamMemberEntity> = new Type<TeamMemberEntity>("TeamMember");
 export interface TeamMemberEntity extends Entities.Entity {
   Type: "TeamMember";
-  team: LabelEntity;
+  team: TaskLabelEntity;
   user: Entities.Lite<Authorization.UserEntity>;
 }
 

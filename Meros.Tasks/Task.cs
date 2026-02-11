@@ -72,7 +72,7 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     public int? Effort { get; set; }
 
     [NoRepeatValidator]
-    public MList<LabelEntity> Labels { get; set; } = new MList<LabelEntity>();
+    public MList<TaskLabelEntity> Labels { get; set; } = new MList<TaskLabelEntity>();
 
     public Lite<UserEntity>? AssignedTo { get; set; }
 

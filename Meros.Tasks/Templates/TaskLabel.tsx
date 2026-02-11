@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { LabelEntity, LabelMessage, DomainTaskMixin, TaskEntity } from '../Meros.Tasks'
+import { TaskLabelEntity, TaskLabelMessage, DomainTaskMixin, TaskEntity } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, EntityCombo, CheckboxLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { useForceUpdate } from '@framework/Hooks';
@@ -10,7 +10,7 @@ import { is, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
 import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 
-export default function Label(p: { ctx: TypeContext<LabelEntity> }): React.JSX.Element {
+export default function TaskLabel(p: { ctx: TypeContext<TaskLabelEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   var isIteration = ctx.value.type?.kind == "Iteration";
@@ -26,8 +26,8 @@ export default function Label(p: { ctx: TypeContext<LabelEntity> }): React.JSX.E
           <EntityCombo ctx={ctx.subCtx(b => b.type)} onChange={forceUpdate}
             helpText={
              ctx.value.type && projectLabelTypes &&
-                  !projectLabelTypes.some(l => is(l, toLite(ctx.value.type))) ? <span className="text-warning">{LabelMessage.WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration.niceToString(ctx.value.type.toStr)}</span> : 
-              <span>{LabelMessage.SettingTheTypeGroupsLabelsTogetherInADropDownList.niceToString()}</span>}
+                  !projectLabelTypes.some(l => is(l, toLite(ctx.value.type))) ? <span className="text-warning">{TaskLabelMessage.WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration.niceToString(ctx.value.type.toStr)}</span> : 
+              <span>{TaskLabelMessage.SettingTheTypeGroupsLabelsTogetherInADropDownList.niceToString()}</span>}
           />
         </div>
       </div>
