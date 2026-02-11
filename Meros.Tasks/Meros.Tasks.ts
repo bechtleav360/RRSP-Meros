@@ -109,6 +109,19 @@ export type BoardState =
   "Active" |
   "Discarded";
 
+export const ChildDomainLabelEntity: Type<ChildDomainLabelEntity> = new Type<ChildDomainLabelEntity>("ChildDomainLabel");
+export interface ChildDomainLabelEntity extends Entities.Entity {
+  Type: "ChildDomainLabel";
+  parent: Entities.Lite<Project.IDomainEntity>;
+  child: Entities.Lite<Project.IDomainEntity>;
+  label: Entities.Lite<LabelEntity>;
+}
+
+export namespace ChildDomainLabelOperation {
+  export const AssignToParentLabel : Operations.ExecuteSymbol<Project.IDomainEntity> = registerSymbol("Operation", "ChildDomainLabelOperation.AssignToParentLabel");
+  export const RemoveAssignedLabel : Operations.ExecuteSymbol<Project.IDomainEntity> = registerSymbol("Operation", "ChildDomainLabelOperation.RemoveAssignedLabel");
+}
+
 export const ColumnEntity: Type<ColumnEntity> = new Type<ColumnEntity>("Column");
 export interface ColumnEntity extends Entities.Entity {
   Type: "Column";
@@ -243,6 +256,11 @@ export namespace LabelMessage {
   export const SettingTheTypeGroupsLabelsTogetherInADropDownList: MessageKey = new MessageKey("LabelMessage", "SettingTheTypeGroupsLabelsTogetherInADropDownList");
   export const WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration: MessageKey = new MessageKey("LabelMessage", "WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration");
   export const ControlsTheDropDownListsThatWillBeShownInATaskBoard: MessageKey = new MessageKey("LabelMessage", "ControlsTheDropDownListsThatWillBeShownInATaskBoard");
+  export const ParentDomainIsNotSet: MessageKey = new MessageKey("LabelMessage", "ParentDomainIsNotSet");
+  export const SelectLabelFromParentDomain0ToAssignTo1: MessageKey = new MessageKey("LabelMessage", "SelectLabelFromParentDomain0ToAssignTo1");
+  export const SelectLabelToRemoveFrom0: MessageKey = new MessageKey("LabelMessage", "SelectLabelToRemoveFrom0");
+  export const NoAssignedParentLabels: MessageKey = new MessageKey("LabelMessage", "NoAssignedParentLabels");
+  export const ParentLabels: MessageKey = new MessageKey("LabelMessage", "ParentLabels");
 }
 
 export namespace LabelOperation {
