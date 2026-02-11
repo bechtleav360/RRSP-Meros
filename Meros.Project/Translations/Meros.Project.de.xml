@@ -545,6 +545,7 @@
   <Type Name="ProjectMessage">
     <Member Name="_0DoesNotExistAsExternalProjectMemberInThe1Project" Description="{0} existiert nicht als externes Projektmitglied im {1} Projekt." />
     <Member Name="_0DoesNotExistAsProjectMemberInThe1Project" Description="{0} existiert nicht als Projektmitglied im {1} Projekt." />
+    <Member Name="_0Role" Description="{0}rolle" />
     <Member Name="AccessControl" Description="Zugangskontrolle" />
     <Member Name="ActiveProjects" Description="Aktive Projekte" />
     <Member Name="AdminUsers" Description="Admin-Benutzer" />
@@ -573,6 +574,8 @@
     <Member Name="MembersOf0AreImportedFrom1" Description="Mitglieder aus {0} werden aus {1} importiert" />
     <Member Name="MyWork" Description="Meine Arbeit" />
     <Member Name="NeedsAProject" Description="Benötigt ein Projekt" />
+    <Member Name="NeutralElement" Description="Element" />
+    <Member Name="NeutralRole" Description="Rolle" />
     <Member Name="No0AssignedToYou" Description="Ihnen sind keine {0} zugewiesen" />
     <Member Name="OldISOReportOlderThan6Month" Description="Alter ISO-Bericht (kein Bericht oder älter als 6 Monate)" />
     <Member Name="OnlyActive" Description="Nur aktive" />
@@ -602,8 +605,8 @@
     <Member Name="ShowChildren" Description="Kinder anzeigen" />
     <Member Name="Stakeholders" Description="Stakeholders" />
     <Member Name="Systemrole" Description="Systemrolle" />
+    <Member Name="The0WontBeShownInYourBoardsListOrForPlanning" Description="Das {0} wird nicht in der Liste der Boards oder für die Planung angezeigt" />
     <Member Name="ThePasswordIsNotCorrectPleaseTryAgain" Description="Das Passwort ist nicht korrekt, bitte versuchen Sie es erneut" />
-    <Member Name="TheProjectWontBeShownInYourBoardsListOrForPlanning" Description="Das Projekt wird nicht in Ihrer Boards-Liste oder für die Planung angezeigt." />
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProjectAndThisCustomer" Description="Es gibt keinen Projektstatusbericht für dieses Projekt und diesen Kunden" />
     <Member Name="ThereIsNotAnyStakeholdersForThisProject" Description="Es gibt keine Stakeholder für dieses Projekt" />
