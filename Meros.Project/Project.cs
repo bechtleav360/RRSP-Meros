@@ -125,8 +125,8 @@ public enum ProjectMessage
     InvolvedUsers,
     SelectHowToRemoveTheProjectMember,
     OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling,
-    [Description("The project won't be shown in your Boards list or for planning")]
-    TheProjectWontBeShownInYourBoardsListOrForPlanning,
+    [Description("The {0} won't be shown in your Boards list or for planning")]
+    The0WontBeShownInYourBoardsListOrForPlanning,
     AdminUsers,
     [Description("Old ISO report (no report or older than 6 month")]
     OldISOReportOlderThan6Month,
@@ -216,7 +216,11 @@ public enum ProjectMessage
     Systemrole,
     [Description("User {0} is not a member of this {1} yet. Please add him as a member.")]
     User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember,
-    IsNotAMember
+    IsNotAMember,
+    [Description("{0}role")]
+    _0Role,
+    NeutralRole,
+    NeutralElement,
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

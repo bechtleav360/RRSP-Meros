@@ -507,7 +507,7 @@ export namespace ProjectMessage {
   export const InvolvedUsers: MessageKey = new MessageKey("ProjectMessage", "InvolvedUsers");
   export const SelectHowToRemoveTheProjectMember: MessageKey = new MessageKey("ProjectMessage", "SelectHowToRemoveTheProjectMember");
   export const OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling: MessageKey = new MessageKey("ProjectMessage", "OnlyTakeEffectsIfUserRoleIsStandardUserWithBilling");
-  export const TheProjectWontBeShownInYourBoardsListOrForPlanning: MessageKey = new MessageKey("ProjectMessage", "TheProjectWontBeShownInYourBoardsListOrForPlanning");
+  export const The0WontBeShownInYourBoardsListOrForPlanning: MessageKey = new MessageKey("ProjectMessage", "The0WontBeShownInYourBoardsListOrForPlanning");
   export const AdminUsers: MessageKey = new MessageKey("ProjectMessage", "AdminUsers");
   export const OldISOReportOlderThan6Month: MessageKey = new MessageKey("ProjectMessage", "OldISOReportOlderThan6Month");
   export const ActiveProjects: MessageKey = new MessageKey("ProjectMessage", "ActiveProjects");
@@ -575,6 +575,9 @@ export namespace ProjectMessage {
   export const Systemrole: MessageKey = new MessageKey("ProjectMessage", "Systemrole");
   export const User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember: MessageKey = new MessageKey("ProjectMessage", "User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember");
   export const IsNotAMember: MessageKey = new MessageKey("ProjectMessage", "IsNotAMember");
+  export const _0Role: MessageKey = new MessageKey("ProjectMessage", "_0Role");
+  export const NeutralRole: MessageKey = new MessageKey("ProjectMessage", "NeutralRole");
+  export const NeutralElement: MessageKey = new MessageKey("ProjectMessage", "NeutralElement");
 }
 
 export namespace ProjectOperation {

@@ -176,7 +176,6 @@ public static class RiskLogic
                     e.Type,
                     Escalated = e.Escalated(),
                     e.Domain,
-                    e.Customer,
                     e.RiskNumber,
                     e.Date,
                     e.Title,
