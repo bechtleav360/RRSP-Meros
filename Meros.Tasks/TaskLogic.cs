@@ -431,7 +431,6 @@ public static class TaskLogic
         DomainRoleLogic.RegisterModuleName(typeof(TaskEntity), () => typeof(TaskEntity).NicePluralName());
 
         DomainRoleLogic.RegisterDomain<TaskLabelEntity>(l => l.Domain, compile: true);
-        DomainRoleLogic.RegisterDomain<ChildDomainLabelEntity>(l => l.Parent, compile: true);
         DomainRoleLogic.RegisterDomain<TaskEntity>(t => t.Domain, compile: true);
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
