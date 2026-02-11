@@ -3,7 +3,9 @@ using Signum.Authorization;
 using Signum.Authorization.Rules;
 using Signum.UserAssets;
 using Signum.Utilities;
+using System.Collections.Specialized;
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
 namespace Meros.Project;
@@ -19,17 +21,51 @@ public class DomainRoleEntity : Entity, IUserAssetEntity
     public DomainLevel Level { get; set; }
     public Lite<IDomainEntity>? OnlyFor { get; set; }
 
-    [NoRepeatValidator]
-    public MList<DomainRoleTypeEmbedded> Types { get; set; } = [];
-
     [UniqueIndex]
     public Guid Guid { get; set; } = Guid.NewGuid();
+
+
+    MList<DomainRoleTypeEmbedded> types = []; 
+
+    [NoRepeatValidator, BindParent]
+    public MList<DomainRoleTypeEmbedded> Types
+    {
+        get { return this.Get(types); }
+        set
+        {
+            if (this.Set(ref types, value))
+                typeAccessLevels?.Reset();
+        }
+    }
+
+    [Ignore]
+    ResetLazy<Dictionary<Type, AccessLevel>>? typeAccessLevels;
+
+    ResetLazy<Dictionary<Type, AccessLevel>> TypeAccessLevels => typeAccessLevels ??= new ResetLazy<Dictionary<Type, AccessLevel>>(
+        () => Types.ToDictionary(t => t.EntityType.Retrieve().ToType(), t => t.AccessLevel));
+
+    protected override void ChildCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        if (sender == Types)
+            typeAccessLevels?.Reset();
+
+        base.ChildCollectionChanged(sender, args);
+    }
+
+    protected override void ChildPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (sender is DomainRoleTypeEmbedded)
+            typeAccessLevels?.Reset();
+
+        base.ChildPropertyChanged(sender, e);
+    }
+
+
 
     static Expression<Func<DomainRoleEntity, Type, AccessLevel?>> GetAccessLevelExpression =
         (d, type) => (AccessLevel?)d.Types.SingleOrDefaultEx(a => a.EntityType.Is(type.ToTypeEntity()))!.AccessLevel;
     [ExpressionField("GetAccessLevelExpression")]
-    public AccessLevel? GetAccessLevel(Type type) =>
-        (AccessLevel?)this.Types.SingleOrDefaultEx(a => a.EntityType.Is(type.ToTypeEntity()))?.AccessLevel;
+    public AccessLevel? GetAccessLevel(Type type) => TypeAccessLevels.Value.TryGetS(type);
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

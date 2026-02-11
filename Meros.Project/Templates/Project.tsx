@@ -31,15 +31,16 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
             </div>
             <div className="col-sm-6">
               <EnumLine ctx={ctxBasic.subCtx(a => a.classificationType)} readOnly extraButtons={c => [
-                <button className='btn btn-sm btn-outline-secondary' type="button" disabled={ctx.readOnly ? true : undefined}
-                  onClick={async e => {
-                    e.preventDefault();
-                    await ProjectClassificationModal.show(toLite(ctx.value));
-                    var pack = await Navigator.API.fetchEntityPack(toLite(ctx.value));
-                    ctx.frame!.onReload(pack);
-                  }}>
-                  {ProjectClassificationEntity.niceName()}
-                </button>
+                ProjectClassificationEntity.tryTypeInfo() && 
+                  <button className='btn btn-sm btn-outline-secondary' type="button" disabled={ctx.readOnly ? true : undefined}
+                    onClick={async e => {
+                      e.preventDefault();
+                      await ProjectClassificationModal.show(toLite(ctx.value));
+                      var pack = await Navigator.API.fetchEntityPack(toLite(ctx.value));
+                      ctx.frame!.onReload(pack);
+                    }}>
+                    {ProjectClassificationEntity.niceName()}
+                  </button>
               ]} />
             </div>
           </div>

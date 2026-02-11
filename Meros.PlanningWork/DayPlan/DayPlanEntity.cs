@@ -189,6 +189,8 @@ public enum UserPlanMessage
     WeekIsPartiallyPlanned,
     [Description("Week is not planned")]
     WeekIsNotPlanned,
+    Add,
+    Replace,
 }
 
 

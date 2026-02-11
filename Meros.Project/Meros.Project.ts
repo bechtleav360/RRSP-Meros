@@ -83,8 +83,8 @@ export interface DomainRoleEntity extends Entities.Entity, UserAssets.IUserAsset
   minimumUserRole: Entities.Lite<Authorization.RoleEntity>;
   level: DomainLevel;
   onlyFor: Entities.Lite<IDomainEntity> | null;
-  types: Entities.MList<DomainRoleTypeEmbedded>;
   guid: string /*Guid*/;
+  types: Entities.MList<DomainRoleTypeEmbedded>;
 }
 
 export namespace DomainRoleMessage {

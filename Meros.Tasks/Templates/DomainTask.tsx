@@ -13,11 +13,11 @@ export function DomainTask(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.El
   <fieldset>
     <legend>{ProjectMessage.Working.niceToString()}</legend>
       <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-        findOptions={{ queryName: BoardEntity, filterOptions: [{ token: BoardEntity.token(a => a.domain), value: ctx.value }] }}
+        findOptions={{ queryName: BoardEntity, filterOptions: [{ token: BoardEntity.token(a => a.domain), value: ctx.value }]}}
         create
     />
       <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-        findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value }], includeDefaultFilters: false }}
+        findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value }], includeDefaultFilters: true }}
         create
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}

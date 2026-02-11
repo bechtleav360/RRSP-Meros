@@ -536,11 +536,30 @@ public static class DomainRoleLogic
 
         return DomainQueriesForOwner.Where(a =>
         {
+            var allowed = TypeAuthLogic.GetAllowed(a);
+            if (allowed.MinUI() >= TypeAllowedBasic.None) //Super user 
+                return true; 
+           
             var isAllowed = domainQueryContext[a].IsAllowed;
             return members.Any(m => isAllowed(m.Value.Role.RetrieveFromCache()) > TypeAllowedBasic.None);
         })
         .Select(a => QueryLogic.GetQueryEntity(a).ToLite())
         .ToHashSet();
+    }
+
+    public static bool IsAlloweDomainQuery(Lite<QueryEntity> query)
+    {
+        var key = query.RetrieveFromCache().Key;
+        var type = TypeLogic.GetType(key);
+
+        var allowed = TypeAuthLogic.GetAllowed(type);
+        if (allowed.MinUI() >= TypeAllowedBasic.None) //Super user 
+            return true;
+
+        var members = GetMembers(UserEntity.Current);
+
+        var isAllowed = domainQueryContext[type].IsAllowed;
+        return members.Any(m => isAllowed(m.Value.Role.RetrieveFromCache()) > TypeAllowedBasic.None);
     }
 }
 
