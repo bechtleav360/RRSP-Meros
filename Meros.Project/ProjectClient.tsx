@@ -354,6 +354,10 @@ export namespace ProjectClient {
   }
 
   export namespace API {
+    export function getParent(domain: Lite<IDomainEntity>): Promise<Lite<IDomainEntity> | null> {
+      return ajaxPost({ url: `/api/getParent` }, domain);
+    }
+
     export function notificationConfig(target: Lite<IDomainEntity>): Promise<NotificationResult> {
       return ajaxPost({ url: `/api/notificationConfig` }, target);
     }

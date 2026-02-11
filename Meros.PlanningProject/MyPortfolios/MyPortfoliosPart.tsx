@@ -118,7 +118,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
       <h2 className='mt-3'>{MyPortfoliosMessage.YourPortfolios.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >
-          {portfolios?.map(prg => {
+          {portfolios?.orderBy(p => p.name).map(prg => {
             let portfolioTasks = tasks.filter(t => t.portfolioId == prg.portfolio.id);
             let taskColor = portfolioTasks.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
             let portfolioProtocolPoints = protocolPoints.filter(pp => pp.portfolioId == prg.portfolio.id);
