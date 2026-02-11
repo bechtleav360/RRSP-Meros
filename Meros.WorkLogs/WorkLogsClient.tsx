@@ -86,14 +86,15 @@ export namespace WorkLogsClient {
           }} />
         </Tab>);
 
-      rep.addTab("appTabs", <Tab eventKey="logs" title={WorkLogEntity.niceName()}>
-        <h3>{WorkLogEntity.nicePluralName()}</h3>
-        <SearchControl deps={[rep.ctx.frame!.refreshCount]} findOptions={{
-          queryName: WorkLogEntity,
-          includeDefaultFilters: false,
-          filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.order), value: rep.ctx.value }]
-        }} />
-      </Tab>);
+      if (!rep.ctx.value.isNew)
+        rep.addTab("appTabs", <Tab eventKey="logs" title={WorkLogEntity.niceName()}>
+          <h3>{WorkLogEntity.nicePluralName()}</h3>
+          <SearchControl deps={[rep.ctx.frame!.refreshCount]} findOptions={{
+            queryName: WorkLogEntity,
+            includeDefaultFilters: false,
+            filterOptions: [{ token: WorkLogEntity.token(a => a.entity.billable!.order), value: rep.ctx.value }]
+          }} />
+        </Tab>);
     });
 
     OrderPosition.Options.internalBilledOnClick = ctx => Finder.explore(
@@ -631,7 +632,7 @@ export namespace WorkLogsClient {
       },
       onClick: coc => {
         var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<IDomainEntity>>("Domain"))?.value ??
-                        coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain));
+          coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain));
         var task = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task))!;
         var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]"));
 
