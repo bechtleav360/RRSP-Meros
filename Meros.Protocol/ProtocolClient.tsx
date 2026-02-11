@@ -246,7 +246,7 @@ export namespace ProtocolClient {
         filterOptions: [
           { token: MeetingProtocolEntity.token(mp => mp.domain), value: proj },
           { token: MeetingProtocolEntity.token(mp => mp.meetingType), value: type },
-          hasCustomerEntity ? { token: MeetingProtocolEntity.token(mp => mp.customer), value: cus } : undefined,
+          hasCustomerEntity ? { token: MeetingProtocolEntity.token(mp => mp.entity.customer), value: cus } : undefined,
         ]
       });
       var createFollowUp = last.length > 0;
