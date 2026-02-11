@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon'
+import { DateTime, Info } from 'luxon'
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { classes } from '@framework/Globals'
@@ -192,7 +192,7 @@ export function UserPlanningCalendar({
         <thead>
           <tr>
             <th className="bg-body-secondary" style={{ width: '40px' }}></th>
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+            {Info.weekdays('short').map(day => (
               <th key={day} className="text-center bg-body-secondary">{day}</th>
             ))}
             <th className="text-center bg-body-secondary" style={{ width: '50px' }}>{UserPlanMessage.WN.niceToString()}</th>

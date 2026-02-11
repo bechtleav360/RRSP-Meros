@@ -3,7 +3,7 @@ using Signum.Authorization;
 
 namespace Meros.Tasks;
 
-[EntityKind(EntityKind.Main, EntityData.Master)]
+[EntityKind(EntityKind.Main, EntityData.Master, RequiresSaveOperation = false)]
 public class ColumnEntity : Entity, ICanBeOrdered
 {
     [NotNullValidator(Disabled = true)] 

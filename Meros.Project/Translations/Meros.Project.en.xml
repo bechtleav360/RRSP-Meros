@@ -3,4 +3,8 @@
   <Type Name="ProjectEntity">
     <Member Name="Manager" Description="Project manager" />
   </Type>
+  <Type Name="ProjectMessage">
+    <Member Name="NeutralElement" Description="element" />
+    <Member Name="NeutralRole" Description="role" />
+  </Type>
 </Translations>

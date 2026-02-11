@@ -45,6 +45,14 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
           null
   }
 
+  function getTranslation(lite: Lite<IDomainEntity> | null) {
+    return lite == null ? null :
+      PortfolioEntity.isLite(lite) ? PortfolioEntity.niceName() :
+        ProgramEntity.isLite(lite) ? ProgramEntity.niceName() :
+          ProjectEntity.isLite(lite) ? ProjectEntity.niceName() :
+            null
+  }
+
   return (
     <div>
 
@@ -62,7 +70,9 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.role)} findOptions={{
+          <EntityLine ctx={ctx.subCtx(w => w.role)}
+            label={ProjectMessage._0Role.niceToString(getLevel(ctx.value.domain) != null ? getTranslation(ctx.value.domain) : ProjectMessage.NeutralRole.niceToString())}
+            findOptions={{
             queryName: DomainRoleEntity,
             filterOptions: [{
               token: DomainRoleEntity.token(a => a.level),
@@ -84,7 +94,7 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
           <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
           <AutoLine ctx={ctx.subCtx(w => w.dontDeleteOnSync)} />
-          <AutoLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.TheProjectWontBeShownInYourBoardsListOrForPlanning.niceToString()} />
+          <AutoLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.The0WontBeShownInYourBoardsListOrForPlanning.niceToString(getLevel(ctx.value.domain) != null ? getTranslation(ctx.value.domain) : ProjectMessage.NeutralElement.niceToString())} />
         </div>
       </div>
     </div>

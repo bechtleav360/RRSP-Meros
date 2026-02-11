@@ -1,4 +1,5 @@
 import * as React from 'react'
+import ReactDOM from 'react-dom';
 import { getToString, Lite } from '@framework/Signum.Entities'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -74,6 +75,7 @@ export function UserSelector({ user, onChange, users, onOpen }: UserSelectorProp
         {user == null ? <FontAwesomeIcon aria-hidden={true} icon="circle-user" /> : <SmallProfilePhoto user={user} />}
       </LinkButton>
       {contextMenu &&
+        ReactDOM.createPortal(
         <ContextMenu position={contextMenu!} onHide={handleOnHide} itemsCount={sortedUsers?.length ?? 0} className="meros-board">
           {showFilter && (
             <div className="px-3 py-2">
@@ -92,7 +94,8 @@ export function UserSelector({ user, onChange, users, onOpen }: UserSelectorProp
           <Dropdown.Item ref={firstItemRef} onClick={e => { e.stopPropagation(); onChange(undefined); handleOnHide(); }}><FontAwesomeIcon aria-hidden={true} icon="circle-user" className="user-circle-none" style={{ fontSize: "22px", verticalAlign: "-5px" }} /> {BoardMessage.NoOne.niceToString()}</Dropdown.Item>
           {sortedUsers && sortedUsers.map(u => <Dropdown.Item key={u.id} onClick={e => { e.stopPropagation(); onChange(u); handleOnHide(); }}>
             <span className="d-flex align-items-center"> <SmallProfilePhoto user={u} /> &nbsp;{getToString(u)}</span></Dropdown.Item>)}
-        </ContextMenu>
+        </ContextMenu>,
+          document.body)
       }
     </div>
   );
