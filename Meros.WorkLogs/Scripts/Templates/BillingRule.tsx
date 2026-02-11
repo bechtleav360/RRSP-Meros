@@ -8,7 +8,7 @@ import { Finder } from '@framework/Finder';
 import { groupLabelsByType, LabelWithNullType, MatchMessage, MatchResult, WorkLogLabelsFilterOptions } from './BillingScript';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { BillableUserGroupEntity, BillingRuleEntity, BillingRuleMessage, BillingScriptEntity } from '../Meros.WorkLogs.Scripts';
-import { LabelEntity, TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
+import { TaskLabelEntity, TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
 import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';
@@ -34,10 +34,10 @@ export default function BillingRule(p: { ctx: TypeContext<BillingRuleEntity>, ma
             renderGroupTitle={(a, i) => <div style={{ height: 20 }}>{a.startsWith(LabelWithNullType) ? "" : a} <MatchMessage result={p.matchResult?.match.labels[i!]} label={a.startsWith(LabelWithNullType) ? "" : " "} /></div>}
             onChange={forceUpdate}
             findOptions={{
-              queryName: LabelEntity,
-              filterOptions: [{ token: LabelEntity.token(a => a.domain), value: domain }],
+              queryName: TaskLabelEntity,
+              filterOptions: [{ token: TaskLabelEntity.token(a => a.domain), value: domain }],
               orderOptions: [{
-                token: LabelEntity.token(a => a.name),
+                token: TaskLabelEntity.token(a => a.name),
                 orderType: "Ascending"
               }]
             }} />
