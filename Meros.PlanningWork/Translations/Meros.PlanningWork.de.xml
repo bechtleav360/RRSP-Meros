@@ -231,6 +231,7 @@
   <Type Name="UserPlanMessage">
     <Member Name="_0SelectedDates" Description="{0} Ausgewählte Termine" />
     <Member Name="Absence" Description="Abwesenheit" />
+    <Member Name="Add" Description="Hinzufügen" />
     <Member Name="MoreThan24hPerDay" Description="Mehr als 24 Stunden pro Tag :)" />
     <Member Name="Negative" Description="Negativ" />
     <Member Name="OpenForWork" Description="Offen für Arbeit" />
@@ -238,11 +239,12 @@
     <Member Name="PlanSelected" Description="Plan ausgewählt" />
     <Member Name="PleaseSelectHowManyHoursFor0YouPlanOnTeSelectedDays" Description="Bitte wählen Sie, wie viele Stunden Sie für {0} an den ausgewählten Tagen planen" />
     <Member Name="RemainingTime" Description="Verbleibende Zeit" />
+    <Member Name="Replace" Description="Ersetzen" />
     <Member Name="UserPlanning" Description="Benutzerplanung" />
     <Member Name="WeekendsAndHolidays" Description="Wochenenden und Feiertage" />
     <Member Name="WeekIsNotPlanned" Description="Woche ist nicht geplant" />
     <Member Name="WeekIsPartiallyPlanned" Description="Woche ist teilweise geplant" />
-    <Member Name="WN" Description="WN" />
+    <Member Name="WN" Description="KW" />
     <Member Name="ZeroSelectedDates" Description="0 Ausgewählte Daten" />
   </Type>
   <Type Name="UserPlanningModel" Description="Benutzerplanung">
