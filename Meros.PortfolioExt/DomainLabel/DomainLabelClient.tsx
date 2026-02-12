@@ -16,9 +16,9 @@ export namespace DomainLabelClient {
 
   export function start(options: { routes: RouteObject[] }): void {
 
-    DashboardClient.Options.registerCustomPartRenderer(ProjectEntity, "DomainLabelsPart", () => import("./Templates/DomainLabelsPart"), { withPanel: true });
-    DashboardClient.Options.registerCustomPartRenderer(ProgramEntity, "DomainLabelsPart", () => import("./Templates/DomainLabelsPart"), { withPanel: true });
-    DashboardClient.Options.registerCustomPartRenderer(PortfolioEntity, "DomainLabelsPart", () => import("./Templates/DomainLabelsPart"), { withPanel: true });
+    DashboardClient.Options.registerCustomPartRenderer(ProjectEntity, "DomainLabelsPart", () => import("./Templates/DomainLabelsPart"), { withPanel: false });
+    DashboardClient.Options.registerCustomPartRenderer(ProgramEntity, "DomainLabelsPart", () => import("./Templates/DomainLabelsPart"), { withPanel: false });
+    DashboardClient.Options.registerCustomPartRenderer(PortfolioEntity, "DomainLabelsPart", () => import("./Templates/DomainLabelsPart"), { withPanel: false });
 
     Navigator.addSettings(new EntitySettings(DomainLabelEntity, t => import('./Templates/DomainLabel'), {
       renderLite: (lite, hl) => {
