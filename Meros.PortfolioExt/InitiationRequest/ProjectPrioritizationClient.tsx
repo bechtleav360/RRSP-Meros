@@ -3,7 +3,7 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import {
   InitiationRequestEntity, InitiationRequestGlobalConfigurationEntity, InitiationRequestOperation,
-  InitiationRequestPropertyEntity, InitiationRequestQuery, PortfolioEvaluationCriteriaEntity, PrioritizationMessage, ProjectInitiationMessage, ProjectPrioritizationEntity, ProjectPrioritizationOperation
+  InitiationRequestPropertyEntity, InitiationRequestQuery, PortfolioEvaluationCriteriaEntity, PrioritizationMessage, InitiationMessage, ProjectPrioritizationEntity, ProjectPrioritizationOperation
 } from './Meros.PortfolioExt.InitiationRequest';
 import { IDomainEntity, ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { getTypeInfo } from '@framework/Reflection';
