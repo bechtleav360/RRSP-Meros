@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Meros.PlanningProject.MyPrograms;
+namespace Meros.PortfolioExt.MyPrograms;
 
 public static class MyProgramsLogic
 {

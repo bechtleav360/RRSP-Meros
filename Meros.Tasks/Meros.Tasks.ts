@@ -109,19 +109,6 @@ export type BoardState =
   "Active" |
   "Discarded";
 
-export const ChildDomainLabelEntity: Type<ChildDomainLabelEntity> = new Type<ChildDomainLabelEntity>("ChildDomainLabel");
-export interface ChildDomainLabelEntity extends Entities.Entity {
-  Type: "ChildDomainLabel";
-  parent: Entities.Lite<Project.IDomainEntity>;
-  child: Entities.Lite<Project.IDomainEntity>;
-  label: Entities.Lite<TaskLabelEntity>;
-}
-
-export namespace ChildDomainLabelOperation {
-  export const AssignToParentLabel : Operations.ExecuteSymbol<Project.IDomainEntity> = registerSymbol("Operation", "ChildDomainLabelOperation.AssignToParentLabel");
-  export const RemoveAssignedLabel : Operations.ExecuteSymbol<Project.IDomainEntity> = registerSymbol("Operation", "ChildDomainLabelOperation.RemoveAssignedLabel");
-}
-
 export const ColumnEntity: Type<ColumnEntity> = new Type<ColumnEntity>("Column");
 export interface ColumnEntity extends Entities.Entity {
   Type: "Column";
@@ -382,11 +369,6 @@ export namespace TaskLabelMessage {
   export const SettingTheTypeGroupsLabelsTogetherInADropDownList: MessageKey = new MessageKey("TaskLabelMessage", "SettingTheTypeGroupsLabelsTogetherInADropDownList");
   export const WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration: MessageKey = new MessageKey("TaskLabelMessage", "WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration");
   export const ControlsTheDropDownListsThatWillBeShownInATaskBoard: MessageKey = new MessageKey("TaskLabelMessage", "ControlsTheDropDownListsThatWillBeShownInATaskBoard");
-  export const ParentDomainIsNotSet: MessageKey = new MessageKey("TaskLabelMessage", "ParentDomainIsNotSet");
-  export const SelectLabelFromParentDomain0ToAssignTo1: MessageKey = new MessageKey("TaskLabelMessage", "SelectLabelFromParentDomain0ToAssignTo1");
-  export const SelectLabelToRemoveFrom0: MessageKey = new MessageKey("TaskLabelMessage", "SelectLabelToRemoveFrom0");
-  export const NoAssignedParentLabels: MessageKey = new MessageKey("TaskLabelMessage", "NoAssignedParentLabels");
-  export const ParentLabels: MessageKey = new MessageKey("TaskLabelMessage", "ParentLabels");
 }
 
 export namespace TaskLabelOperation {
