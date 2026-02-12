@@ -65,7 +65,7 @@ public static class DomainLabelLogic
                 {
                     Domain = e.ToLite(),
                     Label = label,
-                }.Save();
+                }.Execute(DomainAssignedLabelOperation.Save);
             },
         }.Register();
 
@@ -74,8 +74,14 @@ public static class DomainLabelLogic
             CanExecute = e => e.DomainLabels().Any() ? null : DomainLabelMessage.NoAssignedLabels.NiceToString(),
             Execute = (e, args) =>
             {
-                var label = args.GetArg<Lite<DomainAssignedLabelEntity>>();
-                label.InDB().UnsafeDelete();
+                var al = args.TryGetArgC<Lite<DomainAssignedLabelEntity>>();
+                if (al != null)
+                    al.InDB().UnsafeDelete();
+                else
+                {
+                    var assignedLabel = Database.Query<DomainAssignedLabelEntity>().SingleEx(a => a.Domain.Is(e) && a.Label.Is(args.GetArg<Lite<DomainLabelEntity>>()));
+                    assignedLabel.InDB().UnsafeDelete();
+                }
             },
         }.Register();
 

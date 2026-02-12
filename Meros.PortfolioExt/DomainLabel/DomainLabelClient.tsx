@@ -68,7 +68,7 @@ export namespace DomainLabelClient {
           const label = await Finder.find({
             queryName: DomainLabelEntity,
             filterOptions: [
-              labelLites.length > 0 ? { token: DomainLabelEntity.token(a => a.entity), operation: "IsNotIn" as any, value: labelLites, frozen: true } : undefined,
+              labelLites.length > 0 ? { token: DomainLabelEntity.token(a => a.entity), operation: "IsNotIn", value: labelLites, frozen: true } : undefined,
             ]
           }, {
             message: DomainLabelMessage.SelectLabel.niceToString()
