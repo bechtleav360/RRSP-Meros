@@ -18,8 +18,9 @@ import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { ProjectWorkPackageEntity } from '../WorkPackage/Meros.PlanningProject.WorkPackage'
-import { MyProjectsMessage } from './Meros.PlanningProject.MyProjects'
+import { MyProjectsMessage } from './Meros.PortfolioExt.MyProjects'
+import { ProjectWorkPackageEntity } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage'
+import { DomainLabels } from '../DomainLabel/Templates/DomainLabel'
 
 interface TaskInfo {
   task: Lite<TaskEntity>;
@@ -186,6 +187,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
                       <strong>{prj.name}</strong>
                     </LinkButton>
                       <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase && ProjectPhase.niceToString(prj.phase)}</span>
+                      <DomainLabels domain={prj.project} />
                       <div>
                         <div style={{ fontSize: '0.8rem' }}>
                           <span className='text-secondary'>{MyProjectsMessage.YourRole.niceToString()}: </span><strong>{getToString(prj.role)}</strong>

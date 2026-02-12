@@ -270,8 +270,8 @@ public static class TaskLogic
           .WithExpressionFrom((ProjectEntity p) => p.Tasks())
           .WithExpressionFrom((ColumnEntity c) => c.Tasks())
           .WithExpressionFrom((UserEntity u) => u.Tasks())
-          .WithExpressionWithParameter(TaskMessage.Label, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
-          .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
+          .WithExpressionWithParameter(TaskMessage.Label, q => TaskLabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
+          .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => TaskLabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
           .WithQuery(() => c => new
           {
               Entity = c,

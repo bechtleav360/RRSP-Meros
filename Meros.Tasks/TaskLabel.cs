@@ -36,10 +36,8 @@ public class TaskLabelEntity : Entity
 
 public class TaskLabelLiteModel : ModelEntity
 {
-    [StringLengthValidator(Min = 1, Max = 300)]
     public string Name { get; set; }
 
-    [StringLengthValidator(Min = 3, Max = 100)]
     public string? Color { get; set; }
 
     public TaskLabelTypeEntity? Type { get; set; }
@@ -56,15 +54,6 @@ public enum TaskLabelMessage
     WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration,
     [Description("Controls the DropDownList that will be shown in the Task / Board")]
     ControlsTheDropDownListsThatWillBeShownInATaskBoard,
-    ParentDomainIsNotSet,
-    [Description("Select a label from parent domain '{0}' to assign to '{1}':")]
-    SelectLabelFromParentDomain0ToAssignTo1,
-    [Description("Select a label to remove from '{0}':")]
-    SelectLabelToRemoveFrom0,
-    [Description("No assigned parent labels")]
-    NoAssignedParentLabels,
-    [Description("Parent Labels")]
-    ParentLabels,
 }
 
 
@@ -137,23 +126,4 @@ public static class TeamMemberOperation
 {
     public static readonly ExecuteSymbol<TeamMemberEntity> Save;
     public static readonly DeleteSymbol<TeamMemberEntity> Delete;
-}
-
-[EntityKind(EntityKind.System, EntityData.Transactional)]
-public class ChildDomainLabelEntity : Entity
-{
-    public Lite<IDomainEntity> Parent { get; set; }
-    public Lite<IDomainEntity> Child { get; set; }
-
-    public Lite<TaskLabelEntity> Label { get; set; }
-
-    [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Label} - {Child}");
-}
-
-[AutoInit]
-public static class ChildDomainLabelOperation
-{
-    public static readonly ExecuteSymbol<IDomainEntity> AssignToParentLabel;
-    public static readonly ExecuteSymbol<IDomainEntity> RemoveAssignedLabel;
 }

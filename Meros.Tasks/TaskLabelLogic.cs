@@ -4,16 +4,13 @@ using System.Collections.Frozen;
 
 namespace Meros.Tasks;
 
-public static class LabelLogic
+public static class TaskLabelLogic
 {
     [AutoExpressionField]
     public static IQueryable<TaskLabelEntity> Labels(this IDomainEntity e) => As.Expression(() => Database.Query<TaskLabelEntity>().Where(t => t.Domain.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<TaskEntity> Tasks(this TaskLabelEntity e) => As.Expression(() => Database.Query<TaskEntity>().Where(a => a.Labels.Contains(e)));
-
-
-
 
     public static ResetLazy<FrozenSet<TaskLabelTypeEntity>> LabelTypesCache = null!;
     public static ResetLazy<FrozenDictionary<Lite<TaskLabelEntity>, TaskLabelEntity>> LabelCache = null!;
@@ -62,9 +59,6 @@ public static class LabelLogic
             Type = l.Type,
         });
 
-    
-
-
         sb.Include<TeamMemberEntity>()
           .WithSave(TeamMemberOperation.Save)
           .WithDelete(TeamMemberOperation.Delete)
@@ -75,8 +69,6 @@ public static class LabelLogic
               e.Team,
               e.User
           });
-
-
     }
 
     public static TaskLabelEntity RetrieveFromCache(this Lite<TaskLabelEntity> lite)
@@ -143,60 +135,5 @@ public class LabelGraph : Graph<TaskLabelEntity, TaskLabelState>
                 lab.Delete();
             },
         }.SetMaxAutomaticUpgrade(OperationAllowed.None).Register();
-    }
-}
-
-public static class DomainLabelLogic
-{
-    [AutoExpressionField]
-    public static IQueryable<TaskLabelEntity> ParentLabels(this IDomainEntity e) =>
-    As.Expression(() => Database.Query<ChildDomainLabelEntity>().Where(a => a.Child.Is(e)).Select(l => l.Label.Entity));
-
-    public static void Start(SchemaBuilder sb)
-    {
-        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
-            return;
-
-        sb.Include<ChildDomainLabelEntity>()
-            .WithQuery(() => e => new
-            {
-                Entity = e,
-                e.Id,
-                e.Child,
-                e.Label
-            });
-
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.ParentLabels(), TaskLabelMessage.ParentLabels);
-
-
-        new Graph<IDomainEntity>.Execute(ChildDomainLabelOperation.AssignToParentLabel)
-        {
-            CanExecute = e => e.Parent() != null ? null : TaskLabelMessage.ParentDomainIsNotSet.NiceToString(),
-            Execute = (e, args) =>
-            {
-                var label = args.GetArg<Lite<TaskLabelEntity>>();
-                var parent = e.Parent();
-                new ChildDomainLabelEntity
-                {
-                    Parent = parent!,
-                    Child = e.ToLite(),
-                    Label = label
-                }.Save();
-            },
-        }.Register();
-
-        new Graph<IDomainEntity>.Execute(ChildDomainLabelOperation.RemoveAssignedLabel)
-        {
-            CanExecute = e => Database.Query<ChildDomainLabelEntity>().Any(a => a.Child.Is(e)) ? null : TaskLabelMessage.NoAssignedParentLabels.NiceToString(),
-            Execute = (e, args) =>
-            {
-                var label = args.GetArg<Lite<ChildDomainLabelEntity>>();
-                label.InDB().UnsafeDelete();
-            },
-        }.Register();
-
-
-        DomainRoleLogic.RegisterDomain<ChildDomainLabelEntity>(l => l.Parent, compile: true);
-
     }
 }
