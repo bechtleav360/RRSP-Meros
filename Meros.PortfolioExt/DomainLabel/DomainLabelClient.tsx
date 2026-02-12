@@ -23,7 +23,7 @@ export namespace DomainLabelClient {
     Navigator.addSettings(new EntitySettings(DomainLabelEntity, t => import('./Templates/DomainLabel'), {
       renderLite: (lite, hl) => {
         if (DomainLabelLiteModel.isInstance(lite.model)) {
-          var color = lite.model.color ?? 'var(--bs-gray-300)';
+          var color = lite.model.color ?? 'gray';
 
           return (
             <small style={{
