@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Meros.PortfolioExt.Responsabilities;
+namespace Meros.PortfolioExt.Responsibilities;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class DomainResponsibilityEntity : Entity
