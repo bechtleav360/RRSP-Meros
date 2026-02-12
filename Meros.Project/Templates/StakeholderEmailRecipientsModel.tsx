@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { TypeContext } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks';
-import { ProjectEntity, ProjectMessage, StakeholderEmailRecipientsModel } from '../../Meros.Project/Meros.Project';
 import { ProjectClient } from '../ProjectClient';
-import { AzureADAuthenticator } from '../../../Framework/Extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
+import { AzureADAuthenticator } from '@extensions/Signum.Authorization.AzureAD/AzureADAuthenticator';
+import { ProjectEntity, ProjectMessage, StakeholderEmailRecipientsModel } from '../Meros.Project';
 
 
 export default function StakeholderEmailRecipients(p: { ctx: TypeContext<StakeholderEmailRecipientsModel> }): React.JSX.Element {
