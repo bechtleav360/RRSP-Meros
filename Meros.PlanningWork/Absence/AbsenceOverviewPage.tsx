@@ -115,6 +115,7 @@ export default function AbsenceOverviewPage(): React.JSX.Element | string {
         </div>
         <div className="col-sm-4">
           <SearchValueLine ctx={ctx}
+            deps={[absenceVersion]}
             onValueChanged={updateAbsenceVersion}            
             isLink
             extraButtons={e => <button className='btn btn-sm btn-primary ms-2'

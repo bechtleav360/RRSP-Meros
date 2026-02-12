@@ -12,7 +12,7 @@ import { DateTime } from 'luxon'
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { EntityLink, SearchValueLine } from '@framework/Search'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { LabelEntity, LabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
+import { TaskLabelEntity, TaskLabelLiteModel, TaskEntity, TaskState } from '../../../Meros.Tasks/Meros.Tasks'
 import { MilestoneEntity, ProtocolPointEntity, ProtocolPointState, ProtocolPointTypeEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { AutoLine, EntityCombo, EntityLine, TypeContext } from '@framework/Lines'
@@ -46,7 +46,7 @@ import { EventEntity } from '../../../Meros.PlanningProject/WorkPackage/Meros.Pl
 interface TaskInfo {
   task: Lite<TaskEntity>;
   column?: string;
-  labels?: Lite<LabelEntity>[];
+  labels?: Lite<TaskLabelEntity>[];
   subTasks: number;
   activeSubTasks: number;
 }
@@ -176,7 +176,7 @@ export default function SprintViewerPage(): React.JSX.Element {
   }).then(list => list.filter(t => t.task != null).toObjectDistinct(t => t.task.id?.toString()!, t => softCast<TaskInfo>({
     task: t.task,
     column: t.column,
-    labels: (t.labels as unknown as Lite<LabelEntity>[]),
+    labels: (t.labels as unknown as Lite<TaskLabelEntity>[]),
     subTasks: t.subTasks,
     activeSubTasks: t.activeSubTasks,
   }))), [model.sprint], { avoidReset: true });
@@ -640,7 +640,7 @@ function Task(p: { index: number, parentKey: string, taskInfo: TaskInfo, sprintD
           {isWeekly && p.taskInfo && p.taskInfo.subTasks > 0 && <small><span className='badge bg-info'>{`${p.taskInfo.subTasks - p.taskInfo.activeSubTasks} / ${p.taskInfo.subTasks}`}</span></small>}
           <div className='d-flex flex-column align-items-end' style={{ minWidth: 50 }}>
             {p.taskInfo?.labels?.map(l => {
-              var lm = l.model as LabelLiteModel;
+              var lm = l.model as TaskLabelLiteModel;
               return <small key={l.id}> <span className='badge' style={{ backgroundColor: lm.color ?? 'gray', color: Color.parse(lm.color || 'gray').opositePole().toString() }} title={lm.name} >{lm.name.slice(0, 10)}</span></small>;
             })}
           </div>

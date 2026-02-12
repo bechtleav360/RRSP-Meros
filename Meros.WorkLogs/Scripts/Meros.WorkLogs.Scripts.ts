@@ -34,7 +34,7 @@ export interface BillingRuleEntity extends Entities.Entity {
   billingScript: Entities.Lite<BillingScriptEntity>;
   order: number;
   ifUserGroup: Entities.Lite<BillableUserGroupEntity> | null;
-  ifLabels: Entities.MList<Entities.Lite<Tasks.LabelEntity>>;
+  ifLabels: Entities.MList<Entities.Lite<Tasks.TaskLabelEntity>>;
   ifTask: Entities.Lite<Tasks.TaskEntity> | null;
   thenBehaviour: BillableBehaviour;
   thenOrderPosition: Entities.Lite<Orders.OrderPositionEntity> | null;

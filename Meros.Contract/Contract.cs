@@ -49,7 +49,7 @@ public class ContractEntity : Entity
     public MList<Lite<UserEntity>> PersonInCharge { get; set; } = new MList<Lite<UserEntity>>();
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<ProjectEntity>> Projects { get; set; } = new MList<Lite<ProjectEntity>>();
+    public MList<Lite<IDomainEntity>> Domains { get; set; } = new MList<Lite<IDomainEntity>>();
 
     [DecimalsValidator]
     public decimal? Sum { get; set; }
@@ -115,7 +115,7 @@ public class ContractEntity : Entity
 
         if(Status != ContractStatus.Draft && (
             (pi.Name == nameof(PersonInCharge) && PersonInCharge.Count < 1) || 
-            (pi.Name == nameof(Projects) && Projects.Count < 1)))
+            (pi.Name == nameof(Domains) && Domains.Count < 1)))
                 return ValidationMessage.TheNumberOfElementsOf0HasToBe12.NiceToString(pi.NiceName(), ComparisonType.GreaterThan.NiceToString(), 0);
 
         return base.PropertyValidation(pi);
