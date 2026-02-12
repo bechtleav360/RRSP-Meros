@@ -97,7 +97,6 @@ export default function RiskManagementPage(): React.JSX.Element {
                 { token: RiskEntity.token(r => r.id) },
                 { token: RiskEntity.token(r => r.type) },
                 { token: RiskEntity.token(r => r.entity).expression("Escalated") },
-                { token: RiskEntity.token(r => r.customer) },
                 { token: RiskEntity.token(r => r.riskNumber) },
                 { token: RiskEntity.token(r => r.date) },
                 { token: RiskEntity.token(r => r.title) },
