@@ -301,18 +301,18 @@ public static class WorkLogLogic
 
                 var task = tasks.SingleEx().Retrieve();
 
-                var label = args.TryGetArgC<Lite<LabelEntity>>()?.Retrieve();
+                var label = args.TryGetArgC<Lite<TaskLabelEntity>>()?.Retrieve();
 
                 if (label != null)
                 {
                     if (!label.Domain.Is(task.Domain))
                         throw new InvalidOperationException($"Label {label} is not from {label.Domain}");
 
-                    if (label.Type == null || label.Type.Kind != LabelKind.Billable)
+                    if (label.Type == null || label.Type.Kind != TaskLabelKind.Billable)
                         throw new InvalidOperationException($"Label {label} is not of type Billable");
                 }
 
-                task.Labels.RemoveAll(a => a.Type?.Kind == LabelKind.Billable);
+                task.Labels.RemoveAll(a => a.Type?.Kind == TaskLabelKind.Billable);
 
                 if (label != null)
                     task.Labels.Add(label);

@@ -288,7 +288,7 @@ public static class ContractLogic
                     TerminationPeriod = e.TerminationPeriod,
                     RunTime = e.RunTime,
                     PersonInCharge = new() { e.PersonInCharge },
-                    Projects = new() { e.Projects },
+                    Domains = new() { e.Domains },
                     NotificationOnStatusChange = e.NotificationOnStatusChange,
                     NotificationViaEmail = e.NotificationViaEmail,
                     Status = ContractStatus.Draft,

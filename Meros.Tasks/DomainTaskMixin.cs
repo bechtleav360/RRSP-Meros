@@ -21,7 +21,7 @@ public class DomainTaskMixin : MixinEntity
 
 
     [NoRepeatValidator, PreserveOrder]
-    public MList<LabelTypeEntity> LabelTypes { get; set; } = new MList<LabelTypeEntity>();
+    public MList<TaskLabelTypeEntity> LabelTypes { get; set; } = new MList<TaskLabelTypeEntity>();
 
 
 

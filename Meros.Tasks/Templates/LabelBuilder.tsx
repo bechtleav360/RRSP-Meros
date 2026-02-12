@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { LabelEntity, LabelTypeEntity } from '../Meros.Tasks'
+import { TaskLabelEntity, TaskLabelTypeEntity } from '../Meros.Tasks'
 import { TypeContext, EntityCombo, EntityStrip, Binding } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
 import { MList, Lite, is, newMListElement, getToString } from '@framework/Signum.Entities';
@@ -7,17 +7,17 @@ import { useEffect } from 'react';
 import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 
 
-export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, domain: Lite<IDomainEntity>, onChange?: () => void, vertical?: boolean }): React.JSX.Element {
+export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<TaskLabelEntity>>, domain: Lite<IDomainEntity>, onChange?: () => void, vertical?: boolean }): React.JSX.Element {
 
   return (
     <EntityStrip ctx={p.ctx} vertical={p.vertical}
       label="Labels"
-      filterRows={(ctxs: TypeContext<LabelEntity>[]) => ctxs.filter(a => a.value.type == null)}
+      filterRows={(ctxs: TypeContext<TaskLabelEntity>[]) => ctxs.filter(a => a.value.type == null)}
       findOptions={{
-        queryName: LabelEntity,
-        filterOptions: [{ token: LabelEntity.token(a => a.domain), value: p.domain },
+        queryName: TaskLabelEntity,
+        filterOptions: [{ token: TaskLabelEntity.token(a => a.domain), value: p.domain },
         {
-          token: LabelEntity.token(a => a.type),
+          token: TaskLabelEntity.token(a => a.type),
           operation: "EqualTo",
           value: null
         }]
@@ -27,9 +27,9 @@ export function ExtraLabelsStrip(p: { ctx: TypeContext<MList<LabelEntity>>, doma
   );
 }
 
-export function LabelCombo(p: { ctx: TypeContext<MList<LabelEntity>>, domain: Lite<IDomainEntity>, labelType: LabelTypeEntity, onChange?: () => void }): React.JSX.Element {
+export function LabelCombo(p: { ctx: TypeContext<MList<TaskLabelEntity>>, domain: Lite<IDomainEntity>, labelType: TaskLabelTypeEntity, onChange?: () => void }): React.JSX.Element {
 
-  var labelRef = React.useRef<LabelEntity | undefined>(undefined);
+  var labelRef = React.useRef<TaskLabelEntity | undefined>(undefined);
   var currentLabel = p.ctx.value.firstOrNull(a => is(a.element.type, p.labelType))?.element;
   const forceUpdate = useForceUpdate();
 
@@ -68,17 +68,17 @@ export function LabelCombo(p: { ctx: TypeContext<MList<LabelEntity>>, domain: Li
 
         forceUpdate();
       }}
-      type={{ name: LabelEntity.typeName }}
+      type={{ name: TaskLabelEntity.typeName }}
       findOptions={{
-        queryName: LabelEntity,
+        queryName: TaskLabelEntity,
         filterOptions: [
-          { token: LabelEntity.token(a => a.domain), value: p.domain },
+          { token: TaskLabelEntity.token(a => a.domain), value: p.domain },
           {
-            token: LabelEntity.token(a => a.type),
+            token: TaskLabelEntity.token(a => a.type),
             operation: "EqualTo",
             value: p.labelType
           }],
-        columnOptions: [{ token: LabelEntity.token(a => a.entity.color) }],
+        columnOptions: [{ token: TaskLabelEntity.token(a => a.entity.color) }],
         columnOptionsMode: "ReplaceAll",
       }}
     />

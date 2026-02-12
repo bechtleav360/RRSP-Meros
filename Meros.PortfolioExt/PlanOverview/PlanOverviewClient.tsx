@@ -7,6 +7,7 @@ import { IDomainEntity, PortfolioEntity, ProgramEntity, ProjectEntity } from '..
 import { Lite, liteKey } from '@framework/Signum.Entities';
 import { ProjectWorkPackageEntity, PlanLevel, ProjectPlanEntity } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { DashboardClient } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient';
 
 export namespace PlanOverviewClient {
 
@@ -14,6 +15,9 @@ export namespace PlanOverviewClient {
 
     options.routes.push({ path: "/planOverview/:liteKey", element: <ImportComponent onImport={() => import("./PlanOverviewPage")} /> });
 
+    DashboardClient.Options.registerCustomPartRenderer(ProjectEntity, "PlanPart", () => import("./PlanPart"), { withPanel: true });
+    DashboardClient.Options.registerCustomPartRenderer(ProgramEntity, "PlanPart", () => import("./PlanPart"), { withPanel: true });
+    DashboardClient.Options.registerCustomPartRenderer(PortfolioEntity, "PlanPart", () => import("./PlanPart"), { withPanel: true });
   }
 
   export namespace API {

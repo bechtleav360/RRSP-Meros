@@ -81,7 +81,7 @@ export interface ContractEntity extends Entities.Entity {
   terminationPeriodUnit: TerminationPeriodUnit;
   runTime: number | null;
   personInCharge: Entities.MList<Entities.Lite<Authorization.UserEntity>>;
-  projects: Entities.MList<Entities.Lite<Project.ProjectEntity>>;
+  domains: Entities.MList<Entities.Lite<Project.IDomainEntity>>;
   sum: number | null;
   invoiceURL: string | null;
   notificationOnStatusChange: boolean;

@@ -1,4 +1,4 @@
-namespace Meros.PlanningProject.MyProjects;
+namespace Meros.PortfolioExt.MyProjects;
 
 public enum MyProjectsMessage
 {

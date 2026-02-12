@@ -5,6 +5,47 @@
     <Member Name="High" Description="Hoch" />
     <Member Name="Public" Description="Öffentlich" />
   </Type>
+  <Type Name="DomainAssignedLabelByParentEntity" Description="Vom Elternteil domänenzugeordnete Label" PluralDescription="Vom Elternteil domänenzugeordnete Labels" Gender="n">
+    <Member Name="Child" Description="Kind" />
+    <Member Name="Label" Description="Label" />
+    <Member Name="Parent" Description="Elternteil" />
+  </Type>
+  <Type Name="DomainAssignedLabelByParentOperation">
+    <Member Name="AssignLabelByParent" Description="Label nach Elternteil zuweisen" />
+    <Member Name="RemoveLabelByParent" Description="Label nach Elternteil entfernen" />
+  </Type>
+  <Type Name="DomainAssignedLabelEntity" Description="Domänenzugeordnete Label" PluralDescription="Domänenzugeordnete Labels" Gender="n">
+    <Member Name="Domain" Description="Domäne" />
+    <Member Name="Label" Description="Label" />
+  </Type>
+  <Type Name="DomainAssignedLabelOperation">
+    <Member Name="AssignLabel" Description="Label zuweisen" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="RemoveLabel" Description="Label entfernen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="DomainLabelEntity" Description="Domänenlabel" PluralDescription="Domänenlabels" Gender="n">
+    <Member Name="Color" Description="Farbe" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="DomainLabelLiteModel" Description="Domain-Label lite">
+    <Member Name="Color" Description="Farbe" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="DomainLabelMessage">
+    <Member Name="Labels" Description="Labels" />
+    <Member Name="LabelsByParents" Description="Labels nach Eltern" />
+    <Member Name="NoAssignedLabels" Description="Keine zugewiesenen Labels" />
+    <Member Name="NoAssignedParentLabels" Description="Keine zugewiesenen Elternlabels" />
+    <Member Name="ParentDomainIsNotSet" Description="Übergeordnete Domäne ist nicht festgelegt" />
+    <Member Name="ParentLabels" Description="Übergeordnete Labels" />
+    <Member Name="SelectLabel" Description="Label auswählen" />
+    <Member Name="SelectLabelToRemoveFrom0" Description="Wählen Sie ein Label aus, das aus '{0}' entfernt werden soll:" />
+  </Type>
+  <Type Name="DomainLabelOperation">
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
   <Type Name="DomainResponsibilityEntity" Description="Domänenverantwortung" PluralDescription="Domänenverantwortlichkeiten">
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="DisplayAsOwner" Description="Anzeigen als Eigentümer" />
@@ -265,6 +306,42 @@
   <Type Name="MemberResponsibilityOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="MyPortfoliosMessage">
+    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="Items" Description="Artikel" />
+    <Member Name="NeedsAttention0" Description="Benötigt Aufmerksamkeit: {0} Element(e)" />
+    <Member Name="PortfolioDashboardNotFound" Description="Portfolio-Dashboard nicht gefunden" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
+    <Member Name="ViewDetail" Description="Details anzeigen" />
+    <Member Name="YourPortfolios" Description="Ihre Portfolios" />
+    <Member Name="YourRole" Description="Ihre Rolle" />
+  </Type>
+  <Type Name="MyProgramsMessage">
+    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="Items" Description="Artikel" />
+    <Member Name="NeedsAttention0" Description="Benötigt Aufmerksamkeit: {0} Element(e)" />
+    <Member Name="ProgramDashboardNotFound" Description="Programm-Dashboard nicht gefunden" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
+    <Member Name="ViewDetail" Description="Details anzeigen" />
+    <Member Name="YourPrograms" Description="Ihre Programme" />
+    <Member Name="YourRole" Description="Ihre Rolle" />
+  </Type>
+  <Type Name="MyProjectsMessage">
+    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="GoodAfternoon0" Description="Guten Tag, {0}!" />
+    <Member Name="GoodMorning0" Description="Guten Morgen, {0}!" />
+    <Member Name="HeresYourWorkOverviewForToday" Description="Hier ist Ihr Arbeitsüberblick für heute" />
+    <Member Name="Items" Description="Artikel" />
+    <Member Name="NeedsAttention0" Description="Benötigt Aufmerksamkeit: {0} Element(e)" />
+    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="ProjectDashboardNotFound" Description="Projekt-Dashboard nicht gefunden" />
+    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
+    <Member Name="ViewDetail" Description="Details anzeigen" />
+    <Member Name="YourProjects" Description="Ihre Projekte" />
+    <Member Name="YourRole" Description="Ihre Rolle" />
   </Type>
   <Type Name="PortfolioDimensionScoreEmbedded" Description="Punktzahl der Portfolio-Dimension">
     <Member Name="Dimension" Description="Dimension" />

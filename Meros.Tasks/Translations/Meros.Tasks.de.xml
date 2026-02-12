@@ -152,7 +152,7 @@
   <Type Name="ITextWithImagesEntity">
     <Member Name="TextWithImages" Description="Text mit Bildern" />
   </Type>
-  <Type Name="LabelEntity" Description="Label" Gender="n">
+  <Type Name="TaskLabelEntity" Description="Aufgabe-Label" Gender="n">
     <Member Name="Color" Description="Farbe" />
     <Member Name="Domain" Description="Domäne" />
     <Member Name="ForPlanning" Description="Für Planung" />
@@ -164,38 +164,38 @@
     <Member Name="TfsLegacyId" Description="Tfs Legacy-ID" />
     <Member Name="Type" Description="Typ" />
   </Type>
-  <Type Name="LabelKind" Description="Label-Art">
+  <Type Name="TaskLabelKind" Description="Aufgabe-Label-Art">
     <Member Name="Billable" Description="Fakturierbar" />
     <Member Name="Iteration" Description="Iteration" />
     <Member Name="TaskType" Description="Aufgabentyp" />
     <Member Name="Team" Description="Team" />
   </Type>
-  <Type Name="LabelLiteModel" Description="Label lite">
+  <Type Name="TaskLabelLiteModel" Description="Aufgabe-Label lite">
     <Member Name="Color" Description="Farbe" />
     <Member Name="Name" Description="Name" />
     <Member Name="Type" Description="Typ" />
   </Type>
-  <Type Name="LabelMessage">
+  <Type Name="TaskLabelMessage">
     <Member Name="ControlsTheDropDownListsThatWillBeShownInATaskBoard" Description="Steuert die DropDownList, die in der Aufgaben-/Board-Liste angezeigt wird" />
     <Member Name="SettingTheTypeGroupsLabelsTogetherInADropDownList" Description="Einstellen des Typs gruppiert Beschriftungen in einer DropDownList" />
     <Member Name="WarningNoDropDownFor0InTheTaskBoardCheckProjectConfiguration" Description="Warnung! Keine DropDownList für {0} in der Aufgabe / Tafel, da nicht in der Projektkonfiguration eingestellt" />
   </Type>
-  <Type Name="LabelOperation">
+  <Type Name="TaskLabelOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="DeleteWithAlternative" Description="Löschen mit Alternative" />
     <Member Name="Discard" Description="Verwerfen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
-  <Type Name="LabelState" Description="Labelstatus">
+  <Type Name="TaskLabelState" Description="Aufgabe-Labelstatus">
     <Member Name="Active" Description="Aktiv" />
     <Member Name="Discarded" Description="Verworfen" />
   </Type>
-  <Type Name="LabelTypeEntity" Description="Labeltyp">
+  <Type Name="TaskLabelTypeEntity" Description="Aufgabe-Labeltyp">
     <Member Name="Kind" Description="Art" />
     <Member Name="Name" Description="Name" />
   </Type>
-  <Type Name="LabelTypeOperation">
+  <Type Name="TaskLabelTypeOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>

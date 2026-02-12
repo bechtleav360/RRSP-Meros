@@ -31,7 +31,7 @@ import { ValidationError } from '@framework/Services'
 import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { KeyNames } from '@framework/Components'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { getContrastingTextColor } from '../Templates/Label'
+import { getContrastingTextColor } from '../Templates/TaskLabel'
 import { CreatedFromSelector } from './CreatedFromSelector'
 
 const TASK_POOL = "TaskPool";

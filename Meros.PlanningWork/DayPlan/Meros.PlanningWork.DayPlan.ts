@@ -36,7 +36,7 @@ export interface DomainPlanEmbedded extends Entities.EmbeddedEntity {
   Type: "DomainPlanEmbedded";
   time: number;
   domain: Entities.Lite<Project.IDomainEntity>;
-  label: Entities.Lite<Tasks.LabelEntity> | null;
+  label: Entities.Lite<Tasks.TaskLabelEntity> | null;
 }
 
 export const NewUserPlanningModel: Type<NewUserPlanningModel> = new Type<NewUserPlanningModel>("NewUserPlanningModel");

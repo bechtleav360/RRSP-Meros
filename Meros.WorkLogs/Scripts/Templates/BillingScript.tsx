@@ -9,7 +9,7 @@ import { classes, softCast } from '@framework/Globals';
 import BillingRule, { createTask } from './BillingRule';
 import { EntityLink, FilterOption, SearchValueLine } from '@framework/Search';
 import { AutoFocus } from '@framework/Components/AutoFocus';
-import { LabelEntity, LabelLiteModel, TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
+import { TaskLabelEntity, TaskLabelLiteModel, TaskEntity } from '../../../Meros.Tasks/Meros.Tasks';
 import { BillableUserGroupEntity, BillingRuleEntity, BillingRuleEvalEmbedded, BillingRuleEvalModel, BillingScriptEntity, BillingScriptMessage } from '../Meros.WorkLogs.Scripts';
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { WorkLogEntity } from '../../Meros.WorkLogs';
@@ -52,9 +52,9 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
 
   var userGroups = Finder.useInDBList<BillableUserGroupEntity>(model.test?.user ?? null, UserEntity.token(u => u.entity).expression<BillableUserGroupEntity>("BillableUserGroups").element());
   var ancestors = Finder.useInDBList<TaskEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<TaskEntity[]>("AncestorTasks").element());
-  var inheritedLabelsWithoutType = Finder.useInDBList<LabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<LabelEntity[]>("InheritedLabelsWithoutType").element());
-  var inheritedLabelsWithType = Finder.useInDBList<LabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<LabelEntity[]>("InheritedLabelsWithType").element());
-  var labels = Finder.useInDBList<LabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity.labels).element());
+  var inheritedLabelsWithoutType = Finder.useInDBList<TaskLabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<TaskLabelEntity[]>("InheritedLabelsWithoutType").element());
+  var inheritedLabelsWithType = Finder.useInDBList<TaskLabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity).expression<TaskLabelEntity[]>("InheritedLabelsWithType").element());
+  var labels = Finder.useInDBList<TaskLabelEntity>(model.test?.task ?? null, TaskEntity.token(u => u.entity.labels).element());
 
   const scrolledRef = React.useRef(false);
 
@@ -70,7 +70,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
   var matchResults = group?.userGroups == null || group.ancestors == null || group.inheritedLabelsWithoutType == null || group.inheritedLabelsWithType == null || group.labels == null ? null :
     ctx.value.billingRules.map(mle => mle.element).map(br => softCast<MatchResult>({
     match: {
-      labels: br.ifLabels.groupBy(l => (l.element.model as LabelLiteModel).type ? getToString((l.element.model as LabelLiteModel).type) : (LabelWithNullType + l.element.id))
+      labels: br.ifLabels.groupBy(l => (l.element.model as TaskLabelLiteModel).type ? getToString((l.element.model as TaskLabelLiteModel).type) : (LabelWithNullType + l.element.id))
         .map(gr => gr.elements.some(grl => group!.labels!.some(l => is(l, grl.element)) ||
           (gr.key.startsWith(LabelWithNullType) ? group!.inheritedLabelsWithoutType!.some(l => is(l, grl.element)) : group!.inheritedLabelsWithType!.some(l => is(l, grl.element))))),
       task: br.ifTask == null || is(group!.task, br.ifTask) || (group!.ancestors!.some(a => is(a, br.ifTask)) ? "ancestors" : false),
@@ -109,7 +109,7 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                 helpText={ectx.value.task &&
                   <div className="row">
                     <div className="col-sm-6">
-                      {group?.inheritedLabelsWithType?.map((l, i) => <div key={i}>{`${getToString((l.model as LabelLiteModel).type)}: `}<EntityLink lite={l} />{`${group?.labels?.some(tl => is(l, tl)) ? "" : "(inherited)"}`}</div>)}
+                      {group?.inheritedLabelsWithType?.map((l, i) => <div key={i}>{`${getToString((l.model as TaskLabelLiteModel).type)}: `}<EntityLink lite={l} />{`${group?.labels?.some(tl => is(l, tl)) ? "" : "(inherited)"}`}</div>)}
                       <div>ExtraLabels: {group?.inheritedLabelsWithoutType?.map((l, i) => <span key={i}><EntityLink lite={l} className="me-2" />{`${group?.labels?.some(tl => is(l, tl)) ? "" : "(inherited)"}`}</span>)}</div>
                     </div>
                     <div className="col-sm-6">
@@ -184,11 +184,11 @@ export default function BillingScript(p: { ctx: TypeContext<BillingScriptEntity>
                 ctx={ectx.subCtx(c => c.ifLabels)}
                 onChange={forceUpdate}
                 findOptions={{
-                  queryName: LabelEntity,
-                  filterOptions: [{ token: LabelEntity.token(a => a.domain), value: domain }],
+                  queryName: TaskLabelEntity,
+                  filterOptions: [{ token: TaskLabelEntity.token(a => a.domain), value: domain }],
                   orderOptions: [
                     {
-                      token: LabelEntity.token(a => a.name),
+                      token: TaskLabelEntity.token(a => a.name),
                       orderType: "Ascending"
                     }
                   ]
@@ -311,8 +311,8 @@ export function renderLabelGroupTitle(a: string): React.ReactElement<any, string
   return <div style={{ height: 20 }}>{a.startsWith(LabelWithNullType) ? "" : a}</div>;
 }
 
-export function groupLabelsByType(e: Lite<LabelEntity>): string {
-  var model = e.model as LabelLiteModel;
+export function groupLabelsByType(e: Lite<TaskLabelEntity>): string {
+  var model = e.model as TaskLabelLiteModel;
   if (model?.type)
     return getToString(model.type);
   return LabelWithNullType + e.id!.toString();
@@ -361,7 +361,7 @@ function BillingRuleScript(p: {
     function renderIfLabelsScript() {
       return (
         ifLabels.map(l => l.element)
-          .groupBy(l => (l.model as LabelLiteModel).type != null ? getToString((l.model as LabelLiteModel).type!) : LabelWithNullType)
+          .groupBy(l => (l.model as TaskLabelLiteModel).type != null ? getToString((l.model as TaskLabelLiteModel).type!) : LabelWithNullType)
           .map((gr, i) => {
             if (gr.key == LabelWithNullType) {
               return gr.elements.map((l, j) =>
@@ -403,14 +403,14 @@ export function MatchMessage(p: { result?: boolean | "ancestors" | "group", labe
   throw new Error("Unexpected value")
 }
 
-export function WorkLogLabelsFilterOptions(labels: MList<Lite<LabelEntity>>) : FilterOption[] {
-  var f1 = labels.filter(l => (l.element.model as LabelLiteModel).type == null)
+export function WorkLogLabelsFilterOptions(labels: MList<Lite<TaskLabelEntity>>) : FilterOption[] {
+  var f1 = labels.filter(l => (l.element.model as TaskLabelLiteModel).type == null)
     .map(l => softCast<FilterOption>({
-      token: WorkLogEntity.token(a => a.entity.task).expression<LabelEntity[]>("InheritedLabelsWithoutType").any(),
+      token: WorkLogEntity.token(a => a.entity.task).expression<TaskLabelEntity[]>("InheritedLabelsWithoutType").any(),
       value: l.element
     }));
-  var f2 = labels.map(l => l.element).filter(l => (l.model as LabelLiteModel).type != null)
-    .groupBy(l => getToString((l.model as LabelLiteModel).type!)).map(gr => softCast<FilterOption>({
+  var f2 = labels.map(l => l.element).filter(l => (l.model as TaskLabelLiteModel).type != null)
+    .groupBy(l => getToString((l.model as TaskLabelLiteModel).type!)).map(gr => softCast<FilterOption>({
       token: WorkLogEntity.token(a => a.entity.task).expression(`Inherited[${gr.key}]`),
       operation: "IsIn",
       value: gr.elements

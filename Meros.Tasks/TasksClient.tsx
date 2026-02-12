@@ -7,12 +7,12 @@ import { Finder } from '@framework/Finder'
 import { Constructor } from '@framework/Constructor'
 import { Operations, EntityOperationSettings, EntityOperationGroup } from '@framework/Operations'
 import {
-  BoardEntity, TaskEntity, ColumnEntity, LabelEntity, NotificationType, AttachmentType, TaskOperation, 
-  TaskRelationshipType, LabelTypeEntity, TaskMessage, BoardOperation, ColumnOperation, SyncIntegrationEmbedded,
-  LabelOperation, TaskState, CommentEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
-  CommentAlert, LabelState, BoardState, TaskPriority, DueDateState, DynamicTaskScriptEntity, DynamicTaskScriptEval,
-  LabelLiteModel, LabelMessage,
-  BoardMessage, ChildDomainLabelOperation, ChildDomainLabelEntity,
+  BoardEntity, TaskEntity, ColumnEntity, TaskLabelEntity, NotificationType, AttachmentType, TaskOperation, 
+  TaskRelationshipType, TaskLabelTypeEntity, TaskMessage, BoardOperation, ColumnOperation, SyncIntegrationEmbedded,
+  TaskLabelOperation, TaskState, CommentEntity, AttachmentEntity, TaskAlert, AttachmentAlert,
+  CommentAlert, TaskLabelState, BoardState, TaskPriority, DueDateState, DynamicTaskScriptEntity, DynamicTaskScriptEval,
+  TaskLabelLiteModel, TaskLabelMessage,
+  BoardMessage,
 } from './Meros.Tasks'
 import { ImportComponent } from '@framework/ImportComponent'
 import { Lite, Entity, toLite, getToString, SearchMessage, registerToString, liteKey, newMListElement } from '@framework/Signum.Entities';
@@ -74,9 +74,9 @@ export namespace TasksClient {
     Navigator.addSettings(new EntitySettings(AttachmentEntity, undefined, { isReadOnly: true }));
     Navigator.addSettings(new EntitySettings(ColumnEntity, t => import('./Templates/Column')));
 
-    Navigator.addSettings(new EntitySettings(LabelEntity, t => import('./Templates/Label'), {
+    Navigator.addSettings(new EntitySettings(TaskLabelEntity, t => import('./Templates/TaskLabel'), {
       renderLite: (lite, hl) => {
-        if (LabelLiteModel.isInstance(lite.model)) {
+        if (TaskLabelLiteModel.isInstance(lite.model)) {
           var color = lite.model.color ?? defaultGray;
 
           return (
@@ -253,9 +253,9 @@ export namespace TasksClient {
       contextual: { isVisible: coc => !ProjectEntity.isLite(coc.context.lites[0]) }
     });
   
-    var groupDeleteLabel: EntityOperationGroup = { text: () => symbolNiceName(LabelOperation.Delete), key: "Delete", color: "danger" };
+    var groupDeleteLabel: EntityOperationGroup = { text: () => symbolNiceName(TaskLabelOperation.Delete), key: "Delete", color: "danger" };
   
-    Operations.addSettings(new EntityOperationSettings(LabelOperation.Delete, {
+    Operations.addSettings(new EntityOperationSettings(TaskLabelOperation.Delete, {
       group: groupDeleteLabel,
       commonOnClick: async oc => {
         const fo: FindOptions = {
@@ -289,92 +289,21 @@ export namespace TasksClient {
       }
     }));
 
-    function getAlternativeLabel(label: Lite<LabelEntity>, domain: Lite<IDomainEntity>) {
+    function getAlternativeLabel(label: Lite<TaskLabelEntity>, domain: Lite<IDomainEntity>) {
       return Finder.find({
-        queryName: LabelEntity,
+        queryName: TaskLabelEntity,
         filterOptions: [
-          { token: LabelEntity.token(a => a.domain), value: domain },
-          { token: LabelEntity.token(a => a.entity), operation: "DistinctTo", value: label },
+          { token: TaskLabelEntity.token(a => a.domain), value: domain },
+          { token: TaskLabelEntity.token(a => a.entity), operation: "DistinctTo", value: label },
         ]
       }, { message: `Please select an alternative for all the Tasks using the label '${getToString(label)}':` })
     }
   
-    Operations.addSettings(new EntityOperationSettings(LabelOperation.DeleteWithAlternative, {
+    Operations.addSettings(new EntityOperationSettings(TaskLabelOperation.DeleteWithAlternative, {
       group: groupDeleteLabel,
       commonOnClick: eoc => eoc.getEntity().then(e => getAlternativeLabel(toLite(e), e.domain))
         .then(alt => alt && eoc.defaultClick(alt)),
     }));
-
-    Operations.addSettings(new EntityOperationSettings(ChildDomainLabelOperation.AssignToParentLabel, {
-      isVisible: () => false,
-      contextual: {
-        isVisible: () => true,
-        hideOnCanExecute: true,
-        icon: "tags",
-        color: "primary",
-        onClick: async coc => {
-          const domainLite = coc.getLite();
-          const parent = await ProjectClient.API.getParent(domainLite);
-
-          // Get already assigned labels to exclude them
-          const assignedLabels = await Finder.getResultTableTyped({
-            queryName: ChildDomainLabelEntity,
-            filterOptions: [
-              { token: ChildDomainLabelEntity.token(a => a.child), value: domainLite }
-            ]
-          }, {
-            label: ChildDomainLabelEntity.token(a => a.label)
-          });
-
-          const labelLites = assignedLabels.map(row => row.label);
-
-          const label = await Finder.find({
-            queryName: LabelEntity,
-            filterOptions: [
-              { token: LabelEntity.token(a => a.domain), value: parent, frozen: true },
-              { token: LabelEntity.token(a => a.state), value: LabelState.value("Active"), frozen: true },
-              labelLites.length > 0 ? { token: LabelEntity.token(a => a.entity), operation: "IsNotIn" as any, value: labelLites, frozen: true } : undefined,
-            ]
-          }, { 
-            message: LabelMessage.SelectLabelFromParentDomain0ToAssignTo1.niceToString(getToString(parent!), getToString(domainLite))
-          });
-
-          if (label)
-            coc.defaultClick(label);
-        }
-      }
-    }));
-
-    Operations.addSettings(new EntityOperationSettings(ChildDomainLabelOperation.RemoveAssignedLabel, {
-      isVisible: () => false,
-      contextual: {
-        isVisible: () => true,
-        hideOnCanExecute: true,
-        icon: "tag",
-        iconColor: "danger",
-        onClick: async coc => {
-          const domainLite = coc.getLite();
-
-          const label = await Finder.find({
-            queryName: ChildDomainLabelEntity,
-            filterOptions: [
-              { token: ChildDomainLabelEntity.token(a => a.child), value: domainLite, frozen: true },
-            ],
-            columnOptions: [
-              { token: ChildDomainLabelEntity.token(a => a.label) }
-            ],
-            columnOptionsMode: "ReplaceAll"
-          }, { 
-            message: LabelMessage.SelectLabelToRemoveFrom0.niceToString(getToString(domainLite))
-          });
-
-          if (label) {
-            coc.defaultClick(label);
-          }
-        }
-      }
-    }));
-
 
     function getAlternativeTask(task: Lite<TaskEntity>, domain: Lite<IDomainEntity>) {
       return Finder.find({
@@ -457,7 +386,7 @@ export namespace TasksClient {
     }, true));
   
     Finder.addSettings({
-      queryName: LabelEntity,
+      queryName: TaskLabelEntity,
       defaultFilters: [
         {
           groupOperation: "Or",
@@ -469,12 +398,12 @@ export namespace TasksClient {
         },
         {
           pinned: { active: "WhenHasValue", column: 1 },
-          token: LabelEntity.token(a => a.domain),
+          token: TaskLabelEntity.token(a => a.domain),
         },
         {
           pinned: { label: () => TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 2 },
-          token: LabelEntity.token(a => a.state),
-          value: LabelState.value("Active"),
+          token: TaskLabelEntity.token(a => a.state),
+          value: TaskLabelState.value("Active"),
         }
       ]
     });
@@ -521,7 +450,7 @@ export namespace TasksClient {
         {
           token: TaskEntity.token(a => a.entity.labels).any().append(a => a.name),
           operation: "Contains",
-          pinned: { column: 2, active: "WhenHasValue", label: () => LabelEntity.niceName() }
+          pinned: { column: 2, active: "WhenHasValue", label: () => TaskLabelEntity.niceName() }
         },
         {
           pinned: { label: () => TaskMessage.OnlyActive.niceToString(), active: "Checkbox_Checked", column: 3 },
@@ -775,8 +704,8 @@ export namespace TasksClient {
   }
   
   export interface LabelInfo {
-    lite: Lite<LabelEntity>;
-    labelType: Lite<LabelTypeEntity>;
+    lite: Lite<TaskLabelEntity>;
+    labelType: Lite<TaskLabelTypeEntity>;
     labelTicks: number;
     color?: string;
   }
