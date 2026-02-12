@@ -3,7 +3,7 @@ import { AutoLine, CheckboxLine, FontAwesomeIcon, TypeContext } from "@framework
 import { DomainRoleEntity } from "../../Meros.Project/Meros.Project";
 import { IconTypeaheadLine, parseIcon } from "@framework/Components/IconTypeahead";
 import { useForceUpdate } from "@framework/Hooks";
-import { DomainResponsibilityEntity } from "../Responsabilities/Meros.PortfolioExt.Responsabilities";
+import { DomainResponsibilityEntity } from "../Responsibilities/Meros.PortfolioExt.Responsibilities";
 
 export default function DomainResponsibility(p: { ctx: TypeContext<DomainResponsibilityEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
