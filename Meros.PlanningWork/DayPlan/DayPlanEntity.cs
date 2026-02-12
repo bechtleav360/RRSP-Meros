@@ -65,7 +65,7 @@ public class DomainPlanEmbedded : EmbeddedEntity
 
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<LabelEntity>? Label { get; set; }
+    public Lite<TaskLabelEntity>? Label { get; set; }
 }
 
 [AutoInit]
@@ -189,6 +189,8 @@ public enum UserPlanMessage
     WeekIsPartiallyPlanned,
     [Description("Week is not planned")]
     WeekIsNotPlanned,
+    Add,
+    Replace,
 }
 
 

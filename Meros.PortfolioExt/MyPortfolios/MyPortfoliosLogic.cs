@@ -8,9 +8,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Meros.PlanningProject.MyProjects;
+namespace Meros.PortfolioExt.MyPortfolios;
 
-public static class MyProjectsLogic
+public static class MyPortfoliosLogic
 {
     public static void Start(SchemaBuilder sb)
     {
@@ -18,6 +18,6 @@ public static class MyProjectsLogic
             return;
 
 
-        ReflectionServer.RegisterLike(typeof(MyProjectsMessage), () => TypeAuthLogic.GetAllowed(typeof(ProjectEntity)).MaxUI() > TypeAllowedBasic.None);
+        ReflectionServer.RegisterLike(typeof(MyPortfoliosMessage), () => TypeAuthLogic.GetAllowed(typeof(PortfolioEntity)).MaxUI() > TypeAllowedBasic.None);
     }
 }

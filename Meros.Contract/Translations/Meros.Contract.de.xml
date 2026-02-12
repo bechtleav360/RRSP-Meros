@@ -48,6 +48,7 @@
     <Member Name="ContractPartner" Description="Vertragspartner" />
     <Member Name="ContractType" Description="Vertragsart" />
     <Member Name="Documents" Description="Dokumente" />
+    <Member Name="Domains" Description="Domänen" />
     <Member Name="InvoiceURL" Description="URL der Rechnung" />
     <Member Name="Issuer" Description="Aussteller" />
     <Member Name="IssuerEqualsContractPartner" Description="Aussteller ist gleich Vertragspartner" />
@@ -59,7 +60,6 @@
     <Member Name="PaymentMethod" Description="Zahlungsmethode" />
     <Member Name="PersonInCharge" Description="Verantwortlicher" />
     <Member Name="Products" Description="Produkte" />
-    <Member Name="Projects" Description="Projekte" />
     <Member Name="PurchaseDateEqualsStartDate" Description="Kaufdatum entspricht Startdatum" />
     <Member Name="RenewType" Description="Typ erneuern" />
     <Member Name="RunTime" Description="Laufzeit" />

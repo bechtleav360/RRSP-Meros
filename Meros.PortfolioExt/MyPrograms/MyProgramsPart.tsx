@@ -17,8 +17,9 @@ import * as AppContext from "@framework/AppContext"
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
 import { LinkButton } from '@framework/Basics/LinkButton'
 import { DomainState, MemberEntity, ProgramEntity } from '../../Meros.Project/Meros.Project'
-import { MyProgramsMessage } from './Meros.PlanningProject.MyPrograms'
+import { MyProgramsMessage } from './Meros.PortfolioExt.MyPrograms'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
+import { DomainLabels } from '../DomainLabel/Templates/DomainLabel'
 interface TaskInfo {
   task: Lite<TaskEntity>;
   programId: string | number;
@@ -36,7 +37,7 @@ interface ProtocolPointInfo {
 
 export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.Element | string {
   const user = AuthClient.currentUser();
-  const [version, updateVersion] = useVersion(); 
+  const [version, updateVersion] = useVersion();
 
   Navigator.useEntityChanged(ProgramEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(TaskEntity, () => updateVersion(), []);
@@ -69,7 +70,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
     queryName: TaskEntity,
     filterOptions: [
       { token: TaskEntity.token(t => t.entity.assignedTo), value: user },
-      { token: TaskEntity.token(t => t.entity.createdFrom).hasValue(), operation: 'DistinctTo', value: true},
+      { token: TaskEntity.token(t => t.entity.createdFrom).hasValue(), operation: 'DistinctTo', value: true },
       { token: TaskEntity.token(t => t.entity.domain), operation: 'IsIn', value: programs.map(p => p.program) },
       { token: TaskEntity.token(t => t.state), operation: 'IsIn', value: [TaskState.value('Open'), TaskState.value('InProgress')] },
       //{ token: TaskEntity.token(t => t.dueDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() }
@@ -119,7 +120,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
       <h2 className='mt-3'>{MyProgramsMessage.YourPrograms.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >
-          {programs?.map(prg => {
+          {programs?.orderBy(p => p.name).map(prg => {
             let programTasks = tasks.filter(t => t.programId == prg.program.id);
             let taskColor = programTasks.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
             let programProtocolPoints = protocolPoints.filter(pp => pp.programId == prg.program.id);
@@ -137,19 +138,23 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                     <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
                       <FontAwesomeIcon icon="tree" />
                     </div>
-                    <div><LinkButton title={MyProgramsMessage.ShowDashboard.niceToString()} onClick={e => {
-                      if (!programDashboard) {
-                        MessageModal.show({
-                          title: MyProgramsMessage.DashboardNotFound.niceToString(),
-                          message: MyProgramsMessage.ProgramDashboardNotFound.niceToString(),
-                          buttons: 'ok'
-                        });
-                      } else {
-                        AppContext.navigate(`/dashboard/${programDashboard.id}?entity=${liteKey(prg.program)}`);
-                      }
-                    }}>
-                      <strong>{prg.name}</strong>
-                    </LinkButton>
+                    <div>
+                      <div>
+                        <LinkButton title={MyProgramsMessage.ShowDashboard.niceToString()} onClick={e => {
+                          if (!programDashboard) {
+                            MessageModal.show({
+                              title: MyProgramsMessage.DashboardNotFound.niceToString(),
+                              message: MyProgramsMessage.ProgramDashboardNotFound.niceToString(),
+                              buttons: 'ok'
+                            });
+                          } else {
+                            AppContext.navigate(`/dashboard/${programDashboard.id}?entity=${liteKey(prg.program)}`);
+                          }
+                        }}>
+                          <strong>{prg.name}</strong>
+                        </LinkButton>
+                        <DomainLabels domain={prg.program} />
+                      </div>
                       <div>
                         <div style={{ fontSize: '0.8rem' }}>
                           <span className='text-secondary'>{MyProgramsMessage.YourRole.niceToString()}: </span><strong>{getToString(prg.role)}</strong>

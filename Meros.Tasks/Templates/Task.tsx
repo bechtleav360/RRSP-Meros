@@ -1,8 +1,8 @@
 import * as React from 'react'
 import {
   TaskEntity, ColumnEntity, TaskMessage, TaskOperation, CommentEntity, CommentOperation, AttachmentEntity,
-  AttachmentFileType, AttachmentOperation, LabelEntity, TaskRelationshipEntity, TaskRelationshipType,
-  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, LabelLiteModel, DomainTaskMixin,
+  AttachmentFileType, AttachmentOperation, TaskLabelEntity, TaskRelationshipEntity, TaskRelationshipType,
+  TaskRelationshipOperation, TaskPriority, TaskAssignedLogEntity, DueDateState, TaskState, TaskLabelLiteModel, DomainTaskMixin,
   TaskMoveOptionsModel
 } from '../Meros.Tasks'
 import { TypeContext, AutoLine, EntityLine, FormGroup, EntityBaseController, StyleContext, EntityDetail, EnumLine, CheckboxLine, DateTimeLine, NumberLine, EntityStrip } from '@framework/Lines'

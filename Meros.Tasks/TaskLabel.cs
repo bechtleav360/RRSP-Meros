@@ -4,7 +4,7 @@ using Signum.Authorization;
 namespace Meros.Tasks;
 
 [EntityKind(EntityKind.Shared, EntityData.Master)]
-public class LabelEntity : Entity
+public class TaskLabelEntity : Entity
 {
     [StringLengthValidator(Min = 1, Max = 300)]
     public string Name { get; set; }
@@ -20,9 +20,9 @@ public class LabelEntity : Entity
 
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public LabelTypeEntity? Type { get; set; }
+    public TaskLabelTypeEntity? Type { get; set; }
 
-    public LabelState State { get; set; }
+    public TaskLabelState State { get; set; }
 
     public DateOnly? SprintStart { get; set; }
 
@@ -34,21 +34,19 @@ public class LabelEntity : Entity
     public override string ToString() => As.Expression(() => Name);
 }
 
-public class LabelLiteModel : ModelEntity
+public class TaskLabelLiteModel : ModelEntity
 {
-    [StringLengthValidator(Min = 1, Max = 300)]
     public string Name { get; set; }
 
-    [StringLengthValidator(Min = 3, Max = 100)]
     public string? Color { get; set; }
 
-    public LabelTypeEntity? Type { get; set; }
+    public TaskLabelTypeEntity? Type { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
-public enum LabelMessage
+public enum TaskLabelMessage
 {
     [Description("Setting the Type groups labels together in a DropDownList")]
     SettingTheTypeGroupsLabelsTogetherInADropDownList,
@@ -60,36 +58,36 @@ public enum LabelMessage
 
 
 [AutoInit]
-public static class LabelOperation
+public static class TaskLabelOperation
 {
-    public static readonly ExecuteSymbol<LabelEntity> Save;
-    public static ExecuteSymbol<LabelEntity> Discard;
-    public static ExecuteSymbol<LabelEntity> Reactivate;
-    public static readonly DeleteSymbol<LabelEntity> DeleteWithAlternative;
-    public static readonly DeleteSymbol<LabelEntity> Delete;
+    public static readonly ExecuteSymbol<TaskLabelEntity> Save;
+    public static ExecuteSymbol<TaskLabelEntity> Discard;
+    public static ExecuteSymbol<TaskLabelEntity> Reactivate;
+    public static readonly DeleteSymbol<TaskLabelEntity> DeleteWithAlternative;
+    public static readonly DeleteSymbol<TaskLabelEntity> Delete;
 }
 
-public enum LabelState
+public enum TaskLabelState
 {
     Active,
     Discarded,
 }
 
 [EntityKind(EntityKind.String, EntityData.Master, IsLowPopulation = true)]
-public class LabelTypeEntity : Entity
+public class TaskLabelTypeEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
     [UniqueIndex]
-    public LabelKind? Kind { get; set; }
+    public TaskLabelKind? Kind { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
-public enum LabelKind
+public enum TaskLabelKind
 {
     Team,
     Iteration,
@@ -98,16 +96,16 @@ public enum LabelKind
 }
 
 [AutoInit]
-public static class LabelTypeOperation
+public static class TaskLabelTypeOperation
 {
-    public static readonly ExecuteSymbol<LabelTypeEntity> Save;
-    public static readonly DeleteSymbol<LabelTypeEntity> Delete;
+    public static readonly ExecuteSymbol<TaskLabelTypeEntity> Save;
+    public static readonly DeleteSymbol<TaskLabelTypeEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class TeamMemberEntity : Entity
 {
-    public LabelEntity Team { get; set; }
+    public TaskLabelEntity Team { get; set; }
 
     public Lite<UserEntity> User { get; set; }
 
@@ -115,8 +113,8 @@ public class TeamMemberEntity : Entity
     {
         if (pi.Name == nameof(Team))
         {
-            if (Team.Type?.Kind != LabelKind.Team)
-                return $"{pi.NiceName()} should be a {typeof(LabelEntity).NiceName()} of type {LabelKind.Team.NiceToString()}";
+            if (Team.Type?.Kind != TaskLabelKind.Team)
+                return $"{pi.NiceName()} should be a {typeof(TaskLabelEntity).NiceName()} of type {TaskLabelKind.Team.NiceToString()}";
         }
 
         return base.PropertyValidation(pi);

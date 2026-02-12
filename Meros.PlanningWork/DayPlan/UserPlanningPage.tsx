@@ -24,7 +24,7 @@ import { IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { nextStart, previousStart, nextEnd, previousEnd } from './WorkLoadPage';
 import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
-import { OrderPositionTypeLegend, DomainLegend, DomainWithHours } from './Legends';
+import { DomainLegend, DomainWithHours } from './Legends';
 
 export default function UserPlanningPage(): React.JSX.Element {
   const params = useParams() as { userId?: string };
@@ -45,8 +45,6 @@ export default function UserPlanningPage(): React.JSX.Element {
       colorBy: "Project"
     });
   }, [params.userId, searchParams]);
-
-  
 
   const selectedMin = searchParams.get('selectedMin');
   const selectedMax = searchParams.get('selectedMax');
@@ -268,8 +266,7 @@ export default function UserPlanningPage(): React.JSX.Element {
           )}
 
 
-          {model.colorBy === 'TypicalOrderType' && <OrderPositionTypeLegend />}
-          {model.colorBy === 'Project' && domainsWithHours && <DomainLegend domains={domainsWithHours} />}
+          <DomainLegend domains={model.colorBy === 'Project' ? domainsWithHours ?? undefined : undefined} />
         </div>
       </div>
     </div>

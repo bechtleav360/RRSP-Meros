@@ -1,4 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Translations>
+  <Type Name="InitiationRequestEntity">
+    <Member Name="Initiator" Description="-Initiator" />
+    <Member Name="Manager" Description="-Manager" />
+    <Member Name="Owner" Description="-Owner" />
+  </Type>
   <Type Name="LessonsLearnedEntity" PluralDescription="Lessons Learned" />
 </Translations>

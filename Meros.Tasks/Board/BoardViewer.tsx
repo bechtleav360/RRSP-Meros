@@ -31,7 +31,7 @@ import { ValidationError } from '@framework/Services'
 import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { KeyNames } from '@framework/Components'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { getContrastingTextColor } from '../Templates/Label'
+import { getContrastingTextColor } from '../Templates/TaskLabel'
 import { CreatedFromSelector } from './CreatedFromSelector'
 
 const TASK_POOL = "TaskPool";
@@ -195,13 +195,15 @@ export function BoardViewer(p: {
           )}
           <div className='mb-2 row' style={{ flex: '0 0 40px', alignItems: 'center', marginLeft: 0, marginRight: 0 }}>
             <div className="col-sm-4">
-              <LinkButton href='#' title={showPool ? BoardMessage.Hide.niceToString() : BoardMessage.Show.niceToString()}
+              <LinkButton href='#' title={showPool ? BoardMessage.Hide.niceToString() : BoardMessage.Show.niceToString()} className="text-decoration-none"
                 onClick={e => {
                   e.preventDefault();
                   setShowPool(a => !a);
                 }}
-              ><FontAwesomeIcon className='' icon={showPool ? 'chevron-down' : 'chevron-right'} /></LinkButton>
-              <strong className='ms-2'>{BoardMessage._0TasksInPool.niceToString(p.boardInfo.taskPool?.length)}</strong>
+              ><FontAwesomeIcon className='' icon={showPool ? 'chevron-down' : 'chevron-right'} />
+               <strong className='ms-2 text-body'>{BoardMessage._0TasksInPool.niceToString(p.boardInfo.taskPool?.length)}</strong>
+              </LinkButton>
+             
             </div>
             <div className="col-sm-2">
               {showPool && <div className='mt-2'><AutoLine ctx={ctx.subCtx(f => f.search)} onChange={forceUpdate} /></div>}

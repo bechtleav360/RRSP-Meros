@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { BoardEntity, ColumnEntity, DynamicTaskScriptEntity, LabelEntity, LabelMessage, TaskEntity, DomainTaskMixin } from '../Meros.Tasks'
+import { BoardEntity, ColumnEntity, DynamicTaskScriptEntity, TaskLabelEntity, TaskLabelMessage, TaskEntity, DomainTaskMixin } from '../Meros.Tasks'
 import { TypeContext, EntityStrip, AutoLine, CheckboxLine } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { IDomainEntity,
@@ -13,18 +13,18 @@ export function DomainTask(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.El
   <fieldset>
     <legend>{ProjectMessage.Working.niceToString()}</legend>
       <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-        findOptions={{ queryName: BoardEntity, filterOptions: [{ token: BoardEntity.token(a => a.domain), value: ctx.value }] }}
+        findOptions={{ queryName: BoardEntity, filterOptions: [{ token: BoardEntity.token(a => a.domain), value: ctx.value }]}}
         create
     />
       <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-        findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value }], includeDefaultFilters: false }}
+        findOptions={{ queryName: TaskEntity, filterOptions: [{ token: TaskEntity.token(a => a.domain), value: ctx.value }], includeDefaultFilters: true }}
         create
     />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
-      findOptions={{ queryName: LabelEntity, filterOptions: [{ token: LabelEntity.token(a => a.domain), value: ctx.value }] }}
+      findOptions={{ queryName: TaskLabelEntity, filterOptions: [{ token: TaskLabelEntity.token(a => a.domain), value: ctx.value }] }}
         create
     />
-    <EntityStrip ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.labelTypes)} vertical helpText={<span>{LabelMessage.ControlsTheDropDownListsThatWillBeShownInATaskBoard.niceToString()} </span>} />
+    <EntityStrip ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.labelTypes)} vertical helpText={<span>{TaskLabelMessage.ControlsTheDropDownListsThatWillBeShownInATaskBoard.niceToString()} </span>} />
     <SearchValueLine ctx={ctx} deps={[ctx.frame?.refreshCount]}
       findOptions={{ queryName: DynamicTaskScriptEntity, filterOptions: [{ token: DynamicTaskScriptEntity.token(a => a.domain), value: ctx.value }] }}
         create

@@ -37,13 +37,18 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
   var role = Finder.useInDB(ctx.value.user, UserEntity.token(a => a.role));
 
-  function getLevel(lite: Lite<IDomainEntity> | null) {
-    return lite == null ? null :
-      PortfolioEntity.isLite(lite) ? "Portfolio" :
-      ProgramEntity.isLite(lite) ? "Program" :
-        ProjectEntity.isLite(lite) ? "Project" :
-          null
-  }
+  function getDomainInfo(lite: Lite<IDomainEntity> | null) {
+    if (!lite) return { level: null, translation: null };
+    if (PortfolioEntity.isLite(lite))
+      return { level: PortfolioEntity.typeName, translation: PortfolioEntity.niceName() };
+    if (ProgramEntity.isLite(lite))
+      return { level: ProgramEntity.typeName, translation: ProgramEntity.niceName() };
+    if (ProjectEntity.isLite(lite))
+      return { level: ProjectEntity.typeName, translation: ProjectEntity.niceName() };
+    return { level: null, translation: null };
+  }  
+
+  const info = getDomainInfo(ctx.value.domain);
 
   return (
     <div>
@@ -62,11 +67,13 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
       <div className="row">
         <div className="col-sm-6">
-          <EntityLine ctx={ctx.subCtx(w => w.role)} findOptions={{
+          <EntityLine ctx={ctx.subCtx(w => w.role)}
+            label={ProjectMessage._0Role.niceToString(info.translation ?? ProjectMessage.NeutralRole.niceToString())}
+            findOptions={{
             queryName: DomainRoleEntity,
             filterOptions: [{
               token: DomainRoleEntity.token(a => a.level),
-              value: getLevel(ctx.value.domain)
+              value: info.level
             }]
           }} />
         </div>
@@ -84,7 +91,7 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
 
           <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
           <AutoLine ctx={ctx.subCtx(w => w.dontDeleteOnSync)} />
-          <AutoLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.TheProjectWontBeShownInYourBoardsListOrForPlanning.niceToString()} />
+          <AutoLine ctx={ctx.subCtx(w => w.onlyForAccess)} helpText={ProjectMessage.The0WontBeShownInYourBoardsListOrForPlanning.niceToString(info.translation ?? ProjectMessage.NeutralElement.niceToString())} />
         </div>
       </div>
     </div>

@@ -6,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Meros.PortfolioExt.Responsabilities;
+namespace Meros.PortfolioExt.Responsibilities;
 
 public static class DomainResponsibilityLogic
 {

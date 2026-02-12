@@ -17,8 +17,10 @@ import { Operations } from '@framework/Operations';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { Type } from '@framework/Reflection';
 import { PortfolioExtClient } from '../PortfolioExtClient';
-import { DomainResponsibilityEntity, DomainResponsibilityGroupEntity, DomainResponsibilityLevel, DomainResponsibilityMessage, MemberResponsibilityEntity, MemberResponsibilityOperation, ReportingParentQuery } from '../Responsabilities/Meros.PortfolioExt.Responsabilities';
-import { ReportingParentInfo, ResponsabilitiesClient } from './ResponsabilitiesClient';
+import {
+  DomainResponsibilityEntity, DomainResponsibilityGroupEntity, DomainResponsibilityLevel, DomainResponsibilityMessage, 
+  MemberResponsibilityEntity, MemberResponsibilityOperation, ReportingParentQuery } from '../Responsibilities/Meros.PortfolioExt.Responsibilities';
+import { ReportingParentInfo, ResponsibilitiesClient } from './ResponsibilitiesClient';
 
 const L1Background = '#faf5ff';
 const L1Border = '#d8b4fe';
@@ -76,7 +78,7 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
     ]
   }), [members]);
 
-  const parentInfos = useAPI(() => ResponsabilitiesClient.API.getReportingParentsInfo(domain), [domain, parents?.length]);
+  const parentInfos = useAPI(() => ResponsibilitiesClient.API.getReportingParentsInfo(domain), [domain, parents?.length]);
 
   if (members === undefined || domainRoles === undefined || responsibilities === undefined || membersRes === undefined || groups === undefined || parents === undefined || parentInfos === undefined)
     return JavascriptMessage.loading.niceToString();

@@ -1,12 +1,12 @@
 import { RouteObject } from 'react-router'
 import { EntitySettings, Navigator } from '@framework/Navigator';
-import { DomainResponsibilityEntity, DomainResponsibilityGroupEntity, MemberResponsibilityEntity } from './Meros.PortfolioExt.Responsabilities';
+import { DomainResponsibilityEntity, DomainResponsibilityGroupEntity, MemberResponsibilityEntity } from './Meros.PortfolioExt.Responsibilities';
 import { ImportComponent } from '@framework/ImportComponent';
 import { ajaxGet } from '@framework/Services';
 import { IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { Lite, liteKey } from '@framework/Signum.Entities';
 
-export namespace ResponsabilitiesClient {
+export namespace ResponsibilitiesClient {
 
   export function start(options: { routes: RouteObject[] }): void {
 

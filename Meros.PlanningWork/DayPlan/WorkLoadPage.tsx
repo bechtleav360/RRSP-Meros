@@ -17,7 +17,7 @@ import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import "./DayPlan.css"
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
-import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
+import { TaskLabelEntity, TaskLabelKind } from '../../Meros.Tasks/Meros.Tasks'
 import { IDomainEntity,
 ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
@@ -27,7 +27,7 @@ import { LinkButton } from '@framework/Basics/LinkButton'
 import { DayPlanEntity, OverviewPlanRequest, OverviewViewType, WorkLoadMessage, UserPlanMessage, UserWorkLoadModel } from './Meros.PlanningWork.DayPlan'
 import { DayPlanClient, DomainWithType, OverviewPlanResponse, TimeResponse, UserPlanningResponse } from './DayPlanClient';
 import { PlanningBar, PlanningData,PlanningDomainEntry } from './PlanningBar';
-import { OrderPositionTypeLegend, DomainLegend, DomainWithHours } from './Legends';
+import { DomainLegend, DomainWithHours } from './Legends';
 import { Options } from './UserPlanningPage';
 
 
@@ -73,6 +73,8 @@ export default function WorkLoadPage(): React.JSX.Element {
     }));
 
   const holidays = useAPI(() => getHolidays(model), [model.startDate, model.endDate]);
+
+    Navigator.useFillToString(model.userOrGroup);
 
   const overview = useAPI<OverviewPlanResponse | null>((signal, oldData) => !(model.startDate && model.endDate && model.userOrGroup) ? null :DayPlanClient.API.overviewPlans(OverviewPlanRequest.New({
     startDate: model.startDate,
@@ -160,8 +162,7 @@ export default function WorkLoadPage(): React.JSX.Element {
         holidays={holidays}
       />}
 
-      {model.colorBy === 'TypicalOrderType' && <OrderPositionTypeLegend />}
-      {model.colorBy === 'Project' && domainsWithHours && <DomainLegend domains={domainsWithHours} />}
+      <DomainLegend domains={model.colorBy === 'Project' ? domainsWithHours ?? undefined : undefined} />
     </div>
   );
 }
@@ -358,7 +359,7 @@ export interface ProjectSprintInfo {
 export interface SprintInfo {
   sprintStart: string;
   sprintEnd: string;
-  label: Lite<LabelEntity>;
+  label: Lite<TaskLabelEntity>;
 }
 
 function clearAsNull(p: DayPlanEntity | undefined | null): DayPlanEntity | undefined | null {

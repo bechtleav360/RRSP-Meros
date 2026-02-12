@@ -36,7 +36,7 @@ export interface DomainPlanEmbedded extends Entities.EmbeddedEntity {
   Type: "DomainPlanEmbedded";
   time: number;
   domain: Entities.Lite<Project.IDomainEntity>;
-  label: Entities.Lite<Tasks.LabelEntity> | null;
+  label: Entities.Lite<Tasks.TaskLabelEntity> | null;
 }
 
 export const NewUserPlanningModel: Type<NewUserPlanningModel> = new Type<NewUserPlanningModel>("NewUserPlanningModel");
@@ -84,6 +84,8 @@ export namespace UserPlanMessage {
   export const MoreThan24hPerDay: MessageKey = new MessageKey("UserPlanMessage", "MoreThan24hPerDay");
   export const WeekIsPartiallyPlanned: MessageKey = new MessageKey("UserPlanMessage", "WeekIsPartiallyPlanned");
   export const WeekIsNotPlanned: MessageKey = new MessageKey("UserPlanMessage", "WeekIsNotPlanned");
+  export const Add: MessageKey = new MessageKey("UserPlanMessage", "Add");
+  export const Replace: MessageKey = new MessageKey("UserPlanMessage", "Replace");
 }
 
 export const UserPlanningModel: Type<UserPlanningModel> = new Type<UserPlanningModel>("UserPlanningModel");

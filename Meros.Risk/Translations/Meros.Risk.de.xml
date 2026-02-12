@@ -190,7 +190,7 @@
     <Member Name="RiskFromProtocolPoint0" Description="Risiko aus Protokollpunkt: {0}" />
     <Member Name="RiskIdentification" Description="Risikoidentifikation" />
     <Member Name="RiskManagement" Description="RISIKO-Management" />
-    <Member Name="RiskManagementSettingsIsEmpty" Description="Die Risikomanagement-Einstellungen sind leer, bitte vervollständigen Sie die Risikomanagement-Einstellungen im Projekt." />
+    <Member Name="RiskManagementSettingsIsEmpty0" Description="Die Risikomanagement-Einstellungen sind leer, bitte füllen Sie die Risikomanagement-Einstellungen im {0} aus." />
     <Member Name="RiskRegister" Description="Risikoregister" />
     <Member Name="Risks" Description="Risiken" />
     <Member Name="RisksAndChances" Description="Risiken und Chancen" />

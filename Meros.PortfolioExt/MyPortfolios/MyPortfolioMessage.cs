@@ -1,4 +1,4 @@
-namespace Meros.PlanningProject.MyPortfolios;
+namespace Meros.PortfolioExt.MyPortfolios;
 
 public enum MyPortfoliosMessage
 {

@@ -17,8 +17,9 @@ import * as AppContext from "@framework/AppContext"
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
 import { LinkButton } from '@framework/Basics/LinkButton'
 import { DomainState, MemberEntity, PortfolioEntity } from '../../Meros.Project/Meros.Project'
-import { MyPortfoliosMessage } from './Meros.PlanningProject.MyPortfolios'
+import { MyPortfoliosMessage } from './Meros.PortfolioExt.MyPortfolios'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
+import { DomainLabels } from '../DomainLabel/Templates/DomainLabel'
 interface TaskInfo {
   task: Lite<TaskEntity>;
   portfolioId: string | number;
@@ -36,7 +37,7 @@ interface ProtocolPointInfo {
 
 export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.Element | string {
   const user = AuthClient.currentUser();
-  const [version, updateVersion] = useVersion(); 
+  const [version, updateVersion] = useVersion();
 
   Navigator.useEntityChanged(PortfolioEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(TaskEntity, () => updateVersion(), []);
@@ -68,7 +69,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
     queryName: TaskEntity,
     filterOptions: [
       { token: TaskEntity.token(t => t.entity.assignedTo), value: user },
-      { token: TaskEntity.token(t => t.entity.createdFrom).hasValue(), operation: 'DistinctTo', value: true},
+      { token: TaskEntity.token(t => t.entity.createdFrom).hasValue(), operation: 'DistinctTo', value: true },
       { token: TaskEntity.token(t => t.entity.domain), operation: 'IsIn', value: portfolios.map(p => p.portfolio) },
       { token: TaskEntity.token(t => t.state), operation: 'IsIn', value: [TaskState.value('Open'), TaskState.value('InProgress')] },
       //{ token: TaskEntity.token(t => t.dueDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() }
@@ -118,40 +119,44 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
       <h2 className='mt-3'>{MyPortfoliosMessage.YourPortfolios.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >
-          {portfolios?.map(prg => {
-            let portfolioTasks = tasks.filter(t => t.portfolioId == prg.portfolio.id);
+          {portfolios?.orderBy(p => p.name).map(prt => {
+            let portfolioTasks = tasks.filter(t => t.portfolioId == prt.portfolio.id);
             let taskColor = portfolioTasks.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
-            let portfolioProtocolPoints = protocolPoints.filter(pp => pp.portfolioId == prg.portfolio.id);
+            let portfolioProtocolPoints = protocolPoints.filter(pp => pp.portfolioId == prt.portfolio.id);
             let protocolPointColor = portfolioProtocolPoints.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
             let items = portfolioTasks.length + portfolioProtocolPoints.length;
 
             let needAttentions = portfolioTasks.filter(t => t.needsAttention).length +
               portfolioProtocolPoints.filter(pp => pp.needsAttention).length;
 
-            let progress = toNumberFormat("P0").format(prg.progress);
-            return (<Accordion.Item key={prg.portfolio.id} className={"sf-accordion-element mb-3"} eventKey={prg.portfolio.id?.toString()!} >
+            let progress = toNumberFormat("P0").format(prt.progress);
+            return (<Accordion.Item key={prt.portfolio.id} className={"sf-accordion-element mb-3"} eventKey={prt.portfolio.id?.toString()!} >
               <Accordion.Header>
                 <div className='d-flex align-items-center justify-content-between w-100 pe-1'>
                   <div className='d-flex'>
                     <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
                       <FontAwesomeIcon icon="trees" />
                     </div>
-                    <div><LinkButton title={MyPortfoliosMessage.ShowDashboard.niceToString()} onClick={e => {
-                      if (!portfolioDashboard) {
-                        MessageModal.show({
-                          title: MyPortfoliosMessage.DashboardNotFound.niceToString(),
-                          message: MyPortfoliosMessage.PortfolioDashboardNotFound.niceToString(),
-                          buttons: 'ok'
-                        });
-                      } else {
-                        AppContext.navigate(`/dashboard/${portfolioDashboard.id}?entity=${liteKey(prg.portfolio)}`);
-                      }
-                    }}>
-                      <strong>{prg.name}</strong>
-                    </LinkButton>
+                    <div>
+                      <div>
+                        <LinkButton title={MyPortfoliosMessage.ShowDashboard.niceToString()} onClick={e => {
+                          if (!portfolioDashboard) {
+                            MessageModal.show({
+                              title: MyPortfoliosMessage.DashboardNotFound.niceToString(),
+                              message: MyPortfoliosMessage.PortfolioDashboardNotFound.niceToString(),
+                              buttons: 'ok'
+                            });
+                          } else {
+                            AppContext.navigate(`/dashboard/${portfolioDashboard.id}?entity=${liteKey(prt.portfolio)}`);
+                          }
+                        }}>
+                          <strong>{prt.name}</strong>
+                        </LinkButton>
+                        <DomainLabels domain={prt.portfolio} />
+                      </div>
                       <div>
                         <div style={{ fontSize: '0.8rem' }}>
-                          <span className='text-secondary'>{MyPortfoliosMessage.YourRole.niceToString()}: </span><strong>{getToString(prg.role)}</strong>
+                          <span className='text-secondary'>{MyPortfoliosMessage.YourRole.niceToString()}: </span><strong>{getToString(prt.role)}</strong>
                           <span className='mx-5' >•</span>
                           <span className='text-secondary'>{items} {MyPortfoliosMessage.Items.niceToString()}</span>
                           {needAttentions > 0 && <>
@@ -165,7 +170,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
                   <div style={{ fontSize: '1rem' }}>
                     <div><small>{MyPortfoliosMessage.Progress.niceToString()}: {progress}</small></div>
                     <div className='mt-1'>
-                      <ProgressBar min={0} max={1} now={prg.progress} variant={'success'} style={{ height: 8 }}>{ }</ProgressBar>
+                      <ProgressBar min={0} max={1} now={prt.progress} variant={'success'} style={{ height: 8 }}>{ }</ProgressBar>
                     </div>
                   </div>
                 </div>

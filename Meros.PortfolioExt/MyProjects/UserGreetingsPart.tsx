@@ -2,7 +2,7 @@ import React from "react";
 import { getToString } from "@framework/Signum.Entities";
 import { AuthClient } from "../../../Framework/Extensions/Signum.Authorization/AuthClient";
 import { DateTime } from 'luxon'
-import { MyProjectsMessage } from "./Meros.PlanningProject.MyProjects";
+import { MyProjectsMessage } from "./Meros.PortfolioExt.MyProjects";
 
 
 export default function UserGreetingsPart(): React.JSX.Element {

@@ -3,7 +3,7 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import {
   InitiationRequestEntity, InitiationRequestGlobalConfigurationEntity, InitiationRequestOperation,
-  InitiationRequestPropertyEntity, InitiationRequestQuery, PortfolioEvaluationCriteriaEntity, PrioritizationMessage, ProjectInitiationMessage
+  InitiationRequestPropertyEntity, InitiationRequestQuery, PortfolioEvaluationCriteriaEntity, PrioritizationMessage, InitiationMessage
 } from './Meros.PortfolioExt.InitiationRequest';
 import { IDomainEntity, ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { getTypeInfo } from '@framework/Reflection';
@@ -85,7 +85,7 @@ export namespace InitiationRequestClient {
       outline: true,
       commonOnClick: async oc => {
         var message = await AutoLineModal.show({
-          message: ProjectInitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheRequester.niceToString(),
+          message: InitiationMessage.IsThereAnyInformationYouWouldLikeToShareWithTheRequester.niceToString(),
           propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.messageForRequester),
         });
         return oc.defaultClick(message);
@@ -167,7 +167,7 @@ export namespace InitiationRequestClient {
     return AutoLineModal.show({
       propertyRoute: InitiationRequestEntity.propertyRouteAssert(a => a.declineReason),
       label: null,
-      message: ProjectInitiationMessage.PleaseProvideTheReasonForDecliningTheRequest.niceToString(),
+      message: InitiationMessage.PleaseProvideTheReasonForDecliningTheRequest.niceToString(),
       allowEmptyValue: false,
       modalSize: "md",
     });

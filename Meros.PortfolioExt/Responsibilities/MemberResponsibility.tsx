@@ -1,7 +1,7 @@
 import React from "react";
 import { AutoLine, CheckboxLine, TypeContext } from "@framework/Lines";
 import { DomainRoleEntity } from "../../Meros.Project/Meros.Project";
-import { MemberResponsibilityEntity } from "../Responsabilities/Meros.PortfolioExt.Responsabilities";
+import { MemberResponsibilityEntity } from "../Responsibilities/Meros.PortfolioExt.Responsibilities";
 
 export default function MemberResponsibility(p: { ctx: TypeContext<MemberResponsibilityEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });

@@ -6,7 +6,7 @@ import { Color, Gradient } from "@framework/Basics/Color";
 import { mlistItemContext } from "@framework/TypeContext";
 import { SearchControl, SearchValueLine } from "@framework/Search";
 import { MeetingProtocolEntity, ProtocolPointEntity } from "../../../Meros.Protocol/Meros.Protocol";
-import { is, JavascriptMessage, MList, translated, getToString, SearchMessage } from "@framework/Signum.Entities";
+import { is, JavascriptMessage, MList, translated, getToString, SearchMessage, Lite } from "@framework/Signum.Entities";
 import { StakeholderAffectednessType, StakeholderEntity, StakeholderMessage } from "../../../Meros.Stakeholder/Meros.Stakeholder";
 import { CellContext, StakeholderMap } from "../../../Meros.Stakeholder/Templates/StakeholderMap";
 import './InitiationRequest.css';
@@ -19,12 +19,12 @@ import { LinkButton } from "@framework/Basics/LinkButton";
 import { classes } from "@framework/Globals";
 import renderLine from "@extensions/Signum.Chart/D3Scripts/Line";
 import { Navigator } from "@framework/Navigator";
-import { EvaluationValue, InitiationRequestEntity, InitiationRequestMessage, InitiationRequestOperation, InitiationRequestQuery, InitiationRequestState, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, ProjectInitiationMessage } from "../Meros.PortfolioExt.InitiationRequest";
+import { EvaluationValue, InitiationRequestEntity, InitiationRequestMessage, InitiationRequestOperation, InitiationRequestQuery, InitiationRequestState, PortfolioDimensionScoreEmbedded, PortfolioEvaluationCriteriaEntity, PortfolioEvaluationCriteriaValueEmbedded, PortfolioEvaluationDimensionEntity, InitiationMessage } from "../Meros.PortfolioExt.InitiationRequest";
 import { InitiationRequestClient } from "../InitiationRequestClient";
 import PortfolioHtmlEditor from "../../PortfolioHtmlEditor";
 import { PortfolioRelationshipEntity } from "../../PortfolioRelationship/Meros.PortfolioExt.PortfolioRelationship";
 import * as AppContext from '@framework/AppContext';
-import { PortfolioEntity, ProgramEntity, ProjectEntity } from "../../../Meros.Project/Meros.Project";
+import { PortfolioEntity, ProgramEntity, ProjectEntity, IDomainEntity } from "../../../Meros.Project/Meros.Project";
 import { OverlayTrigger, Popover } from "react-bootstrap";
 
 export interface WizardStepInfo {
@@ -87,14 +87,27 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
       setCurrentStep(1);
   }, [p.ctx.value.temporalId]);
 
+  function getDomainInfo(lite: Lite<IDomainEntity> | null) {
+    if (!lite) return { level: ProjectEntity.typeName, translation: ProjectEntity.niceName() }; // Fallback to Project
+    if (PortfolioEntity.isLite(lite))
+      return { level: PortfolioEntity.typeName, translation: PortfolioEntity.niceName() };
+    if (ProgramEntity.isLite(lite))
+      return { level: ProgramEntity.typeName, translation: ProgramEntity.niceName() };
+    if (ProjectEntity.isLite(lite))
+      return { level: ProjectEntity.typeName, translation: ProjectEntity.niceName() };
+    return { level: ProjectEntity.typeName, translation: ProjectEntity.niceName() }; // Fallback to Project
+  }
+  console.log(p.ctx.value.fromDomain);
+  const info = getDomainInfo(p.ctx.value.fromDomain);
+  console.log(info);
 
 
   const steps: Map<number, WizardStepInfo> = [
-    { id: 1, title: ProjectInitiationMessage.Basic.niceToString(), description: ProjectInitiationMessage.EnterTheBasicProjectInformationAccordingToThePMFlexMethodology.niceToString() },
-    { id: 2, title: ProjectInitiationMessage.Context.niceToString(), description: ProjectInitiationMessage.DescribeTheProjectSpecificContextAndFrameworkConditions.niceToString() },
-    { id: 3, title: ProjectInitiationMessage.CustomProperties.niceToString(), description: ProjectInitiationMessage.CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio.niceToString() },
-    { id: 4, title: ProjectInitiationMessage.Connections.niceToString(), description: ProjectInitiationMessage.DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems.niceToString() },
-    { id: 5, title: ProjectInitiationMessage.Overview.niceToString(), description: ProjectInitiationMessage.ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation.niceToString() }
+    { id: 1, title: InitiationMessage.Basic.niceToString(), description: InitiationMessage.EnterTheBasic0InformationAccordingToThePMFlexMethodology.niceToString(info.translation) },
+    { id: 2, title: InitiationMessage.Context.niceToString(), description: InitiationMessage.DescribeThe0SpecificContextAndFrameworkConditions.niceToString(info.translation) },
+    { id: 3, title: InitiationMessage.CustomProperties.niceToString(), description: InitiationMessage.CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio.niceToString() },
+    { id: 4, title: InitiationMessage.Connections.niceToString(), description: InitiationMessage.DefineTheDependenciesAndConnectionsToOther0sOrSystems.niceToString(info.translation) },
+    { id: 5, title: InitiationMessage.Overview.niceToString(), description: InitiationMessage.ReviewAllEntriesAndCompleteThePMFlex0Documentation.niceToString(info.translation) }
   ].filter(a => a.id < 5 || p.ctx.value.state != "Draft").toMap(a => a.id);
 
   const totalSteps = steps.size;
@@ -196,7 +209,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         </span>
       </OverlayTrigger>
     );
-  }  
+  } 
 
 
   return (
@@ -224,14 +237,15 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         {/* Step 1: Stammdaten */}
         <WizardStep steps={steps} currentStep={currentStep} index={1}>
           <div className="pmflex-section-header">
-            <div className="pmflex-section-title">{ProjectInitiationMessage.ProjectBasics.niceToString()}</div>
-            <div className="pmflex-section-description">{ProjectInitiationMessage.DefineTheBasicPropertiesOfTheProject.niceToString()}</div>
+            <div className="pmflex-section-title">{InitiationMessage._0Basics.niceToString(info.translation)}</div>
+            <div className="pmflex-section-description">{InitiationMessage.DefineTheBasicPropertiesOfThe0.niceToString(info.translation)}</div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
               <TextBoxLine ctx={ctxD.subCtx(r => r.title)}
-                valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectTitlePlaceholder.niceToString() }} />
+                label={InitiationMessage._0TitleLabel.niceToString(info.translation)}
+                valueHtmlAttributes={{ placeholder: InitiationMessage._0TitlePlaceholder.niceToString(info.translation) }} />
             </div>
             <div className="pmflex-form-group">
               <EntityLine ctx={ctxD.subCtx(r => r.fromDomain)} readOnly />
@@ -267,62 +281,64 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           </div>
 
           <div className="pmflex-section-header">
-            <div className="pmflex-section-title">{ProjectInitiationMessage.Responibilities.niceToString()}</div>
-            <div className="pmflex-section-description">{ProjectInitiationMessage.PMFlexRolesAndResponsibilities.niceToString()}</div>
+            <div className="pmflex-section-title">{InitiationMessage.Responibilities.niceToString()}</div>
+            <div className="pmflex-section-description">{InitiationMessage.PMFlexRolesAndResponsibilities.niceToString()}</div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
-              <AutoLine ctx={ctxD.subCtx(a => a.manager)} />
+              <AutoLine ctx={ctxD.subCtx(a => a.manager)} label={info.translation + InitiationRequestEntity.nicePropertyName(i => i.manager)} />
             </div>
             <div className="pmflex-form-group">
               <TextBoxLine ctx={ctxD.subCtx(r => r.initiator)}
-                valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.InitiatorPlaceholder.niceToString() }} />
+                label={info.translation + InitiationRequestEntity.nicePropertyName(i => i.initiator)}
+                valueHtmlAttributes={{ placeholder: InitiationMessage.InitiatorPlaceholder.niceToString() }} />
             </div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
               <TextBoxLine ctx={ctxD.subCtx(r => r.organizationUnit)}
-                valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.OrganizationUnitPlaceholder.niceToString() }} />
+                valueHtmlAttributes={{ placeholder: InitiationMessage.OrganizationUnitPlaceholder.niceToString() }} />
             </div>
             <div className="pmflex-form-group">
               <TextBoxLine ctx={ctxD.subCtx(r => r.owner)}
-                valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ProjectOwnerPlaceholder.niceToString() }} />
+                label={info.translation+InitiationRequestEntity.nicePropertyName(i => i.owner)}
+                valueHtmlAttributes={{ placeholder: InitiationMessage._0OwnerPlaceholder.niceToString(info.translation) }} />
             </div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
               <AutoLine ctx={ctxD.subCtx(r => r.dateOfRequest)}
-                helpText={<small>{ProjectInitiationMessage.DateOfRequestPlaceholder.niceToString()}</small>} />
+                helpText={<small>{InitiationMessage.DateOfRequestPlaceholder.niceToString()}</small>} />
             </div>
             <div className="pmflex-form-group">
               <TextBoxLine ctx={ctxD.subCtx(r => r.solutionProvider)}
-                valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.SolutionProviderPlaceholder.niceToString() }} />
+                valueHtmlAttributes={{ placeholder: InitiationMessage.SolutionProviderPlaceholder.niceToString() }} />
             </div>
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
               <TextBoxLine ctx={ctxD.subCtx(r => r.approvingAuthority)}
-                valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.ApprovingAuthorityPlaceholder.niceToString() }} />
+                valueHtmlAttributes={{ placeholder: InitiationMessage.ApprovingAuthorityPlaceholder.niceToString() }} />
             </div>
             <div className="pmflex-form-group">
               <AutoLine ctx={ctxD.subCtx(r => r.estimatedEffort)}
-                helpText={<small>{ProjectInitiationMessage.EstimatedEffortPlaceholder.niceToString()}</small>} />
+                helpText={<small>{InitiationMessage.EstimatedEffortPlaceholder.niceToString()}</small>} />
             </div>
           </div>
 
           <div className="pmflex-form-group">
             <TextBoxLine ctx={ctxD.subCtx(r => r.estimatedEffortComment)}
-              valueHtmlAttributes={{ placeholder: ProjectInitiationMessage.EstimatedEffortPlaceholder.niceToString(), className: "pmflex-textarea" }} />
+              valueHtmlAttributes={{ placeholder: InitiationMessage.EstimatedEffortPlaceholder.niceToString(), className: "pmflex-textarea" }} />
           </div>
 
           <div className="pmflex-form-row">
             <div className="pmflex-form-group">
               <AutoLine ctx={ctxD.subCtx(r => r.targetDeliveryDate)}
-                helpText={<small>{ProjectInitiationMessage.TargetDeliveryDatePlaceholder.niceToString()}</small>} />
+                helpText={<small>{InitiationMessage.TargetDeliveryDatePlaceholder.niceToString()}</small>} />
             </div>
             <div className="pmflex-form-group">
               <AutoLine ctx={ctxD.subCtx(r => r.typeOfDelivery)} valueHtmlAttributes={{ className: "pmflex-select" }} />
@@ -338,34 +354,34 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         {/* Step 2: Kontext */}
         <WizardStep steps={steps} currentStep={currentStep} index={2}>
           <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.contextSituation)}
-            labelIcon={`(${ProjectInitiationMessage.BusinessNeedProblemOpportunity.niceToString()})`}
-            placeholder={ProjectInitiationMessage.ContextSituationPlaceholder.niceToString()} />
+            labelIcon={`(${InitiationMessage.BusinessNeedProblemOpportunity.niceToString()})`}
+            placeholder={InitiationMessage.ContextSituationPlaceholder0.niceToString(info.translation)} />
 
           <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.legalBasis)}
-            placeholder={ProjectInitiationMessage.LegalBasisPlaceholder.niceToString()} />
+            placeholder={InitiationMessage.LegalBasisPlaceholder0.niceToString(info.translation)} />
 
           <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.outcomes)}
-            labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
-            placeholder={ProjectInitiationMessage.OutcomesPlaceholder.niceToString()} />
+            labelIcon={`(${InitiationMessage.HighLevel.niceToString()})`}
+            placeholder={InitiationMessage.OutcomesPlaceholder.niceToString()} />
 
           <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.impact)}
-            labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
-            placeholder={ProjectInitiationMessage.ImpactPlaceholder.niceToString()} />
+            labelIcon={`(${InitiationMessage.HighLevel.niceToString()})`}
+            placeholder={InitiationMessage.ImpactPlaceholder.niceToString()} />
 
           <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.successCriteria)}
-            placeholder={ProjectInitiationMessage.SuccessCriteriaPlaceholder.niceToString()} />
+            placeholder={InitiationMessage.SuccessCriteriaPlaceholder.niceToString()} />
 
           <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.assumptions)}
-            labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
-            placeholder={ProjectInitiationMessage.AssumptionsPlaceholder.niceToString()} />
+            labelIcon={`(${InitiationMessage.HighLevel.niceToString()})`}
+            placeholder={InitiationMessage.AssumptionsPlaceholder.niceToString()} />
 
           <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.constraints)}
-            labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
-            placeholder={ProjectInitiationMessage.ConstraintsPlaceholder.niceToString()} />
+            labelIcon={`(${InitiationMessage.HighLevel.niceToString()})`}
+            placeholder={InitiationMessage.ConstraintsPlaceholder.niceToString()} />
 
           <PortfolioHtmlEditor ctx={ctxD.subCtx(r => r.risks)}
-            labelIcon={`(${ProjectInitiationMessage.HighLevel.niceToString()})`}
-            placeholder={ProjectInitiationMessage.RisksPlaceholder.niceToString()} />
+            labelIcon={`(${InitiationMessage.HighLevel.niceToString()})`}
+            placeholder={InitiationMessage.RisksPlaceholder.niceToString()} />
         </WizardStep>
 
         {/* Step 3: Custom Properties */}
@@ -373,8 +389,8 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
           {
             parentDomain == null ?
               <div className="pmflex-section-header">
-                <div className="pmflex-section-title text-warning"><FontAwesomeIcon icon="hand" /> {ProjectInitiationMessage.NoParentDomainSelected.niceToString()}</div>
-                <div className="pmflex-section-description">{ProjectInitiationMessage.PleaseSelectTheParentDomainToRevealTheCustomProperties.niceToString()}</div>
+                <div className="pmflex-section-title text-warning"><FontAwesomeIcon icon="hand" /> {InitiationMessage.NoParentDomainSelected.niceToString()}</div>
+                <div className="pmflex-section-description">{InitiationMessage.PleaseSelectTheParentDomainToRevealTheCustomProperties.niceToString()}</div>
               </div>
               :
               properties == undefined ?
@@ -384,10 +400,10 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
                 :
                 properties.length == 0 ?
                   <div className="pmflex-section-header">
-                    <div className="pmflex-section-title text-success"><FontAwesomeIcon icon="check" /> {ProjectInitiationMessage.NoCustomProperties.niceToString()}</div>
+                    <div className="pmflex-section-title text-success"><FontAwesomeIcon icon="check" /> {InitiationMessage.NoCustomProperties.niceToString()}</div>
                     <div className="pmflex-section-description">
                       {
-                        ProjectInitiationMessage.TheParent01DefinesNoCustomProperties_G.niceToString()
+                        InitiationMessage.TheParent01DefinesNoCustomProperties_G.niceToString()
                           .forGenderAndNumber(getTypeInfo(ctx.value.parentDomain!.EntityType).gender)
                           .formatHtml(getTypeInfo(ctx.value.parentDomain!.EntityType).niceName, <strong>{getToString(ctx.value.parentDomain)}</strong>)
                       }
@@ -451,26 +467,26 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
         <WizardStep steps={steps} currentStep={currentStep} index={5}>
           {/* Project Summary */}
           <div className="pmflex-summary-card">
-            <div className="pmflex-summary-header"><FontAwesomeIcon aria-hidden="true" icon="file-pen" /> {ProjectInitiationMessage.ProjectOverview.niceToString()}</div>
+            <div className="pmflex-summary-header"><FontAwesomeIcon aria-hidden="true" icon="file-pen" /> {InitiationMessage.ProjectOverview.niceToString()}</div>
             <div className="pmflex-summary-grid">
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">{ProjectInitiationMessage.Title.niceToString()}</div>
+                <div className="pmflex-summary-label">{InitiationMessage.Title.niceToString()}</div>
                 <div className="pmflex-summary-value">{ctx.value.title || '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">{ProjectInitiationMessage.Portfolio.niceToString()}</div>
+                <div className="pmflex-summary-label">{InitiationMessage.Portfolio.niceToString()}</div>
                 <div className="pmflex-summary-value">{getToString(ctx.value.parentDomain) || '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">{ProjectInitiationMessage.Manager.niceToString()}</div>
+                <div className="pmflex-summary-label">{InitiationMessage.Manager.niceToString()}</div>
                 <div className="pmflex-summary-value">{getToString(ctx.value.manager) || '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">{ProjectInitiationMessage.Effort.niceToString()}</div>
+                <div className="pmflex-summary-label">{InitiationMessage.Effort.niceToString()}</div>
                 <div className="pmflex-summary-value">{ctx.value.estimatedEffort ? `${ctx.value.estimatedEffort} PT` : '-'}</div>
               </div>
               <div className="pmflex-summary-item">
-                <div className="pmflex-summary-label">{ProjectInitiationMessage.DeliveryDate.niceToString()}</div>
+                <div className="pmflex-summary-label">{InitiationMessage.DeliveryDate.niceToString()}</div>
                 <div className="pmflex-summary-value">{ctx.value.targetDeliveryDate || '-'}</div>
               </div>
             </div>
@@ -507,7 +523,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
             type="button"
             className="pmflex-btn pmflex-btn-secondary"
             onClick={previousStep}>
-            <FontAwesomeIcon icon="arrow-left" /> {ProjectInitiationMessage.Back.niceToString()}
+            <FontAwesomeIcon icon="arrow-left" /> {InitiationMessage.Back.niceToString()}
           </button>
           }</div>
           <div>
@@ -515,7 +531,7 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
               type="button"
               className="pmflex-btn pmflex-btn-primary"
               onClick={nextStep}>
-              {ProjectInitiationMessage.Next.niceToString()} <FontAwesomeIcon icon={"arrow-right"} />
+              {InitiationMessage.Next.niceToString()} <FontAwesomeIcon icon={"arrow-right"} />
             </button>
             }
           </div>

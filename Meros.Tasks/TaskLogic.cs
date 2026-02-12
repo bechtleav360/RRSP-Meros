@@ -58,18 +58,18 @@ public static class TaskLogic
     public static IQueryable<TaskEntity> AncestorTasks(this TaskEntity t) => As.Expression(() => Database.Query<TaskEntity>().Where(anc => anc.Domain.Is(t.Domain) && (bool)t.Route.IsDescendantOf(anc.Route)));
 
     [AutoExpressionField]
-    public static IQueryable<LabelEntity> InheritedLabelsWithoutType(this TaskEntity t) => As.Expression(() =>
+    public static IQueryable<TaskLabelEntity> InheritedLabelsWithoutType(this TaskEntity t) => As.Expression(() =>
        (from mle in Database.MListQuery((TaskEntity e) => e.Labels)
         where mle.Parent.Domain.Is(t.Domain) && (bool)t.Route.IsDescendantOf(mle.Parent.Route)
         where mle.Element.Type == null
         select mle.Element));
 
     [AutoExpressionField]
-    public static IQueryable<LabelEntity> AncestorsBillableLabels(this TaskEntity t) => As.Expression(() =>
-        t.AncestorTasks().SelectMany(t => t.Labels).Where(l => l.Type!.Kind == LabelKind.Billable));
+    public static IQueryable<TaskLabelEntity> AncestorsBillableLabels(this TaskEntity t) => As.Expression(() =>
+        t.AncestorTasks().SelectMany(t => t.Labels).Where(l => l.Type!.Kind == TaskLabelKind.Billable));
     
     [AutoExpressionField]
-    public static IQueryable<LabelEntity> InheritedLabelsWithType(this TaskEntity t) =>
+    public static IQueryable<TaskLabelEntity> InheritedLabelsWithType(this TaskEntity t) =>
      As.Expression(() => (from mle in Database.MListQuery((TaskEntity e) => e.Labels)
                           where mle.Parent.Domain.Is(t.Domain) && (bool)t.Route.IsDescendantOf(mle.Parent.Route)
                           where mle.Element.Type != null
@@ -77,12 +77,12 @@ public static class TaskLogic
                           select gr.OrderByDescending(mle => mle.Parent.Route.GetLevel()).First().Element));
 
     [AutoExpressionField]
-    public static LabelEntity? LabelByType(this TaskEntity t, LabelTypeEntity lt) =>
+    public static TaskLabelEntity? LabelByType(this TaskEntity t, TaskLabelTypeEntity lt) =>
     As.Expression(() => t.Labels.SingleOrDefaultEx(a => a.Type.Is(lt)));
 
 
     [AutoExpressionField]
-    public static LabelEntity? InheritedLabelByType(this TaskEntity t, LabelTypeEntity lt) =>
+    public static TaskLabelEntity? InheritedLabelByType(this TaskEntity t, TaskLabelTypeEntity lt) =>
         As.Expression(() => (from mle in Database.MListQuery((TaskEntity e) => e.Labels)
                              where mle.Parent.Domain.Is(t.Domain) && (bool)t.Route.IsDescendantOf(mle.Parent.Route)
                              where mle.Element.Type.Is(lt)
@@ -270,8 +270,8 @@ public static class TaskLogic
           .WithExpressionFrom((ProjectEntity p) => p.Tasks())
           .WithExpressionFrom((ColumnEntity c) => c.Tasks())
           .WithExpressionFrom((UserEntity u) => u.Tasks())
-          .WithExpressionWithParameter(TaskMessage.Label, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
-          .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => LabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
+          .WithExpressionWithParameter(TaskMessage.Label, q => TaskLabelLogic.LabelTypesCache.Value, (t, lt) => t.LabelByType(lt))
+          .WithExpressionWithParameter(TaskMessage.InheritedLabel, q => TaskLabelLogic.LabelTypesCache.Value, (t, lt) => t.InheritedLabelByType(lt))
           .WithQuery(() => c => new
           {
               Entity = c,
@@ -430,7 +430,7 @@ public static class TaskLogic
 
         DomainRoleLogic.RegisterModuleName(typeof(TaskEntity), () => typeof(TaskEntity).NicePluralName());
 
-        DomainRoleLogic.RegisterDomain<LabelEntity>(l => l.Domain, compile: true);
+        DomainRoleLogic.RegisterDomain<TaskLabelEntity>(l => l.Domain, compile: true);
         DomainRoleLogic.RegisterDomain<TaskEntity>(t => t.Domain, compile: true);
         TypeConditionLogic.Register(DomainCondition.Domain_Read, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Read) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Read));
         TypeConditionLogic.Register(DomainCondition.Domain_Write, (TaskRelationshipEntity tr) => tr.FromTask.Entity.InCondition(DomainCondition.Domain_Write) && tr.ToTask.Entity.InCondition(DomainCondition.Domain_Write));
@@ -1166,8 +1166,8 @@ public class SubTaskInfo
 
 public class LabelInfo
 {
-    public Lite<LabelEntity> Lite;
-    public Lite<LabelTypeEntity>? LabelType;
+    public Lite<TaskLabelEntity> Lite;
+    public Lite<TaskLabelTypeEntity>? LabelType;
     public long LabelTicks;
     public string? Color;
 }
