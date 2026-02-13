@@ -88,7 +88,7 @@
     <Member Name="OnlyActivateIfProjectStatusReportsAreToBePublished" Description="Nur aktivieren, wenn die Projektstatusberichte veröffentlicht werden sollen" />
     <Member Name="Optional" Description="Optional" />
     <Member Name="ParentIsNotSet" Description="Elternteil ist nicht festgelegt" />
-    <Member Name="PMFlex0OrganizationalChart" Description="PMFlex {0} Organigramm" />
+    <Member Name="PMFlex0OrganizationalChart" Description="PMflex {0} Organigramm" />
     <Member Name="RemoveMemberFromRole" Description="Mitglied aus der Rolle entfernen" />
     <Member Name="RemoveParent" Description="Elternteil entfernen" />
     <Member Name="SelectTheGroupThatThisMemberBelongsTo" Description="Wählen Sie die Gruppe aus, zu der dieses Mitglied gehört" />

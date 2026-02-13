@@ -180,6 +180,7 @@ public static class RiskLogic
                     e.Date,
                     e.Title,
                     e.Status,
+                    e.Customer,
                     e.RiskOwner,
                     e.Probability,
                     e.Impact,
