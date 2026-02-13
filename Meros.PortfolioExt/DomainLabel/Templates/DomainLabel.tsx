@@ -75,6 +75,9 @@ export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): Reac
             }, {
               message: DomainLabelMessage.SelectLabel.niceToString()
             });
+
+            if (label == null)
+              return;
         
             await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.AssignLabel, label);
             Operations.notifySuccess();
