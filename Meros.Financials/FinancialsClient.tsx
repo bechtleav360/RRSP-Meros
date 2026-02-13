@@ -1,7 +1,7 @@
 import { RouteObject } from 'react-router'
 import { ImportComponent } from '@framework/ImportComponent'
 import { ExpenditureEntity, RevenueEntity } from './Meros.Financials';
-import { IDomainEntity, PortfolioEntity, ProgramEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { Lite, liteKey } from '../../Framework/Signum/React/Signum.Entities';
 import { EntitySettings, Navigator } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';

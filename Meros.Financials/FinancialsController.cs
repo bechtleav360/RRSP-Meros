@@ -1,5 +1,6 @@
 using HtmlAgilityPack;
 using Meros.Project;
+using Meros.Project.Portfolio;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
 using Signum.Omnibox;

@@ -9,7 +9,7 @@ import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import { EntityControlMessage, getToString, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities';
 import { StatusReportEntity, StatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, MilestoneEmbedded, ProjectStatusReportEmbedded, PendingDecisionEmbedded } from '../Meros.StatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType, ProgramEntity } from '../../Meros.Project/Meros.Project';
+import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
 import { ColorCircle, StatusReportClient } from '../StatusReportClient';
@@ -22,6 +22,7 @@ import OrderPosition from '../../Meros.Project/Orders/Templates/OrderPosition';
 import { getTypeInfos, toNumberFormat, typeAllowedInDomain } from '@framework/Reflection';
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
 import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
 
 
 export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element | string {

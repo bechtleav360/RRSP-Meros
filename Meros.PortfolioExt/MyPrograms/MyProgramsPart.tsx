@@ -16,10 +16,11 @@ import MessageModal from '@framework/Modals/MessageModal'
 import * as AppContext from "@framework/AppContext"
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { DomainState, MemberEntity, ProgramEntity } from '../../Meros.Project/Meros.Project'
+import { DomainState, MemberEntity } from '../../Meros.Project/Meros.Project'
 import { MyProgramsMessage } from './Meros.PortfolioExt.MyPrograms'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { DomainLabels } from '../DomainLabel/Templates/DomainLabel'
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program'
 interface TaskInfo {
   task: Lite<TaskEntity>;
   programId: string | number;

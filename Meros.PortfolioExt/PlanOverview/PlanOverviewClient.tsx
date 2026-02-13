@@ -3,11 +3,13 @@ import { EntityOperationSettings, Operations } from '@framework/Operations';
 import { EntitySettings, Navigator } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
 import { ajaxGet } from '@framework/Services';
-import { IDomainEntity, PortfolioEntity, ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { Lite, liteKey } from '@framework/Signum.Entities';
 import { ProjectWorkPackageEntity, PlanLevel, ProjectPlanEntity } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { DashboardClient } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
+import { PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
 
 export namespace PlanOverviewClient {
 

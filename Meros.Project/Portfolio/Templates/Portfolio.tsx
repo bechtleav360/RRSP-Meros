@@ -4,8 +4,9 @@ import { Tabs, Tab } from 'react-bootstrap';
 import { addAdditionalTabs } from "@framework/Frames/WidgetEmbedded";
 import { SearchControl, SearchValue } from "@framework/Search";
 import { useForceUpdate } from "@framework/Hooks";
-import { PortfolioEntity, PortfolioMessage, PortfolioType } from "../Meros.Project";
-import { DomainManager } from "./Project";
+import { PortfolioEntity, PortfolioMessage, PortfolioType } from "../Meros.Project.Portfolio";
+import { DomainManager } from "../../Templates/Project";
+
 
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();

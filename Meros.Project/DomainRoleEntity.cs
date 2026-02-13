@@ -131,7 +131,7 @@ public class MemberEntity : Entity, IDomainMember
 
     public Lite<CompanyEntity>? Company { get; set; }
 
-    public Lite<ProjectPositionEntity>? Position { get; set; }
+    public Lite<MemberPositionEntity>? Position { get; set; }
 
     public bool OnlyForAccess { get; set; }
 
@@ -203,7 +203,7 @@ public class ExternalMemberEntity : Entity, IDomainMember
 
     public Lite<CompanyEntity> Company { get; set; }
 
-    public Lite<ProjectPositionEntity> Position { get; set; }
+    public Lite<MemberPositionEntity> Position { get; set; }
 
     public bool ImplicitlyAddedAsParticipant { get; set; }
 
@@ -302,22 +302,23 @@ public class StakeholderEmailRecipientsModel : ModelEntity
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
-public class ProjectPositionEntity : Entity
+public class MemberPositionEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    public DomainLevel? Level { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
 [AutoInit]
-public static class ProjectPositionOperation
+public static class MemberPositionOperation
 {
-    public static readonly ExecuteSymbol<ProjectPositionEntity> Save;
-    public static readonly DeleteSymbol<ProjectPositionEntity> Delete;
+    public static readonly ExecuteSymbol<MemberPositionEntity> Save;
+    public static readonly DeleteSymbol<MemberPositionEntity> Delete;
 }
 
 [EntityKind(EntityKind.Shared, EntityData.Master)]
@@ -326,7 +327,6 @@ public class CompanyEntity : Entity
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
-
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

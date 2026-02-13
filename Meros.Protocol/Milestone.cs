@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Project.Program;
 using Signum.Authorization;
 using Signum.Entities;
 using System.ComponentModel.DataAnnotations.Schema;

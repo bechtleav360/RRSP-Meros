@@ -6,6 +6,8 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
+import * as Portfolio from '../../Meros.Project/Portfolio/Meros.Project.Portfolio'
+import * as Program from '../../Meros.Project/Program/Meros.Project.Program'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
@@ -148,7 +150,7 @@ export namespace InitiationRequestMessage {
 
 export namespace InitiationRequestOperation {
   export const CreateInitiationRequestFromProject : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProjectEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProject");
-  export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
+  export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Program.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
   export const Save : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Request");
   export const BackToRequester : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.BackToRequester");
@@ -271,7 +273,7 @@ export type ProjectDeliveryType =
 export const ProjectPrioritizationEntity: Type<ProjectPrioritizationEntity> = new Type<ProjectPrioritizationEntity>("ProjectPrioritization");
 export interface ProjectPrioritizationEntity extends Entities.Entity {
   Type: "ProjectPrioritization";
-  portfolio: Entities.Lite<Project.PortfolioEntity>;
+  portfolio: Entities.Lite<Portfolio.PortfolioEntity>;
   state: PrioritizationState;
   projects: Entities.MList<Entities.Lite<InitiationRequestEntity>>;
   comment: string | null;

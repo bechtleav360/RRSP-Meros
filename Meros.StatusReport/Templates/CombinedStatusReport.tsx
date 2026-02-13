@@ -10,7 +10,8 @@ import { toLuxonFormat } from '@framework/Reflection';
 import { StatusReportMessage, StatusReportEntity } from '../../Meros.StatusReport/Meros.StatusReport';
 import StatusReport from '../../Meros.StatusReport/Templates/StatusReport';
 import { StatusReportClient } from '../StatusReportClient';
-import { PortfolioEntity, ProgramEntity } from '../../Meros.Project/Meros.Project';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
+import { PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
 
 export default function CombinnedProjectStatusReport(p: { ctx: TypeContext<StatusReportEntity> }): React.JSX.Element {
 

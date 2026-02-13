@@ -3,14 +3,16 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, CheckboxLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
 import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
-import { DomainRoleEntity, IDomainEntity, MemberEntity, PortfolioEntity, ProgramEntity, ProjectEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
+import { DomainRoleEntity, IDomainEntity, MemberEntity, MemberPositionEntity,  ProjectEntity, ProjectMessage, UserProjectMixin } from '../Meros.Project';
 import { getMixin, getToString, Lite, SearchMessage } from '@framework/Signum.Entities';
-import { ProjectClient } from '../ProjectClient';
+import { DomainToLevel, ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
 import { Finder } from '@framework/Finder';
 import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { CollectionMessage } from '@framework/Signum.External';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { PortfolioEntity } from '../Portfolio/Meros.Project.Portfolio';
+import { ProgramEntity } from '../Program/Meros.Project.Program';
 
 export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
@@ -86,7 +88,16 @@ export default function Member(p: { ctx: TypeContext<MemberEntity> }): React.JSX
               <FontAwesomeIcon aria-hidden={true} icon={"arrows-rotate"} />
             </LinkButton>)} />
             <EntityLine ctx={ctx.subCtx(w => w.company)} />
-            <EntityLine ctx={ctx.subCtx(w => w.position)} />
+            <EntityLine ctx={ctx.subCtx(w => w.position)} findOptions={{
+              queryName: MemberPositionEntity,
+              filterOptions: [{
+                groupOperation: "Or", filters: [
+                  { token: MemberPositionEntity.token(p => p.level), value: null },
+                  { token: MemberPositionEntity.token(p => p.level), value: DomainToLevel(ctx.value.domain) },
+                ]
+              }]
+            }}
+            />
           </fieldset>
 
           <AutoLine ctx={ctx.subCtx(w => w.deleted)} />
