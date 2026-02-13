@@ -87,19 +87,21 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
                 filterOptions: [{ token: GoalEntity.token(g => g.entity.appliesTo), value: ctx.value, frozen: true }]
               }} />}
           </div>
-          <div className="col-sm-3">
-            {!PortfolioEntity.isLite(ctx.value.domain) && <EntityLine ctx={ctx.subCtx(r => r.appliesTo)}
-              itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }}
-              createOnFind={false}
-              readOnly={ctx.value.parent != null ? true : undefined}
-              findOptions={{
-                queryName: GoalEntity,
-                filterOptions: [
-                  { token: GoalEntity.token(g => g.entity.domain), value: parentDomain, frozen: true },
-                  { token: GoalEntity.token(g => g.entity).expression("IsLeaf"), value: true, frozen: true },
-                ]
-              }} />}
-          </div>
+          {!PortfolioEntity.isLite(ctx.value.domain) && (
+            <div className="col-sm-3">
+              <EntityLine ctx={ctx.subCtx(r => r.appliesTo)}
+                itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }}
+                createOnFind={false}
+                readOnly={ctx.value.parent != null ? true : undefined}
+                findOptions={{
+                  queryName: GoalEntity,
+                  filterOptions: [
+                    { token: GoalEntity.token(g => g.entity.domain), value: parentDomain, frozen: true },
+                    { token: GoalEntity.token(g => g.entity).expression("IsLeaf"), value: true, frozen: true },
+                  ]
+                }} />
+            </div>
+          )}
           <div className="col-sm-3">
             <AutoLine ctx={ctx.subCtx(r => r.progress)} />
           </div>
