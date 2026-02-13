@@ -1,5 +1,6 @@
 using Meros.PortfolioExt.InitiationRequest;
 using Meros.Project;
+using Meros.Project.Portfolio;
 using Meros.Risk;
 using Meros.StatusReport;
 

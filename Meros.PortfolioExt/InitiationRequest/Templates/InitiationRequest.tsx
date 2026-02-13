@@ -24,8 +24,10 @@ import { InitiationRequestClient } from "../InitiationRequestClient";
 import PortfolioHtmlEditor from "../../PortfolioHtmlEditor";
 import { PortfolioRelationshipEntity } from "../../PortfolioRelationship/Meros.PortfolioExt.PortfolioRelationship";
 import * as AppContext from '@framework/AppContext';
-import { PortfolioEntity, ProgramEntity, ProjectEntity, IDomainEntity } from "../../../Meros.Project/Meros.Project";
+import {  ProjectEntity, IDomainEntity } from "../../../Meros.Project/Meros.Project";
 import { OverlayTrigger, Popover } from "react-bootstrap";
+import { PortfolioEntity } from "../../../Meros.Project/Portfolio/Meros.Project.Portfolio";
+import { ProgramEntity } from "../../../Meros.Project/Program/Meros.Project.Program";
 
 export interface WizardStepInfo {
   id: number;

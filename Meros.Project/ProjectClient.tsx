@@ -17,9 +17,9 @@ import {
   AccessLevel,
   CompanyEntity, DomainRoleEntity, ExternalMemberEntity, ExternalProjectMemberOperation, IDomainEntity, PlanningGroupEntity,
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
-  ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, ProjectPositionEntity,
+  ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, MemberPositionEntity,
   DomainState, ProjectTab, StakeholderEmailRecipientsModel,
-  DomainLevel, ProgramEntity, PortfolioEntity, DomainRoleMessage, ProgressType
+  DomainLevel,  DomainRoleMessage, ProgressType
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
@@ -46,6 +46,8 @@ import { getTypeInfos, typeAllowedInDomain, Type } from '@framework/Reflection';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig';
 import { TypeAllowed, TypeAllowedBasic } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
+import { PortfolioEntity } from './Portfolio/Meros.Project.Portfolio';
+import { ProgramEntity } from './Program/Meros.Project.Program';
 
 export namespace ProjectClient {
 
@@ -92,7 +94,7 @@ export namespace ProjectClient {
 
     Navigator.addSettings(new EntitySettings(MemberEntity, a => import('./Templates/Member')));
     Navigator.addSettings(new EntitySettings(ExternalMemberEntity, a => import('./Templates/ExternalMemeber')));
-    Navigator.addSettings(new EntitySettings(ProjectPositionEntity, undefined, { autocompleteConstructor: "name" }));
+    Navigator.addSettings(new EntitySettings(MemberPositionEntity, undefined, { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(CompanyEntity, undefined, { autocompleteConstructor: "name" }));
     Navigator.addSettings(new EntitySettings(PlanningGroupEntity, a => import('./Templates/PlanningGroup')));
     Navigator.addSettings(new EntitySettings(StakeholderEmailRecipientsModel, t => import('./Templates/StakeholderEmailRecipientsModel'), { modalSize: "md" }));
@@ -568,4 +570,8 @@ function domainLevels(pr: PropertyRoute): DomainLevel[] {
       t.name == ProgramEntity.typeName ? "Program" :
         t.name == ProjectEntity.typeName ? "Project" :
           null).notNull();
+}
+
+export function DomainToLevel(domain: Lite<IDomainEntity>): DomainLevel {
+  return ProjectEntity.isLite(domain) ? DomainLevel.value('Project') : ProgramEntity.isLite(domain) ? DomainLevel.value('Program') : DomainLevel.value('Portfolio');
 }

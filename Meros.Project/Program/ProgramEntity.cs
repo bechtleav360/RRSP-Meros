@@ -1,6 +1,7 @@
+using Meros.Project.Portfolio;
 using Signum.Authorization;
 
-namespace Meros.Project;
+namespace Meros.Project.Program;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class ProgramEntity : Entity, IDomainEntity

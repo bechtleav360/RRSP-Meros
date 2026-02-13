@@ -1,5 +1,7 @@
 using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Protocol;
 using Signum.Authorization;
 using Signum.Authorization.Rules;

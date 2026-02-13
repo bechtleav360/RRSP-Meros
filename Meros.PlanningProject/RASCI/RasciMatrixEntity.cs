@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Project.Program;
 using Signum.Authorization;
 
 namespace Meros.PlanningProject.RASCI;

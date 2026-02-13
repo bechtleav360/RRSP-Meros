@@ -5,13 +5,13 @@
 import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
-import * as Project from '../../Meros.Project/Meros.Project'
+import * as Program from '../../Meros.Project/Program/Meros.Project.Program'
 
 
 export const ProgramBusinessCaseEntity: Type<ProgramBusinessCaseEntity> = new Type<ProgramBusinessCaseEntity>("ProgramBusinessCase");
 export interface ProgramBusinessCaseEntity extends Entities.Entity {
   Type: "ProgramBusinessCase";
-  program: Entities.Lite<Project.ProgramEntity>;
+  program: Entities.Lite<Program.ProgramEntity>;
   situation: string | null;
   urgency: string | null;
   impactOnStrategicObjectives: string | null;

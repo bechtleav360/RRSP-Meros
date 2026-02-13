@@ -5,7 +5,7 @@ import {
   InitiationRequestEntity, InitiationRequestGlobalConfigurationEntity, InitiationRequestOperation,
   InitiationRequestPropertyEntity, InitiationRequestQuery, PortfolioEvaluationCriteriaEntity, PrioritizationMessage, InitiationMessage
 } from './Meros.PortfolioExt.InitiationRequest';
-import { IDomainEntity, ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { getTypeInfo } from '@framework/Reflection';
 import SelectorModal from '@framework/SelectorModal';
 import { Finder } from '@framework/Finder';
@@ -15,6 +15,7 @@ import AutoLineModal from '@framework/AutoLineModal';
 import { FontAwesomeIcon } from '@framework/Lines';
 import { Lite, liteKey } from '@framework/Signum.Entities';
 import { ajaxGet } from '@framework/Services';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
 
 
 export namespace InitiationRequestClient {

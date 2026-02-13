@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Project.Portfolio;
 using Signum.Authorization.Rules;
 
 namespace Meros.PlanningProject.PSC;

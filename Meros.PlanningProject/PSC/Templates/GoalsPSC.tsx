@@ -3,7 +3,7 @@ import { AutoLine, EntityLine } from '@framework/Lines'
 import { useAPI, useAPIWithReload } from '@framework/Hooks'
 import { JavascriptMessage, Lite } from '@framework/Signum.Entities'
 import { Finder } from '@framework/Finder'
-import { IDomainEntity, PortfolioEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
+import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project'
 import { GoalEntity, GoalMessage, GoalOperation,RequirementEntity } from '../Meros.PlanningProject.PSC'
 import MemberLine from '../../../Meros.Project/Templates/MemberLine';
 import HtmlEditorLine from '../../../../Framework/Extensions/Signum.HtmlEditor/HtmlEditorLine'
@@ -12,6 +12,7 @@ import PSCEditor, { applyOldData, nodeHasChanges, NodeInfo } from './PSCEditor'
 import { softCast } from '@framework/Globals'
 import { SearchValueLine } from '@framework/Search'
 import { ProjectClient } from '../../../Meros.Project/ProjectClient'
+import { PortfolioEntity } from '../../../Meros.Project/Portfolio/Meros.Project.Portfolio'
 
 export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: React.Ref<IHasChanges> }): React.JSX.Element {
 
@@ -87,21 +88,19 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
                 filterOptions: [{ token: GoalEntity.token(g => g.entity.appliesTo), value: ctx.value, frozen: true }]
               }} />}
           </div>
-          {!PortfolioEntity.isLite(ctx.value.domain) && (
-            <div className="col-sm-3">
-              <EntityLine ctx={ctx.subCtx(r => r.appliesTo)}
-                itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }}
-                createOnFind={false}
-                readOnly={ctx.value.parent != null ? true : undefined}
-                findOptions={{
-                  queryName: GoalEntity,
-                  filterOptions: [
-                    { token: GoalEntity.token(g => g.entity.domain), value: parentDomain, frozen: true },
-                    { token: GoalEntity.token(g => g.entity).expression("IsLeaf"), value: true, frozen: true },
-                  ]
-                }} />
-            </div>
-          )}
+          {!PortfolioEntity.isLite(ctx.value.domain) && <div className="col-sm-3">
+            <EntityLine ctx={ctx.subCtx(r => r.appliesTo)}
+              itemHtmlAttributes={{ style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }}
+              createOnFind={false}
+              readOnly={ctx.value.parent != null ? true : undefined}
+              findOptions={{
+                queryName: GoalEntity,
+                filterOptions: [
+                  { token: GoalEntity.token(g => g.entity.domain), value: parentDomain, frozen: true },
+                  { token: GoalEntity.token(g => g.entity).expression("IsLeaf"), value: true, frozen: true },
+                ]
+              }} />
+          </div>}
           <div className="col-sm-3">
             <AutoLine ctx={ctx.subCtx(r => r.progress)} />
           </div>

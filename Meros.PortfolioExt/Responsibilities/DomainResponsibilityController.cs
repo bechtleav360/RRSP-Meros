@@ -1,5 +1,7 @@
 using Meros.PortfolioExt.PlanOverview;
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Microsoft.AspNetCore.Mvc;
 using Signum.Authorization;
 using Signum.Utilities.ExpressionTrees;

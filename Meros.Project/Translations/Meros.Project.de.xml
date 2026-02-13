@@ -531,7 +531,7 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EnableEncryption" Description="Verschlüsselung aktivieren" />
     <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
-    <Member Name="Manager" Description="Projektmanager/in" />
+    <Member Name="Manager" Description="Projektleiter/in" />
     <Member Name="Name" Description="Name" />
     <Member Name="OrganizationChart" Description="Organigramm" />
     <Member Name="Phase" Description="Phase" />

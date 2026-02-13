@@ -1,6 +1,7 @@
 using DocumentFormat.OpenXml.Drawing;
 using Meros.Project;
 using Meros.Project.Customers;
+using Meros.Project.Portfolio;
 using Signum.API;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
