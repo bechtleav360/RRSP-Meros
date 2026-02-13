@@ -12,7 +12,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { classes } from '@framework/Globals';
 import { FileLine } from '@extensions/Signum.Files/Files';
 import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
-import { ExternalMemberEntity, ProjectEntity, MemberEntity, IDomainMember } from '../../Meros.Project/Meros.Project';
+import { ExternalMemberEntity, ProjectEntity, MemberEntity, IDomainMember, ProgramEntity, PortfolioEntity } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import OutlookEventSelectorModal from './OutlookEventSelectorModal';
@@ -205,6 +205,19 @@ export default function MeetingProtocol(p: { ctx: TypeContext<MeetingProtocolEnt
           },
           {
             property: p => p.position,
+            header: (() => {
+              if (!ctx.value.domain) return MemberEntity.nicePropertyName(s => s.position);
+              if (ctx.value.domain.EntityType === ProgramEntity.typeName) {
+                return ProgramEntity.niceName() + "-" + MemberEntity.nicePropertyName(s => s.position);
+              }
+              if (ctx.value.domain.EntityType === ProjectEntity.typeName) {
+                return ProjectEntity.niceName() + "-" + MemberEntity.nicePropertyName(s => s.position);
+              }
+              if (ctx.value.domain.EntityType === PortfolioEntity.typeName) {
+                return PortfolioEntity.niceName() + "-" + MemberEntity.nicePropertyName(s => s.position);
+              }
+              return MemberEntity.nicePropertyName(s => s.position);
+            })(),  
             template: (ectx) => <EntityLine ctx={ectx.subCtx(p => p.position)} readonlyAsPlainText />,
             headerHtmlAttributes: { style: { width: "20%" } },
           },
