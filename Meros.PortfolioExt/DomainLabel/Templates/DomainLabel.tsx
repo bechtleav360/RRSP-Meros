@@ -1,13 +1,20 @@
 import * as React from 'react'
-import { TypeContext, AutoLine, EntityLine, EntityCombo, CheckboxLine } from '@framework/Lines'
+import { TypeContext, AutoLine, EntityLine, EntityCombo, CheckboxLine, EntityBaseController,FormGroup } from '@framework/Lines'
 import { EntityLink, SearchValueLine } from '@framework/Search'
-import { useForceUpdate } from '@framework/Hooks';
+import { Operations } from '@framework/Operations'
+import { useForceUpdate, useVersion } from '@framework/Hooks';
 import { Color } from '@framework/Basics/Color';
-import { Lite, getToString, is, toLite } from '@framework/Signum.Entities';
+import {
+  EntityControlMessage,
+  Lite, getToString, is, toLite } from '@framework/Signum.Entities';
 import { Finder } from '@framework/Finder';
-import { DomainLabelEntity } from '../Meros.PortfolioExt.DomainLabel';
+import { DomainAssignedLabelOperation,
+  DomainLabelEntity, 
+  DomainLabelMessage } from '../Meros.PortfolioExt.DomainLabel';
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { Navigator } from '../../../../Framework/Signum/React/Navigator';
+import { LinkButton } from '@framework/Basics/LinkButton';
+import { EntityOperationContext } from '@framework/Operations';
 
 export default function DomainLabel(p: { ctx: TypeContext<DomainLabelEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -33,5 +40,49 @@ export function DomainLabels(p: { domain: Lite<IDomainEntity> }): React.JSX.Elem
     <span>
       {labels && labels.map(l => <small key={l.id} className='mx-1'>{Navigator.renderLite(l)}</small>)}
     </span>
+  );
+}
+
+export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.Element {
+  
+  const [version, updateVersion] = useVersion();
+  
+  const labels = Finder.useInDB<Lite<DomainLabelEntity>[]>(p.ctx.value, ProjectEntity.token(p => p.entity).expression("DomainLabels").separatedByComma(), [p.ctx.value, version]);
+  
+  var removeEoc = EntityOperationContext.fromTypeContext(p.ctx, DomainAssignedLabelOperation.RemoveLabel);
+  var assignEoc = EntityOperationContext.fromTypeContext(p.ctx, DomainAssignedLabelOperation.AssignLabel);
+
+  return (
+    <FormGroup label={DomainLabelEntity.nicePluralName()} ctx={p.ctx}>
+    {id => 
+        <div id={id}>
+          {labels && labels.map(l => <span key={l.id} className='me-2'>{Navigator.renderLite(l)}
+            {
+              removeEoc != null && removeEoc.canExecute == null && <LinkButton className="sf-line-button sf-remove" title={EntityControlMessage.Remove.niceToString()} onClick={async () => {
+                await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.RemoveLabel, l);
+                Operations.notifySuccess();
+                updateVersion();
+              }}>{EntityBaseController.getRemoveIcon()}</LinkButton>
+            }
+          </span>)
+          }
+          {labels && assignEoc != null && assignEoc.canExecute == null && <LinkButton className="sf-line-button sf-find" title={EntityControlMessage.Find.niceToString()} onClick={async () => {
+            const label = await Finder.find({
+              queryName: DomainLabelEntity,
+              filterOptions: [
+                { token: DomainLabelEntity.token(a => a.entity), operation: "IsNotIn", value: labels, frozen: true }
+              ]
+            }, {
+              message: DomainLabelMessage.SelectLabel.niceToString()
+            });
+        
+            await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.AssignLabel, label);
+            Operations.notifySuccess();
+            updateVersion();
+          }}>{EntityBaseController.getFindIcon()}</LinkButton>  
+          }
+        </div>
+      }
+    </FormGroup>
   );
 }

@@ -217,7 +217,7 @@ public enum ProjectMessage
     [Description("User {0} is not a member of this {1} yet. Please add him as a member.")]
     User0IsNotAMemberOfThis1YetPleaseAddHimAsAMember,
     IsNotAMember,
-    [Description("{0}role")]
+    [Description("{0} role")]
     _0Role,
     NeutralRole,
     NeutralElement,

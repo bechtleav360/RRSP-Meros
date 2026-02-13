@@ -1,5 +1,8 @@
 using Meros.Project;
 using Meros.Tasks;
+using Signum.Authorization;
+using Signum.Authorization.Rules;
+using Signum.Utilities.ExpressionTrees;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,6 +17,11 @@ public static class DomainLabelLogic
     [AutoExpressionField]
     public static IQueryable<DomainLabelEntity> LabelsByParents(this IDomainEntity e) =>
         As.Expression(() => Database.Query<DomainAssignedLabelByParentEntity>().Where(a => a.Child.Is(e)).Select(a => a.Label.Entity));
+
+    [AutoExpressionField]
+    public static bool IsUsed(this DomainLabelEntity entity) =>
+        As.Expression(() => Database.Query<DomainAssignedLabelEntity>().DisableQueryFilter().Any(a => a.Label.Is(entity)) || 
+            Database.Query<DomainAssignedLabelByParentEntity>().DisableQueryFilter().Any(a => a.Label.Is(entity)));
 
     public static void Start(SchemaBuilder sb)
     {
@@ -65,7 +73,7 @@ public static class DomainLabelLogic
                 {
                     Domain = e.ToLite(),
                     Label = label,
-                }.Save();
+                }.Execute(DomainAssignedLabelOperation.Save);
             },
         }.Register();
 
@@ -74,8 +82,14 @@ public static class DomainLabelLogic
             CanExecute = e => e.DomainLabels().Any() ? null : DomainLabelMessage.NoAssignedLabels.NiceToString(),
             Execute = (e, args) =>
             {
-                var label = args.GetArg<Lite<DomainAssignedLabelEntity>>();
-                label.InDB().UnsafeDelete();
+                var al = args.TryGetArgC<Lite<DomainAssignedLabelEntity>>();
+                if (al != null)
+                    al.InDB().UnsafeDelete();
+                else
+                {
+                    var assignedLabel = Database.Query<DomainAssignedLabelEntity>().SingleEx(a => a.Domain.Is(e) && a.Label.Is(args.GetArg<Lite<DomainLabelEntity>>()));
+                    assignedLabel.InDB().UnsafeDelete();
+                }
             },
         }.Register();
 
@@ -106,5 +120,7 @@ public static class DomainLabelLogic
 
         DomainRoleLogic.RegisterDomain<DomainAssignedLabelEntity>(l => l.Domain);
         DomainRoleLogic.RegisterDomain<DomainAssignedLabelByParentEntity>(l => l.Parent);
+        TypeConditionLogic.Register<DomainLabelEntity>(DomainCondition.Domain_Write, 
+            dl => !dl.IsUsed() && UserEntity.Current.Members().Any(m => m.Role!.Entity.GetAccessLevel(typeof(DomainAssignedLabelEntity)) >= AccessLevel.Write));
     }
 }
