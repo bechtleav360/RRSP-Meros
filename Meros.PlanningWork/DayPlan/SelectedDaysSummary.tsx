@@ -16,7 +16,7 @@ import { DayPlanClient } from './DayPlanClient';
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { LinkButton } from '@framework/Basics/LinkButton';
-import { DomainState, IDomainEntity, MemberEntity, PortfolioQuery, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { DomainState, IDomainEntity, MemberEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { AbsenceTimeEntity, AbsenceTimeMessage, AbsenceTimeState } from '../Absence/Meros.PlanningWork.Absence';
 import { Navigator } from '@framework/Navigator';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient';
@@ -31,6 +31,7 @@ import AutoLineModal from '@framework/AutoLineModal';
 import { toNumberFormat } from '@framework/Reflection';
 import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { getOrderPositionTypeToColor } from '../../Meros.WorkLogs/WorkLogsClient';
+import { PortfolioQuery } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
 
 interface SelectedDaysSummaryProps {
   selectedDates: Set<string>;

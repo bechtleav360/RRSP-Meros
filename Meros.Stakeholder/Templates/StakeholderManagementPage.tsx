@@ -11,7 +11,7 @@ import { newLite } from '@framework/Reflection';
 import { WordClient } from '@extensions/Signum.Word/WordClient'
 import { saveFile } from '@framework/Services';
 import { StakeholderEntity, StakeholderMessage, StakeholderModel } from '../Meros.Stakeholder';
-import { IDomainEntity, ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { StakeholderClient } from '../StakeholderClient';
 import { StakeholderMap, CellContext } from './StakeholderMap';
 import { Lite, parseLite } from '@framework/Signum.Entities';
