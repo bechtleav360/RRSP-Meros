@@ -4,7 +4,7 @@ import { Navigator, EntitySettings, ViewPromise } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { BillableUserGroupEntity, BillingRuleEntity, BillingScriptEntity } from './Meros.WorkLogs.Scripts'
 import { Lite, SearchMessage, isEntity, isEntityPack, newMListElement, toLite } from '@framework/Signum.Entities'
-import { LabelEntity } from '../../Meros.Tasks/Meros.Tasks'
+import { TaskLabelEntity } from '../../Meros.Tasks/Meros.Tasks'
 import { ViewReplacer } from '@framework/Frames/ReactVisitor'
 import { useAPI } from '@framework/Hooks'
 import { SearchValueLine } from '@framework/Search'
@@ -98,13 +98,13 @@ export namespace ScriptsClient {
       ]
     });
   
-    Navigator.getSettings(LabelEntity)!.overrideView((rep) => {
+    Navigator.getSettings(TaskLabelEntity)!.overrideView((rep) => {
       rep.insertAfterLine(u => u.color, ctx => [<LabelBillingExtension rep={rep} />]);
     });
   
   }
   
-  function LabelBillingExtension(p: { rep: ViewReplacer<LabelEntity> }) {
+  function LabelBillingExtension(p: { rep: ViewReplacer<TaskLabelEntity> }) {
     var ctx = p.rep.ctx;
   
     var hasBillingAccess = BillingScriptEntity.tryTypeInfo() != null;

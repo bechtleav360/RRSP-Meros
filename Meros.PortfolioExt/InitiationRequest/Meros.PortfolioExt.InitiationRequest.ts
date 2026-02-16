@@ -6,6 +6,8 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
+import * as Portfolio from '../../Meros.Project/Portfolio/Meros.Project.Portfolio'
+import * as Program from '../../Meros.Project/Program/Meros.Project.Program'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
@@ -22,6 +24,62 @@ export type EvaluationValue =
   "Medium" |
   "MediumHigh" |
   "High";
+
+export namespace InitiationMessage {
+  export const _0TitlePlaceholder: MessageKey = new MessageKey("InitiationMessage", "_0TitlePlaceholder");
+  export const InitiatorPlaceholder: MessageKey = new MessageKey("InitiationMessage", "InitiatorPlaceholder");
+  export const OrganizationUnitPlaceholder: MessageKey = new MessageKey("InitiationMessage", "OrganizationUnitPlaceholder");
+  export const _0OwnerPlaceholder: MessageKey = new MessageKey("InitiationMessage", "_0OwnerPlaceholder");
+  export const DateOfRequestPlaceholder: MessageKey = new MessageKey("InitiationMessage", "DateOfRequestPlaceholder");
+  export const SolutionProviderPlaceholder: MessageKey = new MessageKey("InitiationMessage", "SolutionProviderPlaceholder");
+  export const ApprovingAuthorityPlaceholder: MessageKey = new MessageKey("InitiationMessage", "ApprovingAuthorityPlaceholder");
+  export const EstimatedEffortPlaceholder: MessageKey = new MessageKey("InitiationMessage", "EstimatedEffortPlaceholder");
+  export const TargetDeliveryDatePlaceholder: MessageKey = new MessageKey("InitiationMessage", "TargetDeliveryDatePlaceholder");
+  export const ContextSituationPlaceholder0: MessageKey = new MessageKey("InitiationMessage", "ContextSituationPlaceholder0");
+  export const LegalBasisPlaceholder0: MessageKey = new MessageKey("InitiationMessage", "LegalBasisPlaceholder0");
+  export const OutcomesPlaceholder: MessageKey = new MessageKey("InitiationMessage", "OutcomesPlaceholder");
+  export const ImpactPlaceholder: MessageKey = new MessageKey("InitiationMessage", "ImpactPlaceholder");
+  export const SuccessCriteriaPlaceholder: MessageKey = new MessageKey("InitiationMessage", "SuccessCriteriaPlaceholder");
+  export const AssumptionsPlaceholder: MessageKey = new MessageKey("InitiationMessage", "AssumptionsPlaceholder");
+  export const ConstraintsPlaceholder: MessageKey = new MessageKey("InitiationMessage", "ConstraintsPlaceholder");
+  export const RisksPlaceholder: MessageKey = new MessageKey("InitiationMessage", "RisksPlaceholder");
+  export const HighLevel: MessageKey = new MessageKey("InitiationMessage", "HighLevel");
+  export const BusinessNeedProblemOpportunity: MessageKey = new MessageKey("InitiationMessage", "BusinessNeedProblemOpportunity");
+  export const PleaseProvideTheReasonForDecliningTheRequest: MessageKey = new MessageKey("InitiationMessage", "PleaseProvideTheReasonForDecliningTheRequest");
+  export const Basic: MessageKey = new MessageKey("InitiationMessage", "Basic");
+  export const EnterTheBasic0InformationAccordingToThePMFlexMethodology: MessageKey = new MessageKey("InitiationMessage", "EnterTheBasic0InformationAccordingToThePMFlexMethodology");
+  export const Context: MessageKey = new MessageKey("InitiationMessage", "Context");
+  export const DescribeThe0SpecificContextAndFrameworkConditions: MessageKey = new MessageKey("InitiationMessage", "DescribeThe0SpecificContextAndFrameworkConditions");
+  export const ResscourceAndBudget: MessageKey = new MessageKey("InitiationMessage", "ResscourceAndBudget");
+  export const DefineTheFinancialAndHumanResourcesForThe0: MessageKey = new MessageKey("InitiationMessage", "DefineTheFinancialAndHumanResourcesForThe0");
+  export const CustomProperties: MessageKey = new MessageKey("InitiationMessage", "CustomProperties");
+  export const CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio: MessageKey = new MessageKey("InitiationMessage", "CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio");
+  export const Connections: MessageKey = new MessageKey("InitiationMessage", "Connections");
+  export const DefineTheDependenciesAndConnectionsToOther0sOrSystems: MessageKey = new MessageKey("InitiationMessage", "DefineTheDependenciesAndConnectionsToOther0sOrSystems");
+  export const Overview: MessageKey = new MessageKey("InitiationMessage", "Overview");
+  export const ReviewAllEntriesAndCompleteThePMFlex0Documentation: MessageKey = new MessageKey("InitiationMessage", "ReviewAllEntriesAndCompleteThePMFlex0Documentation");
+  export const _0Basics: MessageKey = new MessageKey("InitiationMessage", "_0Basics");
+  export const DefineTheBasicPropertiesOfThe0: MessageKey = new MessageKey("InitiationMessage", "DefineTheBasicPropertiesOfThe0");
+  export const Responibilities: MessageKey = new MessageKey("InitiationMessage", "Responibilities");
+  export const PMFlexRolesAndResponsibilities: MessageKey = new MessageKey("InitiationMessage", "PMFlexRolesAndResponsibilities");
+  export const Back: MessageKey = new MessageKey("InitiationMessage", "Back");
+  export const Next: MessageKey = new MessageKey("InitiationMessage", "Next");
+  export const ProjectOverview: MessageKey = new MessageKey("InitiationMessage", "ProjectOverview");
+  export const DeliveryDate: MessageKey = new MessageKey("InitiationMessage", "DeliveryDate");
+  export const Effort: MessageKey = new MessageKey("InitiationMessage", "Effort");
+  export const Manager: MessageKey = new MessageKey("InitiationMessage", "Manager");
+  export const Portfolio: MessageKey = new MessageKey("InitiationMessage", "Portfolio");
+  export const Type: MessageKey = new MessageKey("InitiationMessage", "Type");
+  export const Title: MessageKey = new MessageKey("InitiationMessage", "Title");
+  export const Parent0: MessageKey = new MessageKey("InitiationMessage", "Parent0");
+  export const From0: MessageKey = new MessageKey("InitiationMessage", "From0");
+  export const TheParent01DefinesNoCustomProperties_G: MessageKey = new MessageKey("InitiationMessage", "TheParent01DefinesNoCustomProperties_G");
+  export const NoParentDomainSelected: MessageKey = new MessageKey("InitiationMessage", "NoParentDomainSelected");
+  export const NoCustomProperties: MessageKey = new MessageKey("InitiationMessage", "NoCustomProperties");
+  export const PleaseSelectTheParentDomainToRevealTheCustomProperties: MessageKey = new MessageKey("InitiationMessage", "PleaseSelectTheParentDomainToRevealTheCustomProperties");
+  export const IsThereAnyInformationYouWouldLikeToShareWithTheRequester: MessageKey = new MessageKey("InitiationMessage", "IsThereAnyInformationYouWouldLikeToShareWithTheRequester");
+  export const _0TitleLabel: MessageKey = new MessageKey("InitiationMessage", "_0TitleLabel");
+}
 
 export const InitiationRequestCustomPropertyEmbedded: Type<InitiationRequestCustomPropertyEmbedded> = new Type<InitiationRequestCustomPropertyEmbedded>("InitiationRequestCustomPropertyEmbedded");
 export interface InitiationRequestCustomPropertyEmbedded extends Entities.EmbeddedEntity {
@@ -92,7 +150,7 @@ export namespace InitiationRequestMessage {
 
 export namespace InitiationRequestOperation {
   export const CreateInitiationRequestFromProject : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProjectEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProject");
-  export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
+  export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Program.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
   export const Save : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Request");
   export const BackToRequester : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.BackToRequester");
@@ -212,65 +270,10 @@ export type ProjectDeliveryType =
   "Mix" |
   "NotKnown";
 
-export namespace ProjectInitiationMessage {
-  export const ProjectTitlePlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "ProjectTitlePlaceholder");
-  export const InitiatorPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "InitiatorPlaceholder");
-  export const OrganizationUnitPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "OrganizationUnitPlaceholder");
-  export const ProjectOwnerPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "ProjectOwnerPlaceholder");
-  export const DateOfRequestPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "DateOfRequestPlaceholder");
-  export const SolutionProviderPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "SolutionProviderPlaceholder");
-  export const ApprovingAuthorityPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "ApprovingAuthorityPlaceholder");
-  export const EstimatedEffortPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "EstimatedEffortPlaceholder");
-  export const TargetDeliveryDatePlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "TargetDeliveryDatePlaceholder");
-  export const ContextSituationPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "ContextSituationPlaceholder");
-  export const LegalBasisPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "LegalBasisPlaceholder");
-  export const OutcomesPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "OutcomesPlaceholder");
-  export const ImpactPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "ImpactPlaceholder");
-  export const SuccessCriteriaPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "SuccessCriteriaPlaceholder");
-  export const AssumptionsPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "AssumptionsPlaceholder");
-  export const ConstraintsPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "ConstraintsPlaceholder");
-  export const RisksPlaceholder: MessageKey = new MessageKey("ProjectInitiationMessage", "RisksPlaceholder");
-  export const HighLevel: MessageKey = new MessageKey("ProjectInitiationMessage", "HighLevel");
-  export const BusinessNeedProblemOpportunity: MessageKey = new MessageKey("ProjectInitiationMessage", "BusinessNeedProblemOpportunity");
-  export const PleaseProvideTheReasonForDecliningTheRequest: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseProvideTheReasonForDecliningTheRequest");
-  export const Basic: MessageKey = new MessageKey("ProjectInitiationMessage", "Basic");
-  export const EnterTheBasicProjectInformationAccordingToThePMFlexMethodology: MessageKey = new MessageKey("ProjectInitiationMessage", "EnterTheBasicProjectInformationAccordingToThePMFlexMethodology");
-  export const Context: MessageKey = new MessageKey("ProjectInitiationMessage", "Context");
-  export const DescribeTheProjectSpecificContextAndFrameworkConditions: MessageKey = new MessageKey("ProjectInitiationMessage", "DescribeTheProjectSpecificContextAndFrameworkConditions");
-  export const ResscourceAndBudget: MessageKey = new MessageKey("ProjectInitiationMessage", "ResscourceAndBudget");
-  export const DefineTheFinancialAndHumanResourcesForTheProject: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheFinancialAndHumanResourcesForTheProject");
-  export const CustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "CustomProperties");
-  export const CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio: MessageKey = new MessageKey("ProjectInitiationMessage", "CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio");
-  export const Connections: MessageKey = new MessageKey("ProjectInitiationMessage", "Connections");
-  export const DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems");
-  export const Overview: MessageKey = new MessageKey("ProjectInitiationMessage", "Overview");
-  export const ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation: MessageKey = new MessageKey("ProjectInitiationMessage", "ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation");
-  export const ProjectBasics: MessageKey = new MessageKey("ProjectInitiationMessage", "ProjectBasics");
-  export const DefineTheBasicPropertiesOfTheProject: MessageKey = new MessageKey("ProjectInitiationMessage", "DefineTheBasicPropertiesOfTheProject");
-  export const Responibilities: MessageKey = new MessageKey("ProjectInitiationMessage", "Responibilities");
-  export const PMFlexRolesAndResponsibilities: MessageKey = new MessageKey("ProjectInitiationMessage", "PMFlexRolesAndResponsibilities");
-  export const Back: MessageKey = new MessageKey("ProjectInitiationMessage", "Back");
-  export const Next: MessageKey = new MessageKey("ProjectInitiationMessage", "Next");
-  export const ProjectOverview: MessageKey = new MessageKey("ProjectInitiationMessage", "ProjectOverview");
-  export const DeliveryDate: MessageKey = new MessageKey("ProjectInitiationMessage", "DeliveryDate");
-  export const Effort: MessageKey = new MessageKey("ProjectInitiationMessage", "Effort");
-  export const Manager: MessageKey = new MessageKey("ProjectInitiationMessage", "Manager");
-  export const Portfolio: MessageKey = new MessageKey("ProjectInitiationMessage", "Portfolio");
-  export const Type: MessageKey = new MessageKey("ProjectInitiationMessage", "Type");
-  export const Title: MessageKey = new MessageKey("ProjectInitiationMessage", "Title");
-  export const Parent0: MessageKey = new MessageKey("ProjectInitiationMessage", "Parent0");
-  export const From0: MessageKey = new MessageKey("ProjectInitiationMessage", "From0");
-  export const TheParent01DefinesNoCustomProperties_G: MessageKey = new MessageKey("ProjectInitiationMessage", "TheParent01DefinesNoCustomProperties_G");
-  export const NoParentDomainSelected: MessageKey = new MessageKey("ProjectInitiationMessage", "NoParentDomainSelected");
-  export const NoCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "NoCustomProperties");
-  export const PleaseSelectTheParentDomainToRevealTheCustomProperties: MessageKey = new MessageKey("ProjectInitiationMessage", "PleaseSelectTheParentDomainToRevealTheCustomProperties");
-  export const IsThereAnyInformationYouWouldLikeToShareWithTheRequester: MessageKey = new MessageKey("ProjectInitiationMessage", "IsThereAnyInformationYouWouldLikeToShareWithTheRequester");
-}
-
 export const ProjectPrioritizationEntity: Type<ProjectPrioritizationEntity> = new Type<ProjectPrioritizationEntity>("ProjectPrioritization");
 export interface ProjectPrioritizationEntity extends Entities.Entity {
   Type: "ProjectPrioritization";
-  portfolio: Entities.Lite<Project.PortfolioEntity>;
+  portfolio: Entities.Lite<Portfolio.PortfolioEntity>;
   state: PrioritizationState;
   projects: Entities.MList<Entities.Lite<InitiationRequestEntity>>;
   comment: string | null;

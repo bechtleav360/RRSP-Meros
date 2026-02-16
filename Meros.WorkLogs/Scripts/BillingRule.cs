@@ -17,7 +17,7 @@ public class BillingRuleEntity : Entity, ICanBeOrdered
 
     [Description("if Labels")]
     [NoRepeatValidator]
-    public MList<Lite<LabelEntity>> IfLabels { get; set; } = new MList<Lite<LabelEntity>>();
+    public MList<Lite<TaskLabelEntity>> IfLabels { get; set; } = new MList<Lite<TaskLabelEntity>>();
 
     [Description("if Task")]
     public Lite<TaskEntity>? IfTask { get; set; }

@@ -69,7 +69,7 @@ public class BoardFilterModel : ModelEntity
     public string? ParentTaskRoute { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<LabelEntity> Labels { get; set; } = new MList<LabelEntity>();
+    public MList<TaskLabelEntity> Labels { get; set; } = new MList<TaskLabelEntity>();
 }
 
 public class TaskPoolFilterModel : ModelEntity

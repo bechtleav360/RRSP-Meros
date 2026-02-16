@@ -1,13 +1,16 @@
 import * as React from 'react'
-import { TypeContext } from '@framework/Lines'
+import { CheckboxLine,
+TypeContext } from '@framework/Lines'
 import { SearchValueLine } from '@framework/Search'
 import { IDomainEntity, ProjectEntity, ProjectMessage, ProjectTab } from '../../Meros.Project/Meros.Project';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { OrderPositionEntity, OrderProjectEntity } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { BillingScriptEntity } from '../Scripts/Meros.WorkLogs.Scripts';
-import { WorkLogEntity } from '../Meros.WorkLogs';
+import { DomainWorkLogMixin,
+WorkLogEntity } from '../Meros.WorkLogs';
 import { Navigator } from '@framework/Navigator';
-import { toLite } from '@framework/Signum.Entities';
+import { getMixin,
+toLite } from '@framework/Signum.Entities';
 
 export default function DomainWorkLog(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.Element {
   var ctx = p.ctx;
@@ -70,5 +73,17 @@ export default function DomainWorkLog(p: { ctx: TypeContext<IDomainEntity> }): R
       onExplored={() => ctx.frame?.frameComponent.forceUpdate()}
     />
   </fieldset>
+  );
+}
+
+export function DomainWorkLogOption(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.Element {
+  var ctx = p.ctx;
+
+  return (
+    <div>
+      <CheckboxLine ctx={ctx.subCtx(DomainWorkLogMixin).subCtx(p => p.alignNewWorklogsToSlotsOf15Mins)} inlineCheckbox="block" />
+      <CheckboxLine ctx={ctx.subCtx(DomainWorkLogMixin).subCtx(p => p.allowCreateWorkLogOnArchivedTask)} inlineCheckbox="block" />
+      <CheckboxLine ctx={ctx.subCtx(DomainWorkLogMixin).subCtx(p => p.workLogCommentMandatory)} inlineCheckbox="block" />
+    </div>
   );
 }

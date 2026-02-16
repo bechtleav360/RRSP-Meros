@@ -1,3 +1,6 @@
+using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Signum.Alerts;
 using Signum.API;
 using Signum.Authorization;
@@ -126,14 +129,15 @@ public static class DomainRoleLogic
             });
         ExternalMemberGraph.Register();
 
-        sb.Include<ProjectPositionEntity>()
-            .WithSave(ProjectPositionOperation.Save)
-            .WithDelete(ProjectPositionOperation.Delete)
+        sb.Include<MemberPositionEntity>()
+            .WithSave(MemberPositionOperation.Save)
+            .WithDelete(MemberPositionOperation.Delete)
             .WithQuery(() => e => new
             {
                 Entity = e,
                 e.Id,
-                e.Name
+                e.Name,
+                e.Level
             });
 
         sb.Include<CompanyEntity>()

@@ -2,6 +2,8 @@ using Meros.PlanningProject.PSC;
 using Meros.PlanningProject.WorkPackage;
 using Meros.PortfolioExt.InitiationRequest;
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Protocol;
 using Meros.StatusReport;
 using Microsoft.AspNetCore.Mvc;

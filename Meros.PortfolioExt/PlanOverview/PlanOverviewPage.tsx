@@ -10,7 +10,7 @@ import { toNumberFormat } from '@framework/Reflection'
 import { FontAwesomeIcon } from '@framework/Lines'
 import { Finder } from '@framework/Finder'
 import { PlanLevel, PlannerHelpMessage, ProjectWorkPackageEntity, WorkPackageMessage } from '../../Meros.PlanningProject/WorkPackage/Meros.PlanningProject.WorkPackage'
-import { PortfolioEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { PLAN_HEADER_COLOR, PLAN_LINE_COLOR } from '../../Meros.PlanningProject/WorkPackage/Templates/ProjectPlannerChart'
 import { PlanOverviewChart } from './PlanOverviewChart'
 import { EntityLink } from '@framework/Search'
@@ -23,6 +23,7 @@ import { PlanOverviewClient, PlanOverviewInfo } from './PlanOverviewClient'
 import { StatusReportMessage } from '../../Meros.StatusReport/Meros.StatusReport'
 import * as AppContext from '@framework/AppContext';
 import { MilestoneMessage } from '../../Meros.Protocol/Meros.Protocol'
+import { PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio'
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };

@@ -425,7 +425,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                 e.Save();
 
                 if (isNew && e.Parent != null)
-                {                    
+                {
                     var manualData = e.StartDate.HasValue && e.EndDate.HasValue;
                     var efforData = e.PlannedEffort.HasValue;
                     if (manualData || efforData)
@@ -434,7 +434,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         UpdateParentsData(e, e.Parent, rootParent);
                     }
                 }
-                else if(!isNew)
+                else if (!isNew)
                 {
                     // update old parents
                     if (oldData!.Parent != null && !oldData.Parent.Is(e.Parent))
@@ -442,7 +442,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         var oldRootParent = oldData.Parent.InDB(n => n.RouteId)!.Before('.') + '.';
                         UpdateParentsData(e, oldData.Parent, oldRootParent);
                     }
-                    
+
                     var effortData = oldData.MinimumEffort != e.MinimumEffort || oldData.RiskDrivenEffort != e.RiskDrivenEffort || oldData.PlannedEffort != e.PlannedEffort;
                     var manualData = oldData.StartDate != e.StartDate || oldData.EndDate != e.EndDate || oldData.Progress != e.Progress;
 
@@ -459,7 +459,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     }
                 }
 
-                if(e.Milestone != null && e.Progress != oldData?.Progress && !(Transaction.UserData.TryGetValue("UpdateByMilestone", out var id) && id.ToString() == e.Milestone.Id.ToString()))
+                if (e.Milestone != null && e.Progress != oldData?.Progress && !(Transaction.UserData.TryGetValue("UpdateByMilestone", out var id) && id.ToString() == e.Milestone.Id.ToString()))
                 {
                     Transaction.UserData["UpdateByWP"] = e.Milestone.Id.ToString();
                     var m = e.Milestone.Retrieve();
@@ -467,10 +467,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     m.Execute(MilestoneOperation.Save);
                 }
 
-                e.ProjectPlan.InDB().UnsafeUpdate()
-                    .Set(p => p.PlanUpdatedOn, p => Clock.Now)
-                    .Set(p => p.PlanUpdatedBy, p => e.ToLite())
-                    .Execute();
+                UpdatePlan(e);
 
                 PSCServer.AddProjectPlan(e.ProjectPlan);
             },
@@ -513,7 +510,8 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                         UpdateParentsData(e, e.Parent, rootParent);
                     }
                 }
-
+                
+                UpdatePlan(e);
                 PSCServer.AddProjectPlan(e.ProjectPlan);
             },
         }.Register();
@@ -565,6 +563,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     UpdateParentsData(e, e.Parent, newRootParent);
                 }
 
+                UpdatePlan(e);
                 PSCServer.AddProjectPlan(e.ProjectPlan);
             },
         }.Register();
@@ -596,6 +595,10 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     .Where(p => deletingItems.Any(di => di.Is(p.Element)))
                     .UnsafeDeleteMList();
 
+                var changedBy = e.ProjectPlan.InDB(pp => pp.PlanUpdatedBy);
+                if (deletingItems.Any(wp => wp.ToLite().Is(changedBy)))
+                    e.ProjectPlan.InDB().UnsafeUpdate(pp => pp.PlanUpdatedBy, pp => null);
+
                 deletingItems.ForEach(w => w.Delete());
 
                 using (var ec = new EntityCache())
@@ -614,6 +617,14 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
             },
 
         }.Register();
+    }
+
+    private static void UpdatePlan(ProjectWorkPackageEntity e)
+    {
+        e.ProjectPlan.InDB().UnsafeUpdate()
+            .Set(p => p.PlanUpdatedOn, p => Clock.Now)
+            .Set(p => p.PlanUpdatedBy, p => e.ToLite())
+            .Execute();
     }
 
     private static void UpdateParentDataRecursively(Lite<ProjectWorkPackageEntity> parent,

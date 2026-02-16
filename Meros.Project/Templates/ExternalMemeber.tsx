@@ -2,8 +2,8 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, EntityLine, TextBoxLine, TypeContext } from '@framework/Lines'
 import { useForceUpdate } from '@framework/Hooks';
-import { ExternalMemberEntity } from '../Meros.Project';
-import { ProjectClient } from '../ProjectClient';
+import { ExternalMemberEntity, MemberPositionEntity } from '../Meros.Project';
+import { DomainToLevel, ProjectClient } from '../ProjectClient';
 import { classes } from '@framework/Globals';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { SearchMessage } from '@framework/Signum.Entities';
@@ -37,7 +37,15 @@ export default function ExternalMember(p: { ctx: TypeContext<ExternalMemberEntit
         <div className="col-sm-6">
           <EntityLine ctx={ctx.subCtx(w => w.domain)} />
           <EntityLine ctx={ctx.subCtx(w => w.company)} />
-          <EntityLine ctx={ctx.subCtx(w => w.position)} />
+          <EntityLine ctx={ctx.subCtx(w => w.position)} findOptions={{
+            queryName: MemberPositionEntity,
+            filterOptions: [{
+              groupOperation: "Or", filters: [
+                { token: MemberPositionEntity.token(p => p.level), value: null },
+                { token: MemberPositionEntity.token(p => p.level), value: DomainToLevel(ctx.value.domain) },
+              ]
+            }]
+          }} />
           <AutoLine ctx={ctx.subCtx(w => w.implicitlyAddedAsParticipant)}  />
         </div>
       </div>

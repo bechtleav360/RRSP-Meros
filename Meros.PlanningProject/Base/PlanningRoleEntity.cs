@@ -99,7 +99,7 @@ public class DefaultWeeklyProjectPlanEntity : Entity
 
     public Lite<ProjectEntity> Project { get; set; }
 
-    public Lite<LabelEntity>? Label { get; set; }
+    public Lite<TaskLabelEntity>? Label { get; set; }
 
     [Unit("Hours"), NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public decimal Time { get; set; }

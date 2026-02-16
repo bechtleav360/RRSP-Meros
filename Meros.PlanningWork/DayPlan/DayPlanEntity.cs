@@ -1,5 +1,7 @@
 using Meros.PlanningProject.Base;
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Tasks;
 using Signum.Authorization;
 using Signum.Scheduler;
@@ -65,7 +67,7 @@ public class DomainPlanEmbedded : EmbeddedEntity
 
     public Lite<IDomainEntity> Domain { get; set; }
 
-    public Lite<LabelEntity>? Label { get; set; }
+    public Lite<TaskLabelEntity>? Label { get; set; }
 }
 
 [AutoInit]

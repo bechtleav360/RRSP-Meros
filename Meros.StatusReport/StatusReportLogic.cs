@@ -1,6 +1,7 @@
 using Meros.Project;
 using Meros.Project.Customers;
 using Meros.Project.Orders;
+using Meros.Project.Portfolio;
 using Meros.Protocol;
 using Signum.Alerts;
 using Signum.Authorization;

@@ -1,0 +1,219 @@
+import * as React from 'react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
+import { Finder } from '@framework/Finder'
+import { useAPI, useVersion } from '@framework/Hooks'
+import { TaskEntity, TaskState, TaskPriority } from '../../Meros.Tasks/Meros.Tasks'
+import { ProtocolPointEntity, ProtocolPointState } from '../../Meros.Protocol/Meros.Protocol'
+import { Entity, getToString, JavascriptMessage, Lite, liteKey, toLite } from '@framework/Signum.Entities'
+import { DateTime } from 'luxon'
+import { Accordion, ProgressBar } from 'react-bootstrap'
+import { classes, softCast } from '@framework/Globals'
+import { toNumberFormat } from '@framework/Reflection'
+import { Navigator } from '@framework/Navigator'
+import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
+import MessageModal from '@framework/Modals/MessageModal'
+import * as AppContext from "@framework/AppContext"
+import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
+import { LinkButton } from '@framework/Basics/LinkButton'
+import { DomainState, MemberEntity } from '../../Meros.Project/Meros.Project'
+import { MyProgramsMessage } from './Meros.PortfolioExt.MyPrograms'
+import { ProjectClient } from '../../Meros.Project/ProjectClient'
+import { DomainLabels } from '../DomainLabel/Templates/DomainLabel'
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program'
+interface TaskInfo {
+  task: Lite<TaskEntity>;
+  programId: string | number;
+  dueDate: string | null;
+  priority: string;
+  needsAttention: boolean;
+}
+interface ProtocolPointInfo {
+  protocolPoint: Lite<ProtocolPointEntity>;
+  programId: string | number;
+  title: string;
+  dueDate: string | null;
+  needsAttention: boolean;
+}
+
+export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.Element | string {
+  const user = AuthClient.currentUser();
+  const [version, updateVersion] = useVersion();
+
+  Navigator.useEntityChanged(ProgramEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(TaskEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
+
+  React.useEffect(() => {
+    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
+  }, [p.partEmbedded]);
+  const programDashboard = Finder.useFetchLites({
+    queryName: DashboardEntity,
+    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProgramEntity.typeName }]
+  })?.firstOrNull();
+
+  const programs = useAPI(() => user && Finder.getResultTableTyped({
+    queryName: ProgramEntity,
+    filterOptions: [
+      { token: ProgramEntity.token(prg => prg.entity).expression("InvolvedUsers").any(), value: user },
+      { token: ProgramEntity.token(prg => prg.entity.state), value: DomainState.value("Active") }
+    ]
+  }, {
+    program: ProgramEntity.token(p => p.entity),
+    name: ProgramEntity.token(p => p.name),
+    phase: ProgramEntity.token(p => p.entity.phase),
+    progress: ProgramEntity.token(p => p.entity).expression<number>("Progress"),
+    role: ProgramEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+  }), [user, version]);
+
+  const tasks = useAPI(() => user && programs && Finder.getResultTableTyped({
+    queryName: TaskEntity,
+    filterOptions: [
+      { token: TaskEntity.token(t => t.entity.assignedTo), value: user },
+      { token: TaskEntity.token(t => t.entity.createdFrom).hasValue(), operation: 'DistinctTo', value: true },
+      { token: TaskEntity.token(t => t.entity.domain), operation: 'IsIn', value: programs.map(p => p.program) },
+      { token: TaskEntity.token(t => t.state), operation: 'IsIn', value: [TaskState.value('Open'), TaskState.value('InProgress')] },
+      //{ token: TaskEntity.token(t => t.dueDate), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() }
+    ],
+    orderOptions: [{ token: TaskEntity.token(t => t.dueDate), orderType: 'Ascending' }]
+  }, {
+    task: TaskEntity.token(t => t.entity),
+    program: TaskEntity.token(t => t.domain),
+    dueDate: TaskEntity.token(t => t.entity.dueDate),
+    priority: TaskEntity.token(t => t.entity.priority),
+  }).then(tasks => tasks.map(t => softCast<TaskInfo>({
+    task: t.task,
+    programId: t.program.id!,
+    dueDate: t.dueDate,
+    priority: TaskPriority.niceToString(t.priority ?? 'Medium'),
+    needsAttention: t.dueDate != null && t.dueDate < DateTime.now().toISO()
+  }))), [user, programs, version]);
+
+  const protocolPoints = useAPI(() => user && programs && Finder.getResultTableTyped({
+    queryName: ProtocolPointEntity,
+    filterOptions: [
+      { token: ProtocolPointEntity.token(p => p.entity.domain), operation: 'IsIn', value: programs.map(p => p.program) },
+      { token: ProtocolPointEntity.token(p => p.responsible).cast(MemberEntity).append(m => m.user), value: user },
+      //{ token: ProtocolPointEntity.token(p => p.deadline), operation: 'LessThanOrEqual', value: DateTime.now().plus({ 'day': 1 }).toISODate() },
+      { token: ProtocolPointEntity.token(p => p.state), operation: 'IsIn', value: [ProtocolPointState.value('Open'), ProtocolPointState.value('InProgress')] }
+    ]
+  }, {
+    protocolPoint: ProtocolPointEntity.token(pp => pp.entity),
+    program: ProtocolPointEntity.token(pp => pp.domain),
+    dueDate: ProtocolPointEntity.token(pp => pp.deadline),
+    title: ProtocolPointEntity.token(pp => pp.entity.description),
+  }).then(list => list.map(pp => softCast<ProtocolPointInfo>({
+    protocolPoint: pp.protocolPoint,
+    programId: pp.program.id!,
+    dueDate: pp.dueDate,
+    title: pp.title,
+    needsAttention: pp.dueDate != null && pp.dueDate < DateTime.now().toISO()
+  }))), [user, programs, version]);
+
+  if (p.dashboardController.isLoading)
+    return <span>{JavascriptMessage.loading.niceToString()}...</span>;
+
+  if (programs === undefined || tasks === undefined || protocolPoints === undefined || programDashboard === undefined)
+    return JavascriptMessage.loading.niceToString();
+  return (
+    <div>
+      <h2 className='mt-3'>{MyProgramsMessage.YourPrograms.niceToString()}</h2>
+      <div className="pd-4" >
+        <Accordion >
+          {programs?.orderBy(p => p.name).map(prg => {
+            let programTasks = tasks.filter(t => t.programId == prg.program.id);
+            let taskColor = programTasks.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
+            let programProtocolPoints = protocolPoints.filter(pp => pp.programId == prg.program.id);
+            let protocolPointColor = programProtocolPoints.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
+            let items = programTasks.length + programProtocolPoints.length;
+
+            let needAttentions = programTasks.filter(t => t.needsAttention).length +
+              programProtocolPoints.filter(pp => pp.needsAttention).length;
+
+            let progress = toNumberFormat("P0").format(prg.progress);
+            return (<Accordion.Item key={prg.program.id} className={"sf-accordion-element mb-3"} eventKey={prg.program.id?.toString()!} >
+              <Accordion.Header>
+                <div className='d-flex align-items-center justify-content-between w-100 pe-1'>
+                  <div className='d-flex'>
+                    <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
+                      <FontAwesomeIcon icon="tree" />
+                    </div>
+                    <div>
+                      <div>
+                        <LinkButton title={MyProgramsMessage.ShowDashboard.niceToString()} onClick={e => {
+                          if (!programDashboard) {
+                            MessageModal.show({
+                              title: MyProgramsMessage.DashboardNotFound.niceToString(),
+                              message: MyProgramsMessage.ProgramDashboardNotFound.niceToString(),
+                              buttons: 'ok'
+                            });
+                          } else {
+                            AppContext.navigate(`/dashboard/${programDashboard.id}?entity=${liteKey(prg.program)}`);
+                          }
+                        }}>
+                          <strong>{prg.name}</strong>
+                        </LinkButton>
+                        <DomainLabels domain={prg.program} />
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '0.8rem' }}>
+                          <span className='text-secondary'>{MyProgramsMessage.YourRole.niceToString()}: </span><strong>{getToString(prg.role)}</strong>
+                          <span className='mx-5' >•</span>
+                          <span className='text-secondary'>{items} {MyProgramsMessage.Items.niceToString()}</span>
+                          {needAttentions > 0 && <>
+                            <span className='mx-5' >•</span>
+                            <strong className='text-danger'>{MyProgramsMessage.NeedsAttention0.niceToString(needAttentions)}</strong>
+                          </>}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '1rem' }}>
+                    <div><small>{MyProgramsMessage.Progress.niceToString()}: {progress}</small></div>
+                    <div className='mt-1'>
+                      <ProgressBar min={0} max={1} now={prg.progress} variant={'success'} style={{ height: 8 }}>{ }</ProgressBar>
+                    </div>
+                  </div>
+                </div>
+              </Accordion.Header>
+              <Accordion.Body>
+                <div>
+                  <FontAwesomeIcon icon="file-text" color='var(--bs-primary)' /> <strong className='ms-2' style={{ color: protocolPointColor }}>{ProtocolPointEntity.nicePluralName()} </strong>
+                  <span style={{ color: protocolPointColor, fontSize: '1rem' }}>({programProtocolPoints.length ?? 0})</span>
+                </div>
+                {programProtocolPoints.map(pp => <TaskItem key={pp.protocolPoint.id} title={ProjectClient.stripHtml(pp.title)} dueDate={pp.dueDate ? DateTime.fromISO(pp.dueDate).plus({ day: 1 }).toISODate() : null} lite={pp.protocolPoint} />)}
+
+                <div className='mt-4'>
+                  <FontAwesomeIcon icon="check-square" color='var(--bs-success)' /> <strong className='ms-2' style={{ color: taskColor }}>{TaskEntity.nicePluralName()}</strong>
+                  <span style={{ color: taskColor, fontSize: '1rem' }}> ({programTasks.length ?? 0})</span>
+                </div>
+                {programTasks.map(t => <TaskItem key={t.task.id} title={getToString(t.task)} dueDate={t.dueDate} lite={t.task} priority={t.priority} />)}
+              </Accordion.Body>
+            </Accordion.Item>);
+          })}
+        </Accordion>
+      </div>
+    </div>
+  );
+}
+
+function TaskItem(p: { title: string, dueDate: string | null, priority?: string, lite: Lite<Entity> }) {
+  let needsAttention = p.dueDate && p.dueDate < DateTime.now().toISO();
+  return (
+    <div className="card mt-2" style={{ color: needsAttention ? 'var(--bs-danger)' : undefined, fontSize: '1rem' }}>
+      <div className="d-flex p-2 justify-content-between align-items-center ">
+        <strong className="">{p.title}</strong>
+        {p.dueDate && <div className="d-flex ">
+          <FontAwesomeIcon icon='calendar' />
+          <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
+        </div>}
+      </div>
+      <div className="d-flex p-2 justify-content-between ">
+        <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")} ><small>{p.priority ?? TaskPriority.niceToString('Medium')}</small></span>
+        <LinkButton title={undefined} onClick={e => {
+          Navigator.view(p.lite);
+        }}>{MyProgramsMessage.ViewDetail.niceToString()}</LinkButton>
+      </div>
+    </div>);
+}

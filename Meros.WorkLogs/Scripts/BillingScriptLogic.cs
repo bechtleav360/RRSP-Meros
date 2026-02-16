@@ -1,5 +1,7 @@
 using Meros.Project;
 using Meros.Project.Orders;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Tasks;
 using Meros.WorkLogs;
 using Meros.WorkLogs.Documents;
@@ -33,7 +35,7 @@ public static class BillingScriptLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<BillingRuleEntity> BillingRules(this LabelEntity label) =>
+    public static IQueryable<BillingRuleEntity> BillingRules(this TaskLabelEntity label) =>
         As.Expression(() => Database.Query<BillingRuleEntity>().Where(rule => rule.BillingScript.Entity.Domain.Is(label.Domain) && rule.IfLabels.Any(l => l.Is(label))));
 
     static readonly Expression<Func<WorkLogEntity, BillingRuleEntity?>> ApplicableRuleExpressionWorkLog = wl =>
@@ -64,17 +66,17 @@ public static class BillingScriptLogic
 
     public class AncestorsLabels
     {
-        public HashSet<Lite<LabelEntity>> UntypedLabels;
-        public Dictionary<LabelTypeEntity, Lite<LabelEntity>> LabelByType; 
+        public HashSet<Lite<TaskLabelEntity>> UntypedLabels;
+        public Dictionary<TaskLabelTypeEntity, Lite<TaskLabelEntity>> LabelByType;
 
         public AncestorsLabels(TaskEntity task)
         {
             var ascendantLabels = task.AncestorTasks().SelectMany(a => a.Labels, (t, l)=> new { Route = t.Route, Label = l.ToLite() }).ToList();
 
-            UntypedLabels = ascendantLabels.Select(a => a.Label).Where(l => l.GetModel<LabelLiteModel>().Type == null).ToHashSet();
+            UntypedLabels = ascendantLabels.Select(a => a.Label).Where(l => l.GetModel<TaskLabelLiteModel>().Type == null).ToHashSet();
             LabelByType = ascendantLabels
-                .Where(a => a.Label.GetModel<LabelLiteModel>().Type != null)
-                .AgGroupToDictionary(a => a.Label.GetModel<LabelLiteModel>().Type!, gr => gr.MaxBy(a => a.Route.GetLevel())!.Label);
+                .Where(a => a.Label.GetModel<TaskLabelLiteModel>().Type != null)
+                .AgGroupToDictionary(a => a.Label.GetModel<TaskLabelLiteModel>().Type!, gr => gr.MaxBy(a => a.Route.GetLevel())!.Label);
         }
     }
 
@@ -108,8 +110,8 @@ public static class BillingScriptLogic
     (user == null || rule.IfUserGroup == null || rule.IfUserGroup.RetrieveFromCache().Users.Contains(user)) &&
 
     //(rule.IfLabels.All(rl => taskAscendantLabels.Contains(rl))) &&
-    rule.IfLabels.Where(l => l.GetModel<LabelLiteModel>().Type == null).All(l => ancestorLabels.UntypedLabels.Contains(l)) &&
-    rule.IfLabels.Where(l => l.GetModel<LabelLiteModel>().Type != null).GroupBy(l => l.GetModel<LabelLiteModel>().Type!).All(gr => ancestorLabels.LabelByType.TryGetC(gr.Key) is { } l && gr.Contains(l)) &&
+    rule.IfLabels.Where(l => l.GetModel<TaskLabelLiteModel>().Type == null).All(l => ancestorLabels.UntypedLabels.Contains(l)) &&
+    rule.IfLabels.Where(l => l.GetModel<TaskLabelLiteModel>().Type != null).GroupBy(l => l.GetModel<TaskLabelLiteModel>().Type!).All(gr => ancestorLabels.LabelByType.TryGetC(gr.Key) is { } l && gr.Contains(l)) &&
 
     (rule.IfTask == null || (bool)task.Route.IsDescendantOf(rule.IfTaskRoute!.Value));
 
@@ -149,7 +151,7 @@ public static class BillingScriptLogic
         sb.Include<BillingRuleEntity>()
             .WithExpressionFrom((ProjectEntity p) => p.BillingRules())
             .WithExpressionFrom((BillableUserGroupEntity p) => p.BillingRules())
-            .WithExpressionFrom((LabelEntity p) => p.BillingRules())
+            .WithExpressionFrom((TaskLabelEntity p) => p.BillingRules())
             .WithExpressionFrom((TaskEntity p) => p.BillingRules())
             .WithExpressionFrom((OrderPositionEntity p) => p.BillingRules())
             .WithExpressionFrom((TaskEntity p) => p.MyApplicableRule())

@@ -124,7 +124,7 @@ public class ParticipantEmbedded : EmbeddedEntity
     public IDomainMember Member { get; set; }
 
     [ForceNullable]
-    public Lite<ProjectPositionEntity> Position { get; set; }
+    public Lite<MemberPositionEntity> Position { get; set; }
 
     [NotNullValidator]
     public ParticupantState? State { get; set; }

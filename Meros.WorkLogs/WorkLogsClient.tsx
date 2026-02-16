@@ -26,7 +26,7 @@ import {
   DomainWorkLogMixin
 } from './Meros.WorkLogs';
 import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
-import { LabelEntity, LabelKind, LabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
+import { TaskLabelEntity, TaskLabelKind, TaskLabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { ProjectEntity, MemberEntity, ProjectMessage, IDomainEntity } from '../Meros.Project/Meros.Project';
@@ -628,21 +628,21 @@ export namespace WorkLogsClient {
       isVisible: coc => {
         return (coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<IDomainEntity>>("Domain")) ?? coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain))) != null &&
           coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task)) != null &&
-          coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]")) != null;
+          coc.tryGetValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<TaskLabelEntity>>("[Billable]")) != null;
       },
       onClick: coc => {
         var project = coc.tryGetValueFromSearchControl(WorkLogEntity.token<Lite<IDomainEntity>>("Domain"))?.value ??
           coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity?.domain));
         var task = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task))!;
-        var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<LabelEntity>>("[Billable]"));
+        var currentBillable = coc.getValueFromSearchControl(WorkLogEntity.token(a => a.task.entity).expression<Lite<TaskLabelEntity>>("[Billable]"));
 
         return Finder.getResultTable({
-          queryName: LabelEntity,
+          queryName: TaskLabelEntity,
           filterOptions: [
-            { token: LabelEntity.token(l => l.entity.type!.kind), value: LabelKind.value("Billable") },
-            { token: LabelEntity.token(l => l.entity.domain), value: project },
+            { token: TaskLabelEntity.token(l => l.entity.type!.kind), value: TaskLabelKind.value("Billable") },
+            { token: TaskLabelEntity.token(l => l.entity.domain), value: project },
           ],
-          columnOptions: [{ token: LabelEntity.token(l => l.entity.color) }],
+          columnOptions: [{ token: TaskLabelEntity.token(l => l.entity.color) }],
           columnOptionsMode: "ReplaceAll",
           pagination: { mode: "All" }
         })
@@ -651,12 +651,12 @@ export namespace WorkLogsClient {
             if (table.rows.length == 0)
               throw new Error(TaskMessage.Project0HasNoLabelsWithTypeBillable.niceToString(getToString(project)));
 
-            var clear = newLite(LabelEntity, -1, " - none - ");
+            var clear = newLite(TaskLabelEntity, -1, " - none - ");
 
             var lites = table.rows.map(a => a.entity!);
             lites.push(clear);
 
-            return SelectorModal.chooseLite(LabelEntity, lites, {
+            return SelectorModal.chooseLite(TaskLabelEntity, lites, {
               title: TaskMessage.SelectNewBillableLabel.niceToString(),
               buttonDisplay: lite => {
 
@@ -964,14 +964,14 @@ export function CurrentBillableRule(p: { ctx: StyleContext, task: TaskEntity, us
 
   //Rule: ["Color:Orange"]
 
-  var parentLabelsWithoutType = Finder.useInDBList(p.task, TaskEntity.token(t => t.entity).expression<TaskEntity>("ParentTask").expression<Lite<LabelEntity>[]>("InheritedLabelsWithoutType").element(), [p.task, p.refreshCount])?.notNull();
-  var parentLabelsWithType = Finder.useInDBList(p.task, TaskEntity.token(t => t.entity).expression<TaskEntity>("ParentTask").expression<Lite<LabelEntity>[]>("InheritedLabelsWithType").element(), [p.task, p.refreshCount])?.notNull()
-    .groupBy(l => (l.model as LabelLiteModel).type!, a => a.id!.toString());
+  var parentLabelsWithoutType = Finder.useInDBList(p.task, TaskEntity.token(t => t.entity).expression<TaskEntity>("ParentTask").expression<Lite<TaskLabelEntity>[]>("InheritedLabelsWithoutType").element(), [p.task, p.refreshCount])?.notNull();
+  var parentLabelsWithType = Finder.useInDBList(p.task, TaskEntity.token(t => t.entity).expression<TaskEntity>("ParentTask").expression<Lite<TaskLabelEntity>[]>("InheritedLabelsWithType").element(), [p.task, p.refreshCount])?.notNull()
+    .groupBy(l => (l.model as TaskLabelLiteModel).type!, a => a.id!.toString());
 
   var labels = p.task.labels.map(mle => mle.element).map(a => toLite(a));
 
-  var currentLabelsWithoutType = labels.filter(l => (l.model as LabelLiteModel).type == null);
-  var currentLabelsWithType = labels.filter(l => (l.model as LabelLiteModel).type != null).groupBy(l => (l.model as LabelLiteModel).type!, a => a.id!.toString());
+  var currentLabelsWithoutType = labels.filter(l => (l.model as TaskLabelLiteModel).type == null);
+  var currentLabelsWithType = labels.filter(l => (l.model as TaskLabelLiteModel).type != null).groupBy(l => (l.model as TaskLabelLiteModel).type!, a => a.id!.toString());
 
   var labelsWithoutType = [...currentLabelsWithoutType, ...(parentLabelsWithoutType ?? [])].distinctBy(a => a.id!.toString());
   var labelsWithType = [...currentLabelsWithType, ...(parentLabelsWithType ?? [])].distinctBy(a => a.key.id!.toString()); //Get first the current then the inherited

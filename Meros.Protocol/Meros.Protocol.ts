@@ -115,7 +115,7 @@ export const ParticipantEmbedded: Type<ParticipantEmbedded> = new Type<Participa
 export interface ParticipantEmbedded extends Entities.EmbeddedEntity {
   Type: "ParticipantEmbedded";
   member: Project.IDomainMember;
-  position: Entities.Lite<Project.ProjectPositionEntity>;
+  position: Entities.Lite<Project.MemberPositionEntity>;
   state: ParticupantState | null;
 }
 

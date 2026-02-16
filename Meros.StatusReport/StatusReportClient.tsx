@@ -8,7 +8,7 @@ import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueri
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine, CheckboxLine, TypeContext } from '@framework/Lines';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, StatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
-import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity, MemberEntity, DomainParentEntity, AccessLevel, DomainRoleEntity } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, IDomainEntity, DomainRoleEntity } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -30,6 +30,8 @@ import { SearchControl } from '@framework/Search'
 import StatusReport from '../Meros.StatusReport/Templates/StatusReport'
 import OrderProject from '../Meros.Project/Orders/Templates/OrderProject'
 import { OrderProjectEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
+import { PortfolioEntity } from '../Meros.Project/Portfolio/Meros.Project.Portfolio'
+import { ProgramEntity } from '../Meros.Project/Program/Meros.Project.Program'
 
 export namespace StatusReportClient {  
   export let HasBilling: boolean;

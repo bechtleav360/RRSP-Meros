@@ -1,4 +1,6 @@
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Protocol;
 using Signum.Authorization;
 using Signum.Entities;
@@ -180,6 +182,7 @@ public static class RiskLogic
                     e.Date,
                     e.Title,
                     e.Status,
+                    e.Customer,
                     e.RiskOwner,
                     e.Probability,
                     e.Impact,

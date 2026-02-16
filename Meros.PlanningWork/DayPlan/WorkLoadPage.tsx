@@ -17,7 +17,7 @@ import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import "./DayPlan.css"
 import { SmallProfilePhoto } from '@extensions/Signum.Authorization/Templates/ProfilePhoto'
 import { HolidayCalendarEntity } from '@extensions/Signum.Scheduler/Signum.Scheduler'
-import { LabelEntity, LabelKind } from '../../Meros.Tasks/Meros.Tasks'
+import { TaskLabelEntity, TaskLabelKind } from '../../Meros.Tasks/Meros.Tasks'
 import { IDomainEntity,
 ProjectEntity, PlanningGroupEntity, UserProjectMixin, OrganizationalUnitEntity } from '../../Meros.Project/Meros.Project'
 import { UserWorkLogMixin } from '../../Meros.WorkLogs/Meros.WorkLogs'
@@ -359,7 +359,7 @@ export interface ProjectSprintInfo {
 export interface SprintInfo {
   sprintStart: string;
   sprintEnd: string;
-  label: Lite<LabelEntity>;
+  label: Lite<TaskLabelEntity>;
 }
 
 function clearAsNull(p: DayPlanEntity | undefined | null): DayPlanEntity | undefined | null {

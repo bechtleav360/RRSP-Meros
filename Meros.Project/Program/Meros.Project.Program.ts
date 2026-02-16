@@ -1,0 +1,33 @@
+//////////////////////////////////
+//Auto-generated. Do NOT modify!//
+//////////////////////////////////
+
+import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../Framework/Signum/React/Reflection'
+import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
+import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
+import * as Project from '../Meros.Project'
+import * as Portfolio from '../Portfolio/Meros.Project.Portfolio'
+import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+
+
+export const ProgramEntity: Type<ProgramEntity> = new Type<ProgramEntity>("Program");
+export interface ProgramEntity extends Entities.Entity, Project.IDomainEntity {
+  Type: "Program";
+  name: string;
+  manager: Entities.Lite<Authorization.UserEntity> | null;
+  state: Project.DomainState;
+  phase: Project.ProjectPhase | null;
+  plannedStartDate: string /*DateOnly*/ | null;
+  plannedEndDate: string /*DateOnly*/ | null;
+  portfolio: Entities.Lite<Portfolio.PortfolioEntity> | null;
+  averageDailyRate: number;
+}
+
+export namespace ProgramOperation {
+  export const Create : Operations.ConstructSymbol_Simple<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Create");
+  export const Archive : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Archive");
+  export const Reactivate : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Reactivate");
+  export const Save : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Delete");
+}
+

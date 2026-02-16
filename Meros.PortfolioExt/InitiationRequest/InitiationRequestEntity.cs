@@ -1,4 +1,6 @@
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Signum.Authorization;
 
 namespace Meros.PortfolioExt.InitiationRequest;
@@ -258,16 +260,16 @@ public enum DocumentSensitivity
 }
 
 
-public enum ProjectInitiationMessage
+public enum InitiationMessage
 {
-    [Description("Initial project title proposal.")]
-    ProjectTitlePlaceholder,
+    [Description("Initial {0} title proposal.")]
+    _0TitlePlaceholder,
     [Description("Any person (usually from the business community) can define a project request.")]
     InitiatorPlaceholder,
     [Description("Organisation/Unit requesting the project.")]
     OrganizationUnitPlaceholder,
-    [Description("The organisation funding and being the main beneficiary of the outputs of the project usually nominates a person as the owner of the project, namely the Project Owner (PO).")]
-    ProjectOwnerPlaceholder,
+    [Description("The organisation funding and being the main beneficiary of the outputs of the {0} usually nominates a person as the owner of the {0}, namely the {0} Owner (PO).")]
+    _0OwnerPlaceholder,
     [Description("Date that the Project Initiation Request is completed.")]
     DateOfRequestPlaceholder,
     [Description("The organisation, that will execute the project and will be accountable for the deliverables requested by the PO, will nominate a person to act as the supplier, namely the Solution Provider (SP). ")]
@@ -278,10 +280,10 @@ public enum ProjectInitiationMessage
     EstimatedEffortPlaceholder,
     [Description("Date that the project delivery is needed.")]
     TargetDeliveryDatePlaceholder,
-    [Description("Describe the reason why a project should be initiated. Think of the situation that the project will address in terms of responding to a business need, or providing an answer to a problem or taking advantage of an opportunity. The context of the project can be described by a combination of any of the above scenarios.")]
-    ContextSituationPlaceholder,
-    [Description("The legal basis, if any, for the Project Initiation Request. Provide the link to the organisation's Strategic goals. Can be in the form of a Directive coming from the organisation’s senior management")]
-    LegalBasisPlaceholder,
+    [Description("Describe the reason why a {0} should be initiated. Think of the situation that the {0} will address in terms of responding to a business need, or providing an answer to a problem or taking advantage of an opportunity. The context of the {0} can be described by a combination of any of the above scenarios.")]
+    ContextSituationPlaceholder0,
+    [Description("The legal basis, if any, for the {0} Initiation Request. Provide the link to the organisation's Strategic goals. Can be in the form of a Directive coming from the organisation’s senior management")]
+    LegalBasisPlaceholder0,
     [Description("Identify and describe at a high-level the main outcomes that can be expected from the project to be initiated. Think of outcomes as the result of change that the project will implement in the organisation – the future or desired state. It should be possible to link measurable benefits directly to the outcomes.")]
     OutcomesPlaceholder,
     [Description("Describe the impact that the current situation or/and the desired solution will have in terms of the internal perspective of the organisation (impact on processes, people, culture) and in terms of how the situation or/and solution may impact external stakeholders of the organisation. Keep this at a relatively high level.")]
@@ -302,31 +304,33 @@ public enum ProjectInitiationMessage
     PleaseProvideTheReasonForDecliningTheRequest,
 
     Basic,
-    [Description("Enter the basic project information according to the PMFlex methodology.")]
-    EnterTheBasicProjectInformationAccordingToThePMFlexMethodology,
+    [Description("Enter the basic {0} information according to the PMFlex methodology.")]
+    EnterTheBasic0InformationAccordingToThePMFlexMethodology,
 
     Context,
-    [Description("Describe the project-specific context and framework conditions.")]
-    DescribeTheProjectSpecificContextAndFrameworkConditions,
+    [Description("Describe the {0}-specific context and framework conditions.")]
+    DescribeThe0SpecificContextAndFrameworkConditions,
 
     ResscourceAndBudget,
-    [Description("Define the financial and human resources for the project.")]
-    DefineTheFinancialAndHumanResourcesForTheProject,
+    [Description("Define the financial and human resources for the {0}.")]
+    DefineTheFinancialAndHumanResourcesForThe0,
 
     CustomProperties,
     [Description("Complete the custom properties required by the parent program or portfolio.")]
     CompleteTheCustomPropertiesRequiredByTheParentProgramOrProtfolio,
 
     Connections,
-    [Description("Define the dependencies and connections to other projects or systems.")]
-    DefineTheDependenciesAndConnectionsToOtherProjectsOrSystems,
+    [Description("Define the dependencies and connections to other {0}s or systems.")]
+    DefineTheDependenciesAndConnectionsToOther0sOrSystems,
 
     Overview,
-    [Description("Review all entries and complete the PMFlex project documentation.")]
+    [Description("Review all entries and complete the PMFlex {0} documentation.")]
 
-    ReviewAllEntriesAndCompleteThePMFlexProjectDocumentation,
-    ProjectBasics,
-    DefineTheBasicPropertiesOfTheProject,
+    ReviewAllEntriesAndCompleteThePMFlex0Documentation,
+    [Description("{0} basics")]
+    _0Basics,
+    [Description("Define the basic properties of the {0}")]
+    DefineTheBasicPropertiesOfThe0,
     Responibilities,
     [Description("PMFlex roles and responsibilities")]
     PMFlexRolesAndResponsibilities,
@@ -350,6 +354,8 @@ public enum ProjectInitiationMessage
     PleaseSelectTheParentDomainToRevealTheCustomProperties,
     [Description("Is there any information you would like to share with the requester?")]  
     IsThereAnyInformationYouWouldLikeToShareWithTheRequester,
+    [Description("{0}title")]
+    _0TitleLabel,
 }
 
 public class InitiationRequestCustomPropertyEmbedded : EmbeddedEntity

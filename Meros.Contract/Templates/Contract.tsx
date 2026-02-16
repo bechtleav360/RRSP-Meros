@@ -118,7 +118,7 @@ export default function Contract(p: { ctx: TypeContext<ContractEntity> }): React
             <div className="col-sm-6">
               {(interval && ctx.value.terminationPeriod != null) && <span style={{ color: "orange", fontSize: "80%" }}>{getTerminationText()}</span>}
               <EntityStrip ctx={ctx.subCtx(a => a.personInCharge)} mandatory={mandatory} vertical  />
-              <EntityStrip ctx={ctx.subCtx(a => a.projects)} mandatory={mandatory} vertical  />
+              <EntityStrip ctx={ctx.subCtx(a => a.domains)} mandatory={mandatory} vertical />
               <AutoLine ctx={ctx.subCtx(a => a.sum)} mandatory={mandatory} format="currency" unit={currency}  />
               <AutoLine ctx={ctx.subCtx(a => a.invoiceURL)}  />
               <AutoLine ctx={ctx.subCtx(a => a.notificationOnStatusChange)}  />
