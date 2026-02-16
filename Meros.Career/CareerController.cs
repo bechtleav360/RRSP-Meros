@@ -120,67 +120,6 @@ public class CareerController : ControllerBase
         zipStream.Position = 0;
         return zipStream;
     }
-
-    [HttpPost("api/career/deleteAllRejectedSkills")]
-    public DeleteRejectedSkillsResponse DeleteAllRejectedSkills()
-    {
-
-        SkillPermission.ManageSkills.AssertAuthorized();
-
-        var rejectedSkills = Database.Query<SkillEntity>()
-            .Where(s => s.State == SkillState.Rejected)
-            .ToList();
-
-        var count = rejectedSkills.Count;
-
-        foreach (var skill in rejectedSkills)
-        {
-            // Use the same cleanup logic as the Delete operation
-            Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
-            Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
-            Database.MListQuery((ExperienceEntity cp) => cp.UsedSkills).Where(a => a.Element.Is(skill)).UnsafeDeleteMList();
-            Database.MListQuery((CertificateEntity ce) => ce.SkillLevels).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
-            Database.MListQuery((TrainingEntity te) => te.SkillLevels).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
-            Database.MListQuery((AgreementTargetEntity at) => at.SkillLevels).Where(a => a.Element.Skill.Is(skill)).UnsafeDeleteMList();
-            Database.Query<UserSkillEntity>().Where(a => a.Skill.Is(skill)).UnsafeDelete();
-            Database.Query<SkillEntity>().Where(se => se.Id == skill.Id).UnsafeDelete();
-        }
-
-        return new DeleteRejectedSkillsResponse { DeletedCount = count };
-    }
-
-    [HttpPost("api/career/rejectSelectedSkills")]
-    public RejectSelectedSkillsResponse RejectSelectedSkills([FromBody] int[] skillIds)
-    {
-        SkillPermission.ManageSkills.AssertAuthorized();
-
-        // Convert int[] to PrimaryKey list for queries
-        var pkIds = skillIds.Select(id => new PrimaryKey(id)).ToList();
-
-        // Get all skills that are NOT Draft (these will be unchanged)
-        var unchangedSkills = Database.Query<SkillEntity>()
-            .Where(s => pkIds.Contains(s.Id) && s.State != SkillState.Draft)
-            .Select(s => new UnchangedSkillInfo
-            {
-                Name = s.Name,
-                CurrentState = s.State.ToString()
-            })
-            .ToList();
-
-        // Update all Draft skills to Rejected
-        var rejectedCount = Database.Query<SkillEntity>()
-            .Where(s => pkIds.Contains(s.Id) && s.State == SkillState.Draft)
-            .UnsafeUpdate()
-            .Set(s => s.State, s => SkillState.Rejected)
-            .Execute();
-
-        return new RejectSelectedSkillsResponse
-        {
-            RejectedCount = rejectedCount,
-            UnchangedSkills = unchangedSkills
-        };
-    }
-
 }
 
 public class DeleteRejectedSkillsResponse

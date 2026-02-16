@@ -55,40 +55,6 @@ export namespace SkillClient {
       }
     })
 
-    Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
-      if (ctx.findOptions.queryKey != SkillEntity.typeName ||
-        !isPermissionAuthorized(SkillPermission.ManageSkills))
-        return undefined;
-
-      return {
-        button: (
-          <button
-            className="sf-query-button btn btn-warning"
-            type="button"
-            onClick={() => handleRejectSelectedSkillsFromButtonBar(ctx)}>
-            <FontAwesomeIcon icon="ban" /> Reject All Selected Skills
-          </button>
-        )
-      };
-    });
-
-    Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
-      if (ctx.findOptions.queryKey != SkillEntity.typeName ||
-        !isPermissionAuthorized(SkillPermission.ManageSkills))
-        return undefined;
-
-      return {
-        button: (
-          <button
-            className="sf-query-button btn btn-danger"
-            type="button"
-            onClick={() => handleDeleteAllRejectedSkillsFromButtonBar(ctx)}>
-            <FontAwesomeIcon icon="trash" /> Delete All Rejected Skills
-          </button>
-        )
-      };
-    });
-
     Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
     Navigator.addSettings(new EntitySettings(TrainingEntity, m => import('./Skills/Training'), { autocompleteConstructor: "name" }));
@@ -299,21 +265,7 @@ export namespace SkillClient {
     }));
   }
 
-  async function handleRejectSelectedSkillsFromButtonBar(ctx: any) {
-    const success = await rejectSelectedSkillsWithConfirmation(ctx);
-    if (success) {
-      await ctx.searchControl.dataChanged();
-      await ctx.searchControl.doSearch({ force: true });
-    }
-  }
 
-  async function handleDeleteAllRejectedSkillsFromButtonBar(ctx: any) {
-    const success = await deleteAllRejectedSkillsWithConfirmation();
-    if (success) {
-      await ctx.searchControl.dataChanged();
-      await ctx.searchControl.doSearch({ force: true });
-    }
-  }
 
   export function useGeneralSkills(): Lite<SkillEntity>[] | undefined {
     return Finder.useFetchLites({
@@ -399,115 +351,7 @@ export namespace SkillClient {
     //export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
     //  return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     //}
-
-    export function deleteAllRejectedSkills(): Promise<{ deletedCount: number }> {
-      return ajaxPost({ url: "/api/career/deleteAllRejectedSkills" }, {});
-    }
-
-    export function rejectSelectedSkills(skillIds: number[]): Promise<RejectSelectedSkillsResponse> {
-      return ajaxPost({ url: "/api/career/rejectSelectedSkills" }, skillIds);
-    }
   }
-
-  export interface RejectSelectedSkillsResponse {
-    rejectedCount: number;
-    unchangedSkills: Array<{ name: string; currentState: string }>;
-  }
-
-  export async function rejectSelectedSkillsWithConfirmation(ctx: any): Promise<boolean> {
-    const selectedEntities = ctx.searchControl.getSelectedEntities();
-
-    if (!selectedEntities || selectedEntities.length === 0) {
-      await MessageModal.show({
-        title: "No Skills Selected",
-        message: "Please select at least one skill to reject.",
-        buttons: "ok",
-        icon: "info",
-        style: "info"
-      });
-      return false;
-    }
-
-    const result = await MessageModal.show({
-      title: "Reject Selected Skills",
-      message: `Are you sure you want to reject ${selectedEntities.length} selected skill${selectedEntities.length !== 1 ? 's' : ''}? Only skills with status "Draft" will be changed to "Rejected". Skills with status "Accepted" will remain unchanged.`,
-      buttons: "yes_no",
-      icon: "warning",
-      style: "warning"
-    });
-
-    if (result !== "yes")
-      return false;
-
-    try {
-      const skillIds = selectedEntities.map((lite: Lite<Entity>) => lite.id as number);
-      const response = await API.rejectSelectedSkills(skillIds);
-
-      let message = `${response.rejectedCount} skill${response.rejectedCount !== 1 ? 's' : ''} rejected successfully.`;
-
-      if (response.unchangedSkills.length > 0) {
-        message += "\n\nThe following skills were not changed:";
-      }
-
-      await MessageModal.show({
-        title: "Operation Complete",
-        message: (
-          <div>
-            <p>{`${response.rejectedCount} skill${response.rejectedCount !== 1 ? 's' : ''} rejected successfully.`}</p>
-            {response.unchangedSkills.length > 0 && (
-              <>
-                <p className="mt-3"><strong>The following skills were not changed:</strong></p>
-                <ul>
-                  {response.unchangedSkills.map((skill, i) => (
-                    <li key={i}>
-                      <strong>{skill.name}</strong> - Current state: {skill.currentState}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        ),
-        buttons: "ok",
-        icon: response.unchangedSkills.length > 0 ? "info" : "success",
-        style: response.unchangedSkills.length > 0 ? "info" : "success"
-      });
-      return true;
-    } catch (e: any) {
-      MessageModal.showError(e);
-      return false;
-    }
-  }
-
-  export async function deleteAllRejectedSkillsWithConfirmation(): Promise<boolean> {
-    const result = await MessageModal.show({
-      title: "Delete All Rejected Skills",
-      message: "Are you sure you want to delete ALL rejected skills? This action cannot be undone.",
-      buttons: "yes_no",
-      icon: "warning",
-      style: "warning"
-    });
-
-    if (result !== "yes")
-      return false;
-
-    try {
-      const response = await API.deleteAllRejectedSkills();
-
-      await MessageModal.show({
-        title: "Success",
-        message: `${response.deletedCount} rejected skill${response.deletedCount !== 1 ? 's' : ''} deleted successfully.`,
-        buttons: "ok",
-        icon: "success",
-        style: "success"
-      });
-      return true;
-    } catch (e: any) {
-      MessageModal.showError(e);
-      return false;
-    }
-  }
-}
 
 
 
