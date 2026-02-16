@@ -103,10 +103,12 @@ export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): Reac
               message: DomainLabelMessage.SelectLabel.niceToString()
             });
 
-            await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.AssignLabel, label);
-            Operations.notifySuccess();
-            updateVersion();
-          }}>{EntityBaseController.getFindIcon()}</LinkButton>  
+            if (label) {
+              await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.AssignLabel, label);
+              Operations.notifySuccess();
+              updateVersion();
+            }
+          }}>{EntityBaseController.getFindIcon()}</LinkButton>
           }
         </div>
       }
