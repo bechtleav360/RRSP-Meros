@@ -162,7 +162,7 @@ public static class WorkLogLogic
 
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().WorkLogCommentMandatory).ForceIsAllowed = () => null;
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AlignNewWorklogsToSlotsOf15Mins);
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnArchivedTask);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Mixin<DomainWorkLogMixin>().TypicalOrderType);
 
         getWarningConfig = getDisplayWarningConfig;
@@ -630,8 +630,8 @@ public static class WorkLogLogic
                     if(tm.OnlyAllowedUsers && !tm.AllowedUsers.Contains(wl.User))
                         throw new InvalidOperationException(WorkLogMessage.OnlyAllowedUsersCanCreateWorkLogOnSelectedTask.NiceToString());
 
-                    if (task.State is not (TaskState.InProgress or TaskState.Open) && !((Entity)task.Domain.RetrieveFromCache()).Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnClosedTask)
-                        throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnClosedTask.NiceToString());
+                    if (task.State is (TaskState.ArchivedDone or TaskState.Rejected) && !((Entity)task.Domain.RetrieveFromCache()).Mixin<DomainWorkLogMixin>().AllowCreateWorkLogOnArchivedTask)
+                        throw new InvalidOperationException(WorkLogMessage.ProjectDoesNotAllowToCreateWorkLogOnArchivedTask.NiceToString());
 
                     if (tm.Budget != null)
                     {
