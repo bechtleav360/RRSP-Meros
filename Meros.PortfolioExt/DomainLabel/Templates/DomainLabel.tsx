@@ -10,11 +10,13 @@ import {
 import { Finder } from '@framework/Finder';
 import { DomainAssignedLabelOperation,
   DomainLabelEntity, 
+  DomainLabelLiteModel, 
   DomainLabelMessage } from '../Meros.PortfolioExt.DomainLabel';
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { Navigator } from '../../../../Framework/Signum/React/Navigator';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { EntityOperationContext } from '@framework/Operations';
+import { ProtocolModel } from '../../../Meros.Protocol/Meros.Protocol';
 
 export default function DomainLabel(p: { ctx: TypeContext<DomainLabelEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -58,7 +60,7 @@ export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): Reac
         <div id={id}>
           {labels && labels.map(l => {
             return (
-              <span key={l.id} className='me-2 d-inline-flex align-items-center' style={{ backgroundColor: l.model?.color ?? 'gray', maxWidth: '100%'}} >
+              <span key={l.id} className='me-2 d-inline-flex align-items-center' style={{ backgroundColor: (l.model as DomainLabelLiteModel)?.color ?? 'gray', maxWidth: '100%'}} >
                 <span
                   style={{
                     overflow: 'hidden',
