@@ -186,11 +186,11 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
                     }}>
                       <strong>{prj.name}</strong>
                     </LinkButton>
-                      <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase && ProjectPhase.niceToString(prj.phase)}</span>
                       <DomainLabels domain={prj.project} />
                       <div>
                         <div style={{ fontSize: '0.8rem' }}>
                           <span className='text-secondary'>{MyProjectsMessage.YourRole.niceToString()}: </span><strong>{getToString(prj.role)}</strong>
+                          <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase && ProjectPhase.niceToString(prj.phase)}</span>
                           <span className='mx-5' >•</span>
                           <span className='text-secondary'>{items} {MyProjectsMessage.Items.niceToString()}</span>
                           {needAttentions > 0 && <>

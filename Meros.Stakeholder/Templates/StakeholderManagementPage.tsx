@@ -15,6 +15,7 @@ import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project'
 import { StakeholderClient } from '../StakeholderClient';
 import { StakeholderMap, CellContext } from './StakeholderMap';
 import { Lite, parseLite } from '@framework/Signum.Entities';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
 
 export default function StakeholderManagementPage(): React.JSX.Element {
   const params = useParams() as { domainKey: string };

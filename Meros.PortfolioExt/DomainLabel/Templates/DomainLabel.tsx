@@ -56,16 +56,43 @@ export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): Reac
     <FormGroup label={DomainLabelEntity.nicePluralName()} ctx={p.ctx}>
     {id => 
         <div id={id}>
-          {labels && labels.map(l => <span key={l.id} className='me-2'>{Navigator.renderLite(l)}
-            {
-              removeEoc != null && removeEoc.canExecute == null && <LinkButton className="sf-line-button sf-remove" title={EntityControlMessage.Remove.niceToString()} onClick={async () => {
-                await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.RemoveLabel, l);
-                Operations.notifySuccess();
-                updateVersion();
-              }}>{EntityBaseController.getRemoveIcon()}</LinkButton>
-            }
-          </span>)
-          }
+          {labels && labels.map(l => {
+            return (
+              <span key={l.id} className='me-2 d-inline-flex align-items-center' style={{ backgroundColor: l.model?.color ?? 'gray', maxWidth: '100%'}} >
+                <span
+                  style={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    minWidth: 0,
+                    flex: 1
+                  }}
+                >
+                  {Navigator.renderLite(l)}
+                </span>
+                
+               {/*removeEoc != null && removeEoc.canExecute == null && (*/}
+                  <>
+                    <span style={{ 
+                      borderLeft: '1px solid var(--bs-secondary-bg)', 
+                    }}></span>
+                    <LinkButton 
+                      style={{ paddingLeft: '2px', color:'var(--bs-danger)' }} 
+                      className="sf-line-button sf-remove" 
+                      title={EntityControlMessage.Remove.niceToString()} 
+                      onClick={async () => {
+                        await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.RemoveLabel, l);
+                        Operations.notifySuccess();
+                        updateVersion();
+                      }}
+                    >
+                      {EntityBaseController.getRemoveIcon()}
+                    </LinkButton>
+                  </>
+                {/*)}*/}
+              </span>
+            );
+          })}
           {labels && assignEoc != null && assignEoc.canExecute == null && <LinkButton className="sf-line-button sf-find" title={EntityControlMessage.Find.niceToString()} onClick={async () => {
             const label = await Finder.find({
               queryName: DomainLabelEntity,
