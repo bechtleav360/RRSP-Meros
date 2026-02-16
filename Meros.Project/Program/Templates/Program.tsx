@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { TypeContext, AutoLine, EntityLine } from '@framework/Lines'
 import { Tabs } from 'react-bootstrap';
-import { ProgramEntity } from '../Meros.Project';
-import { DomainManager } from './Project';
+import { ProgramEntity } from '../Meros.Project.Program';
+import { DomainManager } from '../../Templates/Project';
 
 export default function Program(p: { ctx: TypeContext<ProgramEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });

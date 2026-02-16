@@ -7,9 +7,11 @@ import { Lite, SearchMessage, getToString } from '@framework/Signum.Entities';
 import { EntityOperationSettings, Operations } from '../../../Framework/Signum/React/Operations';
 import { DomainAssignedLabelByParentEntity, DomainAssignedLabelByParentOperation, DomainAssignedLabelEntity, DomainAssignedLabelOperation, DomainLabelEntity, DomainLabelLiteModel, DomainLabelMessage } from './Meros.PortfolioExt.DomainLabel';
 import { ProjectClient } from '../../Meros.Project/ProjectClient';
-import { IDomainEntity, PortfolioEntity, ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { Color } from '../../../Framework/Signum/React/Basics/Color';
 import { DashboardClient } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
+import { PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
 
 
 export namespace DomainLabelClient {

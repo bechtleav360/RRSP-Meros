@@ -11,7 +11,7 @@ import { newLite } from '@framework/Reflection';
 import { WordClient } from '@extensions/Signum.Word/WordClient'
 import { saveFile } from '@framework/Services';
 import { StakeholderEntity, StakeholderMessage, StakeholderModel } from '../Meros.Stakeholder';
-import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { StakeholderClient } from '../StakeholderClient';
 import { StakeholderMap, CellContext } from './StakeholderMap';
 import { Lite, parseLite } from '@framework/Signum.Entities';
@@ -28,7 +28,6 @@ export default function StakeholderManagementPage(): React.JSX.Element {
     m.domain = parseLite(params.domainKey) as Lite<IDomainEntity>;
     return m;
   }, [params.domainKey]);
-
   var wordTemplate = useAPI(() => model.domain && StakeholderClient.API.getContactListTemplate(model.domain.id!.toString()), [model.domain]);
 
   var stakeholders = useAPI(() => Finder.fetchEntities({
@@ -60,11 +59,17 @@ export default function StakeholderManagementPage(): React.JSX.Element {
               columnOptions: [
                 {token: StakeholderEntity.token(s => s.id) },
                 {token: StakeholderEntity.token(s => s.member) },
-                {token: StakeholderEntity.token(s => s.role) },
+                {
+                  token: StakeholderEntity.token(s => s.role),
+                  displayName: () =>
+                    ctx.value.domain?.EntityType === ProgramEntity.typeName ? ProgramEntity.niceName() + "-" + StakeholderEntity.nicePropertyName(s => s.role) :
+                      ctx.value.domain?.EntityType === ProjectEntity.typeName ? ProjectEntity.niceName() + "-" + StakeholderEntity.nicePropertyName(s => s.role) :
+                        StakeholderEntity.nicePropertyName(s => s.role)
+                },  
                 {token: StakeholderEntity.token(s => s.email) },
                 {token: StakeholderEntity.token(s => s.phone) },
-                { token: StakeholderEntity.token(s => s.degreeOfAffectedness) },
-                { token: StakeholderEntity.token(s => s.degreeOfInfluenceOrPower) },
+                {token: StakeholderEntity.token(s => s.degreeOfAffectedness) },
+                {token: StakeholderEntity.token(s => s.degreeOfInfluenceOrPower) },
                 {token: StakeholderEntity.token(s => s.behavioralStrategy) },
                 {token: StakeholderEntity.token(s => s.responsible) },
                 ],  

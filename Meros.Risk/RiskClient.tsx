@@ -10,13 +10,15 @@ import { ImportComponent } from '@framework/ImportComponent'
 import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, RiskType, RiskManagementEmbedded } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
-import { MissingMembersModel, PortfolioEntity, ProgramEntity, ProjectEntity } from '../Meros.Project/Meros.Project'
+import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { ProtocolPointTable } from '../Meros.Protocol/Templates/ProtocolPointTable'
 import { DashboardClient } from '@extensions/Signum.Dashboard/DashboardClient'
 import RisksCustomMessage, { ActiveRisksCounter } from './Templates/RisksCustomMessage'
 import { BigValueClient } from '../../Framework/Extensions/Signum.UserQueries/BigValueClient'
+import { PortfolioEntity } from '../Meros.Project/Portfolio/Meros.Project.Portfolio'
+import { ProgramEntity } from '../Meros.Project/Program/Meros.Project.Program'
 
 export namespace RiskClient {
   

@@ -1,4 +1,6 @@
+using Meros.PortfolioExt.InitiationRequest;
 using Meros.Project;
+using Meros.Project.Portfolio;
 using Meros.Tasks;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
@@ -117,6 +119,8 @@ public static class DomainLabelLogic
                 label.InDB().UnsafeDelete();
             },
         }.Register();
+
+        DomainRoleLogic.RegisterModuleName(typeof(DomainLabelLogic), () => typeof(DomainLabelEntity).NicePluralName());
 
         DomainRoleLogic.RegisterDomain<DomainAssignedLabelEntity>(l => l.Domain);
         DomainRoleLogic.RegisterDomain<DomainAssignedLabelByParentEntity>(l => l.Parent);

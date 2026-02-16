@@ -1,0 +1,106 @@
+using Meros.Project.Portfolio;
+using Signum.Authorization;
+using System.Collections.Frozen;
+
+namespace Meros.Project.Program;
+
+public static class ProgramLogic
+{
+    [AutoExpressionField]
+    public static IQueryable<ProgramEntity> ActivePrograms(this UserEntity e) =>
+        As.Expression(() => e.Domains().Where(d => d is ProgramEntity && d.State == DomainState.Active).Select(d => (ProgramEntity)d));
+
+
+
+    public static void Start(SchemaBuilder sb)
+    {
+        if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
+            return;
+
+        sb.Include<ProgramEntity>()
+            .WithExpressionTo(p => p.Projects())
+            .WithQuery(() => e => new
+            {
+                Entity = e,
+                e.Id,
+                e.Name,
+                e.Portfolio
+            });
+
+        ProgramGraph.Register();
+        QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), ProgramMessage.ActivePrograms);
+        
+        ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
+        ProjectLogic.RegisterRetrieveFromCache((Lite<ProgramEntity> p) => p.RetrieveFromCache());
+
+        DomainRoleLogic.RegisterModuleName(typeof(ProgramLogic), () => typeof(ProgramEntity).NicePluralName());
+        DomainRoleLogic.RegisterDomain<ProgramEntity>(p => p.ToLite(), compile: true, overridePr: PropertyRoute.Root(typeof(ProgramEntity)));
+        DomainRoleLogic.RegisterDomainByAutoParents<ProgramEntity>(prg => prg.ToLite(), compile: true);
+    }
+
+    static ResetLazy<FrozenDictionary<Lite<ProgramEntity>, ProgramEntity>> ProgramCache = null!;
+    public static ProgramEntity RetrieveFromCache(this Lite<ProgramEntity> program)
+    {
+        return ProgramCache.Value.GetOrThrow(program);
+    }
+
+}
+
+public class ProgramGraph : Graph<ProgramEntity, DomainState>
+{
+    public static void Register()
+    {
+        GetState = e => e.State;
+        new Construct(ProgramOperation.Create)
+        {
+            ToStates = { DomainState.Active },
+            Construct = (_) => new ProgramEntity
+            {
+                State = DomainState.Active
+            }
+        }.Register();
+
+        new Execute(ProgramOperation.Save)
+        {
+            FromStates = { DomainState.Active },
+            ToStates = { DomainState.Active },
+            CanBeNew = true,
+            CanBeModified = true,
+            Execute = (e, _) =>
+            {
+                if (e.IsNew)
+                    e.State = DomainState.Active;
+            },
+        }.Register();
+
+        new Execute(ProgramOperation.Archive)
+        {
+            FromStates = { DomainState.Active },
+            ToStates = { DomainState.Archived },
+            Execute = (p, args) => {
+                p.State = DomainState.Archived;
+                p.Save();
+            }
+        }.Register();
+
+        new Execute(ProgramOperation.Reactivate)
+        {
+            FromStates = { DomainState.Archived },
+            ToStates = { DomainState.Active },
+            Execute = (p, args) => {
+                p.State = DomainState.Active;
+                p.Save();
+            }
+        }.Register();
+
+        new Delete(ProgramOperation.Delete)
+        {
+            FromStates = { DomainState.Active, DomainState.Archived },
+            Delete = (e, _) =>
+            {
+                NotificationConfigLogic.DeleteAllConfigs(e.ToLite());
+                e.Delete();
+            },
+        }.Register();
+    }
+}

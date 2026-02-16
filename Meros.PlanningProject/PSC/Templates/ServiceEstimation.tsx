@@ -4,8 +4,9 @@ import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
 import { ServiceEstimationModel } from '../Meros.PlanningProject.PSC';
 import { DateTime } from 'luxon';
-import { ProgramEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
+import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { Lite } from '@framework/Signum.Entities';
+import { ProgramEntity } from '../../../Meros.Project/Program/Meros.Project.Program';
 
 export default function ServiceEstimation(p: { ctx: TypeContext<ServiceEstimationModel>; }): React.JSX.Element {
   const forceUpdate = useForceUpdate();

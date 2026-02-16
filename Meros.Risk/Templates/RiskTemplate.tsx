@@ -3,9 +3,10 @@ import { EntityLine, EntityCombo, TypeContext } from '@framework/Lines'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word';
 import { getToString } from '@framework/Signum.Entities';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import { PortfolioQuery, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { RiskTemplateEntity } from '../Meros.Risk';
 import { getQueryKey, getTypeInfos } from '@framework/Reflection';
+import { PortfolioQuery } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
 
 export default function ProjectRiskTemplate(p: { ctx: TypeContext<RiskTemplateEntity> }): React.JSX.Element {
   const ctx = p.ctx;
