@@ -58,8 +58,18 @@ export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): Reac
         <div id={id}>
           {labels && labels.map(l => {
             return (
-              <span key={l.id} className='me-2' style={{ backgroundColor: l.model?.color ?? 'gray', whiteSpace: 'nowrap' }} >
-                {Navigator.renderLite(l)}
+              <span key={l.id} className='me-2 d-inline-flex align-items-center' style={{ backgroundColor: l.model?.color ?? 'gray', maxWidth: '100%'}} >
+                <span
+                  style={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    minWidth: 0,
+                    flex: 1
+                  }}
+                >
+                  {Navigator.renderLite(l)}
+                </span>
                 
                {/*removeEoc != null && removeEoc.canExecute == null && (*/}
                   <>
