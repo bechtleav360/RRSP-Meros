@@ -156,18 +156,21 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
 
 
   function getDomainFindOptions(): FindOptions {
+
+    var anyMember = ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").any();
+
     return {
       queryName: PortfolioQuery.Domains,
       includeDefaultFilters: true,
       filterOptions: [
         { token: ProjectEntity.token(a => a.entity.state), value: DomainState.value("Active") },
-        { token: ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(a => a.dontShowInMyWorkDropDownMenu), value: false },
         {
           groupOperation: "And",
+          token: anyMember,
           filters: [
-            { token: ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").element().append(a => a.user), value: user, removeElementWarning: true },
-            { token: ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").element().append(a => a.deleted), value: false },
-            { token: ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").element().append(a => a.onlyForAccess), value: false },
+            { token: anyMember.append(a => a.user), value: user, removeElementWarning: true },
+            { token: anyMember.append(a => a.deleted), value: false },
+            { token: anyMember.append(a => a.onlyForAccess), value: false },
           ]
         }
       ],
