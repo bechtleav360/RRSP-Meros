@@ -16,7 +16,7 @@ import { DayPlanClient } from './DayPlanClient';
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { LinkButton } from '@framework/Basics/LinkButton';
-import { DomainState, IDomainEntity, MemberEntity, PortfolioQuery, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { DomainState, IDomainEntity, MemberEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { AbsenceTimeEntity, AbsenceTimeMessage, AbsenceTimeState } from '../Absence/Meros.PlanningWork.Absence';
 import { Navigator } from '@framework/Navigator';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient';
@@ -31,6 +31,7 @@ import AutoLineModal from '@framework/AutoLineModal';
 import { toNumberFormat } from '@framework/Reflection';
 import { OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import { getOrderPositionTypeToColor } from '../../Meros.WorkLogs/WorkLogsClient';
+import { PortfolioQuery } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
 
 interface SelectedDaysSummaryProps {
   selectedDates: Set<string>;
@@ -155,18 +156,21 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
 
 
   function getDomainFindOptions(): FindOptions {
+
+    var anyMember = ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").any();
+
     return {
       queryName: PortfolioQuery.Domains,
       includeDefaultFilters: true,
       filterOptions: [
         { token: ProjectEntity.token(a => a.entity.state), value: DomainState.value("Active") },
-        { token: ProjectEntity.token(a => a.entity).mixin(DomainTaskMixin).append(a => a.dontShowInMyWorkDropDownMenu), value: false },
         {
           groupOperation: "And",
+          token: anyMember,
           filters: [
-            { token: ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").element().append(a => a.user), value: user, removeElementWarning: true },
-            { token: ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").element().append(a => a.deleted), value: false },
-            { token: ProjectEntity.token(a => a.entity).expression<MemberEntity[]>("Members").element().append(a => a.onlyForAccess), value: false },
+            { token: anyMember.append(a => a.user), value: user, removeElementWarning: true },
+            { token: anyMember.append(a => a.deleted), value: false },
+            { token: anyMember.append(a => a.onlyForAccess), value: false },
           ]
         }
       ],

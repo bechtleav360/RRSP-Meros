@@ -103,7 +103,7 @@ export interface DomainWorkLogMixin extends Entities.MixinEntity {
   Type: "DomainWorkLogMixin";
   workLogCommentMandatory: boolean;
   alignNewWorklogsToSlotsOf15Mins: boolean;
-  allowCreateWorkLogOnClosedTask: boolean;
+  allowCreateWorkLogOnArchivedTask: boolean;
   typicalOrderType: Orders.OrderPositionType;
 }
 
@@ -342,7 +342,7 @@ export namespace WorkLogMessage {
   export const UnlockTheDay: MessageKey = new MessageKey("WorkLogMessage", "UnlockTheDay");
   export const Locked: MessageKey = new MessageKey("WorkLogMessage", "Locked");
   export const DayIsLockedAndApproved: MessageKey = new MessageKey("WorkLogMessage", "DayIsLockedAndApproved");
-  export const ProjectDoesNotAllowToCreateWorkLogOnClosedTask: MessageKey = new MessageKey("WorkLogMessage", "ProjectDoesNotAllowToCreateWorkLogOnClosedTask");
+  export const ProjectDoesNotAllowToCreateWorkLogOnArchivedTask: MessageKey = new MessageKey("WorkLogMessage", "ProjectDoesNotAllowToCreateWorkLogOnArchivedTask");
   export const OrderPositionBookableFromDoesntAllowToBookBefore0: MessageKey = new MessageKey("WorkLogMessage", "OrderPositionBookableFromDoesntAllowToBookBefore0");
   export const OrderPositionBookableToDoesntAllowToBookAfter0: MessageKey = new MessageKey("WorkLogMessage", "OrderPositionBookableToDoesntAllowToBookAfter0");
   export const WorkLogIsAssignedToBillableDocuments: MessageKey = new MessageKey("WorkLogMessage", "WorkLogIsAssignedToBillableDocuments");

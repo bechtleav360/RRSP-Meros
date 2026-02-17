@@ -1,5 +1,7 @@
 using Meros.PlanningProject.Base;
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Tasks;
 using Signum.Authorization;
 using Signum.Scheduler;
