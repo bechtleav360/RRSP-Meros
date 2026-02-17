@@ -33,7 +33,7 @@ export function DomainTask(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.El
 }
 
 
-export function DomainTaskOption(p: { ctx: TypeContext<IDomainEntity> }): React.JSX.Element {
+export function DomainTaskOption(p: { ctx: TypeContext<IDomainEntity>, extraCheckboxes?: React.ReactElement }): React.JSX.Element {
   var ctx = p.ctx;
   var taskMixin = getMixin(ctx.value, DomainTaskMixin);
 
@@ -48,6 +48,7 @@ export function DomainTaskOption(p: { ctx: TypeContext<IDomainEntity> }): React.
       <div className="col-sm-6 offset-sm-2">
         <CheckboxLine ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.trackTaskAssignedLogs)} inlineCheckbox="block" />
         <CheckboxLine ctx={ctx.subCtx(DomainTaskMixin).subCtx(p => p.dontShowInMyWorkDropDownMenu)} inlineCheckbox="block" />
+        {p.extraCheckboxes}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ using Signum.Authorization.Rules;
 using Signum.UserAssets;
 using Signum.Utilities;
 using System.Collections.Specialized;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
@@ -89,7 +90,9 @@ public class DomainRoleEntity : Entity, IUserAssetEntity
         MinimumUserRole = element.Attribute("MinimumUserRole")?.Let(a => ctx.ParseLite(a.Value, this, dr => dr.MinimumUserRole))!;
         Level = element.Attribute("Level")!.Value.ToEnum<DomainLevel>();
         OnlyFor = element.Attribute("OnlyFor")?.Let(a => ctx.ParseLite(a.Value, this, dr => dr.OnlyFor))!;
-        Types.Synchronize(element.Element("Types")?.Elements().ToList(), (t, x) =>
+        Types.Synchronize(element.Element("Types")?.Elements().ToList(),
+            getKey: t => t.EntityType,
+            getElementKey: x => ctx.GetTypeLite(x.Attribute("EntityType")!.Value), (t, x) =>
         {
             t.EntityType = ctx.GetTypeLite(x.Attribute("EntityType")!.Value);
             t.AccessLevel = x.Attribute("AccessLevel")!.Value.ToEnum<AccessLevel>();
@@ -105,10 +108,15 @@ public static class DomainRoleOperation
     public static readonly DeleteSymbol<DomainRoleEntity> Delete;
 }
 
-public class DomainRoleTypeEmbedded : EmbeddedEntity
+public class DomainRoleTypeEmbedded : EmbeddedEntity, IEquatable<DomainRoleTypeEmbedded>
 {
     public Lite<TypeEntity> EntityType { get; set; }
     public AccessLevel AccessLevel { get; set; }
+
+    public bool Equals(DomainRoleTypeEmbedded? other) => other != null && EntityType.Is(other.EntityType) && AccessLevel == other.AccessLevel;
+    public override bool Equals(object? obj) => Equals(obj as DomainRoleTypeEmbedded);
+
+    public override int GetHashCode() => EntityType.GetHashCode();
 }
 
 public interface IDomainMember : IEntity

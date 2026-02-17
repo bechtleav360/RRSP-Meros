@@ -71,6 +71,7 @@ public static class AbsenceTimeLogic
                 e.StartDate,
                 e.EndDate,
                 e.State,
+                e.Type,
             });
 
         AbsenceTimeGraph.Register();

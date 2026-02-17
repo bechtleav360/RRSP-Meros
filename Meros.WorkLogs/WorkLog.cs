@@ -217,7 +217,7 @@ public enum WorkLogMessage
     UnlockTheDay,
     Locked,
     DayIsLockedAndApproved,
-    ProjectDoesNotAllowToCreateWorkLogOnClosedTask,
+    ProjectDoesNotAllowToCreateWorkLogOnArchivedTask,
     [Description("Order position bookable from, doesn't allow to book before {0}")]
     OrderPositionBookableFromDoesntAllowToBookBefore0,
     [Description("Order position bookable to, doesn't allow to book after {0}")]
@@ -464,7 +464,7 @@ public class DomainWorkLogMixin : MixinEntity
     [Description("Align new WorkLogs to slots of 15 mins")]
     public bool AlignNewWorklogsToSlotsOf15Mins { get; set; }
 
-    public bool AllowCreateWorkLogOnClosedTask { get; set; }
+    public bool AllowCreateWorkLogOnArchivedTask { get; set; }
 
     public OrderPositionType TypicalOrderType { get; set; }
 }

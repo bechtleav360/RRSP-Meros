@@ -16,6 +16,7 @@ import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Proje
 import { Navigator } from '../../../../Framework/Signum/React/Navigator';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { EntityOperationContext } from '@framework/Operations';
+import { ProtocolModel } from '../../../Meros.Protocol/Meros.Protocol';
 
 export default function DomainLabel(p: { ctx: TypeContext<DomainLabelEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -104,12 +105,13 @@ export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): Reac
               message: DomainLabelMessage.SelectLabel.niceToString()
             });
 
-            if (label) {
-              await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.AssignLabel, label);
-              Operations.notifySuccess();
-              updateVersion();
-            }
-          }}>{EntityBaseController.getFindIcon()}</LinkButton>
+            if (label == null)
+              return;
+        
+            await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.AssignLabel, label);
+            Operations.notifySuccess();
+            updateVersion();
+          }}>{EntityBaseController.getFindIcon()}</LinkButton>  
           }
         </div>
       }
