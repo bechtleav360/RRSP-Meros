@@ -1,5 +1,6 @@
 using Meros.Project.Portfolio;
 using Signum.Authorization;
+using Signum.Dashboard;
 
 namespace Meros.Project.Program;
 
@@ -23,6 +24,8 @@ public class ProgramEntity : Entity, IDomainEntity
     public Lite<PortfolioEntity>? Portfolio { get; set; }
 
     public decimal AverageDailyRate { get; set; }
+    
+    public Lite<DashboardEntity>? DefaultDashboard { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -35,7 +38,6 @@ public class ProgramEntity : Entity, IDomainEntity
         return base.IsPropertyReadonly(pi);
     }
 }
-
 
 [AutoInit]
 public static class ProgramOperation

@@ -14,6 +14,7 @@ import { Constructor } from '../../../Framework/Signum/React/Constructor';
 import MessageModal from '../../../Framework/Signum/React/Modals/MessageModal';
 import { UserEntity } from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization';
 import { getTypeInfo } from '@framework/Reflection';
+import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard';
 
 export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -25,29 +26,8 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctxBasic.subCtx(p => p.name)} />
-          <div className="row">
-            <div className="col-sm-6">
-              <DomainManager ctx={ctxBasic.subCtx(p => p.manager)} domain={ctx.value} />        
-            </div>
-            <div className="col-sm-6">
-              <EnumLine ctx={ctxBasic.subCtx(a => a.classificationType)} readOnly extraButtons={c => [
-                ProjectClassificationEntity.tryTypeInfo() && 
-                  <button className='btn btn-sm btn-outline-secondary' type="button" disabled={ctx.readOnly ? true : undefined}
-                    onClick={async e => {
-                      e.preventDefault();
-                      await ProjectClassificationModal.show(toLite(ctx.value));
-                      var pack = await Navigator.API.fetchEntityPack(toLite(ctx.value));
-                      ctx.frame!.onReload(pack);
-                    }}>
-                    {ProjectClassificationEntity.niceName()}
-                  </button>
-              ]} />
-            </div>
-          </div>
-
         </div>
         <div className="col-sm-6">
-
           <div className="row">
             <div className="col-sm-6">
               <AutoLine ctx={ctxBasic.subCtx(p => p.state)} readOnly />
@@ -56,8 +36,6 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
               <AutoLine ctx={ctxBasic.subCtx(p => p.phase)} mandatory={ctx.value.state == 'Active' ? true : undefined} />
             </div>
           </div>
-
-
           <div className="row">
             <div className="col-sm-4">
               <AutoLine ctx={ctxBasic.subCtx(p => p.plannedStartDate)} />
@@ -71,6 +49,33 @@ export default function Project(p: { ctx: TypeContext<ProjectEntity> }): React.J
           </div>
         </div>
       </div>
+
+      <div className="row">
+        <div className="col-sm-3">
+          <DomainManager ctx={ctxBasic.subCtx(p => p.manager)} domain={ctx.value} />
+        </div>
+        <div className="col-sm-3">
+          <EnumLine ctx={ctxBasic.subCtx(a => a.classificationType)} readOnly extraButtons={c => [
+            ProjectClassificationEntity.tryTypeInfo() &&
+            <button className='btn btn-sm btn-outline-secondary' type="button" disabled={ctx.readOnly ? true : undefined}
+              onClick={async e => {
+                e.preventDefault();
+                await ProjectClassificationModal.show(toLite(ctx.value));
+                var pack = await Navigator.API.fetchEntityPack(toLite(ctx.value));
+                ctx.frame!.onReload(pack);
+              }}>
+              {ProjectClassificationEntity.niceName()}
+            </button>
+          ]} />
+        </div>
+        <div className="col-sm-6">
+          <EntityLine ctx={ctxBasic.subCtx(p => p.defaultDashboard)} findOptions={{
+            queryName: DashboardEntity,
+            filterOptions: [{ token: DashboardEntity.token(d => d.entityType!.entity!.cleanName), value: ctx.value.Type }]
+          }} />
+        </div>
+      </div>
+
 
       <Tabs id="appTabs" defaultActiveKey={getDefaultTab() ?? ProjectTab.value("Planning")} onSelect={(eventKey, e) => setDefaultTab(eventKey)} >
         {ProjectTab.values().filter(a => ProjectClient.hasProjectItems(a))

@@ -1,5 +1,6 @@
 using Meros.Project.Program;
 using Signum.Authorization;
+using Signum.Dashboard;
 
 namespace Meros.Project.Portfolio;
 
@@ -51,6 +52,8 @@ public class PortfolioEntity : Entity, IDomainEntity
 
     [Unit("€")]
     public decimal AverageDailyRate { get; set; }
+    
+    public Lite<DashboardEntity>? DefaultDashboard { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Type}: {Name}");

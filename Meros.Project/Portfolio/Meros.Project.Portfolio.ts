@@ -7,6 +7,7 @@ import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Dashboard from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
 
 
 export const DescriptiveItemEmbedded: Type<DescriptiveItemEmbedded> = new Type<DescriptiveItemEmbedded>("DescriptiveItemEmbedded");
@@ -67,6 +68,7 @@ export interface PortfolioEntity extends Entities.Entity, Project.IDomainEntity 
   communicationChannels: Entities.MList<DescriptiveItemEmbedded>;
   responsible: Entities.Lite<Authorization.UserEntity> | null;
   averageDailyRate: number;
+  defaultDashboard: Entities.Lite<Dashboard.DashboardEntity> | null;
 }
 
 export const PortfolioLiteModel: Type<PortfolioLiteModel> = new Type<PortfolioLiteModel>("PortfolioLiteModel");
