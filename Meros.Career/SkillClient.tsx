@@ -1,7 +1,7 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import {
-  CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation,
+  CareerPathEntity, CareerPathStepEntity, CareerSpecializationEntity, CertificateEntity, CertificateOperation,
   ExperienceEntity,
   SkillEntity, SkillLiteModel, SkillOperation, SkillPermission, SkillState,
   TrainingEntity, TrainingOperation,
@@ -105,7 +105,7 @@ export namespace SkillClient {
 
       var cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
 
-      var practice = CareerPathEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
+      var practice = CareerSpecializationEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
 
       return <SkillLevelUser
         refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
@@ -134,16 +134,13 @@ export namespace SkillClient {
 
       const cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
 
-      const practice = CareerPathEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
-
       return (
         <SkillLevelMaster
           refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
           step={ctx.row.entity as Lite<CareerPathStepEntity> | undefined}
           value={val}
           token={token}
-          skill={skill}
-          practice={practice ?? null} />
+          skill={skill} />
       );
     }, false);
 
@@ -265,36 +262,6 @@ export namespace SkillClient {
     }));
   }
 
-
-
-  export function useGeneralSkills(): Lite<SkillEntity>[] | undefined {
-    return Finder.useFetchLites({
-      queryName: SkillEntity,
-      filterOptions: [{
-        token: SkillEntity.token(a => a.entity.isGeneral),
-        value: true
-      }],
-      orderOptions: [{
-        token: SkillEntity.token(a => a.entity.order),
-        orderType: "Ascending",
-      }]
-    });
-  }
-
-  export function useGeneralSkillEntities(): SkillEntity[] | undefined {
-    return Finder.useFetchEntities({
-      queryName: SkillEntity,
-      filterOptions: [{
-        token: SkillEntity.token(a => a.entity.isGeneral),
-        value: true
-      }],
-      orderOptions: [{
-        token: SkillEntity.token(a => a.entity.order),
-        orderType: "Ascending",
-      }]
-    });
-  }
-
   export async function principalEvaluationModal(user: UserEntity): Promise<boolean> {
     const val = await MessageModal.show({
       style: "info",
@@ -352,6 +319,7 @@ export namespace SkillClient {
     //  return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     //}
   }
+}
 
 
 
@@ -414,8 +382,8 @@ function MissingSkills(p: {
             value: getMixin(p.user, UserCareerMixin)?.careerPaths.map(a => a.element.careerPath).notNull(),
           },
           {
-            token: UserSkillEntity.token(a => a.entity.skill.isGeneral),
-            value: true,
+            token: UserSkillEntity.token(a => a.entity.skill.group),
+            value: null,
           },
         ],
         pinned: {
@@ -469,3 +437,4 @@ export function Conflicts(p: { user: UserEntity, isAlignment: boolean, version?:
               val + " conflicts"}</LinkButton>
     } />;
 }
+

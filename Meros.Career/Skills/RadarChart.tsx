@@ -1,7 +1,7 @@
 
 import React from 'react';
 import * as d3 from 'd3';
-import { CareerPathStepEntity, SkillAlternativesGroupEntity, SkillEntity, SkillLiteModel, UserSkillEntity } from '../Meros.Career';
+import { CareerPathStepEntity, SkillEntity, SkillLiteModel, UserSkillEntity } from '../Meros.Career';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { getToString, Lite } from '@framework/Signum.Entities';
 import { getSkillName } from './SkillLevel';
@@ -22,8 +22,7 @@ export interface SkillValue {
 
 interface RadarChartProps {
   skills: {
-    skill: Lite<SkillEntity>,
-    ag: Lite<SkillAlternativesGroupEntity> | null
+    skill: Lite<SkillEntity>
   }[];
   data: UserSkillPack[];
   w?: number;                // Width of the circle
@@ -123,29 +122,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
           />
 
 
-          {p.skills.map((a, i) => ({ ...a, i })).filter(a => a.ag != null).groupBy(a => a.ag!).map((gr, j) => {
-
-            const startRad = angleSlice * gr.elements.min(a => a.i)! - Math.PI / 2;
-            const endRad = angleSlice * gr.elements.max(a => a.i)! - Math.PI / 2;
-            const r = radius * p.groupLineFactor;
-
-            const startX = r * Math.cos(startRad);
-            const startY = r * Math.sin(startRad);
-            const endX = r * Math.cos(endRad);
-            const endY = r * Math.sin(endRad);
-
-            const largeArcFlag = endRad - startRad <= Math.PI ? "0" : "1";
-
-            // Path description for the arc
-            const arcPath = `M ${startX} ${startY} A ${r} ${r} 0 ${largeArcFlag} 1 ${endX} ${endY}`;
-
-            return (
-              <path key={j} d={arcPath} stroke="#eee" fill="none" strokeWidth="4" >
-                <title>{getToString(gr.key)}</title>
-              </path>
-            )
-
-          })}
+          {/* Alternative group arcs removed - SkillAlternativesGroupEntity no longer exists */}
 
           {p.skills.map((d, i) => (
             <g key={`axis-${i}`} className="axis">

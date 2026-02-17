@@ -90,8 +90,9 @@ public class AgreementTargetEntity : Entity, ICanBeOrdered
 
 public class AgreementModel : ModelEntity
 {
-    public Lite<CareerPathEntity> CareerPath { get; set; }
-    public Lite<CareerPathStepEntity> Step { get; set; }
+    [ImplementedBy(typeof(CareerPathEntity), typeof(CareerSpecializationEntity))]
+    public Lite<ICareerPath> Career { get; set; }
+    public int Step { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillEntity> Skills { get; set; } = [];

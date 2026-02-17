@@ -1,9 +1,9 @@
 import React from "react";
-import { AutoLine, EntityBaseController, EntityCheckboxList, EntityCombo, EntityRepeater, FormGroup, TypeContext } from "@framework/Lines";
+import { AutoLine, EntityBaseController, EntityCheckboxList, EntityCombo, EntityRepeater, EnumLine, FormGroup, TypeContext } from "@framework/Lines";
 import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntity, AgreementTargetType } from "../Meros.Career.Agreement";
-import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
+import { getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { CareerPathEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, UserTrainingEntity, TrainingEntity } from "../../Meros.Career";
+import { CareerPathEntity, CareerSpecializationEntity, CertificateEntity, SalaryRangeEntity, SkillGroupEntity, SkillLevelEmbedded, SkillEntity, SkillLiteModel, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, UserTrainingEntity, TrainingEntity } from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
@@ -31,41 +31,35 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
   const [onlyBacklog, setOnlyBacklog] = React.useState(true);
 
   const model = React.useMemo(() => AgreementModel.New({
-    careerPath: mixin?.careerPaths.firstOrNull()?.element.careerPath ?? undefined,
+    career: mixin?.careerPaths.firstOrNull()?.element.specialization ?? mixin?.careerPaths.firstOrNull()?.element.careerPath ?? undefined,
     step: mixin?.careerPaths.firstOrNull()?.element.step ?? undefined,
   }), [user]);
 
   const [userVersion, updateUserVersion] = useVersion();
-  const careerPathSteps = Finder.useResultTableTyped(!model.careerPath ? null : {
-    queryName: CareerPathStepEntity,
-    filterOptions: [
-      { token: CareerPathStepEntity.token(a => a.careerPath), value: model.careerPath },
-    ],
-    orderOptions: [
-      { token: CareerPathStepEntity.token(a => a.step), orderType: "Ascending" },
-    ]
-  }, {
-    entity: CareerPathStepEntity.token(a => a.entity),
-    careerPath: CareerPathStepEntity.token(a => a.careerPath),
-    step: CareerPathStepEntity.token(a => a.step),
-  }, [model.careerPath]);
 
-  const generalSkills = SkillClient.useGeneralSkillEntities();
 
   const userSkills = useAPI(() => user == null ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: UserSkillEntity,
     filterOptions: [{ token: UserSkillEntity.token(us => us.user), value: user }]
   }), [user, userVersion], { avoidReset: true });
 
-  const practice = Finder.useInDB(model.careerPath, CareerPathEntity.token(a => a.relatedToPractice));
+  const practice = null; // relatedToPractice moved to CareerSpecializationEntity
 
-  const careerPathRange = Navigator.useFetchInState(model.step, { avoidReset: true });
-  const careerPath = Navigator.useFetchInState(model.careerPath, { avoidReset: true });
+  const career = Navigator.useFetchInState(model.career, { avoidReset: true });
+  const careerSpecialization = CareerSpecializationEntity.isInstance(career) ? career : undefined;
+  const careerPath = Navigator.useFetchInState(careerSpecialization?.careerPath) ?? (CareerPathEntity.isInstance(career) ? career : undefined);
 
-  const skillGroupMap = new Map([
-    ...(generalSkills?.map(a => [a.id!, AgreementMessage.GeneralSkills.niceToString()] as const) ?? []),
-    ...(careerPath?.specificSkills.map(a => [a.element.skill.id!, getToString(a.element.group)] as const) ?? []),
-  ]);
+  const careerPathSteps = Finder.useFetchEntities({
+    queryName: CareerPathStepEntity,
+    filterOptions: [
+      {
+        token: CareerPathStepEntity.token(a => a.career), 
+        operation: 'IsIn', 
+        value: [careerSpecialization, careerPath].notNull()
+      },
+      { token: CareerPathStepEntity.token(a => a.step), value: model.step },
+    ]
+  });
 
   const userSkillMap = userSkills?.toMap(s => s.skill.id!);
 
@@ -76,17 +70,18 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
     return us != null && us.skillLevel != null && us.skillLevel >= sle.level;
   }
 
-  const carrerPathSkills = [
-    ...(generalSkills?.map(s => toLite(s)) ?? []),
-    ...(careerPath?.specificSkills.map(a => a.element.skill) ?? []),
-  ];
+  const carrerPathSkills = 
+    [
+      ...careerSpecialization?.skills.map(a => a.element) ?? [],
+      ...careerPath?.skills.map(a => a.element) ?? []
+    ];
 
   const skillsInOrder = [
-    ...carrerPathSkills,
+    ...(carrerPathSkills ?? []),
     ...(userSkills?.map(a => toLite(a.skill)) ?? [])
   ].distinctBy(a => a.id);
 
-  const skillLevelsMap = careerPathRange?.skillLevels.toMap(a => a.element.skill.id!, a => a.element);
+  const skillLevelsMap = careerPathSteps?.flatMap(a=>a.skillLevels).toMap(a => a.element.skill.id!, a => a.element);
 
   const ctx = p.ctx?.subCtx({ formGroupStyle: 'Basic', readOnly: p.ctx.value.state == "Draft" ? undefined : true });
 
@@ -121,11 +116,11 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
     ctx.value.targets.push(newMListElement(newTarget));
   }
 
-  var cpe = model.careerPath && mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, model.careerPath));
+  var cpe = model.career && mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, model.career) || is(a.element.specialization, model.career));
 
 
   var currentStep = cpe && cpe.element.step;
-  var nextStep = cpe && careerPathSteps?.[careerPathSteps.findIndex(e => is(e.entity, currentStep)) + 1]?.entity;
+  var nextStep = currentStep && careerPathSteps?.firstOrNull(a => a.step == currentStep! + 1)?.step;
 
   return (
     <div>
@@ -134,13 +129,13 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
           <div style={{ visibility: ctx.readOnly ? "hidden" : undefined }}>
           <div className="row">
             <div className="col-sm-6">
-              <EntityCombo ctx={modelCtx.subCtx(m => m.careerPath)}
+              <EntityCombo ctx={modelCtx.subCtx(m => m.career)}
                 data={mixin?.careerPaths.map(a => a.element.careerPath) ?? []}
                 view
                 find
                 remove
                 onChange={() => {
-                  const selectedCarrerPath = modelCtx.value.careerPath;
+                  const selectedCarrerPath = modelCtx.value.career;
                   const userCarrerPath = selectedCarrerPath && mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, selectedCarrerPath));
 
                   modelCtx.value.step = userCarrerPath?.element.step ?? null!;
@@ -149,20 +144,19 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
                />
             </div>
             <div className="col-sm-6">
-              <EntityCombo ctx={modelCtx.subCtx(m => m.step)} onChange={forceUpdate}
-                data={careerPathSteps?.map(a => a.entity).map(lite => stepLite(lite)) ?? []}
-                toStringFromData
+              <EnumLine ctx={modelCtx.subCtx(m => m.step)} onChange={forceUpdate}
+                optionItems={careerPathSteps?.map(a => a.step).distinctBy().orderBy(a => a)}
               />
               <div className="row">
                 <div className="col-sm-6">
-                  {currentStep && user && <LinkButton title={AgreementMessage.Current.niceToString()} className={classes('salary-range', is(careerPathRange, currentStep) && 'disabled')}
+                  {currentStep && user && <LinkButton title={AgreementMessage.Current.niceToString()} className={classes('salary-range', model.step == currentStep && 'disabled')}
                     onClick={e => {
                       model.step = currentStep!;
                       forceUpdate();
                     }}>{AgreementMessage.Current.niceToString()}</LinkButton>}
                 </div>
                 <div className="col-sm-6 text-end">
-                  {nextStep && user && <LinkButton title={AgreementMessage.Next.niceToString()} className={classes('salary-range', is(careerPathRange, nextStep) && 'disabled')}
+                  {nextStep && user && <LinkButton title={AgreementMessage.Next.niceToString()} className={classes('salary-range', model.step == nextStep && 'disabled')}
                     onClick={e => {
                       model.step = nextStep!;
                       forceUpdate();
@@ -180,7 +174,9 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
             formGroupHtmlAttributes={{ className: "planning-skills" }}
             columnCount={1}
             data={skillsInOrder.filter(a => !onlyBacklog || skillLevelsMap == null || skillLevelsMap.get(a.id!) != null && !isDone(skillLevelsMap.get(a.id!)!))}
-            groupElementsBy={r => skillGroupMap.get(r.entity!.id!) ?? "Other Skills"}
+            groupElementsBy={r => (r.entity?.model as SkillLiteModel).group}
+            groupStringify={g => SkillGroupEntity.isLite(g) ? liteKey(g) : "NONE"}
+            renderGroupTitle={g => SkillGroupEntity.isLite(g) ? getToString(g) : " - No Group - "}
             onChange={forceUpdate}
             onRenderItem={s => {
               const skill = s.row.entity as Lite<SkillEntity>;

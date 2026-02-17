@@ -22,15 +22,20 @@ public static class CareerLogic
 
     [AutoExpressionField]
     public static IQueryable<CareerPathStepEntity> CareerPathSteps(this CareerPathEntity cp) =>
-        As.Expression(() => Database.Query<CareerPathStepEntity>().Where(a => a.CareerPath.Is(cp)));
+        As.Expression(() => Database.Query<CareerPathStepEntity>().Where(a => a.Career.Is(cp)));
 
     [AutoExpressionField]
     public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity skill) =>
-        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.SpecificSkills.Any(ss => ss.Skill.Is(skill))));
+        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.Skills.Any(s => s.Is(skill))));
+
+    [AutoExpressionField]
+    public static IQueryable<CareerSpecializationEntity> CareerSpecializations(this SkillEntity skill) =>
+    As.Expression(() => Database.Query<CareerSpecializationEntity>().Where(a => a.Skills.Any(s => s.Is(skill))));
 
 
     public static ResetLazy<FrozenDictionary<Lite<PracticeEntity>, PracticeEntity>> PracticeCache;
     public static ResetLazy<FrozenDictionary<Lite<CareerPathEntity>, CareerPathEntity>> CareerPathCache;
+    public static ResetLazy<FrozenDictionary<Lite<CareerSpecializationEntity>, CareerSpecializationEntity>> CareerSpecializationCache;
 
     public static Func<string?> GetEncryptedApplicationName;
     public static Action<string?> SetEncryptedApplicationName;
@@ -113,13 +118,13 @@ public static class CareerLogic
 
         sb.Include<CareerPathEntity>()
               .WithExpressionFrom((SkillEntity s) => s.CareerPaths())
-              .WithUniqueIndexMList(path => path.SpecificSkills, mle => new { mle.Parent, mle.Element.Skill })
+              .WithUniqueIndexMList(path => path.Skills, mle => new { mle.Parent, mle.Element })
               .WithSave(CareerPathOperation.Save, (e, args) =>
               {
                   e.Save();
 
                   Database.MListQuery((CareerPathStepEntity e) => e.SkillLevels)
-                  .Where(mle => mle.Parent.CareerPath.Is(e) && !mle.Element.Skill.IsGeneral && !mle.Parent.CareerPath.Entity.SpecificSkills.Select(ss => ss.Skill).Contains(mle.Element.Skill.ToLite()))
+                  .Where(mle => mle.Parent.Career.Is(e) && !((CareerPathEntity)mle.Parent.Career.Entity).Skills.Any(ss => ss.Is(mle.Element.Skill)))
                   .UnsafeDeleteMList();
               })
               .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathSteps().UnsafeDelete(); cp.Delete(); })
@@ -129,15 +134,34 @@ public static class CareerLogic
                   e.Id,
                   e.Name,
                   e.OrganizationalUnit,
-                  e.RelatedToPractice,
               });
 
+        sb.Include<CareerSpecializationEntity>()
+                  .WithExpressionFrom((SkillEntity s) => s.CareerSpecializations())
+                  .WithSave(CareerSpecializationOperation.Save, (e, args) =>
+                  {
+                      e.Save();
+
+                      Database.MListQuery((CareerPathStepEntity e) => e.SkillLevels)
+                      .Where(mle => mle.Parent.Career.Is(e) && !((CareerSpecializationEntity)mle.Parent.Career.Entity).Skills.Any(ss => ss.Is(mle.Element.Skill)))
+                      .UnsafeDeleteMList();
+                  })
+                  .WithDelete(CareerSpecializationOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Name,
+                      e.CareerPath
+                  });
+
         CareerPathCache = sb.GlobalLazy(() => Database.Query<CareerPathEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(CareerPathEntity)));
+        CareerSpecializationCache = sb.GlobalLazy(() => Database.Query<CareerSpecializationEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(CareerSpecializationEntity)));
         PracticeCache = sb.GlobalLazy(() => Database.Query<PracticeEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(PracticeEntity)));
 
         sb.Include<CareerPathStepEntity>()
-            .WithLiteModel(cs => new CareerPathStepLiteModel { CareerPath = cs.CareerPath, Step = cs.Step })
-            .WithUniqueIndex(a => new { a.Step, a.CareerPath })
+            .WithLiteModel(cs => new CareerPathStepLiteModel { CareerPath = cs.Career, Step = cs.Step })
+            .WithUniqueIndex(a => new { a.Step, a.Career })
             .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
             .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathSteps())
             .WithExpressionWithParameter(ExperienceMessage.Skill, qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()), (cp, sk) => cp.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level)
@@ -147,7 +171,7 @@ public static class CareerLogic
             {
                 Entity = e,
                 e.Id,
-                e.CareerPath,
+                e.Career,
                 e.Step,
             });
 
@@ -202,6 +226,8 @@ public static class CareerLogic
     }
 
     public static CareerPathEntity RetrieveFromCache(this Lite<CareerPathEntity> lite) => CareerPathCache.Value.GetOrThrow(lite);
+    public static CareerSpecializationEntity RetrieveFromCache(this Lite<CareerSpecializationEntity> lite) => CareerSpecializationCache.Value.GetOrThrow(lite);
+
     public static PracticeEntity RetrieveFromCache(this Lite<PracticeEntity> lite) => PracticeCache.Value.GetOrThrow(lite);
 }
 

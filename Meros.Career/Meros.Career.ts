@@ -20,11 +20,12 @@ export const CareerPathEmbedded: Type<CareerPathEmbedded> = new Type<CareerPathE
 export interface CareerPathEmbedded extends Entities.EmbeddedEntity {
   Type: "CareerPathEmbedded";
   careerPath: Entities.Lite<CareerPathEntity>;
-  step: Entities.Lite<CareerPathStepEntity> | null;
+  specialization: Entities.Lite<CareerSpecializationEntity> | null;
+  step: number | null;
 }
 
 export const CareerPathEntity: Type<CareerPathEntity> = new Type<CareerPathEntity>("CareerPath");
-export interface CareerPathEntity extends Entities.Entity {
+export interface CareerPathEntity extends Entities.Entity, ICareerPath {
   Type: "CareerPath";
   name: string;
   description: string | null;
@@ -32,8 +33,7 @@ export interface CareerPathEntity extends Entities.Entity {
   maxSalaryForDiagram: number;
   order: number;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity>;
-  relatedToPractice: Entities.Lite<PracticeEntity> | null;
-  specificSkills: Entities.MList<SkillWithGroupEmbedded>;
+  skills: Entities.MList<Entities.Lite<SkillEntity>>;
 }
 
 export const CareerPathMode: EnumType<CareerPathMode> = new EnumType<CareerPathMode>("CareerPathMode");
@@ -50,7 +50,7 @@ export namespace CareerPathOperation {
 export const CareerPathStepEntity: Type<CareerPathStepEntity> = new Type<CareerPathStepEntity>("CareerPathStep");
 export interface CareerPathStepEntity extends Entities.Entity {
   Type: "CareerPathStep";
-  careerPath: Entities.Lite<CareerPathEntity>;
+  career: Entities.Lite<ICareerPath>;
   step: number;
   skillLevels: Entities.MList<SkillLevelEmbedded>;
 }
@@ -58,13 +58,31 @@ export interface CareerPathStepEntity extends Entities.Entity {
 export const CareerPathStepLiteModel: Type<CareerPathStepLiteModel> = new Type<CareerPathStepLiteModel>("CareerPathStepLiteModel");
 export interface CareerPathStepLiteModel extends Entities.ModelEntity {
   Type: "CareerPathStepLiteModel";
-  careerPath: Entities.Lite<CareerPathEntity>;
+  careerPath: Entities.Lite<ICareerPath>;
   step: number;
 }
 
 export namespace CareerPathStepOperation {
   export const Save : Operations.ExecuteSymbol<CareerPathStepEntity> = registerSymbol("Operation", "CareerPathStepOperation.Save");
   export const Delete : Operations.DeleteSymbol<CareerPathStepEntity> = registerSymbol("Operation", "CareerPathStepOperation.Delete");
+}
+
+export const CareerSpecializationEntity: Type<CareerSpecializationEntity> = new Type<CareerSpecializationEntity>("CareerSpecialization");
+export interface CareerSpecializationEntity extends Entities.Entity, ICareerPath {
+  Type: "CareerSpecialization";
+  careerPath: Entities.Lite<CareerPathEntity>;
+  name: string;
+  description: string | null;
+  minSalaryForDiagram: number | null;
+  maxSalaryForDiagram: number | null;
+  order: number;
+  relatedToPractice: Entities.Lite<PracticeEntity> | null;
+  skills: Entities.MList<Entities.Lite<SkillEntity>>;
+}
+
+export namespace CareerSpecializationOperation {
+  export const Save : Operations.ExecuteSymbol<CareerSpecializationEntity> = registerSymbol("Operation", "CareerSpecializationOperation.Save");
+  export const Delete : Operations.DeleteSymbol<CareerSpecializationEntity> = registerSymbol("Operation", "CareerSpecializationOperation.Delete");
 }
 
 export const CertificateEntity: Type<CertificateEntity> = new Type<CertificateEntity>("Certificate");
@@ -134,6 +152,9 @@ export namespace ExperienceMessage {
 export namespace ExperienceOperation {
   export const Save : Operations.ExecuteSymbol<ExperienceEntity> = registerSymbol("Operation", "ExperienceOperation.Save");
   export const Delete : Operations.DeleteSymbol<ExperienceEntity> = registerSymbol("Operation", "ExperienceOperation.Delete");
+}
+
+export interface ICareerPath extends Entities.Entity {
 }
 
 export const OrganizationalUnitEntity: Type<OrganizationalUnitEntity> = new Type<OrganizationalUnitEntity>("OrganizationalUnit");
@@ -265,15 +286,9 @@ export namespace SalaryRangeOperation {
   export const Delete : Operations.DeleteSymbol<SalaryRangeEntity> = registerSymbol("Operation", "SalaryRangeOperation.Delete");
 }
 
-export const SkillAlternativesGroupEntity: Type<SkillAlternativesGroupEntity> = new Type<SkillAlternativesGroupEntity>("SkillAlternativesGroup");
-export interface SkillAlternativesGroupEntity extends Entities.Entity {
-  Type: "SkillAlternativesGroup";
-  name: string;
-}
-
-export namespace SkillAlternativesGroupOperation {
-  export const Save : Operations.ExecuteSymbol<SkillAlternativesGroupEntity> = registerSymbol("Operation", "SkillAlternativesGroupOperation.Save");
-  export const Delete : Operations.DeleteSymbol<SkillAlternativesGroupEntity> = registerSymbol("Operation", "SkillAlternativesGroupOperation.Delete");
+export namespace SkillCategoryOperation {
+  export const Save : Operations.ExecuteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillCategoryOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillCategoryOperation.Delete");
 }
 
 export namespace SkillCertificateFileType {
@@ -284,11 +299,11 @@ export const SkillEntity: Type<SkillEntity> = new Type<SkillEntity>("Skill");
 export interface SkillEntity extends Entities.Entity {
   Type: "Skill";
   name: string;
-  isGeneral: boolean;
   order: number;
   numLevels: number;
   description: string | null;
   state: SkillState;
+  group: Entities.Lite<SkillGroupEntity> | null;
   levelDescriptions: Entities.MList<SkillLevelDescriptionEmbedded>;
 }
 
@@ -303,11 +318,21 @@ export const SkillGroupEntity: Type<SkillGroupEntity> = new Type<SkillGroupEntit
 export interface SkillGroupEntity extends Entities.Entity {
   Type: "SkillGroup";
   name: string;
+  topic: Entities.Lite<SkillTopicEntity>;
 }
 
-export namespace SkillGroupOperation {
-  export const Save : Operations.ExecuteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillGroupOperation.Save");
-  export const Delete : Operations.DeleteSymbol<SkillGroupEntity> = registerSymbol("Operation", "SkillGroupOperation.Delete");
+export const SkillGroupLiteModel: Type<SkillGroupLiteModel> = new Type<SkillGroupLiteModel>("SkillGroupLiteModel");
+export interface SkillGroupLiteModel extends Entities.ModelEntity {
+  Type: "SkillGroupLiteModel";
+  name: string;
+  topic: Entities.Lite<SkillTopicEntity>;
+}
+
+export const SkillInSpecializationEmbedded: Type<SkillInSpecializationEmbedded> = new Type<SkillInSpecializationEmbedded>("SkillInSpecializationEmbedded");
+export interface SkillInSpecializationEmbedded extends Entities.EmbeddedEntity {
+  Type: "SkillInSpecializationEmbedded";
+  skill: Entities.Lite<SkillEntity>;
+  specialization: Entities.Lite<CareerSpecializationEntity> | null;
 }
 
 export const SkillInterest: EnumType<SkillInterest> = new EnumType<SkillInterest>("SkillInterest");
@@ -320,7 +345,6 @@ export interface SkillLevelDescriptionEmbedded extends Entities.EmbeddedEntity {
   Type: "SkillLevelDescriptionEmbedded";
   level: number;
   description: string | null;
-  practice: Entities.Lite<PracticeEntity> | null;
 }
 
 export const SkillLevelEmbedded: Type<SkillLevelEmbedded> = new Type<SkillLevelEmbedded>("SkillLevelEmbedded");
@@ -334,7 +358,7 @@ export const SkillLiteModel: Type<SkillLiteModel> = new Type<SkillLiteModel>("Sk
 export interface SkillLiteModel extends Entities.ModelEntity {
   Type: "SkillLiteModel";
   name: string;
-  isGeneral: boolean;
+  group: Entities.Lite<SkillGroupEntity> | null;
   numLevels: number;
   state: SkillState;
 }
@@ -347,7 +371,6 @@ export interface SkillMatrixModel extends Entities.ModelEntity {
   user: Entities.Lite<Authorization.UserEntity> | null;
   onlyActiveUsers: boolean;
   skills: Entities.MList<Entities.Lite<SkillEntity>>;
-  includeGeneralSkills: boolean;
 }
 
 export namespace SkillOperation {
@@ -355,6 +378,7 @@ export namespace SkillOperation {
   export const Accept : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Accept");
   export const Reject : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Reject");
   export const Rollback : Operations.ExecuteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Rollback");
+  export const DeleteWithConnections : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.DeleteWithConnections");
   export const Delete : Operations.DeleteSymbol<SkillEntity> = registerSymbol("Operation", "SkillOperation.Delete");
 }
 
@@ -368,12 +392,15 @@ export type SkillState =
   "Accepted" |
   "Rejected";
 
-export const SkillWithGroupEmbedded: Type<SkillWithGroupEmbedded> = new Type<SkillWithGroupEmbedded>("SkillWithGroupEmbedded");
-export interface SkillWithGroupEmbedded extends Entities.EmbeddedEntity {
-  Type: "SkillWithGroupEmbedded";
-  skill: Entities.Lite<SkillEntity>;
-  group: Entities.Lite<SkillGroupEntity>;
-  alternativeGroup: Entities.Lite<SkillAlternativesGroupEntity> | null;
+export const SkillTopicEntity: Type<SkillTopicEntity> = new Type<SkillTopicEntity>("SkillTopic");
+export interface SkillTopicEntity extends Entities.Entity {
+  Type: "SkillTopic";
+  name: string;
+}
+
+export namespace SkillTopicOperation {
+  export const Save : Operations.ExecuteSymbol<SkillTopicEntity> = registerSymbol("Operation", "SkillTopicOperation.Save");
+  export const Delete : Operations.DeleteSymbol<SkillTopicEntity> = registerSymbol("Operation", "SkillTopicOperation.Delete");
 }
 
 export const TrainingEntity: Type<TrainingEntity> = new Type<TrainingEntity>("Training");

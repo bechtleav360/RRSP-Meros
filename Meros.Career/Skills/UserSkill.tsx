@@ -20,7 +20,6 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): React.JSX.Element {
 
   const userInfo = Finder.useInDBMany(p.ctx.value.user, {
-    practice: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(uc => uc.practice),
     skillEvaluationStatus: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(uc => uc.skillEvaluationStatus),
   });
 
@@ -48,19 +47,19 @@ export default function UserSkill(p: { ctx: TypeContext<UserSkillEntity> }): Rea
       {userInfo && ctx.value.skill &&
         <div className="row">
           <div className="col-sm-4 centered-cell">
-            <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill} practice={userInfo?.practice ?? null}
+            <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromTalent)} skill={ctx.value.skill}
               onChange={() => { ctx.value.talentAnswered = true; forceUpdate(); }}
               labelIcon={<FontAwesomeIcon icon="check" style={{ visibility: ctx.value.talentAnswered ? undefined : "hidden" }} className="me-2" color="green" title={UserSkillEntity.nicePropertyName(a => a.talentAnswered)} />}
             />
           </div>
           <div className="col-sm-4 centered-cell">
             {userInfo.skillEvaluationStatus == "Idle" ?
-              <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skill={ctx.value.skill} strong practice={userInfo?.practice ?? null} /> :
-              <SkillLevelLineChecked ctx={ctx.subCtx(s => s.newSkillLevel)} oldValue={ctx.value.skillLevel} skill={ctx.value.skill} practice={userInfo?.practice ?? null} />
+              <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevel)} skill={ctx.value.skill} strong /> :
+              <SkillLevelLineChecked ctx={ctx.subCtx(s => s.newSkillLevel)} oldValue={ctx.value.skillLevel} skill={ctx.value.skill} />
             }
           </div>
           <div className="col-sm-4 centered-cell">
-            <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill} practice={userInfo?.practice ?? null}
+            <SkillLevelLine ctx={ctx.subCtx(s => s.skillLevelFromPrincipal)} skill={ctx.value.skill}
               onChange={() => { ctx.value.principalAnswered = true; forceUpdate(); }}
               labelIcon={<FontAwesomeIcon icon="check" style={{ visibility: ctx.value.principalAnswered ? undefined : "hidden" }} className="me-2" color="green" title={UserSkillEntity.nicePropertyName(a => a.principalAnswered)} />} />
           </div>

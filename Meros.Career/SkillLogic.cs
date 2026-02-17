@@ -53,6 +53,11 @@ public static class SkillLogic
     public static IQueryable<ExperienceEntity> Experiences(this UserSkillEntity u) =>
         As.Expression(() => Database.Query<ExperienceEntity>().Where(a => a.User.Is(u.User) && a.UsedSkills.Contains(u.Skill)));
 
+
+    [AutoExpressionField]
+    public static IQueryable<SkillEntity> Skills(this CareerPathEmbedded e) =>
+        As.Expression(() => Database.Query<SkillEntity>().Where(s => e.CareerPath.Entity.Skills.Contains(s.ToLite()) || e.Specialization != null  && e.Specialization.Entity.Skills.Contains(s.ToLite())));
+
     [AutoExpressionField]
     public static bool IsLevelSet(this UserSkillEntity u) => As.Expression(() => u.SkillLevel != null);
 
@@ -64,36 +69,40 @@ public static class SkillLogic
             return;
 
         sb.Include<SkillGroupEntity>()
-            .WithSave(SkillGroupOperation.Save)
-            .WithDelete(SkillGroupOperation.Delete)
+            .WithSave(SkillCategoryOperation.Save)
+            .WithDelete(SkillCategoryOperation.Delete)
+            .WithLiteModel(sk => new SkillGroupLiteModel
+            {
+                Name = sk.Name,
+                Topic = sk.Topic,
+            })
             .WithQuery(() => e => new
             {
                 Entity = e,
                 e.Id,
                 e.Name,
-                // e.Parent, // TODO: Enable again when needed
+                e.Topic, // TODO: Enable again when needed
             });
+
+        sb.Include<SkillTopicEntity>()
+                  .WithSave(SkillTopicOperation.Save)
+                  .WithDelete(SkillTopicOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Name
+                  });
 
         PermissionLogic.RegisterTypes(typeof(SkillPermission));
 
-        sb.Include<SkillAlternativesGroupEntity>()
-            .WithSave(SkillAlternativesGroupOperation.Save)
-            .WithDelete(SkillAlternativesGroupOperation.Delete)
-            .WithQuery(() => e => new
-            {
-                Entity = e,
-                e.Id,
-                e.Name,
-            });
-
         sb.Include<SkillEntity>()
             .WithUniqueIndex(s => new { s.Name })
-            .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level, mle.Element.Practice })
-            .WithLiteModel(sk => new SkillLiteModel
+            .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level })
+            .WithLiteModel(sk => new SkillLiteModel 
             {
                 Name = sk.Name,
-                IsGeneral = sk.IsGeneral,
-                NumLevels = sk.NumLevels,
+                Group = sk.Group,
                 State = sk.State,
             })
             .WithQuery(() => e => new
@@ -102,7 +111,6 @@ public static class SkillLogic
                 e.Id,
                 e.Name,
                 e.Description,
-                e.IsGeneral,
                 e.NumLevels,
                 e.State,
                 // e.ParentSkillGroup // TODO: Enable again when needed
@@ -434,11 +442,12 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
             },
         }.Register();
 
-        new Graph<SkillEntity>.Delete(SkillOperation.Delete)
+        new Graph<SkillEntity>.Delete(SkillOperation.DeleteWithConnections)
         {
             Delete = (s, _) =>
             {
-                Database.MListQuery((CareerPathEntity cp) => cp.SpecificSkills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((CareerPathEntity cp) => cp.Skills).Where(a => a.Element.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((CareerSpecializationEntity cp) => cp.Skills).Where(a => a.Element.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((ExperienceEntity cp) => cp.UsedSkills).Where(a => a.Element.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((CertificateEntity ce) => ce.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
@@ -446,8 +455,16 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
                 Database.MListQuery((AgreementTargetEntity at) => at.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                 Database.Query<UserSkillEntity>().Where(a => a.Skill.Is(s)).UnsafeDelete();
                 Database.Query<SkillEntity>().Where(se => se.Id == s.Id).UnsafeDelete();
-                //UserSkills, Trainings and Certificates should be removed manually
-                // s.Delete();
+                ////UserSkills, Trainings and Certificates should be removed manually
+                s.Delete();
+            },
+        }.Register();
+
+        new Graph<SkillEntity>.Delete(SkillOperation.Delete)
+        {
+            Delete = (s, _) =>
+            {
+                s.Delete();
             },
         }.Register();
     }
@@ -516,8 +533,7 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
             {
                 using (AuthLogic.Disable())
                 {
-                    var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
-                    user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite()));
+                    var mandatorySkills = user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.Skills());
 
                     var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.TalentAnswered)).ToList();
                     if (missingSkills.Any())
@@ -539,9 +555,8 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
             ToStates = { SkillEvaluationStatus.Alignment },
             Execute = (user, _) =>
             {
-                var mandatorySkills = Database.Query<SkillEntity>().Where(a => a.IsGeneral ||
-                    user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.CareerPath.Entity.SpecificSkills).Select(ss => ss.Skill).Contains(a.ToLite())
-                );
+                var mandatorySkills = user.InDB().SelectMany(u => u.Mixin<UserCareerMixin>().CareerPaths).SelectMany(a => a.Skills()).Distinct().ToList();
+
                 var missingSkills = mandatorySkills.Where(s => !Database.Query<UserSkillEntity>().Any(a => a.User.Is(user) && a.Skill.Is(s) && a.PrincipalAnswered)).ToList();
                 if (missingSkills.Any())
                     throw new MissingSkillsException("There are some skills not yet evaluated by principal:\n" + missingSkills.ToString(a => "* " + a.Name, "\n"));
@@ -608,111 +623,4 @@ public class UserEvaluatonGraph : Graph<UserEntity, SkillEvaluationStatus>
 public class MissingSkillsException : Exception
 {
     public MissingSkillsException(string message) : base(message) { }
-}
-
-public static class SkillMarkdownImporter
-{
-    public static SkillEntity ParseMarkdownContent(string markdown, string defaultName)
-    {
-        var skill = new SkillEntity
-        {
-            Name = defaultName,
-            IsGeneral = false,
-            State = SkillState.Draft,
-            LevelDescriptions = new MList<SkillLevelDescriptionEmbedded>()
-        };
-
-        var lines = markdown.Split('\n');
-        bool isDescription = false;
-        int currentLevel = 0;
-        var skillDescriptionBuilder = new System.Text.StringBuilder();
-        var skillLevelDescriptionBuilder = new System.Text.StringBuilder();
-
-        foreach (var line in lines)
-        {
-            var trimmedLine = line.Trim();
-
-            // Parse Metadaten
-            if (trimmedLine.StartsWith("# "))
-            {
-                skill.Name = trimmedLine.Substring(2).Trim();
-                continue;
-            }
-
-            const string statusPrefix = "status:";
-            // Parse Status
-            if (trimmedLine.StartsWith(statusPrefix))
-            {
-                var statusStr = trimmedLine.Substring(statusPrefix.Length).Trim();
-                skill.State = ParseSkillState(statusStr);
-                isDescription = true;
-                continue;
-            }
-
-            // Parse description section
-            if (trimmedLine.Equals("## Skill Levels", StringComparison.OrdinalIgnoreCase))
-            {
-                isDescription = false;
-                skillLevelDescriptionBuilder.Clear();
-                continue;
-            }
-
-            // Parse level sections (e.g., "### Level 1" or "### 1")
-            var levelMatch = Regex.Match(trimmedLine, @"^###\s+(?:Level\s)?(\d+)", RegexOptions.IgnoreCase);
-
-            if (levelMatch.Success)
-            {
-                // Save previous level description before starting new one
-                if (currentLevel > 0 && skillLevelDescriptionBuilder.Length > 0)
-                {
-                    skill.LevelDescriptions.Add(new SkillLevelDescriptionEmbedded
-                    {
-                        Level = currentLevel,
-                        Description = skillLevelDescriptionBuilder.ToString().Trim()
-                    });
-                    skillLevelDescriptionBuilder.Clear();
-                }
-                currentLevel = int.Parse(levelMatch.Groups[1].Value);
-                continue; // Skip to next line
-            }
-
-            if (string.IsNullOrWhiteSpace(trimmedLine))
-                continue; // Skip empty lines
-
-            // Collect content
-            if (isDescription)
-            {
-                skillDescriptionBuilder.AppendLine(trimmedLine);
-            }
-            else
-            {
-                skillLevelDescriptionBuilder.AppendLine(trimmedLine);
-            }
-        }
-
-        // save last level description
-        if (currentLevel > 0 && skillLevelDescriptionBuilder.Length > 0)
-        {
-            skill.LevelDescriptions.Add(new SkillLevelDescriptionEmbedded
-            {
-                Level = currentLevel,
-                Description = skillLevelDescriptionBuilder.ToString().Trim()
-            });
-        }
-
-        skill.Description = skillDescriptionBuilder.ToString().Trim();
-        skill.NumLevels = skill.LevelDescriptions.Count;
-
-        return skill;
-    }
-
-    private static SkillState ParseSkillState(string statusStr)
-    {
-        return statusStr.ToLower() switch
-        {
-            "described" => SkillState.Accepted,
-            "draft" => SkillState.Draft,
-            _ => SkillState.Draft
-        };
-    }
 }

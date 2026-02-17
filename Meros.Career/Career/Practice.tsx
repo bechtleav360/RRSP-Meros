@@ -42,19 +42,14 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React
                 <SearchControl showTitle="display-7" ctx={ctx} findOptions={{
                     queryName: CareerPathEntity,
                     filterOptions: [{
-                        token: CareerPathEntity.token(a => a.relatedToPractice),
-                        value: ctx.value,
-                    },
-                    {
                         token: CareerPathEntity.token(a => a.organizationalUnit),
                         value: ctx.value.organizationalUnit,
-                    }
-                    ],
+                    }],
                     columnOptionsMode: "ReplaceAll",
                     columnOptions: [
                         { token: CareerPathEntity.token(a => a.id), },
                         { token: CareerPathEntity.token(a => a.name), },
-                        { token: CareerPathEntity.token(a => a.entity.specificSkills).separatedByComma().append(a => a.skill), },
+                        { token: CareerPathEntity.token(a => a.entity.skills).separatedByComma(), },
                     ],
                 }} />
             </div>}

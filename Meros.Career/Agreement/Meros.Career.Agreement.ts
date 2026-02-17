@@ -55,8 +55,8 @@ export namespace AgreementMessage {
 export const AgreementModel: Type<AgreementModel> = new Type<AgreementModel>("AgreementModel");
 export interface AgreementModel extends Entities.ModelEntity {
   Type: "AgreementModel";
-  careerPath: Entities.Lite<Career.CareerPathEntity>;
-  step: Entities.Lite<Career.CareerPathStepEntity>;
+  career: Entities.Lite<Career.ICareerPath>;
+  step: number;
   skills: Entities.MList<Career.SkillEntity>;
 }
 
