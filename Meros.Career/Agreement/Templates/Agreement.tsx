@@ -4,7 +4,7 @@ import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntit
 import { getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import {
-  CareerPathEntity, CareerSpecializationEntity, CertificateEntity, SalaryRangeEntity, SkillGroupEntity, SkillLevelEmbedded, SkillEntity, 
+  CareerPathEntity, CareerSkillGroupEntity, CareerSpecializationEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity,
   SkillLiteModel, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, 
   UserTrainingEntity, TrainingEntity
 } from "../../Meros.Career";
@@ -179,8 +179,8 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
             columnCount={1}
             data={skillsInOrder.filter(a => !onlyBacklog || skillLevelsMap == null || skillLevelsMap.get(a.id!) != null && !isDone(skillLevelsMap.get(a.id!)!))}
             groupElementsBy={r => (r.entity?.model as SkillLiteModel).group}
-            groupStringify={g => SkillGroupEntity.isLite(g) ? liteKey(g) : "NONE"}
-            renderGroupTitle={g => SkillGroupEntity.isLite(g) ? getToString(g) : " - No Group - "}
+            groupStringify={g => CareerSkillGroupEntity.isLite(g) ? liteKey(g) : "NONE"}
+            renderGroupTitle={g => CareerSkillGroupEntity.isLite(g) ? getToString(g) : " - No Group - "}
             onChange={forceUpdate}
             onRenderItem={s => {
               const skill = s.row.entity as Lite<SkillEntity>;
