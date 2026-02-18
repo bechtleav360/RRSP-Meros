@@ -150,6 +150,7 @@
   </Type>
   <Type Name="IDomainEntity">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="DefaultDashboard" Description="Standard-Dashboard" />
     <Member Name="State" Description="Zustand" />
   </Type>
   <Type Name="IDomainMember">
@@ -173,6 +174,14 @@
   </Type>
   <Type Name="MemberOperation">
     <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="MemberPositionEntity" Description="Mitgliedsposition">
+    <Member Name="Level" Description="Level" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="MemberPositionOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -344,6 +353,7 @@
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="CommunicationChannels" Description="Kommunikationswege" />
     <Member Name="CriticalDependencies" Description="Kritische Abhängigkeiten" />
+    <Member Name="DefaultDashboard" Description="Standard-Dashboard" />
     <Member Name="EndYear" Description="Endjahr" />
     <Member Name="ExcludedFromScope" Description="Vom Anwendungsbereich ausgenommen" />
     <Member Name="IncludedInScope" Description="Im Lieferumfang enthalten" />
@@ -416,6 +426,7 @@
   </Type>
   <Type Name="ProgramEntity" Description="Programm" PluralDescription="Programme" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="DefaultDashboard" Description="Standard-Dashboard" />
     <Member Name="Manager" Description="Manager/in" />
     <Member Name="Name" Description="Name" />
     <Member Name="Phase" Description="Phase" />
@@ -528,6 +539,7 @@
   <Type Name="ProjectEntity" Description="Projekt" PluralDescription="Projekte" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="ClassificationType" Description="Art der Klassifizierung" />
+    <Member Name="DefaultDashboard" Description="Standard-Dashboard" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EnableEncryption" Description="Verschlüsselung aktivieren" />
     <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
@@ -644,13 +656,6 @@
   </Type>
   <Type Name="ProjectPortfolioMixin">
     <Member Name="ParentDomain" Description="Übergeordnete Domäne" />
-  </Type>
-  <Type Name="ProjectPositionEntity" Description="Projektposition">
-    <Member Name="Name" Description="Name" />
-  </Type>
-  <Type Name="ProjectPositionOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectTab">
     <Member Name="Billing" Description="Abrechnung" />
