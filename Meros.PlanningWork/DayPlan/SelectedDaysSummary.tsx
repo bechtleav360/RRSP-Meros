@@ -170,7 +170,6 @@ export function SelectedDaysSummary({ selectedDates, dayPlansByDate, user, onDay
           filters: [
             { token: anyMember.append(a => a.user), value: user, removeElementWarning: true },
             { token: anyMember.append(a => a.deleted), value: false },
-            { token: anyMember.append(a => a.onlyForAccess), value: false },
           ]
         }
       ],
