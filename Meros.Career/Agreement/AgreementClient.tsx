@@ -72,6 +72,26 @@ export namespace AgreementClient {
       onClick: (oc) => showRejectModal(oc),
     }));
 
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.GeneratePDFDocument, {
+      isVisible: () => false,
+      contextual: {
+        isVisible: () => true,
+        onClick: async coc => {
+          var e = await Operations.API.executeLite(coc.context.lites[0], coc.operationInfo.key);
+          Operations.notifySuccess();
+          Navigator.view(e);
+        }
+      },
+      contextualFromMany: {
+        isVisible: () => true,
+        onClick: async coc => {
+          var report = await Operations.API.executeMultiple(coc.context.lites, coc.operationInfo.key, {});
+          coc.context.markRows(report.errors);
+          Operations.notifySuccess();
+        }
+      }
+    }));
+
     Finder.addSettings({
       queryName: AgreementEntity,
       rowAttributes: (row, sc) => {
@@ -122,11 +142,11 @@ export namespace AgreementClient {
             onClick={e => {
               e.preventDefault();
               Navigator.view(AgreementDownloadModel.New(), {
-                title: "Download Selection",
+                title: AgreementMessage.DownloadSelection.niceToString(),
                 modalSize: "md"
               }).then(adm => API.downloadAgreementAsZip(adm));
             }}>
-            <FontAwesomeIcon icon="file-text" /> Download
+            <FontAwesomeIcon icon="file-text" />  {AgreementMessage.Download.niceToString()}
           </button>
         }
       );
