@@ -25,11 +25,11 @@ public static class MilestoneLogic
 
     [AutoExpressionField]
     public static decimal MilestonesProgress(this IDomainEntity domain) =>
-        As.Expression(() => domain.Milestones().Average(m => (decimal?)m.Progress) ?? 0);
+        As.Expression(() => domain.Milestones().Any() ? domain.Milestones().Count(m => m.Progress >= 1) / (decimal)domain.Milestones().Count() : 0m);
 
     [AutoExpressionField]
     public static decimal AllMilestonesProgress(this IDomainEntity domain) =>
-        As.Expression(() => domain.AllMilestones().Average(m => (decimal?)m.Progress) ?? 0);
+        As.Expression(() => domain.AllMilestones().Any() ? domain.AllMilestones().Count(m => m.Progress >= 1) / (decimal)domain.AllMilestones().Count() : 0m);
 
     public static void Start(SchemaBuilder sb)
     {
