@@ -21,6 +21,7 @@ public class CareerPathStepEntity : Entity
 
 public class CareerPathStepLiteModel : ModelEntity
 {
+    [ImplementedBy(typeof(CareerPathEntity), typeof(CareerSpecializationEntity))]
     public Lite<ICareerPath> CareerPath { get; set; }
 
     public int Step { get; set; }
@@ -107,24 +108,43 @@ public class CareerPathEntity : Entity, ICareerPath
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<SkillEntity>> Skills { get; set; } = new MList<Lite<SkillEntity>>();
+    public MList<SkillInGroupEmbedded> Skills { get; set; } = new MList<SkillInGroupEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
-public class SkillInSpecializationEmbedded : EmbeddedEntity
+public class SkillInGroupEmbedded : EmbeddedEntity
 {
     public Lite<SkillEntity> Skill { get; set; }
 
-    public Lite<CareerSpecializationEntity>? Specialization { get; set; }
+    public Lite<CareerSkillGroupEntity> Group { get; set; }
 }
+
 
 [AutoInit]
 public static class CareerPathOperation
 {
     public static readonly ExecuteSymbol<CareerPathEntity> Save;
     public static readonly DeleteSymbol<CareerPathEntity> Delete;
+}
+
+[EntityKind(EntityKind.Main, EntityData.Master)]
+public class CareerSkillGroupEntity : Entity
+{
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class CareerSkillGroupOperation
+{
+    public static readonly ExecuteSymbol<CareerSkillGroupEntity> Save;
+    public static readonly DeleteSymbol<CareerSkillGroupEntity> Delete;
 }
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
@@ -150,7 +170,7 @@ public class CareerSpecializationEntity : Entity, ICareerPath
     public Lite<PracticeEntity>? RelatedToPractice { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
-    public MList<Lite<SkillEntity>> Skills { get; set; } = new MList<Lite<SkillEntity>>();
+    public MList<SkillInGroupEmbedded> Skills { get; set; } = new MList<SkillInGroupEmbedded>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

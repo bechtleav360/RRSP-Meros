@@ -5,7 +5,7 @@ namespace Meros.Career;
 
 
 [EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
-public class SkillGroupEntity : Entity
+public class SkillSubTopicEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
@@ -17,7 +17,7 @@ public class SkillGroupEntity : Entity
     public override string ToString() => As.Expression(() => Name);
 }
 
-public class SkillGroupLiteModel : ModelEntity
+public class SkillSubTopicLiteModel : ModelEntity
 {
     public string Name { get; set; }
 
@@ -30,10 +30,10 @@ public class SkillGroupLiteModel : ModelEntity
 }
 
 [AutoInit]
-public static class SkillCategoryOperation
+public static class SkillSubTopicOperation
 {
-    public static readonly ExecuteSymbol<SkillGroupEntity> Save;
-    public static readonly DeleteSymbol<SkillGroupEntity> Delete;
+    public static readonly ExecuteSymbol<SkillSubTopicEntity> Save;
+    public static readonly DeleteSymbol<SkillSubTopicEntity> Delete;
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
@@ -74,7 +74,7 @@ public class SkillEntity : Entity, ICanBeOrdered
 
     public SkillState State { get; set; }
 
-    public Lite<SkillGroupEntity>? Group { get; set; }
+    public Lite<SkillSubTopicEntity>? Group { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelDescriptionEmbedded> LevelDescriptions { get; set; } = new MList<SkillLevelDescriptionEmbedded>();
@@ -111,6 +111,9 @@ public class SkillLevelDescriptionEmbedded : EmbeddedEntity
 
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Level.ToString());
 }
 
 [AutoInit]
@@ -128,7 +131,7 @@ public class SkillLiteModel : ModelEntity
 {
     public string Name { get; set; }
 
-    public Lite<SkillGroupEntity>? Group { get; set; }
+    public Lite<SkillSubTopicEntity>? Group { get; set; }
 
     public int NumLevels { get; set; }
 

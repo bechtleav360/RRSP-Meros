@@ -56,7 +56,10 @@ public static class SkillLogic
 
     [AutoExpressionField]
     public static IQueryable<SkillEntity> Skills(this CareerPathEmbedded e) =>
-        As.Expression(() => Database.Query<SkillEntity>().Where(s => e.CareerPath.Entity.Skills.Contains(s.ToLite()) || e.Specialization != null  && e.Specialization.Entity.Skills.Contains(s.ToLite())));
+        As.Expression(() => Database.Query<SkillEntity>()
+        .Where(s => 
+        e.CareerPath.Entity.Skills.Any(sg => sg.Skill.Is(s)) ||
+        e.Specialization != null && e.Specialization.Entity.Skills.Any(sg => sg.Skill.Is(s))));
 
     [AutoExpressionField]
     public static bool IsLevelSet(this UserSkillEntity u) => As.Expression(() => u.SkillLevel != null);
@@ -68,10 +71,10 @@ public static class SkillLogic
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
 
-        sb.Include<SkillGroupEntity>()
-            .WithSave(SkillCategoryOperation.Save)
-            .WithDelete(SkillCategoryOperation.Delete)
-            .WithLiteModel(sk => new SkillGroupLiteModel
+        sb.Include<SkillSubTopicEntity>()
+            .WithSave(SkillSubTopicOperation.Save)
+            .WithDelete(SkillSubTopicOperation.Delete)
+            .WithLiteModel(sk => new SkillSubTopicLiteModel
             {
                 Name = sk.Name,
                 Topic = sk.Topic,
@@ -97,9 +100,10 @@ public static class SkillLogic
         PermissionLogic.RegisterTypes(typeof(SkillPermission));
 
         sb.Include<SkillEntity>()
-            .WithUniqueIndex(s => new { s.Name })
+            .WithUniqueIndex(s => new { s.Name, s.Group })
+            .WithUniqueIndex(s => new { s.Name }, s => s.Group != null)
             .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level })
-            .WithLiteModel(sk => new SkillLiteModel 
+            .WithLiteModel(sk => new SkillLiteModel
             {
                 Name = sk.Name,
                 Group = sk.Group,
@@ -446,8 +450,8 @@ public class SkillGraph : Graph<SkillEntity, SkillState>
         {
             Delete = (s, _) =>
             {
-                Database.MListQuery((CareerPathEntity cp) => cp.Skills).Where(a => a.Element.Is(s)).UnsafeDeleteMList();
-                Database.MListQuery((CareerSpecializationEntity cp) => cp.Skills).Where(a => a.Element.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((CareerPathEntity cp) => cp.Skills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
+                Database.MListQuery((CareerSpecializationEntity cp) => cp.Skills).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((CareerPathStepEntity cp) => cp.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((ExperienceEntity cp) => cp.UsedSkills).Where(a => a.Element.Is(s)).UnsafeDeleteMList();
                 Database.MListQuery((CertificateEntity ce) => ce.SkillLevels).Where(a => a.Element.Skill.Is(s)).UnsafeDeleteMList();

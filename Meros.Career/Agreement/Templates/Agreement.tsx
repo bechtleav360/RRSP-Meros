@@ -3,7 +3,11 @@ import { AutoLine, EntityBaseController, EntityCheckboxList, EntityCombo, Entity
 import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntity, AgreementTargetType } from "../Meros.Career.Agreement";
 import { getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { CareerPathEntity, CareerSpecializationEntity, CertificateEntity, SalaryRangeEntity, SkillGroupEntity, SkillLevelEmbedded, SkillEntity, SkillLiteModel, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, UserTrainingEntity, TrainingEntity } from "../../Meros.Career";
+import {
+  CareerPathEntity, CareerSpecializationEntity, CertificateEntity, SalaryRangeEntity, SkillGroupEntity, SkillLevelEmbedded, SkillEntity, 
+  SkillLiteModel, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, 
+  UserTrainingEntity, TrainingEntity
+} from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";

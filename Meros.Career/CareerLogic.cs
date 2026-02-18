@@ -26,11 +26,11 @@ public static class CareerLogic
 
     [AutoExpressionField]
     public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity skill) =>
-        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.Skills.Any(s => s.Is(skill))));
+        As.Expression(() => Database.Query<CareerPathEntity>().Where(a => a.Skills.Any(s => s.Skill.Is(skill))));
 
     [AutoExpressionField]
     public static IQueryable<CareerSpecializationEntity> CareerSpecializations(this SkillEntity skill) =>
-    As.Expression(() => Database.Query<CareerSpecializationEntity>().Where(a => a.Skills.Any(s => s.Is(skill))));
+    As.Expression(() => Database.Query<CareerSpecializationEntity>().Where(a => a.Skills.Any(s => s.Skill.Is(skill))));
 
 
     public static ResetLazy<FrozenDictionary<Lite<PracticeEntity>, PracticeEntity>> PracticeCache;
@@ -116,6 +116,16 @@ public static class CareerLogic
                   e.MaxSalary,
               });
 
+        sb.Include<CareerSkillGroupEntity>()
+                  .WithSave(CareerSkillGroupOperation.Save)
+                  .WithDelete(CareerSkillGroupOperation.Delete)
+                  .WithQuery(() => e => new
+                  {
+                      Entity = e,
+                      e.Id,
+                      e.Name
+                  });
+
         sb.Include<CareerPathEntity>()
               .WithExpressionFrom((SkillEntity s) => s.CareerPaths())
               .WithUniqueIndexMList(path => path.Skills, mle => new { mle.Parent, mle.Element })
@@ -124,7 +134,7 @@ public static class CareerLogic
                   e.Save();
 
                   Database.MListQuery((CareerPathStepEntity e) => e.SkillLevels)
-                  .Where(mle => mle.Parent.Career.Is(e) && !((CareerPathEntity)mle.Parent.Career.Entity).Skills.Any(ss => ss.Is(mle.Element.Skill)))
+                  .Where(mle => mle.Parent.Career.Is(e) && !((CareerPathEntity)mle.Parent.Career.Entity).Skills.Any(ss => ss.Skill.Is(mle.Element.Skill)))
                   .UnsafeDeleteMList();
               })
               .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathSteps().UnsafeDelete(); cp.Delete(); })
@@ -143,7 +153,7 @@ public static class CareerLogic
                       e.Save();
 
                       Database.MListQuery((CareerPathStepEntity e) => e.SkillLevels)
-                      .Where(mle => mle.Parent.Career.Is(e) && !((CareerSpecializationEntity)mle.Parent.Career.Entity).Skills.Any(ss => ss.Is(mle.Element.Skill)))
+                      .Where(mle => mle.Parent.Career.Is(e) && !((CareerSpecializationEntity)mle.Parent.Career.Entity).Skills.Any(ss => ss.Skill.Is(mle.Element.Skill)))
                       .UnsafeDeleteMList();
                   })
                   .WithDelete(CareerSpecializationOperation.Delete)
