@@ -173,9 +173,14 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
         {getTab({
           queryName: CareerPathEntity,
           filterOptions: [{
-            token: CareerPathEntity.token(a => a.entity.skills).any(),
+            token: CareerPathEntity.token(a => a.entity.skillGroups).element().append(a => a.skills).any(),
             value: ctx.value,
+            removeElementWarning: true,
           }],
+          columnOptionsMode: "Add",
+          columnOptions: [{
+            token: CareerPathEntity.token(a => a.entity.skillGroups).element().append(a => a.skills),
+          }]
         })}
 
         {getTab({

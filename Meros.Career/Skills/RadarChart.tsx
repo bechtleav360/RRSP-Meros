@@ -21,9 +21,7 @@ export interface SkillValue {
 }
 
 interface RadarChartProps {
-  skills: {
-    skill: Lite<SkillEntity>
-  }[];
+  skills: Lite<SkillEntity>[];
   data: UserSkillPack[];
   w?: number;                // Width of the circle
   h?: number;                // Height of the circle
@@ -69,7 +67,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
   const [hover, setHover] = React.useState<UserSkillPack | null>(null);
 
   //Scale for the radius
-  const rScale = p.skills.map(a => (a.skill.model as SkillLiteModel).numLevels).distinctBy().toMap(nl => nl, nl => d3.scaleLinear()
+  const rScale = p.skills.map(s => (s.model as SkillLiteModel).numLevels).distinctBy().toMap(nl => nl, nl => d3.scaleLinear()
     .range([radius * p.centerMargin, radius])
     .domain([0, nl])
   );
@@ -124,7 +122,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
 
           {/* Alternative group arcs removed - SkillAlternativesGroupEntity no longer exists */}
 
-          {p.skills.map((d, i) => (
+          {p.skills.map((s, i) => (
             <g key={`axis-${i}`} className="axis">
               <line
                 x1={0}
@@ -141,7 +139,7 @@ export function RadarChart({ data, ...props }: RadarChartProps): React.JSX.Eleme
                 x={radius * p.labelFactor * Math.cos(angleSlice * i - Math.PI / 2)}
                 y={radius * p.labelFactor * Math.sin(angleSlice * i - Math.PI / 2)}
                 style={{ fontSize: "11px" }}>
-                {getToString(d.skill)}
+                {getToString(s)}
               </text>
             </g>
           ))}

@@ -38,8 +38,8 @@ public class UserCareerMixin : MixinEntity
 public class CareerPathEmbedded : EmbeddedEntity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
-    public Lite<CareerSpecializationEntity>? Specialization { get; set; }
-    public int? Step { get; set; }
+    public Lite<CareerSkillGroupEntity>? SkillGroup { get; set; }
+    public Lite<CareerPathStepEntity>? Step { get; set; }
 }
 
 public enum CandidateFor

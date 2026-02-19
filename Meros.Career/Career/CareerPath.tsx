@@ -1,11 +1,11 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AutoLine, EntityCombo, EntityStrip, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityBaseController, EntityCombo, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
 import {
-  CareerPathEntity, CareerPathStepEntity, CareerPathEmbedded, UserCareerMixin,
-  SkillEntity, SkillLiteModel
+  CareerPathEntity, CareerPathStepEntity, CareerPathEmbedded, CareerSkillGroupEntity, PracticeEntity, UserCareerMixin,
+  SkillEntity, SkillLiteModel, SkillState
 } from '../Meros.Career';
-import { ColumnOption, SearchControl, SearchControlHandler } from '@framework/Search';
+import { ColumnOption, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
 import { Navigator } from '@framework/Navigator';
@@ -15,12 +15,12 @@ import { getLevelValue, getSkillName } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
-import { getMixin, is, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
+import { getMixin, getToString, is, Lite, MList, newMListElement, toLite } from '@framework/Signum.Entities';
 import { SkillClient } from '../SkillClient';
+import { ResultRow } from '@framework/FindOptions';
 import Markdown from 'react-markdown';
 import { useIsPreview } from '../Skills/Skill';
 import { LinkButton } from '@framework/Basics/LinkButton';
-
 
 export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; selectedUser?: Lite<UserEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -30,9 +30,13 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
   const refPositions = React.useRef<SearchControlHandler>(null);
   const refUsers = React.useRef<SearchControlHandler>(null);
 
-  const [isPreview, setIsPreview] = useIsPreview(p.ctx.value);
+  const [asTable, setAsTable] = React.useState(false);
 
-  const selectedSkills = ctx.value.skills.map(mle => ({ skill: mle.element }));
+  const [selectedSkillGroup, setSelectedSkillsGroup] = React.useState<Lite<CareerSkillGroupEntity> | undefined>(undefined);
+
+  const [isPreview, setIsPreview] = useIsPreview(p.ctx.value);
+  
+  const selectedSkills = ctx.value.skillGroups.singleOrNull(a => is(selectedSkillGroup, a.element))?.element.skills.flatMap(a => a.element) ?? [];
 
   return (
     <div>
@@ -53,9 +57,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
 
             <div className="row">
               <div className="col-sm-8">
-                <EntityCombo ctx={ctx.subCtx(s => s.organizationalUnit)} onChange={() => {
-                  forceUpdate();
-                }} />
+                <EntityCombo ctx={ctx.subCtx(s => s.organizationalUnit)} />
               </div>
               <div className="col-sm-4">
                 <AutoLine ctx={ctx.subCtx(s => s.minSalaryForDiagram)} />
@@ -64,6 +66,10 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
             </div>
 
             <div>
+              <div className="text-end">
+                <label><input type="checkbox" checked={asTable} onChange={() => setAsTable(!asTable)} /> Show as table</label>
+              </div>
+
               <div className="mt-3">
                 <LinkButton title="Toggle Preview/Edit Mode" onClick={e => { setIsPreview(!isPreview); }}>
                   <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
@@ -74,13 +80,14 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
                   <AutoLine ctx={ctx.subCtx(s => s.description)} />
                 )}
               </div>
-
-              <EntityStrip ctx={ctx.subCtx(s => s.skills)}  onChange={() => { forceUpdate(); }} />
+         
+                <EntityTable ctx={ctx.subCtx(s => s.skillGroups)} avoidFieldSet="display-7" columns={[
+                  { property: a => a.name },
+                  { property: a => a.isOptional },
+                  { property: a => a.skills },
+                ]} /> 
             </div>
-
           </div>
-
-
 
         </div>
         <div className="col-sm-6 centered-cell">
@@ -93,13 +100,10 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
                 return ({
                   label: rr.entity as Lite<CareerPathStepEntity>,
                   color: "#888",
-                  skills:
-                    selectedSkills.map<SkillValue>(s => ({
-                      skill: s.skill,
-                      value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.[Skill].[" + getSkillName(s.skill) + "]")?.value ?? null
+                  skills: selectedSkills.map<SkillValue>(s => ({
+                      skill: s,
+                      value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.[Skill].[" + getSkillName(s) + "]")?.value ?? null
                     }))
-
-
                 });
               }) ?? [],
 
@@ -110,9 +114,9 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
                   filled: arr.length == 1,
                   skills: selectedSkills.map<SkillValue>(s => {
 
-                    const value = getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.[Skill].[" + getSkillName(s.skill) + "]")?.value as any);
+                    const value = getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.[Skill].[" + getSkillName(s) + "]")?.value as any);
                     return ({
-                      skill: s.skill,
+                      skill: s,
                       value: value == "not-allowed" ? null : value
                     });
                   })
@@ -122,6 +126,15 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
         </div>
       </div>
 
+      <ButtonGroup aria-label="Basic example" className="mt-3">
+        {ctx.value.skillGroups.map(a => a.element).filter(a => a.isNew).map(g =>
+          <Button key={g.id} variant="warning" className="me-1"
+            active={is(g, selectedSkillGroup)}
+            onClick={e => { setSelectedSkillsGroup(toLite(g)); }}>
+            {getToString(g)}
+          </Button>)
+        }
+      </ButtonGroup>
 
       {!ctx.value.isNew && <SearchControl ctx={ctx} showTitle="display-6" ref={refPositions}
         onSelectionChanged={forceUpdate}
@@ -141,8 +154,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
             { token: CareerPathStepEntity.token(a => a.id) },
             { token: CareerPathStepEntity.token(a => a.step) },
             ...selectedSkills.map(s => ({
-              token: "Entity.[Skill].[" + getSkillName(s.skill) + "]",
-              displayName: (s.skill.model as SkillLiteModel).name
+              token: "Entity.[Skill].[" + getSkillName(s) + "]",
+              displayName: (s.model as SkillLiteModel).name
             }) as ColumnOption),
           ]
         }} />}
@@ -175,8 +188,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.firstName) },
             { token: UserEntity.token(a => a.entity).mixin(UserCareerMixin).append(a => a.lastName) },
             ...selectedSkills.map(s => ({
-              token: "Entity.[Skill].[" + getSkillName(s.skill) + "]",
-              displayName: (s.skill.model as SkillLiteModel).name
+              token: "Entity.[Skill].[" + getSkillName(s) + "]",
+              displayName: (s.model as SkillLiteModel).name
             }) as ColumnOption)
           ]
         }} create={false} extraButtons={scl => [
@@ -221,3 +234,4 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
     </div>
   );
 }
+

@@ -163,15 +163,17 @@ const c = {
   Gray: "#ddd",
   LightBlue: "#c7dcf6",
   Purple: "#a361df",
-  Green: "#10ae7a"
+  GreenOtherGroup: "#23e0da",
+  GreenClassified: "#23e0a1",
+  GreenUnclassified: "#10ae7a",
 };
 
 
 
-function getLevelDiv(selected: number, i: number, opts: { hover?: boolean; checked?: boolean, userValue?: number, isOther?: boolean }) {
+function getLevelDiv(selected: number, i: number, opts: { hover?: boolean; checked?: boolean, userValue?: number, isOther?: SkillOther }) {
 
   const color = opts.userValue == undefined ?
-    (i <= selected ? (opts.hover ? c.DarkBlue : opts.isOther ? c.Green : c.Blue) : c.Gray) :
+    (i <= selected ? (opts.hover ? c.DarkBlue :  (opts.isOther == "OtherSkillGroup" ? c.GreenOtherGroup : opts.isOther == "Classified" ? c.GreenClassified : opts.isOther == "Unclassified" ? c.GreenUnclassified : c.Blue)) : c.Gray) :
     i <= selected ? (i <= opts.userValue ? c.Blue : c.LightBlue) :
       i <= opts.userValue ? c.Purple : c.Gray;
 
@@ -333,7 +335,6 @@ export function SkillLevelUser(p: {
   skill: Lite<SkillEntity> | string | undefined,
   userSkill: Lite<UserSkillEntity> | null,
   user: Lite<UserEntity> | undefined,
-  practice: Lite<PracticeEntity> | null,
   refresh: () => void,
 }): React.JSX.Element | string | null {
 
@@ -547,13 +548,13 @@ export function SkillLevelTooltip3Way(p: {
 }
 
 
+
 export function SkillLevelTooltip(p: {
   level: number,
   skill: SkillEntity | Lite<SkillEntity> | undefined,
-  practiceOrUser: Lite<PracticeEntity> | Lite<UserEntity> | null,
   userLevel?: number,
   iconNormal?: IconProp,
-  isOther?: boolean,
+  isOther?: SkillOther,
 }): React.JSX.Element {
 
   var skill = useSkill(p.skill);
@@ -588,7 +589,9 @@ export function SkillLevelTooltip(p: {
 
 }
 
-export function SkillLevel(p: { level: number, skill: SkillEntity, userLevel?: number, isOther?: boolean }): React.JSX.Element {
+type SkillOther = "OtherSkillGroup" | "Classified" | "Unclassified";
+
+export function SkillLevel(p: { level: number, skill: SkillEntity, userLevel?: number, isOther?: SkillOther }): React.JSX.Element {
 
   return (
     <span className={classes("level-rating")}>

@@ -74,7 +74,7 @@ public class SkillEntity : Entity, ICanBeOrdered
 
     public SkillState State { get; set; }
 
-    public Lite<SkillSubTopicEntity>? Group { get; set; }
+    public Lite<SkillSubTopicEntity>? SubTopic { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelDescriptionEmbedded> LevelDescriptions { get; set; } = new MList<SkillLevelDescriptionEmbedded>();
@@ -131,7 +131,7 @@ public class SkillLiteModel : ModelEntity
 {
     public string Name { get; set; }
 
-    public Lite<SkillSubTopicEntity>? Group { get; set; }
+    public Lite<SkillSubTopicEntity>? SubTopic { get; set; }
 
     public int NumLevels { get; set; }
 
@@ -145,6 +145,8 @@ public class SkillLiteModel : ModelEntity
 public class SkillMatrixModel : ModelEntity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
+
+    public Lite<CareerSkillGroupEntity>? SkillGroup { get; set; }
 
     public CareerPathMode CareerPathMode { get; set; }
 

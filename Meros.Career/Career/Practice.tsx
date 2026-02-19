@@ -38,22 +38,6 @@ export default function Practice(p: { ctx: TypeContext<PracticeEntity> }): React
                 </div>
             </div>
 
-            {ctx.value.isNew || <div className="mb-4">
-                <SearchControl showTitle="display-7" ctx={ctx} findOptions={{
-                    queryName: CareerPathEntity,
-                    filterOptions: [{
-                        token: CareerPathEntity.token(a => a.organizationalUnit),
-                        value: ctx.value.organizationalUnit,
-                    }],
-                    columnOptionsMode: "ReplaceAll",
-                    columnOptions: [
-                        { token: CareerPathEntity.token(a => a.id), },
-                        { token: CareerPathEntity.token(a => a.name), },
-                        { token: CareerPathEntity.token(a => a.entity.skills).separatedByComma(), },
-                    ],
-                }} />
-            </div>}
-
             <SimpleHtmlEditor ctx={ctxB.subCtx(a => a.description)} />
             <SimpleHtmlEditor ctx={ctxB.subCtx(a => a.goals)} />
             <SimpleHtmlEditor ctx={ctxB.subCtx(a => a.tasks)} />

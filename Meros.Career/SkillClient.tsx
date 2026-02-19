@@ -1,10 +1,8 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import {
-  CareerPathEntity, CareerPathStepEntity, CareerSpecializationEntity, CertificateEntity, CertificateOperation,
-  ExperienceEntity,
-  SkillEntity, SkillLiteModel, SkillOperation, SkillPermission, SkillState,
-  TrainingEntity, TrainingOperation,
+  CareerPathEntity, CareerPathStepEntity, CareerSkillGroupEntity, CertificateEntity, CertificateOperation, ExperienceEntity,
+  SkillEntity, SkillLiteModel, SkillOperation, SkillPermission, SkillState, TrainingEntity, TrainingOperation,
   UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity
 } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
@@ -18,8 +16,9 @@ import { PropertyRoute, TypeContext } from "@framework/Lines";
 import { ServiceError, ajaxPost } from "@framework/Services";
 import MessageModal from "@framework/Modals/MessageModal";
 import { useVersion } from "@framework/Hooks";
-import { classes } from "@framework/Globals";
-import { SearchValue, SearchValueController } from "@framework/Search";
+import { classes,softCast } from "@framework/Globals";
+import { FilterGroupOption,
+SearchValue, SearchValueController } from "@framework/Search";
 import { Constructor } from "@framework/Constructor";
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -105,14 +104,11 @@ export namespace SkillClient {
 
       var cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
 
-      var practice = CareerSpecializationEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
-
       return <SkillLevelUser
         refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
         userSkill={UserSkillEntity.isLite(ctx.row.entity) ? ctx.row.entity : UserSkillEntity.isLite(val) ? val : null}
         skill={skill}
         user={ctx.row.entity as Lite<UserEntity> | undefined}
-        practice={practice}
       />;
     }, false));
 
@@ -120,7 +116,7 @@ export namespace SkillClient {
 
       var skill = ctx.searchControl?.tryGetRowValue(ctx.row, TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill));
 
-      return val && <SkillLevelTooltip level={val} skill={skill?.value} practiceOrUser={null} />;
+      return val && <SkillLevelTooltip level={val} skill={skill?.value} />;
 
     }, false));
 
@@ -375,17 +371,24 @@ function MissingSkills(p: {
       },
       {
         groupOperation: "Or",
-        filters: [
-          {
-            token: UserSkillEntity.token(a => a.entity.skill).expression<CareerPathEntity[]>("CareerPaths").any(),
-            operation: "IsIn",
-            value: getMixin(p.user, UserCareerMixin)?.careerPaths.map(a => a.element.careerPath).notNull(),
-          },
-          {
-            token: UserSkillEntity.token(a => a.entity.skill.group),
-            value: null,
-          },
-        ],
+        filters: getMixin(p.user, UserCareerMixin)?.careerPaths.groupBy(a=>a.element.careerPath, cp => cp.id!.toString(), a=> a.element.skillGroup)
+        .map<FilterGroupOption>(g => {
+          const any = UserSkillEntity.token(a => a.entity.skill).expression<CareerSkillGroupEntity[]>("CareerSkillGroups").any();
+          return ({
+                token: any,
+                groupOperation: "And",
+                filters: [
+                  { token: any.append(a => a.careerPath), value: g.key },
+                  softCast<FilterGroupOption>({ 
+                    groupOperation: "Or",
+                    filters: [
+                      { token: any.append(a => a.isOptional), value: false },
+                      { token: any, operation: "IsIn", value: g.elements.notNull() },
+                    ]
+                  })
+                ]
+              });
+        }),
         pinned: {
           active: p.mandatory ? "Checkbox_Checked" : "Checkbox_Unchecked",
           label: "Only skills in Career Path",

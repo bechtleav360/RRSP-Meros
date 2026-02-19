@@ -90,12 +90,20 @@ public class AgreementTargetEntity : Entity, ICanBeOrdered
 
 public class AgreementModel : ModelEntity
 {
-    [ImplementedBy(typeof(CareerPathEntity), typeof(CareerSpecializationEntity))]
-    public Lite<ICareerPath> Career { get; set; }
-    public int Step { get; set; }
+    public Lite<CareerPathEntity> Career { get; set; }
+
+    [PreserveOrder, NoRepeatValidator]
+    public MList<GroupStepEmbedded> GroupSteps { get; set; } = new MList<GroupStepEmbedded>();
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillEntity> Skills { get; set; } = [];
+}
+
+public class GroupStepEmbedded : EmbeddedEntity
+{
+    public Lite<CareerSkillGroupEntity>? SkillGroup { get; set; }
+
+    public Lite<CareerPathStepEntity>? Step { get; set; }
 }
 
 public enum AgreementTargetType

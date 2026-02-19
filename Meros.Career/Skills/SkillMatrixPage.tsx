@@ -1,7 +1,9 @@
 import * as React from 'react'
 import { useLocation } from 'react-router'
 import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { TypeContext, EntityLine, CheckboxLine, EntityStrip } from '@framework/Lines'
+import {
+  EntityCombo,
+  TypeContext, EntityLine, CheckboxLine, EntityStrip } from '@framework/Lines'
 import { useAPI, useForceUpdate } from '@framework/Hooks'
 import { UserEntity, UserState } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { EntityControlMessage, getToString, is, Lite, liteKey, parseLite, SearchMessage, toLite, toMList } from '@framework/Signum.Entities'
@@ -12,7 +14,7 @@ import * as AppContext from '@framework/AppContext'
 import { QueryString } from '@framework/QueryString'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  CareerPathEntity, CareerPathMode, ExperienceEntity, UserTrainingEntity, SkillEntity,
+  CareerPathEntity, CareerPathMode, CareerSkillGroupEntity, ExperienceEntity, UserTrainingEntity, SkillEntity,
   SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage,
   UserCertificateEntity
 } from '../Meros.Career'
@@ -59,21 +61,48 @@ export default function SkillMatrixPage(): React.JSX.Element {
       return model.skills.map(a => a.element);
 
     if (careerPathForSkills)
-      return careerPathForSkillsEntity?.skills.map(a => a.element) ?? [];
+      return careerPathForSkillsEntity?.skillGroups
+        .filter(g => g.element.isOptional || is(g.element, model.skillGroup))
+        .flatMap(a => a.element.skills).map(mle => mle.element) ?? [];
 
     return null;
-  }, [refreshCount, careerPathForSkills, careerPathForSkillsEntity, model.skills.length], { avoidReset: true });
+  }, [refreshCount, careerPathForSkills, careerPathForSkillsEntity, model.skillGroup, model.skills.length], { avoidReset: true });
 
   function filterSkill(skillToken: QueryTokenString<SkillEntity>): FilterOption {
 
-    return {
-      groupOperation: "Or",
-      filters: [
-        model.skills.length > 0 ? { token: skillToken, operation: "IsIn", value: model.skills.map(a => a.element) } :
-          careerPathForSkills ? { token: skillToken.expression<CareerPathEntity[]>("CareerPaths").any(), value: model.careerPath } :
-            model.user ? { token: skillToken, operation: "DistinctTo", value: null } : { token: skillToken, value: null }  //To avoid showing all the skills x all the users
-      ]
-    };
+    if (model.skills.length > 0)
+      return { token: skillToken, operation: "IsIn", value: model.skills.map(a => a.element) };
+
+    if (careerPathForSkills) {
+      if (model.skillGroup) {
+        var any = skillToken.expression<CareerSkillGroupEntity[]>("CareerSkillGroup").any();
+        return {
+          groupOperation: "And",
+          token: any,
+          filters: [
+            { token: any.append(a => a.careerPath), value: careerPathForSkills },
+            {
+              groupOperation: "Or",
+              filters: [
+                { token: any.append(a => a.isOptional), value: false },
+                { token: any, value: model.skillGroup }
+              ]
+            }
+            ,
+          ]
+        };
+      } else {
+        return {
+          token: skillToken.expression<CareerSkillGroupEntity[]>("CareerSkillGroup").any().append(a => a.careerPath),
+          value: careerPathForSkills
+        };
+      }
+    } 
+ 
+    if (model.user)
+      return { token: skillToken, operation: "DistinctTo", value: null };
+
+    return { token: skillToken, value: null }  //To avoid showing all the skills x all the users
   }
 
   function filterUser(userToken: QueryTokenString<UserEntity>): FilterOption | null {
@@ -84,7 +113,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
     return {
       groupOperation: "And",
       filters: [
-        careerPathForUsers ? { token: userToken.mixin(UserCareerMixin).append(um => um.careerPaths).any().append(a => a.careerPath), value: careerPathForUsers } : null,
+        careerPathForUsers && model.skillGroup ? { token: userToken.mixin(UserCareerMixin).append(um => um.careerPaths).any().append(a => a.skillGroup), value: model.skillGroup } :
+          careerPathForUsers ? { token: userToken.mixin(UserCareerMixin).append(um => um.careerPaths).any().append(a => a.careerPath), value: careerPathForUsers } : null,
         ...(model.onlyActiveUsers ? SkillMatrixOptions.filterActiveUsers(userToken) : [])
       ]
     };
@@ -149,6 +179,8 @@ export default function SkillMatrixPage(): React.JSX.Element {
     ]
   }), [refreshCount, model.careerPath, model.careerPathMode, model.user, model.onlyActiveUsers, model.skills.length], { avoidReset: true });
 
+
+
   var finalSkills = [
     ...(model.skills.length == 0 && careerPathForSkills == null ? userSkills?.map(a => toLite(a.skill)).distinctBy(a => a.id as string) : skills) ?? []
   ].distinctBy(a => a.id as string);
@@ -162,14 +194,18 @@ export default function SkillMatrixPage(): React.JSX.Element {
   const experienceByUser = experience?.groupToObject(a => a.user.id as string);
   const skillByUser = userSkills?.groupToObject(a => a.user.id as string);
 
+  const skillGroupsMap = careerPathForSkillsEntity?.skillGroups
+    .flatMap(sg => sg.element.skills.map(s => ({ s: s.element, sg: sg.element })))
+    .toMap(a => a.s.id!, a => a.sg);
+   
   return (
     <div>
       <div>
         <h3 className="my-2" style={{ color: "#373a3c" }}>{UserSkillMessage.SkillMatrix.niceToString()}</h3>
       </div>
       <div className="row ">
-        <div className="col-sm-3">
-          <EntityLine ctx={ctx.subCtx(m => m.careerPath)} onChange={forceUpdate}
+        <div className="col-sm-2">
+          <EntityLine ctx={ctx.subCtx(m => m.careerPath)} onChange={() => { model.skillGroup = null; forceUpdate(); }}
             helpText={
               <>
                 <div className="d-flex">
@@ -185,10 +221,19 @@ export default function SkillMatrixPage(): React.JSX.Element {
               </>}
           />
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-2">
+          <EntityCombo ctx={ctx.subCtx(m => m.skillGroup)} onChange={forceUpdate} findOptions={{
+            queryName: CareerSkillGroupEntity,
+            filterOptions: [{ token: CareerSkillGroupEntity.token(a => a.careerPath), value: model.careerPath }]  
+          }} />
+        </div>
+        <div className="col-sm-2">
           <EntityLine ctx={ctx.subCtx(m => m.user)} onChange={forceUpdate} helpText={<CheckboxLine ctx={ctx.subCtx(a => a.onlyActiveUsers)} inlineCheckbox onChange={forceUpdate} />} />
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-4">
+          <EntityStrip ctx={ctx.subCtx(m => m.skills)} onChange={forceUpdate} />
+        </div>
+        <div className="col-sm-2">
           <button className="btn btn-primary my-3" onClick={refresh}>
             <FontAwesomeIcon icon="refresh" /> {SearchMessage.Refresh.niceToString()}
           </button>
@@ -197,15 +242,41 @@ export default function SkillMatrixPage(): React.JSX.Element {
       <div className={classes("mt-3")} >
         <table className="table table-bordered" style={{ width: "initial" }}>
           <thead className="align-middle text-center" style={{ position: 'sticky', top: -1 }}>
-            <tr>
-              {!model.careerPath && <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
-                {UserEntity.nicePluralName()}
-              </th>}
-              {finalSkills?.map(ssg => <th
-                key={ssg.id} style={{ maxWidth: '150px!important' }} scope="col">
-                <EntityLink lite={ssg} style={{ whiteSpace: "pre" }} />
-              </th>)}
-            </tr>
+            {model.careerPath ? <>
+              <tr>
+
+                <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
+                  {UserEntity.nicePluralName()}
+                </th>
+                {
+                  finalSkills?.groupBy(sk => skillGroupsMap?.get(sk.id!), sg => sg?.id?.toString() ?? "none").map(sg => <th
+                    key={sg.key?.id?.toString() ?? "none"}
+                    style={{ minWidth: 150, maxWidth: '200px!important' }}
+                    scope="col"
+                    colSpan={sg.elements.length}>
+                    <span style={{ whiteSpace: "pre" }}>{sg.key == null ? "..." : getToString(sg.key)}</span>
+                  </th>)
+                }
+              </tr>
+              <tr>
+                {
+                  finalSkills?.groupBy(sk => skillGroupsMap?.get(sk.id!), sg => sg?.id?.toString() ?? "none").flatMap(sg => sg.elements).map(ssg => <th
+                    key={ssg.id} style={{ maxWidth: '150px!important' }} scope="col">
+                    <EntityLink lite={ssg} style={{ whiteSpace: "pre" }} />
+                  </th>)
+                }
+              </tr>
+            </> :
+              <tr>
+                {!model.careerPath && <th style={{ minWidth: '250px' }} scope="col" rowSpan={2}>
+                  {UserEntity.nicePluralName()}
+                </th>}
+                {finalSkills?.map(ssg => <th
+                  key={ssg.id} style={{ maxWidth: '150px!important' }} scope="col">
+                  <EntityLink lite={ssg} style={{ whiteSpace: "pre" }} />
+                </th>)}
+              </tr>
+            }
           </thead>
           <tbody>
             {finalUsers?.map(a => {

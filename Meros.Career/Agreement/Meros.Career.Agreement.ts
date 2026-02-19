@@ -55,8 +55,8 @@ export namespace AgreementMessage {
 export const AgreementModel: Type<AgreementModel> = new Type<AgreementModel>("AgreementModel");
 export interface AgreementModel extends Entities.ModelEntity {
   Type: "AgreementModel";
-  career: Entities.Lite<Career.ICareerPath>;
-  step: number;
+  career: Entities.Lite<Career.CareerPathEntity>;
+  groupSteps: Entities.MList<GroupStepEmbedded>;
   skills: Entities.MList<Career.SkillEntity>;
 }
 
@@ -104,4 +104,11 @@ export type AgreementTargetType =
   "Learning" |
   "Experience" |
   "Text";
+
+export const GroupStepEmbedded: Type<GroupStepEmbedded> = new Type<GroupStepEmbedded>("GroupStepEmbedded");
+export interface GroupStepEmbedded extends Entities.EmbeddedEntity {
+  Type: "GroupStepEmbedded";
+  skillGroup: Entities.Lite<Career.CareerSkillGroupEntity> | null;
+  step: Entities.Lite<Career.CareerPathStepEntity> | null;
+}
 

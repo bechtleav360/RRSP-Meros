@@ -238,7 +238,7 @@ export function SkillLevelUserStrip(p: {
       view={false}
       onRenderItem={e => {
         return (<div className="d-flex gap-1 align-items-center">
-          <SkillLevelTooltip skill={e.skill} level={e.level} practiceOrUser={practice ?? null} userLevel={levels?.get(e.skill.id) ?? undefined} iconNormal={p.iconNormal} /> :
+          <SkillLevelTooltip skill={e.skill} level={e.level} userLevel={levels?.get(e.skill.id) ?? undefined} iconNormal={p.iconNormal} /> :
           <UserSkillTick skill={e.skill} user={p.user} deps={p.deps!} onChange={p.onUserSkillChange!} />
           <EntityLink lite={toLite(e.skill)} />
         </div>)
