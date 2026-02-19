@@ -96,7 +96,7 @@ function getDefaultTab() {
   return window.localStorage.getItem("projectPhase");
 }
 
-export function DomainManager(p: { ctx: TypeContext<Lite<UserEntity> | null>, domain: IDomainEntity }) {
+export function DomainManager(p: { ctx: TypeContext<Lite<UserEntity> | null>, domain: IDomainEntity }) : React.JSX.Element {
   const forceUpdate = useForceUpdate();
   var fo = {
     queryName: MemberEntity,
