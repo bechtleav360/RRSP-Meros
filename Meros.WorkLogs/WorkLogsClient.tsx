@@ -1103,7 +1103,7 @@ export function RenderWorkLogState(p: { state?: WorkLogState; title?: string | u
 }
 
 export function RenderWorkLogLocked(p: { locked?: boolean; title?: string | undefined; }): React.JSX.Element {
-  return (<FontAwesomeIcon icon={p.locked ? "lock" : "lock-open"} color={p.locked ? "black" : "orange"} title={p.title} />);
+  return (<FontAwesomeIcon icon={p.locked ? "lock" : "lock-open"} color={p.locked ? "var(--bs - body - color)" : "orange"} title={p.title} />);
 }
 
 declare module '../Meros.Tasks/TasksClient' {
