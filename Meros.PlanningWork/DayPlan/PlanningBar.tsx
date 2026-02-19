@@ -22,11 +22,11 @@ export interface PlanningDomainEntry {
     totalTime: number;
 }
 
-export function getEffectiveAvailableTime(d: DayPlanEntity) {
+export function getEffectiveAvailableTime(d: DayPlanEntity): number {
   return isWeekendOrHoliday(d) ? 0 : (d.availableTime ?? 0) - getTotalAbsence(d);
 }
 
-export function recalculateRemainingTime(d: DayPlanEntity) {
+export function recalculateRemainingTime(d: DayPlanEntity): void {
   d.remainingTime = getEffectiveAvailableTime(d) -
     (d.openForWorkTime ?? 0) -
     d.domainPlans.sum(a => a.element.time ?? 0);
