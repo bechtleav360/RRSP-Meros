@@ -176,7 +176,7 @@
   </Type>
   <Type Name="DomainWorkLogMixin">
     <Member Name="AlignNewWorklogsToSlotsOf15Mins" Description="Neue WorkLogs auf Zeitfenster von 15 Minuten ausrichten" />
-    <Member Name="AllowCreateWorkLogOnClosedTask" Description="Arbeitsprotokoll für abgeschlossene Aufgaben erlauben" />
+    <Member Name="AllowCreateWorkLogOnArchivedTask" Description="Erlauben Sie es, ein Arbeitsprotokoll für eine archivierte Aufgabe zu erstellen" />
     <Member Name="TypicalOrderType" Description="Typische Auftragsart" />
     <Member Name="WorkLogCommentMandatory" Description="Kommentar zum Arbeitsprotokoll verpflichtend" />
   </Type>
@@ -406,7 +406,7 @@
     <Member Name="OrderPositionBookableToDoesntAllowToBookAfter0" Description="Auftragsposition buchbar bis, erlaubt keine Buchungen nach {0}" />
     <Member Name="Previous" Description="Vorherige" />
     <Member Name="ProgressBar" Description="Fortschrittsbalken" />
-    <Member Name="ProjectDoesNotAllowToCreateWorkLogOnClosedTask" Description="Project erlaubt es nicht, ein Arbeitsprotokoll für eine geschlossene Aufgabe zu erstellen" />
+    <Member Name="ProjectDoesNotAllowToCreateWorkLogOnArchivedTask" Description="Das Projekt erlaubt das Erstellen eines Arbeitsprotokolls bei einer archivierten Aufgabe nicht" />
     <Member Name="RejectedWorkLogs" Description="Abgelehnte Arbeitsprotokolle" />
     <Member Name="TheFollowingWorkLogsAreRejectedPleaseEditThemAccorgingToTheRejectCause" Description="Die folgenden Arbeitsprotokolle werden abgelehnt. Bitte bearbeiten Sie sie entsprechend der Ablehnungsursache." />
     <Member Name="TheTask0IsNotBillableCheckLabelsOrProjectBillingRules" Description="Die Aufgabe {0} ist nicht abrechenbar. Überprüfen Sie die Beschriftungen oder die abrechenbaren Projektregeln" />
