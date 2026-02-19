@@ -8,6 +8,7 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project'
 import * as Portfolio from '../Portfolio/Meros.Project.Portfolio'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Dashboard from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
 
 
 export const ProgramEntity: Type<ProgramEntity> = new Type<ProgramEntity>("Program");
@@ -21,6 +22,7 @@ export interface ProgramEntity extends Entities.Entity, Project.IDomainEntity {
   plannedEndDate: string /*DateOnly*/ | null;
   portfolio: Entities.Lite<Portfolio.PortfolioEntity> | null;
   averageDailyRate: number;
+  defaultDashboard: Entities.Lite<Dashboard.DashboardEntity> | null;
 }
 
 export namespace ProgramOperation {

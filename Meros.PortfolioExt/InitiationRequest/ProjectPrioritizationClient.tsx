@@ -10,7 +10,7 @@ import AutoLineModal from '@framework/AutoLineModal';
 
 export namespace ProjectPrioritizationClient {
 
-  export function start(options: { routes: RouteObject[], projectPriorization: boolean }): void {
+  export function start(options: { routes: RouteObject[] }): void {
 
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
 

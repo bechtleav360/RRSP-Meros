@@ -30,7 +30,7 @@ public static class PortfolioLogic
 
     [AutoExpressionField]
     public static int RunningProjectsCount(this PortfolioEntity e) =>
-        As.Expression(() => e.AllProjects().Where(p => p.Phase == ProjectPhase.Planning || p.Phase == ProjectPhase.Executing).Count());
+        As.Expression(() => e.AllProjects().Where(p => p.Phase == ProjectPhase.Executing).Count());
 
     [AutoExpressionField]
     public static int CompletedProjectsCount(this PortfolioEntity e) =>

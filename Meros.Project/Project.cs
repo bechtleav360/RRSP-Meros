@@ -1,6 +1,7 @@
 using Meros.Project.Orders;
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Dashboard;
 using Signum.Files;
 
 namespace Meros.Project;
@@ -37,6 +38,8 @@ public class ProjectEntity : Entity, IDomainEntity
     
     [DefaultFileType(nameof(ProjectFileType.ChartFile), nameof(ProjectFileType))]
     public FilePathEmbedded? OrganizationChart { get; set; }
+
+    public Lite<DashboardEntity>? DefaultDashboard { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -297,6 +300,8 @@ public interface IDomainEntity : IEntity
     public decimal AverageDailyRate { get; set; }
 
     public DomainState State { get; set; }
+
+    public Lite<DashboardEntity>? DefaultDashboard { get; set; }
 }
 
 public enum ProjectClassificationType

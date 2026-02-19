@@ -17,6 +17,7 @@ import { Navigator } from '../../../../Framework/Signum/React/Navigator';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { EntityOperationContext } from '@framework/Operations';
 import { ProtocolModel } from '../../../Meros.Protocol/Meros.Protocol';
+import { getContrastingTextColor } from '../../../Meros.Tasks/Templates/TaskLabel';
 
 export default function DomainLabel(p: { ctx: TypeContext<DomainLabelEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -59,8 +60,11 @@ export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): Reac
     {id => 
         <div id={id}>
           {labels && labels.map(l => {
+            const bgColor = (l.model as DomainLabelLiteModel)?.color ?? '#808080';
+            const textColor = getContrastingTextColor(bgColor);
+            const borderColor = getContrastingTextColor(bgColor);
             return (
-              <span key={l.id} className='me-2 d-inline-flex align-items-center' style={{ backgroundColor: (l.model as DomainLabelLiteModel)?.color ?? 'gray', maxWidth: '100%'}} >
+              <span key={l.id} className='me-2 d-inline-flex align-items-center' style={{ backgroundColor: bgColor, maxWidth: '100%'}} >
                 <span
                   style={{
                     overflow: 'hidden',
@@ -72,14 +76,12 @@ export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): Reac
                 >
                   {Navigator.renderLite(l)}
                 </span>
-                
+
                {/*removeEoc != null && removeEoc.canExecute == null && (*/}
                   <>
-                    <span style={{ 
-                      borderLeft: '1px solid var(--bs-secondary-bg)', 
-                    }}></span>
                     <LinkButton 
-                      style={{ paddingLeft: '2px', color:'var(--bs-danger)' }} 
+                    style={{
+                      paddingLeft: '2px', color: textColor, borderLeft: `1px solid ${borderColor}`}} 
                       className="sf-line-button sf-remove" 
                       title={EntityControlMessage.Remove.niceToString()} 
                       onClick={async () => {

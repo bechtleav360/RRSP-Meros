@@ -71,6 +71,7 @@ public static class AbsenceTimeLogic
                 e.StartDate,
                 e.EndDate,
                 e.State,
+                e.Type,
             });
 
         AbsenceTimeGraph.Register();
@@ -276,7 +277,7 @@ public static class AbsenceTimeLogic
             User = e.User,
             Date = d,
             IsHolidayFromCalendar = false,
-            OtherAbsenceTime = availableTime.Value,
+            OtherAbsenceTime = e.IsHalfDay ?  availableTime.Value / 2 : availableTime.Value,
             AvailableTime = availableTime.Value,
         }).ToList();
 

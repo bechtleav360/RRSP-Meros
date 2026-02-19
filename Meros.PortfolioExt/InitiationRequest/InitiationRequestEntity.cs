@@ -150,7 +150,7 @@ public class InitiationRequestEntity : Entity
                         return InitiationRequestMessage.ExtraProperty0.NiceToString(cp!.Property);
 
                     if (cp == null)
-                        return prop!.IsMandatory && State == InitiationRequestState.Requested ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
+                        return prop!.IsMandatory && State == InitiationRequestState.Requested && !Validator.InModelBinder ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
 
                     return null;
                 }).Values.Where(a => a.HasText()).ToArray();
@@ -159,12 +159,10 @@ public class InitiationRequestEntity : Entity
                 return errors.ToString(", ");
 
             return null;
-
         }
 
         return base.PropertyValidation(pi);
     }
-
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Title);

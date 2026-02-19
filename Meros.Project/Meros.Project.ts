@@ -10,6 +10,7 @@ import * as UserAssets from '../../Framework/Extensions/Signum.UserAssets/Signum
 import * as Authorization from '../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Rules from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules'
 import * as Files from '../../Framework/Extensions/Signum.Files/Signum.Files'
+import * as Dashboard from '../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
 import * as Alerts from '../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 export interface IDynamicTaskScript {}
@@ -119,6 +120,7 @@ export interface ICreateTask extends Entities.Entity {
 export interface IDomainEntity extends Entities.Entity {
   averageDailyRate: number;
   state: DomainState;
+  defaultDashboard: Entities.Lite<Dashboard.DashboardEntity> | null;
 }
 
 export interface IDomainMember extends Entities.Entity {
@@ -362,6 +364,7 @@ export interface ProjectEntity extends Entities.Entity, IDomainEntity {
   enableEncryption: boolean;
   encryptedSecret: string | null;
   organizationChart: Files.FilePathEmbedded | null;
+  defaultDashboard: Entities.Lite<Dashboard.DashboardEntity> | null;
 }
 
 export namespace ProjectFileType {
