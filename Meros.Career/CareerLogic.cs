@@ -115,15 +115,9 @@ public static class CareerLogic
                   e.MaxSalary,
               });
 
-        sb.Include<CareerSkillGroupEntity>()
-              .WithQuery(() => e => new
-              {
-                  Entity = e,
-                  e.Id,
-                  e.Name
-              });
 
         sb.Include<CareerPathEntity>()
+              .WithVirtualMList(cp => cp.SkillGroups, gr => gr.CareerPath)
               .WithExpressionFrom((SkillEntity s) => s.CareerPaths())
               .WithSave(CareerPathOperation.Save, (e, args) =>
               {
@@ -150,6 +144,7 @@ public static class CareerLogic
                   e.Id,
                   e.Name,
                   e.IsOptional,
+                  e.CareerPath,
               });
               
 

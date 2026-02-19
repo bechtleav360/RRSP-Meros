@@ -179,7 +179,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
           }],
           columnOptionsMode: "Add",
           columnOptions: [{
-            token: CareerPathEntity.token(a => a.entity.skillGroups).element().append(a => a.skills),
+            token: CareerPathEntity.token(a => a.entity.skillGroups).element(),
           }]
         })}
 
@@ -235,7 +235,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
 function getTab(fo: FindOptions) {
 
   return (
-    <Tab eventKey={getQueryKey(fo.queryName)} title={<span>{getQueryNiceName(fo.queryName)} <SearchValue findOptions={fo} /></span>}>
+    <Tab eventKey={getQueryKey(fo.queryName)} title={<span>{getQueryNiceName(fo.queryName)} <SearchValue findOptions={fo} isBadge="MoreThanZero" /></span>}>
       <SearchControl findOptions={fo} />
     </Tab>
   );

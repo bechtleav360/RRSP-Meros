@@ -85,7 +85,7 @@ public static class SkillLogic
                 Entity = e,
                 e.Id,
                 e.Name,
-                e.Topic, // TODO: Enable again when needed
+                e.Topic,
             });
 
         sb.Include<SkillTopicEntity>()
@@ -102,7 +102,7 @@ public static class SkillLogic
 
         sb.Include<SkillEntity>()
             .WithUniqueIndex(s => new { s.Name, s.SubTopic })
-            .WithUniqueIndex(s => new { s.Name }, s => s.SubTopic != null)
+            .WithUniqueIndex(s => new { s.Name }, s => s.SubTopic == null)
             .WithUniqueIndexMList(sk => sk.LevelDescriptions, mle => new { mle.Parent, mle.Element.Level })
             .WithLiteModel(sk => new SkillLiteModel
             {
@@ -118,6 +118,8 @@ public static class SkillLogic
                 e.Description,
                 e.NumLevels,
                 e.State,
+                e.SubTopic,
+                e.SubTopic!.Entity.Topic,
                 // e.ParentSkillGroup // TODO: Enable again when needed
             });
 
