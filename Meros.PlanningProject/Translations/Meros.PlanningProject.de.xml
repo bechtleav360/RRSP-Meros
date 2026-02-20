@@ -289,42 +289,6 @@
     <Member Name="RouteId" Description="Routen-ID" />
     <Member Name="Title" Description="Titel" />
   </Type>
-  <Type Name="MyPortfoliosMessage">
-    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
-    <Member Name="Items" Description="Artikel" />
-    <Member Name="NeedsAttention0" Description="Erfordert Aufmerksamkeit: {0} Element(e)" />
-    <Member Name="PortfolioDashboardNotFound" Description="Portfolio-Dashboard nicht gefunden" />
-    <Member Name="Progress" Description="Fortschritt" />
-    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
-    <Member Name="ViewDetail" Description="Details anzeigen" />
-    <Member Name="YourPortfolios" Description="Ihre Portfolios" />
-    <Member Name="YourRole" Description="Ihre Rolle" />
-  </Type>
-  <Type Name="MyProgramsMessage">
-    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
-    <Member Name="Items" Description="Artikel" />
-    <Member Name="NeedsAttention0" Description="Erfordert Aufmerksamkeit: {0} Element(e)" />
-    <Member Name="ProgramDashboardNotFound" Description="Programm-Dashboard nicht gefunden" />
-    <Member Name="Progress" Description="Fortschritt" />
-    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
-    <Member Name="ViewDetail" Description="Details anzeigen" />
-    <Member Name="YourPrograms" Description="Ihre Programme" />
-    <Member Name="YourRole" Description="Ihre Rolle" />
-  </Type>
-  <Type Name="MyProjectsMessage">
-    <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
-    <Member Name="GoodAfternoon0" Description="Guten Nachmittag, {0}!" />
-    <Member Name="GoodMorning0" Description="Guten Morgen, {0}!" />
-    <Member Name="HeresYourWorkOverviewForToday" Description="Hier ist Ihr Arbeitsüberblick für heute" />
-    <Member Name="Items" Description="Artikel" />
-    <Member Name="NeedsAttention0" Description="Erfordert Aufmerksamkeit: {0} Element(e)" />
-    <Member Name="Progress" Description="Fortschritt" />
-    <Member Name="ProjectDashboardNotFound" Description="Projekt-Dashboard nicht gefunden" />
-    <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
-    <Member Name="ViewDetail" Description="Details anzeigen" />
-    <Member Name="YourProjects" Description="Ihre Projekte" />
-    <Member Name="YourRole" Description="Ihre Rolle" />
-  </Type>
   <Type Name="PlanBaselineEntity" Description="Plan-Baseline" PluralDescription="Planen von Baselines">
     <Member Name="Date" Description="Datum" />
     <Member Name="Name" Description="Name" />
@@ -768,6 +732,9 @@
   <Type Name="SizeOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="TaskManagementOperation">
+    <Member Name="UpdateRelatedTask" Description="Aktualisierungsbezogene Aufgabe" />
   </Type>
   <Type Name="UserWeeklyPlanModel" Description="Benutzer-Wochenplan">
     <Member Name="Avialable" Description="Verfügbar" />
