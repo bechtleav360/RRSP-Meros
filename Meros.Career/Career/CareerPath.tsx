@@ -2,7 +2,7 @@ import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AutoLine, EntityBaseController, EntityCombo, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
 import {
-  CareerPathEntity, CareerPathStepEntity, CareerPathEmbedded, CareerSkillGroupEntity, PracticeEntity, UserCareerMixin,
+  CareerPathEntity, CareerPathEmbedded, CareerSkillGroupEntity, CareerSkillGroupStepEntity, PracticeEntity, UserCareerMixin,
   SkillEntity, SkillLiteModel, SkillState
 } from '../Meros.Career';
 import { ColumnOption, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
@@ -98,7 +98,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
             data={[
               ...refPositions.current?.searchControlLoaded?.state.selectedRows?.map<UserSkillPack>(rr => {
                 return ({
-                  label: rr.entity as Lite<CareerPathStepEntity>,
+                  label: rr.entity as Lite<CareerSkillGroupStepEntity>,
                   color: "#888",
                   skills: selectedSkills.map<SkillValue>(s => ({
                       skill: s,
@@ -140,19 +140,19 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
         onSelectionChanged={forceUpdate}
         onResult={(table, dataChange, sc) => { sc.setState({ selectedRows: table.rows.clone() }); forceUpdate(); }}
         findOptions={{
-          queryName: CareerPathStepEntity,
+          queryName: CareerSkillGroupStepEntity,
           filterOptions: [{
-            token: CareerPathStepEntity.token(a => a.career),
+            token: CareerSkillGroupStepEntity.token(a => a.skillGroup.entity!.careerPath),
             value: ctx.value,
           }],
           orderOptions: [{
-            token: CareerPathStepEntity.token(a => a.step),
+            token: CareerSkillGroupStepEntity.token(a => a.step),
             orderType: "Ascending",
           }],
           columnOptionsMode: "ReplaceAll",
           columnOptions: [
-            { token: CareerPathStepEntity.token(a => a.id) },
-            { token: CareerPathStepEntity.token(a => a.step) },
+            { token: CareerSkillGroupStepEntity.token(a => a.id) },
+            { token: CareerSkillGroupStepEntity.token(a => a.step) },
             ...selectedSkills.map(s => ({
               token: "Entity.[Skill].[" + getSkillName(s) + "]",
               displayName: (s.model as SkillLiteModel).name

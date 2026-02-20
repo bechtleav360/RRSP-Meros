@@ -109,6 +109,6 @@ export const GroupStepEmbedded: Type<GroupStepEmbedded> = new Type<GroupStepEmbe
 export interface GroupStepEmbedded extends Entities.EmbeddedEntity {
   Type: "GroupStepEmbedded";
   skillGroup: Entities.Lite<Career.CareerSkillGroupEntity> | null;
-  step: Entities.Lite<Career.CareerPathStepEntity> | null;
+  step: number;
 }
 

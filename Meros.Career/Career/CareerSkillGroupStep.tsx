@@ -1,11 +1,11 @@
 import * as React from 'react'
-import { EntityCombo, TypeContext, AutoLine, EntityTable } from '@framework/Lines'
-import { CareerPathEntity, CareerPathStepEntity, SkillEntity } from '../Meros.Career';
+import { EntityCombo, EntityLine, TypeContext, AutoLine, EntityTable } from '@framework/Lines'
+import { CareerPathEntity, CareerSkillGroupEntity, CareerSkillGroupStepEntity, SkillEntity } from '../Meros.Career';
 import { useForceUpdate } from '@framework/Hooks';
 import { SkillLevelLine } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 
-export default function CareerPathStep(p: { ctx: TypeContext<CareerPathStepEntity> }): React.JSX.Element {
+export default function CareerSkillGroupStep(p: { ctx: TypeContext<CareerSkillGroupStepEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ labelColumns: 4, formGroupStyle: "Basic" });
 
   const forceUpdate = useForceUpdate();
@@ -15,14 +15,14 @@ export default function CareerPathStep(p: { ctx: TypeContext<CareerPathStepEntit
 
       <div className="row">
         <div className="col-sm-8">
-          <AutoLine ctx={ctx.subCtx(s => s.career)} readOnly={!p.ctx.value.isNew} />
+          <EntityLine ctx={ctx.subCtx(s => s.skillGroup)} readOnly={!p.ctx.value.isNew} />
         </div>
         <div className="col-sm-4">
           <AutoLine ctx={ctx.subCtx(s => s.step)} />
         </div>
       </div>
 
-      {ctx.value.career && <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
+      {ctx.value.skillGroup && <EntityTable ctx={ctx.subCtx(s => s.skillLevels)} columns={[
         {
           headerHtmlAttributes: { style: { width: "25%" } },
           property: a => a.skill,
@@ -30,7 +30,7 @@ export default function CareerPathStep(p: { ctx: TypeContext<CareerPathStepEntit
             findOptions={{
               queryName: SkillEntity,
               filterOptions: [
-                { token: SkillEntity.token(a => a.entity).expression<CareerPathEntity[]>("CareerPaths").any(), value: ctx.value.career } 
+                { token: SkillEntity.token(a => a.entity).expression<CareerSkillGroupEntity[]>("CareerSkillGroups").any(), value: ctx.value.skillGroup } 
               ]
             }} />
         },

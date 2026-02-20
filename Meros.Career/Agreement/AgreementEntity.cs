@@ -103,7 +103,7 @@ public class GroupStepEmbedded : EmbeddedEntity
 {
     public Lite<CareerSkillGroupEntity>? SkillGroup { get; set; }
 
-    public Lite<CareerPathStepEntity>? Step { get; set; }
+    public int Step { get; set; }
 }
 
 public enum AgreementTargetType

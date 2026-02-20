@@ -1,9 +1,10 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import {
-  CareerPathEntity, CareerPathStepEntity, CareerSkillGroupEntity, CertificateEntity, CertificateOperation, ExperienceEntity,
+  CareerPathEntity, CareerSkillGroupEntity, CertificateEntity, CertificateOperation, ExperienceEntity,
   SkillEntity, SkillLiteModel, SkillOperation, SkillPermission, SkillState, TrainingEntity, TrainingOperation,
-  UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity
+  UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity,
+  CareerSkillGroupStepEntity
 } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
@@ -133,7 +134,7 @@ export namespace SkillClient {
       return (
         <SkillLevelMaster
           refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
-          step={ctx.row.entity as Lite<CareerPathStepEntity> | undefined}
+          step={ctx.row.entity as Lite<CareerSkillGroupStepEntity> | undefined}
           value={val}
           token={token}
           skill={skill} />
@@ -141,7 +142,7 @@ export namespace SkillClient {
     }, false);
 
 
-    Finder.registerPropertyFormatter(CareerPathStepEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSkillLevel);
+    Finder.registerPropertyFormatter(CareerSkillGroupStepEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSkillLevel);
 
     Operations.addSettings(new EntityOperationSettings(SkillOperation.Accept, {
       hideOnCanExecute: true,

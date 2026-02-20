@@ -3,9 +3,9 @@ using DocumentFormat.OpenXml.Wordprocessing;
 namespace Meros.Career;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class CareerPathStepEntity : Entity
+public class CareerSkillGroupStepEntity : Entity
 {
-    public Lite<CareerPathEntity> Career { get; set; }
+    public Lite<CareerSkillGroupEntity> SkillGroup { get; set; }
 
     [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1)]
     public int Step { get; set; }
@@ -14,25 +14,25 @@ public class CareerPathStepEntity : Entity
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{Career} (Step {Step})");
+    public override string ToString() => As.Expression(() => $"{SkillGroup} (Step {Step})");
 }
 
 
-public class CareerPathStepLiteModel : ModelEntity
+public class CareerSkillGroupStepModel : ModelEntity
 {
-    public Lite<CareerPathEntity> CareerPath { get; set; }
+    public Lite<CareerSkillGroupEntity> SkillGroup { get; set; }
 
     public int Step { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (Step {Step})");
+    public override string ToString() => As.Expression(() => $"{SkillGroup} (Step {Step})");
 }
 
     [AutoInit]
-public static class CareerPathStepOperation
+public static class CareerSkillGroupStepOperation
 {
-    public static readonly ExecuteSymbol<CareerPathStepEntity> Save;
-    public static readonly DeleteSymbol<CareerPathStepEntity> Delete;
+    public static readonly ExecuteSymbol<CareerSkillGroupStepEntity> Save;
+    public static readonly DeleteSymbol<CareerSkillGroupStepEntity> Delete;
 }
 
 public class SkillLevelEmbedded : EmbeddedEntity, IEquatable<SkillLevelEmbedded>

@@ -4,7 +4,7 @@ import { Finder } from "@framework/Finder";
 import { RouteObject } from 'react-router'
 import { ajaxPost } from '@framework/Services'
 import {
-  CareerPathEntity, CareerPathOperation, CareerPathStepEntity, OrganizationalUnitEntity,
+  CareerPathEntity, CareerPathOperation, CareerSkillGroupStepEntity, OrganizationalUnitEntity,
   PositionMessage, PracticeEntity, RoleAssignmentEntity, RoleDefinitionEntity,
   SalaryRangeEntity, SkillEntity, UserCareerMixin, UserCareerPermission
 } from './Meros.Career';
@@ -29,6 +29,8 @@ import { skillsPromiseCache } from "./Skills/SkillLevel";
 
 export namespace CareerClient {
   
+  export const careerSteps = [1, 2, 3, 4, 5, 6, 7];
+
   export function start(options: { routes: RouteObject[] }): void {
 
     options.routes.push({ path: "/SkillMatrix", element: <ImportComponent onImport={() => import("./Skills/SkillMatrixPage")} /> });
@@ -38,7 +40,7 @@ export namespace CareerClient {
     Navigator.addSettings(new EntitySettings(PracticeEntity, m => import('./Career/Practice')));
     Navigator.addSettings(new EntitySettings(RoleDefinitionEntity, m => import('./Career/RoleDefinition')));
     Navigator.addSettings(new EntitySettings(CareerPathEntity, m => import('./Career/CareerPath'), { modalSize: "xl" }));
-    Navigator.addSettings(new EntitySettings(CareerPathStepEntity, m => import('./Career/CareerPathStep')));
+    Navigator.addSettings(new EntitySettings(CareerSkillGroupStepEntity, m => import('./Career/CareerSkillGroupStep')));
     Navigator.addSettings(new EntitySettings(RoleAssignmentEntity, m => import('./Career/RoleAssignment')));
 
     Finder.addSettings({

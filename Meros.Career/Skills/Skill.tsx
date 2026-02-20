@@ -3,7 +3,10 @@ import Markdown from 'react-markdown';
 import { Alert, Overlay, Tooltip } from "react-bootstrap";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EntityCombo, TypeContext, AutoLine, CheckboxLine, TextAreaLine, EntityBaseController, FormGroup, TextAreaLineController } from '@framework/Lines'
-import { CareerPathEntity, ExperienceEntity, PracticeEntity, SkillLevelDescriptionEmbedded, SkillEntity, TrainingEntity, UserSkillEntity, CertificateEntity, CareerPathStepEntity, SkillState } from '../Meros.Career';
+import {
+  CareerPathEntity, ExperienceEntity, PracticeEntity, SkillLevelDescriptionEmbedded, SkillEntity, 
+  TrainingEntity, UserSkillEntity, CertificateEntity, SkillState
+} from '../Meros.Career';
 import { EntityLink, FindOptions, SearchControl, SearchValue } from '@framework/Search';
 import { useForceUpdate, useInterval } from '@framework/Hooks';
 import { mlistItemContext } from '@framework/TypeContext';

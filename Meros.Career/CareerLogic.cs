@@ -21,8 +21,8 @@ public static class CareerLogic
 
 
     [AutoExpressionField]
-    public static IQueryable<CareerPathStepEntity> CareerPathSteps(this CareerPathEntity cp) =>
-        As.Expression(() => Database.Query<CareerPathStepEntity>().Where(a => a.Career.Is(cp)));
+    public static IQueryable<CareerSkillGroupStepEntity> CareerSkillGroupSteps(this CareerSkillGroupEntity sg) =>
+        As.Expression(() => Database.Query<CareerSkillGroupStepEntity>().Where(a => a.SkillGroup.Is(sg)));
 
     [AutoExpressionField]
     public static IQueryable<CareerPathEntity> CareerPaths(this SkillEntity skill) =>
@@ -119,15 +119,8 @@ public static class CareerLogic
         sb.Include<CareerPathEntity>()
               .WithVirtualMList(cp => cp.SkillGroups, gr => gr.CareerPath)
               .WithExpressionFrom((SkillEntity s) => s.CareerPaths())
-              .WithSave(CareerPathOperation.Save, (e, args) =>
-              {
-                  e.Save();
-
-                  Database.MListQuery((CareerPathStepEntity e) => e.SkillLevels)
-                  .Where(mle => mle.Parent.Career.Is(e) && !mle.Parent.Career.Entity.SkillGroups.Any(sg => sg.Skills.Contains(mle.Element.Skill.ToLite())))
-                  .UnsafeDeleteMList();
-              })
-              .WithDelete(CareerPathOperation.Delete, (cp, args) => { cp.CareerPathSteps().UnsafeDelete(); cp.Delete(); })
+              .WithSave(CareerPathOperation.Save)
+              .WithDelete(CareerPathOperation.Delete)
               .WithQuery(() => e => new
               {
                   Entity = e,
@@ -146,25 +139,40 @@ public static class CareerLogic
                   e.IsOptional,
                   e.CareerPath,
               });
-              
+
+        sb.Schema.EntityEvents<CareerSkillGroupEntity>().PreUnsafeDelete += (query) =>
+        {
+            query.SelectMany(a=>a.CareerSkillGroupSteps()).UnsafeDelete();
+            return null;
+        };
+
+        sb.Schema.EntityEvents<CareerSkillGroupEntity>().Saved += (sg, args) =>
+        {
+            if (args.WasModified)
+            {
+                Database.MListQuery((CareerSkillGroupStepEntity e) => e.SkillLevels)
+                .Where(mle => mle.Parent.SkillGroup.Is(sg) && !mle.Parent.SkillGroup.Entity.Skills.Contains(mle.Element.Skill.ToLite()))
+                .UnsafeDeleteMList();
+            }
+        };
 
         CareerPathCache = sb.GlobalLazy(() => Database.Query<CareerPathEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(CareerPathEntity)));
         PracticeCache = sb.GlobalLazy(() => Database.Query<PracticeEntity>().ToFrozenDictionaryEx(a => a.ToLite()), new InvalidateWith(typeof(PracticeEntity)));
 
-        sb.Include<CareerPathStepEntity>()
-            .WithLiteModel(cs => new CareerPathStepLiteModel { CareerPath = cs.Career, Step = cs.Step })
-            .WithUniqueIndex(a => new { a.Step, a.Career })
+        sb.Include<CareerSkillGroupStepEntity>()
+            .WithLiteModel(cs => new CareerSkillGroupStepModel { SkillGroup = cs.SkillGroup, Step = cs.Step })
+            .WithUniqueIndex(a => new { a.Step, a.SkillGroup })
             .WithUniqueIndexMList(a => a.SkillLevels, mle => new { mle.Parent, mle.Element.Skill })
-            .WithExpressionFrom((CareerPathEntity cp) => cp.CareerPathSteps())
+            .WithExpressionFrom((CareerSkillGroupEntity sg) => sg.CareerSkillGroupSteps())
             .WithExpressionWithParameter(ExperienceMessage.Skill, qt => SkillLogic.SkillCache.Value.Select(a => a.ToLite()), (cp, sk) => cp.SkillLevels.SingleOrDefaultEx(sl => sl.Skill.Is(sk))!.Level)
-            .WithSave(CareerPathStepOperation.Save)
-            .WithDelete(CareerPathStepOperation.Delete)
+            .WithSave(CareerSkillGroupStepOperation.Save)
+            .WithDelete(CareerSkillGroupStepOperation.Delete)
             .WithQuery(() => e => new
             {
                 Entity = e,
                 e.Id,
-                e.Career,
                 e.Step,
+                e.SkillGroup,
             });
 
         new Graph<UserEntity>.Execute(UserCareerOperation.ChangeKey)

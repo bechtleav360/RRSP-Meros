@@ -6,7 +6,9 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { FormGroup, PropertyRoute, TypeContext } from '@framework/Lines'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { SkillClient } from '../SkillClient';
-import { CareerPathStepEntity, CareerPathStepOperation, PracticeEntity, SalaryRangeEntity, SalaryRangeOperation, SkillLevelEmbedded, SkillEntity, SkillLiteModel, UserSkillEntity, UserSkillOperation, UserSkillEvaluationOperation } from '../Meros.Career';
+import {
+  PracticeEntity, SalaryRangeEntity, SalaryRangeOperation, SkillLevelEmbedded, SkillEntity, CareerSkillGroupStepOperation,
+  SkillLiteModel, UserSkillEntity, UserSkillOperation, UserSkillEvaluationOperation, CareerSkillGroupStepEntity } from '../Meros.Career';
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
 import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
@@ -237,7 +239,7 @@ export function SkillLevelMaster(p: {
   value: number | null,
   token: QueryToken,
   skill: Lite<SkillEntity> | string | undefined,
-  step: Lite<CareerPathStepEntity> | undefined,
+  step: Lite<CareerSkillGroupStepEntity> | undefined,
   refresh: () => void,
 }): React.JSX.Element | string {
 
@@ -268,7 +270,7 @@ export function SkillLevelMaster(p: {
           }
         }
 
-        await Operations.API.executeEntity(step, CareerPathStepOperation.Save);
+        await Operations.API.executeEntity(step, CareerSkillGroupStepOperation.Save);
 
         Operations.notifySuccess();
         p.refresh();

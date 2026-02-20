@@ -4,8 +4,8 @@ import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntit
 import { getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import {
-  CareerPathEntity, CareerSkillGroupEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity,
-  SkillLiteModel, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, 
+  CareerPathEntity, CareerSkillGroupEntity, CareerSkillGroupStepEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity,
+  SkillLiteModel, UserCareerMixin, UserSkillEntity, UserCareerPermission, 
   UserTrainingEntity, TrainingEntity
 } from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
@@ -24,6 +24,7 @@ import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { CareerClient } from "../../CareerClient";
 
 export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -41,7 +42,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
       groupSteps: mixin?.careerPaths.filter(a => is(a.element.careerPath, career))
         .map(a => newMListElement(GroupStepEmbedded.New({ 
           skillGroup: a.element.skillGroup, 
-          step: a.element.step
+          step: a.element.step ?? 1
         }))) ?? []
     });
   }, [user]);
@@ -57,10 +58,10 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
   const career = Navigator.useFetchInState(model.career, { avoidReset: true });
 
   const careerPathSteps = Finder.useFetchEntities({
-    queryName: CareerPathStepEntity,
+    queryName: CareerSkillGroupStepEntity,
     filterOptions: [
       {
-        token: CareerPathStepEntity.token(a => a.career), 
+        token: CareerSkillGroupStepEntity.token(a => a.skillGroup.entity!.careerPath),  
         value: career
       },
     ]
@@ -78,7 +79,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
   }
 
   const skillToGroups = career?.skillGroups.flatMap(a => a.element.skills.map(mle => ({ skill: mle.element, group: toLite(a.element) }))).toMap(a => a.skill.id, a => a.group);
-  const maxLevel = model.groupSteps.max(a => (a.element.step?.model as CareerPathStepLiteModel).step) ?? 1;
+  const maxLevel = model.groupSteps.max(a => a.element.step) ?? 1;
 
   const selectedSkillLevels = career?.skillGroups
     .flatMap(sg => {
@@ -89,7 +90,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
       if (!gr)
         return [];
 
-      return sg.element.skills.map(a => ({ skill: a.element, level: skillLevelsMap?.get((gr?.element.step?.model as CareerPathStepLiteModel)?.step)?.get(a.element.id!) }));
+      return sg.element.skills.map(a => ({ skill: a.element, level: skillLevelsMap?.get((gr?.element.step) ?? 1)?.get(a.element.id!) }));
     })
     .toMap(a => a.skill.id);
 
@@ -147,8 +148,8 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
                   remove
                   onChange={() => {
                     const userCarrerPath = model.career && mixin?.careerPaths.filter(a => is(a.element.careerPath, model.career));
-                    modelCtx.value.groupSteps = userCarrerPath?.map(a => newMListElement(GroupStepEmbedded.New({ skillGroup: a.element.skillGroup, step: a.element.step }))) ?? 
-                      [newMListElement(GroupStepEmbedded.New({ skillGroup: null, step: null }))];
+                    modelCtx.value.groupSteps = userCarrerPath?.map(a => newMListElement(GroupStepEmbedded.New({ skillGroup: a.element.skillGroup, step: a.element.step ?? 1 }))) ?? 
+                      [newMListElement(GroupStepEmbedded.New({ skillGroup: null, step: 1 }))];
                     forceUpdate();
                   }}
                 />
@@ -168,7 +169,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
                       remove
                       onChange={() => {
                         const userCarrerPath = model.career && mixin?.careerPaths.firstOrNull(a => is(a.element.careerPath, model.career) && a.element.skillGroup == null || is(a.element.skillGroup, gCtx.value.skillGroup))?.element.step;
-                        gCtx.value.step = userCarrerPath ?? null;
+                        gCtx.value.step = userCarrerPath ?? 1;
                         gCtx.value.modified = true;
                         forceUpdate();
                       }}
@@ -178,23 +179,23 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
                     property: a => a.step,
                     template: (gCtx) => {
                       var currentStep = model.career && mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, model.career) && (a.element.skillGroup == null || is(a.element.skillGroup, gCtx.value.skillGroup)))?.element.step;
-                      var nextStep = currentStep && toLite(careerPathSteps?.firstOrNull(a => a.step == (currentStep?.model as CareerPathStepLiteModel).step + 1));
+                      var nextStep = currentStep == null ? null : currentStep + 1;
 
                       return (
                         <div> 
-                          <EntityCombo ctx={gCtx.subCtx(m => m.step)} onChange={forceUpdate}
-                            data={careerPathSteps?.map(a=> toLite(a)) ?? []}
+                          <EnumLine ctx={gCtx.subCtx(m => m.step)} onChange={forceUpdate}
+                            optionItems={CareerClient.careerSteps}
                           />
                           <div className="row">
                             <div className="col-sm-6">
-                              {currentStep && user && <LinkButton title={AgreementMessage.Current.niceToString()} className={classes('salary-range', is(gCtx.value.step, currentStep) && 'disabled')}
+                              {currentStep && user && <LinkButton title={AgreementMessage.Current.niceToString()} className={classes('salary-range', gCtx.value.step == currentStep && 'disabled')}
                                 onClick={e => {
                                   gCtx.value.step = currentStep!;
                                   forceUpdate();
                                 }}>{AgreementMessage.Current.niceToString()}</LinkButton>}
                             </div>
                             <div className="col-sm-6 text-end">
-                              {nextStep && user && <LinkButton title={AgreementMessage.Next.niceToString()} className={classes('salary-range', is(gCtx.value.step, nextStep) && 'disabled')}
+                              {nextStep && user && <LinkButton title={AgreementMessage.Next.niceToString()} className={classes('salary-range', gCtx.value.step == nextStep && 'disabled')}
                                 onClick={e => {
                                   gCtx.value.step = nextStep!;
                                   forceUpdate();
@@ -352,11 +353,4 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
       </div>
     </div>
   );
-}
-
-export function stepLite(lite: Lite<CareerPathStepEntity>): Lite<CareerPathStepEntity> {
-  if (CareerPathStepLiteModel.isInstance(lite.model))
-    return newLite(CareerPathStepEntity, lite.id!, "Step " + lite.model.step);
-
-  return lite;
 }
