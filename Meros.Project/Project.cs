@@ -311,7 +311,7 @@ public enum ProjectClassificationType
     Large
 }
 
-public interface ICreateTask : IEntity
+public interface ICreateTaskEntity : IEntity
 {
 
 }

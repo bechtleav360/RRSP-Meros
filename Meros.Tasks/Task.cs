@@ -14,7 +14,7 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     public DateTime CreationDate { get; set; } = Clock.Now;
 
     [ImplementedBy()]
-    public Lite<ICreateTask>? CreatedFrom { get; set; }
+    public Lite<ICreateTaskEntity>? CreatedFrom { get; set; }
 
     [InTypeScript(false)]
     public SqlHierarchyId Route { get; set; }

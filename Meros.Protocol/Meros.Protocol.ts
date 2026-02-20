@@ -285,7 +285,7 @@ export namespace ProtocolPointDecisionOperation {
 }
 
 export const ProtocolPointEntity: Type<ProtocolPointEntity> = new Type<ProtocolPointEntity>("ProtocolPoint");
-export interface ProtocolPointEntity extends Entities.Entity, Project.ICreateTask {
+export interface ProtocolPointEntity extends Entities.Entity, Project.ICreateTaskEntity {
   Type: "ProtocolPoint";
   domain: Entities.Lite<Project.IDomainEntity>;
   meetingProtocol: Entities.Lite<MeetingProtocolEntity> | null;
