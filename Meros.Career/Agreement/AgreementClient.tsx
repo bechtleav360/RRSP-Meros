@@ -42,7 +42,7 @@ export namespace AgreementClient {
     });
 
     Operations.addSettings(new EntityOperationSettings(AgreementOperation.CreateAgreementFromUser, { isVisible: a => false }));
-    Operations.addSettings(new EntityOperationSettings(AgreementOperation.Activate, {
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.AcceptByTalent, {
       hideOnCanExecute: true,
       color: "success",
       icon: "arrow-up"
@@ -73,7 +73,7 @@ export namespace AgreementClient {
       onClick: (oc) => showRejectModal(oc),
     }));
 
-    Operations.addSettings(new EntityOperationSettings(AgreementOperation.Preview, {
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.AcceptByPrincipal, {
       hideOnCanExecute: true,
       color: "success",
       icon: "check-square",

@@ -114,11 +114,11 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
             Execute = (e, _) => { },
         }.Register();
 
-        new Execute(AgreementOperation.Activate)
+        new Execute(AgreementOperation.AcceptByTalent)
         {
-            FromStates = { AgreementState.Preview },
+            FromStates = { AgreementState.AcceptedByPrincipal },
             ToStates = { AgreementState.Active },
-            CanExecute = e => e.User.Id == UserEntity.Current.Id ? null : AgreementMessage.OnlyTheTalentCanSetThisAgreementToActive.NiceToString(),
+            CanExecute = e => e.User.Id == UserEntity.Current.Id ? null : AgreementMessage.OnlyTheTalentCanSetThis.NiceToString(),
             Execute = (e, _) =>
             {
                 e.State = AgreementState.Active;
@@ -130,19 +130,19 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
             },
         }.Register();
 
-        new Execute(AgreementOperation.Preview)
+        new Execute(AgreementOperation.AcceptByPrincipal)
         {
             FromStates = { AgreementState.Draft, AgreementState.Rejected },
-            ToStates = { AgreementState.Preview },
+            ToStates = { AgreementState.AcceptedByPrincipal },
             CanExecute = e => {
                 var usermixin = Database.Retrieve<UserEntity>(e.User.Id).TryMixin<UserCareerMixin>();
                 if (usermixin == null || usermixin.Practice == null)
-                    return AgreementMessage.OnlyThePrincipalCanSetThisAgreementToPreview.NiceToString();
-                return Database.Retrieve<PracticeEntity>(usermixin!.Practice!.Id).PrincipalForNotifications?.Id == UserEntity.Current.Id ? null : AgreementMessage.OnlyThePrincipalCanSetThisAgreementToPreview.NiceToString();
+                    return AgreementMessage.OnlyThePrincipalCanSetThis.NiceToString();
+                return Database.Retrieve<PracticeEntity>(usermixin!.Practice!.Id).PrincipalForNotifications?.Id == UserEntity.Current.Id ? null : AgreementMessage.OnlyThePrincipalCanSetThis.NiceToString();
             },
             Execute = (e, _) =>
             {
-                e.State = AgreementState.Preview;
+                e.State = AgreementState.AcceptedByPrincipal;
             },
         }.Register();
 
@@ -162,7 +162,7 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.Reject)
         {
-            FromStates = { AgreementState.Preview },
+            FromStates = { AgreementState.AcceptedByPrincipal },
             ToStates = { AgreementState.Rejected },
             Execute = (e, _) =>
             {
@@ -172,7 +172,7 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.BackToDraft)
         {
-            FromStates = { AgreementState.Active, AgreementState.Preview },
+            FromStates = { AgreementState.Active, AgreementState.AcceptedByPrincipal },
             ToStates = { AgreementState.Draft },
             Execute = (e, _) =>
             {

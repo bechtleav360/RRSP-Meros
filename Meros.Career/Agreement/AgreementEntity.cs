@@ -29,8 +29,8 @@ public static class AgreementOperation
 {    
     public static readonly ConstructSymbol<AgreementEntity>.From<UserEntity> CreateAgreementFromUser;
     public static readonly ConstructSymbol<AgreementEntity>.From<AgreementEntity> CreateNext;
-    public static readonly ExecuteSymbol<AgreementEntity> Preview;
-    public static readonly ExecuteSymbol<AgreementEntity> Activate;
+    public static readonly ExecuteSymbol<AgreementEntity> AcceptByPrincipal;
+    public static readonly ExecuteSymbol<AgreementEntity> AcceptByTalent;
     public static readonly ExecuteSymbol<AgreementEntity> Reject;
     public static readonly ExecuteSymbol<AgreementEntity> BackToDraft;
     public static readonly ExecuteSymbol<AgreementEntity> Close;
@@ -112,10 +112,10 @@ public enum AgreementTargetType
 public enum AgreementState
 {
     Draft,
+    AcceptedByPrincipal,
     Active,
     Closed,
     Rejected,
-    Preview
 }
 
 public enum AgreementMessage
@@ -142,8 +142,8 @@ public enum AgreementMessage
     Download,
     YouCannotGeneratePDFsFromAgreementsThatAreNotActiveOrClosed,
     ThisPlanShouldBeClosedFirst,
-    OnlyTheTalentCanSetThisAgreementToActive,
-    OnlyThePrincipalCanSetThisAgreementToPreview,
+    OnlyTheTalentCanSetThis,
+    OnlyThePrincipalCanSetThis,
 }
 
 public class AgreementDownloadModel : ModelEntity {
