@@ -372,7 +372,7 @@ public enum TaskMessage
     RelatedTasks,
     CreateRelatedTasks,
     LinkRelatedTaks,
-   
+    SyncChangesToTask,   
 
     MoveTo,
 
