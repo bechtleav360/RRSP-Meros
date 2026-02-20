@@ -68,11 +68,11 @@ public static class PSCServer
 
     private static void Transaction_PostRealCommit(Dictionary<string, object> dic)
     {
-        var pd= (Dictionary<string, HashSet<string>>)dic["ParentDic"];
-        foreach (var key in pd.Keys)
-        {
-            NotifySignalRClientsReloadParents(key);
-        }
+        if(dic.TryGetValue("ParentDic", out var pd))
+            foreach (var key in ((Dictionary<string, HashSet<string>>)pd).Keys)
+            {
+                NotifySignalRClientsReloadParents(key);
+            }
     }
 
     public static void NotifySignalRClientsReloadParents(string key)
