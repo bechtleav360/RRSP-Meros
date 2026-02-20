@@ -1,5 +1,6 @@
 using Aspose.Words;
 using Aspose.Words.Saving;
+using DocumentFormat.OpenXml.Presentation;
 using Microsoft.Graph.Models;
 using Signum.Authorization;
 using Signum.Files;
@@ -37,7 +38,8 @@ public static class AgreementLogic
                 e.Id,
                 e.User,
                 e.AgreedOn,
-                e.State
+                e.State,
+                e.PDFDocument
             });
 
         QueryLogic.Expressions.Register((AgreementEntity p) => p.Next(), AgreementMessage.Next);
@@ -91,7 +93,7 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
             ToStates = { AgreementState.Draft },
             CanConstruct = e => e.Next() != null ? AgreementMessage.ThisPlanIsNotTheLastPlan.NiceToString() :
-            e.State != AgreementState.Closed ? "This plan should be closed first": 
+            e.State != AgreementState.Closed ? AgreementMessage.ThisPlanShouldBeClosedFirst.NiceToString(): 
             null,
             Construct = (e, _) => new AgreementEntity
             {
@@ -105,8 +107,8 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.Save)
         {
-            FromStates = { AgreementState.Draft, AgreementState.Closed },
-            ToStates = { AgreementState.Draft, AgreementState.Closed },
+            FromStates = { AgreementState.Draft, AgreementState.Rejected, AgreementState.Closed },
+            ToStates = { AgreementState.Draft, AgreementState.Rejected, AgreementState.Closed },
             CanBeNew = true,
             CanBeModified = true,
             Execute = (e, _) => { },
@@ -114,8 +116,9 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.Activate)
         {
-            FromStates = { AgreementState.Draft, AgreementState.Rejected },
+            FromStates = { AgreementState.Preview },
             ToStates = { AgreementState.Active },
+            CanExecute = e => e.User.Id == UserEntity.Current.Id ? null : AgreementMessage.OnlyTheTalentCanSetThisAgreementToActive.NiceToString(),
             Execute = (e, _) =>
             {
                 e.State = AgreementState.Active;
@@ -127,11 +130,27 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
             },
         }.Register();
 
+        new Execute(AgreementOperation.Preview)
+        {
+            FromStates = { AgreementState.Draft, AgreementState.Rejected },
+            ToStates = { AgreementState.Preview },
+            CanExecute = e => {
+                var usermixin = Database.Retrieve<UserEntity>(e.User.Id).TryMixin<UserCareerMixin>();
+                if (usermixin == null || usermixin.Practice == null)
+                    return AgreementMessage.OnlyThePrincipalCanSetThisAgreementToPreview.NiceToString();
+                return Database.Retrieve<PracticeEntity>(usermixin!.Practice!.Id).PrincipalForNotifications?.Id == UserEntity.Current.Id ? null : AgreementMessage.OnlyThePrincipalCanSetThisAgreementToPreview.NiceToString();
+            },
+            Execute = (e, _) =>
+            {
+                e.State = AgreementState.Preview;
+            },
+        }.Register();
+
         new Execute(AgreementOperation.GeneratePDFDocument)
         {
-            FromStates = { AgreementState.Active },
-            ToStates = { AgreementState.Active },
-            CanExecute = e => e.State == AgreementState.Active ? null : AgreementMessage.YouCannotGeneratePDFsFromAgreementsThatAreNotActive.NiceToString(),
+            FromStates = { AgreementState.Active, AgreementState.Closed },
+            ToStates = { AgreementState.Active, AgreementState.Closed },
+            CanExecute = e => (e.State == AgreementState.Active || e.State == AgreementState.Closed) ? null : AgreementMessage.YouCannotGeneratePDFsFromAgreementsThatAreNotActiveOrClosed.NiceToString(),
             Execute = (e, _) =>
             {
                 var model = new AgreementWordModel(e);
@@ -143,7 +162,7 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.Reject)
         {
-            FromStates = { AgreementState.Draft },
+            FromStates = { AgreementState.Preview },
             ToStates = { AgreementState.Rejected },
             Execute = (e, _) =>
             {
@@ -153,7 +172,7 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.BackToDraft)
         {
-            FromStates = { AgreementState.Active },
+            FromStates = { AgreementState.Active, AgreementState.Preview },
             ToStates = { AgreementState.Draft },
             Execute = (e, _) =>
             {

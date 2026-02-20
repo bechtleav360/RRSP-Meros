@@ -13,12 +13,13 @@ import MessageModal from "../../../Framework/Signum/React/Modals/MessageModal";
 import { SendEmailClient } from "../../../Framework/Extensions/Signum.Mailing/Package/SendEmailClient";
 import Notify from "../../../Framework/Signum/React/Frames/Notify";
 import Agreement from "./Templates/Agreement";
-import { Lite } from "@framework/Signum.Entities";
+import { Lite, getMixin } from "@framework/Signum.Entities";
 import { ajaxPost, ajaxPostRaw, saveFile } from "../../../Framework/Signum/React/Services";
 import { newLite } from "@framework/Reflection";
 import { AuthClient } from "../../../Framework/Extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from '@framework/AppContext'
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { UserCareerMixin } from "../Meros.Career";
 
 export namespace AgreementClient {
 
@@ -70,6 +71,12 @@ export namespace AgreementClient {
       color: "warning",
       icon: "rotate-left",
       onClick: (oc) => showRejectModal(oc),
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.Preview, {
+      hideOnCanExecute: true,
+      color: "success",
+      icon: "check-square",
     }));
 
     Operations.addSettings(new EntityOperationSettings(AgreementOperation.GeneratePDFDocument, {
@@ -134,7 +141,7 @@ export namespace AgreementClient {
         return undefined;
       if (!isPermissionAuthorized(AgreementPermission.ShowAgreementDownload))
         return undefined;
-
+    
       return (
         {
           order: -1,

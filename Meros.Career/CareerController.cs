@@ -37,25 +37,11 @@ public class CareerController : ControllerBase
         }
     }
 
-    //[HttpPost("api/CheckIn/export")]
-    //public FileStreamResult ExportCheckInPDFZip([Required, FromBody] AgreementDownloadModel adm)//TODO: checkinmodal
-    //{
-
-    //}
-
     [HttpPost("api/Agreement/export")]
     public FileStreamResult ExportAgreementPDFZip([Required, FromBody] AgreementDownloadModel adm)
     {
         var files = new List<(string FileName, FilePathEmbedded)>();
-        var agreementsToCreate = Database.RetrieveAll<AgreementEntity>().Where(ae => ae.State == AgreementState.Active && ae.PDFDocument == null).ToList();
-        agreementsToCreate.ForEach(ae =>
-        {
-            var model = new AgreementWordModel(ae);
-            var fileContent = model.CreateReportFileContent();
-            ae.PDFDocument = new FilePathEmbedded(AgreementFileType.PDFFileType, fileContent.FileName, fileContent.Bytes);
-            ae.Save();
-        });
-        var agreements = Database.RetrieveAll<AgreementEntity>().Where(ae => ae.State == AgreementState.Active)
+        var agreements = Database.RetrieveAll<AgreementEntity>().Where(ae => ae.State == AgreementState.Active || ae.State == AgreementState.Closed)
             .Where(a => adm.DownloadAll || a.User.Entity.Mixin<UserCareerMixin>().Practice.Is(adm.Practice))
             .Select(a => new { a.PDFDocument, a.AgreedOn, a.User, Agreement = a.ToLite(), PrincipalForNotifications = adm.DownloadAll ? null : a.User.Entity.Mixin<UserCareerMixin>().Practice!.Entity.PrincipalForNotifications })
             .ToList();
@@ -66,7 +52,7 @@ public class CareerController : ControllerBase
             {
                 files.Add(("-".Combine(
                     ae.User,
-                    ae.AgreedOn.ToString("yyyy-MM-dd"),
+                    ae.AgreedOn.ToString("yyyy.MM.dd"),
                     !adm.DownloadAll ? null : (ae.PrincipalForNotifications ?? (object)"PrincipalNotSet"),
                     "AgreementExport") + ".pdf", 
                     
