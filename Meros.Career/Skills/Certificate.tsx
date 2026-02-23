@@ -10,6 +10,8 @@ import { Entity } from '@framework/Signum.Entities';
 import Markdown from 'react-markdown';
 import { useIsPreview } from './Skill';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { CareerMarkdown } from '../Career/CareerMarkdown';
+
 
 export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -62,7 +64,7 @@ export default function Certificate(p: { ctx: TypeContext<CertificateEntity> }):
           </LinkButton>
 
           {isPreview ?
-            <Markdown>{ctx.value.description}</Markdown> :
+            <CareerMarkdown content={ctx.value.description}/> :
             <AutoLine ctx={ctx.subCtx(s => s.description)} />
           }
 

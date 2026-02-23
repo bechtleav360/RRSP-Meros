@@ -23,6 +23,7 @@ import { Entity } from '@framework/Signum.Entities';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { IconTypeaheadLine } from '@framework/Components/IconTypeahead';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { CareerMarkdown } from '../Career/CareerMarkdown';
 
 
 export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.Element {
@@ -48,7 +49,7 @@ export default function Skill(p: { ctx: TypeContext<SkillEntity> }): React.JSX.E
 
           {isPreview ?
             <FormGroup ctx={ctx.subCtx(a => a.description)}>
-              {id => <Markdown>{ctx.value.description}</Markdown>}
+              {id => <CareerMarkdown content={ctx.value.description}/>}
             </FormGroup>
             :
             <AutoLine ctx={ctx.subCtx(s => s.description)} />
@@ -260,7 +261,7 @@ function MarkDownTextAreaLine(p: { ctx: TypeContext<string | null>, label?: Reac
   };
 
   return <FormGroup ctx={p.ctx} label={p.label} helpText={p.helpText}>
-    {id => p.isPreview ? <Markdown>{p.ctx.value}</Markdown> :
+    {id => p.isPreview ? <CareerMarkdown content={p.ctx.value} /> :
       <TextArea value={p.ctx.value ?? ""}
         onChange={e => { p.ctx.value = e.currentTarget.value; forceUpdate(); }}
         onBlur={handleBlur}

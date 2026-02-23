@@ -105,24 +105,6 @@ public class CareerPathEntity : Entity
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if (pi.Name == nameof(SkillGroups))
-        {
-            var duplicates = (from sg in SkillGroups
-                              from s in sg.Skills
-                              select new { s, sg })
-                              .GroupBy(a => a.s)
-                              .Where(g => g.Count() > 1)
-                              .ToList();
-
-            if (duplicates.Any())
-                return duplicates.ToString(a => PositionMessage.Skill0IsDuplicatedIn1.NiceToString(a.Key, a.CommaAnd(b => b.sg.Name)), "\n");
-        }
-
-        return base.PropertyValidation(pi);
-    }
 }
 
 [EntityKind(EntityKind.Part, EntityData.Master)]
@@ -164,7 +146,7 @@ public class SalaryRangeEntity : Entity
     public decimal MaxSalary { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"Range {Id} ({MinSalary}€ - {MaxSalary}€)");
+    public override string ToString() => As.Expression(() => IsNew ? this.BaseToString() : $"Range {Id} ({MinSalary}€ - {MaxSalary}€)");
 }
 
 [AutoInit]

@@ -10,7 +10,6 @@ import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorizatio
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
 import { Navigator } from '@framework/Navigator';
 import { useForceUpdate } from '@framework/Hooks';
-import { RadarChart, UserSkillPack, SkillValue } from '../Skills/RadarChart';
 import { getLevelValue, getSkillName } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
 import Button from 'react-bootstrap/Button';
@@ -21,6 +20,7 @@ import { ResultRow } from '@framework/FindOptions';
 import Markdown from 'react-markdown';
 import { useIsPreview } from '../Skills/Skill';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { CareerMarkdown } from '../Career/CareerMarkdown';
 
 export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; selectedUser?: Lite<UserEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -40,101 +40,55 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
 
   return (
     <div>
-
-      <div className="row">
-        <div className="col-sm-6 d-flex flex-column">
-          <div>
-
-            <div className="row">
-              <div className="col-sm-10">
-                <AutoLine ctx={ctx.subCtx(s => s.name)} />
-              </div>
-              <div className="col-sm-2">
-                <AutoLine ctx={ctx.subCtx(s => s.order)} />
-              </div>
-            </div>
-
-
-            <div className="row">
-              <div className="col-sm-8">
-                <EntityCombo ctx={ctx.subCtx(s => s.organizationalUnit)} />
-              </div>
-              <div className="col-sm-4">
-                <AutoLine ctx={ctx.subCtx(s => s.minSalaryForDiagram)} />
-                <AutoLine ctx={ctx.subCtx(s => s.maxSalaryForDiagram)} />
-              </div>
-            </div>
-
-            <div>
-              <div className="text-end">
-                <label><input type="checkbox" checked={asTable} onChange={() => setAsTable(!asTable)} /> Show as table</label>
-              </div>
-
-              <div className="mt-3">
-                <LinkButton title="Toggle Preview/Edit Mode" onClick={e => { setIsPreview(!isPreview); }}>
-                  <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
-                </LinkButton>
-
-                {isPreview ? (
-                  <Markdown>{ctx.value.description}</Markdown>) : (
-                  <AutoLine ctx={ctx.subCtx(s => s.description)} />
-                )}
-              </div>
-         
-                <EntityTable ctx={ctx.subCtx(s => s.skillGroups)} avoidFieldSet="display-7" columns={[
-                  { property: a => a.name },
-                  { property: a => a.isOptional },
-                  { property: a => a.skills },
-                ]} /> 
-            </div>
-          </div>
-
+         <div className="row">
+        <div className="col-sm-10">
+          <AutoLine ctx={ctx.subCtx(s => s.name)} />
         </div>
-        <div className="col-sm-6 centered-cell">
-          <RadarChart
-            skills={selectedSkills}
-            w={400}
-            h={400}
-            data={[
-              ...refPositions.current?.searchControlLoaded?.state.selectedRows?.map<UserSkillPack>(rr => {
-                return ({
-                  label: rr.entity as Lite<CareerSkillGroupStepEntity>,
-                  color: "#888",
-                  skills: selectedSkills.map<SkillValue>(s => ({
-                      skill: s,
-                      value: refPositions.current?.searchControlLoaded?.tryGetRowValue<number>(rr, "Entity.[Skill].[" + getSkillName(s) + "]")?.value ?? null
-                    }))
-                });
-              }) ?? [],
-
-              ...refUsers.current?.searchControlLoaded?.state.selectedRows?.map<UserSkillPack>((rr, i, arr) => {
-                return ({
-                  label: rr.entity as Lite<UserEntity>,
-                  color: UserCircle.Options.getUserColor(rr.entity as Lite<UserEntity>),
-                  filled: arr.length == 1,
-                  skills: selectedSkills.map<SkillValue>(s => {
-
-                    const value = getLevelValue(refUsers.current?.searchControlLoaded?.tryGetRowValue(rr, "Entity.[Skill].[" + getSkillName(s) + "]")?.value as any);
-                    return ({
-                      skill: s,
-                      value: value == "not-allowed" ? null : value
-                    });
-                  })
-                });
-              }) ?? [],
-            ].orderByDescending(a => a.skills.sum(a => a.value ?? 0))} />
+        <div className="col-sm-2">
+          <AutoLine ctx={ctx.subCtx(s => s.order)} />
         </div>
       </div>
 
-      <ButtonGroup aria-label="Basic example" className="mt-3">
-        {ctx.value.skillGroups.map(a => a.element).filter(a => !a.isNew).map(g =>
-          <Button key={g.id} variant="warning" className="me-1"
-            active={is(g, selectedSkillGroup)}
-            onClick={e => { setSelectedSkillsGroup(toLite(g)); }}>
-            {getToString(g)}
-          </Button>)
-        }
-      </ButtonGroup>
+
+      <div className="row">
+        <div className="col-sm-6">
+          <EntityCombo ctx={ctx.subCtx(s => s.organizationalUnit)} />
+        </div>
+        <div className="col-sm-3">
+          <AutoLine ctx={ctx.subCtx(s => s.minSalaryForDiagram)} />
+        </div>
+         <div className="col-sm-3">
+          <AutoLine ctx={ctx.subCtx(s => s.maxSalaryForDiagram)} />
+        </div>
+      </div>
+
+          <LinkButton title="Toggle Preview/Edit Mode" onClick={e => { setIsPreview(!isPreview); }}>
+        <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
+      </LinkButton>
+
+      {isPreview ? 
+        <CareerMarkdown content={ctx.value.description} /> :
+        <AutoLine ctx={ctx.subCtx(s => s.description)} />
+      }
+
+        <EntityTable ctx={ctx.subCtx(s => s.skillGroups)} avoidFieldSet="display-7" columns={[
+        { property: a => a.name },
+        { property: a => a.isOptional },
+        { property: a => a.skills },
+      ]} /> 
+
+         <ButtonGroup aria-label="Basic example" className="mt-3" style={{
+            flexWrap: "wrap",
+            rowGap: "10px",
+          }}>
+            {ctx.value.skillGroups.map(a => a.element).filter(a => !a.isNew).map(g =>
+              <Button key={g.id} variant={g.isOptional ? "warning" : "secondary" } className="me-1"
+                active={is(g, selectedSkillGroup)}
+                onClick={e => { setSelectedSkillsGroup(toLite(g)); }}>
+                {getToString(g)}
+              </Button>)
+            }
+          </ButtonGroup>
 
       {!ctx.value.isNew && <SearchControl ctx={ctx} showTitle="display-6" ref={refPositions}
         onSelectionChanged={forceUpdate}
@@ -142,8 +96,8 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
         findOptions={{
           queryName: CareerSkillGroupStepEntity,
           filterOptions: [{
-            token: CareerSkillGroupStepEntity.token(a => a.skillGroup.entity!.careerPath),
-            value: ctx.value,
+            token: CareerSkillGroupStepEntity.token(a => a.skillGroup),
+            value: selectedSkillGroup,
           }],
           orderOptions: [{
             token: CareerSkillGroupStepEntity.token(a => a.step),

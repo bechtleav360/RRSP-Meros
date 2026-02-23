@@ -22,6 +22,7 @@ import UserSkill from './UserSkill';
 import { Color, Gradient } from '@framework/Basics/Color';
 import Markdown from 'react-markdown';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { CareerMarkdown } from '../Career/CareerMarkdown';
 
 export function SkillLevelLine(p: {
   ctx: TypeContext<number | null>,
@@ -619,7 +620,7 @@ export function getKeywordsMarkdown(skill: SkillEntity, skillLevel: number): Rea
 
   return (
     <div>
-      <Markdown>{description}</Markdown>
+      <CareerMarkdown content={description} />
     </div>
   );
 }

@@ -21,19 +21,10 @@
 	  <None Remove="WordTemplate\Aspose.Total.lic" />
 	</ItemGroup>
 
-
-	<ItemGroup>
-	  <TypeScriptCompile Remove="Skills\RadarChart.tsx" />
-	</ItemGroup>
-
 	<ItemGroup>
 		<EmbeddedResource Include="UserEvaluationFinishedEmail.html" />
 		<EmbeddedResource Include="UserEvaluationStartedEmail.html" />
 		<EmbeddedResource Include="WordTemplate\Aspose.Total.lic" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <None Include="Skills\RadarChart.tsx" />
 	</ItemGroup>
 
 	<ItemGroup>
