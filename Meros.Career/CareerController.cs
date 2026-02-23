@@ -43,25 +43,27 @@ public class CareerController : ControllerBase
         var files = new List<(string FileName, FilePathEmbedded)>();
         var agreements = Database.RetrieveAll<AgreementEntity>().Where(ae => ae.State == AgreementState.Active || ae.State == AgreementState.Closed)
             .Where(a => adm.DownloadAll || a.User.Entity.Mixin<UserCareerMixin>().Practice.Is(adm.Practice))
-            .Select(a => new { a.PDFDocument, a.AgreedOn, a.User, Agreement = a.ToLite(), PrincipalForNotifications = adm.DownloadAll ? null : a.User.Entity.Mixin<UserCareerMixin>().Practice!.Entity.PrincipalForNotifications })
+            .Select(a => new { a.PDFDocument, a.AgreedOn, a.User, Agreement = a.ToLite()})
             .ToList();
 
         agreements.ForEach(ae =>
         {
+            var prin = Database.Retrieve<PracticeEntity>(Database.Retrieve<UserEntity>(ae.User.Id).TryMixin<UserCareerMixin>()!.Practice!.Id).PrincipalForNotifications;
             try
             {
-                files.Add(("-".Combine(
+                files.Add(("_".Combine(
                     ae.User,
                     ae.AgreedOn.ToString("yyyy.MM.dd"),
-                    !adm.DownloadAll ? null : (ae.PrincipalForNotifications ?? (object)"PrincipalNotSet"),
+                    prin?.ToString() ?? "PrincipalNotSet",
                     "AgreementExport") + ".pdf", 
                     
                     ae.PDFDocument ?? throw new ApplicationException("Agreement " + ae.Agreement + " has no PDF File")));
             }
             catch (Exception ex)
             {
-                ex.Data["Aggreement"] = ae;
-                throw new ApplicationException($"Problem with Exporting Documents with User {ae.User.ToString()}");
+                ex.Data["User"] = ae.User;
+                ex.Data["Aggreement"] = ae.Agreement;
+                throw;
             }
         });
 
