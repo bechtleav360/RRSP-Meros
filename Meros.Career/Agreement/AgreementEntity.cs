@@ -2,6 +2,7 @@ using Signum.Authorization;
 using Signum.Files;
 using Signum.Processes;
 using Signum.Scheduler;
+using Signum.Word;
 
 namespace Meros.Career.Agreement;
 
@@ -16,8 +17,8 @@ public class AgreementEntity : Entity
     [PreserveOrder, NoRepeatValidator, Ignore, QueryableProperty]
     public MList<AgreementTargetEntity> Targets { get; set; } = [];
 
-    [DefaultFileType(nameof(AgreementFileType.MarkdownFileType), nameof(AgreementFileType))]
-    public FilePathEmbedded? Document { get; set; }
+    [DefaultFileType(nameof(AgreementFileType.PDFFileType), nameof(AgreementFileType))]
+    public FilePathEmbedded? PDFDocument { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{User} - {AgreedOn}");
@@ -28,19 +29,21 @@ public static class AgreementOperation
 {    
     public static readonly ConstructSymbol<AgreementEntity>.From<UserEntity> CreateAgreementFromUser;
     public static readonly ConstructSymbol<AgreementEntity>.From<AgreementEntity> CreateNext;
-    public static readonly ExecuteSymbol<AgreementEntity> Activate;
+    public static readonly ExecuteSymbol<AgreementEntity> AcceptByPrincipal;
+    public static readonly ExecuteSymbol<AgreementEntity> AcceptByTalent;
     public static readonly ExecuteSymbol<AgreementEntity> Reject;
     public static readonly ExecuteSymbol<AgreementEntity> BackToDraft;
     public static readonly ExecuteSymbol<AgreementEntity> Close;
     public static readonly ExecuteSymbol<AgreementEntity> Reopen;
     public static readonly ExecuteSymbol<AgreementEntity> Save;
+    public static readonly ExecuteSymbol<AgreementEntity> GeneratePDFDocument;
     public static readonly DeleteSymbol<AgreementEntity> Delete;
 }
 
 [AutoInit]
 public static class AgreementFileType
 {
-    public static FileTypeSymbol MarkdownFileType;
+    public static FileTypeSymbol PDFFileType;
 }
 
 [AutoInit]
@@ -118,9 +121,10 @@ public enum AgreementTargetType
 public enum AgreementState
 {
     Draft,
+    AcceptedByPrincipal,
     Active,
     Closed,
-    Rejected
+    Rejected,
 }
 
 public enum AgreementMessage
@@ -144,6 +148,11 @@ public enum AgreementMessage
     [Description("User {0} rejected the agreement made previous with the following comment {1}")]
     User0RejectedTheAgreementMadePreviousWithTheFollowingComment1,
     DownloadSelection,
+    Download,
+    YouCannotGeneratePDFsFromAgreementsThatAreNotActiveOrClosed,
+    ThisPlanShouldBeClosedFirst,
+    OnlyTheTalentCanSetThis,
+    OnlyThePrincipalCanSetThis,
 }
 
 public class AgreementDownloadModel : ModelEntity {
@@ -153,3 +162,14 @@ public class AgreementDownloadModel : ModelEntity {
     public Lite<PracticeEntity>? Practice { get; set; }
 
 };
+
+public class AgreementWordModel : WordModel<AgreementEntity>
+{
+    public AgreementWordModel(AgreementEntity entity) : base(entity) { }
+}
+
+[AutoInit]
+public static class RenewWordConverter
+{
+    public static WordConverterSymbol AsposeToPDF;
+}
