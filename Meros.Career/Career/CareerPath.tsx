@@ -127,7 +127,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
       </div>
 
       <ButtonGroup aria-label="Basic example" className="mt-3">
-        {ctx.value.skillGroups.map(a => a.element).filter(a => a.isNew).map(g =>
+        {ctx.value.skillGroups.map(a => a.element).filter(a => !a.isNew).map(g =>
           <Button key={g.id} variant="warning" className="me-1"
             active={is(g, selectedSkillGroup)}
             onClick={e => { setSelectedSkillsGroup(toLite(g)); }}>
