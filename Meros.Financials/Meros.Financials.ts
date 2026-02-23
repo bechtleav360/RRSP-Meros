@@ -112,3 +112,10 @@ export namespace RevenueTypeOperation {
   export const Delete : Operations.DeleteSymbol<RevenueTypeEntity> = registerSymbol("Operation", "RevenueTypeOperation.Delete");
 }
 
+export const StatusReportFinancialMixin: Type<StatusReportFinancialMixin> = new Type<StatusReportFinancialMixin>("StatusReportFinancialMixin");
+export interface StatusReportFinancialMixin extends Entities.MixinEntity {
+  Type: "StatusReportFinancialMixin";
+  totalRevenue: number | null;
+  totalExpenditure: number | null;
+}
+

@@ -176,7 +176,7 @@ static class StatusReportExcelLogicHelpers
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.RecentMilestones.First().Priority).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(StatusReportMessage.Progress.NiceToString(), CellValues.String, 2)]);
 
-        var milestones = sr.RecentMilestones.Select(m => m.LinkedMilestone).NotNull().RetrieveList().ToFrozenDictionaryEx(m => m.ToLite(), m => m.Progress);
+        var milestones = sr.RecentMilestones.Select(m => m.LinkedMilestone).Distinct().NotNull().RetrieveList().ToFrozenDictionaryEx(m => m.ToLite(), m => m.Progress);
         foreach (var item in sr.RecentMilestones)
             sheetData.AddRow([ExcelHelpers.ConstructCell(item.Milestone, CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.TargetDate?.ToShortDateString() ?? "", CellValues.String, 5),

@@ -91,7 +91,7 @@ public static class PlanBaselineOperation
 }
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProjectWorkPackageEntity : Entity, ICreateTask
+public class ProjectWorkPackageEntity : Entity, ICreateTaskEntity
 {   
     public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
 

@@ -21,14 +21,14 @@ public class FinancialsController : ControllerBase
 
         if (lite is Lite<ProjectEntity> prj)
         {
-            var project = prj.RetrieveFromCache();
+            var domain = prj.RetrieveFromCache();
             return [
                 new FinancialInfo
                 {
                     Lite = prj,
-                    Parent = project.Parent(),
-                    Revenues = project.Revenues().ToList(),
-                    Expenditures = project.Expenditures().ToList(),
+                    Parent = prj.Parent(),
+                    Revenues = domain.Revenues().ToList(),
+                    Expenditures = domain.Expenditures().ToList(),
                 }
             ];
         }
@@ -36,8 +36,10 @@ public class FinancialsController : ControllerBase
         {           
             using (AuthLogic.Disable())
             {
-                var revenues = Database.Query<RevenueEntity>().Where(r => r.Project.Entity.Parent().Is(lite) || r.Project.Entity.Parent()!.Parent().Is(lite)).ToList();
-                var expenditures = Database.Query<ExpenditureEntity>().Where(r => r.Revenue.Entity.Project.Entity.Parent().Is(lite) || r.Revenue.Entity.Project.Entity.Parent()!.Parent().Is(lite)).ToList();
+                var domain = lite.RetrieveFromCache();
+                var revenues = domain.Revenues().ToList();
+                var expenditures = domain.Expenditures().ToList();
+                
                 return revenues.GroupBy(r => r.Project).Select(gr => new FinancialInfo
                 {
                     Lite = gr.Key,

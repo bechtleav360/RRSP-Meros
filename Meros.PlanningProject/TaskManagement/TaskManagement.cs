@@ -1,3 +1,6 @@
+using Meros.PlanningProject.WorkPackage;
+using Meros.Project;
+using Meros.Protocol;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,4 +15,10 @@ public class ProtocolPointTypeTaskMixin : MixinEntity
     }
 
     public bool CreateTask { get; set; }
+}
+
+[AutoInit]
+public static class TaskManagementOperation
+{
+    public static readonly ExecuteSymbol<ICreateTaskEntity> UpdateRelatedTask; 
 }
