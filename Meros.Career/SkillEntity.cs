@@ -72,6 +72,10 @@ public class SkillEntity : Entity, ICanBeOrdered
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
+    // Relative path of the source .md file under topics/ (e.g. "05_Foundational_Skills/1_Personal_Development/Initiative.md")
+    [StringLengthValidator(Max = 300)]
+    public string? FromFile { get; set; }
+
     public SkillState State { get; set; }
 
     public Lite<SkillSubTopicEntity>? SubTopic { get; set; }

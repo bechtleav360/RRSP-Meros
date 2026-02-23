@@ -287,6 +287,7 @@ export interface SkillEntity extends Entities.Entity {
   order: number;
   numLevels: number;
   description: string | null;
+  fromFile: string | null;
   state: SkillState;
   subTopic: Entities.Lite<SkillSubTopicEntity> | null;
   levelDescriptions: Entities.MList<SkillLevelDescriptionEmbedded>;

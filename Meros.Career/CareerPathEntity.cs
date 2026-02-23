@@ -140,6 +140,9 @@ public class CareerSkillGroupEntity : Entity, ICanBeOrdered
     public MList<Lite<SkillEntity>> Skills { get; set; } = new();
 
     public int Order { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
 }
 
 
