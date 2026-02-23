@@ -105,7 +105,7 @@ export default function GoalsPSC(p: { domain: Lite<IDomainEntity>, innerRef?: Re
             <AutoLine ctx={ctx.subCtx(r => r.progress)} />
           </div>
           <div className="col-sm-3">
-            {!ctx.value.isNew && <SearchValueLine ctx={ctx} label={() => RequirementEntity.nicePluralName()}
+            {!ctx.value.isNew && ProjectEntity.isLite(ctx.value.domain) && <SearchValueLine ctx={ctx} label={() => RequirementEntity.nicePluralName()}
               searchControlProps={{ create: false }}
               findOptions={{
                 queryName: RequirementEntity,
