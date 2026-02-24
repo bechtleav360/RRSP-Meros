@@ -130,7 +130,7 @@ public enum AgreementState
 public enum AgreementMessage
 {
     ThisPlanIsNotTheLastPlan,
-    Current,    
+    BackToCurrent,    
     Next, 
     TargetText,
     PleaseEnterTargetDescription,

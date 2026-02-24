@@ -36,7 +36,7 @@ export namespace AgreementFileType {
 
 export namespace AgreementMessage {
   export const ThisPlanIsNotTheLastPlan: MessageKey = new MessageKey("AgreementMessage", "ThisPlanIsNotTheLastPlan");
-  export const Current: MessageKey = new MessageKey("AgreementMessage", "Current");
+  export const BackToCurrent: MessageKey = new MessageKey("AgreementMessage", "BackToCurrent");
   export const Next: MessageKey = new MessageKey("AgreementMessage", "Next");
   export const TargetText: MessageKey = new MessageKey("AgreementMessage", "TargetText");
   export const PleaseEnterTargetDescription: MessageKey = new MessageKey("AgreementMessage", "PleaseEnterTargetDescription");
