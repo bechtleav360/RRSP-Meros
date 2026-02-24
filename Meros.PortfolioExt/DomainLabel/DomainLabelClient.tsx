@@ -212,7 +212,7 @@ export function DomainAllLabelsToolTip(p: { cell: DomainLabelToolTipModel }): Re
           </Popover.Body>
         </Popover>
       }>
-      <FontAwesomeIcon icon="circle-info" style={{ cursor: "pointer" }} tabIndex={0} />
+      <FontAwesomeIcon icon="tags" style={{ cursor: "pointer" }} tabIndex={0} />
     </OverlayTrigger>
   );
 }
