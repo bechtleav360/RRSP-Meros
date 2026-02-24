@@ -8,6 +8,7 @@ using Signum.Alerts;
 using Meros.Project.Portfolio;
 using Meros.Project.Program;
 using Signum.Dashboard;
+using Signum.Excel;
 
 namespace Meros.Protocol;
 
@@ -173,7 +174,13 @@ public class ProtocolController : ControllerBase
     [HttpGet("api/protocol/getMilestonesInfo")]
     public List<MilestoneInfo> GetMilestonesInfo()
     {
-        var milestones = UserEntity.Current.Retrieve().Milestones().Select(m => new MilestoneInfo
+        List<MilestoneInfo> milestones = UserMilestonesInfo();
+        return milestones;
+    }
+
+    private static List<MilestoneInfo> UserMilestonesInfo()
+    {
+        return UserEntity.Current.Retrieve().Milestones().Select(m => new MilestoneInfo
         {
             Milestone = m.ToLite(),
             Lite = m.Domain,
@@ -188,9 +195,26 @@ public class ProtocolController : ControllerBase
             TargetDate = m.TargetDate,
             Description = m.Description,
             Order = m.Order,
-            Progress = m.Progress
+            Progress = m.Progress,
         }).ToList();
-        return milestones;
+    }
+
+    [HttpGet("api/protocol/exportMilestonesToExcel")]
+    public FileStreamResult ExportMilestonesToExcel()
+    {
+        var milestones = UserMilestonesInfo().Select(m => new MilestoneInfoExport 
+        { 
+            Domain = m.Lite,
+            Name = m.Name,
+            TargetDate = m.TargetDate,
+            Description = ExcelHelpers.ConvertHtmlToPlainText(m.Description ?? ""),
+            Progress = m.Progress        
+        }).ToList();
+        byte[] binaryFile = PlainExcelGenerator.WritePlainExcel<MilestoneInfoExport>(milestones);
+
+        var fileName = $"My Milestones - {UserEntity.Current.Retrieve().UserName}.xlsx";
+
+        return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
     }
 }
 
@@ -215,4 +239,13 @@ public class MilestoneInfo
     public string? Description;
     public int Order;
     public decimal Progress;
+}
+
+public class MilestoneInfoExport
+{
+    public string Name;
+    public DateOnly? TargetDate;
+    public string? Description;
+    public decimal Progress;
+    public Lite<IDomainEntity> Domain;
 }

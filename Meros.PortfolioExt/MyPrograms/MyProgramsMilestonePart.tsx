@@ -92,7 +92,7 @@ export default function MyProgramsMilestonePart(p: CustomPartProps<Entity>): Rea
       <div className="pd-4" >
         <Accordion >
           {programs?.orderBy(p => p.name).map(pg => {
-            let programMilestones = milestones.filter(m => m.programId == pg.program.id).orderBy(m => m.name);
+            let programMilestones = milestones.filter(m => m.programId == pg.program.id).orderBy(m => m.name.toLowerCase());
             let items = programMilestones.length;
 
             let progress = toNumberFormat("P0").format(pg.progress);
@@ -101,7 +101,7 @@ export default function MyProgramsMilestonePart(p: CustomPartProps<Entity>): Rea
                 <div className='d-flex align-items-center justify-content-between w-100 pe-1'>
                   <div className='d-flex'>
                     <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
-                      <FontAwesomeIcon icon="cubes" />
+                      <FontAwesomeIcon icon="tree" />
                     </div>
                     <div><LinkButton title={MyProgramsMessage.ShowDashboard.niceToString()} onClick={e => {
                       if (!programDashboard) {
@@ -142,14 +142,6 @@ export default function MyProgramsMilestonePart(p: CustomPartProps<Entity>): Rea
                     <strong className='ms-2'>{MilestoneEntity.nicePluralName()}</strong>
                     <span style={{ fontSize: '1rem' }}> ({programMilestones.length})</span>
                   </div>
-                  <button 
-                    className='btn btn-primary btn-sm'
-                    onClick={() => console.log('export milestones')}
-                    disabled={programMilestones.length === 0}
-                  >
-                    <FontAwesomeIcon icon="file-excel" className='me-2' />
-                    {MyProgramsMessage.ExportToExcel.niceToString()}
-                  </button>
                 </div>
                 {programMilestones.length > 0 && (
                   <div style={{ maxHeight: '400px', overflowY: 'auto' }}>

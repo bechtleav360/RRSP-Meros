@@ -21,6 +21,7 @@ using System.Globalization;
 using System.IO;
 
 using System.Text.Json.Serialization;
+using HtmlAgilityPack;
 
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 namespace Meros.Protocol;

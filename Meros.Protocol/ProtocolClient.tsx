@@ -461,7 +461,7 @@ export namespace ProtocolClient {
     }
   }
 
- export interface MilestoneInfo {
+  export interface MilestoneInfo {
    lite: Lite<IDomainEntity>;
    milestone: Lite<MilestoneEntity>;
     parent: Lite<IDomainEntity> | null;

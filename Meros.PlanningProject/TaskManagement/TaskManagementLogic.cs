@@ -31,7 +31,7 @@ public static class TaskManagementLogic
                 var state = e.DoneOn.HasValue ? TaskState.Done : ProtocolPointStateToTaskState(e.State);
                 if (task == null)
                 {
-                    var title = PSCLogic.ConvertHtmlToPlainText(e.Description).Split('\n').First();
+                    var title = ExcelHelpers.ConvertHtmlToPlainText(e.Description).Split('\n').First();
                     var assignedTo = e.Responsible is Lite<MemberEntity> m ? 
                         e.Domain.RetrieveFromCache().Members().Single(dm => dm.Is(m)).User :
                             e.MeetingProtocol != null ? 

@@ -92,7 +92,7 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
       <div className="pd-4" >
         <Accordion >
           {portfolios?.orderBy(p => p.name).map(pf => {
-            let portfolioMilestones = milestones.filter(m => m.portfolioId == pf.portfolio.id).orderBy(m => m.name);
+            let portfolioMilestones = milestones.filter(m => m.portfolioId == pf.portfolio.id).orderBy(m => m.name.toLowerCase());
             let items = portfolioMilestones.length;
 
             let progress = toNumberFormat("P0").format(pf.progress);
@@ -101,7 +101,7 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
                 <div className='d-flex align-items-center justify-content-between w-100 pe-1'>
                   <div className='d-flex'>
                     <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
-                      <FontAwesomeIcon icon="briefcase" />
+                      <FontAwesomeIcon icon="trees" />
                     </div>
                     <div><LinkButton title={MyPortfoliosMessage.ShowDashboard.niceToString()} onClick={e => {
                       if (!portfolioDashboard) {
@@ -141,14 +141,6 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
                     <strong className='ms-2'>{MilestoneEntity.nicePluralName()}</strong>
                     <span style={{ fontSize: '1rem' }}> ({portfolioMilestones.length})</span>
                   </div>
-                  <button
-                    className='btn btn-primary btn-sm'
-                    onClick={() => console.log('export milestones')}
-                    disabled={portfolioMilestones.length === 0}
-                  >
-                    <FontAwesomeIcon icon="file-excel" className='me-2' />
-                    {MyPortfoliosMessage.ExportToExcel.niceToString()}
-                  </button>
                 </div>
                 {portfolioMilestones.length > 0 && (
                   <div style={{ maxHeight: '400px', overflowY: 'auto' }}>

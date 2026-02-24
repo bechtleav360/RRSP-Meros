@@ -1,180 +1,202 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
+import { Finder } from '@framework/Finder'
 import { useAPI, useVersion } from '@framework/Hooks'
+import { ProjectEntity, MemberEntity, DomainState, ProjectPhase } from '../../Meros.Project/Meros.Project'
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol'
-import { Entity, JavascriptMessage, Lite, liteKey, getToString } from '@framework/Signum.Entities'
+import { Entity, getToString, JavascriptMessage, Lite, liteKey } from '@framework/Signum.Entities'
 import { DateTime } from 'luxon'
-import { Table } from 'react-bootstrap'
+import { Accordion, ProgressBar, Table } from 'react-bootstrap'
+import { softCast } from '@framework/Globals'
 import { toNumberFormat } from '@framework/Reflection'
 import { Navigator } from '@framework/Navigator'
+import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
 import MessageModal from '@framework/Modals/MessageModal'
 import * as AppContext from "@framework/AppContext"
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
+import { LinkButton } from '@framework/Basics/LinkButton'
+import { MyProjectsMessage } from './Meros.PortfolioExt.MyProjects'
 import { DomainLabels } from '../DomainLabel/Templates/DomainLabel'
 import { ProtocolClient } from '../../Meros.Protocol/ProtocolClient'
-import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton'
-import { MyProgramsMessage } from '../MyPrograms/Meros.PortfolioExt.MyPrograms'
-import { MyPortfoliosMessage } from '../MyPortfolios/Meros.PortfolioExt.MyPortfolios'
-import { MyProjectsMessage } from './Meros.PortfolioExt.MyProjects'
-import { IDomainEntity, DomainLevel } from '../../Meros.Project/Meros.Project'
-import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
+
+interface MilestoneInfo {
+  milestone: Lite<MilestoneEntity>;
+  projectId: string | number;
+  name: string;
+  targetDate: string | null;
+  description: string | null;
+  progress: number;
+}
 
 export default function MyMilestonesPart(p: CustomPartProps<Entity>): React.JSX.Element | string {
+  const user = AuthClient.currentUser();
   const [version, updateVersion] = useVersion();
 
+  const allMilestones = useAPI(() => ProtocolClient.API.getMilestonesInfo(), [version]);
+
+  Navigator.useEntityChanged(ProjectEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MilestoneEntity, () => updateVersion(), []);
+  Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  const milestones = useAPI(() => ProtocolClient.API.getMilestonesInfo(), [version]);
 
-  if (milestones === undefined)
+  const projectDashboard = Finder.useFetchLites({
+    queryName: DashboardEntity,
+    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProjectEntity.typeName }]
+  })?.firstOrNull();
+
+  const projects = useAPI(() => user && Finder.getResultTableTyped({
+    queryName: ProjectEntity,
+    filterOptions: [
+      { token: ProjectEntity.token(prj => prj.entity).expression("InvolvedUsers").any(), value: user },
+      { token: ProjectEntity.token(prj => prj.entity.state), value: DomainState.value("Active") }
+    ]
+  }, {
+    project: ProjectEntity.token(p => p.entity),
+    name: ProjectEntity.token(p => p.name),
+    phase: ProjectEntity.token(p => p.entity.phase),
+    state: ProjectEntity.token(p => p.entity.state),
+    progress: ProjectEntity.token(p => p.entity).expression<number>("Progress"),
+    role: ProjectEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+  }), [user, version]);
+
+  const milestones = useAPI(() => user && projects && Finder.getResultTableTyped({
+    queryName: MilestoneEntity,
+    filterOptions: [
+      { token: MilestoneEntity.token(m => m.entity.domain), operation: 'IsIn', value: projects.map(p => p.project) }
+    ]
+  }, {
+    milestone: MilestoneEntity.token(m => m.entity),
+    project: MilestoneEntity.token(m => m.domain),
+    name: MilestoneEntity.token(m => m.entity.name),
+    targetDate: MilestoneEntity.token(m => m.targetDate),
+    description: MilestoneEntity.token(m => m.entity.description),
+    progress: MilestoneEntity.token(m => m.entity.progress),
+  }).then(list => list.map(m => softCast<MilestoneInfo>({
+    milestone: m.milestone,
+    projectId: m.project.id!,
+    name: m.name,
+    targetDate: m.targetDate,
+    description: m.description,
+    progress: m.progress,
+  }))), [user, projects, version]);
+
+  if (p.dashboardController.isLoading)
+    return <span>{JavascriptMessage.loading.niceToString()}...</span>;
+
+  if (projects === undefined || milestones === undefined || projectDashboard === undefined)
     return JavascriptMessage.loading.niceToString();
-
-  // Group milestones by level, then by domain - using reduce to create proper grouped structure
-  const projectMilestones: { [key: string]: ProtocolClient.MilestoneInfo[] } = {};
-  const programMilestones: { [key: string]: ProtocolClient.MilestoneInfo[] } = {};
-  const portfolioMilestones: { [key: string]: ProtocolClient.MilestoneInfo[] } = {};
-
-  milestones.forEach(m => {
-    const key = liteKey(m.lite);
-    if (m.level === 'Project') {
-      if (!projectMilestones[key]) projectMilestones[key] = [];
-      projectMilestones[key].push(m);
-    } else if (m.level === 'Program') {
-      if (!programMilestones[key]) programMilestones[key] = [];
-      programMilestones[key].push(m);
-    } else if (m.level === 'Portfolio') {
-      if (!portfolioMilestones[key]) portfolioMilestones[key] = [];
-      portfolioMilestones[key].push(m);
-    }
-  });
-
-  const renderDomainSection = (
-    title: string,
-    icon: any,
-    groupedMilestones: { [key: string]: ProtocolClient.MilestoneInfo[] },
-  ) => {
-    const domainKeys = Object.keys(groupedMilestones);
-    if (domainKeys.length === 0) return null;
-
-    return (
-      <div className='mb-4'>
-        <h2 className='mb-3'>{title}</h2>
-        {domainKeys.map(domainKey => {
-          const domainMilestoneList: ProtocolClient.MilestoneInfo[] = [...groupedMilestones[domainKey]].sort((a, b) => {
-            if (a.order !== b.order) return a.order - b.order;
-            return a.name.localeCompare(b.name);
-          });
-          const firstMilestone = domainMilestoneList[0];
-          const milestoneCount = domainMilestoneList.length;
-
-          return (
-            <div key={domainKey} className='mb-3 p-3'>
-              <div className='d-flex align-items-center justify-content-between'>
-                <div className='d-flex align-items-center'>
-                  <div className='me-3' style={{
-                    width: 50,
-                    height: 50,
-                    backgroundColor: 'var(--bs-success-border-subtle)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: '4px'
-                  }}>
-                    <FontAwesomeIcon icon={icon} />
-                  </div>
-                  <div>
-                    <div className='mt-1'>
-                      <span style={{ fontSize: '0.9rem', color: 'var(--bs-secondary)' }}>
-                        {milestoneCount} {MilestoneEntity.nicePluralName()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Milestones Table */}
-              <div className='mt-3' style={{ maxHeight: '400px', overflowY: 'auto' }}>
-                <Table striped bordered hover size="sm" style={{ tableLayout: 'fixed' }}>
-                  <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--bs-table-bg)', zIndex: 1 }}>
-                    <tr>
-                      <th style={{ width: '20%' }}>{MilestoneEntity.nicePropertyName(m => m.name)}</th>
-                      <th style={{ width: '30%' }}>{MilestoneEntity.nicePropertyName(m => m.description)}</th>
-                      <th style={{ width: '15%' }}>{MilestoneEntity.nicePropertyName(m => m.targetDate)}</th>
-                      <th style={{ width: '15%' }}>{MilestoneEntity.nicePropertyName(m => m.progress)}</th>
-                      <th style={{ width: '20%' }}>{MilestoneEntity.nicePropertyName(m => m.domain)}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {domainMilestoneList.map((m: ProtocolClient.MilestoneInfo, idx: number) => {
-                      //const milestoneLite: Lite<MilestoneEntity> = { EntityType: MilestoneEntity.typeName, id: m.milestoneId };
-                      const strippedDescription = ProjectClient.stripHtml(m.description || '');
-                      const truncatedDescription = strippedDescription.length > 50 
-                        ? strippedDescription.substring(0, 50) + '...' 
-                        : strippedDescription;
-
-                      return (
-                        <tr key={idx}>
-                          <td style={{ width: '20%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            <LinkButton title={m.name} onClick={() => Navigator.view(m.milestone)}>
-                              {m.name}
-                            </LinkButton>
-                          </td>
-                          <td style={{ width: '30%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={strippedDescription}>
-                            {truncatedDescription}
-                          </td>
-                          <td style={{ width: '15%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {m.targetDate && DateTime.fromISO(m.targetDate).toFormat('dd/MM/yyyy')}
-                          </td>
-                          <td style={{ width: '15%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {toNumberFormat("P2").format(m.progress)}
-                          </td>
-                          <td style={{ width: '20%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            <LinkButton title={getToString(m.lite)} onClick={() => Navigator.view(m.lite)}>
-                              {getToString(m.lite)}
-                            </LinkButton>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </Table>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
 
   return (
     <div>
-      <div className='d-flex justify-content-end'>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <h2 className='mt-3'>{MyProjectsMessage.YourProjects.niceToString()}</h2>
         <button
-          type="button" 
-          className='btn btn-sm btn-outline-secondary' 
+          type="button"
+          className='btn btn-outline-secondary btn-sm'
+          style={{ maxHeight: '40px' }}
           onClick={e => {
             e.preventDefault();
             ProtocolClient.API.exportMilestonesToExcel();
           }}
-          disabled={milestones.length === 0}
+          disabled={allMilestones?.length === 0}
         >
           <FontAwesomeIcon icon="file-excel" className='me-2' />
           {MyProjectsMessage.ExportToExcel.niceToString()}
         </button>
       </div>
+      <div className="pd-4" >
+        <Accordion >
+          {projects?.orderBy(p => p.name).map(prj => {
+            let projectMilestones = milestones.filter(m => m.projectId == prj.project.id).orderBy(m => m.name.toLowerCase());
+            let items = projectMilestones.length;
 
-      <div className="pd-4">
-        {renderDomainSection(MyProjectsMessage.ProjectMilestones.niceToString(), 'leaf', projectMilestones)}
-        {renderDomainSection(MyProjectsMessage.ProgramMilestones.niceToString(), 'tree', programMilestones)}
-        {renderDomainSection(MyProjectsMessage.PortfolioMilestones.niceToString(), 'trees', portfolioMilestones)}
-
-        {milestones.length === 0 && (
-          <div className='text-center text-muted mt-5'>
-            <FontAwesomeIcon icon="flag-checkered" size="3x" className='mb-3' />
-            <p>{MyProjectsMessage.NoMilestonesFound.niceToString()}</p>
-          </div>
-        )}
+            let progress = toNumberFormat("P0").format(prj.progress);
+            return (<Accordion.Item key={prj.project.id} className={"sf-accordion-element mb-3"} eventKey={prj.project.id?.toString()!} >
+              <Accordion.Header>
+                <div className='d-flex align-items-center justify-content-between w-100 pe-1'>
+                  <div className='d-flex'>
+                    <div className='d-flex me-3' style={{ justifyContent: 'center', alignItems: 'center', width: 50, height: 50, backgroundColor: 'var(--bs-success-border-subtle)' }}>
+                      <FontAwesomeIcon icon="leaf" />
+                    </div>
+                    <div><LinkButton title={MyProjectsMessage.ShowDashboard.niceToString()} onClick={e => {
+                      if (!projectDashboard) {
+                        MessageModal.show({
+                          title: MyProjectsMessage.DashboardNotFound.niceToString(),
+                          message: MyProjectsMessage.ProjectDashboardNotFound.niceToString(),
+                          buttons: 'ok'
+                        });
+                      } else {
+                        AppContext.navigate(`/dashboard/${projectDashboard.id}?entity=${liteKey(prj.project)}`);
+                      }
+                    }}>
+                      <strong>{prj.name}</strong>
+                    </LinkButton>
+                      <DomainLabels domain={prj.project} />
+                      <div>
+                        <div style={{ fontSize: '0.8rem' }}>
+                          <span className='text-secondary'>{MyProjectsMessage.YourRole.niceToString()}: </span><strong>{getToString(prj.role)}</strong>
+                          <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase && ProjectPhase.niceToString(prj.phase)}</span>
+                          <span className='mx-5' >•</span>
+                          <span className='text-secondary'>{items} {MilestoneEntity.nicePluralName()}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '1rem' }}>
+                    <div><small>{MyProjectsMessage.Progress.niceToString()}: {progress}</small></div>
+                    <div className='mt-1'>
+                      <ProgressBar min={0} max={1} now={prj.progress} variant={'success'} style={{ height: 8 }}>{ }</ProgressBar>
+                    </div>
+                  </div>
+                </div>
+              </Accordion.Header>
+              <Accordion.Body>
+                <div className='d-flex justify-content-between align-items-center mb-2'>
+                  <div>
+                    <FontAwesomeIcon icon="flag-checkered" color='var(--bs-primary)' /> 
+                    <strong className='ms-2'>{MilestoneEntity.nicePluralName()}</strong>
+                    <span style={{ fontSize: '1rem' }}> ({projectMilestones.length})</span>
+                  </div>
+                  
+                </div>
+                {projectMilestones.length > 0 && (
+                  <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                    <Table striped bordered hover className='mt-3'>
+                      <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--bs-table-bg)', zIndex: 1 }}>
+                        <tr>
+                          <th>{MilestoneEntity.nicePropertyName(m => m.name)}</th>
+                          <th>{MilestoneEntity.nicePropertyName(m => m.description)}</th>
+                          <th>{MilestoneEntity.nicePropertyName(m => m.targetDate)}</th>
+                          <th>{MilestoneEntity.nicePropertyName(m => m.progress)}</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {projectMilestones.map(m => (
+                          <tr key={m.milestone.id}>
+                            <td><strong>{m.name}</strong></td>
+                            <td>{ProjectClient.stripHtml(m.description!)}</td>
+                            <td>
+                              {m.targetDate && DateTime.fromISO(m.targetDate).toFormat('dd/MM/yyyy')}
+                            </td>
+                            <td>{toNumberFormat("P2").format(m.progress)}</td>
+                            <td>
+                              <LinkButton title={undefined} onClick={e => {
+                                Navigator.view(m.milestone);
+                              }}>{MyProjectsMessage.ViewDetail.niceToString()}</LinkButton>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
+                  </div>
+                )}
+              </Accordion.Body>
+            </Accordion.Item>);
+          })}
+        </Accordion>
       </div>
     </div>
   );
