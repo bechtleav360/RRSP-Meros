@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { TypeContext } from '@framework/Lines'
+import { AutoLine, TypeContext } from '@framework/Lines'
 import { StatusReportEntity } from '../../Meros.StatusReport/Meros.StatusReport'
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar'
 import { toNumberFormat } from '@framework/Reflection'
@@ -7,11 +7,11 @@ import { getMixin } from '@framework/Signum.Entities'
 import { StatusReportFinancialMixin, FinancialMessage } from '../Meros.Financials'
 
 export function StatusReportFinancialData(p: { ctx: TypeContext<StatusReportEntity> }) {
-  var ctx = p.ctx;
+  var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   
   var mixin = getMixin(ctx.value, StatusReportFinancialMixin);
   
-  if (!mixin || (mixin.totalRevenue == null && mixin.totalExpenditure == null))
+  if (!mixin)
     return null;
 
   const totalRevenue = mixin.totalRevenue ?? 0;
@@ -22,12 +22,10 @@ export function StatusReportFinancialData(p: { ctx: TypeContext<StatusReportEnti
     <>
       <div className="row">
         <div className="col-sm-6">
-          <label>{FinancialMessage.TotalRevenue.niceToString()}</label>
-          <div>{toNumberFormat("C").format(totalRevenue)}</div>
+          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalRevenue)} />
         </div>
         <div className="col-sm-6">
-          <label>{FinancialMessage.TotalExpenditure.niceToString()}</label>
-          <div>{toNumberFormat("C").format(totalExpenditure)}</div>
+          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalExpenditure)} />
         </div>
       </div>
       <div className="row mt-2">
