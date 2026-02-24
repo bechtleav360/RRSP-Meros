@@ -12,6 +12,9 @@ import { Color } from '../../../Framework/Signum/React/Basics/Color';
 import { DashboardClient } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient';
 import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
 import { PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
+import { OverlayTrigger, Popover } from 'react-bootstrap';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { TextHighlighter } from '@framework/Components/Typeahead';
 
 
 export namespace DomainLabelClient {
@@ -175,6 +178,14 @@ export namespace DomainLabelClient {
         }
       }
     }));
+
+    Finder.formatRules.push({
+      name: "DomainAllLabelsTooltip",
+      isApplicable: qt => qt.fullKey == "Entity.LabelsToolTip",
+      formatter: qt => {        
+        return new Finder.CellFormatter((cell, ctx) => cell ? <DomainAllLabelsToolTip cell={cell} /> : undefined, false, "centered-cell");
+      }
+    });
   }
 
 
@@ -185,3 +196,27 @@ export namespace DomainLabelClient {
   }
 }
 
+export function DomainAllLabelsToolTip(p: { cell: DomainLabelToolTipModel }): React.JSX.Element | null {
+  if (!p.cell?.labels || p.cell.labels.length === 0) {
+    return null;
+  }
+
+  return (
+    <OverlayTrigger
+      trigger={["hover", "focus"]}
+      placement={"bottom"}
+      overlay={
+        <Popover>
+          <Popover.Body style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+            {p.cell.labels.orderBy(l => getToString(l).toLowerCase()).map(label => Navigator.renderLite(label))}
+          </Popover.Body>
+        </Popover>
+      }>
+      <FontAwesomeIcon icon="circle-info" style={{ cursor: "pointer" }} tabIndex={0} />
+    </OverlayTrigger>
+  );
+}
+
+interface DomainLabelToolTipModel {
+  labels: Lite<DomainLabelEntity>[];
+}
