@@ -5,8 +5,11 @@ import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar
 import { toNumberFormat } from '@framework/Reflection'
 import { getMixin } from '@framework/Signum.Entities'
 import { StatusReportFinancialMixin, FinancialMessage } from '../Meros.Financials'
+import { useForceUpdate } from '../../../Framework/Signum/React/Hooks'
+import ProgressBar from '../../../Framework/Signum/React/Components/ProgressBar'
 
 export function StatusReportFinancialData(p: { ctx: TypeContext<StatusReportEntity> }) {
+  const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   
   var mixin = getMixin(ctx.value, StatusReportFinancialMixin);
@@ -22,26 +25,16 @@ export function StatusReportFinancialData(p: { ctx: TypeContext<StatusReportEnti
     <>
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalRevenue)} />
+          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalRevenue)} onChange={forceUpdate} />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalExpenditure)} />
+          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalExpenditure)} onChange={forceUpdate} />
         </div>
       </div>
       <div className="row mt-2">
         <div className="col-sm-12">
           <label>{FinancialMessage.Utilization.niceToString()}</label>
-          <StackedProgressBar 
-            maxValue={totalRevenue} 
-            values={[{ 
-              forgroundValue: totalExpenditure, 
-              backgroundValue: totalExpenditure, 
-              color: utilizationPercent > 1 ? "danger" : utilizationPercent > 0.9 ? "warning" : "info" 
-            }]}
-          />
-          <div className="text-center mt-1">
-            <small>{toNumberFormat("p").format(utilizationPercent)}</small>
-          </div>
+          <ProgressBar value={utilizationPercent} color={utilizationPercent > 1 ? 'danger' : 'success'} />
         </div>
       </div>
     </>
