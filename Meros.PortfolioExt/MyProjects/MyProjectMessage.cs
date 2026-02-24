@@ -20,5 +20,10 @@ public enum MyProjectsMessage
 
     [Description("Here's your work overview for today")]
     HeresYourWorkOverviewForToday,
-}
 
+    ExportToExcel,
+    NoMilestonesFound,
+    ProjectMilestones,
+    ProgramMilestones,
+    PortfolioMilestones,
+}

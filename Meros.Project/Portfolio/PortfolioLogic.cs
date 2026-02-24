@@ -2,6 +2,7 @@ using Meros.Project.Portfolio;
 using Meros.Project.Program;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Signum.Authorization;
+using Signum.Dashboard;
 using Signum.Map;
 using Signum.Utilities.ExpressionTrees;
 using Signum.Utilities.Reflection;
@@ -12,6 +13,12 @@ namespace Meros.Project.Portfolio;
 
 public static class PortfolioLogic
 {
+    static Func<Lite<DashboardEntity>?> getDefaultDashboard = null!;
+    public static Lite<DashboardEntity>? ConfiguredDefaultDashboard
+    {
+        get { return getDefaultDashboard(); }
+    }
+
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> SubPortfolios(this PortfolioEntity p) =>
         As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.ParentPortfolio.Is(p)));
@@ -43,6 +50,10 @@ public static class PortfolioLogic
     [AutoExpressionField]
     public static IQueryable<PortfolioEntity> ActivePortfolios(this UserEntity e) =>
         As.Expression(() => e.Domains().Where(d => d is PortfolioEntity && d.State == DomainState.Active).Select(d => (PortfolioEntity)d));
+
+    [AutoExpressionField]
+    public static DomainLevel Level(this IDomainEntity entity) => 
+        As.Expression(() => entity is ProjectEntity ? DomainLevel.Project : entity is ProgramEntity ? DomainLevel.Program : DomainLevel.Portfolio);
 
     static Expression<Func<IDomainEntity, IEnumerable<Lite<IDomainEntity>>>> ChildrenExpression = (p) =>
        Administrator.QueryDisableAssertAllowed<DomainParentEntity>().Where(a => a.Parent.Is(p)).Select(a => a.Child);
@@ -82,10 +93,14 @@ public static class PortfolioLogic
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ReportingParentsCache = null!;
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ChildrenCache = null!;
 
-    public static void Start(SchemaBuilder sb)
+
+
+    public static void Start(SchemaBuilder sb, Func<Lite<DashboardEntity>?> getDefaultDashboardConfig)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
+
+        getDefaultDashboard = getDefaultDashboardConfig;
 
         MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectPortfolioMixin));
 
@@ -127,6 +142,7 @@ public static class PortfolioLogic
         });
 
         QueryLogic.Expressions.Register((IDomainEntity a) => a.AverageDailyRate);
+        QueryLogic.Expressions.Register((IDomainEntity a) => a.Level());
         QueryLogic.Expressions.Register((IDomainEntity a) => a.State);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.ReportingParents(), DomainRoleMessage.ReportingParents).Do(e =>
         {

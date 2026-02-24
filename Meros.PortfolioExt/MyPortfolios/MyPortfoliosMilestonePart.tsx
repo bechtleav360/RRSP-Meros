@@ -38,10 +38,6 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
   Navigator.useEntityChanged(MilestoneEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  React.useEffect(() => {
-    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
-  }, [p.partEmbedded]);
-
   const portfolioDashboard = Finder.useFetchLites({
     queryName: DashboardEntity,
     filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: PortfolioEntity.typeName }]
@@ -90,7 +86,9 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
 
   return (
     <div>
-      <h2 className='mt-3'>{MyPortfoliosMessage.YourPortfolios.niceToString()}</h2>
+      <div className='d-flex justify-content-between align-items-center mt-3'>
+        <h2>{MyPortfoliosMessage.YourPortfolios.niceToString()}</h2>
+      </div>
       <div className="pd-4" >
         <Accordion >
           {portfolios?.orderBy(p => p.name).map(pf => {
@@ -137,9 +135,20 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
                 </div>
               </Accordion.Header>
               <Accordion.Body>
-                <div>
-                  <FontAwesomeIcon icon="flag-checkered" color='var(--bs-primary)' /> <strong className='ms-2'>{MilestoneEntity.nicePluralName()}</strong>
-                  <span style={{ fontSize: '1rem' }}> ({portfolioMilestones.length})</span>
+                <div className='d-flex justify-content-between align-items-center mb-2'>
+                  <div>
+                    <FontAwesomeIcon icon="flag-checkered" color='var(--bs-primary)' />
+                    <strong className='ms-2'>{MilestoneEntity.nicePluralName()}</strong>
+                    <span style={{ fontSize: '1rem' }}> ({portfolioMilestones.length})</span>
+                  </div>
+                  <button
+                    className='btn btn-primary btn-sm'
+                    onClick={() => console.log('export milestones')}
+                    disabled={portfolioMilestones.length === 0}
+                  >
+                    <FontAwesomeIcon icon="file-excel" className='me-2' />
+                    {MyPortfoliosMessage.ExportToExcel.niceToString()}
+                  </button>
                 </div>
                 {portfolioMilestones.length > 0 && (
                   <div style={{ maxHeight: '400px', overflowY: 'auto' }}>

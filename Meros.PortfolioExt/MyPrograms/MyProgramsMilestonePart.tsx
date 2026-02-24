@@ -38,10 +38,7 @@ export default function MyProgramsMilestonePart(p: CustomPartProps<Entity>): Rea
   Navigator.useEntityChanged(MilestoneEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  React.useEffect(() => {
-    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
-  }, [p.partEmbedded]);
-
+ 
   const programDashboard = Finder.useFetchLites({
     queryName: DashboardEntity,
     filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProgramEntity.typeName }]
@@ -139,9 +136,20 @@ export default function MyProgramsMilestonePart(p: CustomPartProps<Entity>): Rea
                 </div>
               </Accordion.Header>
               <Accordion.Body>
-                <div>
-                  <FontAwesomeIcon icon="flag-checkered" color='var(--bs-primary)' /> <strong className='ms-2'>{MilestoneEntity.nicePluralName()}</strong>
-                  <span style={{ fontSize: '1rem' }}> ({programMilestones.length})</span>
+                <div className='d-flex justify-content-between align-items-center mb-2'>
+                  <div>
+                    <FontAwesomeIcon icon="flag-checkered" color='var(--bs-primary)' /> 
+                    <strong className='ms-2'>{MilestoneEntity.nicePluralName()}</strong>
+                    <span style={{ fontSize: '1rem' }}> ({programMilestones.length})</span>
+                  </div>
+                  <button 
+                    className='btn btn-primary btn-sm'
+                    onClick={() => console.log('export milestones')}
+                    disabled={programMilestones.length === 0}
+                  >
+                    <FontAwesomeIcon icon="file-excel" className='me-2' />
+                    {MyProgramsMessage.ExportToExcel.niceToString()}
+                  </button>
                 </div>
                 {programMilestones.length > 0 && (
                   <div style={{ maxHeight: '400px', overflowY: 'auto' }}>

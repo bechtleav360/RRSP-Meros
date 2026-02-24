@@ -5,6 +5,9 @@ using System.ComponentModel.DataAnnotations;
 using Signum.API;
 using Meros.Project;
 using Signum.Alerts;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
+using Signum.Dashboard;
 
 namespace Meros.Protocol;
 
@@ -166,6 +169,29 @@ public class ProtocolController : ControllerBase
     {
         return ProtocolLogic.GetRangeEvents(req.Start, req.End, req.AuthToken, token);
     }
+
+    [HttpGet("api/protocol/getMilestonesInfo")]
+    public List<MilestoneInfo> GetMilestonesInfo()
+    {
+        var milestones = UserEntity.Current.Retrieve().Milestones().Select(m => new MilestoneInfo
+        {
+            Milestone = m.ToLite(),
+            Lite = m.Domain,
+            Parent = m.Domain.Parent(),
+            Level = m.Domain.RetrieveFromCache().Level(),
+            Dashboard = m.Domain.RetrieveFromCache().DefaultDashboard ?? (
+                m.Domain is Lite<ProjectEntity> ? ProjectLogic.ConfiguredDefaultDashboard :
+                m.Domain is Lite<ProgramEntity> ? ProgramLogic.ConfiguredDefaultDashboard :
+                m.Domain is Lite<PortfolioEntity> ? PortfolioLogic.ConfiguredDefaultDashboard :
+                null),
+            Name = m.Name,
+            TargetDate = m.TargetDate,
+            Description = m.Description,
+            Order = m.Order,
+            Progress = m.Progress
+        }).ToList();
+        return milestones;
+    }
 }
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
@@ -177,5 +203,16 @@ public class MissingMemberRequest
 }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
-
-
+public class MilestoneInfo
+{
+    public Lite<MilestoneEntity> Milestone;
+    public Lite<IDomainEntity> Lite;
+    public Lite<IDomainEntity>? Parent;
+    public DomainLevel Level;
+    public Lite<DashboardEntity>? Dashboard;
+    public string Name;
+    public DateOnly? TargetDate;
+    public string? Description;
+    public int Order;
+    public decimal Progress;
+}

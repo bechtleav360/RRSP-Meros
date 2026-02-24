@@ -229,7 +229,7 @@
     <Member Name="ReopenEvaluation" Description="Bewertung wieder aufnehmen" />
     <Member Name="Request" Description="Anfragen" />
     <Member Name="Retry" Description="Nochmals versuchen" />
-    <Member Name="Rollback" Description="Zurücknehmen" />
+    <Member Name="Rollback" Description="Zurück zum Antragsteller" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="StartEvaluation" Description="Evaluierung starten" />
     <Member Name="Suspend" Description="Aussetzen" />
@@ -309,6 +309,7 @@
   </Type>
   <Type Name="MyPortfoliosMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="Items" Description="Artikel" />
     <Member Name="NeedsAttention0" Description="Benötigt Aufmerksamkeit: {0} Element(e)" />
     <Member Name="PortfolioDashboardNotFound" Description="Portfolio-Dashboard nicht gefunden" />
@@ -320,6 +321,7 @@
   </Type>
   <Type Name="MyProgramsMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="Items" Description="Artikel" />
     <Member Name="NeedsAttention0" Description="Benötigt Aufmerksamkeit: {0} Element(e)" />
     <Member Name="ProgramDashboardNotFound" Description="Programm-Dashboard nicht gefunden" />
@@ -331,13 +333,18 @@
   </Type>
   <Type Name="MyProjectsMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="GoodAfternoon0" Description="Guten Tag, {0}!" />
     <Member Name="GoodMorning0" Description="Guten Morgen, {0}!" />
     <Member Name="HeresYourWorkOverviewForToday" Description="Hier ist Ihr Arbeitsüberblick für heute" />
     <Member Name="Items" Description="Artikel" />
     <Member Name="NeedsAttention0" Description="Benötigt Aufmerksamkeit: {0} Element(e)" />
+    <Member Name="NoMilestonesFound" Description="Keine Meilensteine gefunden" />
+    <Member Name="PortfolioMilestones" Description="Portfolio-Meilensteine" />
+    <Member Name="ProgramMilestones" Description="Programm-Meilensteine" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ProjectDashboardNotFound" Description="Projekt-Dashboard nicht gefunden" />
+    <Member Name="ProjectMilestones" Description="Projekt-Meilensteine" />
     <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
     <Member Name="ViewDetail" Description="Details anzeigen" />
     <Member Name="YourProjects" Description="Ihre Projekte" />
