@@ -25,7 +25,7 @@ interface TaskInfo {
   task: Lite<TaskEntity>;
   portfolioId: string | number;
   dueDate: string | null;
-  priority: string;
+  priority?: string;
   needsAttention: boolean;
 }
 interface ProtocolPointInfo {
@@ -82,7 +82,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
     task: t.task,
     portfolioId: t.portfolio.id!,
     dueDate: t.dueDate,
-    priority: TaskPriority.niceToString(t.priority ?? 'Medium'),
+    priority: t.priority ? TaskPriority.niceToString(t.priority) : undefined,
     needsAttention: t.dueDate != null && t.dueDate < DateTime.now().toISO()
   }))), [user, portfolios, version]);
 
@@ -200,16 +200,21 @@ function TaskItem(p: { title: string, dueDate: string | null, priority?: string,
     <div className="card mt-2" style={{ color: needsAttention ? 'var(--bs-danger)' : undefined, fontSize: '1rem' }}>
       <div className="d-flex p-2 justify-content-between align-items-center ">
         <strong className="">{p.title}</strong>
-        {p.dueDate && <div className="d-flex ">
-          <FontAwesomeIcon icon='calendar' />
-          <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
-        </div>}
-      </div>
-      <div className="d-flex p-2 justify-content-between ">
-        <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")} ><small>{p.priority ?? TaskPriority.niceToString('Medium')}</small></span>
-        <LinkButton title={undefined} onClick={e => {
-          Navigator.view(p.lite);
-        }}>{MyPortfoliosMessage.ViewDetail.niceToString()}</LinkButton>
+        <div className="d-flex align-items-center gap-5">
+          {p.priority && <div className="d-flex align-items-center">
+            <span className="text-secondary me-2">{TaskEntity.nicePropertyName(t => t.priority)}:</span>
+            <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")}>
+              <small>{p.priority}</small>
+            </span>
+          </div>}
+          {p.dueDate && <div className="d-flex ">
+            <FontAwesomeIcon icon='calendar' />
+            <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
+          </div>}
+          <LinkButton title={undefined} onClick={e => {
+            Navigator.view(p.lite);
+          }}>{MyPortfoliosMessage.ViewDetail.niceToString()}</LinkButton>
+        </div>
       </div>
     </div>);
 }
