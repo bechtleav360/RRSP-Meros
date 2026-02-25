@@ -60,7 +60,7 @@ public static class MilestoneLogic
         QueryLogic.Expressions.Register((IDomainEntity d) => d.AccomplishedMilestones(), MilestoneMessage.AccomplishedMilestones);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.AllAccomplishedMilestones(), MilestoneMessage.AllAccomplishedMilestones);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.MilestonesProgress(), MilestoneMessage.MilestonesProgress);
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.AllMilestonesProgress(), MilestoneMessage.AllMilestonesProgress);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.AllMilestonesProgress(), MilestoneMessage.AllMilestonesProgress).Do(ex => { ex.ForceFormat = "p"; });
 
         DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Domain, compile: true);
 
