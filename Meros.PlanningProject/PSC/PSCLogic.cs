@@ -630,19 +630,6 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity 
         }
         worksheetPart.Worksheet.Save();
     }
-
-    public static string ConvertHtmlToPlainText(string html)
-    {
-        if (string.IsNullOrWhiteSpace(html))
-        {
-            return string.Empty;
-        }
-
-        var htmlDoc = new HtmlDocument();
-        htmlDoc.LoadHtml(html);
-
-        return htmlDoc.DocumentNode.InnerText;
-    }
 }
 
 public static class RouteFixer
