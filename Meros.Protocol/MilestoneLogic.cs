@@ -1,11 +1,17 @@
 using Meros.Project;
 using Meros.Project.Portfolio;
+using Signum.Authorization;
 
 namespace Meros.Protocol;
 
 public static class MilestoneLogic
 {
     public static Action<MilestoneEntity> CreateRisk = null!;
+
+
+    [AutoExpressionField]
+    public static IQueryable<MilestoneEntity> Milestones(this UserEntity e) =>
+            As.Expression(() => Database.Query<MilestoneEntity>().Where(a => a.Domain.Entity.Members().Any(m => m.User.Is(e))));
 
     [AutoExpressionField]
     public static IQueryable<MilestoneEntity> Milestones(this IDomainEntity e) =>
@@ -38,6 +44,7 @@ public static class MilestoneLogic
 
         sb.Include<MilestoneEntity>()
             .WithExpressionFrom((IDomainEntity p) => p.Milestones())
+            .WithExpressionFrom((UserEntity u) => u.Milestones())
             .WithQuery(() => e => new
             {
                 Entity = e,

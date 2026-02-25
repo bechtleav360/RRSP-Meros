@@ -12,5 +12,6 @@ public enum MyProgramsMessage
     Progress,
     YourPrograms,
     ViewDetail,
+    ExportToExcel,
 }
 

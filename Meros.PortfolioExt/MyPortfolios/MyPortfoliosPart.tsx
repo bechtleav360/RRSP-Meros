@@ -45,9 +45,6 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
   Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  React.useEffect(() => {
-    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
-  }, [p.partEmbedded]);
   const portfolioDashboard = Finder.useFetchLites({
     queryName: DashboardEntity,
     filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: PortfolioEntity.typeName }]

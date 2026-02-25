@@ -16,5 +16,6 @@ export namespace MyProgramsMessage {
   export const Progress: MessageKey = new MessageKey("MyProgramsMessage", "Progress");
   export const YourPrograms: MessageKey = new MessageKey("MyProgramsMessage", "YourPrograms");
   export const ViewDetail: MessageKey = new MessageKey("MyProgramsMessage", "ViewDetail");
+  export const ExportToExcel: MessageKey = new MessageKey("MyProgramsMessage", "ExportToExcel");
 }
 

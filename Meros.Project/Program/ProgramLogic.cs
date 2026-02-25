@@ -1,21 +1,30 @@
 using Meros.Project.Portfolio;
 using Signum.Authorization;
+using Signum.Dashboard;
 using System.Collections.Frozen;
 
 namespace Meros.Project.Program;
 
 public static class ProgramLogic
 {
+    static Func<Lite<DashboardEntity>?> getDefaultDashboard = null!;
+    public static Lite<DashboardEntity>? ConfiguredDefaultDashboard
+    {
+        get { return getDefaultDashboard(); }
+    }
+
     [AutoExpressionField]
     public static IQueryable<ProgramEntity> ActivePrograms(this UserEntity e) =>
         As.Expression(() => e.Domains().Where(d => d is ProgramEntity && d.State == DomainState.Active).Select(d => (ProgramEntity)d));
 
 
 
-    public static void Start(SchemaBuilder sb)
+    public static void Start(SchemaBuilder sb, Func<Lite<DashboardEntity>?> getDefaultDashboardConfig)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
             return;
+
+        getDefaultDashboard = getDefaultDashboardConfig;
 
         sb.Include<ProgramEntity>()
             .WithExpressionTo(p => p.Projects())

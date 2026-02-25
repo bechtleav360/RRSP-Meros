@@ -19,5 +19,10 @@ export namespace MyProjectsMessage {
   export const GoodMorning0: MessageKey = new MessageKey("MyProjectsMessage", "GoodMorning0");
   export const GoodAfternoon0: MessageKey = new MessageKey("MyProjectsMessage", "GoodAfternoon0");
   export const HeresYourWorkOverviewForToday: MessageKey = new MessageKey("MyProjectsMessage", "HeresYourWorkOverviewForToday");
+  export const ExportToExcel: MessageKey = new MessageKey("MyProjectsMessage", "ExportToExcel");
+  export const NoMilestonesFound: MessageKey = new MessageKey("MyProjectsMessage", "NoMilestonesFound");
+  export const ProjectMilestones: MessageKey = new MessageKey("MyProjectsMessage", "ProjectMilestones");
+  export const ProgramMilestones: MessageKey = new MessageKey("MyProjectsMessage", "ProgramMilestones");
+  export const PortfolioMilestones: MessageKey = new MessageKey("MyProjectsMessage", "PortfolioMilestones");
 }
 

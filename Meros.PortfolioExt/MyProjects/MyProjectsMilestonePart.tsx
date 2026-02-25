@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
 import { useAPI, useVersion } from '@framework/Hooks'
-import { ProjectEntity, MemberEntity, ProjectPhase, DomainState } from '../../Meros.Project/Meros.Project'
+import { ProjectEntity, MemberEntity, DomainState, ProjectPhase } from '../../Meros.Project/Meros.Project'
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol'
 import { Entity, getToString, JavascriptMessage, Lite, liteKey } from '@framework/Signum.Entities'
 import { DateTime } from 'luxon'
@@ -19,6 +19,7 @@ import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/
 import { LinkButton } from '@framework/Basics/LinkButton'
 import { MyProjectsMessage } from './Meros.PortfolioExt.MyProjects'
 import { DomainLabels } from '../DomainLabel/Templates/DomainLabel'
+import { ProtocolClient } from '../../Meros.Protocol/ProtocolClient'
 
 interface MilestoneInfo {
   milestone: Lite<MilestoneEntity>;
@@ -29,17 +30,16 @@ interface MilestoneInfo {
   progress: number;
 }
 
-export default function MyProjectsMilestonePart(p: CustomPartProps<Entity>): React.JSX.Element | string {
+export default function MyMilestonesPart(p: CustomPartProps<Entity>): React.JSX.Element | string {
   const user = AuthClient.currentUser();
   const [version, updateVersion] = useVersion();
+
+  const allMilestones = useAPI(() => ProtocolClient.API.getMilestonesInfo(), [version]);
 
   Navigator.useEntityChanged(ProjectEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MilestoneEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  React.useEffect(() => {
-    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
-  }, [p.partEmbedded]);
 
   const projectDashboard = Finder.useFetchLites({
     queryName: DashboardEntity,
@@ -56,6 +56,7 @@ export default function MyProjectsMilestonePart(p: CustomPartProps<Entity>): Rea
     project: ProjectEntity.token(p => p.entity),
     name: ProjectEntity.token(p => p.name),
     phase: ProjectEntity.token(p => p.entity.phase),
+    state: ProjectEntity.token(p => p.entity.state),
     progress: ProjectEntity.token(p => p.entity).expression<number>("Progress"),
     role: ProjectEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
   }), [user, version]);
@@ -89,11 +90,26 @@ export default function MyProjectsMilestonePart(p: CustomPartProps<Entity>): Rea
 
   return (
     <div>
-      <h2 className='mt-3'>{MyProjectsMessage.YourProjects.niceToString()}</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <h2 className='mt-3'>{MyProjectsMessage.YourProjects.niceToString()}</h2>
+        <button
+          type="button"
+          className='btn btn-outline-secondary btn-sm'
+          style={{ maxHeight: '40px' }}
+          onClick={e => {
+            e.preventDefault();
+            ProtocolClient.API.exportMilestonesToExcel();
+          }}
+          disabled={allMilestones?.length === 0}
+        >
+          <FontAwesomeIcon icon="file-excel" className='me-2' />
+          {MyProjectsMessage.ExportToExcel.niceToString()}
+        </button>
+      </div>
       <div className="pd-4" >
         <Accordion >
           {projects?.orderBy(p => p.name).map(prj => {
-            let projectMilestones = milestones.filter(m => m.projectId == prj.project.id).orderBy(m => m.name);
+            let projectMilestones = milestones.filter(m => m.projectId == prj.project.id).orderBy(m => m.name.toLowerCase());
             let items = projectMilestones.length;
 
             let progress = toNumberFormat("P0").format(prj.progress);
@@ -137,9 +153,13 @@ export default function MyProjectsMilestonePart(p: CustomPartProps<Entity>): Rea
                 </div>
               </Accordion.Header>
               <Accordion.Body>
-                <div>
-                  <FontAwesomeIcon icon="flag-checkered" color='var(--bs-primary)' /> <strong className='ms-2'>{MilestoneEntity.nicePluralName()}</strong>
-                  <span style={{ fontSize: '1rem' }}> ({projectMilestones.length})</span>
+                <div className='d-flex justify-content-between align-items-center mb-2'>
+                  <div>
+                    <FontAwesomeIcon icon="flag-checkered" color='var(--bs-primary)' /> 
+                    <strong className='ms-2'>{MilestoneEntity.nicePluralName()}</strong>
+                    <span style={{ fontSize: '1rem' }}> ({projectMilestones.length})</span>
+                  </div>
+                  
                 </div>
                 {projectMilestones.length > 0 && (
                   <div style={{ maxHeight: '400px', overflowY: 'auto' }}>

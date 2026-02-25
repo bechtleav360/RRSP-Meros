@@ -45,9 +45,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
   Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  React.useEffect(() => {
-    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
-  }, [p.partEmbedded]);
+
   const programDashboard = Finder.useFetchLites({
     queryName: DashboardEntity,
     filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProgramEntity.typeName }]

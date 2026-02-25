@@ -169,7 +169,7 @@ public static class TaskManagementLogic
 
     static (string title, Lite<UserEntity>? assignedTo, string description, DateTime? dueDate) GetProtocolPointTaskData(ProtocolPointEntity pp)
     {
-        var title = PSCLogic.ConvertHtmlToPlainText(pp.Description).Split('\n').First();
+        var title = ExcelHelpers.ConvertHtmlToPlainText(pp.Description).Split('\n').First();
         var assignedTo = pp.Responsible is Lite<MemberEntity> m ?
             pp.Domain.RetrieveFromCache().Members().Single(dm => dm.Is(m)).User :
                 pp.MeetingProtocol != null ?

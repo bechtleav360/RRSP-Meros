@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Spreadsheet;
+using HtmlAgilityPack;
 
 namespace Meros.Project;
 
@@ -149,5 +150,18 @@ public static class ExcelHelpers
             DataType = new EnumValue<CellValues>(dataType),
             StyleIndex = styleIndex
         };
+    }
+
+    public static string ConvertHtmlToPlainText(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return string.Empty;
+        }
+
+        var htmlDoc = new HtmlDocument();
+        htmlDoc.LoadHtml(html);
+
+        return htmlDoc.DocumentNode.InnerText;
     }
 }
