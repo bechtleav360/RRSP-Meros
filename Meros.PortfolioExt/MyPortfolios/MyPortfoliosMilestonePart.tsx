@@ -147,29 +147,33 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
                     <Table striped bordered hover className='mt-3'>
                       <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--bs-table-bg)', zIndex: 1 }}>
                         <tr>
-                          <th>{MilestoneEntity.nicePropertyName(m => m.name)}</th>
-                          <th>{MilestoneEntity.nicePropertyName(m => m.description)}</th>
-                          <th>{MilestoneEntity.nicePropertyName(m => m.targetDate)}</th>
-                          <th>{MilestoneEntity.nicePropertyName(m => m.progress)}</th>
-                          <th></th>
+                          <th style={{ width: '30%' }}>{MilestoneEntity.nicePropertyName(m => m.name)}</th>
+                          <th style={{ width: '40%' }}>{MilestoneEntity.nicePropertyName(m => m.description)}</th>
+                          <th style={{ width: '10%' }}>{MilestoneEntity.nicePropertyName(m => m.targetDate)}</th>
+                          <th style={{ width: '10%' }}>{MilestoneEntity.nicePropertyName(m => m.progress)}</th>
+                          <th style={{ width: '10%' }}></th>
                         </tr>
                       </thead>
                       <tbody>
-                        {portfolioMilestones.map(m => (
+                        {portfolioMilestones.map(m => {
+                          const description = ProjectClient.stripHtml(m.description!);
+                          const truncatedDescription = description.length > 70 ? description.substring(0, 70) + '...' : description;
+                          const truncatedName = m.name.length > 70 ? m.name.substring(0, 70) + '...' : m.name;
+                          return (
                           <tr key={m.milestone.id}>
-                            <td><strong>{m.name}</strong></td>
-                            <td>{ProjectClient.stripHtml(m.description!)}</td>
-                            <td>
+                            <td style={{ width: '30%' }} title={m.name}><strong>{truncatedName}</strong></td>
+                            <td style={{ width: '40%' }} title={description}>{truncatedDescription}</td>
+                            <td style={{ width: '10%' }}>
                               {m.targetDate && DateTime.fromISO(m.targetDate).toFormat('dd/MM/yyyy')}
                             </td>
-                            <td>{toNumberFormat("P2").format(m.progress)}</td>
-                            <td>
+                            <td style={{ width: '10%' }}>{toNumberFormat("P2").format(m.progress)}</td>
+                            <td style={{ width: '10%' }}>
                               <LinkButton title={undefined} onClick={e => {
                                 Navigator.view(m.milestone);
                               }}>{MyPortfoliosMessage.ViewDetail.niceToString()}</LinkButton>
                             </td>
                           </tr>
-                        ))}
+                        )})}
                       </tbody>
                     </Table>
                   </div>
