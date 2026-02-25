@@ -67,7 +67,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
     ]
   });
 
-  const skillLevelsMap = React.useMemo(() => careerPathSteps?.agGroupToDictionary(a => a.skillGroup, liteKey, 
+  const skillLevelsMap = React.useMemo(() => careerPathSteps?.groupReduceToDictionary(a => a.skillGroup, liteKey, 
     gr => gr.elements.toMap(a => a.step, csg => csg.skillLevels.toDictionary(a => toLite(a.element.skill), liteKey, a => a.element))), [careerPathSteps]);
 
   const userSkillMap = userSkills?.toDictionary(s => toLite(s.skill), liteKey);
@@ -80,7 +80,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
   }
 
   const skillToGroups = career?.skillGroups.flatMap(a => a.element.skills.map(mle => ({ skill: mle.element, csg: a.element })))
-    .agGroupToDictionary(a => a.skill, liteKey, gr => gr.elements.orderBy(a => !a.csg.isOptional ? 0 : modelCtx.value.groupSteps.some(cs => is(cs.element.skillGroup, a.csg)) ? 1 : 2).first().csg);
+    .groupReduceToDictionary(a => a.skill, liteKey, gr => gr.elements.orderBy(a => !a.csg.isOptional ? 0 : modelCtx.value.groupSteps.some(cs => is(cs.element.skillGroup, a.csg)) ? 1 : 2).first().csg);
 
   const maxLevel = model.groupSteps.max(a => a.element.step) ?? 1;
 
@@ -103,7 +103,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
       return sg.element.skills.map(a => dic?.get((gr?.element.step) ?? 1)?.get(a.element));
     })
     .notNull()
-    .agGroupToDictionary(sl => toLite(sl.skill), liteKey, gr => gr.elements.maxBy(a => a.level)!);
+    .groupReduceToDictionary(sl => toLite(sl.skill), liteKey, gr => gr.elements.maxBy(a => a.level)!);
 
   const skillsInOrder = [
     ...(selectedSkillLevels?.values().map(a => toLite(a.skill)) ?? []),
