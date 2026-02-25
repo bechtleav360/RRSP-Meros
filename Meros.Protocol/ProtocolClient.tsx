@@ -54,22 +54,11 @@ export namespace ProtocolClient {
   
     Navigator.addSettings(new EntitySettings(MeetingProtocolEntity, a => import('./Templates/MeetingProtocol'), {
       modalSize: "xl", allowWrapEntityLink: true, stickyHeader: true,
-      onAssignServerChanges: (local: MeetingProtocolEntity, server: MeetingProtocolEntity) => {
-        getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
-        if (local.index == null)
-          local.index = server.index;
-      },
     }));
   
     Navigator.addSettings(new EntitySettings(ProtocolPointEntity, a => import('./Templates/ProtocolPoint'), {
       isCreable: "Always",
       isCreableByFilterProps: (props) => getToString(props.type) != 'Problem' && getToString(props.type) != 'Entscheidung',
-      onAssignServerChanges: (local: ProtocolPointEntity, server: ProtocolPointEntity) => {
-        getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
-        local.domain = server.domain;
-        local.meetingType = server.meetingType;
-        local.date = server.date;
-      },
     }));
   
     Navigator.addSettings(new EntitySettings(ProtocolEmailRecipientsModel, t => import('./Templates/ProtocolEmailRecipientsModel'), { modalSize: "md" }));

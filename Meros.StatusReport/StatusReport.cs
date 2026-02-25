@@ -95,7 +95,7 @@ public class ProjectOverallProgressEmbedded : EmbeddedEntity
     [NumberBetweenValidator(0, 1), Format("p")]
     public decimal Progress { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200, DisallowControlCharacters = true)]
     public string Comment { get; set; }
 
     public ProjectOverallProgressEmbedded Clone() =>
@@ -114,16 +114,16 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
 
     public ProgressType LastStatus { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200, DisallowControlCharacters = true)]
     public string? Comment { get; set; }
 
     public ProgressType? TempReportingLastStatus { get; set; }
     public ProgressType? TempReportingStatus { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200, DisallowControlCharacters = true)]
     public string? TempReportingComment { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200, DisallowControlCharacters = true)]
     public string? TempReportingReason { get; set; }
 
     [AutoExpressionField]
@@ -168,10 +168,10 @@ public class RiskOrIssueEmbedded : EmbeddedEntity
 {
     public RiskOrIssueType Type { get; set; }
 
-    [StringLengthValidator(Min=3, Max = 150)]
+    [StringLengthValidator(Min=3, Max = 150, DisallowControlCharacters = true)]
     public string RiskOrIssue { get; set; }
 
-    [StringLengthValidator(Min=3, Max = 150)]
+    [StringLengthValidator(Min=3, Max = 150, DisallowControlCharacters = true)]
     public string MitigationMeasure { get; set; }
 
     public RiskOrIssueEmbedded Clone() =>
@@ -192,7 +192,7 @@ public enum MilestonePriority
 
 public class MilestoneEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Min = 3, Max = 150)]
+    [StringLengthValidator(Min = 3, Max = 150, DisallowControlCharacters = true)]
     public string Milestone { get; set; }
 
     [NotNullValidator, ForceNotNullable]
@@ -200,7 +200,7 @@ public class MilestoneEmbedded : EmbeddedEntity
 
     public DateOnly? ActualDate { get; set; }
     
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200, DisallowControlCharacters = true)]
     public string? Comment { get; set; }
 
     public MilestonePriority? Priority { get; set; }
@@ -220,7 +220,7 @@ public class MilestoneEmbedded : EmbeddedEntity
 
 public class CompletedActivityEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Min = 3, Max = 150)]
+    [StringLengthValidator(Min = 3, Max = 150, DisallowControlCharacters = true)]
     public string Activity { get; set; }
 
     public DateOnly? CompletedOn { get; set; }
@@ -228,7 +228,7 @@ public class CompletedActivityEmbedded : EmbeddedEntity
 
 public class NextActivityEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Min = 3, Max = 150)]
+    [StringLengthValidator(Min = 3, Max = 150, DisallowControlCharacters = true)]
     public string Activity { get; set; }
 
     public DateOnly? TargetDate { get; set; }
@@ -237,13 +237,13 @@ public class NextActivityEmbedded : EmbeddedEntity
 public class ProjectStatusReportEmbedded : EmbeddedEntity
 {
     public Lite<StatusReportEntity> ProjectStatusReport { get; set; }
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200, DisallowControlCharacters = true)]
     public string? Comment { get; set; }
 }
 
 public class PendingDecisionEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Min = 3, Max = 150)]
+    [StringLengthValidator(Min = 3, Max = 150, DisallowControlCharacters = true)]
     public string Description { get; set; }
 
     [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
@@ -251,7 +251,7 @@ public class PendingDecisionEmbedded : EmbeddedEntity
 
     public DateOnly? Date { get; set; }
 
-    [StringLengthValidator(Max = 150)]
+    [StringLengthValidator(Max = 150, DisallowControlCharacters = true)]
     public string? Comment { get; set; }
 
     public PendingDecisionEmbedded Clone() =>

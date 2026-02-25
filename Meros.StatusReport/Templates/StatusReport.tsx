@@ -88,10 +88,13 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
               filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
             }} onChange={forceUpdate} />}
         </div>
-        {isFull && typeAllowedInDomain(OrderPositionEntity.typeName, ctx.value.domain) && (ctx.value.consumedTime || ctx.value.consumedCost) && <div className="col-sm-6">
-          <ConsumedTime ctx={ctx.subCtx(p => p.consumedTime)} />
-          <br />
-          {ctx.value.consumedCost && < ConsumedCost ctx={ctx.subCtx(p => p.consumedCost!)} />}
+        {isFull && <div className="col-sm-6">
+          {typeAllowedInDomain(OrderPositionEntity.typeName, ctx.value.domain) && (ctx.value.consumedTime || ctx.value.consumedCost) ? <div>
+            <ConsumedTime ctx={ctx.subCtx(p => p.consumedTime)} />
+            <br />
+            {ctx.value.consumedCost && < ConsumedCost ctx={ctx.subCtx(p => p.consumedCost!)} />}
+          </div> : <div id='financial'>
+          </div>}
         </div>}
         <div className="col-sm-3">
           <FileLine ctx={ctx.subCtx(p => p.generatedFile)} readOnly hideIfNull />

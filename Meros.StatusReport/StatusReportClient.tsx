@@ -94,23 +94,23 @@ export namespace StatusReportClient {
       icon: "file-excel",
       hideOnCanExecute: false,
       onClick: async eoc => {
-        const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, eoc.getLite());
+        const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, [eoc.getLite()]);
         saveFile(resp);
       },
       contextual: {
         icon: "file-excel",
         text: () => StatusReportMessage.ExportToExcel.niceToString(),
         onClick: async eoc => {
-          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, eoc.getLite());
+          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, [eoc.getLite()]);
           saveFile(resp);
         },
       },
       contextualFromMany: {
-        icon: "file-zipper",
+        icon: "file-excel",
         color: "success",
-        text: () => StatusReportMessage.ExportToExcel.niceToString() + '(ZIP)',
+        text: () => StatusReportMessage.ExportToExcel.niceToString(),
         onClick: async coc => {
-          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcelZip` }, coc.context.lites!);
+          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, coc.context.lites!);
           saveFile(resp);
         },
       },

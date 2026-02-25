@@ -6,6 +6,27 @@ namespace Meros.Project;
 
 public static class ExcelHelpers
 {
+    public static string SanitizeXmlString(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        var sanitized = new System.Text.StringBuilder(value.Length);
+        foreach (char c in value)
+        {
+            if (IsValidXmlChar(c))
+                sanitized.Append(c);
+        }
+        return sanitized.ToString();
+    }
+
+    private static bool IsValidXmlChar(char c)
+    {
+        return c == 0x9 || c == 0xA || c == 0xD ||
+               (c >= 0x20 && c <= 0xD7FF) ||
+               (c >= 0xE000 && c <= 0xFFFD);
+    }
+
     public static Stylesheet GenerateStylesheet()
     {
         Fonts fonts = new Fonts(
@@ -121,11 +142,11 @@ public static class ExcelHelpers
         worksheet.Append(columns);
     }
 
-    public static Cell ConstructCell(string value, CellValues dataType, uint styleIndex = 0)
+    public static Cell ConstructCell(string? value, CellValues dataType, uint styleIndex = 0)
     {
         return new Cell()
         {
-            CellValue = new CellValue(value),
+            CellValue = new CellValue(SanitizeXmlString(value)),
             DataType = new EnumValue<CellValues>(dataType),
             StyleIndex = styleIndex
         };

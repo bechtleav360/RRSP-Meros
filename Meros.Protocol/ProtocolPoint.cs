@@ -6,7 +6,7 @@ using Signum.Files;
 namespace Meros.Protocol;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProtocolPointEntity : Entity, ICreateTask
+public class ProtocolPointEntity : Entity, ICreateTaskEntity
 {
     static ProtocolPointEntity()
     {

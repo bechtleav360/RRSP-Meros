@@ -78,4 +78,6 @@ public enum DomainLabelMessage
     NoAssignedLabels,
     LabelsByParents,
     Labels,
+    AllLabels,
+    LabelsToolTip,
 }

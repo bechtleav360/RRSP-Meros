@@ -138,7 +138,7 @@ export namespace ProjectPlanOperation {
 }
 
 export const ProjectWorkPackageEntity: Type<ProjectWorkPackageEntity> = new Type<ProjectWorkPackageEntity>("ProjectWorkPackage");
-export interface ProjectWorkPackageEntity extends Entities.Entity, Project.ICreateTask {
+export interface ProjectWorkPackageEntity extends Entities.Entity, Project.ICreateTaskEntity {
   Type: "ProjectWorkPackage";
   projectPlan: Entities.Lite<ProjectPlanEntity>;
   parent: Entities.Lite<ProjectWorkPackageEntity> | null;

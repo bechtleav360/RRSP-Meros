@@ -21,6 +21,14 @@ public static class DomainLabelLogic
         As.Expression(() => Database.Query<DomainAssignedLabelByParentEntity>().Where(a => a.Child.Is(e)).Select(a => a.Label.Entity));
 
     [AutoExpressionField]
+    public static IQueryable<DomainLabelEntity> AllLabels(this IDomainEntity e) =>
+        As.Expression(() => Database.Query<DomainLabelEntity>().Where(l => e.DomainLabels().Contains(l) || e.LabelsByParents().Contains(l)));
+
+    [AutoExpressionField]
+    public static DomainLabelToolTipModel LabelsToolTip(this IDomainEntity entity) => 
+        As.Expression(() => new DomainLabelToolTipModel { Labels = entity.AllLabels().Select(l => l.ToLite()).ToList() });
+
+    [AutoExpressionField]
     public static bool IsUsed(this DomainLabelEntity entity) =>
         As.Expression(() => Database.Query<DomainAssignedLabelEntity>().DisableQueryFilter().Any(a => a.Label.Is(entity)) || 
             Database.Query<DomainAssignedLabelByParentEntity>().DisableQueryFilter().Any(a => a.Label.Is(entity)));
@@ -65,6 +73,8 @@ public static class DomainLabelLogic
 
         QueryLogic.Expressions.Register((IDomainEntity d) => d.DomainLabels(), typeof(DomainLabelEntity).NicePluralName);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.LabelsByParents(), DomainLabelMessage.LabelsByParents);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.AllLabels(), DomainLabelMessage.AllLabels);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.LabelsToolTip(), DomainLabelMessage.LabelsToolTip);
 
         new Graph<IDomainEntity>.Execute(DomainAssignedLabelOperation.AssignLabel)
         {
@@ -127,4 +137,9 @@ public static class DomainLabelLogic
         TypeConditionLogic.Register<DomainLabelEntity>(DomainCondition.Domain_Write, 
             dl => !dl.IsUsed() && UserEntity.Current.Members().Any(m => m.Role!.Entity.GetAccessLevel(typeof(DomainAssignedLabelEntity)) >= AccessLevel.Write));
     }
+}
+
+public class DomainLabelToolTipModel
+{
+    public List<Lite<DomainLabelEntity>> Labels { get; set; } = [];
 }

@@ -315,7 +315,7 @@ export const TaskEntity: Type<TaskEntity> = new Type<TaskEntity>("Task");
 export interface TaskEntity extends Entities.Entity, ITextWithImagesEntity {
   Type: "Task";
   creationDate: string /*DateTime*/;
-  createdFrom: Entities.Lite<Project.ICreateTask> | null;
+  createdFrom: Entities.Lite<Project.ICreateTaskEntity> | null;
   createdBy: Entities.Lite<Authorization.UserEntity>;
   domain: Entities.Lite<Project.IDomainEntity>;
   taskNumber: number;
@@ -435,6 +435,7 @@ export namespace TaskMessage {
   export const RelatedTasks: MessageKey = new MessageKey("TaskMessage", "RelatedTasks");
   export const CreateRelatedTasks: MessageKey = new MessageKey("TaskMessage", "CreateRelatedTasks");
   export const LinkRelatedTaks: MessageKey = new MessageKey("TaskMessage", "LinkRelatedTaks");
+  export const SyncChangesToTask: MessageKey = new MessageKey("TaskMessage", "SyncChangesToTask");
   export const MoveTo: MessageKey = new MessageKey("TaskMessage", "MoveTo");
   export const Label: MessageKey = new MessageKey("TaskMessage", "Label");
   export const InheritedLabel: MessageKey = new MessageKey("TaskMessage", "InheritedLabel");

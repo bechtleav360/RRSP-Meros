@@ -75,4 +75,10 @@
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="StatusReportFinancialMixin">
+    <Member Name="Available" Description="Verfügbar" />
+    <Member Name="TotalExpenditure" Description="Ausgaben gesamt" />
+    <Member Name="TotalRevenue" Description="Einnahmen gesamt" />
+    <Member Name="UtilizationPercent" Description="Auslastungsprozentsatz" />
+  </Type>
 </Translations>

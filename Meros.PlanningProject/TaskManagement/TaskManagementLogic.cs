@@ -3,7 +3,10 @@ using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
 using Meros.Protocol;
 using Meros.Tasks;
+using Signum.API;
 using Signum.Authorization;
+using Signum.Authorization.Rules;
+using Signum.Utilities.Reflection;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -16,6 +19,9 @@ public static class TaskManagementLogic
         As.Expression(() => Database.Query<ProtocolPointEntity>().Where(pp => pp.ChainId.Equals(e.ChainId) && pp.Task() != null)
         .Select(pp => pp.Task()).SingleOrDefault());
 
+    static GenericInvoker<Action<SchemaBuilder>> giRegisterPreUnsafeDelete = 
+        new((sb) => RegisterPreUnsafeDelete<ProtocolPointEntity>(sb));
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
@@ -23,38 +29,32 @@ public static class TaskManagementLogic
 
         MixinDeclarations.AssertDeclared(typeof(ProtocolPointTypeEntity), typeof(ProtocolPointTypeTaskMixin));
 
+        ReflectionServer.RegisterLike(typeof(TaskManagementOperation),
+            () => TypeAuthLogic.GetAllowed(typeof(ProtocolPointEntity)).MaxUI() >= TypeAllowedBasic.Read);
+
         Schema.Current.EntityEvents<ProtocolPointEntity>().Saved += (e, args) =>
         {
             var task = e.ChainTask();
             if (e.Type.Mixin<ProtocolPointTypeTaskMixin>().CreateTask)
             {
                 var state = e.DoneOn.HasValue ? TaskState.Done : ProtocolPointStateToTaskState(e.State);
+                var (title, assignedTo, description, dueDate) = GetProtocolPointTaskData(e);
+                
                 if (task == null)
                 {
-                    var title = ExcelHelpers.ConvertHtmlToPlainText(e.Description).Split('\n').First();
-                    var assignedTo = e.Responsible is Lite<MemberEntity> m ? 
-                        e.Domain.RetrieveFromCache().Members().Single(dm => dm.Is(m)).User :
-                            e.MeetingProtocol != null ? 
-                                (Lite<UserEntity>)e.MeetingProtocol.Retrieve().OperationLogs().First().User : 
-                                    (Lite<UserEntity>?)null;
-                    e.CreateTask(domain: e.Domain, title: title, description: e.Description, assignedTo: assignedTo, dueDate: e.Deadline?.ToDateTime(new TimeOnly(23, 59), DateTimeKind.Local).ToUniversalTime(),
-                        state: state);
+                    CreateTaskFromProtocolPoint(e, state, title, assignedTo, description, dueDate);
+                    return;
+                }
 
+                if (task.Column == null)
+                {
+                    UpdateTask(task, state, title, assignedTo, description, dueDate);
                     return;
                 }
 
                 if (state == TaskState.Done && task.State is (TaskState.Open or TaskState.InProgress))
                 {
-                    Transaction.UserData["UpdatedTask"] = task.Id;
-                    if (task.Column != null)
-                    {                        
-                        var column = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == state);
-                        task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite() });
-                        return;
-                    }
-
-                    task.State = state;
-                    task.Execute(TaskOperation.Save);
+                    MoveTaskToState(task, state);
                     return;
                 }
                 return;
@@ -63,11 +63,39 @@ public static class TaskManagementLogic
             task?.InDB().UnsafeUpdate(t => t.CreatedFrom, t => null);
         };
 
-        Schema.Current.EntityEvents<ProtocolPointEntity>().PreUnsafeDelete += query =>
+        new Graph<ICreateTaskEntity>.Execute(TaskManagementOperation.UpdateRelatedTask)
         {
-            query.Where(pp => pp.Task() != null).Select(pp => pp.Task()!).UnsafeUpdate(t => t.CreatedFrom, t => null);
-            return null;
-        };
+            CanBeModified = true,
+            Execute = (e, _) => 
+            { 
+                if(e is ProtocolPointEntity pp)
+                {
+                    var task = pp.ChainTask();
+                    if (task == null)
+                        return;
+                    var state = pp.DoneOn.HasValue ? TaskState.Done : ProtocolPointStateToTaskState(pp.State);
+                    var (title, assignedTo, description, dueDate) = GetProtocolPointTaskData(pp);
+                    UpdateTask(task, state, title, assignedTo, description, dueDate);
+                }
+                else if(e is ProjectWorkPackageEntity pwp)
+                {
+                    var task = pwp.Task();
+                    if (task == null)
+                        return;
+                    var state = WorkPackageProgressToTaskState(pwp.Progress);
+                    UpdateTask(task, state, pwp.Title, null, pwp.Description, pwp.EndDate);
+                }
+                else
+                {
+                    throw new InvalidOperationException("Unexpected type: " + e.GetType().FullName);
+                }
+            },
+        }.Register();
+
+        foreach (var type in sb.Schema.FindImplementations((TaskEntity t) => t.CreatedFrom).Types)
+        {
+            giRegisterPreUnsafeDelete.GetInvoker(type)(sb);
+        }
 
         Schema.Current.EntityEvents<ProjectWorkPackageEntity>().Saved += (e, args) =>
         {            
@@ -80,18 +108,15 @@ public static class TaskManagementLogic
                 return;
             }
 
+            if (task.Column == null)
+            {
+                UpdateTask(task, state, e.Title, null, e.Description, e.EndDate);
+                return;
+            }
+
             if (task.State != state && task.State != TaskState.Rejected && task.State != TaskState.ArchivedDone)
             {
-                Transaction.UserData["UpdatedTask"] = task.Id;
-                if (task.Column != null)
-                {
-                    var column = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == state);
-                    task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite(), SetAsLastTask = true });
-                    return;
-                }
-
-                task.State = state;
-                task.Execute(TaskOperation.Save);
+                MoveTaskToState(task, state, setAsLastTask: true);
                 return;
             }
         };
@@ -113,12 +138,61 @@ public static class TaskManagementLogic
                 wp.Execute(ProjectWorkPackageOperation.Save);
             }
         };
+    }
 
-        Schema.Current.EntityEvents<ProjectWorkPackageEntity>().PreUnsafeDelete += query =>
+    static void RegisterPreUnsafeDelete<T>(SchemaBuilder sb) where T : Entity, ICreateTaskEntity
+    {
+        Schema.Current.EntityEvents<T>().PreUnsafeDelete += query =>
         {
-            query.Where(wp => wp.Task() != null).Select(wp => wp.Task()!).UnsafeUpdate(t => t.CreatedFrom, t => null);
+            query.Where(e => e.Task() != null).Select(e => e.Task()!).UnsafeUpdate(t => t.CreatedFrom, t => null);
             return null;
         };
+    }
+
+    static void CreateTaskFromProtocolPoint(ProtocolPointEntity pp, TaskState state, string title, Lite<UserEntity>? assignedTo, string description, DateTime? dueDate)
+    {
+        pp.CreateTask(domain: pp.Domain, title: title, description: description, assignedTo: assignedTo, 
+            dueDate: dueDate, state: state);
+    }
+
+    static void UpdateTask(TaskEntity task, TaskState state, string title, Lite<UserEntity>? assignedTo, string? description, DateTime? dueDate)
+    {
+        Transaction.UserData["UpdatedTask"] = task.Id;
+        task.State = state;
+        task.Title = title;
+        if (assignedTo != null)
+            task.AssignedTo = assignedTo;
+        task.Description = description;
+        task.DueDate = dueDate;
+        task.Execute(TaskOperation.Save);
+    }
+
+    static (string title, Lite<UserEntity>? assignedTo, string description, DateTime? dueDate) GetProtocolPointTaskData(ProtocolPointEntity pp)
+    {
+        var title = ExcelHelpers.ConvertHtmlToPlainText(pp.Description).Split('\n').First();
+        var assignedTo = pp.Responsible is Lite<MemberEntity> m ?
+            pp.Domain.RetrieveFromCache().Members().Single(dm => dm.Is(m)).User :
+                pp.MeetingProtocol != null ?
+                    (Lite<UserEntity>)pp.MeetingProtocol.Retrieve().OperationLogs().First().User :
+                        (Lite<UserEntity>?)null;
+        var description = pp.Description;
+        var dueDate = pp.Deadline?.ToDateTime(new TimeOnly(23, 59), DateTimeKind.Local).ToUniversalTime();
+        
+        return (title, assignedTo, description, dueDate);
+    }
+
+    static void MoveTaskToState(TaskEntity task, TaskState state, bool setAsLastTask = false)
+    {
+        Transaction.UserData["UpdatedTask"] = task.Id;
+        if (task.Column != null)
+        {
+            var column = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == state);
+            task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite(), SetAsLastTask = setAsLastTask });
+            return;
+        }
+
+        task.State = state;
+        task.Execute(TaskOperation.Save);
     }
 
     public static TaskState ProtocolPointStateToTaskState(ProtocolPointState state)

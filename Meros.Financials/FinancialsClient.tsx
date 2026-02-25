@@ -6,6 +6,10 @@ import { Lite, liteKey } from '../../Framework/Signum/React/Signum.Entities';
 import { EntitySettings, Navigator } from '@framework/Navigator';
 import { Finder } from '@framework/Finder';
 import { ajaxGet } from '../../Framework/Signum/React/Services';
+import { StatusReportEntity } from '../Meros.StatusReport/Meros.StatusReport';
+import * as React from 'react';
+import { StatusReportFinancialData } from './Templates/StatusReportFinancialData';
+import { TypeContext } from '../../Framework/Signum/React/Lines';
 
 export namespace FinancialsClient {
   
@@ -17,6 +21,14 @@ export namespace FinancialsClient {
 
     Finder.addSettings({ queryName: RevenueEntity, defaultAggregates: [{ token: RevenueEntity.token(a => a.amount).sum() }] });
     Finder.addSettings({ queryName: ExpenditureEntity, defaultAggregates: [{ token: ExpenditureEntity.token(a => a.amount).sum() }] });
+
+    Navigator.getSettings(StatusReportEntity)?.overrideView((replacer) => {
+      replacer.replaceElement(
+        "div",
+        e => e.props.id === "financial",
+        e => [<StatusReportFinancialData key="financial-data" ctx={replacer.ctx} />]
+      );
+    });
   }
 
   export function getFinancialsUrl(p: Lite<ProjectEntity>) {

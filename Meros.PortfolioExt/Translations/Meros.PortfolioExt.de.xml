@@ -226,7 +226,7 @@
     <Member Name="Decline" Description="Ablehnen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="FinishEvaluation" Description="Bewertung beenden" />
-    <Member Name="ReopenEvaluation" Description="Bewertung wieder aufnehmen" />
+    <Member Name="ReopenEvaluation" Description="Bewertung starten" />
     <Member Name="Request" Description="Anfragen" />
     <Member Name="Retry" Description="Nochmals versuchen" />
     <Member Name="Rollback" Description="Zurück zum Antragsteller" />
