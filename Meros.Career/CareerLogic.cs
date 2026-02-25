@@ -136,7 +136,7 @@ public static class CareerLogic
                   Entity = e,
                   e.Id,
                   e.Name,
-                  e.IsOptional,
+                  e.Type,
                   e.CareerPath,
               });
 

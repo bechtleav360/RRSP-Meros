@@ -58,7 +58,7 @@ public static class SkillLogic
     public static IQueryable<SkillEntity> Skills(this CareerPathEmbedded e) =>
         As.Expression(() => Database.Query<SkillEntity>()
         .SelectMany(s => e.CareerPath.Entity.SkillGroups)
-        .Where(a => !a.IsOptional || a.Is(e.SkillGroup))
+        .Where(a => a.Type == CareerSkillGroupType.Career || a.Type == CareerSkillGroupType.General || a.Is(e.SkillGroup))
         .SelectMany(a => a.Skills)
         .Select(s => s.Entity));
 

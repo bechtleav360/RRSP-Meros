@@ -52,7 +52,7 @@ export interface CareerSkillGroupEntity extends Entities.Entity {
   Type: "CareerSkillGroup";
   careerPath: Entities.Lite<CareerPathEntity>;
   name: string;
-  isOptional: boolean;
+  type: CareerSkillGroupType;
   skills: Entities.MList<Entities.Lite<SkillEntity>>;
   order: number;
 }
@@ -76,6 +76,12 @@ export namespace CareerSkillGroupStepOperation {
   export const Save : Operations.ExecuteSymbol<CareerSkillGroupStepEntity> = registerSymbol("Operation", "CareerSkillGroupStepOperation.Save");
   export const Delete : Operations.DeleteSymbol<CareerSkillGroupStepEntity> = registerSymbol("Operation", "CareerSkillGroupStepOperation.Delete");
 }
+
+export const CareerSkillGroupType: EnumType<CareerSkillGroupType> = new EnumType<CareerSkillGroupType>("CareerSkillGroupType");
+export type CareerSkillGroupType =
+  "General" |
+  "Career" |
+  "Specialization";
 
 export const CertificateEntity: Type<CertificateEntity> = new Type<CertificateEntity>("Certificate");
 export interface CertificateEntity extends Entities.Entity {

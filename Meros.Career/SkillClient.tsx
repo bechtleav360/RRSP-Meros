@@ -1,7 +1,7 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import {
-  CareerPathEntity, CareerSkillGroupEntity, CertificateEntity, CertificateOperation, ExperienceEntity,
+  CareerPathEntity, CareerSkillGroupEntity, CareerSkillGroupType, CertificateEntity, CertificateOperation, ExperienceEntity,
   SkillEntity, SkillLiteModel, SkillOperation, SkillPermission, SkillState, TrainingEntity, TrainingOperation,
   UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity,
   CareerSkillGroupStepEntity
@@ -383,7 +383,7 @@ function MissingSkills(p: {
                   softCast<FilterGroupOption>({ 
                     groupOperation: "Or",
                     filters: [
-                      { token: any.append(a => a.isOptional), value: false },
+                      { token: any.append(a => a.type), operation: "DistinctTo", value: CareerSkillGroupType.value("Specialization") },
                       { token: any, operation: "IsIn", value: g.elements.notNull() },
                     ]
                   })

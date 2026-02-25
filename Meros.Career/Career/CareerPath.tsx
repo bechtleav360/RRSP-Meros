@@ -9,6 +9,7 @@ import { ColumnOption, FindOptions, SearchControl, SearchControlHandler } from '
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import * as UserCircle from '@extensions/Signum.Authorization/Templates/UserCircle';
 import { Navigator } from '@framework/Navigator';
+import { classes } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
 import { getLevelValue, getSkillName } from '../Skills/SkillLevel';
 import { Finder } from '@framework/Finder';
@@ -40,7 +41,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
 
   return (
     <div>
-         <div className="row">
+      <div className="row">
         <div className="col-sm-10">
           <AutoLine ctx={ctx.subCtx(s => s.name)} />
         </div>
@@ -57,12 +58,12 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
         <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(s => s.minSalaryForDiagram)} />
         </div>
-         <div className="col-sm-3">
+        <div className="col-sm-3">
           <AutoLine ctx={ctx.subCtx(s => s.maxSalaryForDiagram)} />
         </div>
       </div>
 
-          <LinkButton title="Toggle Preview/Edit Mode" onClick={e => { setIsPreview(!isPreview); }}>
+      <LinkButton title="Toggle Preview/Edit Mode" onClick={e => { setIsPreview(!isPreview); }}>
         <FontAwesomeIcon icon={isPreview ? "edit" : "eye"} className="me-1" />{isPreview ? "Edit" : "Preview"}
       </LinkButton>
 
@@ -71,24 +72,24 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
         <AutoLine ctx={ctx.subCtx(s => s.description)} />
       }
 
-        <EntityTable ctx={ctx.subCtx(s => s.skillGroups)} avoidFieldSet="display-7" columns={[
+      <EntityTable ctx={ctx.subCtx(s => s.skillGroups)} avoidFieldSet="display-7" columns={[
         { property: a => a.name },
-        { property: a => a.isOptional },
+        { property: a => a.type },
         { property: a => a.skills },
       ]} /> 
 
-         <ButtonGroup aria-label="Basic example" className="mt-3" style={{
-            flexWrap: "wrap",
-            rowGap: "10px",
-          }}>
-            {ctx.value.skillGroups.map(a => a.element).filter(a => !a.isNew).map(g =>
-              <Button key={g.id} variant={g.isOptional ? "warning" : "secondary" } className="me-1"
-                active={is(g, selectedSkillGroup)}
-                onClick={e => { setSelectedSkillsGroup(toLite(g)); }}>
-                {getToString(g)}
-              </Button>)
-            }
-          </ButtonGroup>
+      <ButtonGroup aria-label="Basic example" className="mt-3" style={{
+        flexWrap: "wrap",
+        rowGap: "10px",
+      }}>
+        {ctx.value.skillGroups.map(a => a.element).filter(a => !a.isNew).map(g =>
+          <Button key={g.id} className={classes("me - 1", g.type == "Specialization" && "fw-bold")}
+            active={is(g, selectedSkillGroup)}
+            onClick={e => { setSelectedSkillsGroup(toLite(g)); }}>
+            {getToString(g)}
+          </Button>)
+        }
+      </ButtonGroup>
 
       {!ctx.value.isNew && <SearchControl ctx={ctx} showTitle="display-6" ref={refPositions}
         onSelectionChanged={forceUpdate}

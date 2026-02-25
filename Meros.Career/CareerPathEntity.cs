@@ -107,6 +107,13 @@ public class CareerPathEntity : Entity
     public override string ToString() => As.Expression(() => Name);
 }
 
+public enum CareerSkillGroupType 
+{
+    General,
+    Career,
+    Specialization,
+}
+
 [EntityKind(EntityKind.Part, EntityData.Master)]
 public class CareerSkillGroupEntity : Entity, ICanBeOrdered
 {
@@ -116,7 +123,7 @@ public class CareerSkillGroupEntity : Entity, ICanBeOrdered
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    public bool IsOptional { get; set; }
+    public CareerSkillGroupType Type { get; set; }
 
     [NoRepeatValidator, PreserveOrder]
     public MList<Lite<SkillEntity>> Skills { get; set; } = new();

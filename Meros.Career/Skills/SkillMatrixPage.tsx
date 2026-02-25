@@ -14,7 +14,7 @@ import * as AppContext from '@framework/AppContext'
 import { QueryString } from '@framework/QueryString'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  CareerPathEntity, CareerPathMode, CareerSkillGroupEntity, ExperienceEntity, UserTrainingEntity, SkillEntity,
+  CareerPathEntity, CareerPathMode, CareerSkillGroupEntity, CareerSkillGroupType, ExperienceEntity, UserTrainingEntity, SkillEntity,
   SkillMatrixModel, UserCareerMixin, UserSkillEntity, UserSkillMessage,
   UserCertificateEntity
 } from '../Meros.Career'
@@ -62,7 +62,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
 
     if (careerPathForSkills)
       return careerPathForSkillsEntity?.skillGroups
-        .filter(g => g.element.isOptional || is(g.element, model.skillGroup))
+        .filter(g => g.element.type != "Specialization" || is(g.element, model.skillGroup))
         .flatMap(a => a.element.skills).map(mle => mle.element) ?? [];
 
     return null;
@@ -84,7 +84,7 @@ export default function SkillMatrixPage(): React.JSX.Element {
             {
               groupOperation: "Or",
               filters: [
-                { token: any.append(a => a.isOptional), value: false },
+                { token: any.append(a => a.type), operation: "DistinctTo", value: CareerSkillGroupType.value("Specialization") },
                 { token: any, value: model.skillGroup }
               ]
             }

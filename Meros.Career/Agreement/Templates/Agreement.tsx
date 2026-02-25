@@ -4,7 +4,7 @@ import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntit
 import { getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
 import {
-  CareerPathEntity, CareerSkillGroupEntity, CareerSkillGroupStepEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity,
+  CareerPathEntity, CareerSkillGroupEntity, CareerSkillGroupStepEntity, CareerSkillGroupType, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity,
   SkillLiteModel, UserCareerMixin, UserSkillEntity, UserCareerPermission, 
   UserTrainingEntity, TrainingEntity
 } from "../../Meros.Career";
@@ -80,21 +80,19 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
   }
 
   const skillToGroups = career?.skillGroups.flatMap(a => a.element.skills.map(mle => ({ skill: mle.element, csg: a.element })))
-    .groupReduceToDictionary(a => a.skill, liteKey, gr => gr.elements.orderBy(a => !a.csg.isOptional ? 0 : modelCtx.value.groupSteps.some(cs => is(cs.element.skillGroup, a.csg)) ? 1 : 2).first().csg);
+    .groupReduceToDictionary(a => a.skill, liteKey, gr => gr.elements.orderBy(a => a.csg.type == "General" ? 0 : a.csg.type == "Career" ? 1 : modelCtx.value.groupSteps.some(cs => is(cs.element.skillGroup, a.csg)) ? 1 : 2).first().csg);
 
-  const maxLevel = model.groupSteps.max(a => a.element.step) ?? 1;
-
+  const maxStep = model.groupSteps.firstOrNull(a => a.element.skillGroup == null)?.element.step ?? model.groupSteps.max(a => a.element.step) ?? 1;
 
   const liteToSkill = careerPathSteps?.flatMap(a => a.skillLevels).map(a => a.element.skill).toDictionaryDistinct(a => toLite(a), liteKey);
 
   const selectedSkillLevels = career?.skillGroups
-    .orderBy(a=>a.element.isOptional)
     .flatMap(sg => {
 
       var dic = skillLevelsMap?.get(toLite(sg.element));
 
-      if (!sg.element.isOptional)
-        return sg.element.skills.map(a => dic?.get(maxLevel)?.get(a.element));
+      if (sg.element.type != "Specialization")
+        return sg.element.skills.map(a => dic?.get(maxStep)?.get(a.element));
       
       var gr = model.groupSteps.singleOrNull(g => is(g.element.skillGroup, sg.element));
       if (!gr)
@@ -168,7 +166,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
                     queryName: CareerSkillGroupEntity, 
                     filterOptions: [
                       { token: CareerSkillGroupEntity.token(a => a.careerPath), value: modelCtx.value.career },
-                      { token: CareerSkillGroupEntity.token(a => a.isOptional), value: true }
+                      { token: CareerSkillGroupEntity.token(a => a.type), value: CareerSkillGroupType.value("Specialization") }
                     ]
                   }}
                   onChange={() => {
@@ -239,7 +237,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
               })}
               groupElementsBy={r => skillToGroups?.get(r.entity as Lite<SkillEntity>)}
               groupStringify={g => CareerSkillGroupEntity.isInstance(g) ? liteKey(toLite(g)) : "NONE"}
-              renderGroupTitle={g => CareerSkillGroupEntity.isInstance(g) ? (!g.isOptional ? getToString(g) : <strong>{getToString(g)}</strong>) : " - No Group - "}
+              renderGroupTitle={g => CareerSkillGroupEntity.isInstance(g) ? (g.type == "Specialization" ? <strong>{getToString(g)}</strong> : getToString(g)) : " - No Group - "}
               onChange={forceUpdate}
               onRenderItem={s => {
                 const skill = s.row.entity as Lite<SkillEntity>;
