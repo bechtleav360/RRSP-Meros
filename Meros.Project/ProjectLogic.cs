@@ -1,5 +1,6 @@
 using Meros.Project.Customers;
 using Meros.Project.Orders;
+using Meros.Project.Program;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
@@ -82,6 +83,10 @@ public static class ProjectLogic
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
             dm.Role!.Entity.GetAccessLevel(typeof(ProjectEntity)) == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
 
+    [AutoExpressionField]
+    public static Lite<DashboardEntity>? Dashboard(this ProjectEntity entity) => 
+        As.Expression(() => entity.DefaultDashboard != null ? entity.DefaultDashboard : ConfiguredDefaultDashboard);
+
     public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder, Func<Lite<DomainRoleEntity>?> getPMRoleConfig, 
         Func<Lite<DomainRoleEntity>?> getMemberRoleConfig,
         Func<Lite<DashboardEntity>?> getDefaultDashboardConfig)
@@ -114,6 +119,7 @@ public static class ProjectLogic
 
         QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
         QueryLogic.Expressions.Register((UserEntity u) => u.ActiveProjects(), ProjectMessage.ActiveProjects);
+        QueryLogic.Expressions.Register((ProjectEntity p) => p.Dashboard()).ForceImplementations = Implementations.By(typeof(DashboardEntity));
 
         projectChartFileFolder.OnlyImages = true;
         FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);

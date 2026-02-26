@@ -45,11 +45,6 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
   Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  const portfolioDashboard = Finder.useFetchLites({
-    queryName: DashboardEntity,
-    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: PortfolioEntity.typeName }]
-  })?.firstOrNull();
-
   const portfolios = useAPI(() => user && Finder.getResultTableTyped({
     queryName: PortfolioEntity,
     filterOptions: [
@@ -60,7 +55,8 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
     portfolio: PortfolioEntity.token(p => p.entity),
     name: PortfolioEntity.token(p => p.name),
     progress: PortfolioEntity.token(p => p.entity).expression<number>("Progress"),
-    role: PortfolioEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+    role: PortfolioEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role),
+    dashboard: PortfolioEntity.token(p => p.entity).expression<DashboardEntity>("Dashboard")
   }), [user, version]);
 
   const tasks = useAPI(() => user && portfolios && Finder.getResultTableTyped({
@@ -110,7 +106,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
   if (p.dashboardController.isLoading)
     return <span>{JavascriptMessage.loading.niceToString()}...</span>;
 
-  if (portfolios === undefined || tasks === undefined || protocolPoints === undefined || portfolioDashboard === undefined)
+  if (portfolios === undefined || tasks === undefined || protocolPoints === undefined)
     return JavascriptMessage.loading.niceToString();
   return (
     <div>
@@ -138,14 +134,14 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
                     <div>
                       <div>
                         <LinkButton title={MyPortfoliosMessage.ShowDashboard.niceToString()} onClick={e => {
-                          if (!portfolioDashboard) {
+                          if (!prt.dashboard) {
                             MessageModal.show({
                               title: MyPortfoliosMessage.DashboardNotFound.niceToString(),
                               message: MyPortfoliosMessage.PortfolioDashboardNotFound.niceToString(),
                               buttons: 'ok'
                             });
                           } else {
-                            AppContext.navigate(`/dashboard/${portfolioDashboard.id}?entity=${liteKey(prt.portfolio)}`);
+                            AppContext.navigate(`/dashboard/${prt.dashboard.id}?entity=${liteKey(prt.portfolio)}`);
                           }
                         }}>
                           <strong>{prt.name}</strong>

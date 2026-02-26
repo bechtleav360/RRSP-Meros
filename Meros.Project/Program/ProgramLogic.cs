@@ -17,7 +17,9 @@ public static class ProgramLogic
     public static IQueryable<ProgramEntity> ActivePrograms(this UserEntity e) =>
         As.Expression(() => e.Domains().Where(d => d is ProgramEntity && d.State == DomainState.Active).Select(d => (ProgramEntity)d));
 
-
+    [AutoExpressionField]
+    public static Lite<DashboardEntity>? Dashboard(this ProgramEntity entity) =>
+        As.Expression(() => entity.DefaultDashboard != null ? entity.DefaultDashboard : ConfiguredDefaultDashboard);
 
     public static void Start(SchemaBuilder sb, Func<Lite<DashboardEntity>?> getDefaultDashboardConfig)
     {
@@ -38,7 +40,8 @@ public static class ProgramLogic
 
         ProgramGraph.Register();
         QueryLogic.Expressions.Register((UserEntity u) => u.ActivePrograms(), ProgramMessage.ActivePrograms);
-        
+        QueryLogic.Expressions.Register((ProgramEntity p) => p.Dashboard()).ForceImplementations = Implementations.By(typeof(DashboardEntity));
+
         ProgramCache = sb.GlobalLazy(() => Database.Query<ProgramEntity>().ToFrozenDictionary(a => a.ToLite()), new InvalidateWith(typeof(ProgramEntity)));
         ProjectLogic.RegisterRetrieveFromCache((Lite<ProgramEntity> p) => p.RetrieveFromCache());
 

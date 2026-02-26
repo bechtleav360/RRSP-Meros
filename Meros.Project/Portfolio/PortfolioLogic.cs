@@ -20,6 +20,10 @@ public static class PortfolioLogic
     }
 
     [AutoExpressionField]
+    public static Lite<DashboardEntity>? Dashboard(this PortfolioEntity entity) =>
+        As.Expression(() => entity.DefaultDashboard != null ? entity.DefaultDashboard : ConfiguredDefaultDashboard);
+
+    [AutoExpressionField]
     public static IQueryable<PortfolioEntity> SubPortfolios(this PortfolioEntity p) =>
         As.Expression(() => Database.Query<PortfolioEntity>().Where(a => a.ParentPortfolio.Is(p)));
 
@@ -160,6 +164,7 @@ public static class PortfolioLogic
         QueryLogic.Expressions.Register((PortfolioEntity p) => p.ProjectsCount(), PortfolioMessage.ProjectsCount);
         QueryLogic.Expressions.Register((PortfolioEntity p) => p.RunningProjectsCount(), PortfolioMessage.RunningProjectsCount);        
         QueryLogic.Expressions.Register((PortfolioEntity p) => p.CompletedProjectsCount(), PortfolioMessage.CompletedProjectsCount);
+        QueryLogic.Expressions.Register((PortfolioEntity p) => p.Dashboard()).ForceImplementations = Implementations.By(typeof(DashboardEntity));
 
         QueryLogic.Expressions.Register((UserEntity u) => u.ActivePortfolios(), PortfolioMessage.ActivePortfolios);
 

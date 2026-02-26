@@ -55,11 +55,6 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
   Navigator.useEntityChanged(ProjectWorkPackageEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  const projectDashboard = Finder.useFetchLites({
-    queryName: DashboardEntity,
-    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProjectEntity.typeName }]
-  })?.firstOrNull();
-
   const projects = useAPI(() => user && Finder.getResultTableTyped({
     queryName: ProjectEntity,
     filterOptions: [
@@ -71,7 +66,8 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
     name: ProjectEntity.token(p => p.name),
     phase: ProjectEntity.token(p => p.entity.phase),
     progress: ProjectEntity.token(p => p.entity).expression<number>("Progress"),
-    role: ProjectEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+    role: ProjectEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role),
+    dashboard: ProjectEntity.token(p => p.entity).expression<DashboardEntity>("Dashboard")
   }), [user, version]);
 
   const tasks = useAPI(() => user && projects && Finder.getResultTableTyped({
@@ -140,7 +136,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
   if (p.dashboardController.isLoading)
     return <span>{JavascriptMessage.loading.niceToString()}...</span>;
 
-  if (projects === undefined || tasks === undefined || protocolPoints === undefined || workPackages === undefined || projectDashboard === undefined)
+  if (projects === undefined || tasks === undefined || protocolPoints === undefined || workPackages === undefined)
     return JavascriptMessage.loading.niceToString();
 
   return (
@@ -170,14 +166,14 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
                       <FontAwesomeIcon icon="leaf" />
                     </div>
                     <div><LinkButton title={MyProjectsMessage.ShowDashboard.niceToString()} onClick={e => {
-                      if (!projectDashboard) {
+                      if (!prj.dashboard) {
                         MessageModal.show({
                           title: MyProjectsMessage.DashboardNotFound.niceToString(),
                           message: MyProjectsMessage.ProjectDashboardNotFound.niceToString(),
                           buttons: 'ok'
                         });
                       } else {
-                        AppContext.navigate(`/dashboard/${projectDashboard.id}?entity=${liteKey(prj.project)}`);
+                        AppContext.navigate(`/dashboard/${prj.dashboard.id}?entity=${liteKey(prj.project)}`);
                       }
                     }}>
                       <strong>{prj.name}</strong>

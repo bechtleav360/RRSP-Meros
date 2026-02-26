@@ -45,12 +45,6 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
   Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-
-  const programDashboard = Finder.useFetchLites({
-    queryName: DashboardEntity,
-    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProgramEntity.typeName }]
-  })?.firstOrNull();
-
   const programs = useAPI(() => user && Finder.getResultTableTyped({
     queryName: ProgramEntity,
     filterOptions: [
@@ -62,7 +56,8 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
     name: ProgramEntity.token(p => p.name),
     phase: ProgramEntity.token(p => p.entity.phase),
     progress: ProgramEntity.token(p => p.entity).expression<number>("Progress"),
-    role: ProgramEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+    role: ProgramEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role),
+    dashboard: ProgramEntity.token(p => p.entity).expression<DashboardEntity>("Dashboard")
   }), [user, version]);
 
   const tasks = useAPI(() => user && programs && Finder.getResultTableTyped({
@@ -112,7 +107,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
   if (p.dashboardController.isLoading)
     return <span>{JavascriptMessage.loading.niceToString()}...</span>;
 
-  if (programs === undefined || tasks === undefined || protocolPoints === undefined || programDashboard === undefined)
+  if (programs === undefined || tasks === undefined || protocolPoints === undefined)
     return JavascriptMessage.loading.niceToString();
   return (
     <div>
@@ -140,14 +135,14 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                     <div>
                       <div>
                         <LinkButton title={MyProgramsMessage.ShowDashboard.niceToString()} onClick={e => {
-                          if (!programDashboard) {
+                          if (!prg.dashboard) {
                             MessageModal.show({
                               title: MyProgramsMessage.DashboardNotFound.niceToString(),
                               message: MyProgramsMessage.ProgramDashboardNotFound.niceToString(),
                               buttons: 'ok'
                             });
                           } else {
-                            AppContext.navigate(`/dashboard/${programDashboard.id}?entity=${liteKey(prg.program)}`);
+                            AppContext.navigate(`/dashboard/${prg.dashboard.id}?entity=${liteKey(prg.program)}`);
                           }
                         }}>
                           <strong>{prg.name}</strong>
