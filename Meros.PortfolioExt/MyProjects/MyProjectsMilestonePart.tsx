@@ -40,12 +40,6 @@ export default function MyMilestonesPart(p: CustomPartProps<Entity>): React.JSX.
   Navigator.useEntityChanged(MilestoneEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-
-  const projectDashboard = Finder.useFetchLites({
-    queryName: DashboardEntity,
-    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProjectEntity.typeName }]
-  })?.firstOrNull();
-
   const projects = useAPI(() => user && Finder.getResultTableTyped({
     queryName: ProjectEntity,
     filterOptions: [
@@ -58,7 +52,8 @@ export default function MyMilestonesPart(p: CustomPartProps<Entity>): React.JSX.
     phase: ProjectEntity.token(p => p.entity.phase),
     state: ProjectEntity.token(p => p.entity.state),
     progress: ProjectEntity.token(p => p.entity).expression<number>("Progress"),
-    role: ProjectEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+    role: ProjectEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role),
+    dashboard: ProjectEntity.token(p => p.entity).expression<DashboardEntity>("Dashboard")
   }), [user, version]);
 
   const milestones = useAPI(() => user && projects && Finder.getResultTableTyped({
@@ -85,7 +80,7 @@ export default function MyMilestonesPart(p: CustomPartProps<Entity>): React.JSX.
   if (p.dashboardController.isLoading)
     return <span>{JavascriptMessage.loading.niceToString()}...</span>;
 
-  if (projects === undefined || milestones === undefined || projectDashboard === undefined)
+  if (projects === undefined || milestones === undefined)
     return JavascriptMessage.loading.niceToString();
 
   return (
@@ -121,14 +116,14 @@ export default function MyMilestonesPart(p: CustomPartProps<Entity>): React.JSX.
                       <FontAwesomeIcon icon="leaf" />
                     </div>
                     <div><LinkButton title={MyProjectsMessage.ShowDashboard.niceToString()} onClick={e => {
-                      if (!projectDashboard) {
+                      if (!prj.dashboard) {
                         MessageModal.show({
                           title: MyProjectsMessage.DashboardNotFound.niceToString(),
                           message: MyProjectsMessage.ProjectDashboardNotFound.niceToString(),
                           buttons: 'ok'
                         });
                       } else {
-                        AppContext.navigate(`/dashboard/${projectDashboard.id}?entity=${liteKey(prj.project)}`);
+                        AppContext.navigate(`/defaultDashboard/${liteKey(prj.project)}`);
                       }
                     }}>
                       <strong>{prj.name}</strong>

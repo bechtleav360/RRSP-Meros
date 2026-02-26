@@ -141,7 +141,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
                               buttons: 'ok'
                             });
                           } else {
-                            AppContext.navigate(`/dashboard/${prt.dashboard.id}?entity=${liteKey(prt.portfolio)}`);
+                            AppContext.navigate(`/defaultDashboard/${liteKey(prt.portfolio)}`);
                           }
                         }}>
                           <strong>{prt.name}</strong>

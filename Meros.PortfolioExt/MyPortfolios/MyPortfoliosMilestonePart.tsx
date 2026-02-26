@@ -38,11 +38,6 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
   Navigator.useEntityChanged(MilestoneEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  const portfolioDashboard = Finder.useFetchLites({
-    queryName: DashboardEntity,
-    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: PortfolioEntity.typeName }]
-  })?.firstOrNull();
-
   const portfolios = useAPI(() => user && Finder.getResultTableTyped({
     queryName: PortfolioEntity,
     filterOptions: [
@@ -54,7 +49,8 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
     name: PortfolioEntity.token(p => p.name),
     state: PortfolioEntity.token(p => p.entity.state),
     progress: PortfolioEntity.token(p => p.entity).expression<number>("Progress"),
-    role: PortfolioEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+    role: PortfolioEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role),
+    dashboard: PortfolioEntity.token(p => p.entity).expression<DashboardEntity>("Dashboard")
   }), [user, version]);
 
   const milestones = useAPI(() => user && portfolios && Finder.getResultTableTyped({
@@ -81,7 +77,7 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
   if (p.dashboardController.isLoading)
     return <span>{JavascriptMessage.loading.niceToString()}...</span>;
 
-  if (portfolios === undefined || milestones === undefined || portfolioDashboard === undefined)
+  if (portfolios === undefined || milestones === undefined)
     return JavascriptMessage.loading.niceToString();
 
   return (
@@ -104,14 +100,14 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
                       <FontAwesomeIcon icon="trees" />
                     </div>
                     <div><LinkButton title={MyPortfoliosMessage.ShowDashboard.niceToString()} onClick={e => {
-                      if (!portfolioDashboard) {
+                      if (!pf.dashboard) {
                         MessageModal.show({
                           title: MyPortfoliosMessage.DashboardNotFound.niceToString(),
                           message: MyPortfoliosMessage.PortfolioDashboardNotFound.niceToString(),
                           buttons: 'ok'
                         });
                       } else {
-                        AppContext.navigate(`/dashboard/${portfolioDashboard.id}?entity=${liteKey(pf.portfolio)}`);
+                        AppContext.navigate(`/defaultDashboard/${liteKey(pf.portfolio)}`);
                       }
                     }}>
                       <strong>{pf.name}</strong>

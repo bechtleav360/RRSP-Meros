@@ -14,11 +14,16 @@ import { reloadTypesInDomains,
 import { Constructor } from '@framework/Constructor'
   import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import { PortfolioEntity, PortfolioOperation, PortfolioQuery } from './Meros.Project.Portfolio'
+import { ajaxGet } from '../../../Framework/Signum/React/Services'
+import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
+import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent'
 
 export namespace PortfolioClient {
 
   export function start(options: { routes: RouteObject[] }): void {
-    
+
+    options.routes.push({ path: "/defaultDashboard/:domainKey", element: <ImportComponent onImport={() => import("./Templates/DefaultDashboard")} /> });
+
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreatePortfolio) ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(PortfolioEntity, lite),
@@ -99,5 +104,10 @@ export namespace PortfolioClient {
       ],
       allowCreate: false,
     });
+  }
+  export namespace API {
+    export function getDomainDashboard(litekey: string): Promise<Lite<DashboardEntity>> {
+      return ajaxGet({ url: `/api/getDomainDashboard/${litekey}` });
+    }
   }
 }
