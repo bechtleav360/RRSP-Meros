@@ -11,14 +11,14 @@ import { reloadTypesInDomains,
 import { Constructor } from '@framework/Constructor'
   import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import { ProgramEntity, ProgramOperation } from './Meros.Project.Program'
-import { DomainState, MemberEntity, ProjectMessage } from '../Meros.Project'
+import { DomainState, MemberEntity, ProjectMessage, ProjectPermission } from '../Meros.Project'
 
 export namespace ProgramClient {
 
   export function start(options: { routes: RouteObject[] }): void {
     
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
-      isCreable: ProgramEntity.tryTypeInfo()?.minTypeAllowed == "Write" ? 'IsSearch' : 'Never',
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProgram) ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(ProgramEntity, lite),
       renderLite: (lite, hl) => {
         return <span><FontAwesomeIcon icon="tree" className="me-1" title={ProgramEntity.niceName()} />{hl.highlight(getToString(lite))}</span>;

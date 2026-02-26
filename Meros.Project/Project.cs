@@ -285,6 +285,8 @@ public class UserProjectMixin : MixinEntity
 public static class ProjectPermission
 {
     public static PermissionSymbol CanCreateProject;
+    public static PermissionSymbol CanCreateProgram;
+    public static PermissionSymbol CanCreatePortfolio;
     public static PermissionSymbol AddNewUserToProjects;
 }
 

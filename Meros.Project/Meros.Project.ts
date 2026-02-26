@@ -464,6 +464,8 @@ export namespace ProjectOperation {
 
 export namespace ProjectPermission {
   export const CanCreateProject : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.CanCreateProject");
+  export const CanCreateProgram : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.CanCreateProgram");
+  export const CanCreatePortfolio : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.CanCreatePortfolio");
   export const AddNewUserToProjects : Basics.PermissionSymbol = registerSymbol("Permission", "ProjectPermission.AddNewUserToProjects");
 }
 

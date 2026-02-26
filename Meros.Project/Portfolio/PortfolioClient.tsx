@@ -5,7 +5,7 @@ import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { isEntityPack, isLite, Lite, SearchMessage, toLite, getToString } from '@framework/Signum.Entities';
 import {
-  DomainState, MemberEntity, ProjectMessage,  
+  DomainState, MemberEntity, ProjectMessage, ProjectPermission,  
 } from '../Meros.Project';
 import { FindOptionsAutocompleteConfig, FontAwesomeIcon } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
@@ -20,7 +20,7 @@ export namespace PortfolioClient {
   export function start(options: { routes: RouteObject[] }): void {
     
     Navigator.addSettings(new EntitySettings(PortfolioEntity, a => import('./Templates/Portfolio'), {
-      isCreable: PortfolioEntity.tryTypeInfo()?.minTypeAllowed == "Write" ? 'IsSearch' : 'Never',
+      isCreable: isPermissionAuthorized(ProjectPermission.CanCreatePortfolio) ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(PortfolioEntity, lite),
       modalSize: "xl",
       renderLite: (lite, hl) => {
