@@ -128,7 +128,7 @@ export default function MyMilestonesPart(p: CustomPartProps<Entity>): React.JSX.
                           buttons: 'ok'
                         });
                       } else {
-                        AppContext.navigate(`/dashboard/${projectDashboard.id}?entity=${liteKey(prj.project)}`);
+                        AppContext.navigate(`/defaultDashboard/${liteKey(prj.project)}`);
                       }
                     }}>
                       <strong>{prj.name}</strong>

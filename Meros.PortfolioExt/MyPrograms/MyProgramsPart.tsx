@@ -142,7 +142,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                               buttons: 'ok'
                             });
                           } else {
-                            AppContext.navigate(`/dashboard/${prg.dashboard.id}?entity=${liteKey(prg.program)}`);
+                            AppContext.navigate(`/defaultDashboard/${liteKey(prg.program)}`);
                           }
                         }}>
                           <strong>{prg.name}</strong>

@@ -111,7 +111,7 @@ export default function MyProgramsMilestonePart(p: CustomPartProps<Entity>): Rea
                           buttons: 'ok'
                         });
                       } else {
-                        AppContext.navigate(`/dashboard/${programDashboard.id}?entity=${liteKey(pg.program)}`);
+                        AppContext.navigate(`/defaultDashboard/${liteKey(pg.program)}`);
                       }
                     }}>
                       <strong>{pg.name}</strong>

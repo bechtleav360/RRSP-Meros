@@ -111,7 +111,7 @@ export default function MyPortfoliosMilestonePart(p: CustomPartProps<Entity>): R
                           buttons: 'ok'
                         });
                       } else {
-                        AppContext.navigate(`/dashboard/${portfolioDashboard.id}?entity=${liteKey(pf.portfolio)}`);
+                        AppContext.navigate(`/defaultDashboard/${liteKey(pf.portfolio)}`);
                       }
                     }}>
                       <strong>{pf.name}</strong>
