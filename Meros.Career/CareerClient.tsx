@@ -28,7 +28,7 @@ import { Constructor } from "@framework/Constructor";
 import { skillsPromiseCache } from "./Skills/SkillLevel";
 
 export namespace CareerClient {
-  
+
   export const careerSteps = [1, 2, 3, 4, 5, 6, 7];
 
   export function start(options: { routes: RouteObject[] }): void {
@@ -68,6 +68,6 @@ export namespace CareerClient {
     });
 
     Navigator.registerEntityChanged(SkillEntity, () => skillsPromiseCache.clear());
-   
+
   }
 }

@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AutoLine, EntityBaseController, EntityCombo, EntityStrip, EntityTable, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
+import { AutoLine, EntityBaseController, EntityCombo, EntityStrip, EntityTable, EnumLine, FindOptionsAutocompleteConfig, TypeContext } from '@framework/Lines'
 import {
-  CareerPathEntity, CareerPathEmbedded, CareerSkillGroupEntity, CareerSkillGroupStepEntity, PracticeEntity, UserCareerMixin,
+  CareerPathEntity, CareerPathEmbedded, CareerSkillGroupEntity, CareerSkillGroupStepEntity, CareerSkillGroupType, PracticeEntity, UserCareerMixin,
   SkillEntity, SkillLiteModel, SkillState
 } from '../Meros.Career';
 import { ColumnOption, FindOptions, SearchControl, SearchControlHandler } from '@framework/Search';
@@ -73,8 +73,13 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
       }
 
       <EntityTable ctx={ctx.subCtx(s => s.skillGroups)} avoidFieldSet="display-7" columns={[
-        { property: a => a.name },
-        { property: a => a.type },
+        { property: a => a.name, headerHtmlAttributes: { style: {minWidth: "200px"}} },
+        {
+    property: a => a.type, headerHtmlAttributes: { style: { minWidth: "150px" } }, 
+    template: ctx => <EnumLine ctx={ctx.subCtx(a => a.type)} 
+      valueHtmlAttributes={{ className: ctx.value.type == "Specialization" ? "fw-bold" : undefined }}
+    optionHtmlAttributes={o => ({ className: o.value == CareerSkillGroupType.value("Specialization") ? "fw-bold" : undefined })} />
+  },
         { property: a => a.skills },
       ]} /> 
 
@@ -83,7 +88,7 @@ export default function CareerPath(p: { ctx: TypeContext<CareerPathEntity>; sele
         rowGap: "10px",
       }}>
         {ctx.value.skillGroups.map(a => a.element).filter(a => !a.isNew).map(g =>
-          <Button key={g.id} className={classes("me - 1", g.type == "Specialization" && "fw-bold")}
+          <Button key={g.id} variant="outline-secondary" className={classes("me-2", "flex-grow-0", g.type == "Specialization" && "fw-bold")}
             active={is(g, selectedSkillGroup)}
             onClick={e => { setSelectedSkillsGroup(toLite(g)); }}>
             {getToString(g)}
