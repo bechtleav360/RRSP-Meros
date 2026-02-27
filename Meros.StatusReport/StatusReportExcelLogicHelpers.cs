@@ -80,6 +80,7 @@ static class StatusReportExcelLogicHelpers
                     { 23, 30 },
                     { 24, 15 },
                     { 25, 15 },
+                    { 26, 15 },
                 });
         Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(StatusReportEntity).NiceName() };
         sheets.Append(newSheet);
@@ -93,6 +94,7 @@ static class StatusReportExcelLogicHelpers
         var headerCells = new List<Cell>
         {
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName() + " Id", CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.ReportDate).NiceName(), CellValues.String, 2)
         };
 
@@ -134,6 +136,7 @@ static class StatusReportExcelLogicHelpers
             var dataCells = new List<Cell>
             {
                 ExcelHelpers.ConstructCell(report.Domain.ToString()!, CellValues.String, 5),
+                ExcelHelpers.ConstructCell(report.Domain.Id.ToString(), CellValues.String, 5),
                 ExcelHelpers.ConstructCell(report.ReportDate.ToShortDateString(), CellValues.String, 5)
             };
 
@@ -180,9 +183,10 @@ static class StatusReportExcelLogicHelpers
         worksheetPart.Worksheet.SetColumnWidths(new Dictionary<int, double> {
                     { 1, 20 },
                     { 2, 15 },
-                    { 3, 10 },
-                    { 4, 80 },
-                    { 5, 40 },
+                    { 3, 15 },
+                    { 4, 10 },
+                    { 5, 80 },
+                    { 6, 40 },
                 });
         
         var sr = statusReports.First();
@@ -193,6 +197,7 @@ static class StatusReportExcelLogicHelpers
 
         sheetData.AddRow([
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName() + " Id", CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.ReportDate).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.TopRisksAndIssues.First().Type).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.TopRisksAndIssues.First().RiskOrIssue).NiceName(), CellValues.String, 2),
@@ -203,6 +208,7 @@ static class StatusReportExcelLogicHelpers
             foreach (var item in report.TopRisksAndIssues)
                 sheetData.AddRow([
                     ExcelHelpers.ConstructCell(report.Domain.ToString()!, CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(report.Domain.Id.ToString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(report.ReportDate.ToShortDateString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.Type.NiceToString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.RiskOrIssue, CellValues.String, 5),
@@ -219,12 +225,13 @@ static class StatusReportExcelLogicHelpers
         worksheetPart.Worksheet.SetColumnWidths(new Dictionary<int, double> {
                     { 1, 20 },
                     { 2, 15 },
-                    { 3, 50 },
-                    { 4, 20 },
+                    { 3, 15 },
+                    { 4, 50 },
                     { 5, 20 },
-                    { 6, 50 },
-                    { 7, 10 },
+                    { 6, 20 },
+                    { 7, 50 },
                     { 8, 10 },
+                    { 9, 10 },
                 });
         
         var sr = statusReports.First();
@@ -235,6 +242,7 @@ static class StatusReportExcelLogicHelpers
 
         sheetData.AddRow([
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName() + " Id", CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.ReportDate).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.RecentMilestones.First().Milestone).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.RecentMilestones.First().TargetDate).NiceName(), CellValues.String, 2),
@@ -249,6 +257,7 @@ static class StatusReportExcelLogicHelpers
             foreach (var item in report.RecentMilestones)
                 sheetData.AddRow([
                     ExcelHelpers.ConstructCell(report.Domain.ToString()!, CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(report.Domain.Id.ToString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(report.ReportDate.ToShortDateString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.Milestone, CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.TargetDate?.ToShortDateString() ?? "", CellValues.String, 5),
@@ -268,8 +277,9 @@ static class StatusReportExcelLogicHelpers
         worksheetPart.Worksheet.SetColumnWidths(new Dictionary<int, double> {
                     { 1, 20 },
                     { 2, 15 },
-                    { 3, 80 },
-                    { 4, 20 },
+                    { 3, 15 },
+                    { 4, 80 },
+                    { 5, 20 },
                 });
         
         var sr = statusReports.First();
@@ -280,6 +290,7 @@ static class StatusReportExcelLogicHelpers
 
         sheetData.AddRow([
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName() + " Id", CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.ReportDate).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.LastImportantActivities.First().Activity).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.LastImportantActivities.First().CompletedOn).NiceName(), CellValues.String, 2)]);
@@ -289,6 +300,7 @@ static class StatusReportExcelLogicHelpers
             foreach (var item in report.LastImportantActivities)
                 sheetData.AddRow([
                     ExcelHelpers.ConstructCell(report.Domain.ToString()!, CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(report.Domain.Id.ToString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(report.ReportDate.ToShortDateString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.Activity, CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.CompletedOn?.ToShortDateString() ?? "", CellValues.String, 5)]);
@@ -304,8 +316,9 @@ static class StatusReportExcelLogicHelpers
         worksheetPart.Worksheet.SetColumnWidths(new Dictionary<int, double> {
                     { 1, 20 },
                     { 2, 15 },
-                    { 3, 80 },
-                    { 4, 20 },
+                    { 3, 15 },
+                    { 4, 80 },
+                    { 5, 20 },
                 });
         
         var sr = statusReports.First();
@@ -316,6 +329,7 @@ static class StatusReportExcelLogicHelpers
 
         sheetData.AddRow([
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName() + " Id", CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.ReportDate).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.NextImportantActivities.First().Activity).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.NextImportantActivities.First().TargetDate).NiceName(), CellValues.String, 2)]);
@@ -325,6 +339,7 @@ static class StatusReportExcelLogicHelpers
             foreach (var item in report.NextImportantActivities)
                 sheetData.AddRow([
                     ExcelHelpers.ConstructCell(report.Domain.ToString()!, CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(report.Domain.Id.ToString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(report.ReportDate.ToShortDateString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.Activity, CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.TargetDate?.ToShortDateString() ?? "", CellValues.String, 5)]);
@@ -340,10 +355,11 @@ static class StatusReportExcelLogicHelpers
         worksheetPart.Worksheet.SetColumnWidths(new Dictionary<int, double> {
                     { 1, 20 },
                     { 2, 15 },
-                    { 3, 50 },
-                    { 4, 20 },
+                    { 3, 15 },
+                    { 4, 50 },
                     { 5, 20 },
-                    { 6, 50 },
+                    { 6, 20 },
+                    { 7, 50 },
                 });
         
         var sr = statusReports.First();
@@ -354,6 +370,7 @@ static class StatusReportExcelLogicHelpers
 
         sheetData.AddRow([
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Domain).NiceName() + " Id", CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.ReportDate).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.PendingDecisions.First().Description).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.PendingDecisions.First().Responsible).NiceName(), CellValues.String, 2),
@@ -365,10 +382,11 @@ static class StatusReportExcelLogicHelpers
             foreach (var item in report.PendingDecisions)
                 sheetData.AddRow([
                     ExcelHelpers.ConstructCell(report.Domain.ToString()!, CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(report.Domain.Id.ToString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(report.ReportDate.ToShortDateString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.Description, CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.Responsible?.ToString() ?? "", CellValues.String, 5),
-                    ExcelHelpers.ConstructCell(item.Date?.ToShortDateString() ?? "", CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(item.Date?.ToShortDateString() ?? "", CellValues.String, 2),
                     ExcelHelpers.ConstructCell(item.Comment ?? "", CellValues.String, 5)]);
         }
         
