@@ -205,9 +205,9 @@ public class ProtocolController : ControllerBase
         var milestones = UserMilestonesInfo().Select(m => new MilestoneInfoExport 
         { 
             Domain = m.Lite,
-            Name = m.Name,
+            Name = ExcelHelpers.SanitizeXmlString(m.Name),
             TargetDate = m.TargetDate,
-            Description = ExcelHelpers.ConvertHtmlToPlainText(m.Description ?? ""),
+            Description = ExcelHelpers.SanitizeXmlString(ExcelHelpers.ConvertHtmlToPlainText(m.Description ?? "")),
             Progress = m.Progress        
         }).ToList();
         byte[] binaryFile = PlainExcelGenerator.WritePlainExcel<MilestoneInfoExport>(milestones);
