@@ -10,6 +10,7 @@ import { StatusReportEntity } from '../Meros.StatusReport/Meros.StatusReport';
 import * as React from 'react';
 import { StatusReportFinancialData } from './Templates/StatusReportFinancialData';
 import { TypeContext } from '../../Framework/Signum/React/Lines';
+import { StatusReportClient } from '../Meros.StatusReport/StatusReportClient';
 
 export namespace FinancialsClient {
   
@@ -22,13 +23,7 @@ export namespace FinancialsClient {
     Finder.addSettings({ queryName: RevenueEntity, defaultAggregates: [{ token: RevenueEntity.token(a => a.amount).sum() }] });
     Finder.addSettings({ queryName: ExpenditureEntity, defaultAggregates: [{ token: ExpenditureEntity.token(a => a.amount).sum() }] });
 
-    Navigator.getSettings(StatusReportEntity)?.overrideView((replacer) => {
-      replacer.replaceElement(
-        "div",
-        e => e.props.id === "financial",
-        e => [<StatusReportFinancialData key="financial-data" ctx={replacer.ctx} />]
-      );
-    });
+    StatusReportClient.Options.Financial = (ctx: TypeContext<StatusReportEntity>) => <StatusReportFinancialData ctx={ctx} />;
   }
 
   export function getFinancialsUrl(p: Lite<ProjectEntity>) {

@@ -27,8 +27,6 @@ import { typeAllowedInDomain } from '@framework/Reflection'
 import { LinkButton } from '@framework/Basics/LinkButton'
 import MessageModal from '@framework/Modals/MessageModal'
 import { SearchControl } from '@framework/Search'
-import StatusReport from '../Meros.StatusReport/Templates/StatusReport'
-import OrderProject from '../Meros.Project/Orders/Templates/OrderProject'
 import { OrderProjectEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
 import { PortfolioEntity } from '../Meros.Project/Portfolio/Meros.Project.Portfolio'
 import { ProgramEntity } from '../Meros.Project/Program/Meros.Project.Program'
@@ -260,6 +258,7 @@ export namespace StatusReportClient {
     export let Goals: undefined | ((ctx: TypeContext<StatusReportEntity>) => React.ReactElement);
     export let RiskLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
     export let NextActivitiesLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+    export let Financial: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
   }
 }
 

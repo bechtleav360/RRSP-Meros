@@ -25,11 +25,15 @@ import { MilestoneEntity, ProtocolPointEntity } from '../../Meros.Protocol/Meros
 import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
 
 
-export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, children?: StatusReportEntity[] }): React.JSX.Element | string {
+export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, parentCtx?: TypeContext<StatusReportEntity>, childReports?: StatusReportEntity[] }): React.JSX.Element | string {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const forceUpdate = useForceUpdate();
   const hasCustomer = StatusReportEntity.tryPropertyRoute(a => a.customer) != null && getTypeInfos(StatusReportEntity.propertyRouteAssert(a => a.customer).typeReference()!).length > 0;
   const [isFull, setIsFull] = React.useState(false);
+
+  const orderPositionAllowed = typeAllowedInDomain(OrderPositionEntity.typeName, ctx.value.domain);
+  const shouldRenderFinancialColumn = isFull || !orderPositionAllowed;
+  const shouldRenderFinancialPlaceholder = !orderPositionAllowed;
 
   var responsibles = useAPI(() => ProjectEntity.isLite(ctx.value.domain) ? getResponsibles(ctx.value.domain) : Promise.resolve(null), []);
   const [milestones, reloadMilestones] = useAPIWithReload(() => Finder.getResultTableTyped({
@@ -88,13 +92,13 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
               filterOptions: [{ token: CustomerEntity.token(a => a.entity).expression<ProjectEntity[]>("Domains").any(), value: ctx.value.domain }]
             }} onChange={forceUpdate} />}
         </div>
-        {isFull && <div className="col-sm-6">
-          {typeAllowedInDomain(OrderPositionEntity.typeName, ctx.value.domain) && (ctx.value.consumedTime || ctx.value.consumedCost) ? <div>
+        {shouldRenderFinancialColumn && <div className="col-sm-6">
+          {isFull && orderPositionAllowed && (ctx.value.consumedTime || ctx.value.consumedCost) && <div>
             <ConsumedTime ctx={ctx.subCtx(p => p.consumedTime)} />
             <br />
             {ctx.value.consumedCost && < ConsumedCost ctx={ctx.subCtx(p => p.consumedCost!)} />}
-          </div> : <div id='financial'>
           </div>}
+          {shouldRenderFinancialPlaceholder && StatusReportClient.Options.Financial && StatusReportClient.Options.Financial(ctx)}
         </div>}
         <div className="col-sm-3">
           <FileLine ctx={ctx.subCtx(p => p.generatedFile)} readOnly hideIfNull />
@@ -127,7 +131,7 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
             </fieldset>
             <fieldset>
               <legend>{StatusReportEntity.nicePropertyName(a => a.overallProgress)}</legend>
-              <OveralProgress ctx={ctx.subCtx(p => p.overallProgress)} children={p.children} />
+              <OveralProgress ctx={ctx.subCtx(p => p.overallProgress)} childReports={p.childReports} />
             </fieldset>
           </fieldset>
         </div>
@@ -149,12 +153,12 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
                 </tr>
               </thead>
               <tbody>
-                <KeyIndicator ctx={ctx.subCtx(p => p.budget)} children={p.children} hasParent={p.parentCtx != null} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.scope)} children={p.children} hasParent={p.parentCtx != null} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.timeLine)} children={p.children} hasParent={p.parentCtx != null} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.resources)} children={p.children} hasParent={p.parentCtx != null} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.risksAndIssues)} children={p.children} hasParent={p.parentCtx != null} />
-                <KeyIndicator ctx={ctx.subCtx(p => p.dependencies)} children={p.children} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.budget)} childReports={p.childReports} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.scope)} childReports={p.childReports} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.timeLine)} childReports={p.childReports} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.resources)} childReports={p.childReports} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.risksAndIssues)} childReports={p.childReports} hasParent={p.parentCtx != null} />
+                <KeyIndicator ctx={ctx.subCtx(p => p.dependencies)} childReports={p.childReports} hasParent={p.parentCtx != null} />
               </tbody>
             </AccessibleTable>
           </fieldset>
@@ -199,10 +203,11 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
                 onClick={async e => {
                   var lites = await Finder.findMany({
                     queryName: MilestoneEntity,
-                    filterOptions: [
-                      { token: MilestoneEntity.token(m => m.domain), value: ctx.value.domain, frozen: true },
-                      { token: MilestoneEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.recentMilestones.map(m => m.element.linkedMilestone).notNull() }
-                    ]
+                    filterOptions:
+                      [
+                        { token: MilestoneEntity.token(m => m.domain), value: ctx.value.domain, frozen: true },
+                        { token: MilestoneEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.recentMilestones.map(m => m.element.linkedMilestone).notNull() }
+                      ]
                   });
                   if (lites == null)
                     return;
@@ -386,11 +391,12 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
                 onClick={async e => {
                   var lites = await Finder.findMany<StatusReportEntity>({
                     queryName: StatusReportEntity,
-                    filterOptions: [
-                      { token: StatusReportEntity.token(m => m.domain).expression("Parent"), value: ctx.value.domain, frozen: true },
-                      { token: StatusReportEntity.token(m => m.entity.isLast), value: true, frozen: true },
-                      { token: StatusReportEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.projectStatusReports.map(m => m.element.projectStatusReport).notNull() }
-                    ]
+                    filterOptions:
+                      [
+                        { token: StatusReportEntity.token(m => m.domain).expression("Parent"), value: ctx.value.domain, frozen: true },
+                        { token: StatusReportEntity.token(m => m.entity.isLast), value: true, frozen: true },
+                        { token: StatusReportEntity.token(m => m.entity), operation: 'IsNotIn', value: ctx.value.projectStatusReports.map(m => m.element.projectStatusReport).notNull() }
+                      ]
                   });
                   if (lites == null)
                     return;
@@ -483,7 +489,7 @@ function weightSum(children: StatusReportEntity[], val: (p: StatusReportEntity) 
   return result;
 }
 
-function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, children?: StatusReportEntity[] }) {
+function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, childReports?: StatusReportEntity[] }) {
   var ctx = p.ctx;
   const forceUpdate = useForceUpdate();
   return (
@@ -491,10 +497,10 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
       <div className="row">
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(p => p.progress)}
-            extraButtons={() => p.children && <AggegateButton onClick={() => {
+            extraButtons={() => p.childReports && <AggegateButton onClick={() => {
 
-              ctx.value.progress = weightSum(p.children!, c => c.overallProgress.progress);
-              var indexStatus = weightSum(p.children!, c => ProgressType.index(c.overallProgress.status));
+              ctx.value.progress = weightSum(p.childReports!, c => c.overallProgress.progress);
+              var indexStatus = weightSum(p.childReports!, c => ProgressType.index(c.overallProgress.status));
               ctx.value.status = ProgressType.values()[Math.round(indexStatus)];
               ctx.value.modified = true;
               forceUpdate();
@@ -525,7 +531,7 @@ function OveralProgress(p: { ctx: TypeContext<ProjectOverallProgressEmbedded>, c
   );
 }
 
-function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, children?: StatusReportEntity[], hasParent: boolean }) {
+function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, childReports?: StatusReportEntity[], hasParent: boolean }) {
   var ctx = p.ctx.subCtx({ formGroupStyle: "None", placeholderLabels: true });
 
   const forceUpdate = useForceUpdate();
@@ -543,11 +549,11 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
         <td className={hasFicticious ? "opacity-50" : undefined}>
           <EnumLine ctx={ctx.subCtx(p => p.status, { readonlyAsPlainText: true })}
             onRenderDropDownListItem={op => <ColorCircle status={op.value as ProgressType | undefined} inCombo={!ctx.readOnly} />}
-            extraButtons={() => p.children && <AggegateButton onClick={() => {
+            extraButtons={() => p.childReports && <AggegateButton onClick={() => {
 
               var member = p.ctx.propertyRoute!.member!.name.firstLower() as keyof StatusReportEntity;
 
-              var indexStatus = weightSum(p.children!, c => {
+              var indexStatus = weightSum(p.childReports!, c => {
                 const pro = (c[member] as ProjectProgressStatusEmbedded)
                 return ProgressType.index(pro.tempReportingStatus ?? pro.status);
               });
@@ -563,11 +569,11 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
             <FontAwesomeIcon aria-hidden={true} icon="hand-fingers-crossed" />
           </LinkButton>}
         </td>
-        <td className={hasFicticious ? "opacity-50" : undefined}> <TextBoxLine ctx={ctx.subCtx(p => p.comment)} extraButtons={() => p.children && <AggegateButton onClick={async () => {
+        <td className={hasFicticious ? "opacity-50" : undefined}> <TextBoxLine ctx={ctx.subCtx(p => p.comment)} extraButtons={() => p.childReports && <AggegateButton onClick={async () => {
 
           var member = p.ctx.propertyRoute!.member!.name.firstLower() as keyof StatusReportEntity;
 
-          var texts = p.children!.map(c => {
+          var texts = p.childReports!.map(c => {
             const pro = (c[member] as ProjectProgressStatusEmbedded)
             return ({ comment: pro.tempReportingComment ?? pro.comment, project: c.domain });
           });
