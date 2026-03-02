@@ -51,8 +51,6 @@ export namespace PortfolioClient {
       }
     }));
 
-    Constructor.registerConstructor(PortfolioEntity, () => Operations.API.construct(PortfolioEntity, PortfolioOperation.Create));
-
     Operations.addSettings(new EntityOperationSettings(PortfolioOperation.Save, {
       onClick: async eoc => {
         await eoc.defaultClick();

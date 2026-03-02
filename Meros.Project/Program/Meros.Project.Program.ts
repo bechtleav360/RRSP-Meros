@@ -27,7 +27,6 @@ export interface ProgramEntity extends Entities.Entity, Project.IDomainEntity {
 
 export namespace ProgramMessage {
   export const ActivePrograms: MessageKey = new MessageKey("ProgramMessage", "ActivePrograms");
-  export const DefaultProgramManagerRoleIsNotConfigured: MessageKey = new MessageKey("ProgramMessage", "DefaultProgramManagerRoleIsNotConfigured");
 }
 
 export namespace ProgramOperation {
