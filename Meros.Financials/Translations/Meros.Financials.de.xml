@@ -17,7 +17,7 @@
   </Type>
   <Type Name="ExpenditureEntity" Description="Ausgabe">
     <Member Name="Amount" Description="Betrag" />
-    <Member Name="Date" Description="Jahr" />
+    <Member Name="Date" Description="Datum" />
     <Member Name="Partner" Description="Vertragspartner" />
     <Member Name="Revenue" Description="Einnahmen" />
     <Member Name="Title" Description="Titel" />
