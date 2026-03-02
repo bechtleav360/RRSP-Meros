@@ -24,6 +24,17 @@ public static class DomainRoleLogic
     static ResetLazy<ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<IDomainEntity>, MemberEntity>>> MemberCache = null!;
 
     [AutoExpressionField]
+    public static bool HasProjectWriteAccess(this DomainRoleEntity entity) =>
+        As.Expression(() => entity.Level == DomainLevel.Project && entity.Types.Any(t => t.EntityType.Is(typeof(ProjectEntity).ToTypeEntity()) && t.AccessLevel >= AccessLevel.Write));
+
+    [AutoExpressionField]
+    public static bool HasProgramWriteAccess(this DomainRoleEntity entity) => 
+        As.Expression(() => entity.Level == DomainLevel.Program && entity.Types.Any(t => t.EntityType.Is(typeof(ProgramEntity).ToTypeEntity()) && t.AccessLevel >= AccessLevel.Write));
+    [AutoExpressionField]
+    public static bool HasPortfolioWriteAccess(this DomainRoleEntity entity) =>
+        As.Expression(() => entity.Level == DomainLevel.Portfolio && entity.Types.Any(t => t.EntityType.Is(typeof(PortfolioEntity).ToTypeEntity()) && t.AccessLevel >= AccessLevel.Write));
+
+    [AutoExpressionField]
     public static IQueryable<IDomainEntity> Domains(this UserEntity u) =>
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.User.Is(u.ToLite()) && !dm.Deleted).Select(a => a.Domain.Entity));
 
@@ -81,6 +92,10 @@ public static class DomainRoleLogic
                 e.OnlyFor,
             });
         DomainRoleGraph.Register();
+
+        QueryLogic.Expressions.Register((DomainRoleEntity dr) => dr.HasProjectWriteAccess());
+        QueryLogic.Expressions.Register((DomainRoleEntity dr) => dr.HasProgramWriteAccess());
+        QueryLogic.Expressions.Register((DomainRoleEntity dr) => dr.HasPortfolioWriteAccess());
 
         UserAssetsImporter.Register<DomainRoleEntity>("DomainRole", d =>
         {

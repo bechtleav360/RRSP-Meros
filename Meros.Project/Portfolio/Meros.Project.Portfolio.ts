@@ -127,10 +127,6 @@ export type PortfolioType =
   "Portfolio" |
   "OrganizationalPortfolio";
 
-export namespace ProgramMessage {
-  export const ActivePrograms: MessageKey = new MessageKey("ProgramMessage", "ActivePrograms");
-}
-
 export const ProjectPortfolioMixin: Type<ProjectPortfolioMixin> = new Type<ProjectPortfolioMixin>("ProjectPortfolioMixin");
 export interface ProjectPortfolioMixin extends Entities.MixinEntity {
   Type: "ProjectPortfolioMixin";

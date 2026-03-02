@@ -1,12 +1,11 @@
 import * as React from 'react'
 import { RouteObject } from 'react-router'
-import { OverlayTrigger, Popover } from 'react-bootstrap';
 import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { typeInDomain } from '@framework/Reflection'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite, toLite, getToString, SearchMessage, Entity, MixinEntity, getMixin, liteKey, isEntityPack, isLite } from '@framework/Signum.Entities';
+import { Lite, toLite, getToString, SearchMessage, Entity, liteKey, isLite } from '@framework/Signum.Entities';
 import { RoleEntity, UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient';
 import { AlertToast } from '@extensions/Signum.Alerts/AlertDropdown';
@@ -19,7 +18,7 @@ import {
   ProjectAlert, ProjectArtifactEntity, ProjectArtifactGroupEntity, ProjectClassificationEntity, ProjectClassificationItemEntity,
   ProjectEntity, MemberEntity, MemberOperation, ProjectMessage, ProjectOperation, ProjectPermission, MemberPositionEntity,
   DomainState, ProjectTab, StakeholderEmailRecipientsModel,
-  DomainLevel,  DomainRoleMessage, ProgressType
+  DomainLevel,  ProgressType
 } from './Meros.Project';
 import NotificationConfigWidget from './Templates/NotificationConfigWidget';
 import HtmlViewer from './Templates/HtmlViewer'
@@ -28,24 +27,19 @@ import { CustomersClient } from './Customers/CustomersClient';
 import { OrdersClient } from './Orders/OrdersClient';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { UserAssetClient } from '@extensions/Signum.UserAssets/UserAssetClient';
-import { AutoLine, EnumLine, FindOptionsAutocompleteConfig, PropertyRoute, TypeContext } from '@framework/Lines';
+import { FindOptionsAutocompleteConfig, PropertyRoute, TypeContext } from '@framework/Lines';
 import { SearchControl } from '@framework/Search';
 import { Dic, classes } from '@framework/Globals';
-import { useAPI, useForceUpdate } from '@framework/Hooks';
 import * as AppContext from "@framework/AppContext"
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
 import { OrderProjectEntity, OrderState } from './Orders/Meros.Project.Orders';
 import { QueryString } from '@framework/QueryString';
 import { PropertyRouteEntity, TypeEntity } from '@framework/Signum.Basics';
-import CopyLiteButton from '@framework/Components/CopyLiteButton';
-import CopyLinkButton from '@framework/Components/CopyLinkButton';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { JSX } from 'react/jsx-runtime';
-import { Constructor } from '@framework/Constructor';
-import { getTypeInfos, typeAllowedInDomain, Type } from '@framework/Reflection';
+import { getTypeInfos, typeAllowedInDomain } from '@framework/Reflection';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig';
-import { TypeAllowed, TypeAllowedBasic } from '../../Framework/Extensions/Signum.Authorization/Rules/Signum.Authorization.Rules';
 import { PortfolioEntity } from './Portfolio/Meros.Project.Portfolio';
 import { ProgramEntity } from './Program/Meros.Project.Program';
 

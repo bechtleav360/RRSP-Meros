@@ -3,13 +3,11 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { isEntityPack, isLite, Lite, SearchMessage, toLite, getToString } from '@framework/Signum.Entities';
+import { Lite, SearchMessage, getToString } from '@framework/Signum.Entities';
 import { FindOptionsAutocompleteConfig, FontAwesomeIcon } from '@framework/Lines';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { reloadTypesInDomains,
   typeAllowedInDomain } from '@framework/Reflection'
-import { Constructor } from '@framework/Constructor'
-  import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import { ProgramEntity, ProgramOperation } from './Meros.Project.Program'
 import { DomainState, MemberEntity, ProjectMessage, ProjectPermission } from '../Meros.Project'
 
@@ -42,8 +40,6 @@ export namespace ProgramClient {
         })
       }
     }));
-
-    Constructor.registerConstructor(ProgramEntity, () => Operations.API.construct(ProgramEntity, ProgramOperation.Create))
 
     Operations.addSettings(new EntityOperationSettings(ProgramOperation.Delete, {
       isVisible: e => false,

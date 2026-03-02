@@ -63,14 +63,6 @@ public class ProgramGraph : Graph<ProgramEntity, DomainState>
     public static void Register()
     {
         GetState = e => e.State;
-        new Construct(ProgramOperation.Create)
-        {
-            ToStates = { DomainState.Active },
-            Construct = (_) => new ProgramEntity
-            {
-                State = DomainState.Active
-            }
-        }.Register();
 
         new Execute(ProgramOperation.Save)
         {
