@@ -25,6 +25,11 @@ export interface ProgramEntity extends Entities.Entity, Project.IDomainEntity {
   defaultDashboard: Entities.Lite<Dashboard.DashboardEntity> | null;
 }
 
+export namespace ProgramMessage {
+  export const ActivePrograms: MessageKey = new MessageKey("ProgramMessage", "ActivePrograms");
+  export const DefaultProgramManagerRoleIsNotConfigured: MessageKey = new MessageKey("ProgramMessage", "DefaultProgramManagerRoleIsNotConfigured");
+}
+
 export namespace ProgramOperation {
   export const Create : Operations.ConstructSymbol_Simple<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Create");
   export const Archive : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Archive");

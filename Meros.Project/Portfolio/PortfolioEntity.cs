@@ -109,11 +109,6 @@ public enum PortfolioQuery
     DomainChildren,
 }
 
-public enum ProgramMessage
-{ 
-    ActivePrograms,
-}
-
 public enum PortfolioMessage
 {
     Overview,

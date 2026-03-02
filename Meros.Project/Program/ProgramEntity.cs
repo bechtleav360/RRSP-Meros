@@ -48,3 +48,8 @@ public static class ProgramOperation
     public static readonly ExecuteSymbol<ProgramEntity> Save;
     public static readonly DeleteSymbol<ProgramEntity> Delete;
 }
+
+public enum ProgramMessage
+{
+    ActivePrograms
+}
