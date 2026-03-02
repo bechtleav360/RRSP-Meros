@@ -16,6 +16,7 @@ import { StakeholderClient } from '../StakeholderClient';
 import { StakeholderMap, CellContext } from './StakeholderMap';
 import { Lite, parseLite } from '@framework/Signum.Entities';
 import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
+import { PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
 
 export default function StakeholderManagementPage(): React.JSX.Element {
   const params = useParams() as { domainKey: string };
@@ -65,6 +66,7 @@ export default function StakeholderManagementPage(): React.JSX.Element {
                   displayName: () =>
                     ctx.value.domain?.EntityType === ProgramEntity.typeName ? ProgramEntity.niceName() + "-" + StakeholderEntity.nicePropertyName(s => s.role) :
                       ctx.value.domain?.EntityType === ProjectEntity.typeName ? ProjectEntity.niceName() + "-" + StakeholderEntity.nicePropertyName(s => s.role) :
+                      ctx.value.domain?.EntityType === PortfolioEntity.typeName ? PortfolioEntity.niceName() + "-" + StakeholderEntity.nicePropertyName(s => s.role) :
                         StakeholderEntity.nicePropertyName(s => s.role)
                 },  
                 {token: StakeholderEntity.token(s => s.email) },
