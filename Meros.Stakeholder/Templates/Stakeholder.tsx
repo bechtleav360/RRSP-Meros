@@ -8,12 +8,19 @@ import { getToString } from '@framework/Signum.Entities';
 import { SearchControl, SearchValueLine } from '@framework/Search';
 import { ExternalMemberEntity, ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
+import { PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
 
 export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
 
   var ctx = p.ctx.subCtx({ labelColumns: 4 });
   var ctx2 = p.ctx.subCtx({ labelColumns: 2 });
+  const roleLabel =
+    ctx.value.domain?.EntityType === ProjectEntity.typeName ? ProjectEntity.niceName() + "-" + StakeholderEntity.nicePropertyName(s => s.role) :
+      ctx.value.domain?.EntityType === ProgramEntity.typeName ? ProgramEntity.niceName() + "-" + StakeholderEntity.nicePropertyName(s => s.role) :
+        ctx.value.domain?.EntityType === PortfolioEntity.typeName ? PortfolioEntity.niceName() + "-" + StakeholderEntity.nicePropertyName(s => s.role) :
+          StakeholderEntity.nicePropertyName(s => s.role);
 
   return (
     <div>
@@ -55,7 +62,7 @@ export default function Stakeholder(p: { ctx: TypeContext<StakeholderEntity> }):
                 }}
                 />
               <AutoLine ctx={ctx.subCtx(s => s.name)} readOnly={ctx.value.member != null ? true : undefined} />
-              <AutoLine ctx={ctx.subCtx(s => s.role)} readOnly={ExternalMemberEntity.isLite(ctx.value.member) ? true : undefined} />
+              <AutoLine ctx={ctx.subCtx(s => s.role)} label={roleLabel} readOnly={ExternalMemberEntity.isLite(ctx.value.member) ? true : undefined} />
               <AutoLine ctx={ctx.subCtx(s => s.email)} readOnly={ctx.value.member != null ? true : undefined} mandatory={'warning'} />
               <AutoLine ctx={ctx.subCtx(s => s.email2)} />
               <AutoLine ctx={ctx.subCtx(s => s.phone)} mandatory={'warning'} />
