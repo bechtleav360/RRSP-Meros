@@ -239,7 +239,7 @@ public class PracticeGraph : Graph<PracticeEntity, PracticeState>
 
         new Execute(PracticeOperation.Save)
         {
-            FromStates = { PracticeState.New },
+            FromStates = { PracticeState.New, PracticeState.Active },
             ToStates = { PracticeState.Active },
             CanBeNew = true,
             CanBeModified = true,
