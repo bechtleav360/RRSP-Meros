@@ -32,6 +32,16 @@
     position: sticky;
     top: 0;
     z-index: 10;
+    max-height: calc(100vh - 165px);
+    display: flex;
+    flex-direction: column;
+}
+
+.member-card-position .members-scroll-container {
+    overflow-y: auto;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
 }
 
 .dom-resp-member-name {

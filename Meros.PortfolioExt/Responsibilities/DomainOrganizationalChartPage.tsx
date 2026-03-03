@@ -125,13 +125,13 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
       <h3 tabIndex={0} className="mb-2">{DomainResponsibilityMessage.PMFlex0OrganizationalChart.niceToString(DomainLevel.niceToString(DomainToLevel(domain)))} - {getToString(domain)}</h3>
 
       <DragDropContext onDragEnd={handleDragEnd}>
-        <div className="row">
+        <div className="row align-items-start">
           <div className="col-sm-2">
             <div tabIndex={0} className='card rounded p-2 member-card-position'>
-              <span><FontAwesomeIcon icon='users' /> <strong className='ms-2'>{MemberEntity.nicePluralName()}</strong></span>
+              <span className="mb-2"><FontAwesomeIcon icon='users' /> <strong className='ms-2'>{MemberEntity.nicePluralName()}</strong></span>
               <Droppable droppableId="members">
                 {(provided) => (
-                  <div ref={provided.innerRef} {...provided.droppableProps}>
+                  <div ref={provided.innerRef} {...provided.droppableProps} className="members-scroll-container">
                     {members?.map((m, i) =>
                       <MemberCard key={i} member={m} index={m.id as number} />
                     )}
