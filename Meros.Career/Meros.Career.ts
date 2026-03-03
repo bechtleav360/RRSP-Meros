@@ -115,6 +115,17 @@ export interface ChangeGlobalKeyModel extends Entities.ModelEntity {
   newGlobalKey2: string;
 }
 
+export const ContractEntity: Type<ContractEntity> = new Type<ContractEntity>("Contract");
+export interface ContractEntity extends Entities.Entity {
+  Type: "Contract";
+  name: string;
+}
+
+export namespace ContractOperation {
+  export const Save : Operations.ExecuteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Save");
+  export const Delete : Operations.DeleteSymbol<ContractEntity> = registerSymbol("Operation", "ContractOperation.Delete");
+}
+
 export const CourseTypeEntity: Type<CourseTypeEntity> = new Type<CourseTypeEntity>("CourseType");
 export interface CourseTypeEntity extends Entities.Entity {
   Type: "CourseType";
@@ -436,6 +447,7 @@ export interface UserCareerMixin extends Entities.MixinEntity {
   lastName: string;
   organizationalUnit: Entities.Lite<OrganizationalUnitEntity> | null;
   practice: Entities.Lite<PracticeEntity> | null;
+  contract: Entities.Lite<ContractEntity> | null;
   careerPaths: Entities.MList<CareerPathEmbedded>;
   entryDate: string /*DateOnly*/ | null;
   candidateFor: CandidateFor | null;
