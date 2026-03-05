@@ -33,7 +33,7 @@ public static class InitiationRequestLogic
 
     [AutoExpressionField]
     public static string RunningProjectsCount(this ProgramEntity e) =>
-        As.Expression(() => $"{e.Projects().Where(p => p.Phase == ProjectPhase.Planning || p.Phase == ProjectPhase.Executing).Count()} / {e.IncomingInitiationRequests().Where(i => i.IsLast).Count()}");
+        As.Expression(() => $"{e.Projects().Where(p => p.Phase == ProjectPhase.Executing).Count()} / {e.IncomingInitiationRequests().Where(i => i.IsLast).Count()}");
 
     public static void Start(SchemaBuilder sb)
     {
