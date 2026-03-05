@@ -211,7 +211,7 @@
     <Member Name="TargetResource" Description="Zielressource" />
   </Type>
   <Type Name="ResourceLedgerOperation">
-    <Member Name="CreateResourceLedgerFromBillingDocument" Description="Ressourcen-Ledger aus Fakturierbaresdokument anlegen" />
+    <Member Name="CreateResourceLedgerFromBillingDocument" Description="Ressourcen-Übersicht aus Fakturierbaresdokument erstellen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="MoveHours" Description="Stunden verschieben" />
     <Member Name="Rollback" Description="Zurücknehmen" />

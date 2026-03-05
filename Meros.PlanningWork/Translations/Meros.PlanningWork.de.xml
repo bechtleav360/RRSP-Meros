@@ -14,8 +14,8 @@
     <Member Name="AbsenceTimeDeleted" Description="Abwesenheitszeit gelöscht" />
   </Type>
   <Type Name="AbsenceTimeAlertMessage">
-    <Member Name="_0DeletedTheAbsenceFrom1To2" Description="{0} die Abwesenheit von {1} auf {2} gelöscht." />
-    <Member Name="_0IsAbsenceFrom1To2" Description="{0} ist Abwesenheit von {1} bis {2}." />
+    <Member Name="_0DeletedTheAbsenceFrom1To2" Description="{0} die Abwesenheit vom {1} bis zum {2} gelöscht." />
+    <Member Name="_0IsAbsenceFrom1To2" Description="{0} ist vom {1} bis zum {2} abwesend." />
   </Type>
   <Type Name="AbsenceTimeEmailModel" Description="Abwesenheitszeit E-Mail">
     <Member Name="AccessToken" Description="Zugriffstoken" />
