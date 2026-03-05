@@ -204,7 +204,7 @@ public class ProtocolController : ControllerBase
     {
         var milestones = UserMilestonesInfo().Select(m => new MilestoneInfoExport 
         { 
-            Domain = m.Lite,
+            Domain = ExcelHelpers.SanitizeXmlString(m.Lite.ToString()),
             Name = ExcelHelpers.SanitizeXmlString(m.Name),
             TargetDate = m.TargetDate,
             Description = ExcelHelpers.SanitizeXmlString(ExcelHelpers.ConvertHtmlToPlainText(m.Description ?? "")),
@@ -247,5 +247,5 @@ public class MilestoneInfoExport
     public DateOnly? TargetDate;
     public string? Description;
     public decimal Progress;
-    public Lite<IDomainEntity> Domain;
+    public string Domain;
 }
