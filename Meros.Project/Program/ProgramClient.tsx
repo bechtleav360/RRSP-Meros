@@ -18,6 +18,8 @@ export namespace ProgramClient {
     Navigator.addSettings(new EntitySettings(ProgramEntity, a => import('./Templates/Program'), {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProgram) ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(ProgramEntity, lite),
+      inPlaceNavigation: true,
+      onNavigateRoute: (typeName, id) => `/defaultDashboard/${typeName};${id}`,
       renderLite: (lite, hl) => {
         return <span><FontAwesomeIcon icon="tree" className="me-1" title={ProgramEntity.niceName()} />{hl.highlight(getToString(lite))}</span>;
       },
@@ -54,6 +56,7 @@ export namespace ProgramClient {
 
     Finder.addSettings({
       queryName: ProgramEntity,
+      inPlaceNavigation: true,
       defaultFilters: [
         {
           groupOperation: "Or",

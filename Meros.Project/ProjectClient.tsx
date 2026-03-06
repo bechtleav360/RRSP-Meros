@@ -42,6 +42,7 @@ import { LinkButton } from '@framework/Basics/LinkButton';
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig';
 import { PortfolioEntity } from './Portfolio/Meros.Project.Portfolio';
 import { ProgramEntity } from './Program/Meros.Project.Program';
+import DomainEntityLink from './Templates/DomainEntityLink';
 
 export namespace ProjectClient {
 
@@ -63,6 +64,8 @@ export namespace ProjectClient {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(ProjectEntity, lite),
       modalMaxWidth: true,
+      inPlaceNavigation: true,
+      onNavigateRoute: (typeName, id) => `/defaultDashboard/${typeName};${id}`,
       renderLite: (lite, hl) => {
         return <span><FontAwesomeIcon icon="leaf" className="me-1" title={ProjectEntity.niceName()} />{hl.highlight(getToString(lite))}</span>;
       },
@@ -142,6 +145,27 @@ export namespace ProjectClient {
         return new Finder.CellFormatter((cell) => cell ? <div style={{ display: "inline-block", color: getStatusColor(cell) }}>
           <FontAwesomeIcon icon={"circle"} title={cell} />
         </div> : undefined, false, "centered-cell");
+      }
+    });
+
+    Finder.formatRules.push({
+      name: "DomainEntities",
+      isApplicable: qt => {
+        const typeName = qt.type.name;
+        return typeName == ProjectEntity.typeName || 
+          typeName == ProgramEntity.typeName || 
+          typeName == PortfolioEntity.typeName ||
+          typeName.split(',').includes(ProjectEntity.typeName) || typeName.split(',').includes(ProgramEntity.typeName) || typeName.split(',').includes(PortfolioEntity.typeName);
+      },
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          if (!cell || !isLite(cell))
+            return undefined;
+
+          const lite = cell as Lite<Entity>;
+          
+          return <DomainEntityLink lite={lite} />;
+        }, false);
       }
     });
 
@@ -250,6 +274,7 @@ export namespace ProjectClient {
 
     Finder.addSettings({
       queryName: ProjectEntity,
+      inPlaceNavigation: true,
       defaultFilters: [
         {
           groupOperation: "Or",
