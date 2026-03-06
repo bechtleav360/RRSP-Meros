@@ -50,7 +50,7 @@ export function ProjectPartGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, pare
         <FontAwesomeIcon aria-hidden={true} icon="magnifying-glass" />
       </LinkButton>
       {(p.type.typeName == ConstraintEntity.typeName || p.type.typeName == AssumptionEntity.typeName) && <LinkButton className="ms-2"
-        title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
+        title={SearchMessage.CreateNew0_G.niceToString().forGenderAndNumber(p.type.tryTypeInfo()?.gender).formatWith(p.type.niceName())}
         tabIndex={0}
         onClick={async e => {
           PSCModal.show(p.type.nicePluralName(), ref =>
@@ -112,7 +112,7 @@ export function PSCGrid(p: { ctx: TypeContext<MList<Lite<Entity>>>, type: Type<E
         <FontAwesomeIcon aria-hidden={true} icon="magnifying-glass" />
       </LinkButton>
       <LinkButton className="ms-2"
-        title={SearchMessage.CreateNew0_G.niceToString(p.type.niceName())}
+        title={SearchMessage.CreateNew0_G.niceToString().forGenderAndNumber(p.type.tryTypeInfo()?.gender).formatWith(p.type.niceName())}
         tabIndex={0}
         onClick={async e => {
           PSCModal.show(p.type.nicePluralName(), ref =>
