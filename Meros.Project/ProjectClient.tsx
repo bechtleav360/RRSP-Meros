@@ -64,7 +64,6 @@ export namespace ProjectClient {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreateProject) ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(ProjectEntity, lite),
       modalMaxWidth: true,
-      inPlaceNavigation: true,
       onNavigateRoute: (typeName, id) => `/defaultDashboard/${typeName};${id}`,
       renderLite: (lite, hl) => {
         return <span><FontAwesomeIcon icon="leaf" className="me-1" title={ProjectEntity.niceName()} />{hl.highlight(getToString(lite))}</span>;
