@@ -613,6 +613,7 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                     UpdateParentsData(e, e.Parent, rootParent);
                 }
 
+                e.ProjectPlan.InDB().UnsafeUpdate(p => p.PlanUpdatedOn, p => Clock.Now);
                 PSCServer.AddProjectPlan(e.ProjectPlan);
             },
 
