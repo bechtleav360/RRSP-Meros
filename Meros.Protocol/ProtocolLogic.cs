@@ -409,8 +409,6 @@ public static class ProtocolLogic
                     var list = Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(protocolPoint.MeetingProtocol))
                         .OrderBy(pp => pp.AgendaIndex).ThenBy(pp => pp.SubIndex).ToList();
 
-                    if (model.OldIndex < model.NewIndex)
-                        model.NewIndex--;
                     var item = list[model.OldIndex];
                     list.RemoveAt(model.OldIndex);
                     list.Insert(model.NewIndex, item);
