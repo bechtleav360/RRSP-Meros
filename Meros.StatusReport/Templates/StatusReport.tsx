@@ -9,7 +9,7 @@ import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import { EntityControlMessage, getToString, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities';
 import { StatusReportEntity, StatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, MilestoneEmbedded, ProjectStatusReportEmbedded, PendingDecisionEmbedded } from '../Meros.StatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
-import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType } from '../../Meros.Project/Meros.Project';
+import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType, IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
 import StackedProgressBar from '../../Meros.Project/Templates/StackedProgressBar';
 import { ColorCircle, StatusReportClient } from '../StatusReportClient';
@@ -35,7 +35,7 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
   const shouldRenderFinancialColumn = isFull || !orderPositionAllowed;
   const shouldRenderFinancialPlaceholder = !orderPositionAllowed;
 
-  var responsibles = useAPI(() => ProjectEntity.isLite(ctx.value.domain) ? getResponsibles(ctx.value.domain) : Promise.resolve(null), []);
+  var responsibles = useAPI(() => ctx.value.domain && getResponsibles(ctx.value.domain), [ctx.value.domain]);
   const [milestones, reloadMilestones] = useAPIWithReload(() => Finder.getResultTableTyped({
     queryName: MilestoneEntity,
     filterOptions: [
@@ -659,14 +659,14 @@ export function PreviousProjectStatusReport(p: { psr: StatusReportEntity, hasCus
   return <a href={toAbsoluteUrl(Navigator.navigateRoute(lite))} target="_blank"><strong>{StatusReportMessage.Previous.niceToString()}</strong> </a>
 }
 
-async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IDomainMember>[]> {
-  var projectMembers: IDomainMember[] = await Finder.fetchEntities({
+async function getResponsibles(project: Lite<IDomainEntity>): Promise<Lite<IDomainMember>[]> {
+  var members: IDomainMember[] = await Finder.fetchEntities({
     queryName: MemberEntity,
     filterOptions: [
       { token: MemberEntity.token(e => e.domain), value: project },
     ],
   });
-  var externalProjectMembers: IDomainMember[] = await Finder.fetchEntities({
+  var externalMembers: IDomainMember[] = await Finder.fetchEntities({
     queryName: ExternalMemberEntity,
     filterOptions: [
       { token: ExternalMemberEntity.token(e => e.domain), value: project },
@@ -674,11 +674,11 @@ async function getResponsibles(project: Lite<ProjectEntity>): Promise<Lite<IDoma
   });
 
   var result: Lite<IDomainMember>[] = [];
-  if (projectMembers && projectMembers.length > 0)
-    result.push(...projectMembers.map(m => toLite(m, false, m.abbreviation || undefined)));
+  if (members && members.length > 0)
+    result.push(...members.map(m => toLite(m, false, m.abbreviation || undefined)));
 
-  if (externalProjectMembers && externalProjectMembers.length > 0)
-    result.push(...externalProjectMembers.map(m => toLite(m, false, m.abbreviation || undefined)));
+  if (externalMembers && externalMembers.length > 0)
+    result.push(...externalMembers.map(m => toLite(m, false, m.abbreviation || undefined)));
   return result.orderBy(m => getToString(m));
 }
 
