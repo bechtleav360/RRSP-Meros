@@ -32,7 +32,7 @@ import { NavDropdown } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { Constructor } from '@framework/Constructor'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { EntityLink } from '@framework/Search'
+import DomainEntityLink from '../../../Meros.Project/Templates/DomainEntityLink'
 import { OverlayTrigger, Popover } from "react-bootstrap";
 import { VisualTipIcon } from '@framework/Basics/VisualTipIcon'
 import { SearchVisualTip } from '@framework/Signum.Basics'
@@ -604,7 +604,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   return (
     <div>
       <h3>
-        <EntityLink lite={projectLite} />
+        <DomainEntityLink lite={projectLite} />
         <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         <LinkButton
           title={undefined}
