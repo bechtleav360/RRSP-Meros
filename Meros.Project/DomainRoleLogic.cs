@@ -292,7 +292,7 @@ public static class DomainRoleLogic
                 e => ((AccessLevel?)getParent.Evaluate(e).Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T))) != null,
                 e =>
                 {
-                    var member = compiledParent(e).GetMyMember();
+                    var member = compiledParent(e)?.GetMyMember();
                     return member != null && member.Role!.RetrieveFromCache().GetAccessLevel(typeof(T)) != null;
                 });
         }
