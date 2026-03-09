@@ -128,13 +128,13 @@ export namespace PSCClient {
         return new Finder.CellFormatter((cell, ctx) => {
           const ct = cell as { completed: number, total: number };
           var formatter = toNumberFormat("P");
-          const percentage = ct.total > 0 ? Math.round(ct.completed / ct.total * 100) : 0;
-          return cell ? <div className="progress" style={{ height: 18 }} title={formatter.format(percentage)}>
+          const percentage = ct.total > 0 ? (ct.completed / ct.total) * 100 : 0;
+          return cell ? <div className="progress" style={{ height: 18 }} title={formatter.format(ct.total > 0 ? ct.completed / ct.total : 0)}>
             <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} style={{
               width: `${percentage}%`,
               fontSize: 12,
               backgroundColor: ct.completed < 0 ? 'red' : percentage > 100 ? 'purple' : '#2266ff'
-            }} >{percentage > 0.3 ? `${ct.completed}/${ct.total}` : null}</div>{percentage <= 30 ? <div style={{ marginLeft: 5 }}>{`${ct.completed}/${ct.total}`}</div> : null}
+            }} >{percentage > 30 ? `${ct.completed}/${ct.total}` : null}</div>{percentage <= 30 ? <div style={{ marginLeft: 5 }}>{`${ct.completed}/${ct.total}`}</div> : null}
           </div> : undefined
         }, false, "centered-cell");
       }
@@ -142,7 +142,7 @@ export namespace PSCClient {
 
 
     Finder.formatRules.push({
-      name: "OKRProgress",
+      name: "GOALProgress",
       isApplicable: qt => qt.propertyRoute == "(Goal).Progress" && qt.type.name == "number",
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
