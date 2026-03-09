@@ -1,6 +1,7 @@
 using Meros.Project;
 using Microsoft.Graph.Models;
 using Signum.Authorization;
+using Signum.Files;
 
 namespace Meros.PlanningProject.PSC;
 
@@ -51,6 +52,8 @@ public static class GoalLogic
         QueryLogic.Expressions.Register((IDomainEntity g) => g.CompletedGoalsCount(), GoalMessage.CompletedGoalsCount);
         QueryLogic.Expressions.Register((IDomainEntity g) => g.GoalsProgress(), GoalMessage.Progress);
         QueryLogic.Expressions.Register((GoalEntity g) => g.IsLeaf());
+
+        QueryUtils.RegisterOrderAdapter((CompletedGoals cg) => cg.Total == 0 ? -1 : (decimal)cg.Completed / cg.Total + cg.Total * 0.0001m);
 
         DomainRoleLogic.RegisterDomain<GoalEntity>(pg => pg.Domain);
         DomainRoleLogic.RegisterDomainByAutoParents<GoalEntity>(sr => sr.Domain, compile: true);

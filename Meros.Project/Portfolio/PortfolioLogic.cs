@@ -239,7 +239,7 @@ public static class PortfolioLogic
          .ColumnProperyRoutes(a => a.Responsible,
         PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
         PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
-        PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
+        PropertyRoute.Construct((ProgramEntity prg) => prg.Manager))
            , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
 
         
@@ -309,7 +309,7 @@ public static class PortfolioLogic
             .ColumnProperyRoutes(a => a.Responsible,
         PropertyRoute.Construct((PortfolioEntity p) => p.Responsible),
         PropertyRoute.Construct((ProjectEntity prj) => prj.Manager),
-        PropertyRoute.Construct((ProgramEntity prj) => prj.Manager))
+        PropertyRoute.Construct((ProgramEntity prg) => prg.Manager))
             , entityImplementations: Implementations.By(typeof(PortfolioEntity), typeof(ProjectEntity), typeof(ProgramEntity)));
         
         sb.Include<DomainReportingParentEntity>()
