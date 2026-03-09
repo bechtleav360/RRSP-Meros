@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Link } from 'react-router-dom';
 import { Lite, Entity, liteKey, getToString } from '@framework/Signum.Entities';
 import { Navigator } from '@framework/Navigator';
 import * as AppContext from "@framework/AppContext"
@@ -18,27 +19,32 @@ export default function DomainEntityLink(p: DomainEntityLinkProps): React.ReactE
   const route = `/defaultDashboard/${liteKey(lite)}`;
   const settings = Navigator.getSettings(lite.EntityType);
   
-  const handleMouseDown = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.stopPropagation();
-  };
+  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.stopPropagation();
+    event.preventDefault();
 
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+    const button = (event as any).button;
+    if (button == 2)
+      return;
+
+    if (event.ctrlKey || button == 1) {
+      window.open(AppContext.toAbsoluteUrl(route));
+      return;
+    }
+
     AppContext.navigate(route);
   };
 
   return (
-    <a 
-      href={route}
-      onMouseDown={handleMouseDown}
+    <Link 
+      to={route}
       onClick={handleClick}
       data-entity={liteKey(lite)}
       className={className ?? (settings?.allowWrapEntityLink ? undefined : "try-no-wrap")}
       title={title ?? getToString(lite)}
     >
       {children ?? Navigator.renderLite(lite)}
-    </a>
+    </Link>
   );
 }
 

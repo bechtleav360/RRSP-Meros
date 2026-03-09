@@ -24,6 +24,7 @@ import { StatusReportMessage } from '../../Meros.StatusReport/Meros.StatusReport
 import * as AppContext from '@framework/AppContext';
 import { MilestoneMessage } from '../../Meros.Protocol/Meros.Protocol'
 import { PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio'
+import DomainEntityLink from '../../Meros.Project/Templates/DomainEntityLink'
 
 export default function PlanOverviewPage(): null | React.JSX.Element {
   const params = useParams() as { liteKey: string | undefined };
@@ -245,7 +246,7 @@ function PlanOverviewRow({ mainRootKey, row, nodes, setExpanded, expandedNodes, 
               setExpanded(row);
             }}><FontAwesomeIcon icon={isExpanded ? "chevron-down" : "chevron-right"} fontSize={12} />
           </LinkButton>
-          {mainRootKey == liteKey(row.lite) ? getToString(row.lite) : <EntityLink lite={row.lite} />}
+          {mainRootKey == liteKey(row.lite) ? getToString(row.lite) : <DomainEntityLink lite={row.lite} />}
         </div>
       </div>
       <div className="col-sm-5 d-flex">

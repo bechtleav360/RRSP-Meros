@@ -28,6 +28,7 @@ export namespace PortfolioClient {
       isCreable: isPermissionAuthorized(ProjectPermission.CanCreatePortfolio) ? 'IsSearch' : 'Never',
       isViewableLite: lite => typeAllowedInDomain(PortfolioEntity, lite),
       modalSize: "xl",
+      avoidPopup: true,
       onNavigateRoute: (typeName, id) => `/defaultDashboard/${typeName};${id}`,
       renderLite: (lite, hl) => {
         return <span><FontAwesomeIcon icon="trees" className="me-1" title={PortfolioEntity.niceName()} />{hl.highlight(getToString(lite))}</span>;
