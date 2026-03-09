@@ -52,9 +52,9 @@ export namespace DomainLabelClient {
     Navigator.addSettings(new EntitySettings(DomainAssignedLabelEntity, t => import('./Templates/DomainAssignedLabel')));
 
     Operations.addSettings(new EntityOperationSettings(DomainAssignedLabelOperation.AssignLabel, {
-      isVisible: () => false,
+      isVisible: () => false,      
       contextual: {
-        isVisible: () => true,
+        isVisible: coc => Navigator.isViewable(coc.getLite()),
         hideOnCanExecute: true,
         icon: "tags",
         color: "primary",
@@ -88,7 +88,7 @@ export namespace DomainLabelClient {
     Operations.addSettings(new EntityOperationSettings(DomainAssignedLabelOperation.RemoveLabel, {
       isVisible: () => false,
       contextual: {
-        isVisible: () => true,
+        isVisible: coc => Navigator.isViewable(coc.getLite()),
         hideOnCanExecute: true,
         icon: "tag",
         iconColor: "danger",
@@ -118,7 +118,7 @@ export namespace DomainLabelClient {
     Operations.addSettings(new EntityOperationSettings(DomainAssignedLabelByParentOperation.AssignLabelByParent, {
       isVisible: () => false,
       contextual: {
-        isVisible: () => true,
+        isVisible: coc => Navigator.isViewable(coc.getLite()),
         hideOnCanExecute: true,
         icon: "tags",
         color: "primary",
@@ -152,7 +152,7 @@ export namespace DomainLabelClient {
     Operations.addSettings(new EntityOperationSettings(DomainAssignedLabelByParentOperation.RemoveLabelByParent, {
       isVisible: () => false,
       contextual: {
-        isVisible: () => true,
+        isVisible: coc => Navigator.isViewable(coc.getLite()),
         hideOnCanExecute: true,
         icon: "tag",
         iconColor: "danger",
@@ -188,11 +188,7 @@ export namespace DomainLabelClient {
     });
   }
 
-
-
   export namespace API {
-
-
   }
 }
 
