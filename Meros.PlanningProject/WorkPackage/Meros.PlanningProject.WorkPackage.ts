@@ -165,7 +165,6 @@ export interface ProjectWorkPackageEntity extends Entities.Entity, Project.ICrea
   status: WorkPackageStatus;
   attachments: Entities.MList<Files.FilePathEmbedded>;
   generatedFile: Files.FilePathEmbedded | null;
-  issueKey: string | null;
   color: string | null;
   milestone: Entities.Lite<Protocol.MilestoneEntity> | null;
 }
