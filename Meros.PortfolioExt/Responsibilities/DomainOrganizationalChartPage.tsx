@@ -275,23 +275,28 @@ function Role(p: {
                 var member = p.membersMap.get(m.member.id!.toString());
                 if (member == null)
                   return null;
-                return <div key={m.id} className={classes("dom-resp-member rounded p-2 mt-2")}>
-                  <LinkButton href='#' title={DomainResponsibilityMessage.RemoveMemberFromRole.niceToString()}
-                    style={{ position: 'absolute', right: 22, display: hovering ? 'inline-block' : 'none' }}
-                    onClick={e => {
-                      e.preventDefault();
-                      Operations.API.deleteLite(toLite(m), MemberResponsibilityOperation.Delete).then(() => {
-                        p.memRes.remove(m);
-                        p.onRemove();
-                      });
-                    }}>
-                    <FontAwesomeIcon icon='xmark-circle' />
-                  </LinkButton>
-                  <div className="dom-resp-member-name">{getToString(member.user)} {m.responsibilityGroup ? `[${getToString(m.responsibilityGroup)}]` : ''}</div>
-                  <div className="dom-resp-member-role">{getToString(member.role)}
+                return <div key={m.id} className={classes("dom-resp-member rounded p-2 mt-2")} style={{ position: 'relative', display: 'flex', gap: '8px' }}>
+                  <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+                    <div className="dom-resp-member-name">{getToString(member.user)} {m.responsibilityGroup ? `[${getToString(m.responsibilityGroup)}]` : ''}</div>
+                    <div className="dom-resp-member-role">{getToString(member.role)}
+                    </div>
+                  </div>
+                  <div style={{ flexShrink: 0, width: '20px' }}>
+                    <LinkButton href='#' title={DomainResponsibilityMessage.RemoveMemberFromRole.niceToString()}
+                      style={{ display: hovering ? 'inline-block' : 'none' }}
+                      onClick={e => {
+                        e.preventDefault();
+                        Operations.API.deleteLite(toLite(m), MemberResponsibilityOperation.Delete).then(() => {
+                          p.memRes.remove(m);
+                          p.onRemove();
+                        });
+                      }}>
+                      <FontAwesomeIcon icon='xmark-circle' color='var(--bs-body) !important' />
+                    </LinkButton>
                   </div>
                 </div>
               })}
+
           </div>)}
       </Droppable>
     </div>);
@@ -329,20 +334,24 @@ function ReportingParent(p: {
     {p.parents.filter(rp => rp.parent.EntityType == p.type.typeName)?.map((rp, i) => {
       var pi = p.parentInfos.single(pi => is(rp.parent, pi.parent) && !pi.directParent );
       return <div key={rp.id} className={classes("dom-resp-member rounded p-2 mt-2 ")}
-        style={{ position: 'relative' }} onMouseEnter={() => setHovering(rp.id!.toString())} onMouseLeave={() => setHovering(undefined)}>
-        <LinkButton href='#' title={DomainResponsibilityMessage.RemoveParent.niceToString()}
-          style={{ position: 'absolute', right: 12, display: hovering == rp.id?.toString() ? 'inline-block' : 'none' }}
-          onClick={e => {
-            e.preventDefault();
-            Operations.API.deleteLite(toLite(rp), DomainReportingParentOperation.Delete).then(() => {
-              p.parents?.remove(rp);
-              p.onRefresh();
-            });
-          }}>
-          <FontAwesomeIcon icon='xmark-circle' color='var(--bs-body) !important' />
-        </LinkButton>
-        <div className="dom-resp-member-name">{pi.name}</div>
-        <div className="dom-resp-member-role">{pi.responsible}</div>
+        style={{ position: 'relative', display: 'flex', gap: '8px' }} onMouseEnter={() => setHovering(rp.id!.toString())} onMouseLeave={() => setHovering(undefined)}>
+        <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+          <div className="dom-resp-member-name">{pi.name}</div>
+          <div className="dom-resp-member-role">{pi.responsible}</div>
+        </div>
+        <div style={{ flexShrink: 0, width: '20px' }}>
+          <LinkButton href='#' title={DomainResponsibilityMessage.RemoveParent.niceToString()}
+            style={{ display: hovering == rp.id?.toString() ? 'inline-block' : 'none' }}
+            onClick={e => {
+              e.preventDefault();
+              Operations.API.deleteLite(toLite(rp), DomainReportingParentOperation.Delete).then(() => {
+                p.parents?.remove(rp);
+                p.onRefresh();
+              });
+            }}>
+            <FontAwesomeIcon icon='xmark-circle' color='var(--bs-body) !important' />
+          </LinkButton>
+        </div>
       </div>;
     })}
     <LinkButton title={DomainResponsibilityMessage.Add0ForReportingTo.niceToString(ProgramEntity.niceName())} onClick={e => {

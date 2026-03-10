@@ -47,11 +47,13 @@
 .dom-resp-member-name {
     font-size: 0.875rem;
     color: var(--bs-body-color);
+    word-break: break-word;
 }
 
 .dom-resp-member-role {
     font-size: 0.75rem;
     color: var(--bs-secondary-color);
+    word-break: break-word;
 }
 
 /* Force dark text in colored responsibility boxes for readability */
