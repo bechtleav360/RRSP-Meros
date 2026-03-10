@@ -212,6 +212,7 @@ public static class ProtocolLogic
               })).ColumnDisplayName(a => a.AgendaDescription, ProtocolMessage.AgendaDescription));
 
         AlertLogic.RegisterAlertType(ProtocolPointAlert.ProtocolPointHasBeenModified, ProtocolPointAlertMessage.YourWatchingProtocolPointHasBeenModified);
+        AlertLogic.RegisterAlertType(ProtocolPointAlert.ProtocolPointHasBeenDeleted, ProtocolPointAlertMessage.YourWatchingProtocolPointHasBeenDeleted);
         AlertLogic.RegisterAlertType(ProtocolPointAlert.FollowupProtocolPointHasBeenCreated, ProtocolPointAlertMessage.FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated);
         AlertLogic.RegisterAlertType(ProtocolPointAlert.NewProtocolPointAssignedToYou, ProtocolPointAlertMessage.YouHaveBeenAssignedToTarget);
         AlertLogic.RegisterAlertType(ProtocolPointAlert.NoLongerAssignedToProtocolPoint, ProtocolPointAlertMessage.YouAreNoLongerAssignedToTarget);
@@ -488,6 +489,12 @@ public static class ProtocolLogic
             {
                 Delete = (e, _) =>
                 {
+                    if (e.WatchingUsers().Any())
+                    {
+                        e.WatchingUsers().ToList().ForEach(user => e.CreateAlert(ProtocolPointAlert.ProtocolPointHasBeenDeleted,
+                            recipient: user, groupTarget: (Lite<Signum.Entities.Entity>)e.Domain));
+                    }
+
                     e.Delete();
 
                     if(e.MeetingProtocol != null)
