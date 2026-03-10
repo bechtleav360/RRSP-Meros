@@ -169,7 +169,7 @@
     <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
     <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
     <Member Name="Position" Description="Position" />
-    <Member Name="Role" Description="Projektrolle" />
+    <Member Name="Role" Description="Rolle" />
     <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="MemberOperation">
