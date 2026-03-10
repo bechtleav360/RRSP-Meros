@@ -126,7 +126,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
                 ]}
               />
               <AutoLine ctx={ctx4.subCtx(t => t.state)} readOnly />
-              <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<IDomainEntity[]>("Domains").any(), value: ctx.value.domain }] }} />
+              <EntityLine ctx={ctx4.subCtx(t => t.assignedTo)} mandatory={ctx4.value.column?.assignedToMandatory} findOptions={{ queryName: UserEntity, filterOptions: [{ token: UserEntity.token(a => a.entity).expression<IDomainEntity[]>("Domains").any(), value: ctx.value.domain, frozen: true }] }} />
               {!hidePriority && <EnumLine ctx={ctx4.subCtx(t => t.priority)} optionItems={TaskPriority.values().clone().reverse()} onRenderDropDownListItem={oi => <span>{oi.value == null ? <FontAwesomeIcon aria-hidden={true} icon="equals" className="prio-icon" /> : <PrioIcon prio={oi.value} />} {oi.label}</span>} />}
               <DateTimeLine ctx={ctx4.subCtx(t => t.dueDate)} onChange={forceUpdate} valueHtmlAttributes={{ className: dueDateState == null ? undefined : TasksClient.dueDateStateClass(dueDateState) }}
                 helpText={dueDateState && ctx4.value.dueDate && <span className={TasksClient.dueDateStateClass(dueDateState)}>{DateTime.fromISO(ctx4.value.dueDate).toRelativeCalendar()} ({DueDateState.niceToString(dueDateState)})</span>} />
@@ -142,7 +142,7 @@ export default function Task(p: { ctx: TypeContext<TaskEntity> }): React.JSX.Ele
             </Tab>
             }
             {!ctx.value.isNew && <Tab eventKey="relationships" title={
-              <SearchValue ref={relRef} findOptions={{ queryName: TaskRelationshipEntity, filterOptions: [{ token: TaskRelationshipEntity.token(a => a.fromTask), value: ctx4.value }] }}
+              <SearchValue ref={relRef} findOptions={{ queryName: TaskRelationshipEntity, filterOptions: [{ token: TaskRelationshipEntity.token(a => a.fromTask), value: ctx4.value, frozen: true }] }}
                 onRender={val => <>
                   <span className={classes("badge badge-pill", val ? "btn-secondary" : "btn-tertiary")}>{val == undefined ? "…" : val}</span>
                   &nbsp;
@@ -235,7 +235,7 @@ export function TaskOwnerLogsCounter(p: { ctx: TypeContext<TaskEntity> }): React
   const trackTaskAssignedLogs = Finder.useInDB(p.ctx.value, TaskEntity.token(t => t.domain.entity).cast(ProjectEntity).mixin(DomainTaskMixin).append(p => p.trackTaskAssignedLogs));
   return trackTaskAssignedLogs ? (
     <SearchValueLine ctx={p.ctx}
-      findOptions={{ queryName: TaskAssignedLogEntity, filterOptions: [{ token: TaskAssignedLogEntity.token(a => a.task), value: p.ctx.value }] }}
+      findOptions={{ queryName: TaskAssignedLogEntity, filterOptions: [{ token: TaskAssignedLogEntity.token(a => a.task), value: p.ctx.value, frozen: true }] }}
       deps={[p.ctx.frame?.refreshCount]}
     />
   ) : null;
@@ -290,8 +290,8 @@ export function TaskRelationships(p: { ctx: TypeContext<TaskEntity>, onChanged: 
               label: TaskMessage.OnlyFrom0.niceToString(getToString(p.ctx.value.domain)),
             }
           },
-          { token: TaskEntity.token(a => a.entity), operation: "DistinctTo", value: p.ctx.value },
-          { token: TaskEntity.token(a => a.entity).expression<TaskRelationshipEntity[]>("Relationships").all().append(a => a.toTask), operation: "DistinctTo", value: p.ctx.value }
+          { token: TaskEntity.token(a => a.entity), operation: "DistinctTo", value: p.ctx.value, frozen: true },
+          { token: TaskEntity.token(a => a.entity).expression<TaskRelationshipEntity[]>("Relationships").all().append(a => a.toTask), operation: "DistinctTo", value: p.ctx.value, frozen: true }
         ]
       }).then(task => task && Operations.API.executeEntity(TaskRelationshipEntity.New({ fromTask: toLite(p.ctx.value), toTask: task, type: type }), TaskRelationshipOperation.Save)
         .then(pack => {
