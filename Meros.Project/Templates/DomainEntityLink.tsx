@@ -14,11 +14,11 @@ interface DomainEntityLinkProps {
   children?: React.ReactNode;
 }
 
-export default function DomainEntityLink(p: DomainEntityLinkProps): React.ReactElement {
+export default function DomainEntityLink(p: DomainEntityLinkProps): React.ReactElement | string {
   const { lite, className, title, children } = p;
   const route = `/defaultDashboard/${liteKey(lite)}`;
   const settings = Navigator.getSettings(lite.EntityType);
-  
+  const isViewable = Navigator.isViewable(lite);
   const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.stopPropagation();
     event.preventDefault();
@@ -36,15 +36,16 @@ export default function DomainEntityLink(p: DomainEntityLinkProps): React.ReactE
   };
 
   return (
-    <Link 
-      to={route}
-      onClick={handleClick}
-      data-entity={liteKey(lite)}
-      className={className ?? (settings?.allowWrapEntityLink ? undefined : "try-no-wrap")}
-      title={title ?? getToString(lite)}
-    >
-      {children ?? Navigator.renderLite(lite)}
-    </Link>
+    isViewable ?
+      <Link
+        to={route}
+        onClick={handleClick}
+        data-entity={liteKey(lite)}
+        className={className ?? (settings?.allowWrapEntityLink ? undefined : "try-no-wrap")}
+        title={title ?? getToString(lite)}
+      >
+        {children ?? Navigator.renderLite(lite)}
+      </Link> : Navigator.renderLite(lite)
   );
 }
 
