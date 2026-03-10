@@ -565,7 +565,7 @@ function KeyIndicator(p: { ctx: TypeContext<ProjectProgressStatusEmbedded>, chil
             />} />
         </td>
         <td className={hasFicticious ? "opacity-50" : undefined}>
-          {!forceShow && !hasFicticious && !ctx.readOnly && <LinkButton tabIndex={0} className="opacity-25" onClick={e => { setForceShow(true); }} title={p.ctx.niceName(a => a.tempReportingStatus)}>
+          {!forceShow && !hasFicticious && !ctx.readOnly && <LinkButton tabIndex={0} className="opacity-75" onClick={e => { setForceShow(true); }} title={p.ctx.niceName(a => a.tempReportingStatus)}>
             <FontAwesomeIcon aria-hidden={true} icon="hand-fingers-crossed" />
           </LinkButton>}
         </td>
