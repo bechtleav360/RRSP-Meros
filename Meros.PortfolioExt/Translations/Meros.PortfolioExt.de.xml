@@ -33,8 +33,10 @@
     <Member Name="Name" Description="Name" />
   </Type>
   <Type Name="DomainLabelMessage">
+    <Member Name="AllLabels" Description="Alle Labels" />
     <Member Name="Labels" Description="Labels" />
     <Member Name="LabelsByParents" Description="Labels nach Eltern" />
+    <Member Name="LabelsToolTip" Description="Labels-Tooltip" />
     <Member Name="NoAssignedLabels" Description="Keine zugewiesenen Labels" />
     <Member Name="NoAssignedParentLabels" Description="Keine zugewiesenen Elternlabels" />
     <Member Name="ParentDomainIsNotSet" Description="Übergeordnete Domäne ist nicht festgelegt" />

@@ -169,7 +169,7 @@
     <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
     <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
     <Member Name="Position" Description="Position" />
-    <Member Name="Role" Description="Rolle" />
+    <Member Name="Role" Description="Projektrolle" />
     <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="MemberOperation">
@@ -645,6 +645,8 @@
   </Type>
   <Type Name="ProjectPermission">
     <Member Name="AddNewUserToProjects" Description="Neue Benutzer zu Projekten hinzufügen" />
+    <Member Name="CanCreatePortfolio" Description="Kann Portfolio erstellen" />
+    <Member Name="CanCreateProgram" Description="Kann Programm erstellen" />
     <Member Name="CanCreateProject" Description="Kann Projekt erstellen" />
   </Type>
   <Type Name="ProjectPhase" Description="Projektphase">

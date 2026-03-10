@@ -70,7 +70,7 @@
   </Type>
   <Type Name="ParticipantEmbedded" Description="Teilnehmer">
     <Member Name="Member" Description="Besprechungsteilnehmer" />
-    <Member Name="Position" Description="Rolle" />
+    <Member Name="Position" Description="Projektrolle" />
     <Member Name="State" Description="Status" />
   </Type>
   <Type Name="ParticupantState" Description="Particupantstatus">
