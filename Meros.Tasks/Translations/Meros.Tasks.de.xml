@@ -128,7 +128,7 @@
     <Member Name="DueDateDanger" Description="Gefahr des Fälligkeitsdatums" />
     <Member Name="DueDateWarning" Description="Warnung vor dem Fälligkeitsdatum" />
     <Member Name="HidePriority" Description="Priorität ausblenden" />
-    <Member Name="LabelTypes" Description="Labeltype" />
+    <Member Name="LabelTypes" Description="Labeltyp" />
     <Member Name="Prefix" Description="Präfix" />
     <Member Name="TrackTaskAssignedLogs" Description="Verfolgen von Protokollen für zugewiesene Aufgaben" />
   </Type>
