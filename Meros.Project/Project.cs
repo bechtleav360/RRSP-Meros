@@ -10,14 +10,14 @@ namespace Meros.Project;
 public class ProjectEntity : Entity, IDomainEntity
 {
     [UniqueIndex]
-    [StringLengthValidator(Min = 3, Max = 100)]
+    [StringLengthValidator(Min = 3, Max = 100), XmlStringValidator]
     public string Name { get; set; }
  
     public ProjectClassificationType? ClassificationType { get; set; }
 
     public Lite<UserEntity>? Manager { get; set; }
 
-    [StringLengthValidator(Min = 3, MultiLine = true)]
+    [StringLengthValidator(Min = 3, MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
     public DomainState State { get; set; }
@@ -259,19 +259,19 @@ public class UserProjectMixin : MixinEntity
     {
     }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string FirstName { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string LastName { get; set; }
 
     [AutoExpressionField]
     public string LastNameFirstName => As.Expression(() => $"{LastName}, {FirstName}");
 
-    [StringLengthValidator(Max = 50), TelephoneValidator]
+    [StringLengthValidator(Max = 50), TelephoneValidator, XmlStringValidator]
     public string? PhoneNumber { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string? PersonnelNumber { get; set; }
 
     public Lite<UserEntity>? PrincipalForNotification { get; set; }

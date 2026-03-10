@@ -20,16 +20,16 @@ public class ConstraintEntity : Entity, IProjectScope
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
-    [StringLengthValidator()]
+    [StringLengthValidator(), XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
     [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
     public Lite<IDomainMember>? Owner { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? OtherInformation { get; set; }
 
     public bool IsEvent { get; set; }

@@ -17,7 +17,7 @@ public class MeetingProtocolEntity : Entity
 
     public Lite<Entity>? Customer { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string? Title { get; set; }
 
     public MeetingTypeEntity MeetingType { get; set; }
@@ -33,7 +33,7 @@ public class MeetingProtocolEntity : Entity
     [NotNullValidator, TimePrecisionValidator(DateTimePrecision.Minutes)]
     public TimeOnly? EndTime { get; set; }
 
-    [StringLengthValidator(Max = 10)]
+    [StringLengthValidator(Max = 10), XmlStringValidator]
     public string Version { get; set; } = "1.0";
 
     [PreserveOrder, NoRepeatValidator]
@@ -140,7 +140,7 @@ public enum ParticupantState
 public class ProjectCompanyEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public Lite<ProjectEntity> Project { get; set; }

@@ -14,7 +14,7 @@ public class CommentEntity : Entity, ITextWithImagesEntity
 
     public long? LegacyId { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string Text { get; set; }
     
     string? ITextWithImagesEntity.TextWithImages

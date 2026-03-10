@@ -19,7 +19,7 @@ public class RiskEntity : Entity
     [NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public int? RiskNumber { get; set; }
 
-    [StringLengthValidator(Max = 300)]
+    [StringLengthValidator(Max = 300), XmlStringValidator]
     public string Title { get; set; }
 
     public RiskType Type { get; set; }
@@ -31,13 +31,13 @@ public class RiskEntity : Entity
 
     public PESTELCategoryType PESTELCategory { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? RiskDescription { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? CauseDescription { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? ImpactDescription { get; set; }
 
     [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
@@ -134,7 +134,7 @@ public enum EscalationType
 
 public class RiskMeasureEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string MeasureDescription { get; set; }
 
     [Unit("€")]

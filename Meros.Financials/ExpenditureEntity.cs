@@ -7,7 +7,7 @@ public class ExpenditureEntity : Entity
 {
     public Lite<RevenueEntity> Revenue { get; set; }
 
-    [StringLengthValidator(Max = 300)]
+    [StringLengthValidator(Max = 300), XmlStringValidator]
     public string Title { get; set; }
 
     public DateOnly Date { get; set; }
@@ -42,10 +42,10 @@ public static class ExpenditureOperation
 public class ContractualPartnerEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 300)]
+    [StringLengthValidator(Max = 300), XmlStringValidator]
     public string Name { get; set; }
 
-    [StringLengthValidator(Max = 300), EMailValidator]
+    [StringLengthValidator(Max = 300), EMailValidator, XmlStringValidator]
     public string EMail { get; set; }
 
     [AutoExpressionField]
@@ -63,7 +63,7 @@ public static class ContractualPartnerOperation
 public class ExpenditureTypeEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [AutoExpressionField]

@@ -1,18 +1,17 @@
-
 namespace Meros.Project.Customers;
 
 [EntityKind(EntityKind.Shared, EntityData.Master)]
 public class CustomerEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string InternalName { get; set; }
 
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string? NameForBilling { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string? FromSystemHouse { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -43,7 +42,7 @@ public static class CustomerOperation
 public class CustomerGroupEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public bool IsDummy { get; set; }

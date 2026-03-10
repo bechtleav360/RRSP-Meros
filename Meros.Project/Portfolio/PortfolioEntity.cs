@@ -7,7 +7,7 @@ namespace Meros.Project.Portfolio;
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class PortfolioEntity : Entity, IDomainEntity
 {    
-    [StringLengthValidator(Max = 100), UniqueIndex]
+    [StringLengthValidator(Max = 100), UniqueIndex, XmlStringValidator]
     public string Name { get; set; }
 
     public DomainState State { get; set; }
@@ -16,16 +16,16 @@ public class PortfolioEntity : Entity, IDomainEntity
 
     public Lite<PortfolioEntity>? ParentPortfolio { get; set; }
     
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Purpose { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? StrategicAlignment { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? IncludedInScope { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? ExcludedFromScope { get; set; }
 
     [NumberBetweenValidator(2000, 2100)]
@@ -39,7 +39,7 @@ public class PortfolioEntity : Entity, IDomainEntity
 
     public ManagementOfficeEmbedded? ManagementOffice { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? CriticalDependencies { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -89,10 +89,10 @@ public class ManagementOfficeEmbedded : EmbeddedEntity
 
 public class DescriptiveItemEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 }
 

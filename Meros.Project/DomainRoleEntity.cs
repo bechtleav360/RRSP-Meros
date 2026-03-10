@@ -14,7 +14,7 @@ namespace Meros.Project;
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class DomainRoleEntity : Entity, IUserAssetEntity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public Lite<RoleEntity> MinimumUserRole { get; set; }

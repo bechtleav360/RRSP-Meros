@@ -8,7 +8,7 @@ namespace Meros.Project.Program;
 public class ProgramEntity : Entity, IDomainEntity
 {
     [UniqueIndex]
-    [StringLengthValidator(Min = 3, Max = 100)]
+    [StringLengthValidator(Min = 3, Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public Lite<UserEntity>? Manager { get; set; }

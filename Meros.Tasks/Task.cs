@@ -24,7 +24,7 @@ public class TaskEntity : Entity, ITextWithImagesEntity
 
     public Lite<IDomainEntity> Domain { get; set; }
 
-    [StringLengthValidator(Max = 10), HiddenProperty]
+    [StringLengthValidator(Max = 10), HiddenProperty, XmlStringValidator]
     public string ProjectPrefix { get; set; }
 
     [NumberIsValidator(ComparisonType.GreaterThan, 0, DisabledInModelBinder = true)]
@@ -33,10 +33,10 @@ public class TaskEntity : Entity, ITextWithImagesEntity
     [AutoExpressionField]
     public string TaskCode => As.Expression(() => ProjectPrefix + "-" + TaskNumber);
 
-    [StringLengthValidator(Min = 1, Max = 1000)]
+    [StringLengthValidator(Min = 1, Max = 1000), XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
     string? ITextWithImagesEntity.TextWithImages

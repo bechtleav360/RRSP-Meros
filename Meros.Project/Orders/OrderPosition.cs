@@ -6,7 +6,7 @@ namespace Meros.Project.Orders;
 [EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation =true)]
 public class BillingTypeEntity : Entity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public OrderPositionType Type { get; set; }
@@ -27,10 +27,10 @@ public class OrderPositionEntity : Entity
 {
     public DateTime CreationDate { get; private set; } = Clock.Now;
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Role { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string OrderReference { get; set; }
 
     [UniqueIndex]
@@ -51,7 +51,7 @@ public class OrderPositionEntity : Entity
     [DecimalsValidator, Unit("€")]
     public decimal? TotalPrice { get; set; }
 
-    [StringLengthValidator(Max = 300)]
+    [StringLengthValidator(Max = 300), XmlStringValidator]
     public string? Remarks { get; set; }
 
     public OrderPositionState State { get; set; }
@@ -131,7 +131,7 @@ public class ExternalBillableConceptEntity : Entity
     
     public DateOnly? EndDate { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine =true)]
+    [StringLengthValidator(Max = 200, MultiLine =true), XmlStringValidator]
     public string? Resource { get; set; }
 
     public DateOnly? BilledOn { get; set; }

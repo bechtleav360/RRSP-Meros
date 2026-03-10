@@ -6,7 +6,7 @@ namespace Meros.Tasks;
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class BoardEntity : Entity
 {  
-    [StringLengthValidator(Min = 3, Max = 100)]
+    [StringLengthValidator(Min = 3, Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public BoardState State { get; set; }
@@ -59,7 +59,7 @@ public static class BoardOperation
 
 public class BoardFilterModel : ModelEntity
 {
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string? Search { get; set; }
 
     public Lite<UserEntity>? AssignedTo { get; set; }
@@ -74,9 +74,10 @@ public class BoardFilterModel : ModelEntity
 
 public class TaskPoolFilterModel : ModelEntity
 {
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string? Search { get; set; }
 
+    [XmlStringValidator]
     public string? Type { get; set; }
 }
 

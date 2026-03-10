@@ -10,7 +10,7 @@ public class RevenueEntity : Entity
     [NumberBetweenValidator(2000, 3000)]
     public int FinancialYear { get; set; }
 
-    [StringLengthValidator(Max = 300)]
+    [StringLengthValidator(Max = 300), XmlStringValidator]
     public string Title { get; set; }
 
     public Lite<CameralisticAllocationEntity> CameralisticAllocation { get; set; }
@@ -38,7 +38,7 @@ public class RevenueLiteModel : ModelEntity
     [NumberBetweenValidator(2000, 3000)]
     public int FinancialYear { get; set; }
     public Lite<ProjectEntity> Project { get; set; }
-    [StringLengthValidator(Max = 300)]
+    [StringLengthValidator(Max = 300), XmlStringValidator]
     public string Title { get; set; }
 
     [AutoExpressionField]
@@ -49,7 +49,7 @@ public class RevenueLiteModel : ModelEntity
 [EntityKind(EntityKind.String, EntityData.Master)]
 public class RevenueTypeEntity : Entity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [AutoExpressionField]

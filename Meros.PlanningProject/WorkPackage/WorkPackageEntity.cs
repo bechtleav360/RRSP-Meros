@@ -19,7 +19,7 @@ public class ProjectPlanEntity : Entity
 {
     public Lite<ProjectEntity> Project { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public DateOnly StartDate { get; set; } = Clock.Today;
@@ -35,7 +35,7 @@ public class ProjectPlanEntity : Entity
     [NumberBetweenValidator(0, 1), Format("p0")]
     public decimal RiskDrivenEffortWeight { get; set; } = 0.5M;
 
-    [StringLengthValidator(Max = 7)]
+    [StringLengthValidator(Max = 7), XmlStringValidator]
     public string? BaselineColor { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -73,7 +73,7 @@ public class PlanBaselineEntity : Entity
     public Lite<ProjectPlanEntity> ProjectPlan { get; set; }
 
     public DateTime Date { get; set; }
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public int Version { get; set; }
@@ -103,13 +103,13 @@ public class ProjectWorkPackageEntity : Entity, ICreateTaskEntity
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
-    [StringLengthValidator()]
+    [StringLengthValidator(), XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Purpose { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -161,9 +161,6 @@ public class ProjectWorkPackageEntity : Entity, ICreateTaskEntity
 
     [DefaultFileType(nameof(WorkPackageFileType.ReportFile), nameof(WorkPackageFileType))]
     public FilePathEmbedded? GeneratedFile { get; set; }
-
-    [StringLengthValidator(Max = 100)]
-    public string? IssueKey { get; set; }
 
     [StringLengthValidator(Max = 10)]
     public string? Color { get; set; }

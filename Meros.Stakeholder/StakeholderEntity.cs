@@ -13,22 +13,22 @@ public class StakeholderEntity : Entity
     [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
     public Lite<IDomainMember>? Member { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Role { get; set; }
 
-    [StringLengthValidator(Max = 100), EMailValidator]
+    [StringLengthValidator(Max = 100), EMailValidator, XmlStringValidator]
     public string? Email { get; set; }
 
-    [StringLengthValidator(Max = 100), EMailValidator]
+    [StringLengthValidator(Max = 100), EMailValidator, XmlStringValidator]
     public string? Email2 { get; set; }
 
-    [StringLengthValidator(Max = 100), TelephoneValidator]
+    [StringLengthValidator(Max = 100), TelephoneValidator, XmlStringValidator]
     public string? Phone { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string? PreferredCommunicationType { get; set; }
 
     public StakeholderDegreeOfAffectedness? DegreeOfAffectedness { get; set; }
@@ -40,20 +40,20 @@ public class StakeholderEntity : Entity
 
     public StakeholderConfilictLevel? PotentialForConflict { get; set; }
 
-    [StringLengthValidator(Max = 300, MultiLine =true)]
+    [StringLengthValidator(Max = 300, MultiLine =true), XmlStringValidator]
     public string? Expectations { get; set; }
 
     public StakeholderBehavioralStrategy? BehavioralStrategy { get; set; }
 
     public Lite<UserEntity>? Responsible { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true)]
+    [StringLengthValidator(Max = 200, MultiLine = true), XmlStringValidator]
     public string? PartnershipInclusionMeasure { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true)]
+    [StringLengthValidator(Max = 200, MultiLine = true), XmlStringValidator]
     public string? ListeningReactiveMeasure { get; set; }
 
-    [StringLengthValidator(Max = 200, MultiLine = true)]
+    [StringLengthValidator(Max = 200, MultiLine = true), XmlStringValidator]
     public string? RestrictiveListeningMeasure { get; set; }
 
     public StakeholderContactGroup ContactGroup { get; set; }
@@ -94,7 +94,7 @@ public class StakeholderLogEntity : Entity
 
     public DateOnly Date { get; set; } 
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string Comment { get; set; }
 }
 
