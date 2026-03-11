@@ -12,7 +12,6 @@ import {
 import { classes } from '@framework/Globals';
 import { Navigator } from '@framework/Navigator';
 import { EntityControlMessage, getToString, is, JavascriptMessage, Lite, newMListElement, toLite } from '@framework/Signum.Entities';
-import { QueryToken } from '@framework/FindOptions';
 import { Operations } from '@framework/Operations';
 import './SkillRating.css'
 import { getTypeInfo, newLite } from '@framework/Reflection';
@@ -23,6 +22,7 @@ import { Color, Gradient } from '@framework/Basics/Color';
 import Markdown from 'react-markdown';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { CareerMarkdown } from '../Career/CareerMarkdown';
+import { QueryToken } from '@framework/QueryToken';
 
 export function SkillLevelLine(p: {
   ctx: TypeContext<number | null>,
