@@ -83,7 +83,7 @@ public static class StatusReportOperation
     public static readonly ExecuteSymbol<StatusReportEntity> RecalculateTimeAndCost;
     public static readonly ExecuteSymbol<StatusReportEntity> GenerateFile;
     public static readonly ExecuteSymbol<StatusReportEntity> SendEmail;
-    public static readonly ExecuteSymbol<MeetingProtocolEntity> AddStatusReport;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> AttachNewestStatusReport;
     public static readonly ExecuteSymbol<StatusReportEntity> ExportToExcel;
     public static readonly DeleteSymbol<StatusReportEntity> Delete;
 }
@@ -354,7 +354,7 @@ public enum StatusReportMessage
     ThereIsNotAnyProjectStatusReportForThisProject,
     PleaseFirstGenerateTheReportFile,
     StatusReportEmailTemplateIsNotConfigured,
-    TheStatusReportFileIsNotGenerated,
+    GenerateStatusReportFirst,
     StatusReportTemplateNotFound,
 
     NoReportFound,

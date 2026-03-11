@@ -150,28 +150,24 @@ public static class StatusReportLogic
 
         PermissionLogic.RegisterTypes(typeof(SpecialUserQueryPermission));
 
-        new Graph<MeetingProtocolEntity>.Execute(StatusReportOperation.AddStatusReport)
+        new Graph<MeetingProtocolEntity>.Execute(StatusReportOperation.AttachNewestStatusReport)
         {
             CanBeModified = true,
             CanExecute = e =>
             {
-                if (e.Domain is Lite<ProjectEntity> prj)
-                {
-                    var psr = prj.RetrieveFromCache().LastStatusReport();
-                    if (psr == null)
-                        return StatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
-                    if (psr.GeneratedFile == null)
-                        return StatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString();
-                    return null;
-                }
-                return ProjectMessage.NeedsAProject.NiceToString();
+                var psr = e.Domain.RetrieveFromCache().LastStatusReport();
+                if (psr == null)
+                    return StatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
+                if (psr.GeneratedFile == null)
+                    return StatusReportMessage.GenerateStatusReportFirst.NiceToString();
+                return null;
             },
 
             Execute = (e, _) =>
             {
-                var psr = ((Lite<ProjectEntity>)e.Domain).RetrieveFromCache().LastStatusReport();
+                var psr = e.Domain.RetrieveFromCache().LastStatusReport();
                 if (psr == null || psr.GeneratedFile == null)
-                    throw new InvalidOperationException(StatusReportMessage.TheStatusReportFileIsNotGenerated.NiceToString());
+                    throw new InvalidOperationException(StatusReportMessage.GenerateStatusReportFirst.NiceToString());
 
                 e.Attachments.Add(new FilePathEmbedded(ProjectStatusReportFileType.ProjectStatusReport, psr.GeneratedFile));
             },

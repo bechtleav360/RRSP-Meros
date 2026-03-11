@@ -69,17 +69,15 @@ export namespace StatusReportClient {
     });
 
     Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
-      
-      var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AddStatusReport);
+
+      var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AttachNewestStatusReport);
       if (ProjectEntity.isLite(rep.ctx.value.domain) && eocAddProjectStatusReport && !rep.ctx.readOnly)
         rep.insertAfterLine(mp => mp.attachments, ctx => [
           <OperationButton eoc={eocAddProjectStatusReport} size={"sm"} ></OperationButton>,
         ]);
     });
-  
 
-  
-    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.AddStatusReport, {
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.AttachNewestStatusReport, {
       icon: "plus",
       isVisible: () => false,
       onClick: async eoc => {

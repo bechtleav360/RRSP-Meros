@@ -195,7 +195,7 @@ export namespace StatusReportMessage {
   export const ThereIsNotAnyProjectStatusReportForThisProject: MessageKey = new MessageKey("StatusReportMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
   export const PleaseFirstGenerateTheReportFile: MessageKey = new MessageKey("StatusReportMessage", "PleaseFirstGenerateTheReportFile");
   export const StatusReportEmailTemplateIsNotConfigured: MessageKey = new MessageKey("StatusReportMessage", "StatusReportEmailTemplateIsNotConfigured");
-  export const TheStatusReportFileIsNotGenerated: MessageKey = new MessageKey("StatusReportMessage", "TheStatusReportFileIsNotGenerated");
+  export const GenerateStatusReportFirst: MessageKey = new MessageKey("StatusReportMessage", "GenerateStatusReportFirst");
   export const StatusReportTemplateNotFound: MessageKey = new MessageKey("StatusReportMessage", "StatusReportTemplateNotFound");
   export const NoReportFound: MessageKey = new MessageKey("StatusReportMessage", "NoReportFound");
   export const SourceNotUpdated: MessageKey = new MessageKey("StatusReportMessage", "SourceNotUpdated");
@@ -220,7 +220,7 @@ export namespace StatusReportOperation {
   export const RecalculateTimeAndCost : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.RecalculateTimeAndCost");
   export const GenerateFile : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.GenerateFile");
   export const SendEmail : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.SendEmail");
-  export const AddStatusReport : Operations.ExecuteSymbol<Protocol.MeetingProtocolEntity> = registerSymbol("Operation", "StatusReportOperation.AddStatusReport");
+  export const AttachNewestStatusReport : Operations.ExecuteSymbol<Protocol.MeetingProtocolEntity> = registerSymbol("Operation", "StatusReportOperation.AttachNewestStatusReport");
   export const ExportToExcel : Operations.ExecuteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.ExportToExcel");
   export const Delete : Operations.DeleteSymbol<StatusReportEntity> = registerSymbol("Operation", "StatusReportOperation.Delete");
 }
