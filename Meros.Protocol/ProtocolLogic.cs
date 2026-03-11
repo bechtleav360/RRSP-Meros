@@ -494,6 +494,7 @@ public static class ProtocolLogic
                         e.WatchingUsers().ToList().ForEach(user => e.CreateAlert(ProtocolPointAlert.ProtocolPointHasBeenDeleted,
                             recipient: user, groupTarget: (Lite<Signum.Entities.Entity>)e.Domain));
                     }
+                    Database.Query<WatchedProtocolPointEntity>().Where(wpp => wpp.ProtocolPoint.Is(e)).UnsafeDelete();
 
                     e.Delete();
 
