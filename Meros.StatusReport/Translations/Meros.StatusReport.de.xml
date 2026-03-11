@@ -120,6 +120,7 @@
     <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="FirstAssignATemplateToThisProject" Description="Weisen Sie zunächst diesem Projekt eine Vorlage zu" />
     <Member Name="Full" Description="Voll" />
+    <Member Name="GenerateStatusReportFirst" Description="Zuerst Statusbericht generieren" />
     <Member Name="ImportantActivitiesInTheLastTwoWeeks" Description="Wichtige Aktivitäten der letzten zwei Wochen" />
     <Member Name="ImportantActivitiesInTheNextTwoWeeks" Description="Wichtige Aktivitäten in den nächsten zwei Wochen" />
     <Member Name="ImportFromMilestones" Description="Import aus Meilensteinen" />
@@ -149,13 +150,12 @@
     <Member Name="StatusReportEmailTemplateIsNotConfigured" Description="Die Statusbericht-E-Mail-Vorlage ist nicht konfiguriert" />
     <Member Name="StatusReportTemplateNotFound" Description="Statusbericht-Vorlage nicht gefunden" />
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
-    <Member Name="TheStatusReportFileIsNotGenerated" Description="Die Statusberichtsdatei wird nicht generiert" />
     <Member Name="TopRisksAndIssues" Description="Wichtigste Risiken und Probleme" />
     <Member Name="UpdateInTheFutureAvailable" Description="Update in Zukunft verfügbar" />
     <Member Name="UpdateOverallProgress" Description="Aktualisieren Sie den Gesamtfortschritt" />
   </Type>
   <Type Name="StatusReportOperation">
-    <Member Name="AddStatusReport" Description="Statusbericht hinzufügen" />
+    <Member Name="AttachNewestStatusReport" Description="Neuesten Statusbericht anhängen" />
     <Member Name="Clone" Description="Klonen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="ExportToExcel" Description="Als Excel exportieren" />
