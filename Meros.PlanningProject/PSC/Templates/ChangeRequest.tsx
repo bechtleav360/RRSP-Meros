@@ -23,6 +23,14 @@ export default function ChangeRequest(p: { ctx: TypeContext<ChangeRequestEntity>
           <AutoLine ctx={ctx.subCtx(cr => cr.generatedFile)} hideIfNull />
         </div>
       </div>
+      <div className="row">
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(cr => cr.changeRequestAdoptedBy)} mandatory />
+        </div>
+        <div className="col-sm-6">
+          <AutoLine ctx={ctx.subCtx(cr => cr.changeRequestAdoptedOn)} mandatory />
+        </div>
+      </div>
       <AutoLine ctx={ctx.subCtx(cr => cr.title, { formGroupStyle: 'Basic' })} />
       {renderBorderedHtml(ctx.subCtx(cr => cr.summary), () => null, { minHeight: 52 })}
       {renderBorderedHtml(ctx.subCtx(cr => cr.implementationRisks), () => null, { minHeight: 52 })}

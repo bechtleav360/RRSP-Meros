@@ -52,6 +52,10 @@ public class ChangeRequestEntity : Entity, IProjectScope
     [DefaultFileType(nameof(ChangeRequestFileType.ReportFile), nameof(ChangeRequestFileType))]
     public FilePathEmbedded? GeneratedFile { get; set; }
 
+    public Lite<UserEntity>? ChangeRequestAdoptedBy { get; set; }
+
+    public DateOnly? ChangeRequestAdoptedOn { get; set; }
+
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"CR.{RouteId}");
 

@@ -95,6 +95,8 @@
   </Type>
   <Type Name="ChangeRequestEntity" Description="Änderungsantrag" PluralDescription="Änderungsregister" Gender="m">
     <Member Name="Attachments" Description="Anhänge" />
+    <Member Name="ChangeRequestAdoptedBy" Description="Änderung angenommen durch" />
+    <Member Name="ChangeRequestAdoptedOn" Description="Änderung angenommen am" />
     <Member Name="Cost" Description="Kosten" />
     <Member Name="CostEstimate" Description="Aufwandseinschätzung" />
     <Member Name="Domain" Description="Domäne" />
@@ -440,7 +442,6 @@
     <Member Name="EffectiveDuration" Description="Effektive Dauer" />
     <Member Name="EndDate" Description="Enddatum" />
     <Member Name="GeneratedFile" Description="Generierte Datei" />
-    <Member Name="IssueKey" Description="Ausgabeschlüssel" />
     <Member Name="Milestone" Description="Meilenstein" />
     <Member Name="MinimumEffort" Description="Minimaler Aufwand" />
     <Member Name="Parent" Description="übergeordnetes Arbeitspaket" />

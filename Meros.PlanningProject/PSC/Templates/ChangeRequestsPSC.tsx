@@ -41,6 +41,8 @@ export default function ChangeRequestsPSC(p: { domain: Lite<IDomainEntity>, inne
         newItem.costEstimate = oldItem.node.costEstimate;
         newItem.generatedFile = oldItem.node.generatedFile;
         newItem.attachments = [...oldItem.node.attachments];
+        newItem.changeRequestAdoptedBy = oldItem.node.changeRequestAdoptedBy;
+        newItem.changeRequestAdoptedOn = oldItem.node.changeRequestAdoptedOn;
         newItem.implementationRisks = oldItem.node.implementationRisks;
         newItem.nonImplementationRisks = oldItem.node.nonImplementationRisks;
         newItem.mixins = structuredClone(oldItem.node.mixins);
@@ -102,6 +104,15 @@ export default function ChangeRequestsPSC(p: { domain: Lite<IDomainEntity>, inne
                     queryName: ChangeRequestCommentEntity,
                     filterOptions: [{ token: ChangeRequestCommentEntity.token(a => a.changeRequest), value: ctx.value, frozen: true }]
                   }} />}
+              </div>
+            </div>
+
+            <div className="row">
+              <div className="col-sm-6">
+                <AutoLine ctx={ctx.subCtx(cr => cr.changeRequestAdoptedBy)} mandatory />
+              </div>
+              <div className="col-sm-6">
+                <AutoLine ctx={ctx.subCtx(cr => cr.changeRequestAdoptedOn)} mandatory />
               </div>
             </div>
 
