@@ -376,6 +376,7 @@
   <Type Name="PortfolioMessage">
     <Member Name="ActivePortfolios" Description="Aktive Portfolios" />
     <Member Name="AllocatedBudget" Description="Zugewiesenes Budget" />
+    <Member Name="CannotArchive0BecauseItHasActivePrograms" Description="Kann {0} nicht archivieren, da er aktive Programme hat" />
     <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
     <Member Name="CompletedProjectsCount" Description="Abgeschlossene Projekte zählen" />
     <Member Name="Components" Description="Komponenten" />
@@ -437,6 +438,7 @@
   </Type>
   <Type Name="ProgramMessage">
     <Member Name="ActivePrograms" Description="Aktive Programme" />
+    <Member Name="CannotArchive0BecauseItHasActiveProjects" Description="Kann {0} nicht archivieren, da er aktive Projekte hat" />
   </Type>
   <Type Name="ProgramOperation">
     <Member Name="Archive" Description="Archiv" />

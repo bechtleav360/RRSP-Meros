@@ -82,6 +82,11 @@ public class ProgramGraph : Graph<ProgramEntity, DomainState>
             FromStates = { DomainState.Active },
             ToStates = { DomainState.Archived },
             Execute = (p, args) => {
+
+                using (AuthLogic.Disable())
+                    if (p.Projects().Any(prj => prj.State == DomainState.Active))
+                        throw new InvalidOperationException(ProgramMessage.CannotArchive0BecauseItHasActiveProjects.NiceToString(p));
+
                 p.State = DomainState.Archived;
                 p.Save();
             }

@@ -98,6 +98,7 @@ export namespace PortfolioMessage {
   export const ProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "ProjectsCount");
   export const RunningProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "RunningProjectsCount");
   export const CompletedProjectsCount: MessageKey = new MessageKey("PortfolioMessage", "CompletedProjectsCount");
+  export const CannotArchive0BecauseItHasActivePrograms: MessageKey = new MessageKey("PortfolioMessage", "CannotArchive0BecauseItHasActivePrograms");
 }
 
 export namespace PortfolioOperation {

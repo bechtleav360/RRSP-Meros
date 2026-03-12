@@ -51,5 +51,7 @@ public static class ProgramOperation
 
 public enum ProgramMessage
 {
-    ActivePrograms
+    ActivePrograms,
+    [Description("Cannot archive {0} because it has active projects")]
+    CannotArchive0BecauseItHasActiveProjects
 }

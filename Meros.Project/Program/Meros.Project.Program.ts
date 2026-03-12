@@ -27,6 +27,7 @@ export interface ProgramEntity extends Entities.Entity, Project.IDomainEntity {
 
 export namespace ProgramMessage {
   export const ActivePrograms: MessageKey = new MessageKey("ProgramMessage", "ActivePrograms");
+  export const CannotArchive0BecauseItHasActiveProjects: MessageKey = new MessageKey("ProgramMessage", "CannotArchive0BecauseItHasActiveProjects");
 }
 
 export namespace ProgramOperation {
