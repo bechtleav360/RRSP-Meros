@@ -70,10 +70,10 @@ export namespace StatusReportClient {
 
     Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
 
-      var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AttachNewestStatusReport);
-      if (ProjectEntity.isLite(rep.ctx.value.domain) && eocAddProjectStatusReport && !rep.ctx.readOnly)
+      var eocAddDomainStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AttachNewestStatusReport);
+      if (eocAddDomainStatusReport && !rep.ctx.readOnly)
         rep.insertAfterLine(mp => mp.attachments, ctx => [
-          <OperationButton eoc={eocAddProjectStatusReport} size={"sm"} ></OperationButton>,
+          <OperationButton eoc={eocAddDomainStatusReport} size={"sm"} ></OperationButton>,
         ]);
     });
 
