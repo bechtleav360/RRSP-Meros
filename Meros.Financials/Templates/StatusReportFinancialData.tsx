@@ -9,7 +9,6 @@ import { useForceUpdate } from '../../../Framework/Signum/React/Hooks'
 import ProgressBar from '../../../Framework/Signum/React/Components/ProgressBar'
 
 export function StatusReportFinancialData(p: { ctx: TypeContext<StatusReportEntity> }) {
-  const forceUpdate = useForceUpdate();
   var ctx = p.ctx.subCtx({ formGroupStyle: 'Basic' });
   
   var mixin = getMixin(ctx.value, StatusReportFinancialMixin);
@@ -25,10 +24,10 @@ export function StatusReportFinancialData(p: { ctx: TypeContext<StatusReportEnti
     <>
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalRevenue)} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalRevenue)} readOnly />
         </div>
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalExpenditure)} onChange={forceUpdate} />
+          <AutoLine ctx={ctx.subCtx(StatusReportFinancialMixin).subCtx(s => s.totalExpenditure)} readOnly />
         </div>
       </div>
       <div className="row mt-2">

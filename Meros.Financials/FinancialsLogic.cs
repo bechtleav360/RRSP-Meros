@@ -133,6 +133,15 @@ public static class FinancialsLogic
         QueryLogic.Expressions.Register((IDomainEntity d) => d.TotalAvailable(), FinancialMessage.TotalAvailable).Do(p => p.ForceUnit = "€");
 
         sb.Schema.EntityEvents<StatusReportEntity>().Saving += StatusReport_Saving;
+
+        new Graph<StatusReportEntity>.Execute(StatusReportFinancialOperation.UpdateFinancialData)
+        {
+            Execute = (e, _) => 
+            { 
+                e.Mixin<StatusReportFinancialMixin>().TotalRevenue = e.Domain.RetrieveFromCache().TotalRevenues();
+                e.Mixin<StatusReportFinancialMixin>().TotalExpenditure = e.Domain.RetrieveFromCache().TotalExpenditures();
+            },
+        }.Register();
         
         DomainRoleLogic.RegisterModuleName(typeof(FinancialsLogic), () => FinancialMessage.FinanceManagement.NiceToString());
         DomainRoleLogic.RegisterDomain<RevenueEntity>(r => r.Project, compile: true);

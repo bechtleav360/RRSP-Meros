@@ -1,6 +1,6 @@
 import { RouteObject } from 'react-router'
 import { ImportComponent } from '@framework/ImportComponent'
-import { ExpenditureEntity, RevenueEntity } from './Meros.Financials';
+import { ExpenditureEntity, RevenueEntity, StatusReportFinancialOperation } from './Meros.Financials';
 import { IDomainEntity, ProjectEntity } from '../Meros.Project/Meros.Project';
 import { Lite, liteKey } from '../../Framework/Signum/React/Signum.Entities';
 import { EntitySettings, Navigator } from '@framework/Navigator';
@@ -11,6 +11,7 @@ import * as React from 'react';
 import { StatusReportFinancialData } from './Templates/StatusReportFinancialData';
 import { TypeContext } from '../../Framework/Signum/React/Lines';
 import { StatusReportClient } from '../Meros.StatusReport/StatusReportClient';
+import { EntityOperationSettings, Operations } from '../../Framework/Signum/React/Operations';
 
 export namespace FinancialsClient {
   
@@ -19,6 +20,11 @@ export namespace FinancialsClient {
     options.routes.push({ path: "/FinanceManagement/:domainKey", element: <ImportComponent onImport={() => import("./Templates/FinanceManagement")} /> });
     Navigator.addSettings(new EntitySettings(RevenueEntity, a => import('./Templates/Revenue')));
     Navigator.addSettings(new EntitySettings(ExpenditureEntity, a => import('./Templates/Expenditure')));
+
+    Operations.addSettings(new EntityOperationSettings(StatusReportFinancialOperation.UpdateFinancialData, {
+      isVisible: e => RevenueEntity.tryTypeInfo() != null,
+      icon: 'euro-sign'
+    }));
 
     Finder.addSettings({ queryName: RevenueEntity, defaultAggregates: [{ token: RevenueEntity.token(a => a.amount).sum() }] });
     Finder.addSettings({ queryName: ExpenditureEntity, defaultAggregates: [{ token: ExpenditureEntity.token(a => a.amount).sum() }] });
