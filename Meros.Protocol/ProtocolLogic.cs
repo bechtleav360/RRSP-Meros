@@ -489,12 +489,13 @@ public static class ProtocolLogic
             {
                 Delete = (e, _) =>
                 {
-                    if (e.WatchingUsers().Any())
+                    var watched = Database.Query<WatchedProtocolPointEntity>().Where(wpp => wpp.ProtocolPoint.Is(e));
+                    if (watched.Any())
                     {
-                        e.WatchingUsers().ToList().ForEach(user => e.CreateAlert(ProtocolPointAlert.ProtocolPointHasBeenDeleted,
+                        watched.Select(w => w.User).ToList().ForEach(user => e.CreateAlert(ProtocolPointAlert.ProtocolPointHasBeenDeleted,
                             recipient: user, groupTarget: (Lite<Signum.Entities.Entity>)e.Domain));
+                        watched.UnsafeDelete();
                     }
-                    Database.Query<WatchedProtocolPointEntity>().Where(wpp => wpp.ProtocolPoint.Is(e)).UnsafeDelete();
 
                     e.Delete();
 
