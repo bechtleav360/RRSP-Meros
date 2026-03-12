@@ -183,7 +183,7 @@ export namespace StatusReportClient {
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           const percentage = Math.round(cell * 100);
-          return cell ? <div className="progress" style={{ height: 18, width: 150 }} title={percentage.toString()}>
+          return cell ? <div className="progress" style={{ height: 18, width: 150 }} title={StatusReportMessage.ProgressFromLastStatusReport.niceToString()}>
             <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} style={{
               fontSize: 12,
               width: `${percentage}%`,
