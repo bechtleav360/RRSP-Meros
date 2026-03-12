@@ -129,7 +129,9 @@ public enum PortfolioMessage
     AllocatedBudget,
     ProjectsCount,
     RunningProjectsCount,
-    CompletedProjectsCount
+    CompletedProjectsCount,
+    [Description("Cannot archive {0} because it has active programs")]
+    CannotArchive0BecauseItHasActivePrograms
 }
 
 public class PortfolioLiteModel : ModelEntity

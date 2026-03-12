@@ -439,6 +439,16 @@ public class PortfolioGraph : Graph<PortfolioEntity, DomainState>
             FromStates = { DomainState.Active },
             ToStates = { DomainState.Archived },
             Execute = (p, args) => {
+
+                using (AuthLogic.Disable())
+                {
+                    if (p.Projects().Any(prj => prj.State == DomainState.Active))
+                        throw new InvalidOperationException(ProgramMessage.CannotArchive0BecauseItHasActiveProjects.NiceToString(p));
+
+                    if (p.Programs().Any(prg => prg.State == DomainState.Active))
+                        throw new InvalidOperationException(PortfolioMessage.CannotArchive0BecauseItHasActivePrograms.NiceToString(p));
+                }
+
                 p.State = DomainState.Archived;
                 p.Save();
             }
