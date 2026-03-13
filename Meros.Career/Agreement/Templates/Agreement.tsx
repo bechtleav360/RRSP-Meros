@@ -1,9 +1,13 @@
 import React from "react";
-import { AutoLine, EntityBaseController, EntityCheckboxList, EntityCombo, EntityRepeater, FormGroup, TypeContext } from "@framework/Lines";
-import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntity, AgreementTargetType } from "../Meros.Career.Agreement";
-import { getMixin, getToString, is, JavascriptMessage, Lite, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
+import { AutoLine, EntityBaseController, EntityCheckboxList, EntityCombo, EntityRepeater, EntityTable, EnumLine, FormGroup, TypeContext } from "@framework/Lines";
+import { AgreementEntity, AgreementMessage, AgreementModel, AgreementTargetEntity, AgreementTargetType, GroupStepEmbedded } from "../Meros.Career.Agreement";
+import { getMixin, getToString, is, JavascriptMessage, Lite, liteKey, newMListElement, toLite, toMList } from "@framework/Signum.Entities";
 import { EntityLink, FindOptions, SearchValue, SearchValueLine } from "../../../../Framework/Signum/React/Search";
-import { CareerPathEntity, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity, UserCareerMixin, UserSkillEntity, UserCareerPermission, CareerPathStepEntity, CareerPathStepLiteModel, UserTrainingEntity, TrainingEntity } from "../../Meros.Career";
+import {
+  CareerPathEntity, CareerSkillGroupEntity, CareerSkillGroupStepEntity, CareerSkillGroupType, CertificateEntity, SalaryRangeEntity, SkillLevelEmbedded, SkillEntity,
+  SkillLiteModel, UserCareerMixin, UserSkillEntity, UserCareerPermission, 
+  UserTrainingEntity, TrainingEntity
+} from "../../Meros.Career";
 import { Navigator } from '@framework/Navigator'
 import { Finder } from '@framework/Finder'
 import { useAPI, useForceUpdate, useVersion } from "../../../../Framework/Signum/React/Hooks";
@@ -20,6 +24,7 @@ import { AuthClient } from "@extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from "@framework/AppContext";
 import SalaryRange from "../../Career/SalaryRange";
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { CareerClient } from "../../CareerClient";
 
 export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
@@ -30,70 +35,85 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
 
   const [onlyBacklog, setOnlyBacklog] = React.useState(true);
 
-  const model = React.useMemo(() => AgreementModel.New({
-    careerPath: mixin?.careerPaths.firstOrNull()?.element.careerPath ?? undefined,
-    step: mixin?.careerPaths.firstOrNull()?.element.step ?? undefined,
-  }), [user]);
+  const model = React.useMemo(() => {
+    var career = mixin?.careerPaths.firstOrNull()?.element.careerPath;
+    return AgreementModel.New({
+      career: career,
+      groupSteps: mixin?.careerPaths.filter(a => is(a.element.careerPath, career))
+        .map(a => newMListElement(GroupStepEmbedded.New({ 
+          skillGroup: a.element.skillGroup, 
+          step: a.element.step ?? 1
+        }))) ?? []
+    });
+  }, [user]);
 
   const [userVersion, updateUserVersion] = useVersion();
-  const careerPathSteps = Finder.useResultTableTyped(!model.careerPath ? null : {
-    queryName: CareerPathStepEntity,
-    filterOptions: [
-      { token: CareerPathStepEntity.token(a => a.careerPath), value: model.careerPath },
-    ],
-    orderOptions: [
-      { token: CareerPathStepEntity.token(a => a.step), orderType: "Ascending" },
-    ]
-  }, {
-    entity: CareerPathStepEntity.token(a => a.entity),
-    careerPath: CareerPathStepEntity.token(a => a.careerPath),
-    step: CareerPathStepEntity.token(a => a.step),
-  }, [model.careerPath]);
 
-  const generalSkills = SkillClient.useGeneralSkillEntities();
 
   const userSkills = useAPI(() => user == null ? Promise.resolve(null) : Finder.fetchEntities({
     queryName: UserSkillEntity,
     filterOptions: [{ token: UserSkillEntity.token(us => us.user), value: user }]
   }), [user, userVersion], { avoidReset: true });
 
-  const practice = Finder.useInDB(model.careerPath, CareerPathEntity.token(a => a.relatedToPractice));
+  const career = Navigator.useFetchInState(model.career, { avoidReset: true });
 
-  const careerPathRange = Navigator.useFetchInState(model.step, { avoidReset: true });
-  const careerPath = Navigator.useFetchInState(model.careerPath, { avoidReset: true });
+  const careerPathSteps = Finder.useFetchEntities({
+    queryName: CareerSkillGroupStepEntity,
+    filterOptions: [
+      {
+        token: CareerSkillGroupStepEntity.token(a => a.skillGroup.entity!.careerPath),  
+        value: career
+      },
+    ]
+  });
 
-  const skillGroupMap = new Map([
-    ...(generalSkills?.map(a => [a.id!, AgreementMessage.GeneralSkills.niceToString()] as const) ?? []),
-    ...(careerPath?.specificSkills.map(a => [a.element.skill.id!, getToString(a.element.group)] as const) ?? []),
-  ]);
+  const skillLevelsMap = React.useMemo(() => careerPathSteps?.groupReduceToDictionary(a => a.skillGroup, liteKey, 
+    gr => gr.elements.toMap(a => a.step, csg => csg.skillLevels.toDictionary(a => toLite(a.element.skill), liteKey, a => a.element))), [careerPathSteps]);
 
-  const userSkillMap = userSkills?.toMap(s => s.skill.id!);
+  const userSkillMap = userSkills?.toDictionary(s => toLite(s.skill), liteKey);
 
   const modelCtx = TypeContext.root(model).subCtx({ formGroupStyle: 'Basic' });
 
   function isDone(sle: SkillLevelEmbedded) {
-    var us = userSkillMap?.get(sle.skill.id!);
+    var us = userSkillMap?.get(toLite(sle.skill));
     return us != null && us.skillLevel != null && us.skillLevel >= sle.level;
   }
 
-  const carrerPathSkills = [
-    ...(generalSkills?.map(s => toLite(s)) ?? []),
-    ...(careerPath?.specificSkills.map(a => a.element.skill) ?? []),
-  ];
+  const skillToGroups = career?.skillGroups.flatMap(a => a.element.skills.map(mle => ({ skill: mle.element, csg: a.element })))
+    .groupReduceToDictionary(a => a.skill, liteKey, gr => gr.elements.orderBy(a => a.csg.type == "General" ? 0 : a.csg.type == "Career" ? 1 : modelCtx.value.groupSteps.some(cs => is(cs.element.skillGroup, a.csg)) ? 1 : 2).first().csg);
+
+  const maxStep = model.groupSteps.firstOrNull(a => a.element.skillGroup == null)?.element.step ?? model.groupSteps.max(a => a.element.step) ?? 1;
+
+  const liteToSkill = careerPathSteps?.flatMap(a => a.skillLevels).map(a => a.element.skill).toDictionaryDistinct(a => toLite(a), liteKey);
+
+  const selectedSkillLevels = career?.skillGroups
+    .flatMap(sg => {
+
+      var dic = skillLevelsMap?.get(toLite(sg.element));
+
+      if (sg.element.type != "Specialization")
+        return sg.element.skills.map(a => dic?.get(maxStep)?.get(a.element));
+      
+      var gr = model.groupSteps.singleOrNull(g => is(g.element.skillGroup, sg.element));
+      if (!gr)
+        return [];
+
+      return sg.element.skills.map(a => dic?.get((gr?.element.step) ?? 1)?.get(a.element));
+    })
+    .notNull()
+    .groupReduceToDictionary(sl => toLite(sl.skill), liteKey, gr => gr.elements.maxBy(a => a.level)!);
 
   const skillsInOrder = [
-    ...carrerPathSkills,
+    ...(selectedSkillLevels?.values().map(a => toLite(a.skill)) ?? []),
     ...(userSkills?.map(a => toLite(a.skill)) ?? [])
   ].distinctBy(a => a.id);
-
-  const skillLevelsMap = careerPathRange?.skillLevels.toMap(a => a.element.skill.id!, a => a.element);
 
   const ctx = p.ctx?.subCtx({ formGroupStyle: 'Basic', readOnly: p.ctx.value.state == "Draft" ? undefined : true });
 
   const certificateFO: FindOptions = {
     queryName: CertificateEntity,
     filterOptions: [
-      model.skills.length > 0 ? { token: CertificateEntity.token(c => c.entity.skillLevels).any().append(s => s.skill), operation: 'IsIn', value: model.skills.map(s => s.element), pinned: { column: 1, label: "For Selected skills", active: "Checkbox_Checked" } }: null
+      model.skills.length > 0 ? { token: CertificateEntity.token(c => c.entity.skillLevels).any().append(s => s.skill), operation: 'IsIn', value: model.skills.map(s => s.element), pinned: { column: 1, label: "For Selected skills", active: "Checkbox_Checked" } } : null
     ]
   };
 
@@ -110,7 +130,7 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
     });
     if (targetType == "Learning" || targetType == "Experience")
       newTarget.skillLevels = model.skills.map(s => {
-        var sd = skillLevelsMap?.get(s.element.id!)!;
+        var sd = selectedSkillLevels?.get(toLite(s.element))!;
         return newMListElement(SkillLevelEmbedded.New({ skill: s.element, level: sd?.level }));
       });
     if (targetType == "Training")
@@ -121,86 +141,124 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
     ctx.value.targets.push(newMListElement(newTarget));
   }
 
-  var cpe = model.careerPath && mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, model.careerPath));
-
-
-  var currentStep = cpe && cpe.element.step;
-  var nextStep = cpe && careerPathSteps?.[careerPathSteps.findIndex(e => is(e.entity, currentStep)) + 1]?.entity;
-
   return (
     <div>
       <div className="row">
         <div className="col-sm-5 bg-light">
           <div style={{ visibility: ctx.readOnly ? "hidden" : undefined }}>
-          <div className="row">
-            <div className="col-sm-6">
-              <EntityCombo ctx={modelCtx.subCtx(m => m.careerPath)}
-                data={mixin?.careerPaths.map(a => a.element.careerPath) ?? []}
-                view
-                find
-                remove
-                onChange={() => {
-                  const selectedCarrerPath = modelCtx.value.careerPath;
-                  const userCarrerPath = selectedCarrerPath && mixin?.careerPaths.singleOrNull(a => is(a.element.careerPath, selectedCarrerPath));
+            <EntityCombo ctx={modelCtx.subCtx(m => m.career)}
+              data={mixin?.careerPaths.map(a => a.element.careerPath).distinctBy(a=>a.id) ?? []}
+              view
+              find
+              remove
+              onChange={() => {
+                const userCarrerPath = model.career && mixin?.careerPaths.filter(a => is(a.element.careerPath, model.career));
+                modelCtx.value.groupSteps = userCarrerPath?.map(a => newMListElement(GroupStepEmbedded.New({ skillGroup: a.element.skillGroup, step: a.element.step ?? 1 }))) ?? 
+                  [newMListElement(GroupStepEmbedded.New({ skillGroup: null, step: 1 }))];
+                forceUpdate();
+              }}
+            />
+            <EntityTable ctx={modelCtx.subCtx(m => m.groupSteps)} onChange={forceUpdate} avoidFieldSet columns={[
+              {
+                property: a => a.skillGroup, 
+                template: (gCtx) => <EntityCombo ctx={gCtx.subCtx(m => m.skillGroup)}
+                  findOptions={{
+                    queryName: CareerSkillGroupEntity, 
+                    filterOptions: [
+                      { token: CareerSkillGroupEntity.token(a => a.careerPath), value: modelCtx.value.career },
+                      { token: CareerSkillGroupEntity.token(a => a.type), value: CareerSkillGroupType.value("Specialization") }
+                    ]
+                  }}
+                  onChange={() => {
+                    const userCarrerPath = model.career && mixin?.careerPaths.firstOrNull(a => is(a.element.careerPath, model.career) && a.element.skillGroup == null || is(a.element.skillGroup, gCtx.value.skillGroup))?.element.step;
+                    gCtx.value.step = userCarrerPath ?? 1;
+                    gCtx.value.modified = true;
+                    forceUpdate();
+                  }}
+                />
+              },
+              {
+                property: a => a.step,
+                template: (gCtx) => {
 
-                  modelCtx.value.step = userCarrerPath?.element.step ?? null!;
-                  forceUpdate();
-                }}
-               />
-            </div>
-            <div className="col-sm-6">
-              <EntityCombo ctx={modelCtx.subCtx(m => m.step)} onChange={forceUpdate}
-                data={careerPathSteps?.map(a => a.entity).map(lite => stepLite(lite)) ?? []}
-                toStringFromData
-              />
-              <div className="row">
-                <div className="col-sm-6">
-                  {currentStep && user && <LinkButton title={AgreementMessage.Current.niceToString()} className={classes('salary-range', is(careerPathRange, currentStep) && 'disabled')}
-                    onClick={e => {
-                      model.step = currentStep!;
-                      forceUpdate();
-                    }}>{AgreementMessage.Current.niceToString()}</LinkButton>}
-                </div>
-                <div className="col-sm-6 text-end">
-                  {nextStep && user && <LinkButton title={AgreementMessage.Next.niceToString()} className={classes('salary-range', is(careerPathRange, nextStep) && 'disabled')}
-                    onClick={e => {
-                      model.step = nextStep!;
-                      forceUpdate();
-                    }}>{AgreementMessage.Next.niceToString()}</LinkButton>}
-                </div>
-              </div>
-            </div>
-          </div>
-          <EntityCheckboxList
-            ctx={modelCtx.subCtx(m => m.skills)}
-            label={<span>
-              <strong>{AgreementModel.nicePropertyName(p => p.skills)}</strong>
-              <label style={{ fontWeight: 'normal' }} ><input className='ms-3 me-1' type='checkbox' checked={onlyBacklog} onChange={v => setOnlyBacklog(a => !a)} />Only Backlog</label>
-            </span>}
-            formGroupHtmlAttributes={{ className: "planning-skills" }}
-            columnCount={1}
-            data={skillsInOrder.filter(a => !onlyBacklog || skillLevelsMap == null || skillLevelsMap.get(a.id!) != null && !isDone(skillLevelsMap.get(a.id!)!))}
-            groupElementsBy={r => skillGroupMap.get(r.entity!.id!) ?? "Other Skills"}
-            onChange={forceUpdate}
-            onRenderItem={s => {
-              const skill = s.row.entity as Lite<SkillEntity>;
+                  var thisCareerPath = model.career && mixin?.careerPaths.filter(a => is(a.element.careerPath, model.career));
 
-              var sd = skillLevelsMap?.get(s.row.entity!.id!);
-              const isOther = !carrerPathSkills.some(a => is(a, skill));
-              const userSkill = userSkillMap?.get(skill.id!)?.skillLevel ?? 0;
-              return (
-                <div className='d-inline-flex'>
-                  <SkillLevelTooltip level={isOther ? userSkill:  sd?.level ?? 0} skill={skill}
-                    userLevel={isOther ? undefined : userSkill}
-                    iconNormal="bullseye"
-                    isOther={isOther}
-                    practiceOrUser={practice ?? null} />
-                  <small className={classes('ms-1')} style={{ color: sd != null && isDone(sd) ? "#ddd" : undefined }}>
-                    {getToString(skill)} <EntityLink lite={skill}>{EntityBaseController.getViewIcon()}</EntityLink>
-                  </small>
-                </div>
-              );
-            }}
+                  var currentStep = gCtx.value.skillGroup ? 
+                    thisCareerPath?.singleOrNull(a => is(a.element.skillGroup, gCtx.value.skillGroup))?.element.step : 
+                    thisCareerPath?.singleOrNull(a => a.element.skillGroup == null)?.element.step;
+                      
+                  var nextStep = currentStep == null ? null : currentStep + 1;
+
+                  return (
+                    <div> 
+                      <EnumLine ctx={gCtx.subCtx(m => m.step)} onChange={forceUpdate}
+                        optionItems={CareerClient.careerSteps}
+                        extraButtons={c => <>
+                          {currentStep && user && gCtx.value.step != currentStep && <LinkButton className={classes("sf-line-button", "sf-find", "btn input-group-text")}
+                            onClick={e => {
+                              gCtx.value.step = currentStep!;
+                              forceUpdate();
+                            }}
+                            title={AgreementMessage.BackToCurrent.niceToString()}>
+                            <FontAwesomeIcon aria-hidden={true} icon={"undo"} />
+                          </LinkButton>}
+
+                          {nextStep && user && gCtx.value.step == currentStep && <LinkButton className={classes("sf-line-button", "sf-find", "btn input-group-text")}
+                            onClick={e => {
+                              gCtx.value.step = nextStep!;
+                              forceUpdate();
+                            }}
+                            title={AgreementMessage.Next.niceToString()}>
+                            <FontAwesomeIcon aria-hidden={true} icon={"arrow-right"} />
+                          </LinkButton>}
+                        </>
+                        }
+                      />
+                    </div>
+                  );
+                }
+              }]} />
+
+            <EntityCheckboxList
+              ctx={modelCtx.subCtx(m => m.skills)}
+              label={<span>
+                <strong>{AgreementModel.nicePropertyName(p => p.skills)}</strong>
+                <label style={{ fontWeight: 'normal' }} ><input className='ms-3 me-1' type='checkbox' checked={onlyBacklog} onChange={v => setOnlyBacklog(a => !a)} />Only Backlog</label>
+              </span>}
+              formGroupHtmlAttributes={{ className: "planning-skills" }}
+              columnCount={1}
+              data={skillsInOrder.filter(skill => {
+                if (!onlyBacklog) 
+                  return true;
+
+                var sl = selectedSkillLevels?.get(skill);
+
+                return sl != null && !isDone(sl); 
+              })}
+              groupElementsBy={r => skillToGroups?.get(r.entity as Lite<SkillEntity>)}
+              groupStringify={g => CareerSkillGroupEntity.isInstance(g) ? liteKey(toLite(g)) : "NONE"}
+              renderGroupTitle={g => CareerSkillGroupEntity.isInstance(g) ? (g.type == "Specialization" ? <strong>{getToString(g)}</strong> : getToString(g)) : " - No Group - "}
+              onChange={forceUpdate}
+              onRenderItem={s => {
+                const skill = s.row.entity as Lite<SkillEntity>;
+
+                const sd = selectedSkillLevels?.get(skill);
+                const userSkill = userSkillMap?.get(skill);
+
+                const warning = sd == null && userSkill == null;
+
+                return (
+                  <div className='d-inline-flex'>
+                    <SkillLevelTooltip level={!sd ? (userSkill?.skillLevel ?? 0) : (sd?.level ?? 0)} skill={sd?.skill ?? userSkill?.skill ?? liteToSkill?.get(skill) ?? skill}
+                      userLevel={!sd ? undefined : userSkill?.skillLevel ?? 0}
+                      iconNormal="bullseye"
+                      isOther={sd ? undefined : skillToGroups?.get(skill) ? "OtherSkillGroup" : (skill.model as SkillLiteModel).subTopic ? "Classified" : "Unclassified"} />
+                    <small className={classes('ms-1', warning && "text-warning")} style={{ color: sd?.level != null && isDone(sd) ? "#ddd" : undefined }}>
+                      {getToString(skill)} <EntityLink lite={skill}>{EntityBaseController.getViewIcon()}</EntityLink>
+                    </small>
+                  </div>
+                );
+              }}
             />
           </div>
         </div>
@@ -220,8 +278,8 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
                 queryName: CheckInEntity,
                 filterOptions: [{ token: CheckInEntity.token(p => p.user), value: user, frozen: true }]
               }} findButton={false} onRender={(a, c) => <button onClick={c.handleClick} className={classes("btn btn-sm " + (a ? "btn-info" : "btn-light"))} style={{ marginTop: "-6px" }}>
-                  {a == null ? "…" : CheckInEntity.niceCount(a)}
-                </button>} />
+                {a == null ? "…" : CheckInEntity.niceCount(a)}
+              </button>} />
             </div>
             <div className="col-sm-2">
               <SearchValueLine ctx={ctx} findOptions={{
@@ -308,11 +366,4 @@ export default function Agreement(p: { ctx: TypeContext<AgreementEntity> }): Rea
       </div>
     </div>
   );
-}
-
-export function stepLite(lite: Lite<CareerPathStepEntity>): Lite<CareerPathStepEntity> {
-  if (CareerPathStepLiteModel.isInstance(lite.model))
-    return newLite(CareerPathStepEntity, lite.id!, "Step " + lite.model.step);
-
-  return lite;
 }

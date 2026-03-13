@@ -1,9 +1,12 @@
+using Aspose.Words;
+using Aspose.Words.Saving;
+using DocumentFormat.OpenXml.Presentation;
+using Microsoft.Graph.Models;
 using Signum.Authorization;
 using Signum.Files;
 using Signum.Processes;
 using Signum.Scheduler;
-using Aspose.Words;
-using Aspose.Words.Saving;
+using Signum.Word;
 using System.IO;
 
 namespace Meros.Career.Agreement;
@@ -20,7 +23,7 @@ public static class AgreementLogic
         As.Expression(() => Database.Query<AgreementEntity>().Where(a => a.User.Is(e)));
 
 
-    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm agreementMarkdownFolder)
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm agreementPDFFolder)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
@@ -35,13 +38,14 @@ public static class AgreementLogic
                 e.Id,
                 e.User,
                 e.AgreedOn,
-                e.State
+                e.State,
+                e.PDFDocument
             });
 
         QueryLogic.Expressions.Register((AgreementEntity p) => p.Next(), AgreementMessage.Next);
 
-        FileTypeLogic.Register(AgreementFileType.MarkdownFileType, agreementMarkdownFolder);
-
+        FileTypeLogic.Register(AgreementFileType.PDFFileType, agreementPDFFolder);
+        
         PermissionLogic.RegisterTypes(typeof(AgreementPermission));
 
         AgreementGraph.Register();
@@ -56,75 +60,9 @@ public static class AgreementLogic
                   e.Completed
               });
     }
-
-    public static void GenerateAgreementDocuments(AgreementEntity agreement)
-    {
-        void CreateMarkdownContent(StringBuilder sb, string heading, bool completed, IEnumerable<string> args)
-        {
-            sb.AppendLine($"## {heading}");
-            sb.AppendLine();
-            sb.AppendLine($"{(completed ? "- [x]" : "- [ ]")} Abgeschlossen");
-            sb.AppendLine();
-
-            foreach (var item in args)
-            {
-                sb.AppendLine(item);
-                sb.AppendLine();
-            }
-        }
-
-        using (OperationLogic.AllowSave<AgreementEntity>())
-        using (Transaction tr = new Transaction())
-        {
-            var sb = new StringBuilder();
-
-            sb.AppendLine($"# {agreement.User} ({agreement.AgreedOn})");
-            sb.AppendLine();
-
-            agreement.Targets.ForEach(t =>
-            {
-                var deadline = t.Deadline;
-
-                switch (t.Type)
-                {
-                    case AgreementTargetType.Certificate:
-                        var cert = t.Certificate!.Retrieve();
-                        CreateMarkdownContent(sb, $"{AgreementTargetType.Certificate.NiceToString()}: {cert.Name}",t.Completed, [$"Deadline: {deadline}", cert.Issuer!]);
-                        break;
-
-                    case AgreementTargetType.Training:
-                        var training = t.Training!.Retrieve();
-                        CreateMarkdownContent(sb, $"{AgreementTargetType.Training.NiceToString()}: {training.Name}",t.Completed, [$"Deadline: {deadline}", training.Issuer!]);
-                        break;
-
-                    case AgreementTargetType.Learning:
-                    case AgreementTargetType.Experience:
-                        t.SkillLevels.ForEach(s =>
-                        {
-                            var skill = s.Skill;
-                            var skillLevel = s.Level;
-                            var priorSkillLevel = skillLevel == 0 ? 0 : skillLevel - 1;
-                            var skillLevelDesc = skill.LevelDescriptions
-                                .FirstOrDefault(sl => sl.Level == skillLevel)?.Description ?? "";
-
-                            CreateMarkdownContent(sb,$"{t.Type.NiceToString()}: {skill.Name} ({priorSkillLevel}->{skillLevel})",t.Completed, [$"Deadline: {deadline}", "Skill Description:", skill.Description ?? "", "Skill Level Description:", skillLevelDesc]);
-                        });
-                        break;
-
-                    case AgreementTargetType.Text:
-                        CreateMarkdownContent(sb, "Personal Agreement:",t.Completed, [$"Deadline: {deadline}", t.Text!]);
-                        break;
-                }
-            });
-
-            agreement.Document = new FilePathEmbedded(AgreementFileType.MarkdownFileType, $"agreement.{agreement.User}.md", Encoding.UTF8.GetBytes(sb.ToString())).SaveFile();
-            agreement.Save();
-
-            tr.Commit();
-        }
-    }
 }
 
+  
 
 public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 {
@@ -155,7 +93,7 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
             ToStates = { AgreementState.Draft },
             CanConstruct = e => e.Next() != null ? AgreementMessage.ThisPlanIsNotTheLastPlan.NiceToString() :
-            e.State != AgreementState.Closed ? "This plan should be closed first": 
+            e.State != AgreementState.Closed ? AgreementMessage.ThisPlanShouldBeClosedFirst.NiceToString(): 
             null,
             Construct = (e, _) => new AgreementEntity
             {
@@ -169,27 +107,62 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.Save)
         {
-            FromStates = { AgreementState.Draft, AgreementState.Closed },
-            ToStates = { AgreementState.Draft, AgreementState.Closed },
+            FromStates = { AgreementState.Draft, AgreementState.Rejected, AgreementState.Closed },
+            ToStates = { AgreementState.Draft, AgreementState.Rejected, AgreementState.Closed },
             CanBeNew = true,
             CanBeModified = true,
             Execute = (e, _) => { },
         }.Register();
 
-        new Execute(AgreementOperation.Activate)
+        new Execute(AgreementOperation.AcceptByTalent)
         {
-            FromStates = { AgreementState.Draft, AgreementState.Rejected },
+            FromStates = { AgreementState.AcceptedByPrincipal },
             ToStates = { AgreementState.Active },
+            CanExecute = e => e.User.Id == UserEntity.Current.Id ? null : AgreementMessage.OnlyTheTalentCanSetThis.NiceToString(),
             Execute = (e, _) =>
             {
                 e.State = AgreementState.Active;
-                AgreementLogic.GenerateAgreementDocuments(e);
+
+                var model = new AgreementWordModel(e);
+                var fileContent = model.CreateReportFileContent();
+                e.PDFDocument = new FilePathEmbedded(AgreementFileType.PDFFileType, fileContent.FileName, fileContent.Bytes);
+                e.Save();
+            },
+        }.Register();
+
+        new Execute(AgreementOperation.AcceptByPrincipal)
+        {
+            FromStates = { AgreementState.Draft, AgreementState.Rejected },
+            ToStates = { AgreementState.AcceptedByPrincipal },
+            CanExecute = e => {
+                var usermixin = Database.Retrieve<UserEntity>(e.User.Id).TryMixin<UserCareerMixin>();
+                if (usermixin == null || usermixin.Practice == null)
+                    return AgreementMessage.OnlyThePrincipalCanSetThis.NiceToString();
+                return Database.Retrieve<PracticeEntity>(usermixin!.Practice!.Id).PrincipalForNotifications?.Id == UserEntity.Current.Id ? null : AgreementMessage.OnlyThePrincipalCanSetThis.NiceToString();
+            },
+            Execute = (e, _) =>
+            {
+                e.State = AgreementState.AcceptedByPrincipal;
+            },
+        }.Register();
+
+        new Execute(AgreementOperation.GeneratePDFDocument)
+        {
+            FromStates = { AgreementState.Active, AgreementState.Closed },
+            ToStates = { AgreementState.Active, AgreementState.Closed },
+            CanExecute = e => (e.State == AgreementState.Active || e.State == AgreementState.Closed) ? null : AgreementMessage.YouCannotGeneratePDFsFromAgreementsThatAreNotActiveOrClosed.NiceToString(),
+            Execute = (e, _) =>
+            {
+                var model = new AgreementWordModel(e);
+                var fileContent = model.CreateReportFileContent();
+                e.PDFDocument = new FilePathEmbedded(AgreementFileType.PDFFileType, fileContent.FileName, fileContent.Bytes);
+                e.Save();
             },
         }.Register();
 
         new Execute(AgreementOperation.Reject)
         {
-            FromStates = { AgreementState.Draft },
+            FromStates = { AgreementState.AcceptedByPrincipal },
             ToStates = { AgreementState.Rejected },
             Execute = (e, _) =>
             {
@@ -199,7 +172,7 @@ public class AgreementGraph : Graph<AgreementEntity, AgreementState>
 
         new Execute(AgreementOperation.BackToDraft)
         {
-            FromStates = { AgreementState.Active },
+            FromStates = { AgreementState.Active, AgreementState.AcceptedByPrincipal },
             ToStates = { AgreementState.Draft },
             Execute = (e, _) =>
             {
