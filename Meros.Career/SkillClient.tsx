@@ -44,7 +44,7 @@ export namespace SkillClient {
       renderEntity: e => <span className={getSkillClass(e.state)}>{e.name}</span>,
       renderLite: e => SkillLiteModel.isInstance(e.model) ?
         <span className={getSkillClass(e.model.state)} title={e.model.state}>{e.model.name}</span> :
-        typeof e.model == "string" ? e.model : EngineMessage.EntityWithType0AndId1NotFound.niceToString(e.EntityType, e.id),
+        typeof e.model == "string" ? e.model : EngineMessage._01NotFound.niceToString(e.EntityType, e.id),
     }));
 
     Finder.addSettings({
