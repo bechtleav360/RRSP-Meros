@@ -5,45 +5,57 @@ namespace Meros.Career;
 
 
 [EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
-public class SkillGroupEntity : Entity
+public class SkillSubTopicEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
-    // public SkillGroupEntity? Parent { get; set; } // TODO: Enable again when needed
+    public Lite<SkillTopicEntity> Topic { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
-
-[AutoInit]
-public static class SkillGroupOperation
+public class SkillSubTopicLiteModel : ModelEntity
 {
-    public static readonly ExecuteSymbol<SkillGroupEntity> Save;
-    public static readonly DeleteSymbol<SkillGroupEntity> Delete;
+    public string Name { get; set; }
+
+    public Lite<SkillTopicEntity> Topic { get; set; }
+
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+
 }
 
+[AutoInit]
+public static class SkillSubTopicOperation
+{
+    public static readonly ExecuteSymbol<SkillSubTopicEntity> Save;
+    public static readonly DeleteSymbol<SkillSubTopicEntity> Delete;
+}
 
-[EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
-public class SkillAlternativesGroupEntity : Entity
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class SkillTopicEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+
+
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
-
 [AutoInit]
-public static class SkillAlternativesGroupOperation
+public static class SkillTopicOperation
 {
-    public static readonly ExecuteSymbol<SkillAlternativesGroupEntity> Save;
-    public static readonly DeleteSymbol<SkillAlternativesGroupEntity> Delete;
+    public static readonly ExecuteSymbol<SkillTopicEntity> Save;
+    public static readonly DeleteSymbol<SkillTopicEntity> Delete;
 }
+
 
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
@@ -51,8 +63,6 @@ public class SkillEntity : Entity, ICanBeOrdered
 {
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
-
-    public bool IsGeneral { get; set; }
 
     public int Order { get; set; }
 
@@ -62,9 +72,13 @@ public class SkillEntity : Entity, ICanBeOrdered
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
+    // Relative path of the source .md file under topics/ (e.g. "05_Foundational_Skills/1_Personal_Development/Initiative.md")
+    [StringLengthValidator(Max = 300)]
+    public string? FromFile { get; set; }
+
     public SkillState State { get; set; }
 
-    // public SkillGroupEntity? ParentSkillGroup { get; set; } // TODO: Enable again when needed
+    public Lite<SkillSubTopicEntity>? SubTopic { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<SkillLevelDescriptionEmbedded> LevelDescriptions { get; set; } = new MList<SkillLevelDescriptionEmbedded>();
@@ -73,7 +87,7 @@ public class SkillEntity : Entity, ICanBeOrdered
     {
         if (pi.Name == nameof(LevelDescriptions))
         {
-            return NoRepeatValidatorAttribute.ByKey(LevelDescriptions, a => new { a.Level, a.Practice });
+            return NoRepeatValidatorAttribute.ByKey(LevelDescriptions, a => a.Level);
         }
         return base.PropertyValidation(pi);
     }
@@ -102,7 +116,8 @@ public class SkillLevelDescriptionEmbedded : EmbeddedEntity
     [StringLengthValidator(MultiLine = true)]
     public string? Description { get; set; }
 
-    public Lite<PracticeEntity>? Practice { get; set; }
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Level.ToString());
 }
 
 [AutoInit]
@@ -112,6 +127,7 @@ public static class SkillOperation
     public static readonly ExecuteSymbol<SkillEntity> Accept;
     public static readonly ExecuteSymbol<SkillEntity> Reject;
     public static readonly ExecuteSymbol<SkillEntity> Rollback;
+    public static readonly DeleteSymbol<SkillEntity> DeleteWithConnections;
     public static readonly DeleteSymbol<SkillEntity> Delete;
 }
 
@@ -119,7 +135,7 @@ public class SkillLiteModel : ModelEntity
 {
     public string Name { get; set; }
 
-    public bool IsGeneral { get; set; }
+    public Lite<SkillSubTopicEntity>? SubTopic { get; set; }
 
     public int NumLevels { get; set; }
 
@@ -134,6 +150,8 @@ public class SkillMatrixModel : ModelEntity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
 
+    public Lite<CareerSkillGroupEntity>? SkillGroup { get; set; }
+
     public CareerPathMode CareerPathMode { get; set; }
 
     public Lite<UserEntity>? User { get; set; }
@@ -142,8 +160,6 @@ public class SkillMatrixModel : ModelEntity
 
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<SkillEntity>> Skills { get; set; } = new MList<Lite<SkillEntity>>();
-
-    public bool IncludeGeneralSkills { get; set; }
 }
 
 public enum CareerPathMode
