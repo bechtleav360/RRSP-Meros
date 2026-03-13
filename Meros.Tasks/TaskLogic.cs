@@ -737,12 +737,10 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
             }
         }.Register();
 
-
         new Execute(TaskOperation.Reject)
         {
             FromStates = { TaskState.InProgress, TaskState.Open },
             ToStates = { TaskState.Rejected },
-            CanExecute = e => e.Column!= null && e.Column.ArchiveTasksOlderThan == null ? null : TaskMessage.Column0ArchivesTasksAsDone.NiceToString(e.Column), 
             Execute = (t, _) =>
             {
                 var oldColumn = t.Column;
@@ -767,9 +765,9 @@ public class TaskGraph : Graph<TaskEntity, TaskState>
                 {
                     Task = t.ToLite(),
                     User = UserEntity.Current,
-                    From = oldColumn!.ToLite(),
+                    From = oldColumn?.ToLite(),
                     FromPosition = oldPosition,
-                    To = oldColumn!.ToLite(),
+                    To = oldColumn?.ToLite(),
                     ToPosition = oldPosition,
                     NotificationType = NotificationType.Discarded,
                 }.Save();
