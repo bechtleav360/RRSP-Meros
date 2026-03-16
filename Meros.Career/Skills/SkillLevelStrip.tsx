@@ -25,10 +25,6 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
     queryName: SkillEntity,
     filterOptions: [
       {
-        token: SkillEntity.token(a => a.isGeneral),
-        value: false
-      },
-      {
         token: SkillEntity.token(a => a.entity),
         operation: "IsNotIn",
         value: [...p.ctx.value.map(a => a.element.skill)]
@@ -89,7 +85,7 @@ export function SkillLevelStrip(p: { ctx: TypeContext<MList<SkillLevelEmbedded>>
         }
 
         return (<div className="d-flex gap-1 align-items-center">
-          <SkillLevelEdit skill={e.skill} level={e.level} mandatory practice={null} onChange={handleChange} readOnly={p.ctx.readOnly} />
+          <SkillLevelEdit skill={e.skill} level={e.level} mandatory onChange={handleChange} readOnly={p.ctx.readOnly} />
           <EntityLink lite={toLite(e.skill)} />
         </div>);
       }}
@@ -107,10 +103,6 @@ export function SkillLevelAgreementStrip(p: { ctx: TypeContext<MList<SkillLevelE
   var fo: FindOptions = {
     queryName: SkillEntity,
     filterOptions: [
-      {
-        token: SkillEntity.token(a => a.isGeneral),
-        value: false
-      },
       {
         token: SkillEntity.token(a => a.entity),
         operation: "IsNotIn",
@@ -246,7 +238,7 @@ export function SkillLevelUserStrip(p: {
       view={false}
       onRenderItem={e => {
         return (<div className="d-flex gap-1 align-items-center">
-          <SkillLevelTooltip skill={e.skill} level={e.level} practiceOrUser={practice ?? null} userLevel={levels?.get(e.skill.id) ?? undefined} iconNormal={p.iconNormal} /> :
+          <SkillLevelTooltip skill={e.skill} level={e.level} userLevel={levels?.get(e.skill.id) ?? undefined} iconNormal={p.iconNormal} /> :
           <UserSkillTick skill={e.skill} user={p.user} deps={p.deps!} onChange={p.onUserSkillChange!} />
           <EntityLink lite={toLite(e.skill)} />
         </div>)
@@ -268,10 +260,6 @@ export function SkillStrip(p: { ctx: TypeContext<MList<SkillEntity>>, user: Lite
   var fo: FindOptions = {
     queryName: SkillEntity,
     filterOptions: [
-      {
-        token: SkillEntity.token(a => a.isGeneral),
-        value: false
-      },
       {
         token: SkillEntity.token(a => a.entity),
         operation: "IsNotIn",

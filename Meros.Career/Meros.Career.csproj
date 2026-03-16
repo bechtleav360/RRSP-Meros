@@ -21,11 +21,6 @@
 	  <None Remove="WordTemplate\Aspose.Total.lic" />
 	</ItemGroup>
 
-
-	<ItemGroup>
-	  <TypeScriptCompile Remove="Skills\RadarChart.tsx" />
-	</ItemGroup>
-
 	<ItemGroup>
 		<EmbeddedResource Include="UserEvaluationFinishedEmail.html" />
 		<EmbeddedResource Include="UserEvaluationStartedEmail.html" />
@@ -33,18 +28,15 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Include="Skills\RadarChart.tsx" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<PackageReference Include="Aspose.Words" Version="23.8.0" />
 		<PackageReference Include="DocumentFormat.OpenXml" Version="3.4.1" />
-		<PackageReference Include="Microsoft.Graph" Version="5.100.0" />
+		<PackageReference Include="Microsoft.Graph" Version="5.103.0" />
 		<PackageReference Include="Microsoft.SqlServer.Types" Version="170.1000.7" />
 
 		<PackageReference Include="Signum.Analyzer" Version="3.2.0" />
 		<PackageReference Include="Signum.MSBuildTask" Version="10.0.0" />
 		<PackageReference Include="Signum.TSGenerator" Version="10.0.3" />
+		<PackageReference Include="SkiaSharp" Version="2.88.9" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -57,6 +49,7 @@
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Mailing\Signum.Mailing.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Processes\Signum.Processes.csproj" />
 		<ProjectReference Include="..\..\Framework\Extensions\Signum.Scheduler\Signum.Scheduler.csproj" />
+		<ProjectReference Include="..\..\Framework\Extensions\Signum.Word\Signum.Word.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum.Utilities\Signum.Utilities.csproj" />
 		<ProjectReference Include="..\..\Framework\Signum\Signum.csproj" />
 	</ItemGroup>

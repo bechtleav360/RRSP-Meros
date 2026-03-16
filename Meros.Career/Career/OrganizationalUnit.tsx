@@ -39,10 +39,6 @@ export default function OrganizationalUnit(p: { ctx: TypeContext<OrganizationalU
           value: ctx.value,
         }],
         orderOptions: [{
-          token: CareerPathEntity.token(a => a.relatedToPractice?.entity?.order),
-          orderType: "Ascending"
-        },
-          {
             token: CareerPathEntity.token(a => a.entity.order),
             orderType: "Ascending"
           }]

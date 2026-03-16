@@ -21,6 +21,7 @@ public class UserCareerMixin : MixinEntity
 
     public Lite<OrganizationalUnitEntity>? OrganizationalUnit { get; set; }
     public Lite<PracticeEntity>? Practice { get; set; }
+    public Lite<ContractEntity>? Contract { get; set; }
 
 
     [PreserveOrder, NoRepeatValidator]
@@ -38,7 +39,8 @@ public class UserCareerMixin : MixinEntity
 public class CareerPathEmbedded : EmbeddedEntity
 {
     public Lite<CareerPathEntity> CareerPath { get; set; }
-    public Lite<CareerPathStepEntity>? Step { get; set; }
+    public Lite<CareerSkillGroupEntity>? SkillGroup { get; set; }
+    public int? Step { get; set; }
 }
 
 public enum CandidateFor
@@ -134,3 +136,21 @@ public class UserEvaluationCompletedEmailModel : EmailModel<UserEntity>
     }
 }
 
+[EntityKind(EntityKind.String, EntityData.Master)]
+public class ContractEntity : Entity
+{
+    [UniqueIndex]
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
+[AutoInit]
+public static class ContractOperation
+{
+    public static readonly ExecuteSymbol<ContractEntity> Save;
+    public static readonly DeleteSymbol<ContractEntity> Delete;
+}

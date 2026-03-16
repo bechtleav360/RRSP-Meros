@@ -11,7 +11,7 @@ import { SimpleHtmlEditor } from './SalaryRange';
 import { is } from '@framework/Signum.Entities';
 
 
-export default function RoleAssignment(p: { ctx: TypeContext<RoleAssignmentEntity> }): React.JSX.Element {
+export default function RoleAssignment(p: { ctx: TypeContext<RoleAssignmentEntity>, readonlyFields : boolean }): React.JSX.Element {
   const ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
   const isOld = !ctx.value.isNew;
   const isTalent = RoleAssignmentEntity.typeInfo().minTypeAllowed != "Write";
@@ -40,10 +40,10 @@ export default function RoleAssignment(p: { ctx: TypeContext<RoleAssignmentEntit
 
       <div className="row">
         <div className="col-sm-6">
-          <AutoLine ctx={ctx.subCtx(a => a.role)} readOnly={isOld} onChange={recalculateScope} />
-          <AutoLine ctx={ctx.subCtx(a => a.user)} readOnly={isOld} onChange={recalculateScope} />
-          <AutoLine ctx={ctx.subCtx(a => a.creationDate)} readOnly={isOld} />
-          <AutoLine ctx={ctx.subCtx(a => a.scope)} readOnly={isOld} />
+          <AutoLine ctx={ctx.subCtx(a => a.role)} readOnly={isOld || p.readonlyFields} onChange={recalculateScope} />
+          <AutoLine ctx={ctx.subCtx(a => a.user)} readOnly={isOld || p.readonlyFields} onChange={recalculateScope} />
+          <AutoLine ctx={ctx.subCtx(a => a.creationDate)} readOnly={isOld || p.readonlyFields} />
+          <AutoLine ctx={ctx.subCtx(a => a.scope)} readOnly={isOld || p.readonlyFields} />
         </div>
         <div className="col-sm-6">
           <AutoLine ctx={ctx.subCtx(a => a.status)} readOnly={isTalent} onChange={forceUpdate} />

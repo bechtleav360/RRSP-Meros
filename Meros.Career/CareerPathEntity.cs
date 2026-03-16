@@ -1,14 +1,11 @@
-
-
 using DocumentFormat.OpenXml.Wordprocessing;
-using Signum.Utilities;
 
 namespace Meros.Career;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
-public class CareerPathStepEntity : Entity
+public class CareerSkillGroupStepEntity : Entity
 {
-    public Lite<CareerPathEntity> CareerPath { get; set; }
+    public Lite<CareerSkillGroupEntity> SkillGroup { get; set; }
 
     [NumberIsValidator(ComparisonType.GreaterThanOrEqualTo, 1)]
     public int Step { get; set; }
@@ -17,25 +14,25 @@ public class CareerPathStepEntity : Entity
     public MList<SkillLevelEmbedded> SkillLevels { get; set; } = new MList<SkillLevelEmbedded>();
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (Step {Step})");
+    public override string ToString() => As.Expression(() => $"{SkillGroup} (Step {Step})");
 }
 
 
-public class CareerPathStepLiteModel : ModelEntity
+public class CareerSkillGroupStepModel : ModelEntity
 {
-    public Lite<CareerPathEntity> CareerPath { get; set; }
+    public Lite<CareerSkillGroupEntity> SkillGroup { get; set; }
 
     public int Step { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{CareerPath} (Step {Step})");
+    public override string ToString() => As.Expression(() => $"{SkillGroup} (Step {Step})");
 }
 
     [AutoInit]
-public static class CareerPathStepOperation
+public static class CareerSkillGroupStepOperation
 {
-    public static readonly ExecuteSymbol<CareerPathStepEntity> Save;
-    public static readonly DeleteSymbol<CareerPathStepEntity> Delete;
+    public static readonly ExecuteSymbol<CareerSkillGroupStepEntity> Save;
+    public static readonly DeleteSymbol<CareerSkillGroupStepEntity> Delete;
 }
 
 public class SkillLevelEmbedded : EmbeddedEntity, IEquatable<SkillLevelEmbedded>
@@ -103,47 +100,40 @@ public class CareerPathEntity : Entity
 
     public Lite<OrganizationalUnitEntity> OrganizationalUnit { get; set; }
 
-    public Lite<PracticeEntity>? RelatedToPractice { get; set; }
-
-    [PreserveOrder]
-    public MList<SkillWithGroupEmbedded> SpecificSkills { get; set; } = new MList<SkillWithGroupEmbedded>();
-
-    protected override string? PropertyValidation(PropertyInfo pi)
-    {
-        if(pi.Name == nameof(SpecificSkills))
-        {
-            var res = NoRepeatValidatorAttribute.ByKey(SpecificSkills, a => a.Skill);
-
-            if (res != null)
-                return res;
-
-            res = SpecificSkills
-                .Where(a => a.AlternativeGroup != null)
-                .GroupBy(a => a.AlternativeGroup)
-                .Where(gr => gr.Select(a => a.Group).Distinct().Count() > 1)
-                .ToString(gr => $"{gr.Key} is duplicated in {gr.Select(a => a.Group).Distinct().CommaAnd()}", ", ");
-
-            if (res.HasText())
-                return res;
-
-            return null;
-        }
-
-        return base.PropertyValidation(pi);
-    }
+    [Ignore, QueryableProperty, PreserveOrder]
+    public MList<CareerSkillGroupEntity> SkillGroups { get; set; } = new MList<CareerSkillGroupEntity>();
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
-public class SkillWithGroupEmbedded : EmbeddedEntity
+public enum CareerSkillGroupType 
 {
-    public Lite<SkillEntity> Skill { get; set; }
-
-    public Lite<SkillGroupEntity> Group { get; set; }
-    
-    public Lite<SkillAlternativesGroupEntity>? AlternativeGroup { get; set; }
+    General,
+    Career,
+    Specialization,
 }
+
+[EntityKind(EntityKind.Part, EntityData.Master)]
+public class CareerSkillGroupEntity : Entity, ICanBeOrdered
+{
+    [NotNullValidator(Disabled = true)]
+    public Lite<CareerPathEntity> CareerPath { get; set; }
+
+    [StringLengthValidator(Max = 100)]
+    public string Name { get; set; }
+
+    public CareerSkillGroupType Type { get; set; }
+
+    [NoRepeatValidator, PreserveOrder]
+    public MList<Lite<SkillEntity>> Skills { get; set; } = new();
+
+    public int Order { get; set; }
+
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Name);
+}
+
 
 [AutoInit]
 public static class CareerPathOperation
@@ -151,6 +141,7 @@ public static class CareerPathOperation
     public static readonly ExecuteSymbol<CareerPathEntity> Save;
     public static readonly DeleteSymbol<CareerPathEntity> Delete;
 }
+
 
 [EntityKind(EntityKind.Main, EntityData.Master, IsLowPopulation = true)]
 public class SalaryRangeEntity : Entity
@@ -162,7 +153,7 @@ public class SalaryRangeEntity : Entity
     public decimal MaxSalary { get; set; }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"Range {Id} ({MinSalary}€ - {MaxSalary}€)");
+    public override string ToString() => As.Expression(() => IsNew ? this.BaseToString() : $"Range {Id} ({MinSalary}€ - {MaxSalary}€)");
 }
 
 [AutoInit]
@@ -180,6 +171,9 @@ public enum PositionMessage
     [Description("WARNING!: This position is referenced by {0} users")]
     WarningThisPositionIsReferencedBy0Users,
 
-    ThePositionIsNotUsed
+    ThePositionIsNotUsed,
+
+    [Description("Skill {0} is duplicated in {1}")]
+    Skill0IsDuplicatedIn1,
 }
 
