@@ -253,9 +253,7 @@ export namespace StatusReportClient {
   }
 
   export namespace Options {
-    export let Goals: undefined | ((ctx: TypeContext<StatusReportEntity>) => React.ReactElement);
     export let RiskLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
-    export let NextActivitiesLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
     export let Financial: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
   }
 }

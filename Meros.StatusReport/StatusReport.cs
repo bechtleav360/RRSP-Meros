@@ -174,12 +174,20 @@ public class RiskOrIssueEmbedded : EmbeddedEntity
     [StringLengthValidator(Min=3, Max = 150), XmlStringValidator]
     public string MitigationMeasure { get; set; }
 
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal? Probability { get; set; }
+
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal? Impact { get; set; }
+
     public RiskOrIssueEmbedded Clone() =>
        new RiskOrIssueEmbedded
        {
            Type = Type,
            RiskOrIssue = RiskOrIssue,
-           MitigationMeasure = MitigationMeasure
+           MitigationMeasure = MitigationMeasure,
+           Probability = Probability,
+           Impact = Impact
        };
 }
 
@@ -348,7 +356,7 @@ public enum StatusReportMessage
     Next,
     Previous,
     ReportDate,
-    ImportFromProjectRisks,
+    ImportFromRisks,
     ImportFromMilestones,
     ImportFromProtocolPoints,
     ThereIsNotAnyProjectStatusReportForThisProject,

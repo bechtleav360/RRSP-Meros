@@ -119,6 +119,8 @@ export interface RiskOrIssueEmbedded extends Entities.EmbeddedEntity {
   type: RiskOrIssueType;
   riskOrIssue: string;
   mitigationMeasure: string;
+  probability: number | null;
+  impact: number | null;
 }
 
 export const RiskOrIssueType: EnumType<RiskOrIssueType> = new EnumType<RiskOrIssueType>("RiskOrIssueType");
@@ -189,7 +191,7 @@ export namespace StatusReportMessage {
   export const Next: MessageKey = new MessageKey("StatusReportMessage", "Next");
   export const Previous: MessageKey = new MessageKey("StatusReportMessage", "Previous");
   export const ReportDate: MessageKey = new MessageKey("StatusReportMessage", "ReportDate");
-  export const ImportFromProjectRisks: MessageKey = new MessageKey("StatusReportMessage", "ImportFromProjectRisks");
+  export const ImportFromRisks: MessageKey = new MessageKey("StatusReportMessage", "ImportFromRisks");
   export const ImportFromMilestones: MessageKey = new MessageKey("StatusReportMessage", "ImportFromMilestones");
   export const ImportFromProtocolPoints: MessageKey = new MessageKey("StatusReportMessage", "ImportFromProtocolPoints");
   export const ThereIsNotAnyProjectStatusReportForThisProject: MessageKey = new MessageKey("StatusReportMessage", "ThereIsNotAnyProjectStatusReportForThisProject");
