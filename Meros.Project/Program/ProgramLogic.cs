@@ -1,7 +1,9 @@
 using Meros.Project.Portfolio;
 using Signum.Authorization;
+using Signum.Authorization.Rules;
 using Signum.Dashboard;
 using System.Collections.Frozen;
+using Signum.Alerts;
 
 namespace Meros.Project.Program;
 
@@ -75,6 +77,24 @@ public class ProgramGraph : Graph<ProgramEntity, DomainState>
                 if (e.IsNew)
                     e.State = DomainState.Active;
             },
+        }.Register();
+
+        new Execute(ProgramOperation.DetachFromParent)
+        {
+            FromStates = { DomainState.Active },
+            ToStates = { DomainState.Active },
+            Execute = (p, _) => 
+            {
+                p.Portfolio!.AssertAllowed(TypeAllowedBasic.Write, inUserInterface: true, null!);
+
+                using (AuthLogic.Disable())
+                {
+                    p.Portfolio = null;
+
+                    if (p.Manager != null)
+                        p.CreateAlert(DomainAlert.YourDomainWasRemovedFromParentDomain, recipient: p.Manager, groupTarget: p.ToLite());
+                }
+            }
         }.Register();
 
         new Execute(ProgramOperation.Archive)

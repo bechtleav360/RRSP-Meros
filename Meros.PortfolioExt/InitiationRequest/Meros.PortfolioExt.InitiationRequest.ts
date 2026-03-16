@@ -79,6 +79,10 @@ export namespace InitiationMessage {
   export const PleaseSelectTheParentDomainToRevealTheCustomProperties: MessageKey = new MessageKey("InitiationMessage", "PleaseSelectTheParentDomainToRevealTheCustomProperties");
   export const IsThereAnyInformationYouWouldLikeToShareWithTheRequester: MessageKey = new MessageKey("InitiationMessage", "IsThereAnyInformationYouWouldLikeToShareWithTheRequester");
   export const _0TitleLabel: MessageKey = new MessageKey("InitiationMessage", "_0TitleLabel");
+  export const _0Composition: MessageKey = new MessageKey("InitiationMessage", "_0Composition");
+  export const DetachFrom0: MessageKey = new MessageKey("InitiationMessage", "DetachFrom0");
+  export const ApprovedInitiationRequest: MessageKey = new MessageKey("InitiationMessage", "ApprovedInitiationRequest");
+  export const YouAreAboutToRemove01FromThis2DoYouWantToContinue: MessageKey = new MessageKey("InitiationMessage", "YouAreAboutToRemove01FromThis2DoYouWantToContinue");
 }
 
 export const InitiationRequestCustomPropertyEmbedded: Type<InitiationRequestCustomPropertyEmbedded> = new Type<InitiationRequestCustomPropertyEmbedded>("InitiationRequestCustomPropertyEmbedded");
@@ -103,6 +107,7 @@ export interface InitiationRequestEntity extends Entities.Entity {
   organizationUnit: string | null;
   owner: string | null;
   dateOfRequest: string /*DateOnly*/ | null;
+  approvedOn: string /*DateTime*/ | null;
   solutionProvider: string | null;
   approvingAuthority: string | null;
   estimatedEffort: number | null;
@@ -203,6 +208,13 @@ export type InitiationRequestState =
   "Suspended" |
   "Approved" |
   "Declined";
+
+export const InitRequestLiteModel: Type<InitRequestLiteModel> = new Type<InitRequestLiteModel>("InitRequestLiteModel");
+export interface InitRequestLiteModel extends Entities.ModelEntity {
+  Type: "InitRequestLiteModel";
+  title: string;
+  approvedOn: string /*DateTime*/ | null;
+}
 
 export const InitRequestPropertyOptionEmbedded: Type<InitRequestPropertyOptionEmbedded> = new Type<InitRequestPropertyOptionEmbedded>("InitRequestPropertyOptionEmbedded");
 export interface InitRequestPropertyOptionEmbedded extends Entities.EmbeddedEntity {

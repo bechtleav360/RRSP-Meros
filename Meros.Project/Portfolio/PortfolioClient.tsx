@@ -13,7 +13,7 @@ import { reloadTypesInDomains,
   typeAllowedInDomain } from '@framework/Reflection'
 import { Constructor } from '@framework/Constructor'
   import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
-import { PortfolioEntity, PortfolioOperation, PortfolioQuery } from './Meros.Project.Portfolio'
+import { PortfolioEntity, PortfolioOperation, PortfolioQuery, ProjectParentOperation } from './Meros.Project.Portfolio'
 import { ajaxGet } from '../../../Framework/Signum/React/Services'
 import { DashboardEntity } from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
 import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent'
@@ -61,6 +61,10 @@ export namespace PortfolioClient {
     }));
 
     Operations.addSettings(new EntityOperationSettings(PortfolioOperation.Delete, {
+      isVisible: e => false,
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(ProjectParentOperation.DetachFromParent, {
       isVisible: e => false,
     }));
 

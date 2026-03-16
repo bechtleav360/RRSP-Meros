@@ -44,6 +44,20 @@ public static class FinancialsLogic
     public static decimal TotalAvailable(this IDomainEntity d) =>
         As.Expression(() => d.TotalRevenues() - d.TotalExpenditures());
 
+    public class FinancialInfoDTO
+    {
+        public decimal TotalRevenue;
+        public decimal TotalExpenditure;
+    }
+
+    [AutoExpressionField]
+    public static FinancialInfoDTO FinancialInfo(this IDomainEntity entity) => 
+        As.Expression(() => new FinancialInfoDTO
+        {
+            TotalRevenue = entity.TotalRevenues(),
+            TotalExpenditure = entity.TotalExpenditures()
+        });
+
     public static void Start(SchemaBuilder sb)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
@@ -114,7 +128,6 @@ public static class FinancialsLogic
                 e.Name
             });
 
-
         sb.Include<ContractualPartnerEntity>()
             .WithSave(ContractualPartnerOperation.Save)
             .WithDelete(ContractualPartnerOperation.Delete)
@@ -128,9 +141,12 @@ public static class FinancialsLogic
 
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Revenues());
         QueryLogic.Expressions.Register((IDomainEntity d) => d.Expenditures());
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.TotalRevenues(), FinancialMessage.TotalRevenue).Do(p => p.ForceUnit = "€");
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.TotalExpenditures(), FinancialMessage.TotalExpenditure).Do(p => p.ForceUnit = "€");
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.TotalAvailable(), FinancialMessage.TotalAvailable).Do(p => p.ForceUnit = "€");
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.TotalRevenues(), FinancialMessage.TotalRevenue).Do(p => { p.ForceUnit = "€"; p.ForceFormat = "K1"; } );
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.TotalExpenditures(), FinancialMessage.TotalExpenditure).Do(p => { p.ForceUnit = "€"; p.ForceFormat = "K1"; });
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.TotalAvailable(), FinancialMessage.TotalAvailable).Do(p => { p.ForceUnit = "€"; p.ForceFormat = "K1"; });
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.FinancialInfo());
+
+        QueryUtils.RegisterOrderAdapter((FinancialInfoDTO fi) => fi.TotalRevenue == 0 ? -1 : (decimal)fi.TotalExpenditure / fi.TotalRevenue + fi.TotalRevenue * 0.0001m);
 
         sb.Schema.EntityEvents<StatusReportEntity>().Saving += StatusReport_Saving;
 
