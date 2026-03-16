@@ -16,6 +16,7 @@ import { IDomainEntity, ProjectMessage } from '../../Meros.Project/Meros.Project
 import { RiskClient } from '../RiskClient';
 import { ProtocolPointEntity } from '../../Meros.Protocol/Meros.Protocol';
 import { Constructor } from '@framework/Constructor';
+import { typeAllowedInDomain } from '@framework/Reflection';
 
 export default function RiskManagementPage(): React.JSX.Element {
   const url = useParams() as { domainKey: string };
@@ -57,7 +58,7 @@ export default function RiskManagementPage(): React.JSX.Element {
         <h4>{RiskMessage.RiskRegister.niceToString()}</h4>
         <SearchControl
           hideFullScreenButton
-          create={Navigator.isCreable(RiskEntity)}
+          create={typeAllowedInDomain(RiskEntity, domain, true)}
           onCreate={sc => Constructor.construct(RiskEntity, { domain: domain }).then(r => r && Navigator.view(r))}
           findOptions={{
             queryName: RiskEntity,
