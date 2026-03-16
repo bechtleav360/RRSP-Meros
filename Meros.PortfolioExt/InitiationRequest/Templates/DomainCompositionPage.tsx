@@ -71,6 +71,7 @@ export default function DomainCompositionPage(): React.JSX.Element | string {
       />}
 
       <SearchControl
+        
         showTitle='h4'
         create={false}
         findOptions={{

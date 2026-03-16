@@ -48,6 +48,12 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Title" Description="Titel" />
   </Type>
+  <Type Name="DomainAlert">
+    <Member Name="YourDomainWasRemovedFromParentDomain" Description="Ihre Domain wurde aus der übergeordneten Domain entfernt" />
+  </Type>
+  <Type Name="DomainAlertMessage">
+    <Member Name="YourDomainWasRemovedFromParentDomain" Description="Ihre Domain [Ziel] wurde aus der übergeordneten Domain entfernt" />
+  </Type>
   <Type Name="DomainCondition">
     <Member Name="ByChildrenDomain" Description="Nach untergeordneter Domäne" />
     <Member Name="ByParentDomain" Description="Nach übergeordneter Domäne" />
@@ -444,6 +450,7 @@
     <Member Name="Archive" Description="Archiv" />
     <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="DetachFromParent" Description="Von der übergeordneten Domäne trennen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -644,6 +651,9 @@
     <Member Name="DeleteWithAlternative" Description="Löschen mit Alternative" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="ProjectParentOperation">
+    <Member Name="DetachFromParent" Description="Von der übergeordneten Domäne trennen" />
   </Type>
   <Type Name="ProjectPermission">
     <Member Name="AddNewUserToProjects" Description="Neue Benutzer zu Projekten hinzufügen" />
