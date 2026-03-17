@@ -533,15 +533,30 @@ public class ProjectWorkPackageGraph : Graph<ProjectWorkPackageEntity>
                 else
                 {
                     var sibling = model.Sibling.Retrieve();
-                    var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-                    var previousRoute = Database.Query<ProjectWorkPackageEntity>().Where(w => w.ProjectPlan.Is(sibling.ProjectPlan) && w.Parent.Is(sibling.Parent) &&
-                        (bool)(w.Route < sibling.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
-                    var nextRoute = Database.Query<ProjectWorkPackageEntity>().Where(w => w.ProjectPlan.Is(sibling.ProjectPlan) && w.Parent.Is(sibling.Parent) &&
-                        (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
+                    
+                    if (model.MoveTo == PSCMoveTo.Child)
+                    {
+                        // Move as child of the sibling node
+                        var parentRoute = sibling.Route;
+                        var lastChild = WorkPackageLogic.LastChild(parentRoute, e.ProjectPlan);
+                        
+                        e.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
+                        e.SetReadonly(w => w.RouteId, e.Route.ToString().RemoveStart(1).Replace("/", "."));
+                        e.Parent = model.Sibling;
+                    }
+                    else
+                    {
+                        // Move as sibling (Before or After)
+                        var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+                        var previousRoute = Database.Query<ProjectWorkPackageEntity>().Where(w => w.ProjectPlan.Is(sibling.ProjectPlan) && w.Parent.Is(sibling.Parent) &&
+                            (bool)(w.Route < sibling.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
+                        var nextRoute = Database.Query<ProjectWorkPackageEntity>().Where(w => w.ProjectPlan.Is(sibling.ProjectPlan) && w.Parent.Is(sibling.Parent) &&
+                            (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
 
-                    e.Route = model.MoveTo == PSCMoveTo.After ? parentRoute.GetDescendant(sibling.Route, nextRoute) : parentRoute.GetDescendant(previousRoute, sibling.Route);
-                    e.SetReadonly(w => w.RouteId, e.Route.ToString().RemoveStart(1).Replace("/", "."));
-                    e.Parent = sibling.Parent;
+                        e.Route = model.MoveTo == PSCMoveTo.After ? parentRoute.GetDescendant(sibling.Route, nextRoute) : parentRoute.GetDescendant(previousRoute, sibling.Route);
+                        e.SetReadonly(w => w.RouteId, e.Route.ToString().RemoveStart(1).Replace("/", "."));
+                        e.Parent = sibling.Parent;
+                    }
                 }
                 e.Save();
 

@@ -127,15 +127,30 @@ public static class PSCLogic
         else
         {
             var sibling = model.Sibling.Retrieve();
-            var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-            var previousRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
-                (bool)(w.Route < sibling.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
-            var nextRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
-                (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
+            
+            if (model.MoveTo == PSCMoveTo.Child)
+            {
+                // Move as child of the sibling node
+                var parentRoute = sibling.Route;
+                var lastChild = LastChild<T>(parentRoute, sibling.Domain);
+                
+                node.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
+                node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
+                node.SetReadonly(w => w.Parent, model.Sibling);
+            }
+            else
+            {
+                // Move as sibling (Before or After)
+                var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+                var previousRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
+                    (bool)(w.Route < sibling.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
+                var nextRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
+                    (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
 
-            node.Route = model.MoveTo == PSCMoveTo.After ? parentRoute.GetDescendant(sibling.Route, nextRoute) : parentRoute.GetDescendant(previousRoute, sibling.Route);
-            node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
-            node.SetReadonly(w => w.Parent, sibling.Parent);
+                node.Route = model.MoveTo == PSCMoveTo.After ? parentRoute.GetDescendant(sibling.Route, nextRoute) : parentRoute.GetDescendant(previousRoute, sibling.Route);
+                node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
+                node.SetReadonly(w => w.Parent, sibling.Parent);
+            }
         }
         node.Save();
 
