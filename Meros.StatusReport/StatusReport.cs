@@ -380,7 +380,8 @@ public enum StatusReportMessage
     Budget,
     UpdateOverallProgress,
     ExportToExcel,
-    Comment
+    Comment,
+    StatusReportFileAlreadyIsAttached
 }
 
 [AutoInit]

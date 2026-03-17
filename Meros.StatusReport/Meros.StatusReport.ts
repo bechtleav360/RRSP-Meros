@@ -213,6 +213,7 @@ export namespace StatusReportMessage {
   export const UpdateOverallProgress: MessageKey = new MessageKey("StatusReportMessage", "UpdateOverallProgress");
   export const ExportToExcel: MessageKey = new MessageKey("StatusReportMessage", "ExportToExcel");
   export const Comment: MessageKey = new MessageKey("StatusReportMessage", "Comment");
+  export const StatusReportFileAlreadyIsAttached: MessageKey = new MessageKey("StatusReportMessage", "StatusReportFileAlreadyIsAttached");
 }
 
 export namespace StatusReportOperation {
