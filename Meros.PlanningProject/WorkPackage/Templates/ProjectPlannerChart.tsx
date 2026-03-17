@@ -340,7 +340,7 @@ export function ProjectPlannerChart(p: {
           ((p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && (!wp.startDate || !wp.endDate)) ||
           (p.model.selectedView == 'Effort' && wpInfo == null))
           return (
-            <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
+            <g key={"wp" + (wp.id ?? 'new')} transform={translate(0, wpStartY)} className="animated-rect">
               <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} strokeWidth={1} stroke={PLAN_LINE_COLOR} />
             </g>
           );
@@ -390,7 +390,7 @@ export function ProjectPlannerChart(p: {
         let prevIsMilestone = prevWP?.startDate && prevWP?.endDate && prevWP.startDate == prevWP.endDate;
         let baselineColor = p.projectPlan?.baselineColor ?? PLAN_PREVIOUS;
         return (
-          <g key={"wp" + (wp.id ?? wp.temporalId)} transform={translate(0, wpStartY)} className="animated-rect">
+          <g key={"wp" + (wp.id ?? 'new')} transform={translate(0, wpStartY)} className="animated-rect">
             {rowBG && <rect className="animated-rect" transform={translate(0, 0)} width={divWidth} height={rowHeight} strokeWidth="0" fill={rowBG} />}
             {(p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && wpInfo && <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>}
             <line x1={0} y1={rowHeight} x2={divWidth} y2={rowHeight} stroke={PLAN_LINE_COLOR} />

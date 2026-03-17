@@ -83,11 +83,10 @@ export default function InitiationRequest(p: { ctx: TypeContext<InitiationReques
     }
   }, [properties])
 
-
   useEffect(() => {
     if (p.ctx.value.isNew)
       setCurrentStep(1);
-  }, [p.ctx.value.temporalId]);
+  }, [p.ctx.value]);
 
   function getDomainInfo(lite: Lite<IDomainEntity> | null) {
     if (!lite) return { level: ProjectEntity.typeName, translation: ProjectEntity.niceName() }; // Fallback to Project

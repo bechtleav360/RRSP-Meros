@@ -472,7 +472,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   React.useEffect(() => {
     if (newNode && focused && focused.id == null)
       setFocused(toLite(newNode, true));
-  }, [newNode?.temporalId]);
+  }, [newNode]);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const hubKey = `ProjectPlan${params.projectPlanId}`;
@@ -785,7 +785,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
           </div>
           {nodes?.filter(n => n.node.parent == null || expandedNodes.contains(Number(n.node.parent.id))).map((g, index) =>
             <ProjectPlannerRow
-              key={g.node.id ?? g.node.temporalId}
+              key={g.node.id ?? 'new'}
               wpTreeHandle={{
                 draggedOver,
                 draggedNode,
