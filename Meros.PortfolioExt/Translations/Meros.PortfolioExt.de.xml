@@ -109,9 +109,11 @@
   </Type>
   <Type Name="InitiationMessage">
     <Member Name="_0Basics" Description="Grundlagen des {0}" />
+    <Member Name="_0Composition" Description="{0} Zusammensetzung" />
     <Member Name="_0OwnerPlaceholder" Description="Die Organisation, die das {0} finanziert und der Hauptnutzenträger der Ergebnisse des {0} ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des {0}, die {0}eignerin bzw. den {0}eigner (PO)." />
     <Member Name="_0TitleLabel" Description="{0}titel" />
     <Member Name="_0TitlePlaceholder" Description="Vorschlag für einen Titel des {0}" />
+    <Member Name="ApprovedInitiationRequest" Description="Genehmigter Initiationsantrag" />
     <Member Name="ApprovingAuthorityPlaceholder" Description="Der zuständige Entscheidungsträger, wie durch die Führungsstruktur vorgegeben." />
     <Member Name="AssumptionsPlaceholder" Description="In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;" />
     <Member Name="Back" Description="Zurück" />
@@ -129,6 +131,7 @@
     <Member Name="DefineTheFinancialAndHumanResourcesForThe0" Description="Definieren Sie die finanziellen und personellen Ressourcen für das {0}." />
     <Member Name="DeliveryDate" Description="Liefertermin" />
     <Member Name="DescribeThe0SpecificContextAndFrameworkConditions" Description="Beschreiben Sie den {0}spezifischen Kontext und die Rahmenbedingungen." />
+    <Member Name="DetachFrom0" Description="Vom {0} trennen" />
     <Member Name="Effort" Description="Aufwand" />
     <Member Name="EnterTheBasic0InformationAccordingToThePMFlexMethodology" Description="Geben Sie die grundlegenden {0} Informationen gemäß der PMFlex-Methodik ein." />
     <Member Name="EstimatedEffortPlaceholder" Description="Grobe Schätzungen in Personentagen. Falls bekannt, sollten alle anderen Kosten angegeben werden." />
@@ -161,12 +164,14 @@
     <Member Name="TheParent01DefinesNoCustomProperties_G" Description="[m:Der|f:Die|n:Das] übergeordnete {0} {1} definiert keine benutzerdefinierten Eigenschaften." />
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
+    <Member Name="YouAreAboutToRemove01FromThis2DoYouWantToContinue" Description="Sie sind in Begriff {0} {1} aus diesem {2} zu entfernen. Wollen Sie fortfahren?" />
   </Type>
   <Type Name="InitiationRequestCustomPropertyEmbedded" Description="Benutzerdefinierte Eigenschaft der Initiierungsanforderung">
     <Member Name="Property" Description="Eigenschaft" />
     <Member Name="Value" Description="Wert" />
   </Type>
   <Type Name="InitiationRequestEntity" Description="Initiierungsantrag" PluralDescription="Initiierungsanträge" Gender="m">
+    <Member Name="ApprovedOn" Description="Genehmigt am" />
     <Member Name="ApprovingAuthority" Description="Genehmigungsbehörde" />
     <Member Name="Assumptions" Description="Annahmen" />
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
@@ -267,6 +272,10 @@
     <Member Name="InEvaluation" Description="In der Bewertung" />
     <Member Name="Requested" Description="Angefordert" />
     <Member Name="Suspended" Description="Ausgesetzt" />
+  </Type>
+  <Type Name="InitRequestLiteModel" Description="Init Request Lite">
+    <Member Name="ApprovedOn" Description="Genehmigt am" />
+    <Member Name="Title" Description="Titel" />
   </Type>
   <Type Name="InitRequestPropertyOptionEmbedded" Description="Initiierungsantrag-Eigenschaftsoption">
     <Member Name="DisplayName" Description="Anzeigename" />

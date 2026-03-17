@@ -1,11 +1,10 @@
 import * as React from "react";
 import { RouteObject } from 'react-router';
 import {
-  CareerPathEntity, CareerPathStepEntity, CertificateEntity, CertificateOperation,
-  ExperienceEntity,
-  SkillEntity, SkillLiteModel, SkillOperation, SkillPermission, SkillState,
-  TrainingEntity, TrainingOperation,
-  UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity
+  CareerPathEntity, CareerSkillGroupEntity, CareerSkillGroupType, CertificateEntity, CertificateOperation, ExperienceEntity,
+  SkillEntity, SkillLiteModel, SkillOperation, SkillPermission, SkillState, TrainingEntity, TrainingOperation,
+  UserCareerMixin, UserCertificateEntity, UserSkillEntity, UserSkillEvaluationOperation, UserTrainingEntity,
+  CareerSkillGroupStepEntity
 } from './Meros.Career';
 import { Navigator, EntitySettings } from '@framework/Navigator';
 import { ImportComponent } from '@framework/ImportComponent';
@@ -18,8 +17,9 @@ import { PropertyRoute, TypeContext } from "@framework/Lines";
 import { ServiceError, ajaxPost } from "@framework/Services";
 import MessageModal from "@framework/Modals/MessageModal";
 import { useVersion } from "@framework/Hooks";
-import { classes } from "@framework/Globals";
-import { SearchValue, SearchValueController } from "@framework/Search";
+import { classes,softCast } from "@framework/Globals";
+import { FilterGroupOption,
+SearchValue, SearchValueController } from "@framework/Search";
 import { Constructor } from "@framework/Constructor";
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -44,7 +44,7 @@ export namespace SkillClient {
       renderEntity: e => <span className={getSkillClass(e.state)}>{e.name}</span>,
       renderLite: e => SkillLiteModel.isInstance(e.model) ?
         <span className={getSkillClass(e.model.state)} title={e.model.state}>{e.model.name}</span> :
-        typeof e.model == "string" ? e.model : EngineMessage.EntityWithType0AndId1NotFound.niceToString(e.EntityType, e.id),
+        typeof e.model == "string" ? e.model : EngineMessage._01NotFound.niceToString(e.EntityType, e.id),
     }));
 
     Finder.addSettings({
@@ -54,40 +54,6 @@ export namespace SkillClient {
         return state && { className: getSkillClass(state) };
       }
     })
-
-    Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
-      if (ctx.findOptions.queryKey != SkillEntity.typeName ||
-        !isPermissionAuthorized(SkillPermission.ManageSkills))
-        return undefined;
-
-      return {
-        button: (
-          <button
-            className="sf-query-button btn btn-warning"
-            type="button"
-            onClick={() => handleRejectSelectedSkillsFromButtonBar(ctx)}>
-            <FontAwesomeIcon icon="ban" /> Reject All Selected Skills
-          </button>
-        )
-      };
-    });
-
-    Finder.ButtonBarQuery.onButtonBarElements.push(ctx => {
-      if (ctx.findOptions.queryKey != SkillEntity.typeName ||
-        !isPermissionAuthorized(SkillPermission.ManageSkills))
-        return undefined;
-
-      return {
-        button: (
-          <button
-            className="sf-query-button btn btn-danger"
-            type="button"
-            onClick={() => handleDeleteAllRejectedSkillsFromButtonBar(ctx)}>
-            <FontAwesomeIcon icon="trash" /> Delete All Rejected Skills
-          </button>
-        )
-      };
-    });
 
     Navigator.addSettings(new EntitySettings(UserSkillEntity, m => import('./Skills/UserSkill'), { modalSize: "xl" }));
     Navigator.addSettings(new EntitySettings(ExperienceEntity, m => import('./Skills/Experience')));
@@ -139,14 +105,11 @@ export namespace SkillClient {
 
       var cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
 
-      var practice = CareerPathEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
-
       return <SkillLevelUser
         refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
         userSkill={UserSkillEntity.isLite(ctx.row.entity) ? ctx.row.entity : UserSkillEntity.isLite(val) ? val : null}
         skill={skill}
         user={ctx.row.entity as Lite<UserEntity> | undefined}
-        practice={practice}
       />;
     }, false));
 
@@ -154,7 +117,7 @@ export namespace SkillClient {
 
       var skill = ctx.searchControl?.tryGetRowValue(ctx.row, TrainingEntity.token(a => a.entity.skillLevels).element().append(a => a.skill));
 
-      return val && <SkillLevelTooltip level={val} skill={skill?.value} practiceOrUser={null} />;
+      return val && <SkillLevelTooltip level={val} skill={skill?.value} />;
 
     }, false));
 
@@ -168,21 +131,18 @@ export namespace SkillClient {
 
       const cpCtx = ctx.searchControl?.props.ctx as TypeContext<any>;
 
-      const practice = CareerPathEntity.isInstance(cpCtx?.value) ? cpCtx.value.relatedToPractice : null;
-
       return (
         <SkillLevelMaster
           refresh={() => ctx.searchControl?.doSearch({ keepSelected: true })}
-          step={ctx.row.entity as Lite<CareerPathStepEntity> | undefined}
+          step={ctx.row.entity as Lite<CareerSkillGroupStepEntity> | undefined}
           value={val}
           token={token}
-          skill={skill}
-          practice={practice ?? null} />
+          skill={skill} />
       );
     }, false);
 
 
-    Finder.registerPropertyFormatter(CareerPathStepEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSkillLevel);
+    Finder.registerPropertyFormatter(CareerSkillGroupStepEntity.tryPropertyRoute(a => a.skillLevels[0].element.level), cellFormatterSkillLevel);
 
     Operations.addSettings(new EntityOperationSettings(SkillOperation.Accept, {
       hideOnCanExecute: true,
@@ -299,50 +259,6 @@ export namespace SkillClient {
     }));
   }
 
-  async function handleRejectSelectedSkillsFromButtonBar(ctx: any) {
-    const success = await rejectSelectedSkillsWithConfirmation(ctx);
-    if (success) {
-      await ctx.searchControl.dataChanged();
-      await ctx.searchControl.doSearch({ force: true });
-    }
-  }
-
-  async function handleDeleteAllRejectedSkillsFromButtonBar(ctx: any) {
-    const success = await deleteAllRejectedSkillsWithConfirmation();
-    if (success) {
-      await ctx.searchControl.dataChanged();
-      await ctx.searchControl.doSearch({ force: true });
-    }
-  }
-
-  export function useGeneralSkills(): Lite<SkillEntity>[] | undefined {
-    return Finder.useFetchLites({
-      queryName: SkillEntity,
-      filterOptions: [{
-        token: SkillEntity.token(a => a.entity.isGeneral),
-        value: true
-      }],
-      orderOptions: [{
-        token: SkillEntity.token(a => a.entity.order),
-        orderType: "Ascending",
-      }]
-    });
-  }
-
-  export function useGeneralSkillEntities(): SkillEntity[] | undefined {
-    return Finder.useFetchEntities({
-      queryName: SkillEntity,
-      filterOptions: [{
-        token: SkillEntity.token(a => a.entity.isGeneral),
-        value: true
-      }],
-      orderOptions: [{
-        token: SkillEntity.token(a => a.entity.order),
-        orderType: "Ascending",
-      }]
-    });
-  }
-
   export async function principalEvaluationModal(user: UserEntity): Promise<boolean> {
     const val = await MessageModal.show({
       style: "info",
@@ -399,113 +315,6 @@ export namespace SkillClient {
     //export function usersPlans(model: ResourcePlanRequest): Promise<Array<DayPlanEntity>> {
     //  return ajaxPost({ url: "/api/planning/usersPlans" }, model);
     //}
-
-    export function deleteAllRejectedSkills(): Promise<{ deletedCount: number }> {
-      return ajaxPost({ url: "/api/career/deleteAllRejectedSkills" }, {});
-    }
-
-    export function rejectSelectedSkills(skillIds: number[]): Promise<RejectSelectedSkillsResponse> {
-      return ajaxPost({ url: "/api/career/rejectSelectedSkills" }, skillIds);
-    }
-  }
-
-  export interface RejectSelectedSkillsResponse {
-    rejectedCount: number;
-    unchangedSkills: Array<{ name: string; currentState: string }>;
-  }
-
-  export async function rejectSelectedSkillsWithConfirmation(ctx: any): Promise<boolean> {
-    const selectedEntities = ctx.searchControl.getSelectedEntities();
-
-    if (!selectedEntities || selectedEntities.length === 0) {
-      await MessageModal.show({
-        title: "No Skills Selected",
-        message: "Please select at least one skill to reject.",
-        buttons: "ok",
-        icon: "info",
-        style: "info"
-      });
-      return false;
-    }
-
-    const result = await MessageModal.show({
-      title: "Reject Selected Skills",
-      message: `Are you sure you want to reject ${selectedEntities.length} selected skill${selectedEntities.length !== 1 ? 's' : ''}? Only skills with status "Draft" will be changed to "Rejected". Skills with status "Accepted" will remain unchanged.`,
-      buttons: "yes_no",
-      icon: "warning",
-      style: "warning"
-    });
-
-    if (result !== "yes")
-      return false;
-
-    try {
-      const skillIds = selectedEntities.map((lite: Lite<Entity>) => lite.id as number);
-      const response = await API.rejectSelectedSkills(skillIds);
-
-      let message = `${response.rejectedCount} skill${response.rejectedCount !== 1 ? 's' : ''} rejected successfully.`;
-
-      if (response.unchangedSkills.length > 0) {
-        message += "\n\nThe following skills were not changed:";
-      }
-
-      await MessageModal.show({
-        title: "Operation Complete",
-        message: (
-          <div>
-            <p>{`${response.rejectedCount} skill${response.rejectedCount !== 1 ? 's' : ''} rejected successfully.`}</p>
-            {response.unchangedSkills.length > 0 && (
-              <>
-                <p className="mt-3"><strong>The following skills were not changed:</strong></p>
-                <ul>
-                  {response.unchangedSkills.map((skill, i) => (
-                    <li key={i}>
-                      <strong>{skill.name}</strong> - Current state: {skill.currentState}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        ),
-        buttons: "ok",
-        icon: response.unchangedSkills.length > 0 ? "info" : "success",
-        style: response.unchangedSkills.length > 0 ? "info" : "success"
-      });
-      return true;
-    } catch (e: any) {
-      MessageModal.showError(e);
-      return false;
-    }
-  }
-
-  export async function deleteAllRejectedSkillsWithConfirmation(): Promise<boolean> {
-    const result = await MessageModal.show({
-      title: "Delete All Rejected Skills",
-      message: "Are you sure you want to delete ALL rejected skills? This action cannot be undone.",
-      buttons: "yes_no",
-      icon: "warning",
-      style: "warning"
-    });
-
-    if (result !== "yes")
-      return false;
-
-    try {
-      const response = await API.deleteAllRejectedSkills();
-
-      await MessageModal.show({
-        title: "Success",
-        message: `${response.deletedCount} rejected skill${response.deletedCount !== 1 ? 's' : ''} deleted successfully.`,
-        buttons: "ok",
-        icon: "success",
-        style: "success"
-      });
-      return true;
-    } catch (e: any) {
-      MessageModal.showError(e);
-      return false;
-    }
   }
 }
 
@@ -563,17 +372,24 @@ function MissingSkills(p: {
       },
       {
         groupOperation: "Or",
-        filters: [
-          {
-            token: UserSkillEntity.token(a => a.entity.skill).expression<CareerPathEntity[]>("CareerPaths").any(),
-            operation: "IsIn",
-            value: getMixin(p.user, UserCareerMixin)?.careerPaths.map(a => a.element.careerPath).notNull(),
-          },
-          {
-            token: UserSkillEntity.token(a => a.entity.skill.isGeneral),
-            value: true,
-          },
-        ],
+        filters: getMixin(p.user, UserCareerMixin)?.careerPaths.groupBy(a=>a.element.careerPath, cp => cp.id!.toString(), a=> a.element.skillGroup)
+        .map<FilterGroupOption>(g => {
+          const any = UserSkillEntity.token(a => a.entity.skill).expression<CareerSkillGroupEntity[]>("CareerSkillGroups").any();
+          return ({
+                token: any,
+                groupOperation: "And",
+                filters: [
+                  { token: any.append(a => a.careerPath), value: g.key },
+                  softCast<FilterGroupOption>({ 
+                    groupOperation: "Or",
+                    filters: [
+                      { token: any.append(a => a.type), operation: "DistinctTo", value: CareerSkillGroupType.value("Specialization") },
+                      { token: any, operation: "IsIn", value: g.elements.notNull() },
+                    ]
+                  })
+                ]
+              });
+        }),
         pinned: {
           active: p.mandatory ? "Checkbox_Checked" : "Checkbox_Unchecked",
           label: "Only skills in Career Path",
@@ -625,3 +441,4 @@ export function Conflicts(p: { user: UserEntity, isAlignment: boolean, version?:
               val + " conflicts"}</LinkButton>
     } />;
 }
+

@@ -1,3 +1,5 @@
+using Meros.Project;
+using Meros.Protocol;
 using Meros.StatusReport;
 
 namespace Meros.Financials;
@@ -20,4 +22,10 @@ public class StatusReportFinancialMixin : MixinEntity
 
     [AutoExpressionField, Format("p")]
     public decimal? UtilizationPercent => As.Expression(() => TotalRevenue != null && TotalRevenue > 0 ? TotalExpenditure / TotalRevenue : (decimal?)null);
+}
+
+[AutoInit]
+public static class StatusReportFinancialOperation
+{
+    public static readonly ExecuteSymbol<StatusReportEntity> UpdateFinancialData;
 }

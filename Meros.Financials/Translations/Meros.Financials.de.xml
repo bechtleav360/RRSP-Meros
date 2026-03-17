@@ -81,4 +81,7 @@
     <Member Name="TotalRevenue" Description="Einnahmen gesamt" />
     <Member Name="UtilizationPercent" Description="Auslastungsprozentsatz" />
   </Type>
+  <Type Name="StatusReportFinancialOperation">
+    <Member Name="UpdateFinancialData" Description="Finanzdaten aktualisieren" />
+  </Type>
 </Translations>

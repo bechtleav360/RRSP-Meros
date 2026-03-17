@@ -35,6 +35,7 @@ export namespace ProgramOperation {
   export const Archive : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Archive");
   export const Reactivate : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Reactivate");
   export const Save : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Save");
+  export const DetachFromParent : Operations.ExecuteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.DetachFromParent");
   export const Delete : Operations.DeleteSymbol<ProgramEntity> = registerSymbol("Operation", "ProgramOperation.Delete");
 }
 

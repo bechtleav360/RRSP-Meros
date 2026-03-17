@@ -7,7 +7,7 @@ import { FileLine } from '@extensions/Signum.Files/Files';
 import { SearchValueLine } from '@framework/Search';
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks';
 import { EntityControlMessage, getToString, JavascriptMessage, Lite, liteKey, newMListElement, toLite } from '@framework/Signum.Entities';
-import { StatusReportEntity, StatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, MilestoneEmbedded, ProjectStatusReportEmbedded, PendingDecisionEmbedded } from '../Meros.StatusReport';
+import { StatusReportEntity, StatusReportMessage, ConsumedTimeStatisticsEmbedded, ConsumedCostStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, MilestoneEmbedded, ProjectStatusReportEmbedded, PendingDecisionEmbedded, NextActivityEmbedded } from '../Meros.StatusReport';
 import { CustomerEntity } from '../../Meros.Project/Customers/Meros.Project.Customers';
 import { ExternalMemberEntity, IDomainMember, ProjectEntity, MemberEntity, ProgressType, IDomainEntity } from '../../Meros.Project/Meros.Project';
 import { OrderPositionEntity, OrderPositionState, OrderPositionType } from '../../Meros.Project/Orders/Meros.Project.Orders';
@@ -166,11 +166,7 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
       </div>
 
       {isFull && <div className="row">
-        {StatusReportClient.Options.Goals && <div className="col-sm-3">
-          {StatusReportClient.Options.Goals?.(ctx)}
-        </div>
-        }
-        <div className={StatusReportClient.Options.Goals ? "col-sm-9" : "col-sm-12"}>
+        <div className={"col-sm-12"}>
           <EntityTable ctx={ctx.subCtx(p => p.topRisksAndIssues)}
             label={<span>
               {StatusReportEntity.nicePropertyName(sr => sr.topRisksAndIssues)}
@@ -190,7 +186,17 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
               {
                 property: p => p.mitigationMeasure,
                 template: (ectx, row) => <TextAreaLine ctx={ectx.subCtx(p => p.mitigationMeasure)} />,
-                headerHtmlAttributes: { style: { width: "40%" } },
+                headerHtmlAttributes: { style: { width: "20%" } },
+              },
+              {
+                property: p => p.probability,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.probability)} />,
+                headerHtmlAttributes: { style: { width: "10%" } },
+              },
+              {
+                property: p => p.impact,
+                template: (ectx, row) => <AutoLine ctx={ectx.subCtx(p => p.impact)} />,
+                headerHtmlAttributes: { style: { width: "10%" } },
               },
             ]}
           />
@@ -304,7 +310,41 @@ export default function StatusReport(p: { ctx: TypeContext<StatusReportEntity>, 
           <EntityTable ctx={ctx.subCtx(p => p.nextImportantActivities)}
             label={<span>
               {StatusReportEntity.nicePropertyName(sr => sr.nextImportantActivities)}
-              {StatusReportClient.Options.NextActivitiesLink?.(ctx)}
+              {!ctx.readOnly && <LinkButton className="ms-2" title={StatusReportMessage.ImportFromProtocolPoints.niceToString()}
+                onClick={async e => {
+                  var lites = await Finder.findMany({
+                    queryName: ProtocolPointEntity,
+                    filterOptions: [
+                      { token: ProtocolPointEntity.token(pp => pp.domain), value: ctx.value.domain, frozen: true },
+                      { token: ProtocolPointEntity.token(pp => pp.state), value: "Open" }
+                    ]
+                  });
+                  if (lites == null)
+                    return;
+
+                  var protocolPoints = await Finder.getResultTable({
+                    queryName: ProtocolPointEntity,
+                    filterOptions: [{ token: ProtocolPointEntity.token(pp => pp.entity), operation: 'IsIn', value: lites }],
+                    columnOptionsMode: "ReplaceAll",
+                    columnOptions: [
+                      { token: ProtocolPointEntity.token(pp => pp.entity.description) },
+                      { token: ProtocolPointEntity.token(pp => pp.entity.deadline) },
+                    ],
+                  });
+
+                  if (protocolPoints == null)
+                    return;
+
+                  protocolPoints.rows.map(r => ctx.value.nextImportantActivities.push(newMListElement(NextActivityEmbedded.New({
+                    activity: ProjectClient.stripHtml(r.columns[0]),
+                    targetDate: r.columns[1],
+                  }))));
+
+                  forceUpdate();
+                }}
+                style={{ color: "gray" }}>
+                <FontAwesomeIcon icon="magnifying-glass" />
+              </LinkButton>}
             </span>}
             columns={[
               {

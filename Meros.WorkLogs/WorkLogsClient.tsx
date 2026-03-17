@@ -25,7 +25,7 @@ import {
   WorkLogAlert, WorkLogAssessmentModel, WorkLogEntity, WorkLogMessage, WorkLogOperation, WorkLogReminderChangeEntity, WorkLogReminderEntity, WorkLogState,
   DomainWorkLogMixin
 } from './Meros.WorkLogs';
-import { FilterConditionOption, QueryToken, withoutAggregate, withoutPinned } from '@framework/FindOptions';
+import { FilterConditionOption, withoutAggregate, withoutPinned } from '@framework/FindOptions';
 import { TaskLabelEntity, TaskLabelKind, TaskLabelLiteModel, DomainTaskMixin, TaskEntity, TaskMessage, TaskOperation, TaskState } from '../Meros.Tasks/Meros.Tasks';
 import { hoursToDuration } from './Templates/DurationLine';
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization';
@@ -48,6 +48,7 @@ import { StyleContext } from '@framework/TypeContext';
 import { useAPI } from '@framework/Hooks';
 import { CheckboxLine, EntityCombo, EntityDetail, EntityStrip, FormGroup, NumberLine } from '@framework/Lines';
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { QueryToken } from '../../Framework/Signum/React/QueryToken';
 
 const TaskWorklog = React.lazy(() => import('./Templates/TaskWorklog'));
 

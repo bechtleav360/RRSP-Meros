@@ -1,7 +1,9 @@
 using Meros.Project.Portfolio;
 using Meros.Project.Program;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Authorization.Rules;
 using Signum.Dashboard;
 using Signum.Map;
 using Signum.Utilities.ExpressionTrees;
@@ -98,7 +100,6 @@ public static class PortfolioLogic
     static ResetLazy<FrozenDictionary<Lite<IDomainEntity>, FrozenSet<Lite<IDomainEntity>>>> ChildrenCache = null!;
 
 
-
     public static void Start(SchemaBuilder sb, Func<Lite<DashboardEntity>?> getDefaultDashboardConfig)
     {
         if (sb.AlreadyDefined(MethodBase.GetCurrentMethod()))
@@ -107,6 +108,27 @@ public static class PortfolioLogic
         getDefaultDashboard = getDefaultDashboardConfig;
 
         MixinDeclarations.AssertDeclared(typeof(ProjectEntity), typeof(ProjectPortfolioMixin));
+
+
+        new Graph<ProjectEntity, DomainState>.Execute(ProjectParentOperation.DetachFromParent)
+        {
+            FromStates = { DomainState.Active },
+            ToStates = { DomainState.Active },
+            Execute = (p, _) => 
+            {
+                p.Mixin<ProjectPortfolioMixin>().ParentDomain!.AssertAllowed(TypeAllowedBasic.Write, inUserInterface: true, null!);
+
+                using (AuthLogic.Disable())
+                {
+                    p.Mixin<ProjectPortfolioMixin>().ParentDomain = null;
+
+                    if (p.Manager != null)
+                        p.CreateAlert(DomainAlert.YourDomainWasRemovedFromParentDomain, recipient: p.Manager, groupTarget: p.ToLite());
+                }
+            },
+        }.Register();
+
+        AlertLogic.RegisterAlertType(DomainAlert.YourDomainWasRemovedFromParentDomain, DomainAlertMessage.YourDomainWasRemovedFromParentDomain);
 
         sb.Include<PortfolioEntity>()
             .WithExpressionTo(p => p.Projects())

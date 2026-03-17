@@ -8,6 +8,7 @@ import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 import * as Dashboard from '../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
+import * as Alerts from '../../../Framework/Extensions/Signum.Alerts/Signum.Alerts'
 
 
 export const DescriptiveItemEmbedded: Type<DescriptiveItemEmbedded> = new Type<DescriptiveItemEmbedded>("DescriptiveItemEmbedded");
@@ -15,6 +16,14 @@ export interface DescriptiveItemEmbedded extends Entities.EmbeddedEntity {
   Type: "DescriptiveItemEmbedded";
   title: string;
   description: string | null;
+}
+
+export namespace DomainAlert {
+  export const YourDomainWasRemovedFromParentDomain : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "DomainAlert.YourDomainWasRemovedFromParentDomain");
+}
+
+export namespace DomainAlertMessage {
+  export const YourDomainWasRemovedFromParentDomain: MessageKey = new MessageKey("DomainAlertMessage", "YourDomainWasRemovedFromParentDomain");
 }
 
 export const DomainParentEntity: Type<DomainParentEntity> = new Type<DomainParentEntity>("DomainParent");
@@ -127,6 +136,10 @@ export const PortfolioType: EnumType<PortfolioType> = new EnumType<PortfolioType
 export type PortfolioType =
   "Portfolio" |
   "OrganizationalPortfolio";
+
+export namespace ProjectParentOperation {
+  export const DetachFromParent : Operations.ExecuteSymbol<Project.ProjectEntity> = registerSymbol("Operation", "ProjectParentOperation.DetachFromParent");
+}
 
 export const ProjectPortfolioMixin: Type<ProjectPortfolioMixin> = new Type<ProjectPortfolioMixin>("ProjectPortfolioMixin");
 export interface ProjectPortfolioMixin extends Entities.MixinEntity {

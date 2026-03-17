@@ -181,7 +181,7 @@ public class MemberEntity : Entity, IDomainMember
     }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User} - {Domain} - {Role}");
+    public override string ToString() => As.Expression(() => $"{User}");
 }
 
 [AutoInit]

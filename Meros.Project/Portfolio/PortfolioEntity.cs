@@ -1,4 +1,5 @@
 using Meros.Project.Program;
+using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Dashboard;
 
@@ -163,6 +164,12 @@ public class ProjectPortfolioMixin : MixinEntity
     }
 }
 
+[AutoInit]
+public static class ProjectParentOperation
+{
+    public static readonly ExecuteSymbol<ProjectEntity> DetachFromParent;
+}
+
 [EntityKind(EntityKind.System, EntityData.Master)]
 public class DomainParentEntity : Entity
 {
@@ -193,4 +200,16 @@ public static class DomainReportingParentOperation
 {
     public static readonly ExecuteSymbol<DomainReportingParentEntity> Save;
     public static readonly DeleteSymbol<DomainReportingParentEntity> Delete;
+}
+
+[AutoInit]
+public static class DomainAlert
+{
+    public static readonly AlertTypeSymbol YourDomainWasRemovedFromParentDomain;
+}
+
+public enum DomainAlertMessage
+{
+    [Description("Your domain [Target] was removed from parent domain")]
+    YourDomainWasRemovedFromParentDomain,
 }

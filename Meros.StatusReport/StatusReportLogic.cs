@@ -160,6 +160,9 @@ public static class StatusReportLogic
                     return StatusReportMessage.ThereIsNotAnyProjectStatusReportForThisProject.NiceToString();
                 if (psr.GeneratedFile == null)
                     return StatusReportMessage.GenerateStatusReportFirst.NiceToString();
+                if(e.Attachments.Any(a => a.FileName == psr.GeneratedFile.FileName))
+                    return StatusReportMessage.StatusReportFileAlreadyIsAttached.NiceToString();
+
                 return null;
             },
 

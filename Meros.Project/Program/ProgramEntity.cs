@@ -46,6 +46,7 @@ public static class ProgramOperation
     public static readonly ExecuteSymbol<ProgramEntity> Archive;
     public static readonly ExecuteSymbol<ProgramEntity> Reactivate;
     public static readonly ExecuteSymbol<ProgramEntity> Save;
+    public static readonly ExecuteSymbol<ProgramEntity> DetachFromParent;
     public static readonly DeleteSymbol<ProgramEntity> Delete;
 }
 

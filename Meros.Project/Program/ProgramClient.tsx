@@ -47,6 +47,10 @@ export namespace ProgramClient {
       isVisible: e => false,
     }));
 
+    Operations.addSettings(new EntityOperationSettings(ProgramOperation.DetachFromParent, {
+      isVisible: e => false,
+    }));
+    
     Operations.addSettings(new EntityOperationSettings(ProgramOperation.Save, {
       onClick: async eoc => {
         await eoc.defaultClick();

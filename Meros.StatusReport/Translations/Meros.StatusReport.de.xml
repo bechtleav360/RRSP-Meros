@@ -67,7 +67,9 @@
     <Member Name="ProjectStatusReport" Description="Projektstatusbericht" />
   </Type>
   <Type Name="RiskOrIssueEmbedded" Description="Risiko oder Problem">
+    <Member Name="Impact" Description="Auswirkungen" />
     <Member Name="MitigationMeasure" Description="Maßnahme zur Risikominderung" />
+    <Member Name="Probability" Description="Wahrscheinlichkeit" />
     <Member Name="RiskOrIssue" Description="Risiko oder Problem" />
     <Member Name="Type" Description="Typ" />
   </Type>
@@ -124,8 +126,8 @@
     <Member Name="ImportantActivitiesInTheLastTwoWeeks" Description="Wichtige Aktivitäten der letzten zwei Wochen" />
     <Member Name="ImportantActivitiesInTheNextTwoWeeks" Description="Wichtige Aktivitäten in den nächsten zwei Wochen" />
     <Member Name="ImportFromMilestones" Description="Import aus Meilensteinen" />
-    <Member Name="ImportFromProjectRisks" Description="Import aus Projektrisiken" />
     <Member Name="ImportFromProtocolPoints" Description="Import aus Protokollpunkten" />
+    <Member Name="ImportFromRisks" Description="Import aus Risiken" />
     <Member Name="InvalidPresentationFormat" Description="Ungültiges Präsentationsformat" />
     <Member Name="KeyIndicator" Description="Schlüsselindikator" />
     <Member Name="KeyProjectIndicators" Description="Wichtige Projektindikatoren" />
@@ -148,6 +150,7 @@
     <Member Name="Simple" Description="Einfach" />
     <Member Name="SourceNotUpdated" Description="Quelle nicht aktualisiert" />
     <Member Name="StatusReportEmailTemplateIsNotConfigured" Description="Die Statusbericht-E-Mail-Vorlage ist nicht konfiguriert" />
+    <Member Name="StatusReportFileAlreadyIsAttached" Description="Die Statusberichtsdatei ist bereits angehängt" />
     <Member Name="StatusReportTemplateNotFound" Description="Statusbericht-Vorlage nicht gefunden" />
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
     <Member Name="TopRisksAndIssues" Description="Wichtigste Risiken und Probleme" />
