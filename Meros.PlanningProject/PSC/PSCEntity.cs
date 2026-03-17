@@ -128,5 +128,6 @@ public enum PSCMoveTo
 {
     Before,
     After,
+    Child
 }
 

@@ -323,7 +323,8 @@ export interface PSCMoveModel extends Entities.ModelEntity {
 export const PSCMoveTo: EnumType<PSCMoveTo> = new EnumType<PSCMoveTo>("PSCMoveTo");
 export type PSCMoveTo =
   "Before" |
-  "After";
+  "After" |
+  "Child";
 
 export const RequirementEntity: Type<RequirementEntity> = new Type<RequirementEntity>("Requirement");
 export interface RequirementEntity extends Entities.Entity, IProjectScope {

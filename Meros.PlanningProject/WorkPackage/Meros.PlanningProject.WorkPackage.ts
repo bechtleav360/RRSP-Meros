@@ -309,6 +309,8 @@ export namespace WorkPackageMessage {
   export const EndDateCanNotBeAfter3000: MessageKey = new MessageKey("WorkPackageMessage", "EndDateCanNotBeAfter3000");
   export const LinkToPlan: MessageKey = new MessageKey("WorkPackageMessage", "LinkToPlan");
   export const LastChanges0: MessageKey = new MessageKey("WorkPackageMessage", "LastChanges0");
+  export const PrerequisitsCannotContainParent: MessageKey = new MessageKey("WorkPackageMessage", "PrerequisitsCannotContainParent");
+  export const PrerequisitsCannotContainChildren: MessageKey = new MessageKey("WorkPackageMessage", "PrerequisitsCannotContainChildren");
 }
 
 export const WorkPackageStatus: EnumType<WorkPackageStatus> = new EnumType<WorkPackageStatus>("WorkPackageStatus");

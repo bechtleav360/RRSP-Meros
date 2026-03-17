@@ -177,6 +177,12 @@ public class ProjectWorkPackageEntity : Entity, ICreateTaskEntity
     {
         if(pi.Name == nameof(Prerequisites) && Prerequisites.Count > 0)
         {
+            if(Prerequisites.Any(p => p.Is(Parent)))
+                return WorkPackageMessage.PrerequisitsCannotContainParent.NiceToString();
+
+            if (Prerequisites.Any(p => this.Children().Any(c => c.Is(p))))
+                return WorkPackageMessage.PrerequisitsCannotContainChildren.NiceToString();
+
             if (WorkPackageLogic.DetectCycle(this, new HashSet<Lite<ProjectWorkPackageEntity>>()))
                 return WorkPackageMessage.CycleDetectedInPredecessors.NiceToString();
         }
@@ -352,6 +358,8 @@ public enum WorkPackageMessage
     LinkToPlan,
     [Description("Last changes: {0}")]
     LastChanges0,
+    PrerequisitsCannotContainParent,
+    PrerequisitsCannotContainChildren,
 }
 
 public class SavePlanModel : ModelEntity

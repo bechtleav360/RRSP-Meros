@@ -447,7 +447,7 @@
     <Member Name="Parent" Description="übergeordnetes Arbeitspaket" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
     <Member Name="Prerequisites" Description="vorausgesetzte Arbeitspakete" />
-    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="Progress" Description="Erfüllungsgrad" />
     <Member Name="ProjectPlan" Description="Projektplan" />
     <Member Name="Purpose" Description="Zweck" />
     <Member Name="Requirements" Description="verknüpfte Anforderungen" />
@@ -543,6 +543,7 @@
   <Type Name="PSCMoveTo" Description="PSC zieht nach">
     <Member Name="After" Description="Nach" />
     <Member Name="Before" Description="Vor" />
+    <Member Name="Child" Description="Kind" />
   </Type>
   <Type Name="RasciFilterModel" Description="Rasci-Filter">
     <Member Name="Role" Description="Rolle" />
@@ -802,6 +803,8 @@
     <Member Name="Planner" Description="Planer" />
     <Member Name="PlanOverview" Description="Übersicht über den Plan" />
     <Member Name="PleaseConfirmYouWantToDeleteWorkPackage0WithAllChildren" Description="Bitte bestätigen Sie, dass Sie das Arbeitspaket {0} mit allen Kindern löschen möchten!" />
+    <Member Name="PrerequisitsCannotContainChildren" Description="Voraussetzungen können keine Kinder enthalten" />
+    <Member Name="PrerequisitsCannotContainParent" Description="Voraussetzungen können nicht den Elternteil enthalten" />
     <Member Name="ProgressFromPlanner" Description="Fortschritt gemäß Planer" />
     <Member Name="Project0WasNotFoundInJiraProjects" Description="Projekt {0} wurde nicht in JIRA-Projekten gefunden" />
     <Member Name="ProjectSummary" Description="Projektzusammenfassung" />

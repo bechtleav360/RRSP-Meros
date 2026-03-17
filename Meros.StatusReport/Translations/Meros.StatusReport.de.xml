@@ -150,6 +150,7 @@
     <Member Name="Simple" Description="Einfach" />
     <Member Name="SourceNotUpdated" Description="Quelle nicht aktualisiert" />
     <Member Name="StatusReportEmailTemplateIsNotConfigured" Description="Die Statusbericht-E-Mail-Vorlage ist nicht konfiguriert" />
+    <Member Name="StatusReportFileAlreadyIsAttached" Description="Die Statusberichtsdatei ist bereits angehängt" />
     <Member Name="StatusReportTemplateNotFound" Description="Statusbericht-Vorlage nicht gefunden" />
     <Member Name="ThereIsNotAnyProjectStatusReportForThisProject" Description="Es gibt keinen Projektstatusbericht für dieses Projekt" />
     <Member Name="TopRisksAndIssues" Description="Wichtigste Risiken und Probleme" />
