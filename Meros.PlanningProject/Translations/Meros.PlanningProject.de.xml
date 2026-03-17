@@ -447,7 +447,7 @@
     <Member Name="Parent" Description="übergeordnetes Arbeitspaket" />
     <Member Name="PlannedEffort" Description="Geplanter Aufwand" />
     <Member Name="Prerequisites" Description="vorausgesetzte Arbeitspakete" />
-    <Member Name="Progress" Description="Fortschritt" />
+    <Member Name="Progress" Description="Erfüllungsgrad" />
     <Member Name="ProjectPlan" Description="Projektplan" />
     <Member Name="Purpose" Description="Zweck" />
     <Member Name="Requirements" Description="verknüpfte Anforderungen" />
