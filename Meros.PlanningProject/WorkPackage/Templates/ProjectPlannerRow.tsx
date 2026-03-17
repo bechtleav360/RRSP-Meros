@@ -25,6 +25,8 @@ import { ValidationMessage } from '@framework/Signum.Entities.Validation';
 import { filterOperations } from '@framework/FindOptions';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { Constructor } from '@framework/Constructor';
+import Milestone from '../../../Meros.Protocol/Templates/Milestone';
+import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
 
 type DraggedPosition = "Top" | "Bottom" | "Center";
 type DraggedError = "Error" | "Ok";
@@ -360,8 +362,18 @@ export function ProjectPlannerRow(p: {
               <small>{node.routeId!}</small>
             </div>
             <div style={{ flexGrow: 1, marginRight: 5 }}>
+              
               <AutoFocus disabled={disableAutoFocus || !is(node, p.focusedNode)}>
                 <AutoLine ctx={ctx.subCtx(g => g.title)}
+                  extraButtonsBefore={() => <span style={{
+                    fontSize: '1rem', alignContent: 'center', marginRight: 3,
+                    color:node.error ? "red" : node.startDate && node.startDate == node.endDate ? 'orange' : 'green',
+                  }}><FontAwesomeIcon
+                    icon={node.error ? "exclamation-triangle" : node.startDate && node.startDate == node.endDate ? 'route' : 'layer-group'}
+                    title={node.error ? Object.entries(node.error)
+                      .map(([key, value]) => `${key}: ${value}`)
+                      .join("\n") : node.startDate && node.startDate == node.endDate ? MilestoneEntity.niceName() : ProjectWorkPackageEntity.niceName() }
+                  /></span>}
                   readOnly={node.milestone ? true : undefined}
                   onChange={forceUpdate}
                   placeholderLabels
@@ -395,7 +407,6 @@ export function ProjectPlannerRow(p: {
                 tabIndex={-1}
                 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', outline: 'none' }}
               />
-              <span style={{ position: 'absolute', marginTop: -15 }}>{errorMsg(node, ctx.memberInfo(n => n.title))}</span>
             </div>
           </div>
         </div>
