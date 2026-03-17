@@ -13,8 +13,12 @@ using System.Xml.Linq;
 
 namespace Meros.StatusReport;
 
-static class StatusReportExcelLogicHelpers
+public static class StatusReportExcelLogicHelpers
 {
+    public static Func<List<Cell>>? GetAdditionalGeneralSheetHeaders;
+    public static Func<StatusReportEntity, List<Cell>>? GetAdditionalGeneralSheetData;
+    public static Action<WorksheetPart>? SetAdditionalGeneralSheetColumnWidths;
+
     public static byte[] CreateExcel(IEnumerable<StatusReportEntity> statusReports)
     {
         ExcelPermission.PlainExcel.AssertAuthorized();
@@ -82,6 +86,9 @@ static class StatusReportExcelLogicHelpers
                     { 25, 15 },
                     { 26, 15 },
                 });
+        
+        SetAdditionalGeneralSheetColumnWidths?.Invoke(worksheetPart);
+        
         Sheet newSheet = new Sheet() { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(sheets.Elements<Sheet>().Count() + 1), Name = typeof(StatusReportEntity).NiceName() };
         sheets.Append(newSheet);
 
@@ -128,6 +135,10 @@ static class StatusReportExcelLogicHelpers
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Dependencies).NiceName() + " " + ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.Dependencies.Status).NiceName(), CellValues.String, 2)
         ]);
 
+        var additionalHeaderCells = GetAdditionalGeneralSheetHeaders?.Invoke();
+        if (additionalHeaderCells != null)
+            headerCells.AddRange(additionalHeaderCells);
+
         sheetData.AddRow(headerCells);
 
         // Data rows - one row per status report
@@ -170,6 +181,10 @@ static class StatusReportExcelLogicHelpers
                 ExcelHelpers.ConstructCell(report.Dependencies.Status.NiceToString(), CellValues.String, 5)
             ]);
 
+            var additionalDataCells = GetAdditionalGeneralSheetData?.Invoke(report);
+            if (additionalDataCells != null)
+                dataCells.AddRange(additionalDataCells);
+
             sheetData.AddRow(dataCells);
         }
 
@@ -187,6 +202,8 @@ static class StatusReportExcelLogicHelpers
                     { 4, 10 },
                     { 5, 80 },
                     { 6, 40 },
+                    { 7, 10 },
+                    { 8, 10 },
                 });
         
         var sr = statusReports.First();
@@ -201,7 +218,9 @@ static class StatusReportExcelLogicHelpers
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.ReportDate).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.TopRisksAndIssues.First().Type).NiceName(), CellValues.String, 2),
             ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.TopRisksAndIssues.First().RiskOrIssue).NiceName(), CellValues.String, 2),
-            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.TopRisksAndIssues.First().MitigationMeasure).NiceName(), CellValues.String, 2)]);
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.TopRisksAndIssues.First().MitigationMeasure).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.TopRisksAndIssues.First().Probability).NiceName(), CellValues.String, 2),
+            ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((StatusReportEntity sr) => sr.TopRisksAndIssues.First().Impact).NiceName(), CellValues.String, 2)]);
 
         foreach (var report in statusReports)
         {
@@ -212,7 +231,9 @@ static class StatusReportExcelLogicHelpers
                     ExcelHelpers.ConstructCell(report.ReportDate.ToShortDateString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.Type.NiceToString(), CellValues.String, 5),
                     ExcelHelpers.ConstructCell(item.RiskOrIssue, CellValues.String, 5),
-                    ExcelHelpers.ConstructCell(item.MitigationMeasure, CellValues.String, 5)]);
+                    ExcelHelpers.ConstructCell(item.MitigationMeasure, CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(item.Probability?.ToString("p2"), CellValues.String, 5),
+                    ExcelHelpers.ConstructCell(item.Impact?.ToString("p2"), CellValues.String, 5)]);
         }
 
         worksheetPart.Worksheet.Save();

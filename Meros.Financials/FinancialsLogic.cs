@@ -148,6 +148,8 @@ public static class FinancialsLogic
 
         QueryUtils.RegisterOrderAdapter((FinancialInfoDTO fi) => fi.TotalRevenue == 0 ? -1 : (decimal)fi.TotalExpenditure / fi.TotalRevenue + fi.TotalRevenue * 0.0001m);
 
+        StatusReportFinancialExcelExtension.RegisterExcelExtension();
+
         sb.Schema.EntityEvents<StatusReportEntity>().Saving += StatusReport_Saving;
 
         new Graph<StatusReportEntity>.Execute(StatusReportFinancialOperation.UpdateFinancialData)

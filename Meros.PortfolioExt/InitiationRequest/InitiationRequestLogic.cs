@@ -21,7 +21,7 @@ public static class InitiationRequestLogic
     [AutoExpressionField]
     public static InitiationRequestEntity? ApprovedInitiationRequest(this IDomainEntity e) =>
         As.Expression(() => e.MyInitiationRequest().Where(a => a.State == InitiationRequestState.Approved)
-        .OrderByDescending(ir => ir.ApprovedOn).ThenByDescending(ir => ir.DateOfRequest).SingleOrDefaultEx());
+        .OrderByDescending(ir => ir.ApprovedOn).ThenByDescending(ir => ir.DateOfRequest).FirstOrDefault());
 
     [AutoExpressionField]
     public static InitiationRequestEntity? MyLastInitiationRequest(this IDomainEntity e) =>

@@ -14,15 +14,15 @@ public static class DomainLabelLogic
 {
     [AutoExpressionField]
     public static IQueryable<DomainLabelEntity> DomainLabels(this IDomainEntity e) =>
-        As.Expression(() => Database.Query<DomainAssignedLabelEntity>().Where(a => a.Domain.Is(e)).Select(a => a.Label.Entity));
+        As.Expression(() => Database.Query<DomainAssignedLabelEntity>().Where(a => a.Domain.Is(e)).OrderBy(d => d.Label.Entity.Name).Select(a => a.Label.Entity));
 
     [AutoExpressionField]
     public static IQueryable<DomainLabelEntity> LabelsByParents(this IDomainEntity e) =>
-        As.Expression(() => Database.Query<DomainAssignedLabelByParentEntity>().Where(a => a.Child.Is(e)).Select(a => a.Label.Entity));
+        As.Expression(() => Database.Query<DomainAssignedLabelByParentEntity>().Where(a => a.Child.Is(e)).OrderBy(d => d.Label.Entity.Name).Select(a => a.Label.Entity));
 
     [AutoExpressionField]
     public static IQueryable<DomainLabelEntity> AllLabels(this IDomainEntity e) =>
-        As.Expression(() => Database.Query<DomainLabelEntity>().Where(l => e.DomainLabels().Contains(l) || e.LabelsByParents().Contains(l)));
+        As.Expression(() => Database.Query<DomainLabelEntity>().Where(l => e.DomainLabels().Contains(l) || e.LabelsByParents().Contains(l)).OrderBy(l => l.Name));
 
     [AutoExpressionField]
     public static DomainLabelToolTipModel LabelsToolTip(this IDomainEntity entity) => 
