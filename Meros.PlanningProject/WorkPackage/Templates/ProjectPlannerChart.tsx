@@ -454,12 +454,12 @@ export function ProjectPlannerChart(p: {
                 rx={3} />}
             </g>}
 
-            {(p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && wpInfo && wpInfo.errors.length > 0 && <g transform={translate(15, 20)} className='exclude-from-export'>
+            {(p.model.selectedView == 'Manual' || p.model.selectedView == 'Baseline') && wpInfo && wpInfo.errors.length > 0 && <g transform={translate(15, 20)} className='exclude-from-export' tabIndex={0}>
               <rect width={10} height={10} x={0} y={0} fill='white' strokeWidth='0' opacity={0}>
                 <title>{wpInfo.errors.map(e => e.message).join('\n')}</title>
               </rect>
               <FontAwesomeIcon icon={"warning"} title={wpInfo.errors.map(e => e.message).join('\n')}
-                width={10} height={10} x={0} y={0} color={wpInfo.errors.some(s => s.type == 'Error') ? 'red' : 'orange'} />
+                width={15} height={15} x={0} y={0} color={wpInfo.errors.some(s => s.type == 'Error') ? 'red' : 'orange'} />
             </g>}
           </g>);
       })}
@@ -524,36 +524,87 @@ export function ProjectPlannerChart(p: {
         }
         )}
     </g>
-    {/* events*/}
+
     {events && <g>
-      {events.map(event => {
+      {events.orderByDescending(e => e.date).filter(e => DateTime.fromISO(e.date) >= p.startDate).map((event, index, orderedEvents)  => {
+
         var eventHight = 16;
         var eventWidth = 40;
-        var eventPosX = posX(DateTime.fromISO(event.date).plus({ days: 1 }));
-        let eventStartX = eventPosX;
-        let eventColor = event.color ? event.color : "orange";
+        var eventWidthShort = 18;
+
+        const currentDate = DateTime.fromISO(event.date);
+
+        const closePreviousCount:number = orderedEvents
+          .filter(e => {
+            if (e.id === event.id) return false;
+            const otherDate = DateTime.fromISO(e.date);
+            const diff = currentDate.diff(otherDate, "days").days;
+            return diff >= 1 && diff <= (showYear ? 90 : showQuarter ? 30 : 3);
+          }).length;
+
+        const closeNextCount: number = orderedEvents
+          .filter(e => {
+            if (e.id === event.id) return false;
+            const otherDate = DateTime.fromISO(e.date);
+            const diff = otherDate.diff(currentDate, "days").days;
+            return diff >= 1 && diff <= (showYear ? 90 : showQuarter ? 30 : 3);
+          }).length;
+
+        const offsetY = closePreviousCount * 18;
+
+        const baseY = 80;
+        const finalY = baseY + (!showDays ? offsetY : 0);
+
+        const eventStartX = posX(currentDate.plus({ days: 1 }));
+
+        let eventColor = event.color ?? "orange";
+
         return (
-          <g key={"event" + event.id} className="animated-rect"
+          <g key={"event" + event.id}
+            className="animated-rect"
             onClick={() => Navigator.view(event!)}
-            onKeyDown={e => { e.preventDefault(); Navigator.view(event!); }}     
-            style={{ cursor: "pointer" }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                Navigator.view(event!);
+              }
+            }}
+            style={{ cursor: "pointer", display: (currentDate) ? "" : "none"}}
             tabIndex={0}>
-            <rect
-              className="animated-rect"
-              transform={translate(eventStartX, 80)}
-              width={eventWidth}
-              height={eventHight}
-              fill={eventColor}
+
+            
+
+            {closeNextCount >= 1 && showDays ? (
+              <>
+                <rect transform={translate(eventStartX, finalY)} width={eventWidthShort} height={eventHight} fill={eventColor}/>
+                <FontAwesomeIcon icon={"calendar-plus"} width={13} height={13} x={eventStartX + 2} y={finalY+2} color={Color.parse(eventColor).opositePole().toString()} />
+              </>
+            ) : (
+              <>
+                <rect transform={translate(eventStartX, finalY)} width={eventWidth} height={eventHight} fill={eventColor} />
+
+                <TextEllipsis
+                  transform={translate(eventStartX + 2, finalY + 9)}
+                  maxWidth={eventWidth - 2}
+                  textAnchor="start"
+                  dominantBaseline="middle"
+                  style={{
+                    fontSize: "12px",
+                    fill: Color.parse(eventColor).opositePole().toString()
+                  }}>
+                  {event.name}
+                </TextEllipsis>
+              </>
+            )}
+
+            <line
+              x1={eventStartX}
+              y1={yRule.start('days') - 14}
+              x2={eventStartX}
+              y2={finalY + eventHight}
+              stroke={eventColor}
             />
-            <TextEllipsis className="animated-rect"
-              transform={translate(eventStartX + 2, 90-1)}
-              maxWidth={eventWidth - 2}
-              textAnchor="start"
-              dominantBaseline="middle"
-              cursor="pointer"
-              style={{ fontSize: "12px", fill: Color.parse(eventColor).opositePole().toString() }}
-            >{event.name}</TextEllipsis>
-            <line className="animated-rect" x1={eventStartX} y1={yRule.start('days')-14} x2={eventStartX} y2={96} stroke={eventColor} />
+
             <title>
               {event.description ?? event.name}
             </title>
