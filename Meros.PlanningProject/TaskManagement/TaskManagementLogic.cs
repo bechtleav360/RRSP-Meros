@@ -98,10 +98,13 @@ public static class TaskManagementLogic
         }
 
         Schema.Current.EntityEvents<ProjectWorkPackageEntity>().Saved += (e, args) =>
-        {            
+        {
+            if (e.Milestone != null || (e.StartDate.HasValue && e.StartDate == e.EndDate))
+                return;
+
             var task = e.Task();
             var state = WorkPackageProgressToTaskState(e.Progress);
-            if (task == null)
+            if (task == null )
             {
                 e.CreateTask(domain: e.ProjectPlan.InDB(pp => pp.Project), title: e.Title, description: e.Description, dueDate: e.EndDate,
                     state: state);
@@ -186,7 +189,7 @@ public static class TaskManagementLogic
         Transaction.UserData["UpdatedTask"] = task.Id;
         if (task.Column != null)
         {
-            var column = task.Column.Board.RetrieveFromCache().Columns.First(c => c.TaskState == state);
+            var column = task.Column.Board.RetrieveFromCache().Columns.OrderBy(c => c.Order).First(c => c.TaskState == state);
             task.Execute(TaskOperation.Move, new TaskMoveOptionsModel { Column = column.ToLite(), SetAsLastTask = setAsLastTask });
             return;
         }
