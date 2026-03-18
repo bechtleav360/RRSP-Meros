@@ -134,7 +134,7 @@ export function RadarChart({ projects, ...props }: RadarChartProps): React.JSX.E
                 dy="0.35em"
                 x={radius * p.labelFactor * Math.cos(angleSlice * i - Math.PI / 2)}
                 y={radius * p.labelFactor * Math.sin(angleSlice * i - Math.PI / 2)}
-                style={{ fontSize: "11px" }}>
+                style={{ fontSize: "11px", fill: "var(--bs-body-color)" }}>
                 {getToString(d)}
               </text>
             </g>
