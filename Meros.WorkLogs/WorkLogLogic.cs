@@ -461,7 +461,7 @@ public static class WorkLogLogic
             SupervisedUsersCache.Value.GetOrThrow(UserEntity.Current).Contains(user)
     );
 
-    public static (BillableBehaviour behaviour, Lite<OrderPositionEntity>? position) GetApplicableRule(WorkLogEntity wl, TaskEntity task, bool throwOnNotWorkable = true)
+    public static Lite<OrderPositionEntity> GetApplicableRule(WorkLogEntity wl, TaskEntity task)
     {
         if (!task.Is(wl.Task))
             throw new ArgumentException("task is wrong");
@@ -469,19 +469,17 @@ public static class WorkLogLogic
         var rule = task.ApplicableRule(wl.User);
 
         if (rule == null)
-        {
-            if (!Database.Query<OrderPositionEntity>().Any(op => op.Order.Entity.Domains.Contains(task.Domain)))
-                return (BillableBehaviour.Workable, null);
+            throw new InvalidOperationException("No applicable rule found");
 
-            throw new InvalidOperationException("No applicable Billable Rule found");
-        }
-
-        if (rule.ThenBehaviour == BillableBehaviour.NotWorkable && throwOnNotWorkable)
+        if (rule.ThenBehaviour == BillableBehaviour.NotWorkable)
             throw new InvalidOperationException("This task is not workable");
 
-        var op = rule.ThenOrderPosition == null ? null : GetActiveSuccessor(rule.ThenOrderPosition, wl.Duration, wl.Date);
+        if (rule.ThenOrderPosition == null)
+            throw new InvalidOperationException("This task is workable but has no Order Position");
 
-        return (rule.ThenBehaviour, op);
+        var op = GetActiveSuccessor(rule.ThenOrderPosition, wl.Duration, wl.Date);
+
+        return op;
     }
 
     private static Lite<OrderPositionEntity> GetActiveSuccessor(Lite<OrderPositionEntity> orderPosition, decimal duration, DateOnly workLogDate)
@@ -708,7 +706,7 @@ Comment After: {wl.Comment}" : null,
                         if (oldWL != null && !(oldWL.Billable?.OrderPosition).Is(wl.Billable?.OrderPosition))
                             throw new InvalidOperationException("Unable to change OrderPosition and Task / User at the same time");
 
-                        var position = AuthLogic.Disable().Using(_ => WorkLogLogic.GetApplicableRule(wl, task, throwOnNotWorkable: true).position);
+                        var position = AuthLogic.Disable().Using(_ => WorkLogLogic.GetApplicableRule(wl, task));
 
                         if (position != null)
                         {
@@ -874,7 +872,7 @@ Comment After: {wl.Comment}" : null,
                 {
                     var task = wl.Task.Retrieve();
 
-                    var position = WorkLogLogic.GetApplicableRule(wl, task, throwOnNotWorkable: true).position;
+                    var position = WorkLogLogic.GetApplicableRule(wl, task);
 
                     if (position == null)
                         wl.Billable = null;
