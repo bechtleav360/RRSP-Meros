@@ -144,7 +144,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
       <h2 className='mt-3'>{MyProjectsMessage.YourProjects.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >
-          {projects?.orderBy(p => p.name).map(prj => {
+          {projects?.orderBy(p => p.name.toLowerCase()).map(prj => {
             let projectTasks = tasks.filter(t => t.projectId == prj.project.id);
             let taskColor = projectTasks.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
             let projectProtocolPoints = protocolPoints.filter(pp => pp.projectId == prj.project.id);

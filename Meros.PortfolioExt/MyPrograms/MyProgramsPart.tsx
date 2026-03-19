@@ -114,7 +114,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
       <h2 className='mt-3'>{MyProgramsMessage.YourPrograms.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >
-          {programs?.orderBy(p => p.name).map(prg => {
+          {programs?.orderBy(p => p.name.toLowerCase()).map(prg => {
             let programTasks = tasks.filter(t => t.programId == prg.program.id);
             let taskColor = programTasks.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
             let programProtocolPoints = protocolPoints.filter(pp => pp.programId == prg.program.id);
