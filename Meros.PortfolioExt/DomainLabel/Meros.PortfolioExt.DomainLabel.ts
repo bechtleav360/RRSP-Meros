@@ -58,6 +58,8 @@ export namespace DomainLabelMessage {
   export const NoAssignedLabels: MessageKey = new MessageKey("DomainLabelMessage", "NoAssignedLabels");
   export const LabelsByParents: MessageKey = new MessageKey("DomainLabelMessage", "LabelsByParents");
   export const Labels: MessageKey = new MessageKey("DomainLabelMessage", "Labels");
+  export const AllLabels: MessageKey = new MessageKey("DomainLabelMessage", "AllLabels");
+  export const LabelsToolTip: MessageKey = new MessageKey("DomainLabelMessage", "LabelsToolTip");
 }
 
 export namespace DomainLabelOperation {

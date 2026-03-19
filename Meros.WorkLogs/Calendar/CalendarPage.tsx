@@ -7,7 +7,7 @@ import { useForceUpdate, useAPIWithReload, useAPI } from '@framework/Hooks'
 import { AuthClient } from '@extensions/Signum.Authorization/AuthClient'
 import { Finder } from '@framework/Finder'
 import { is, SearchMessage, toLite } from '@framework/Signum.Entities'
-import { newLite, toNumberFormat } from '@framework/Reflection'
+import { getTypeInfo, newLite, toNumberFormat } from '@framework/Reflection'
 import { UserEntity } from '@extensions/Signum.Authorization/Signum.Authorization'
 import { AuthAdminClient } from '@extensions/Signum.Authorization/AuthAdminClient'
 import './calendar.css'
@@ -367,7 +367,7 @@ function CalendarTable(p: {
   }
 
   var formatter = toNumberFormat("0.##");
-
+  var ti = getTypeInfo(WorkLogEntity);
   function formatNumber(num: number | undefined | null) {
     if (num == null)
       return null;
@@ -438,7 +438,7 @@ function CalendarTable(p: {
                         </div>
                         <div>
                           <div style={{ minWidth: 26 }}>
-                            {!dayState?.userDayState?.locked && <LinkButton title={SearchMessage.CreateNew0_G.niceToString(WorkLogEntity.niceName())} onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
+                            {!dayState?.userDayState?.locked && <LinkButton title={SearchMessage.CreateNew0_G.niceToString().forGenderAndNumber(ti.gender).formatWith(ti.niceName)} onClick={e => handleOnClick(e, day)} className={"btn btn-xs btn-primary calendar-create-hour"} >
                               <FontAwesomeIcon icon="plus" />
                             </LinkButton>}
                           </div>

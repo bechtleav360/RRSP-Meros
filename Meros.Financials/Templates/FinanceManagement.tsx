@@ -29,7 +29,7 @@ export default function FinanceManagement(): React.JSX.Element | string {
     <div>
       <h3>{FinancialMessage.FinanceManagement.niceToString()}</h3>
 
-      {!ProjectEntity.isLite(domain) && <div className='alert alert-success'><FinanceSummary 
+      {!ProjectEntity.isLite(domain) && <div className='alert alert-success'><FinanceSummary
         domain={domain}
         sumRev={financialInfos.flatMap(f => f.revenues).sum(r => r.amount)}
         revCount={financialInfos.flatMap(f => f.revenues).length}
@@ -61,7 +61,7 @@ function createNewMessage(type: Type<Entity>) {
 
 function ProjectFinancialInfo(p: { fi: FinancialInfo, editable: boolean, onRefresh: () => void }) {
   var project = p.fi.lite;
-  
+
   return (<Accordion.Item key={liteKey(project)} className={"mb-3"} eventKey={liteKey(project)} >
     <Accordion.Header>
       <FinanceSummary
@@ -77,10 +77,10 @@ function ProjectFinancialInfo(p: { fi: FinancialInfo, editable: boolean, onRefre
       <div className='mb-2'>
         <FontAwesomeIcon icon='chart-bar' className='me-2' />
         {FinancialMessage.OverviewByBudgetTitle.niceToString()}
-        {p.editable && <button className='btn btn-sm btn-outline-secondary ms-5' onClick={e => {
+        {p.editable && <span className='btn btn-sm btn-outline-secondary ms-5' role='button' onClick={e => {
           e.preventDefault();
           Navigator.view(RevenueEntity.New({ project: project as Lite<ProjectEntity> })).then(r => p.onRefresh());
-        }}>{createNewMessage(RevenueEntity)}</button>}
+        }}>{createNewMessage(RevenueEntity)}</span>}
       </div>
       <Accordion>
         {p.fi.revenues.map(r => <ProjectRevenue key={r.id} revenue={r} expenditures={p.fi.expenditures.filter(e => is(e.revenue, r))} editable={p.editable} onRefresh={p.onRefresh} />)}
@@ -95,7 +95,7 @@ function FinanceSummary({ domain, parent, sumRev, revCount, sumExp, expCount }: 
   sumRev: number,
   revCount: number,
   sumExp: number,
-  expCount: number,  
+  expCount: number,
 }) {
   const available = sumRev - sumExp;
   const utilization = sumRev > 0 ? sumExp / sumRev : 0;
@@ -165,11 +165,11 @@ function ProjectRevenue(p: { revenue: RevenueEntity, expenditures: ExpenditureEn
             <div className={classes(rev.status == 'Inactive' ? 'text-danger' : undefined)}>{RevenueStatus.niceToString(rev.status)}</div>
           </div>
           <div className="col-sm-3">
-            {p.editable && <button className='btn btn-sm btn-outline-secondary' style={{ fontSize: 14 }}
+            {p.editable && <span className='btn btn-sm btn-outline-secondary' role='button' style={{ fontSize: 14 }}
               onClick={e => {
                 e.preventDefault();
                 Navigator.view(ExpenditureEntity.New({ revenue: toLite(rev) })).then(r => p.onRefresh());
-              }}>{createNewMessage(ExpenditureEntity)}</button>}
+              }}>{createNewMessage(ExpenditureEntity)}</span>}
           </div>
         </div>
         <ProgressBar value={utilization} message={formatEuro(rev.amount)}
@@ -183,8 +183,8 @@ function ProjectRevenue(p: { revenue: RevenueEntity, expenditures: ExpenditureEn
     </Accordion.Header>
     <Accordion.Body>
       <div>{ExpenditureEntity.nicePluralName()} ({p.expenditures.length})</div>
-      {p.expenditures.map(exp => <div key={exp.id} className='mb-2 p-3 d-flex justify-content-between' 
-        onClick={p.editable ?  e => {
+      {p.expenditures.map(exp => <div key={exp.id} className='mb-2 p-3 d-flex justify-content-between'
+        onClick={p.editable ? e => {
           e.preventDefault();
           Navigator.view(exp).then(() => p.onRefresh());
         } : undefined}

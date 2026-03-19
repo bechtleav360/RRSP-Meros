@@ -48,6 +48,12 @@
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="Title" Description="Titel" />
   </Type>
+  <Type Name="DomainAlert">
+    <Member Name="YourDomainWasRemovedFromParentDomain" Description="Ihre Domain wurde aus der übergeordneten Domain entfernt" />
+  </Type>
+  <Type Name="DomainAlertMessage">
+    <Member Name="YourDomainWasRemovedFromParentDomain" Description="Ihre Domain [Ziel] wurde aus der übergeordneten Domain entfernt" />
+  </Type>
   <Type Name="DomainCondition">
     <Member Name="ByChildrenDomain" Description="Nach untergeordneter Domäne" />
     <Member Name="ByParentDomain" Description="Nach übergeordneter Domäne" />
@@ -150,6 +156,7 @@
   </Type>
   <Type Name="IDomainEntity">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="DefaultDashboard" Description="Standard-Dashboard" />
     <Member Name="State" Description="Zustand" />
   </Type>
   <Type Name="IDomainMember">
@@ -168,11 +175,19 @@
     <Member Name="DontDeleteOnSync" Description="Bei Synchronisierung nicht löschen" />
     <Member Name="OnlyForAccess" Description="Nur für den Zugang" />
     <Member Name="Position" Description="Position" />
-    <Member Name="Role" Description="Projektrolle" />
+    <Member Name="Role" Description="Rolle" />
     <Member Name="User" Description="Benutzer" />
   </Type>
   <Type Name="MemberOperation">
     <Member Name="CopyToAnotherProject" Description="In ein anderes Projekt kopieren" />
+    <Member Name="Delete" Description="Löschen" />
+    <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="MemberPositionEntity" Description="Mitgliedsposition">
+    <Member Name="Level" Description="Level" />
+    <Member Name="Name" Description="Name" />
+  </Type>
+  <Type Name="MemberPositionOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -344,6 +359,7 @@
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="CommunicationChannels" Description="Kommunikationswege" />
     <Member Name="CriticalDependencies" Description="Kritische Abhängigkeiten" />
+    <Member Name="DefaultDashboard" Description="Standard-Dashboard" />
     <Member Name="EndYear" Description="Endjahr" />
     <Member Name="ExcludedFromScope" Description="Vom Anwendungsbereich ausgenommen" />
     <Member Name="IncludedInScope" Description="Im Lieferumfang enthalten" />
@@ -366,6 +382,7 @@
   <Type Name="PortfolioMessage">
     <Member Name="ActivePortfolios" Description="Aktive Portfolios" />
     <Member Name="AllocatedBudget" Description="Zugewiesenes Budget" />
+    <Member Name="CannotArchive0BecauseItHasActivePrograms" Description="Kann {0} nicht archivieren, da er aktive Programme hat" />
     <Member Name="CommunicationAndReporting" Description="Kommunikation und Berichterstattung" />
     <Member Name="CompletedProjectsCount" Description="Abgeschlossene Projekte zählen" />
     <Member Name="Components" Description="Komponenten" />
@@ -416,6 +433,7 @@
   </Type>
   <Type Name="ProgramEntity" Description="Programm" PluralDescription="Programme" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
+    <Member Name="DefaultDashboard" Description="Standard-Dashboard" />
     <Member Name="Manager" Description="Manager/in" />
     <Member Name="Name" Description="Name" />
     <Member Name="Phase" Description="Phase" />
@@ -426,11 +444,13 @@
   </Type>
   <Type Name="ProgramMessage">
     <Member Name="ActivePrograms" Description="Aktive Programme" />
+    <Member Name="CannotArchive0BecauseItHasActiveProjects" Description="Kann {0} nicht archivieren, da er aktive Projekte hat" />
   </Type>
   <Type Name="ProgramOperation">
     <Member Name="Archive" Description="Archiv" />
     <Member Name="Create" Description="Erstellen" />
     <Member Name="Delete" Description="Löschen" />
+    <Member Name="DetachFromParent" Description="Von der übergeordneten Domäne trennen" />
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
@@ -528,10 +548,11 @@
   <Type Name="ProjectEntity" Description="Projekt" PluralDescription="Projekte" Gender="n">
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
     <Member Name="ClassificationType" Description="Art der Klassifizierung" />
+    <Member Name="DefaultDashboard" Description="Standard-Dashboard" />
     <Member Name="Description" Description="Beschreibung" />
     <Member Name="EnableEncryption" Description="Verschlüsselung aktivieren" />
     <Member Name="EncryptedSecret" Description="Verschlüsseltes Geheimnis" />
-    <Member Name="Manager" Description="Projektmanager/in" />
+    <Member Name="Manager" Description="Projektleiter/in" />
     <Member Name="Name" Description="Name" />
     <Member Name="OrganizationChart" Description="Organigramm" />
     <Member Name="Phase" Description="Phase" />
@@ -631,8 +652,13 @@
     <Member Name="Reactivate" Description="Reaktivieren" />
     <Member Name="Save" Description="Speichern" />
   </Type>
+  <Type Name="ProjectParentOperation">
+    <Member Name="DetachFromParent" Description="Von der übergeordneten Domäne trennen" />
+  </Type>
   <Type Name="ProjectPermission">
     <Member Name="AddNewUserToProjects" Description="Neue Benutzer zu Projekten hinzufügen" />
+    <Member Name="CanCreatePortfolio" Description="Kann Portfolio erstellen" />
+    <Member Name="CanCreateProgram" Description="Kann Programm erstellen" />
     <Member Name="CanCreateProject" Description="Kann Projekt erstellen" />
   </Type>
   <Type Name="ProjectPhase" Description="Projektphase">
@@ -644,13 +670,6 @@
   </Type>
   <Type Name="ProjectPortfolioMixin">
     <Member Name="ParentDomain" Description="Übergeordnete Domäne" />
-  </Type>
-  <Type Name="ProjectPositionEntity" Description="Projektposition">
-    <Member Name="Name" Description="Name" />
-  </Type>
-  <Type Name="ProjectPositionOperation">
-    <Member Name="Delete" Description="Löschen" />
-    <Member Name="Save" Description="Speichern" />
   </Type>
   <Type Name="ProjectTab">
     <Member Name="Billing" Description="Abrechnung" />

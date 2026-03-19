@@ -2,6 +2,8 @@ using Meros.PlanningProject.PSC;
 using Meros.PlanningProject.WorkPackage;
 using Meros.PortfolioExt.InitiationRequest;
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Protocol;
 using Meros.StatusReport;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +23,8 @@ public class PlanOverviewController : ControllerBase
         if (lite is Lite<ProjectEntity> project)
         {
             var prj = project.RetrieveFromCache();
+            if (prj.State != DomainState.Active)
+                return [];
             var node = new PlanOverviewInfo
             {
                 Lite = prj.ToLite(),
@@ -36,19 +40,22 @@ public class PlanOverviewController : ControllerBase
         }
         else if (lite is Lite<ProgramEntity> prg)
         {
-            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Parent().Is(prg) && prj.State == DomainState.Active).DisableQueryFilter()
-                .Select(prj => new PlanOverviewInfo
-                {
-                    Lite = prj.ToLite(),
-                    Parent = lite,
-                    StartDate = prj.PlannedStartDate,
-                    EndDate = prj.PlannedEndDate,
-                    Progress = progressFromMilestones ? prj.MilestonesProgress() : prj.Progress(),
-                    Level = PlanLevel.Project,
-                    ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan,
-                    Milestones = prj.Milestones().ToList(),
-                }).OrderBy(p => p.StartDate).ToList();
             var program = prg.RetrieveFromCache();
+            if (program.State != DomainState.Active)
+                return [];
+
+            var projects = Database.Query<ProjectEntity>().Where(prj => prj.Parent().Is(prg) && prj.State == DomainState.Active).DisableQueryFilter()
+            .Select(prj => new PlanOverviewInfo
+            {
+                Lite = prj.ToLite(),
+                Parent = lite,
+                StartDate = prj.PlannedStartDate,
+                EndDate = prj.PlannedEndDate,
+                Progress = progressFromMilestones ? prj.MilestonesProgress() : prj.Progress(),
+                Level = PlanLevel.Project,
+                ProjectPlan = prj.Mixin<ProjectPlanMixin>().DefaultPlan,
+                Milestones = prj.Milestones().ToList(),
+            }).OrderBy(p => p.StartDate).ToList();
             projects.Add(new PlanOverviewInfo
             {
                 Lite = lite,
@@ -64,8 +71,13 @@ public class PlanOverviewController : ControllerBase
         }
         else if (lite is Lite<PortfolioEntity> portfolio)
         {
+            var portf = portfolio.RetrieveFromCache();
+            if (portf.State != DomainState.Active)
+                return [];
+
             var portfolioInfos = Database.Query<PortfolioEntity>().DisableQueryFilter()
-                .Where(prtf => prtf.Is(portfolio) || prtf.ParentPortfolio.Is(portfolio))
+                .Where(prtf => (prtf.State == DomainState.Active && prtf.Is(portfolio)) ||
+                    (prtf.ParentPortfolio.Is(portfolio) && prtf.ParentPortfolio!.Entity.State == DomainState.Active))
                 .Select(prtf => new PlanOverviewInfo
                 {
                     Lite = prtf.ToLite(),
@@ -78,7 +90,8 @@ public class PlanOverviewController : ControllerBase
                 }).ToList().OrderBy(p => p.StartDate).ToList();
 
             var projectInfos = Database.Query<ProjectEntity>().DisableQueryFilter()
-                .Where(prj => prj.State == DomainState.Active && prj.Parent().Is(portfolio) || prj.Parent()!.Parent().Is(portfolio))
+                .Where(prj => prj.State == DomainState.Active && prj.Parent().Is(portfolio) ||
+                             (prj.Parent()!.Parent().Is(portfolio) && prj.Parent()!.Entity.State == DomainState.Active))
                 .Select(prj => new PlanOverviewInfo
                 {
                     Lite = prj.ToLite(),
@@ -109,9 +122,9 @@ public class PlanOverviewController : ControllerBase
 
             return result;
         }
-        else 
+        else
             throw new UnexpectedValueException(lite);
-    }   
+    }
 }
 
 public class PlanOverviewInfo

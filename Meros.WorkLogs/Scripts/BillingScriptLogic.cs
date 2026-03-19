@@ -1,5 +1,7 @@
 using Meros.Project;
 using Meros.Project.Orders;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Tasks;
 using Meros.WorkLogs;
 using Meros.WorkLogs.Documents;
@@ -74,7 +76,7 @@ public static class BillingScriptLogic
             UntypedLabels = ascendantLabels.Select(a => a.Label).Where(l => l.GetModel<TaskLabelLiteModel>().Type == null).ToHashSet();
             LabelByType = ascendantLabels
                 .Where(a => a.Label.GetModel<TaskLabelLiteModel>().Type != null)
-                .AgGroupToDictionary(a => a.Label.GetModel<TaskLabelLiteModel>().Type!, gr => gr.MaxBy(a => a.Route.GetLevel())!.Label);
+                .GroupAggregateToDictionary(a => a.Label.GetModel<TaskLabelLiteModel>().Type!, gr => gr.MaxBy(a => a.Route.GetLevel())!.Label);
         }
     }
 

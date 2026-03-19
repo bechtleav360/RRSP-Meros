@@ -8,7 +8,7 @@ import { UserQueryEntity } from '@extensions/Signum.UserQueries/Signum.UserQueri
 import SelectorModal from '@framework/SelectorModal';
 import { AutoLine, CheckboxLine, TypeContext } from '@framework/Lines';
 import { ConsumedCostStatisticsEmbedded, ConsumedTimeStatisticsEmbedded, ProjectOverallProgressEmbedded, ProjectProgressStatusEmbedded, StatusReportEntity, StatusReportMessage, StatusReportOperation, StatusReportTemplateEntity, SpecialUserQueryPermission, UserQueryMixin, DomainRoleStatusReportMixin } from './Meros.StatusReport'
-import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, ProgramEntity, PortfolioEntity, IDomainEntity, MemberEntity, DomainParentEntity, AccessLevel, DomainRoleEntity } from '../Meros.Project/Meros.Project'
+import { ProjectEntity, ProgressType, StakeholderEmailRecipientsModel, IDomainEntity, DomainRoleEntity } from '../Meros.Project/Meros.Project'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
@@ -27,9 +27,9 @@ import { typeAllowedInDomain } from '@framework/Reflection'
 import { LinkButton } from '@framework/Basics/LinkButton'
 import MessageModal from '@framework/Modals/MessageModal'
 import { SearchControl } from '@framework/Search'
-import StatusReport from '../Meros.StatusReport/Templates/StatusReport'
-import OrderProject from '../Meros.Project/Orders/Templates/OrderProject'
 import { OrderProjectEntity } from '../Meros.Project/Orders/Meros.Project.Orders'
+import { PortfolioEntity } from '../Meros.Project/Portfolio/Meros.Project.Portfolio'
+import { ProgramEntity } from '../Meros.Project/Program/Meros.Project.Program'
 
 export namespace StatusReportClient {  
   export let HasBilling: boolean;
@@ -69,17 +69,15 @@ export namespace StatusReportClient {
     });
 
     Navigator.getSettings(MeetingProtocolEntity)!.overrideView((rep) => {
-      
-      var eocAddProjectStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AddStatusReport);
-      if (ProjectEntity.isLite(rep.ctx.value.domain) && eocAddProjectStatusReport && !rep.ctx.readOnly)
+
+      var eocAddDomainStatusReport = EntityOperationContext.fromTypeContext(rep.ctx, StatusReportOperation.AttachNewestStatusReport);
+      if (eocAddDomainStatusReport && !rep.ctx.readOnly)
         rep.insertAfterLine(mp => mp.attachments, ctx => [
-          <OperationButton eoc={eocAddProjectStatusReport} size={"sm"} ></OperationButton>,
+          <OperationButton eoc={eocAddDomainStatusReport} size={"sm"} ></OperationButton>,
         ]);
     });
-  
 
-  
-    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.AddStatusReport, {
+    Operations.addSettings(new EntityOperationSettings(StatusReportOperation.AttachNewestStatusReport, {
       icon: "plus",
       isVisible: () => false,
       onClick: async eoc => {
@@ -92,23 +90,23 @@ export namespace StatusReportClient {
       icon: "file-excel",
       hideOnCanExecute: false,
       onClick: async eoc => {
-        const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, eoc.getLite());
+        const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, [eoc.getLite()]);
         saveFile(resp);
       },
       contextual: {
         icon: "file-excel",
         text: () => StatusReportMessage.ExportToExcel.niceToString(),
         onClick: async eoc => {
-          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, eoc.getLite());
+          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, [eoc.getLite()]);
           saveFile(resp);
         },
       },
       contextualFromMany: {
-        icon: "file-zipper",
+        icon: "file-excel",
         color: "success",
-        text: () => StatusReportMessage.ExportToExcel.niceToString() + '(ZIP)',
+        text: () => StatusReportMessage.ExportToExcel.niceToString(),
         onClick: async coc => {
-          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcelZip` }, coc.context.lites!);
+          const resp = await ajaxPostRaw({ url: `/api/statusReport/exportToExcel` }, coc.context.lites!);
           saveFile(resp);
         },
       },
@@ -185,7 +183,7 @@ export namespace StatusReportClient {
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
           const percentage = Math.round(cell * 100);
-          return cell ? <div className="progress" style={{ height: 18, width: 150 }} title={percentage.toString()}>
+          return cell ? <div className="progress" style={{ height: 18, width: 150 }} title={StatusReportMessage.ProgressFromLastStatusReport.niceToString()}>
             <div className="progress-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} style={{
               fontSize: 12,
               width: `${percentage}%`,
@@ -255,9 +253,8 @@ export namespace StatusReportClient {
   }
 
   export namespace Options {
-    export let Goals: undefined | ((ctx: TypeContext<StatusReportEntity>) => React.ReactElement);
     export let RiskLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
-    export let NextActivitiesLink: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
+    export let Financial: (ctx: TypeContext<StatusReportEntity>) => React.ReactElement | null | undefined;
   }
 }
 

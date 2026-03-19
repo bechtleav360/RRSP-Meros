@@ -1,4 +1,6 @@
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Signum.Authorization.Rules;
 using System;
 using System.Collections.Generic;

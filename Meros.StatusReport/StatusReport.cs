@@ -83,7 +83,7 @@ public static class StatusReportOperation
     public static readonly ExecuteSymbol<StatusReportEntity> RecalculateTimeAndCost;
     public static readonly ExecuteSymbol<StatusReportEntity> GenerateFile;
     public static readonly ExecuteSymbol<StatusReportEntity> SendEmail;
-    public static readonly ExecuteSymbol<MeetingProtocolEntity> AddStatusReport;
+    public static readonly ExecuteSymbol<MeetingProtocolEntity> AttachNewestStatusReport;
     public static readonly ExecuteSymbol<StatusReportEntity> ExportToExcel;
     public static readonly DeleteSymbol<StatusReportEntity> Delete;
 }
@@ -95,7 +95,7 @@ public class ProjectOverallProgressEmbedded : EmbeddedEntity
     [NumberBetweenValidator(0, 1), Format("p")]
     public decimal Progress { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string Comment { get; set; }
 
     public ProjectOverallProgressEmbedded Clone() =>
@@ -114,16 +114,16 @@ public class ProjectProgressStatusEmbedded : EmbeddedEntity
 
     public ProgressType LastStatus { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string? Comment { get; set; }
 
     public ProgressType? TempReportingLastStatus { get; set; }
     public ProgressType? TempReportingStatus { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string? TempReportingComment { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string? TempReportingReason { get; set; }
 
     [AutoExpressionField]
@@ -168,18 +168,26 @@ public class RiskOrIssueEmbedded : EmbeddedEntity
 {
     public RiskOrIssueType Type { get; set; }
 
-    [StringLengthValidator(Min=3, Max = 150)]
+    [StringLengthValidator(Min=3, Max = 150), XmlStringValidator]
     public string RiskOrIssue { get; set; }
 
-    [StringLengthValidator(Min=3, Max = 150)]
+    [StringLengthValidator(Min=3, Max = 150), XmlStringValidator]
     public string MitigationMeasure { get; set; }
+
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal? Probability { get; set; }
+
+    [NumberBetweenValidator(0, 1), Format("p0")]
+    public decimal? Impact { get; set; }
 
     public RiskOrIssueEmbedded Clone() =>
        new RiskOrIssueEmbedded
        {
            Type = Type,
            RiskOrIssue = RiskOrIssue,
-           MitigationMeasure = MitigationMeasure
+           MitigationMeasure = MitigationMeasure,
+           Probability = Probability,
+           Impact = Impact
        };
 }
 
@@ -192,7 +200,7 @@ public enum MilestonePriority
 
 public class MilestoneEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Min = 3, Max = 150)]
+    [StringLengthValidator(Min = 3, Max = 150), XmlStringValidator]
     public string Milestone { get; set; }
 
     [NotNullValidator, ForceNotNullable]
@@ -200,7 +208,7 @@ public class MilestoneEmbedded : EmbeddedEntity
 
     public DateOnly? ActualDate { get; set; }
     
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string? Comment { get; set; }
 
     public MilestonePriority? Priority { get; set; }
@@ -220,7 +228,7 @@ public class MilestoneEmbedded : EmbeddedEntity
 
 public class CompletedActivityEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Min = 3, Max = 150)]
+    [StringLengthValidator(Min = 3, Max = 150), XmlStringValidator]
     public string Activity { get; set; }
 
     public DateOnly? CompletedOn { get; set; }
@@ -228,7 +236,7 @@ public class CompletedActivityEmbedded : EmbeddedEntity
 
 public class NextActivityEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Min = 3, Max = 150)]
+    [StringLengthValidator(Min = 3, Max = 150), XmlStringValidator]
     public string Activity { get; set; }
 
     public DateOnly? TargetDate { get; set; }
@@ -237,13 +245,13 @@ public class NextActivityEmbedded : EmbeddedEntity
 public class ProjectStatusReportEmbedded : EmbeddedEntity
 {
     public Lite<StatusReportEntity> ProjectStatusReport { get; set; }
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string? Comment { get; set; }
 }
 
 public class PendingDecisionEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Min = 3, Max = 150)]
+    [StringLengthValidator(Min = 3, Max = 150), XmlStringValidator]
     public string Description { get; set; }
 
     [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
@@ -251,7 +259,7 @@ public class PendingDecisionEmbedded : EmbeddedEntity
 
     public DateOnly? Date { get; set; }
 
-    [StringLengthValidator(Max = 150)]
+    [StringLengthValidator(Max = 150), XmlStringValidator]
     public string? Comment { get; set; }
 
     public PendingDecisionEmbedded Clone() =>
@@ -348,13 +356,13 @@ public enum StatusReportMessage
     Next,
     Previous,
     ReportDate,
-    ImportFromProjectRisks,
+    ImportFromRisks,
     ImportFromMilestones,
     ImportFromProtocolPoints,
     ThereIsNotAnyProjectStatusReportForThisProject,
     PleaseFirstGenerateTheReportFile,
     StatusReportEmailTemplateIsNotConfigured,
-    TheStatusReportFileIsNotGenerated,
+    GenerateStatusReportFirst,
     StatusReportTemplateNotFound,
 
     NoReportFound,
@@ -372,7 +380,8 @@ public enum StatusReportMessage
     Budget,
     UpdateOverallProgress,
     ExportToExcel,
-    Comment
+    Comment,
+    StatusReportFileAlreadyIsAttached
 }
 
 [AutoInit]

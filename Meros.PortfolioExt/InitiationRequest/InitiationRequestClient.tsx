@@ -3,9 +3,9 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import {
   InitiationRequestEntity, InitiationRequestGlobalConfigurationEntity, InitiationRequestOperation,
-  InitiationRequestPropertyEntity, InitiationRequestQuery, PortfolioEvaluationCriteriaEntity, PrioritizationMessage, InitiationMessage
+  InitiationRequestPropertyEntity, InitiationRequestQuery, PortfolioEvaluationCriteriaEntity, PrioritizationMessage, InitiationMessage, InitRequestLiteModel
 } from './Meros.PortfolioExt.InitiationRequest';
-import { IDomainEntity, ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { IDomainEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { getTypeInfo } from '@framework/Reflection';
 import SelectorModal from '@framework/SelectorModal';
 import { Finder } from '@framework/Finder';
@@ -13,13 +13,19 @@ import { Constructor } from '@framework/Constructor';
 import { EntityOperationContext, EntityOperationSettings, Operations } from '@framework/Operations';
 import AutoLineModal from '@framework/AutoLineModal';
 import { FontAwesomeIcon } from '@framework/Lines';
-import { Lite, liteKey } from '@framework/Signum.Entities';
+import { Lite, getToString, liteKey } from '@framework/Signum.Entities';
 import { ajaxGet } from '@framework/Services';
-
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
+import { EntityLink } from '../../../Framework/Signum/React/Search';
+import { LinkButton } from '../../../Framework/Signum/React/Basics/LinkButton';
+import { ImportComponent } from '../../../Framework/Signum/React/ImportComponent';
+import { DateTime } from 'luxon'
 
 export namespace InitiationRequestClient {
 
   export function start(options: { routes: RouteObject[] }): void {
+
+    options.routes.push({ path: "/DomainComposition/:domainKey", element: <ImportComponent onImport={() => import("./Templates/DomainCompositionPage")} /> });
 
     Navigator.addSettings(new EntitySettings(InitiationRequestGlobalConfigurationEntity, a => import('./Templates/PortfolioGlobalConfiguratio'), { modalSize: 'xl' }));
     Navigator.addSettings(new EntitySettings(InitiationRequestEntity, a => import('./Templates/InitiationRequest'), {
@@ -152,6 +158,20 @@ export namespace InitiationRequestClient {
       hideOnCanExecute: true,
     }));
 
+    Finder.formatRules.push({
+      name: "ApprovedInitiationRequest",
+      isApplicable: qt => qt.key == "ApprovedInitiationRequest",
+      formatter: qt => {
+        return new Finder.CellFormatter((cell, ctx) => {
+          var ir = cell ? cell as Lite<InitiationRequestEntity> : undefined;
+          var approveDate = ir ? (ir.model as InitRequestLiteModel).approvedOn : undefined;
+          return ir ? <LinkButton title={getToString(ir)} onClick={e => {
+            e.preventDefault();
+            Navigator.view(ir!);
+          }}>{approveDate ? DateTime.fromISO(approveDate).toLocaleString() : ''} </LinkButton> : undefined
+        }, false, "centered-cell");
+      }
+    });
 
   }
 

@@ -8,7 +8,7 @@ namespace Meros.Videos;
 public class VideoEntity : Entity, ITextWithImagesEntity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [DefaultFileType(nameof(VideoFileType.VideoThumbnails), nameof(VideoFileType))]
@@ -18,12 +18,12 @@ public class VideoEntity : Entity, ITextWithImagesEntity
     [DefaultFileType(nameof(VideoFileType.Videos), nameof(VideoFileType))]
     public FilePathEmbedded? Video { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string ShortDescription { get; set; }
 
     public Lite<VideoCategoryEntity> Category { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string Description { get; set; }
 
     [StringLengthValidator(MultiLine = true)]
@@ -74,10 +74,10 @@ public static class VideoOperation
 public class VideoCategoryEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
     [AutoExpressionField]

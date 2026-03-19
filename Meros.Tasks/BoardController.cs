@@ -29,7 +29,7 @@ public class BoardController : ControllerBase
             .Select(t => new { t.Order, Column = t.Column!.ToLite(), Info = t.ToTaskInfo() })
             .ToList();
 
-        var taskGroups = taskInfos.AgGroupToDictionary(a => a.Column, gr => gr.OrderBy(a => a.Order).Select(a => a.Info).ToList());
+        var taskGroups = taskInfos.GroupAggregateToDictionary(a => a.Column, gr => gr.OrderBy(a => a.Order).Select(a => a.Info).ToList());
 
         boardInfo.Columns.ForEach(a => a.Tasks = taskGroups.TryGetC(a.Lite) ?? new List<TaskInfo>());
 

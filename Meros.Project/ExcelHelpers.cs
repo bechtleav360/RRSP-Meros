@@ -1,10 +1,32 @@
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Spreadsheet;
+using HtmlAgilityPack;
 
 namespace Meros.Project;
 
 public static class ExcelHelpers
 {
+    public static string SanitizeXmlString(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        var sanitized = new System.Text.StringBuilder(value.Length);
+        foreach (char c in value)
+        {
+            if (IsValidXmlChar(c))
+                sanitized.Append(c);
+        }
+        return sanitized.ToString();
+    }
+
+    private static bool IsValidXmlChar(char c)
+    {
+        return c == 0x9 || c == 0xA || c == 0xD ||
+               (c >= 0x20 && c <= 0xD7FF) ||
+               (c >= 0xE000 && c <= 0xFFFD);
+    }
+
     public static Stylesheet GenerateStylesheet()
     {
         Fonts fonts = new Fonts(
@@ -120,13 +142,51 @@ public static class ExcelHelpers
         worksheet.Append(columns);
     }
 
-    public static Cell ConstructCell(string value, CellValues dataType, uint styleIndex = 0)
+    public static Cell ConstructCell(string? value, CellValues dataType, uint styleIndex = 0)
     {
         return new Cell()
         {
-            CellValue = new CellValue(value),
+            CellValue = new CellValue(SanitizeXmlString(value)),
             DataType = new EnumValue<CellValues>(dataType),
             StyleIndex = styleIndex
         };
+    }
+
+    public static string ConvertHtmlToPlainText(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return string.Empty;
+        }
+
+        var htmlDoc = new HtmlDocument();
+        htmlDoc.LoadHtml(html);
+
+        // Convert block-level elements and <br> tags to newlines
+        foreach (var node in htmlDoc.DocumentNode.Descendants().ToList())
+        {
+            if (node.Name == "br")
+            {
+                node.ParentNode.ReplaceChild(HtmlNode.CreateNode("\n"), node);
+            }
+            else if (node.Name is "p" or "div" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "li")
+            {
+                // Add newline after block elements
+                if (node.NextSibling != null)
+                {
+                    node.ParentNode.InsertAfter(HtmlNode.CreateNode("\n"), node);
+                }
+            }
+        }
+
+        var text = htmlDoc.DocumentNode.InnerText;
+
+        // Clean up excessive whitespace while preserving single newlines
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"[ \t]+", " "); // Multiple spaces/tabs to single space
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\n[ \t]+", "\n"); // Remove spaces after newlines
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"[ \t]+\n", "\n"); // Remove spaces before newlines
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\n{3,}", "\n\n"); // Max 2 consecutive newlines
+
+        return text.Trim();
     }
 }

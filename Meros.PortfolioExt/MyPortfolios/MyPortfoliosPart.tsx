@@ -16,15 +16,16 @@ import MessageModal from '@framework/Modals/MessageModal'
 import * as AppContext from "@framework/AppContext"
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { DomainState, MemberEntity, PortfolioEntity } from '../../Meros.Project/Meros.Project'
+import { DomainState, MemberEntity } from '../../Meros.Project/Meros.Project'
 import { MyPortfoliosMessage } from './Meros.PortfolioExt.MyPortfolios'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { DomainLabels } from '../DomainLabel/Templates/DomainLabel'
+import { PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio'
 interface TaskInfo {
   task: Lite<TaskEntity>;
   portfolioId: string | number;
   dueDate: string | null;
-  priority: string;
+  priority?: string;
   needsAttention: boolean;
 }
 interface ProtocolPointInfo {
@@ -44,14 +45,6 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
   Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  React.useEffect(() => {
-    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
-  }, [p.partEmbedded]);
-  const portfolioDashboard = Finder.useFetchLites({
-    queryName: DashboardEntity,
-    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: PortfolioEntity.typeName }]
-  })?.firstOrNull();
-
   const portfolios = useAPI(() => user && Finder.getResultTableTyped({
     queryName: PortfolioEntity,
     filterOptions: [
@@ -62,7 +55,8 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
     portfolio: PortfolioEntity.token(p => p.entity),
     name: PortfolioEntity.token(p => p.name),
     progress: PortfolioEntity.token(p => p.entity).expression<number>("Progress"),
-    role: PortfolioEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+    role: PortfolioEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role),
+    dashboard: PortfolioEntity.token(p => p.entity).expression<DashboardEntity>("Dashboard")
   }), [user, version]);
 
   const tasks = useAPI(() => user && portfolios && Finder.getResultTableTyped({
@@ -84,7 +78,7 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
     task: t.task,
     portfolioId: t.portfolio.id!,
     dueDate: t.dueDate,
-    priority: TaskPriority.niceToString(t.priority ?? 'Medium'),
+    priority: t.priority ? TaskPriority.niceToString(t.priority) : undefined,
     needsAttention: t.dueDate != null && t.dueDate < DateTime.now().toISO()
   }))), [user, portfolios, version]);
 
@@ -112,14 +106,14 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
   if (p.dashboardController.isLoading)
     return <span>{JavascriptMessage.loading.niceToString()}...</span>;
 
-  if (portfolios === undefined || tasks === undefined || protocolPoints === undefined || portfolioDashboard === undefined)
+  if (portfolios === undefined || tasks === undefined || protocolPoints === undefined)
     return JavascriptMessage.loading.niceToString();
   return (
     <div>
       <h2 className='mt-3'>{MyPortfoliosMessage.YourPortfolios.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >
-          {portfolios?.orderBy(p => p.name).map(prt => {
+          {portfolios?.orderBy(p => p.name.toLowerCase()).map(prt => {
             let portfolioTasks = tasks.filter(t => t.portfolioId == prt.portfolio.id);
             let taskColor = portfolioTasks.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
             let portfolioProtocolPoints = protocolPoints.filter(pp => pp.portfolioId == prt.portfolio.id);
@@ -140,14 +134,14 @@ export default function MyPortfoliosPart(p: CustomPartProps<Entity>): React.JSX.
                     <div>
                       <div>
                         <LinkButton title={MyPortfoliosMessage.ShowDashboard.niceToString()} onClick={e => {
-                          if (!portfolioDashboard) {
+                          if (!prt.dashboard) {
                             MessageModal.show({
                               title: MyPortfoliosMessage.DashboardNotFound.niceToString(),
                               message: MyPortfoliosMessage.PortfolioDashboardNotFound.niceToString(),
                               buttons: 'ok'
                             });
                           } else {
-                            AppContext.navigate(`/dashboard/${portfolioDashboard.id}?entity=${liteKey(prt.portfolio)}`);
+                            AppContext.navigate(`/defaultDashboard/${liteKey(prt.portfolio)}`);
                           }
                         }}>
                           <strong>{prt.name}</strong>
@@ -202,16 +196,21 @@ function TaskItem(p: { title: string, dueDate: string | null, priority?: string,
     <div className="card mt-2" style={{ color: needsAttention ? 'var(--bs-danger)' : undefined, fontSize: '1rem' }}>
       <div className="d-flex p-2 justify-content-between align-items-center ">
         <strong className="">{p.title}</strong>
-        {p.dueDate && <div className="d-flex ">
-          <FontAwesomeIcon icon='calendar' />
-          <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
-        </div>}
-      </div>
-      <div className="d-flex p-2 justify-content-between ">
-        <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")} ><small>{p.priority ?? TaskPriority.niceToString('Medium')}</small></span>
-        <LinkButton title={undefined} onClick={e => {
-          Navigator.view(p.lite);
-        }}>{MyPortfoliosMessage.ViewDetail.niceToString()}</LinkButton>
+        <div className="d-flex align-items-center gap-5">
+          {p.priority && <div className="d-flex align-items-center">
+            <span className="text-secondary me-2">{TaskEntity.nicePropertyName(t => t.priority)}:</span>
+            <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")}>
+              <small>{p.priority}</small>
+            </span>
+          </div>}
+          {p.dueDate && <div className="d-flex ">
+            <FontAwesomeIcon icon='calendar' />
+            <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
+          </div>}
+          <LinkButton title={undefined} onClick={e => {
+            Navigator.view(p.lite);
+          }}>{MyPortfoliosMessage.ViewDetail.niceToString()}</LinkButton>
+        </div>
       </div>
     </div>);
 }

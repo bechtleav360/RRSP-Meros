@@ -1,10 +1,12 @@
 using Meros.Project.Customers;
 using Meros.Project.Orders;
+using Meros.Project.Program;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.SqlServer.Types;
 using Signum.Alerts;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
+using Signum.Dashboard;
 using Signum.Files;
 using Signum.Files.FileTypeAlgorithms;
 using Signum.Security;
@@ -28,6 +30,12 @@ public static class ProjectLogic
     public static Lite<DomainRoleEntity>? DefaultMemberRole
     {
         get { return getMemberRole(); }
+    }
+
+    static Func<Lite<DashboardEntity>?> getDefaultDashboard = null!;
+    public static Lite<DashboardEntity>? ConfiguredDefaultDashboard
+    {
+        get { return getDefaultDashboard(); }
     }
 
     public static Func<MemberEntity, bool> memberIsUsed = m => false;
@@ -75,7 +83,13 @@ public static class ProjectLogic
         As.Expression(() => Database.Query<MemberEntity>().Where(dm => dm.Domain.Is(proj.ToLite()) && 
             dm.Role!.Entity.GetAccessLevel(typeof(ProjectEntity)) == AccessLevel.Admin && !dm.Deleted).Select(a => a.User));
 
-    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder, Func<Lite<DomainRoleEntity>?> getPMRoleConfig, Func<Lite<DomainRoleEntity>?> getMemberRoleConfig)
+    [AutoExpressionField]
+    public static Lite<DashboardEntity>? Dashboard(this ProjectEntity entity) => 
+        As.Expression(() => entity.DefaultDashboard != null ? entity.DefaultDashboard : ConfiguredDefaultDashboard);
+
+    public static void Start(SchemaBuilder sb, IFileTypeAlgorithm projectChartFileFolder, Func<Lite<DomainRoleEntity>?> getPMRoleConfig, 
+        Func<Lite<DomainRoleEntity>?> getMemberRoleConfig,
+        Func<Lite<DashboardEntity>?> getDefaultDashboardConfig)
     {
         if (sb.AlreadyDefined(MethodInfo.GetCurrentMethod()))
             return;
@@ -84,6 +98,7 @@ public static class ProjectLogic
 
         getPMRole = getPMRoleConfig;
         getMemberRole = getMemberRoleConfig;
+        getDefaultDashboard = getDefaultDashboardConfig;
 
         sb.Include<ProjectEntity>()
           .WithExpressionTo(p => p.Users())
@@ -104,6 +119,7 @@ public static class ProjectLogic
 
         QueryLogic.Expressions.Register((ProjectEntity p) => p.AdminUsers(), ProjectMessage.AdminUsers);
         QueryLogic.Expressions.Register((UserEntity u) => u.ActiveProjects(), ProjectMessage.ActiveProjects);
+        QueryLogic.Expressions.Register((ProjectEntity p) => p.Dashboard()).ForceImplementations = Implementations.By(typeof(DashboardEntity));
 
         projectChartFileFolder.OnlyImages = true;
         FileTypeLogic.Register(ProjectFileType.ChartFile, projectChartFileFolder);

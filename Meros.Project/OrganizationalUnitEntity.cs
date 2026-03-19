@@ -5,7 +5,7 @@ namespace Meros.Project;
 [EntityKind(EntityKind.Main, EntityData.Transactional, IsLowPopulation = true)]
 public class OrganizationalUnitEntity : Entity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [AutoExpressionField]
@@ -24,10 +24,10 @@ public class PracticeEntity : Entity
 {
     public OrganizationalUnitEntity OrganizationalUnit { get; set; }
 
-    [StringLengthValidator(Max = 20)]
+    [StringLengthValidator(Max = 20), XmlStringValidator]
     public string Name { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string LongName { get; set; }
 
     public static int? CurrentId

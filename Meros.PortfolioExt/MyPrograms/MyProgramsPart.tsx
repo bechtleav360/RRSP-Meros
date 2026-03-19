@@ -16,15 +16,16 @@ import MessageModal from '@framework/Modals/MessageModal'
 import * as AppContext from "@framework/AppContext"
 import { CustomPartProps } from '../../../Framework/Extensions/Signum.Dashboard/DashboardClient'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { DomainState, MemberEntity, ProgramEntity } from '../../Meros.Project/Meros.Project'
+import { DomainState, MemberEntity } from '../../Meros.Project/Meros.Project'
 import { MyProgramsMessage } from './Meros.PortfolioExt.MyPrograms'
 import { ProjectClient } from '../../Meros.Project/ProjectClient'
 import { DomainLabels } from '../DomainLabel/Templates/DomainLabel'
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program'
 interface TaskInfo {
   task: Lite<TaskEntity>;
   programId: string | number;
   dueDate: string | null;
-  priority: string;
+  priority?: string;
   needsAttention: boolean;
 }
 interface ProtocolPointInfo {
@@ -44,14 +45,6 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
   Navigator.useEntityChanged(ProtocolPointEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  React.useEffect(() => {
-    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
-  }, [p.partEmbedded]);
-  const programDashboard = Finder.useFetchLites({
-    queryName: DashboardEntity,
-    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProgramEntity.typeName }]
-  })?.firstOrNull();
-
   const programs = useAPI(() => user && Finder.getResultTableTyped({
     queryName: ProgramEntity,
     filterOptions: [
@@ -63,7 +56,8 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
     name: ProgramEntity.token(p => p.name),
     phase: ProgramEntity.token(p => p.entity.phase),
     progress: ProgramEntity.token(p => p.entity).expression<number>("Progress"),
-    role: ProgramEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+    role: ProgramEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role),
+    dashboard: ProgramEntity.token(p => p.entity).expression<DashboardEntity>("Dashboard")
   }), [user, version]);
 
   const tasks = useAPI(() => user && programs && Finder.getResultTableTyped({
@@ -85,7 +79,7 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
     task: t.task,
     programId: t.program.id!,
     dueDate: t.dueDate,
-    priority: TaskPriority.niceToString(t.priority ?? 'Medium'),
+    priority: t.priority ? TaskPriority.niceToString(t.priority) : undefined,
     needsAttention: t.dueDate != null && t.dueDate < DateTime.now().toISO()
   }))), [user, programs, version]);
 
@@ -113,14 +107,14 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
   if (p.dashboardController.isLoading)
     return <span>{JavascriptMessage.loading.niceToString()}...</span>;
 
-  if (programs === undefined || tasks === undefined || protocolPoints === undefined || programDashboard === undefined)
+  if (programs === undefined || tasks === undefined || protocolPoints === undefined)
     return JavascriptMessage.loading.niceToString();
   return (
     <div>
       <h2 className='mt-3'>{MyProgramsMessage.YourPrograms.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >
-          {programs?.orderBy(p => p.name).map(prg => {
+          {programs?.orderBy(p => p.name.toLowerCase()).map(prg => {
             let programTasks = tasks.filter(t => t.programId == prg.program.id);
             let taskColor = programTasks.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
             let programProtocolPoints = protocolPoints.filter(pp => pp.programId == prg.program.id);
@@ -141,14 +135,14 @@ export default function MyProgramsPart(p: CustomPartProps<Entity>): React.JSX.El
                     <div>
                       <div>
                         <LinkButton title={MyProgramsMessage.ShowDashboard.niceToString()} onClick={e => {
-                          if (!programDashboard) {
+                          if (!prg.dashboard) {
                             MessageModal.show({
                               title: MyProgramsMessage.DashboardNotFound.niceToString(),
                               message: MyProgramsMessage.ProgramDashboardNotFound.niceToString(),
                               buttons: 'ok'
                             });
                           } else {
-                            AppContext.navigate(`/dashboard/${programDashboard.id}?entity=${liteKey(prg.program)}`);
+                            AppContext.navigate(`/defaultDashboard/${liteKey(prg.program)}`);
                           }
                         }}>
                           <strong>{prg.name}</strong>
@@ -203,16 +197,21 @@ function TaskItem(p: { title: string, dueDate: string | null, priority?: string,
     <div className="card mt-2" style={{ color: needsAttention ? 'var(--bs-danger)' : undefined, fontSize: '1rem' }}>
       <div className="d-flex p-2 justify-content-between align-items-center ">
         <strong className="">{p.title}</strong>
-        {p.dueDate && <div className="d-flex ">
-          <FontAwesomeIcon icon='calendar' />
-          <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
-        </div>}
-      </div>
-      <div className="d-flex p-2 justify-content-between ">
-        <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")} ><small>{p.priority ?? TaskPriority.niceToString('Medium')}</small></span>
-        <LinkButton title={undefined} onClick={e => {
-          Navigator.view(p.lite);
-        }}>{MyProgramsMessage.ViewDetail.niceToString()}</LinkButton>
+        <div className="d-flex align-items-center gap-5">
+          {p.priority && <div className="d-flex align-items-center">
+            <span className="text-secondary me-2">{TaskEntity.nicePropertyName(t => t.priority)}:</span>
+            <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")}>
+              <small>{p.priority}</small>
+            </span>
+          </div>}
+          {p.dueDate && <div className="d-flex ">
+            <FontAwesomeIcon icon='calendar' />
+            <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
+          </div>}
+          <LinkButton title={undefined} onClick={e => {
+            Navigator.view(p.lite);
+          }}>{MyProgramsMessage.ViewDetail.niceToString()}</LinkButton>
+        </div>
       </div>
     </div>);
 }

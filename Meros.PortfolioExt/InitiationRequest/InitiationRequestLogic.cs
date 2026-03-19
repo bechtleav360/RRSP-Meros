@@ -1,5 +1,7 @@
 using Meros.PlanningProject.WorkPackage;
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Protocol;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
@@ -16,6 +18,10 @@ public static class InitiationRequestLogic
     public static ResetLazy<FrozenDictionary<Lite<PortfolioEvaluationDimensionEntity>, PortfolioEvaluationDimensionEntity>> DimensionLazy = null!;
     public static ResetLazy<InitiationRequestGlobalConfigurationEntity> GlobalConfigurationLazy = null!;
 
+    [AutoExpressionField]
+    public static InitiationRequestEntity? ApprovedInitiationRequest(this IDomainEntity e) =>
+        As.Expression(() => e.MyInitiationRequest().Where(a => a.State == InitiationRequestState.Approved)
+        .OrderByDescending(ir => ir.ApprovedOn).ThenByDescending(ir => ir.DateOfRequest).FirstOrDefault());
 
     [AutoExpressionField]
     public static InitiationRequestEntity? MyLastInitiationRequest(this IDomainEntity e) =>
@@ -23,7 +29,7 @@ public static class InitiationRequestLogic
 
     [AutoExpressionField]
     public static IQueryable<InitiationRequestEntity> MyInitiationRequest(this IDomainEntity e) =>
-    As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.FromDomain.Is(e)));
+        As.Expression(() => Database.Query<InitiationRequestEntity>().Where(a => a.FromDomain.Is(e)));
 
     [AutoExpressionField]
     public static IQueryable<InitiationRequestEntity> IncomingInitiationRequests(this IDomainEntity e) =>
@@ -31,7 +37,7 @@ public static class InitiationRequestLogic
 
     [AutoExpressionField]
     public static string RunningProjectsCount(this ProgramEntity e) =>
-        As.Expression(() => $"{e.Projects().Where(p => p.Phase == ProjectPhase.Planning || p.Phase == ProjectPhase.Executing).Count()} / {e.IncomingInitiationRequests().Where(i => i.IsLast).Count()}");
+        As.Expression(() => $"{e.Projects().Where(p => p.Phase == ProjectPhase.Executing).Count()} / {e.IncomingInitiationRequests().Where(i => i.IsLast).Count()}");
 
     public static void Start(SchemaBuilder sb)
     {
@@ -46,6 +52,7 @@ public static class InitiationRequestLogic
             .WithIndexMList(a => a.EvaluationDimensionScores, mle => new { mle.Parent, mle.Element.Dimension })
             .WithExpressionWithParameter(InitiationRequestMessage.Dimension, token => DimensionLazy.Value.Keys, (init, criteria) => init.EvaluationDimensionScores.SingleOrDefault(a => a.Dimension.Is(criteria))!.Score, autoExpand: true)
             .WithExpressionWithParameter(InitiationRequestMessage.Criteria, token => CriteriaLazy.Value.Keys, (init, criteria) => init.EvaluationCriteriaValues.SingleOrDefault(a => a.Criteria.Is(criteria))!.Value)
+            .WithLiteModel(ir => new InitRequestLiteModel { Title = ir.Title, ApprovedOn = ir.ApprovedOn})
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -98,7 +105,8 @@ public static class InitiationRequestLogic
         QueryLogic.Expressions.Register((IDomainEntity e) => e.IncomingInitiationRequests()).Do(a => a.IsApplicable = parent => parent.Type.CleanType() != typeof(ProjectEntity));
         QueryLogic.Expressions.Register((IDomainEntity e) => e.MyLastInitiationRequest());
         QueryLogic.Expressions.Register((IDomainEntity e) => e.MyInitiationRequest());
-        
+        QueryLogic.Expressions.Register((IDomainEntity e) => e.ApprovedInitiationRequest(), InitiationMessage.ApprovedInitiationRequest);
+
         QueryLogic.Expressions.Register((ProgramEntity p) => p.RunningProjectsCount(), PortfolioMessage.RunningProjectsCount);
 
         QueryLogic.Queries.Register(InitiationRequestQuery.InitRequestParents, () => DynamicQueryCore.Manual(async (request, descriptions, token) =>
@@ -427,6 +435,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
             {
                 using (AuthLogic.Disable())
                 {
+
                     var from = e.FromDomain.Retrieve();
                     if (from is ProgramEntity pg)
                     {
@@ -439,6 +448,7 @@ public class ProjectInitiationRequestGraph : Graph<InitiationRequestEntity, Init
                         pj.Execute(ProjectOperation.Save);
                     }
                 }
+                e.ApprovedOn = Clock.Now;
                 e.State = InitiationRequestState.Approved;
             },
         }.Register();

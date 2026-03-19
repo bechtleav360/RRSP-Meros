@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Project.Program;
 using Signum.Authorization;
 using Signum.Entities;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -11,13 +12,13 @@ public class MilestoneEntity : Entity, ICanBeOrdered
     [ImplementedBy(typeof(ProjectEntity), typeof(ProgramEntity))]
     public Lite<IDomainEntity> Domain { get; set; }
 
-    [StringLengthValidator(Max = 150)]
+    [StringLengthValidator(Max = 150), XmlStringValidator]
     public string Name { get; set; }
 
     [NotNullValidator]
     public DateOnly? TargetDate { get; set; }
 
-    [StringLengthValidator(MultiLine =true)]
+    [StringLengthValidator(MultiLine =true), XmlStringValidator]
     public string? Description { get; set; }
 
     public int Order { get; set; }

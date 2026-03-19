@@ -1,24 +1,16 @@
-import React from 'react';
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import {
-  InitiationRequestEntity, InitiationRequestGlobalConfigurationEntity, InitiationRequestOperation,
-  InitiationRequestPropertyEntity, InitiationRequestQuery, PortfolioEvaluationCriteriaEntity, PrioritizationMessage, InitiationMessage, ProjectPrioritizationEntity, ProjectPrioritizationOperation
+  
+  PrioritizationMessage, ProjectPrioritizationEntity, ProjectPrioritizationOperation
 } from './Meros.PortfolioExt.InitiationRequest';
-import { IDomainEntity, ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
-import { getTypeInfo } from '@framework/Reflection';
-import SelectorModal from '@framework/SelectorModal';
-import { Finder } from '@framework/Finder';
-import { Constructor } from '@framework/Constructor';
-import { EntityOperationContext, EntityOperationSettings, Operations } from '@framework/Operations';
+import { EntityOperationSettings, Operations } from '@framework/Operations';
 import AutoLineModal from '@framework/AutoLineModal';
-import { FontAwesomeIcon } from '@framework/Lines';
-import { Lite } from '@framework/Signum.Entities';
 
 
 export namespace ProjectPrioritizationClient {
 
-  export function start(options: { routes: RouteObject[], projectPriorization: boolean }): void {
+  export function start(options: { routes: RouteObject[] }): void {
 
     Navigator.addSettings(new EntitySettings(ProjectPrioritizationEntity, a => import('./Templates/ProjectPrioritization')));
 

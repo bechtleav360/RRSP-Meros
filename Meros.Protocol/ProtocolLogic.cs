@@ -21,6 +21,7 @@ using System.Globalization;
 using System.IO;
 
 using System.Text.Json.Serialization;
+using HtmlAgilityPack;
 
 using SpreadSheet = DocumentFormat.OpenXml.Spreadsheet;
 namespace Meros.Protocol;
@@ -211,6 +212,7 @@ public static class ProtocolLogic
               })).ColumnDisplayName(a => a.AgendaDescription, ProtocolMessage.AgendaDescription));
 
         AlertLogic.RegisterAlertType(ProtocolPointAlert.ProtocolPointHasBeenModified, ProtocolPointAlertMessage.YourWatchingProtocolPointHasBeenModified);
+        AlertLogic.RegisterAlertType(ProtocolPointAlert.ProtocolPointHasBeenDeleted, ProtocolPointAlertMessage.YourWatchingProtocolPointHasBeenDeleted);
         AlertLogic.RegisterAlertType(ProtocolPointAlert.FollowupProtocolPointHasBeenCreated, ProtocolPointAlertMessage.FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated);
         AlertLogic.RegisterAlertType(ProtocolPointAlert.NewProtocolPointAssignedToYou, ProtocolPointAlertMessage.YouHaveBeenAssignedToTarget);
         AlertLogic.RegisterAlertType(ProtocolPointAlert.NoLongerAssignedToProtocolPoint, ProtocolPointAlertMessage.YouAreNoLongerAssignedToTarget);
@@ -408,8 +410,6 @@ public static class ProtocolLogic
                     var list = Database.Query<ProtocolPointEntity>().Where(pp => pp.MeetingProtocol.Is(protocolPoint.MeetingProtocol))
                         .OrderBy(pp => pp.AgendaIndex).ThenBy(pp => pp.SubIndex).ToList();
 
-                    if (model.OldIndex < model.NewIndex)
-                        model.NewIndex--;
                     var item = list[model.OldIndex];
                     list.RemoveAt(model.OldIndex);
                     list.Insert(model.NewIndex, item);
@@ -489,6 +489,14 @@ public static class ProtocolLogic
             {
                 Delete = (e, _) =>
                 {
+                    var watched = Database.Query<WatchedProtocolPointEntity>().Where(wpp => wpp.ProtocolPoint.Is(e));
+                    if (watched.Any())
+                    {
+                        watched.Select(w => w.User).ToList().ForEach(user => e.CreateAlert(ProtocolPointAlert.ProtocolPointHasBeenDeleted,
+                            recipient: user, groupTarget: (Lite<Signum.Entities.Entity>)e.Domain));
+                        watched.UnsafeDelete();
+                    }
+
                     e.Delete();
 
                     if(e.MeetingProtocol != null)

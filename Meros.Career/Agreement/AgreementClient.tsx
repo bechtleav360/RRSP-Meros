@@ -13,12 +13,13 @@ import MessageModal from "../../../Framework/Signum/React/Modals/MessageModal";
 import { SendEmailClient } from "../../../Framework/Extensions/Signum.Mailing/Package/SendEmailClient";
 import Notify from "../../../Framework/Signum/React/Frames/Notify";
 import Agreement from "./Templates/Agreement";
-import { Lite } from "@framework/Signum.Entities";
+import { Lite, getMixin } from "@framework/Signum.Entities";
 import { ajaxPost, ajaxPostRaw, saveFile } from "../../../Framework/Signum/React/Services";
 import { newLite } from "@framework/Reflection";
 import { AuthClient } from "../../../Framework/Extensions/Signum.Authorization/AuthClient";
 import { isPermissionAuthorized } from '@framework/AppContext'
 import { LinkButton } from '@framework/Basics/LinkButton';
+import { UserCareerMixin } from "../Meros.Career";
 
 export namespace AgreementClient {
 
@@ -41,7 +42,7 @@ export namespace AgreementClient {
     });
 
     Operations.addSettings(new EntityOperationSettings(AgreementOperation.CreateAgreementFromUser, { isVisible: a => false }));
-    Operations.addSettings(new EntityOperationSettings(AgreementOperation.Activate, {
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.AcceptByTalent, {
       hideOnCanExecute: true,
       color: "success",
       icon: "arrow-up"
@@ -70,6 +71,32 @@ export namespace AgreementClient {
       color: "warning",
       icon: "rotate-left",
       onClick: (oc) => showRejectModal(oc),
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.AcceptByPrincipal, {
+      hideOnCanExecute: true,
+      color: "success",
+      icon: "check-square",
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(AgreementOperation.GeneratePDFDocument, {
+      isVisible: () => false,
+      contextual: {
+        isVisible: () => true,
+        onClick: async coc => {
+          var e = await Operations.API.executeLite(coc.context.lites[0], coc.operationInfo.key);
+          Operations.notifySuccess();
+          Navigator.view(e);
+        }
+      },
+      contextualFromMany: {
+        isVisible: () => true,
+        onClick: async coc => {
+          var report = await Operations.API.executeMultiple(coc.context.lites, coc.operationInfo.key, {});
+          coc.context.markRows(report.errors);
+          Operations.notifySuccess();
+        }
+      }
     }));
 
     Finder.addSettings({
@@ -114,7 +141,7 @@ export namespace AgreementClient {
         return undefined;
       if (!isPermissionAuthorized(AgreementPermission.ShowAgreementDownload))
         return undefined;
-
+    
       return (
         {
           order: -1,
@@ -122,11 +149,11 @@ export namespace AgreementClient {
             onClick={e => {
               e.preventDefault();
               Navigator.view(AgreementDownloadModel.New(), {
-                title: "Download Selection",
+                title: AgreementMessage.DownloadSelection.niceToString(),
                 modalSize: "md"
               }).then(adm => API.downloadAgreementAsZip(adm));
             }}>
-            <FontAwesomeIcon icon="file-text" /> Download
+            <FontAwesomeIcon icon="file-text" />  {AgreementMessage.Download.niceToString()}
           </button>
         }
       );

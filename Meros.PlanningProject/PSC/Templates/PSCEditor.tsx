@@ -79,7 +79,8 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
   React.useEffect(() => {
     if (focused && focused.id == null)
       setFocused(toLiteFat(newNode));
-  }, [newNode.temporalId]);
+  }, [newNode]);
+
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const hubKey = `${p.type.typeName}${(p.domain ? liteKey(p.domain) : "Null")}`;
@@ -203,7 +204,7 @@ export default function PSCEditor<T extends IProjectScope>(p: PSCEditorProps<T>)
         <div className='border' style={{ flexGrow: 1, maxHeight: '88vh', overflowY: 'auto', overflowX: 'hidden', display: 'inline-block' }}>
           {p.nodes?.filter(n => n.node.parent == null).map((g, index) =>
             <NodeWithChildren
-              key={g.node.id ?? g.node.temporalId}
+              key={g.node.id ?? 'newRoot'}
               parentProps={p}
               pscTreeHandle={{
                 draggedOver,
@@ -548,7 +549,7 @@ function NodeWithChildren<T extends IProjectScope>(p: {
       </div>
       {hasChild && isExpanded && children.map(n => <NodeWithChildren<T>
         getDetailDiv={p.getDetailDiv}
-        key={n.node.id ?? n.node.temporalId}
+        key={n.node.id ?? 'newChild'}
         parentProps={p.parentProps}
         pscTreeHandle={p.pscTreeHandle}
         hasWriteAccess={p.hasWriteAccess}

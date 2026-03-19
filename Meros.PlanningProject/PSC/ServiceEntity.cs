@@ -19,10 +19,10 @@ public class ServiceEntity : Entity, IProjectScope
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
-    [StringLengthValidator()]
+    [StringLengthValidator(), XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
     public Lite<PlanningRoleEntity>? AssignedTo{ get; set; }
@@ -30,7 +30,7 @@ public class ServiceEntity : Entity, IProjectScope
     [Unit("PD")]
     public int? Estimation { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? OtherInformation { get; set; }
 
     [AutoExpressionField]
@@ -65,16 +65,16 @@ public class ServiceTemplateEntity : Entity, IProjectScope
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
-    [StringLengthValidator()]
+    [StringLengthValidator(), XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
     [Unit("PD")]
     public int? Estimation { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? OtherInformation { get; set; }
 
     [AutoExpressionField]

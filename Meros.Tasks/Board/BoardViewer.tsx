@@ -1,4 +1,3 @@
-import { DateTime } from 'luxon'
 import * as React from 'react'
 import {
   TaskMessage, TaskEntity, CommentEntity, AttachmentEntity, ColumnEntity, TaskOperation, TaskMoveOptionsModel,
@@ -33,6 +32,7 @@ import { KeyNames } from '@framework/Components'
 import { LinkButton } from '@framework/Basics/LinkButton'
 import { getContrastingTextColor } from '../Templates/TaskLabel'
 import { CreatedFromSelector } from './CreatedFromSelector'
+import { Constructor } from '@framework/Constructor'
 
 const TASK_POOL = "TaskPool";
 
@@ -45,7 +45,7 @@ export function BoardViewer(p: {
 }): React.JSX.Element {
   const [createOpen, setCreateOpen] = React.useState<Lite<ColumnEntity> | null>(null);
   const [showPool, setShowPool] = React.useState(false);
-  const [poolHeight, setPoolHeight] = React.useState(200); // Default pool height in pixels
+  const [poolHeight, setPoolHeight] = React.useState(200);
   const [isResizing, setIsResizing] = React.useState(false);
   const forceUpdate = useForceUpdate();
   const tpFilter = React.useMemo(() => TaskPoolFilterModel.New({}), []);
@@ -211,6 +211,13 @@ export function BoardViewer(p: {
             <div className="col-sm-4">
               {showPool && <div className='d-flex align-items-center'><small>{TaskEntity.nicePropertyName(t => t.createdFrom)}</small><CreatedFromSelector model={tpFilter} onChange={forceUpdate} /></div>}
             </div>
+            <div className="col-sm-2">
+              {showPool && (
+                <LinkButton title={undefined} className="btn btn-sm btn-success float-end" onClick={() => handleCreateTaskInPool()}>
+                  <FontAwesomeIcon icon="plus" /> {TaskMessage.CreateTask.niceToString()}
+                </LinkButton>
+              )}
+            </div>
           </div>
           {showPool && <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}><Droppable droppableId={TASK_POOL}>
             {(provided: DroppableProvided, snapshot: DroppableStateSnapshot) => (
@@ -223,6 +230,26 @@ export function BoardViewer(p: {
       </div>
     </DragDropContext>
   );
+
+  function handleCreateTaskInPool() {
+    Constructor.construct(TaskEntity, { domain: p.boardInfo.domain, state: 'Open', assignedTo: p.filter.assignedTo })
+      .then(pack => {
+        const newTask = pack!;
+
+        if (p.filter.parentTask) {
+          newTask.fromTask = p.filter.parentTask;
+          newTask.fromTaskRelationship = "Child";
+        }
+
+        newTask.labels = p.filter.labels.map(a => newMListElement(a.element));
+        
+        return Navigator.view(newTask).then(viewedTask => {
+          if (viewedTask) {
+            p.reloadBoardInfo();
+          }
+        });
+      });
+  }
 }
 
 function matchesInPool(task: TasksClient.TaskInfo, filter: TaskPoolFilterModel) {
@@ -372,19 +399,6 @@ export function CreateNewTextArea(p: {
       return;
     }
 
-    //createNewTask(p.columnInfo, p.filter, ta.value.trim())
-    //  .then(newTask => {
-    //    if (p.forMe.current)
-    //      newTask.assignedTo = toLite(AuthClient.currentUser());
-
-    //    return Operations.API.executeEntity(newTask, TaskOperation.Save)
-    //      .catch(ifError(ValidationError, ve => Navigator.view(newTask)));
-    //  })
-    //  .then(pack => {
-    //    p.reload();
-    //    ta.value = "";
-    //    ta.focus();
-    //  });
     createNewTask(p.columnInfo, p.filter, ta.value.trim())
       .then(newTask => {
         if (p.forMe.current)

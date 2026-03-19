@@ -30,7 +30,7 @@ import {
   ProtocolPointTypeEntity
 } from './Meros.Protocol'
 import { CustomerEntity } from '../Meros.Project/Customers/Meros.Project.Customers'
-import { AccessLevel, MemberEntity, ExternalMemberEntity, IDomainMember, MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
+import { AccessLevel, MemberEntity, ExternalMemberEntity, IDomainMember, MissingMembersModel, ProjectEntity, IDomainEntity, DomainLevel } from '../Meros.Project/Meros.Project'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
 import HtmlViewer from '../Meros.Project/Templates/HtmlViewer'
 import { DateTime } from 'luxon'
@@ -41,6 +41,7 @@ import { BigValueClient } from '../../Framework/Extensions/Signum.UserQueries/Bi
 import ProtocolCustomMessage, { ActiveProtocolCounter } from './Templates/ProtocolCustomMessage'
 import MilestoneCustomMessage, { ActiveMilestoneCounter } from './Templates/MilestoneCustomMessage'
 import { getTypeInfos } from '@framework/Reflection'
+import { DashboardEntity } from '../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard'
 
 export namespace ProtocolClient {
   
@@ -53,22 +54,11 @@ export namespace ProtocolClient {
   
     Navigator.addSettings(new EntitySettings(MeetingProtocolEntity, a => import('./Templates/MeetingProtocol'), {
       modalSize: "xl", allowWrapEntityLink: true, stickyHeader: true,
-      onAssignServerChanges: (local: MeetingProtocolEntity, server: MeetingProtocolEntity) => {
-        getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
-        if (local.index == null)
-          local.index = server.index;
-      },
     }));
   
     Navigator.addSettings(new EntitySettings(ProtocolPointEntity, a => import('./Templates/ProtocolPoint'), {
       isCreable: "Always",
       isCreableByFilterProps: (props) => getToString(props.type) != 'Problem' && getToString(props.type) != 'Entscheidung',
-      onAssignServerChanges: (local: ProtocolPointEntity, server: ProtocolPointEntity) => {
-        getMixin(local, CorruptMixin).corrupt = getMixin(server, CorruptMixin).corrupt;
-        local.domain = server.domain;
-        local.meetingType = server.meetingType;
-        local.date = server.date;
-      },
     }));
   
     Navigator.addSettings(new EntitySettings(ProtocolEmailRecipientsModel, t => import('./Templates/ProtocolEmailRecipientsModel'), { modalSize: "md" }));
@@ -450,7 +440,28 @@ export namespace ProtocolClient {
     export function changeProjectCryptoPass(changeCryptoPass: ChangeCryptoPass): Promise<EntityPack<ProjectEntity> | null> {
       return ajaxPost({ url: `/api/promt/changeProjectCryptoPass` }, changeCryptoPass);
     }
+    export function getMilestonesInfo(): Promise<MilestoneInfo[]> {
+      return ajaxGet({ url: `/api/protocol/getMilestonesInfo` });
+    }
+
+    export function exportMilestonesToExcel(): void {
+      ajaxGetRaw({ url: `/api/protocol/exportMilestonesToExcel` })
+        .then(response => saveFile(response));
+    }
   }
+
+  export interface MilestoneInfo {
+   lite: Lite<IDomainEntity>;
+   milestone: Lite<MilestoneEntity>;
+    parent: Lite<IDomainEntity> | null;
+    level: DomainLevel;
+    dashboard: Lite<DashboardEntity> | null;
+    name: string;
+    targetDate: string | null;
+    description: string | null;
+    order: number;
+    progress: number;
+ }
 
   interface ChangeCryptoPass {
     project: Lite<ProjectEntity>;

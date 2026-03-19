@@ -116,6 +116,16 @@ export class TaskImageHandler implements ImageHandlerBase {
       };
     }
 
+    // Check if it's a container div with an IMG child
+    const img = element.querySelector("img");
+    if (img) {
+      return {
+        binaryFile: img.dataset["binaryFile"],
+        fileName: img.dataset["fileName"],
+        imageId: img.dataset["attachmentId"],
+      };
+    }
+
     return undefined;
   }
 }

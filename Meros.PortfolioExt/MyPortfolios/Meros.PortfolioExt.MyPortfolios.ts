@@ -16,5 +16,6 @@ export namespace MyPortfoliosMessage {
   export const Progress: MessageKey = new MessageKey("MyPortfoliosMessage", "Progress");
   export const YourPortfolios: MessageKey = new MessageKey("MyPortfoliosMessage", "YourPortfolios");
   export const ViewDetail: MessageKey = new MessageKey("MyPortfoliosMessage", "ViewDetail");
+  export const ExportToExcel: MessageKey = new MessageKey("MyPortfoliosMessage", "ExportToExcel");
 }
 

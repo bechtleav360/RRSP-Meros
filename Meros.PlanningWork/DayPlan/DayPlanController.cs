@@ -52,7 +52,7 @@ public class DayPlanController : ControllerBase
                 OpenForWorkTime = g.Sum(a => a.OpenForWorkTime),
             })
             .ToList()
-            .AgGroupToDictionary(a => a.User, a => a.ToDictionaryEx(a => a.Date));
+            .GroupAggregateToDictionary(a => a.User, a => a.ToDictionaryEx(a => a.Date));
 
 
 
@@ -72,7 +72,7 @@ public class DayPlanController : ControllerBase
 
 
         var dicDomains = listDomainTime
-                          .AgGroupToDictionary(a => a.User, a => a.AgGroupToDictionary(a => a.date, gr => gr.ToDictionaryEx(a => a.Domain, a => a.TotalTime)));
+                          .GroupAggregateToDictionary(a => a.User, a => a.GroupAggregateToDictionary(a => a.date, gr => gr.ToDictionaryEx(a => a.Domain, a => a.TotalTime)));
 
 
         return new OverviewPlanResponse

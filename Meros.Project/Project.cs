@@ -1,6 +1,7 @@
 using Meros.Project.Orders;
 using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Dashboard;
 using Signum.Files;
 
 namespace Meros.Project;
@@ -9,14 +10,14 @@ namespace Meros.Project;
 public class ProjectEntity : Entity, IDomainEntity
 {
     [UniqueIndex]
-    [StringLengthValidator(Min = 3, Max = 100)]
+    [StringLengthValidator(Min = 3, Max = 100), XmlStringValidator]
     public string Name { get; set; }
  
     public ProjectClassificationType? ClassificationType { get; set; }
 
     public Lite<UserEntity>? Manager { get; set; }
 
-    [StringLengthValidator(Min = 3, MultiLine = true)]
+    [StringLengthValidator(Min = 3, MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
     public DomainState State { get; set; }
@@ -37,6 +38,8 @@ public class ProjectEntity : Entity, IDomainEntity
     
     [DefaultFileType(nameof(ProjectFileType.ChartFile), nameof(ProjectFileType))]
     public FilePathEmbedded? OrganizationChart { get; set; }
+
+    public Lite<DashboardEntity>? DefaultDashboard { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
@@ -256,19 +259,19 @@ public class UserProjectMixin : MixinEntity
     {
     }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string FirstName { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string LastName { get; set; }
 
     [AutoExpressionField]
     public string LastNameFirstName => As.Expression(() => $"{LastName}, {FirstName}");
 
-    [StringLengthValidator(Max = 50), TelephoneValidator]
+    [StringLengthValidator(Max = 50), TelephoneValidator, XmlStringValidator]
     public string? PhoneNumber { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string? PersonnelNumber { get; set; }
 
     public Lite<UserEntity>? PrincipalForNotification { get; set; }
@@ -282,6 +285,8 @@ public class UserProjectMixin : MixinEntity
 public static class ProjectPermission
 {
     public static PermissionSymbol CanCreateProject;
+    public static PermissionSymbol CanCreateProgram;
+    public static PermissionSymbol CanCreatePortfolio;
     public static PermissionSymbol AddNewUserToProjects;
 }
 
@@ -297,6 +302,8 @@ public interface IDomainEntity : IEntity
     public decimal AverageDailyRate { get; set; }
 
     public DomainState State { get; set; }
+
+    public Lite<DashboardEntity>? DefaultDashboard { get; set; }
 }
 
 public enum ProjectClassificationType
@@ -306,7 +313,7 @@ public enum ProjectClassificationType
     Large
 }
 
-public interface ICreateTask : IEntity
+public interface ICreateTaskEntity : IEntity
 {
 
 }

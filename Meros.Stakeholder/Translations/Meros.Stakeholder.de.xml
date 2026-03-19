@@ -50,7 +50,7 @@
     <Member Name="PreferredCommunicationType" Description="Bevorzugter Kommunikationstyp" />
     <Member Name="Responsible" Description="Verantwortlich" />
     <Member Name="RestrictiveListeningMeasure" Description="restriktiert anhörende Maßnahme" />
-    <Member Name="Role" Description="Projektrolle" />
+    <Member Name="Role" Description="Rolle" />
     <Member Name="TypeOfAffectedness" Description="Art der Betroffenheit" />
   </Type>
   <Type Name="StakeholderLogEntity" Description="Stakeholdervermerk" PluralDescription="Stakeholdervermerke" Gender="m">

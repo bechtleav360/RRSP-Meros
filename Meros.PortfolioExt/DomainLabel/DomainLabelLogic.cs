@@ -1,4 +1,6 @@
+using Meros.PortfolioExt.InitiationRequest;
 using Meros.Project;
+using Meros.Project.Portfolio;
 using Meros.Tasks;
 using Signum.Authorization;
 using Signum.Authorization.Rules;
@@ -12,11 +14,19 @@ public static class DomainLabelLogic
 {
     [AutoExpressionField]
     public static IQueryable<DomainLabelEntity> DomainLabels(this IDomainEntity e) =>
-        As.Expression(() => Database.Query<DomainAssignedLabelEntity>().Where(a => a.Domain.Is(e)).Select(a => a.Label.Entity));
+        As.Expression(() => Database.Query<DomainAssignedLabelEntity>().Where(a => a.Domain.Is(e)).OrderBy(d => d.Label.Entity.Name).Select(a => a.Label.Entity));
 
     [AutoExpressionField]
     public static IQueryable<DomainLabelEntity> LabelsByParents(this IDomainEntity e) =>
-        As.Expression(() => Database.Query<DomainAssignedLabelByParentEntity>().Where(a => a.Child.Is(e)).Select(a => a.Label.Entity));
+        As.Expression(() => Database.Query<DomainAssignedLabelByParentEntity>().Where(a => a.Child.Is(e)).OrderBy(d => d.Label.Entity.Name).Select(a => a.Label.Entity));
+
+    [AutoExpressionField]
+    public static IQueryable<DomainLabelEntity> AllLabels(this IDomainEntity e) =>
+        As.Expression(() => Database.Query<DomainLabelEntity>().Where(l => e.DomainLabels().Contains(l) || e.LabelsByParents().Contains(l)).OrderBy(l => l.Name));
+
+    [AutoExpressionField]
+    public static DomainLabelToolTipModel LabelsToolTip(this IDomainEntity entity) => 
+        As.Expression(() => new DomainLabelToolTipModel { Labels = entity.AllLabels().Select(l => l.ToLite()).ToList() });
 
     [AutoExpressionField]
     public static bool IsUsed(this DomainLabelEntity entity) =>
@@ -63,6 +73,8 @@ public static class DomainLabelLogic
 
         QueryLogic.Expressions.Register((IDomainEntity d) => d.DomainLabels(), typeof(DomainLabelEntity).NicePluralName);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.LabelsByParents(), DomainLabelMessage.LabelsByParents);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.AllLabels(), DomainLabelMessage.AllLabels);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.LabelsToolTip(), DomainLabelMessage.LabelsToolTip);
 
         new Graph<IDomainEntity>.Execute(DomainAssignedLabelOperation.AssignLabel)
         {
@@ -118,9 +130,16 @@ public static class DomainLabelLogic
             },
         }.Register();
 
+        DomainRoleLogic.RegisterModuleName(typeof(DomainLabelLogic), () => typeof(DomainLabelEntity).NicePluralName());
+
         DomainRoleLogic.RegisterDomain<DomainAssignedLabelEntity>(l => l.Domain);
         DomainRoleLogic.RegisterDomain<DomainAssignedLabelByParentEntity>(l => l.Parent);
         TypeConditionLogic.Register<DomainLabelEntity>(DomainCondition.Domain_Write, 
             dl => !dl.IsUsed() && UserEntity.Current.Members().Any(m => m.Role!.Entity.GetAccessLevel(typeof(DomainAssignedLabelEntity)) >= AccessLevel.Write));
     }
+}
+
+public class DomainLabelToolTipModel
+{
+    public List<Lite<DomainLabelEntity>> Labels { get; set; } = [];
 }

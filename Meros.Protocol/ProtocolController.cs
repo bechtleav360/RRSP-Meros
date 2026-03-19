@@ -5,6 +5,10 @@ using System.ComponentModel.DataAnnotations;
 using Signum.API;
 using Meros.Project;
 using Signum.Alerts;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
+using Signum.Dashboard;
+using Signum.Excel;
 
 namespace Meros.Protocol;
 
@@ -166,6 +170,52 @@ public class ProtocolController : ControllerBase
     {
         return ProtocolLogic.GetRangeEvents(req.Start, req.End, req.AuthToken, token);
     }
+
+    [HttpGet("api/protocol/getMilestonesInfo")]
+    public List<MilestoneInfo> GetMilestonesInfo()
+    {
+        List<MilestoneInfo> milestones = UserMilestonesInfo();
+        return milestones;
+    }
+
+    private static List<MilestoneInfo> UserMilestonesInfo()
+    {
+        return UserEntity.Current.Retrieve().Milestones().Select(m => new MilestoneInfo
+        {
+            Milestone = m.ToLite(),
+            Lite = m.Domain,
+            Parent = m.Domain.Parent(),
+            Level = m.Domain.RetrieveFromCache().Level(),
+            Dashboard = m.Domain.RetrieveFromCache().DefaultDashboard ?? (
+                m.Domain is Lite<ProjectEntity> ? ProjectLogic.ConfiguredDefaultDashboard :
+                m.Domain is Lite<ProgramEntity> ? ProgramLogic.ConfiguredDefaultDashboard :
+                m.Domain is Lite<PortfolioEntity> ? PortfolioLogic.ConfiguredDefaultDashboard :
+                null),
+            Name = m.Name,
+            TargetDate = m.TargetDate,
+            Description = m.Description,
+            Order = m.Order,
+            Progress = m.Progress,
+        }).ToList();
+    }
+
+    [HttpGet("api/protocol/exportMilestonesToExcel")]
+    public FileStreamResult ExportMilestonesToExcel()
+    {
+        var milestones = UserMilestonesInfo().Select(m => new MilestoneInfoExport 
+        { 
+            Domain = ExcelHelpers.SanitizeXmlString(m.Lite.ToString()),
+            Name = ExcelHelpers.SanitizeXmlString(m.Name),
+            TargetDate = m.TargetDate,
+            Description = ExcelHelpers.SanitizeXmlString(ExcelHelpers.ConvertHtmlToPlainText(m.Description ?? "")),
+            Progress = m.Progress        
+        }).ToList();
+        byte[] binaryFile = PlainExcelGenerator.WritePlainExcel<MilestoneInfoExport>(milestones);
+
+        var fileName = $"My Milestones - {UserEntity.Current.Retrieve().UserName}.xlsx";
+
+        return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
+    }
 }
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
@@ -177,5 +227,25 @@ public class MissingMemberRequest
 }
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
+public class MilestoneInfo
+{
+    public Lite<MilestoneEntity> Milestone;
+    public Lite<IDomainEntity> Lite;
+    public Lite<IDomainEntity>? Parent;
+    public DomainLevel Level;
+    public Lite<DashboardEntity>? Dashboard;
+    public string Name;
+    public DateOnly? TargetDate;
+    public string? Description;
+    public int Order;
+    public decimal Progress;
+}
 
-
+public class MilestoneInfoExport
+{
+    public string Name;
+    public DateOnly? TargetDate;
+    public string? Description;
+    public decimal Progress;
+    public string Domain;
+}

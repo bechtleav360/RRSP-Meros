@@ -32,7 +32,7 @@ import { NavDropdown } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol'
 import { Constructor } from '@framework/Constructor'
 import { LinkButton } from '@framework/Basics/LinkButton'
-import { EntityLink } from '@framework/Search'
+import DomainEntityLink from '../../../Meros.Project/Templates/DomainEntityLink'
 import { OverlayTrigger, Popover } from "react-bootstrap";
 import { VisualTipIcon } from '@framework/Basics/VisualTipIcon'
 import { SearchVisualTip } from '@framework/Signum.Basics'
@@ -472,7 +472,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   React.useEffect(() => {
     if (newNode && focused && focused.id == null)
       setFocused(toLite(newNode, true));
-  }, [newNode?.temporalId]);
+  }, [newNode]);
 
   const user = toLite(AppContext.currentUser! as UserEntity);
   const hubKey = `ProjectPlan${params.projectPlanId}`;
@@ -604,7 +604,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
   return (
     <div>
       <h3>
-        <EntityLink lite={projectLite} />
+        <DomainEntityLink lite={projectLite} />
         <FontAwesomeIcon aria-hidden={true} className='mx-2' icon='chevron-right' />
         <LinkButton
           title={undefined}
@@ -785,7 +785,7 @@ export default function ProjectPlannerPage(): string | React.JSX.Element {
           </div>
           {nodes?.filter(n => n.node.parent == null || expandedNodes.contains(Number(n.node.parent.id))).map((g, index) =>
             <ProjectPlannerRow
-              key={g.node.id ?? g.node.temporalId}
+              key={g.node.id ?? 'new'}
               wpTreeHandle={{
                 draggedOver,
                 draggedNode,

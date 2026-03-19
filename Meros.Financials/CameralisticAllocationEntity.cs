@@ -7,7 +7,7 @@ namespace Meros.Financials;
 public class CameralisticAllocationEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [AutoExpressionField]

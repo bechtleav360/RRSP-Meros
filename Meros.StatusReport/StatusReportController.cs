@@ -1,4 +1,5 @@
 using Meros.Project;
+using Meros.Project.Portfolio;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Graph.Models;
 using Signum.Authorization;
@@ -54,45 +55,16 @@ public class StatusReportController : ControllerBase
     }
 
     [HttpPost("api/statusReport/exportToExcel")]
-    public FileStreamResult ExportToExcel([FromBody, Required] Lite<StatusReportEntity> statusReport)
-    {
-        var sr = statusReport.Retrieve();
-        byte[] binaryFile = StatusReportExcelLogicHelpers.CreateExcel(sr);
-        var fileName = $"{sr.Domain} {typeof(StatusReportEntity).NiceName()} {sr.ReportDate:yyyyMMdd}.xlsx";
-        return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
-    }
-
-    [HttpPost("api/statusReport/exportToExcelZip")]
-    public FileStreamResult ExportToExcelZip([FromBody, Required] List<Lite<StatusReportEntity>> statusReports)
+    public FileStreamResult ExportToExcel([FromBody, Required] List<Lite<StatusReportEntity>> statusReports)
     {
         if (statusReports == null || statusReports.Count == 0)
             throw new ValidationException(ValidationMessage._0IsNotSet.NiceToString(typeof(StatusReportEntity).NicePluralName()));
 
-        var ms = new MemoryStream();
-        using (var archive = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
-        {
-            foreach (var srLite in statusReports.Distinct().ToList())
-            {
-                var sr = srLite.Retrieve();
-                byte[] excel = StatusReportExcelLogicHelpers.CreateExcel(sr);
-
-                var entryName = $"{sr.Domain} {typeof(StatusReportEntity).NiceName()} {sr.ReportDate:yyyyMMdd}.xlsx"
-                    .Replace("/", "-")
-                    .Replace("\\", "-")
-                    .Replace(":", "-");
-
-                var entry = archive.CreateEntry(entryName, CompressionLevel.Fastest);
-                using (var entryStream = entry.Open())
-                {
-                    entryStream.Write(excel, 0, excel.Length);
-                }
-            }
-        }
-
-        ms.Position = 0;
-
-        var zipName = $"{typeof(StatusReportEntity).NicePluralName()} {Clock.Now:yyyyMMdd_HHmm}.zip";
-        return MimeMapping.GetFileStreamResult(ms, zipName);
+        var srs = statusReports.Select(lite => lite.Retrieve()).ToList();
+        byte[] binaryFile = StatusReportExcelLogicHelpers.CreateExcel(srs);
+        var fileName = statusReports.Count == 1 ? $"{srs[0].Domain} {typeof(StatusReportEntity).NiceName()} {srs[0].ReportDate:yyyyMMdd}.xlsx" :
+            $"{typeof(StatusReportEntity).NicePluralName()} {Clock.Now:yyyyMMdd_HHmm}.xlsx";
+        return MimeMapping.GetFileStreamResult(new MemoryStream(binaryFile), fileName);
     }
 }
 

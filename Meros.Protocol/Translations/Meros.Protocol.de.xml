@@ -70,7 +70,7 @@
   </Type>
   <Type Name="ParticipantEmbedded" Description="Teilnehmer">
     <Member Name="Member" Description="Besprechungsteilnehmer" />
-    <Member Name="Position" Description="Projektrolle" />
+    <Member Name="Position" Description="Rolle" />
     <Member Name="State" Description="Status" />
   </Type>
   <Type Name="ParticupantState" Description="Particupantstatus">
@@ -186,12 +186,14 @@
     <Member Name="FollowupProtocolPointHasBeenCreated" Description="Followup-Protokollpunkt wurde erstellt" />
     <Member Name="NewProtocolPointAssignedToYou" Description="Neuer Protokollpunkt, der Ihnen zugewiesen ist" />
     <Member Name="NoLongerAssignedToProtocolPoint" Description="Dem Protokollpunkt nicht mehr zugewiesen" />
+    <Member Name="ProtocolPointHasBeenDeleted" Description="Der Protokollpunkt wurde gelöscht" />
     <Member Name="ProtocolPointHasBeenModified" Description="Protokollpunkt wurde geändert" />
   </Type>
   <Type Name="ProtocolPointAlertMessage">
     <Member Name="FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated" Description="Follow-up-Protokollpunkt [Target] für vorherigen überwachten Protokollpunkt wurde erstellt" />
     <Member Name="YouAreNoLongerAssignedToTarget" Description="Sie sind nicht mehr dem [Target] zugewiesen." />
     <Member Name="YouHaveBeenAssignedToTarget" Description="Sie wurden [Target] zugewiesen" />
+    <Member Name="YourWatchingProtocolPointHasBeenDeleted" Description="Ihr beobachteter Protokollpunkt [Ziel] wurde gelöscht" />
     <Member Name="YourWatchingProtocolPointHasBeenModified" Description="Ihr überwachter Protokollpunkt [Target] wurde geändert" />
   </Type>
   <Type Name="ProtocolPointDeadlineRange" Description="Protokollpunkt-Fristbereich">

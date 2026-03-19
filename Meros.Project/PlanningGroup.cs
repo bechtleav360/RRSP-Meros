@@ -4,7 +4,7 @@ namespace Meros.Project;
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class PlanningGroupEntity : Entity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [PreserveOrder, NoRepeatValidator]

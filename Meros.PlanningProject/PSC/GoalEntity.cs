@@ -18,7 +18,7 @@ public class GoalEntity : Entity, IProjectScope
     [StringLengthValidator(Max = 200)]
     public string? RouteId { get; set; }
 
-    [StringLengthValidator()]
+    [StringLengthValidator(), XmlStringValidator]
     public string Title { get; set; }
 
     [Format("p"), DecimalsValidator(4)]
@@ -26,10 +26,10 @@ public class GoalEntity : Entity, IProjectScope
 
     public Lite<GoalEntity>? AppliesTo { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? KeyResults { get; set; }
 
     public DateOnly? Deadline { get; set; }
@@ -37,7 +37,7 @@ public class GoalEntity : Entity, IProjectScope
     [ImplementedBy(typeof(MemberEntity), typeof(ExternalMemberEntity))]
     public Lite<IDomainMember>? AcceptedBy { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? OtherInformation { get; set; }
 
     [AutoExpressionField]

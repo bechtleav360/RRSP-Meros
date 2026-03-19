@@ -2,7 +2,7 @@ import * as React from 'react'
 import { useParams } from 'react-router-dom'
 import { useAPI, useAPIWithReload, useForceUpdate } from '@framework/Hooks'
 import { getToString, is, JavascriptMessage, Lite, liteKey, parseLite, SearchMessage, toLite } from '@framework/Signum.Entities';
-import { DomainLevel, DomainReportingParentEntity, DomainReportingParentOperation, DomainRoleEntity, IDomainEntity, MemberEntity, PortfolioEntity, ProgramEntity, ProjectEntity, ProjectPortfolioMixin } from '../../Meros.Project/Meros.Project';
+import { DomainLevel, DomainRoleEntity, IDomainEntity, MemberEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { Finder } from '@framework/Finder';
 import { FontAwesomeIcon } from '@framework/Lines';
 import './DomainOrganizationalChart.css';
@@ -21,6 +21,9 @@ import {
   DomainResponsibilityEntity, DomainResponsibilityGroupEntity, DomainResponsibilityLevel, DomainResponsibilityMessage, 
   MemberResponsibilityEntity, MemberResponsibilityOperation, ReportingParentQuery } from '../Responsibilities/Meros.PortfolioExt.Responsibilities';
 import { ReportingParentInfo, ResponsibilitiesClient } from './ResponsibilitiesClient';
+import { DomainToLevel } from '../../Meros.Project/ProjectClient';
+import { DomainReportingParentEntity, DomainReportingParentOperation, PortfolioEntity } from '../../Meros.Project/Portfolio/Meros.Project.Portfolio';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
 
 const L1Background = '#faf5ff';
 const L1Border = '#d8b4fe';
@@ -122,13 +125,13 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
       <h3 tabIndex={0} className="mb-2">{DomainResponsibilityMessage.PMFlex0OrganizationalChart.niceToString(DomainLevel.niceToString(DomainToLevel(domain)))} - {getToString(domain)}</h3>
 
       <DragDropContext onDragEnd={handleDragEnd}>
-        <div className="row">
+        <div className="row align-items-start">
           <div className="col-sm-2">
             <div tabIndex={0} className='card rounded p-2 member-card-position'>
-              <span><FontAwesomeIcon icon='users' /> <strong className='ms-2'>{MemberEntity.nicePluralName()}</strong></span>
+              <span className="mb-2"><FontAwesomeIcon icon='users' /> <strong className='ms-2'>{MemberEntity.nicePluralName()}</strong></span>
               <Droppable droppableId="members">
                 {(provided) => (
-                  <div ref={provided.innerRef} {...provided.droppableProps}>
+                  <div ref={provided.innerRef} {...provided.droppableProps} className="members-scroll-container">
                     {members?.map((m, i) =>
                       <MemberCard key={i} member={m} index={m.id as number} />
                     )}
@@ -168,13 +171,13 @@ export default function DomainOrganizationalChartPage(): React.JSX.Element | str
                 </div>
               </div>
               {ProjectEntity.isLite(domain) && (
-                 <div className="col-sm-4">
-                   <ReportingParent type={ProgramEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
+                <div className="col-sm-4">
+                  <ReportingParent type={ProgramEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
                 </div>
               )}
               {(ProjectEntity.isLite(domain) || ProgramEntity.isLite(domain)) && (
-                 <div className="col-sm-4">
-                   <ReportingParent type={PortfolioEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
+                <div className="col-sm-4">
+                  <ReportingParent type={PortfolioEntity} child={domain} parents={parents} parentInfos={parentInfos} onRefresh={forceUpdate} />
                  </div>
               )}
             </div>
@@ -272,31 +275,33 @@ function Role(p: {
                 var member = p.membersMap.get(m.member.id!.toString());
                 if (member == null)
                   return null;
-                return <div key={m.id} className={classes("dom-resp-member rounded p-2 mt-2")}>
-                  <LinkButton href='#' title={DomainResponsibilityMessage.RemoveMemberFromRole.niceToString()}
-                    style={{ position: 'absolute', right: 22, display: hovering ? 'inline-block' : 'none' }}
-                    onClick={e => {
-                      e.preventDefault();
-                      Operations.API.deleteLite(toLite(m), MemberResponsibilityOperation.Delete).then(() => {
-                        p.memRes.remove(m);
-                        p.onRemove();
-                      });
-                    }}>
-                    <FontAwesomeIcon icon='xmark-circle' />
-                  </LinkButton>
-                  <div className="dom-resp-member-name">{getToString(member.user)} {m.responsibilityGroup ? `[${getToString(m.responsibilityGroup)}]` : ''}</div>
-                  <div className="dom-resp-member-role">{getToString(member.role)}
+                return <div key={m.id} className={classes("dom-resp-member rounded p-2 mt-2")} style={{ position: 'relative', display: 'flex', gap: '8px' }}>
+                  <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+                    <div className="dom-resp-member-name">{getToString(member.user)} {m.responsibilityGroup ? `[${getToString(m.responsibilityGroup)}]` : ''}</div>
+                    <div className="dom-resp-member-role">{getToString(member.role)}
+                    </div>
+                  </div>
+                  <div style={{ flexShrink: 0, width: '20px' }}>
+                    <LinkButton href='#' title={DomainResponsibilityMessage.RemoveMemberFromRole.niceToString()}
+                      style={{ display: hovering ? 'inline-block' : 'none' }}
+                      onClick={e => {
+                        e.preventDefault();
+                        Operations.API.deleteLite(toLite(m), MemberResponsibilityOperation.Delete).then(() => {
+                          p.memRes.remove(m);
+                          p.onRemove();
+                        });
+                      }}>
+                      <FontAwesomeIcon icon='xmark-circle' color='var(--bs-body) !important' />
+                    </LinkButton>
                   </div>
                 </div>
               })}
+
           </div>)}
       </Droppable>
     </div>);
 }
 
-function DomainToLevel(domain: Lite<IDomainEntity>): DomainLevel {
-  return ProjectEntity.isLite(domain) ? DomainLevel.value('Project') : ProgramEntity.isLite(domain) ? DomainLevel.value('Program') : DomainLevel.value('Portfolio');
-}
 
 function ReportingParent(p: {
   type: Type<ProgramEntity | PortfolioEntity>,
@@ -329,20 +334,24 @@ function ReportingParent(p: {
     {p.parents.filter(rp => rp.parent.EntityType == p.type.typeName)?.map((rp, i) => {
       var pi = p.parentInfos.single(pi => is(rp.parent, pi.parent) && !pi.directParent );
       return <div key={rp.id} className={classes("dom-resp-member rounded p-2 mt-2 ")}
-        style={{ position: 'relative' }} onMouseEnter={() => setHovering(rp.id!.toString())} onMouseLeave={() => setHovering(undefined)}>
-        <LinkButton href='#' title={DomainResponsibilityMessage.RemoveParent.niceToString()}
-          style={{ position: 'absolute', right: 12, display: hovering == rp.id?.toString() ? 'inline-block' : 'none' }}
-          onClick={e => {
-            e.preventDefault();
-            Operations.API.deleteLite(toLite(rp), DomainReportingParentOperation.Delete).then(() => {
-              p.parents?.remove(rp);
-              p.onRefresh();
-            });
-          }}>
-          <FontAwesomeIcon icon='xmark-circle' color='var(--bs-body) !important' />
-        </LinkButton>
-        <div className="dom-resp-member-name">{pi.name}</div>
-        <div className="dom-resp-member-role">{pi.responsible}</div>
+        style={{ position: 'relative', display: 'flex', gap: '8px' }} onMouseEnter={() => setHovering(rp.id!.toString())} onMouseLeave={() => setHovering(undefined)}>
+        <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+          <div className="dom-resp-member-name">{pi.name}</div>
+          <div className="dom-resp-member-role">{pi.responsible}</div>
+        </div>
+        <div style={{ flexShrink: 0, width: '20px' }}>
+          <LinkButton href='#' title={DomainResponsibilityMessage.RemoveParent.niceToString()}
+            style={{ display: hovering == rp.id?.toString() ? 'inline-block' : 'none' }}
+            onClick={e => {
+              e.preventDefault();
+              Operations.API.deleteLite(toLite(rp), DomainReportingParentOperation.Delete).then(() => {
+                p.parents?.remove(rp);
+                p.onRefresh();
+              });
+            }}>
+            <FontAwesomeIcon icon='xmark-circle' color='var(--bs-body) !important' />
+          </LinkButton>
+        </div>
       </div>;
     })}
     <LinkButton title={DomainResponsibilityMessage.Add0ForReportingTo.niceToString(ProgramEntity.niceName())} onClick={e => {

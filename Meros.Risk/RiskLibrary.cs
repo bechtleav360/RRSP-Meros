@@ -4,18 +4,18 @@ namespace Meros.Risk;
 public class RiskLibraryEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Title { get; set; }
 
     public PESTELCategoryType PESTELCategory { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? RiskDescription { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? CauseDescription { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? ImpactDescription { get; set; }
 
     [Description("Impact on Time")]
@@ -27,10 +27,10 @@ public class RiskLibraryEntity : Entity
     [Description("Impact on Quality")]
     public bool ImpactOnQuality { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? PreventiveMeasureDescription { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? CorrectiveMeasureDescription { get; set; }
 
     [AutoExpressionField]

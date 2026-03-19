@@ -29,10 +29,10 @@ public class RequirementEntity : Entity, IProjectScope
     [Description("IN / OUT")]
     public RequirementScope InOut { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string? Source { get; set; }
 
-    [StringLengthValidator()]
+    [StringLengthValidator(), XmlStringValidator]
     public string Title { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -42,10 +42,10 @@ public class RequirementEntity : Entity, IProjectScope
 
     public int? Order { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? AcceptanceCriteria { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -70,7 +70,7 @@ public static class RequirementOperation
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class EstimationSizeEntity : Entity
 {
-    [StringLengthValidator(Max = 10)]
+    [StringLengthValidator(Max = 10), XmlStringValidator]
     public string Name { get; set; }
 
     public int Min { get; set; }

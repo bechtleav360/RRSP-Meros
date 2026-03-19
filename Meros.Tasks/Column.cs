@@ -9,7 +9,7 @@ public class ColumnEntity : Entity, ICanBeOrdered
     [NotNullValidator(Disabled = true)] 
     public Lite<BoardEntity> Board { get; set; }
 
-    [StringLengthValidator(Min = 2, Max = 100)]    
+    [StringLengthValidator(Min = 2, Max = 100), XmlStringValidator]    
     public string Name { get; set; }
 
     public TaskState TaskState { get; set; }

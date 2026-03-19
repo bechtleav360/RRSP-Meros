@@ -25,8 +25,10 @@ import { ValidationMessage } from '@framework/Signum.Entities.Validation';
 import { filterOperations } from '@framework/FindOptions';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { Constructor } from '@framework/Constructor';
+import Milestone from '../../../Meros.Protocol/Templates/Milestone';
+import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
 
-type DraggedPosition = "Top" | "Bottom";
+type DraggedPosition = "Top" | "Bottom" | "Center";
 type DraggedError = "Error" | "Ok";
 
 export interface DraggedOverInfo {
@@ -121,14 +123,16 @@ export function ProjectPlannerRow(p: {
   }
 
   function getOffset(pageY: number, rect: DOMRect): DraggedPosition {
-    var margin = Math.min(50, rect.height / 2);
+    var margin = Math.min(20, rect.height / 4);
 
     const height = rect.height;
     const offsetY = pageY - rect.top;
 
     if (offsetY < margin)
       return "Top";
-    return "Bottom";
+    if (offsetY > height - margin)
+      return "Bottom";
+    return "Center";
   }
 
   function getError(position: DraggedPosition): DraggedError {
@@ -138,10 +142,14 @@ export function ProjectPlannerRow(p: {
     if (is(dragging, over))
       return 'Error';
 
-    if (over?.isNew && position == 'Bottom')
+    if (over?.isNew && (position == 'Bottom' || position == 'Center'))
       return 'Error';
 
     if (dragging && over && !over.isNew && over.routeId!.startsWith(dragging.routeId!))
+      return 'Error';
+
+    // Cannot drop as child on a milestone
+    if (position == 'Center' && over?.milestone != null)
       return 'Error';
 
     return "Ok";
@@ -162,7 +170,10 @@ export function ProjectPlannerRow(p: {
     if (over.error == "Error")
       return;
 
-    var model = WPMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
+    var model = over.position == 'Center' 
+      ? WPMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: PSCMoveTo.value('Child') })
+      : WPMoveModel.New({ sibling: toLite(over.node, over.node.isNew), moveTo: over.position == 'Top' ? PSCMoveTo.value('Before') : PSCMoveTo.value('After') });
+    
     Operations.API.executeLite(toLite(dragged), ProjectWorkPackageOperation.Move, model).then(() => p.onReload());
   }
 
@@ -172,8 +183,16 @@ export function ProjectPlannerRow(p: {
       return;
 
     var borderStyle = `8px solid ${over.error == 'Error' ? 'var(--bs-danger)' : 'lightgray'}`;
+    var bgStyle = `rgba(${over.error == 'Error' ? '220, 53, 69' : '211, 211, 211'}, 0.2)`;
 
-    return over.position == 'Top' ? { borderTop: borderStyle } : { borderBottom: borderStyle };
+    if (over.position == 'Top')
+      return { borderTop: borderStyle };
+    if (over.position == 'Bottom')
+      return { borderBottom: borderStyle };
+    if (over.position == 'Center')
+      return { backgroundColor: bgStyle };
+      
+    return undefined;
   }
 
   function isNodeVisible(ni: NodeInfo): boolean {
@@ -343,8 +362,18 @@ export function ProjectPlannerRow(p: {
               <small>{node.routeId!}</small>
             </div>
             <div style={{ flexGrow: 1, marginRight: 5 }}>
+              
               <AutoFocus disabled={disableAutoFocus || !is(node, p.focusedNode)}>
                 <AutoLine ctx={ctx.subCtx(g => g.title)}
+                  extraButtonsBefore={() => <span style={{
+                    fontSize: '1rem', alignContent: 'center', marginRight: 3,
+                    color:node.error ? "red" : node.startDate && node.startDate == node.endDate ? 'orange' : 'green',
+                  }}><FontAwesomeIcon
+                    icon={node.error ? "exclamation-triangle" : node.startDate && node.startDate == node.endDate ? 'route' : 'layer-group'}
+                    title={node.error ? Object.entries(node.error)
+                      .map(([key, value]) => `${key}: ${value}`)
+                      .join("\n") : node.startDate && node.startDate == node.endDate ? MilestoneEntity.niceName() : ProjectWorkPackageEntity.niceName() }
+                  /></span>}
                   readOnly={node.milestone ? true : undefined}
                   onChange={forceUpdate}
                   placeholderLabels
@@ -378,7 +407,6 @@ export function ProjectPlannerRow(p: {
                 tabIndex={-1}
                 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', outline: 'none' }}
               />
-              <span style={{ position: 'absolute', marginTop: -15 }}>{errorMsg(node, ctx.memberInfo(n => n.title))}</span>
             </div>
           </div>
         </div>

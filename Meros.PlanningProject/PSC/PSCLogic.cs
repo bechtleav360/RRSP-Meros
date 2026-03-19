@@ -127,15 +127,30 @@ public static class PSCLogic
         else
         {
             var sibling = model.Sibling.Retrieve();
-            var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
-            var previousRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
-                (bool)(w.Route < sibling.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
-            var nextRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
-                (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
+            
+            if (model.MoveTo == PSCMoveTo.Child)
+            {
+                // Move as child of the sibling node
+                var parentRoute = sibling.Route;
+                var lastChild = LastChild<T>(parentRoute, sibling.Domain);
+                
+                node.Route = parentRoute.GetDescendant(lastChild, SqlHierarchyId.Null);
+                node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
+                node.SetReadonly(w => w.Parent, model.Sibling);
+            }
+            else
+            {
+                // Move as sibling (Before or After)
+                var parentRoute = sibling.Parent != null ? sibling.Parent.InDB(a => a.Route) : SqlHierarchyId.GetRoot();
+                var previousRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
+                    (bool)(w.Route < sibling.Route)).Select(w => w.Route).OrderByDescending(r => r).FirstOrDefault();
+                var nextRoute = Database.Query<T>().Where(w => w.Domain.Is(sibling.Domain) && w.Parent.Is(sibling.Parent) &&
+                    (bool)(w.Route > sibling.Route)).Select(w => w.Route).OrderBy(r => r).FirstOrDefault();
 
-            node.Route = model.MoveTo == PSCMoveTo.After ? parentRoute.GetDescendant(sibling.Route, nextRoute) : parentRoute.GetDescendant(previousRoute, sibling.Route);
-            node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
-            node.SetReadonly(w => w.Parent, sibling.Parent);
+                node.Route = model.MoveTo == PSCMoveTo.After ? parentRoute.GetDescendant(sibling.Route, nextRoute) : parentRoute.GetDescendant(previousRoute, sibling.Route);
+                node.SetReadonly(w => w.RouteId, node.Route.ToString().RemoveStart(1).Replace("/", "."));
+                node.SetReadonly(w => w.Parent, sibling.Parent);
+            }
         }
         node.Save();
 
@@ -281,11 +296,11 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((GoalEntity pg) => pg
 ExcelHelpers.ConstructCell(goal.UniqID, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(goal.RouteId!, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(goal.Title, CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(goal.Description ?? ""), CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(goal.KeyResults ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(goal.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(goal.KeyResults ?? ""), CellValues.String, 5),
                 ExcelHelpers.ConstructCell(goal.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
                 ExcelHelpers.ConstructCell(goal.AcceptedBy?.ToString() ?? "", CellValues.String, 1),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(goal.OtherInformation ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(goal.OtherInformation ?? ""), CellValues.String, 5),
             ];
                     
 
@@ -351,8 +366,8 @@ ExcelHelpers.ConstructCell(node.pr.UniqID, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Goals, CellValues.String, 5),
                 ExcelHelpers.ConstructCell(node.pr.Estimation?.ToString() ?? "", CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.pr.Order?.ToString() ?? "", CellValues.String, 1),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.pr.Description ?? ""), CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.pr.AcceptanceCriteria ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.pr.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.pr.AcceptanceCriteria ?? ""), CellValues.String, 5),
                 ExcelHelpers.ConstructCell(node.Dependencies, CellValues.String, 5),
                 ];
 
@@ -401,11 +416,11 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((AssumptionEntity pg)
 ExcelHelpers.ConstructCell(node.UniqID, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
                 ExcelHelpers.ConstructCell(node.ValidatedBy?.ToString() ?? "", CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Deadline?.ToShortDateString() ?? "", CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.ValidationStatus?.NiceToString() ?? "", CellValues.String, 1),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -451,9 +466,9 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ConstraintEntity pg)
 ExcelHelpers.ConstructCell(node.UniqID, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
                 ExcelHelpers.ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.OtherInformation?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -500,10 +515,10 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ServiceEntity pg) =>
 ExcelHelpers.ConstructCell(node.UniqID, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
                 ExcelHelpers.ConstructCell(node.AssignedTo?.ToString() ?? "", CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Estimation?.ToString() ?? "", CellValues.String, 1),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -549,9 +564,9 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((DeliverableEntity pg
 ExcelHelpers.ConstructCell(node.UniqID, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.RouteId!, CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Title, CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.Description ?? ""), CellValues.String, 5),
                 ExcelHelpers.ConstructCell(node.Owner?.ToString() ?? "", CellValues.String, 1),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.OtherInformation ?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -619,9 +634,9 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity 
                 ExcelHelpers.ConstructCell(node.Priority.NiceToString(), CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Status.NiceToString(), CellValues.String, 1),
                 ExcelHelpers.ConstructCell(node.Cost, CellValues.String, 1),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.Summary ?? ""), CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.ImplementationRisks?? ""), CellValues.String, 5),
-                ExcelHelpers.ConstructCell(ConvertHtmlToPlainText(node.NonImplementationRisks?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.Summary ?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.ImplementationRisks?? ""), CellValues.String, 5),
+                ExcelHelpers.ConstructCell(ExcelHelpers.ConvertHtmlToPlainText(node.NonImplementationRisks?? ""), CellValues.String, 5),
                 ];
 
             row.Append(rowCells);
@@ -629,19 +644,6 @@ ExcelHelpers.ConstructCell(ReflectionTools.GetPropertyInfo((ChangeRequestEntity 
             sheetData.AppendChild(row);
         }
         worksheetPart.Worksheet.Save();
-    }
-
-    public static string ConvertHtmlToPlainText(string html)
-    {
-        if (string.IsNullOrWhiteSpace(html))
-        {
-            return string.Empty;
-        }
-
-        var htmlDoc = new HtmlDocument();
-        htmlDoc.LoadHtml(html);
-
-        return htmlDoc.DocumentNode.InnerText;
     }
 }
 

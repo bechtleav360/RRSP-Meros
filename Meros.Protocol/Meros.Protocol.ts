@@ -115,7 +115,7 @@ export const ParticipantEmbedded: Type<ParticipantEmbedded> = new Type<Participa
 export interface ParticipantEmbedded extends Entities.EmbeddedEntity {
   Type: "ParticipantEmbedded";
   member: Project.IDomainMember;
-  position: Entities.Lite<Project.ProjectPositionEntity>;
+  position: Entities.Lite<Project.MemberPositionEntity>;
   state: ParticupantState | null;
 }
 
@@ -253,6 +253,7 @@ export interface ProtocolModel extends Entities.ModelEntity {
 
 export namespace ProtocolPointAlert {
   export const ProtocolPointHasBeenModified : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.ProtocolPointHasBeenModified");
+  export const ProtocolPointHasBeenDeleted : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.ProtocolPointHasBeenDeleted");
   export const FollowupProtocolPointHasBeenCreated : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.FollowupProtocolPointHasBeenCreated");
   export const NewProtocolPointAssignedToYou : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.NewProtocolPointAssignedToYou");
   export const NoLongerAssignedToProtocolPoint : Alerts.AlertTypeSymbol = registerSymbol("AlertType", "ProtocolPointAlert.NoLongerAssignedToProtocolPoint");
@@ -260,6 +261,7 @@ export namespace ProtocolPointAlert {
 
 export namespace ProtocolPointAlertMessage {
   export const YourWatchingProtocolPointHasBeenModified: MessageKey = new MessageKey("ProtocolPointAlertMessage", "YourWatchingProtocolPointHasBeenModified");
+  export const YourWatchingProtocolPointHasBeenDeleted: MessageKey = new MessageKey("ProtocolPointAlertMessage", "YourWatchingProtocolPointHasBeenDeleted");
   export const FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated: MessageKey = new MessageKey("ProtocolPointAlertMessage", "FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated");
   export const YouHaveBeenAssignedToTarget: MessageKey = new MessageKey("ProtocolPointAlertMessage", "YouHaveBeenAssignedToTarget");
   export const YouAreNoLongerAssignedToTarget: MessageKey = new MessageKey("ProtocolPointAlertMessage", "YouAreNoLongerAssignedToTarget");
@@ -285,7 +287,7 @@ export namespace ProtocolPointDecisionOperation {
 }
 
 export const ProtocolPointEntity: Type<ProtocolPointEntity> = new Type<ProtocolPointEntity>("ProtocolPoint");
-export interface ProtocolPointEntity extends Entities.Entity, Project.ICreateTask {
+export interface ProtocolPointEntity extends Entities.Entity, Project.ICreateTaskEntity {
   Type: "ProtocolPoint";
   domain: Entities.Lite<Project.IDomainEntity>;
   meetingProtocol: Entities.Lite<MeetingProtocolEntity> | null;

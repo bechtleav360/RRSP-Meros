@@ -1,4 +1,6 @@
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Signum.Authorization;
 
 namespace Meros.PortfolioExt.InitiationRequest;
@@ -39,6 +41,8 @@ public class InitiationRequestEntity : Entity
     public string? Owner { get; set; }
 
     public DateOnly? DateOfRequest { get; set; }
+    
+    public DateTime? ApprovedOn { get; set; }
 
     [StringLengthValidator(Max = 200)]
     public string? SolutionProvider { get; set; }
@@ -148,7 +152,7 @@ public class InitiationRequestEntity : Entity
                         return InitiationRequestMessage.ExtraProperty0.NiceToString(cp!.Property);
 
                     if (cp == null)
-                        return prop!.IsMandatory && State == InitiationRequestState.Requested ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
+                        return prop!.IsMandatory && State == InitiationRequestState.Requested && !Validator.InModelBinder ? InitiationRequestMessage.MissingMandatoryProperty0.NiceToString(prop) : null;
 
                     return null;
                 }).Values.Where(a => a.HasText()).ToArray();
@@ -157,12 +161,19 @@ public class InitiationRequestEntity : Entity
                 return errors.ToString(", ");
 
             return null;
-
         }
 
         return base.PropertyValidation(pi);
     }
 
+    [AutoExpressionField]
+    public override string ToString() => As.Expression(() => Title);
+}
+
+public class InitRequestLiteModel : ModelEntity
+{
+    public string Title { get; set; }
+    public DateTime? ApprovedOn { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Title);
@@ -354,6 +365,13 @@ public enum InitiationMessage
     IsThereAnyInformationYouWouldLikeToShareWithTheRequester,
     [Description("{0}title")]
     _0TitleLabel,
+    [Description("{0} composition")]
+    _0Composition,
+    [Description("Detach from {0}")]
+    DetachFrom0,
+    ApprovedInitiationRequest,
+    [Description("You are about to remove {0} {1} from this {2}. Do you want to continue?")]
+    YouAreAboutToRemove01FromThis2DoYouWantToContinue,
 }
 
 public class InitiationRequestCustomPropertyEmbedded : EmbeddedEntity

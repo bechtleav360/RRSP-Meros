@@ -1,4 +1,4 @@
-using Meros.Project;
+using Meros.Project.Program;
 using Signum.API;
 using Signum.Authorization;
 using Signum.Authorization.Rules;

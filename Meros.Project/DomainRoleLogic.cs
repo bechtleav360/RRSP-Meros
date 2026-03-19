@@ -1,3 +1,6 @@
+using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Signum.Alerts;
 using Signum.API;
 using Signum.Authorization;
@@ -19,6 +22,17 @@ public static class DomainRoleLogic
 {
     static ResetLazy<FrozenDictionary<Lite<DomainRoleEntity>, DomainRoleEntity>> DomainRoleCache = null!;
     static ResetLazy<ConcurrentDictionary<Lite<UserEntity>, FrozenDictionary<Lite<IDomainEntity>, MemberEntity>>> MemberCache = null!;
+
+    [AutoExpressionField]
+    public static bool HasProjectWriteAccess(this DomainRoleEntity entity) =>
+        As.Expression(() => entity.Level == DomainLevel.Project && entity.Types.Any(t => t.EntityType.Is(typeof(ProjectEntity).ToTypeEntity()) && t.AccessLevel >= AccessLevel.Write));
+
+    [AutoExpressionField]
+    public static bool HasProgramWriteAccess(this DomainRoleEntity entity) => 
+        As.Expression(() => entity.Level == DomainLevel.Program && entity.Types.Any(t => t.EntityType.Is(typeof(ProgramEntity).ToTypeEntity()) && t.AccessLevel >= AccessLevel.Write));
+    [AutoExpressionField]
+    public static bool HasPortfolioWriteAccess(this DomainRoleEntity entity) =>
+        As.Expression(() => entity.Level == DomainLevel.Portfolio && entity.Types.Any(t => t.EntityType.Is(typeof(PortfolioEntity).ToTypeEntity()) && t.AccessLevel >= AccessLevel.Write));
 
     [AutoExpressionField]
     public static IQueryable<IDomainEntity> Domains(this UserEntity u) =>
@@ -79,6 +93,10 @@ public static class DomainRoleLogic
             });
         DomainRoleGraph.Register();
 
+        QueryLogic.Expressions.Register((DomainRoleEntity dr) => dr.HasProjectWriteAccess());
+        QueryLogic.Expressions.Register((DomainRoleEntity dr) => dr.HasProgramWriteAccess());
+        QueryLogic.Expressions.Register((DomainRoleEntity dr) => dr.HasPortfolioWriteAccess());
+
         UserAssetsImporter.Register<DomainRoleEntity>("DomainRole", d =>
         {
             if (UserEntity.Current == null)
@@ -126,14 +144,15 @@ public static class DomainRoleLogic
             });
         ExternalMemberGraph.Register();
 
-        sb.Include<ProjectPositionEntity>()
-            .WithSave(ProjectPositionOperation.Save)
-            .WithDelete(ProjectPositionOperation.Delete)
+        sb.Include<MemberPositionEntity>()
+            .WithSave(MemberPositionOperation.Save)
+            .WithDelete(MemberPositionOperation.Delete)
             .WithQuery(() => e => new
             {
                 Entity = e,
                 e.Id,
-                e.Name
+                e.Name,
+                e.Level
             });
 
         sb.Include<CompanyEntity>()
@@ -273,7 +292,7 @@ public static class DomainRoleLogic
                 e => ((AccessLevel?)getParent.Evaluate(e).Entity.MyMember()!.Role!.Entity.GetAccessLevel(typeof(T))) != null,
                 e =>
                 {
-                    var member = compiledParent(e).GetMyMember();
+                    var member = compiledParent(e)?.GetMyMember();
                     return member != null && member.Role!.RetrieveFromCache().GetAccessLevel(typeof(T)) != null;
                 });
         }

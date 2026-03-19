@@ -25,10 +25,10 @@ public class ChangeRequestEntity : Entity, IProjectScope
 
     public ChangeRequestPriority Priority { get; set; }
 
-    [StringLengthValidator()]
+    [StringLengthValidator(), XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Summary { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -43,14 +43,18 @@ public class ChangeRequestEntity : Entity, IProjectScope
     [Unit("PD")]
     public decimal? ExactCost { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? ImplementationRisks { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? NonImplementationRisks { get; set; }
 
     [DefaultFileType(nameof(ChangeRequestFileType.ReportFile), nameof(ChangeRequestFileType))]
     public FilePathEmbedded? GeneratedFile { get; set; }
+
+    public Lite<UserEntity>? ChangeRequestAdoptedBy { get; set; }
+
+    public DateOnly? ChangeRequestAdoptedOn { get; set; }
 
     [AutoExpressionField]
     public string UniqID => As.Expression(() => $"CR.{RouteId}");

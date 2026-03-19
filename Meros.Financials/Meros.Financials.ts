@@ -6,6 +6,7 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../Fram
 import * as Entities from '../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../Meros.Project/Meros.Project'
+import * as StatusReport from '../Meros.StatusReport/Meros.StatusReport'
 
 
 export const CameralisticAllocationEntity: Type<CameralisticAllocationEntity> = new Type<CameralisticAllocationEntity>("CameralisticAllocation");
@@ -110,5 +111,16 @@ export interface RevenueTypeEntity extends Entities.Entity {
 export namespace RevenueTypeOperation {
   export const Save : Operations.ExecuteSymbol<RevenueTypeEntity> = registerSymbol("Operation", "RevenueTypeOperation.Save");
   export const Delete : Operations.DeleteSymbol<RevenueTypeEntity> = registerSymbol("Operation", "RevenueTypeOperation.Delete");
+}
+
+export const StatusReportFinancialMixin: Type<StatusReportFinancialMixin> = new Type<StatusReportFinancialMixin>("StatusReportFinancialMixin");
+export interface StatusReportFinancialMixin extends Entities.MixinEntity {
+  Type: "StatusReportFinancialMixin";
+  totalRevenue: number | null;
+  totalExpenditure: number | null;
+}
+
+export namespace StatusReportFinancialOperation {
+  export const UpdateFinancialData : Operations.ExecuteSymbol<StatusReport.StatusReportEntity> = registerSymbol("Operation", "StatusReportFinancialOperation.UpdateFinancialData");
 }
 

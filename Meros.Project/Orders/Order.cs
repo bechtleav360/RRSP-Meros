@@ -19,13 +19,13 @@ public class OrderProjectEntity : Entity
     public OrderState State { get; set; }
 
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string? NavisionOrderNumber { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
     public MList<Lite<IDomainEntity>> Domains { get; set; } = [];
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string? OrderDesignation { get; set; }
 
     public Lite<UserEntity>? SignatureEmailReceiver { get; set; }

@@ -6,7 +6,7 @@ using Signum.Files;
 namespace Meros.Protocol;
 
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
-public class ProtocolPointEntity : Entity, ICreateTask
+public class ProtocolPointEntity : Entity, ICreateTaskEntity
 {
     static ProtocolPointEntity()
     {
@@ -145,7 +145,7 @@ public class WatchedProtocolPointEntity : Entity
 public class ProtocolPointTypeEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [StringLengthValidator(Max = 1)]
@@ -208,6 +208,7 @@ public enum ProtocolPointDeadlineRange
 public static class ProtocolPointAlert
 {
     public static readonly AlertTypeSymbol ProtocolPointHasBeenModified;
+    public static readonly AlertTypeSymbol ProtocolPointHasBeenDeleted;
     public static readonly AlertTypeSymbol FollowupProtocolPointHasBeenCreated;
     public static readonly AlertTypeSymbol NewProtocolPointAssignedToYou;
     public static readonly AlertTypeSymbol NoLongerAssignedToProtocolPoint;
@@ -217,6 +218,9 @@ public enum ProtocolPointAlertMessage
 {
     [Description("Your watching protocol point [Target] has been modified")]
     YourWatchingProtocolPointHasBeenModified,
+
+    [Description("Your watching protocol point [Target] has been deleted")]
+    YourWatchingProtocolPointHasBeenDeleted,
 
     [Description("Follow up protocol point [Target] for previous watching protocol point has been created")]
     FollowupProtocolPointForPreviousWatchingProtocolPointHasBeenCreated,

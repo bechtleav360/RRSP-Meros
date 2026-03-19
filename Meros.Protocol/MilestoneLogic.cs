@@ -1,10 +1,17 @@
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Signum.Authorization;
 
 namespace Meros.Protocol;
 
 public static class MilestoneLogic
 {
     public static Action<MilestoneEntity> CreateRisk = null!;
+
+
+    [AutoExpressionField]
+    public static IQueryable<MilestoneEntity> Milestones(this UserEntity e) =>
+            As.Expression(() => Database.Query<MilestoneEntity>().Where(a => a.Domain.Entity.Members().Any(m => m.User.Is(e))));
 
     [AutoExpressionField]
     public static IQueryable<MilestoneEntity> Milestones(this IDomainEntity e) =>
@@ -24,11 +31,11 @@ public static class MilestoneLogic
 
     [AutoExpressionField]
     public static decimal MilestonesProgress(this IDomainEntity domain) =>
-        As.Expression(() => domain.Milestones().Average(m => (decimal?)m.Progress) ?? 0);
+        As.Expression(() => domain.Milestones().Any() ? domain.Milestones().Count(m => m.Progress >= 1) / (decimal)domain.Milestones().Count() : 0m);
 
     [AutoExpressionField]
     public static decimal AllMilestonesProgress(this IDomainEntity domain) =>
-        As.Expression(() => domain.AllMilestones().Average(m => (decimal?)m.Progress) ?? 0);
+        As.Expression(() => domain.AllMilestones().Any() ? domain.AllMilestones().Count(m => m.Progress >= 1) / (decimal)domain.AllMilestones().Count() : 0m);
 
     public static void Start(SchemaBuilder sb)
     {
@@ -37,6 +44,7 @@ public static class MilestoneLogic
 
         sb.Include<MilestoneEntity>()
             .WithExpressionFrom((IDomainEntity p) => p.Milestones())
+            .WithExpressionFrom((UserEntity u) => u.Milestones())
             .WithQuery(() => e => new
             {
                 Entity = e,
@@ -52,7 +60,7 @@ public static class MilestoneLogic
         QueryLogic.Expressions.Register((IDomainEntity d) => d.AccomplishedMilestones(), MilestoneMessage.AccomplishedMilestones);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.AllAccomplishedMilestones(), MilestoneMessage.AllAccomplishedMilestones);
         QueryLogic.Expressions.Register((IDomainEntity d) => d.MilestonesProgress(), MilestoneMessage.MilestonesProgress);
-        QueryLogic.Expressions.Register((IDomainEntity d) => d.AllMilestonesProgress(), MilestoneMessage.AllMilestonesProgress);
+        QueryLogic.Expressions.Register((IDomainEntity d) => d.AllMilestonesProgress(), MilestoneMessage.AllMilestonesProgress).Do(ex => { ex.ForceFormat = "p"; });
 
         DomainRoleLogic.RegisterDomain<MilestoneEntity>(mp => mp.Domain, compile: true);
 

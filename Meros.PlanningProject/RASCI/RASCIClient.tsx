@@ -1,13 +1,15 @@
 import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
-import { EntityOperationSettings, Operations } from '@framework/Operations'
-import { ProgramEntity, ProjectEntity } from '../../Meros.Project/Meros.Project';
+import { EntityOperationContext, EntityOperationSettings, Operations } from '@framework/Operations'
+import { ProjectEntity } from '../../Meros.Project/Meros.Project';
 import { Finder } from '@framework/Finder';
 import { SubsClient } from '../../../Framework/Extensions/Signum.Toolbar/Subs/SubsClient';
 import { RASCIMatrixEntity, RASCIMatrixOperation, RASCIMatrixTemplateEntity, RASCIMatrixTemplateOperation, RASCIRoleEntity } from './Meros.PlanningProject.RASCI';
 import { Constructor } from '@framework/Constructor';
 import { ajaxPostRaw, saveFile } from '@framework/Services';
-import { Lite } from '@framework/Signum.Entities';
+import { Lite, liteKey } from '@framework/Signum.Entities';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
+import * as AppContext from "@framework/AppContext";
 
 export namespace RASCIClient {
 
@@ -56,6 +58,14 @@ export namespace RASCIClient {
       isVisible: e => false,
       contextual: { isVisible: e => true }
 
+    }));
+
+    Operations.addSettings(new EntityOperationSettings(RASCIMatrixOperation.Delete, {
+      onClick: async (eoc: EntityOperationContext<RASCIMatrixEntity>) => {
+        const domain = eoc.entity.domain;
+        await eoc.defaultClick();
+        AppContext.navigate(`/defaultDashboard/${liteKey(domain)}`);
+      }
     }));
   }
 

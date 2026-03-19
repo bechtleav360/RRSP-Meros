@@ -1,11 +1,14 @@
+using Meros.Project.Program;
+using Signum.Alerts;
 using Signum.Authorization;
+using Signum.Dashboard;
 
-namespace Meros.Project;
+namespace Meros.Project.Portfolio;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class PortfolioEntity : Entity, IDomainEntity
 {    
-    [StringLengthValidator(Max = 100), UniqueIndex]
+    [StringLengthValidator(Max = 100), UniqueIndex, XmlStringValidator]
     public string Name { get; set; }
 
     public DomainState State { get; set; }
@@ -14,16 +17,16 @@ public class PortfolioEntity : Entity, IDomainEntity
 
     public Lite<PortfolioEntity>? ParentPortfolio { get; set; }
     
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Purpose { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? StrategicAlignment { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? IncludedInScope { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? ExcludedFromScope { get; set; }
 
     [NumberBetweenValidator(2000, 2100)]
@@ -37,7 +40,7 @@ public class PortfolioEntity : Entity, IDomainEntity
 
     public ManagementOfficeEmbedded? ManagementOffice { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? CriticalDependencies { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -50,6 +53,8 @@ public class PortfolioEntity : Entity, IDomainEntity
 
     [Unit("€")]
     public decimal AverageDailyRate { get; set; }
+    
+    public Lite<DashboardEntity>? DefaultDashboard { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => $"{Type}: {Name}");
@@ -85,10 +90,10 @@ public class ManagementOfficeEmbedded : EmbeddedEntity
 
 public class DescriptiveItemEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true)]
+    [StringLengthValidator(MultiLine = true), XmlStringValidator]
     public string? Description { get; set; }
 }
 
@@ -103,11 +108,6 @@ public enum PortfolioQuery
     PortfolioProjectStatusReports,
     Domains,
     DomainChildren,
-}
-
-public enum ProgramMessage
-{ 
-    ActivePrograms,
 }
 
 public enum PortfolioMessage
@@ -130,7 +130,9 @@ public enum PortfolioMessage
     AllocatedBudget,
     ProjectsCount,
     RunningProjectsCount,
-    CompletedProjectsCount
+    CompletedProjectsCount,
+    [Description("Cannot archive {0} because it has active programs")]
+    CannotArchive0BecauseItHasActivePrograms
 }
 
 public class PortfolioLiteModel : ModelEntity
@@ -160,6 +162,12 @@ public class ProjectPortfolioMixin : MixinEntity
 
         return base.IsPropertyReadonly(pi);
     }
+}
+
+[AutoInit]
+public static class ProjectParentOperation
+{
+    public static readonly ExecuteSymbol<ProjectEntity> DetachFromParent;
 }
 
 [EntityKind(EntityKind.System, EntityData.Master)]
@@ -192,4 +200,16 @@ public static class DomainReportingParentOperation
 {
     public static readonly ExecuteSymbol<DomainReportingParentEntity> Save;
     public static readonly DeleteSymbol<DomainReportingParentEntity> Delete;
+}
+
+[AutoInit]
+public static class DomainAlert
+{
+    public static readonly AlertTypeSymbol YourDomainWasRemovedFromParentDomain;
+}
+
+public enum DomainAlertMessage
+{
+    [Description("Your domain [Target] was removed from parent domain")]
+    YourDomainWasRemovedFromParentDomain,
 }

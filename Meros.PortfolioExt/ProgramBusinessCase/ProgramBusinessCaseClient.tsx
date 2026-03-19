@@ -2,10 +2,10 @@ import { RouteObject } from 'react-router'
 import { EntityOperationSettings, Operations } from '@framework/Operations';
 import { ProgramBusinessCaseEntity } from './Meros.PortfolioExt.ProgramBusinessCase';
 import { SubsClient } from '@extensions/Signum.Toolbar/Subs/SubsClient';
-import { ProgramEntity } from '../../Meros.Project/Meros.Project';
 import { Finder } from '@framework/Finder';
 import { Constructor } from '@framework/Constructor';
 import { EntitySettings, Navigator } from '@framework/Navigator';
+import { ProgramEntity } from '../../Meros.Project/Program/Meros.Project.Program';
 
 export namespace ProgramBusinessCaseClient {
 

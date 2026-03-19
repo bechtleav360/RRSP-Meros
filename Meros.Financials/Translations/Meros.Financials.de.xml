@@ -17,7 +17,7 @@
   </Type>
   <Type Name="ExpenditureEntity" Description="Ausgabe">
     <Member Name="Amount" Description="Betrag" />
-    <Member Name="Date" Description="Jahr" />
+    <Member Name="Date" Description="Datum" />
     <Member Name="Partner" Description="Vertragspartner" />
     <Member Name="Revenue" Description="Einnahmen" />
     <Member Name="Title" Description="Titel" />
@@ -74,5 +74,14 @@
   <Type Name="RevenueTypeOperation">
     <Member Name="Delete" Description="Löschen" />
     <Member Name="Save" Description="Speichern" />
+  </Type>
+  <Type Name="StatusReportFinancialMixin">
+    <Member Name="Available" Description="Verfügbar" />
+    <Member Name="TotalExpenditure" Description="Ausgaben gesamt" />
+    <Member Name="TotalRevenue" Description="Einnahmen gesamt" />
+    <Member Name="UtilizationPercent" Description="Auslastungsprozentsatz" />
+  </Type>
+  <Type Name="StatusReportFinancialOperation">
+    <Member Name="UpdateFinancialData" Description="Finanzdaten aktualisieren" />
   </Type>
 </Translations>

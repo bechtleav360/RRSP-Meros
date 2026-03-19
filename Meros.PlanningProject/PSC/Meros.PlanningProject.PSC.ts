@@ -7,8 +7,8 @@ import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
 import * as Files from '../../../Framework/Extensions/Signum.Files/Signum.Files'
-import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
+import * as Word from '../../../Framework/Extensions/Signum.Word/Signum.Word'
 import * as WorkPackage from '../WorkPackage/Meros.PlanningProject.WorkPackage'
 import * as Base from '../Base/Meros.PlanningProject.Base'
 import * as Risk from '../../Meros.Risk/Meros.Risk'
@@ -114,6 +114,8 @@ export interface ChangeRequestEntity extends Entities.Entity, IProjectScope {
   implementationRisks: string | null;
   nonImplementationRisks: string | null;
   generatedFile: Files.FilePathEmbedded | null;
+  changeRequestAdoptedBy: Entities.Lite<Authorization.UserEntity> | null;
+  changeRequestAdoptedOn: string /*DateOnly*/ | null;
 }
 
 export namespace ChangeRequestFileType {
@@ -321,7 +323,8 @@ export interface PSCMoveModel extends Entities.ModelEntity {
 export const PSCMoveTo: EnumType<PSCMoveTo> = new EnumType<PSCMoveTo>("PSCMoveTo");
 export type PSCMoveTo =
   "Before" |
-  "After";
+  "After" |
+  "Child";
 
 export const RequirementEntity: Type<RequirementEntity> = new Type<RequirementEntity>("Requirement");
 export interface RequirementEntity extends Entities.Entity, IProjectScope {

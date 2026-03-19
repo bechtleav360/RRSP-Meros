@@ -4,6 +4,7 @@ using Signum.Authorization.Rules;
 using Signum.UserAssets;
 using Signum.Utilities;
 using System.Collections.Specialized;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
@@ -13,7 +14,7 @@ namespace Meros.Project;
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class DomainRoleEntity : Entity, IUserAssetEntity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public Lite<RoleEntity> MinimumUserRole { get; set; }
@@ -89,7 +90,9 @@ public class DomainRoleEntity : Entity, IUserAssetEntity
         MinimumUserRole = element.Attribute("MinimumUserRole")?.Let(a => ctx.ParseLite(a.Value, this, dr => dr.MinimumUserRole))!;
         Level = element.Attribute("Level")!.Value.ToEnum<DomainLevel>();
         OnlyFor = element.Attribute("OnlyFor")?.Let(a => ctx.ParseLite(a.Value, this, dr => dr.OnlyFor))!;
-        Types.Synchronize(element.Element("Types")?.Elements().ToList(), (t, x) =>
+        Types.Synchronize(element.Element("Types")?.Elements().ToList(),
+            getKey: t => t.EntityType,
+            getElementKey: x => ctx.GetTypeLite(x.Attribute("EntityType")!.Value), (t, x) =>
         {
             t.EntityType = ctx.GetTypeLite(x.Attribute("EntityType")!.Value);
             t.AccessLevel = x.Attribute("AccessLevel")!.Value.ToEnum<AccessLevel>();
@@ -105,10 +108,15 @@ public static class DomainRoleOperation
     public static readonly DeleteSymbol<DomainRoleEntity> Delete;
 }
 
-public class DomainRoleTypeEmbedded : EmbeddedEntity
+public class DomainRoleTypeEmbedded : EmbeddedEntity, IEquatable<DomainRoleTypeEmbedded>
 {
     public Lite<TypeEntity> EntityType { get; set; }
     public AccessLevel AccessLevel { get; set; }
+
+    public bool Equals(DomainRoleTypeEmbedded? other) => other != null && EntityType.Is(other.EntityType) && AccessLevel == other.AccessLevel;
+    public override bool Equals(object? obj) => Equals(obj as DomainRoleTypeEmbedded);
+
+    public override int GetHashCode() => EntityType.GetHashCode();
 }
 
 public interface IDomainMember : IEntity
@@ -131,7 +139,7 @@ public class MemberEntity : Entity, IDomainMember
 
     public Lite<CompanyEntity>? Company { get; set; }
 
-    public Lite<ProjectPositionEntity>? Position { get; set; }
+    public Lite<MemberPositionEntity>? Position { get; set; }
 
     public bool OnlyForAccess { get; set; }
 
@@ -173,7 +181,7 @@ public class MemberEntity : Entity, IDomainMember
     }
 
     [AutoExpressionField]
-    public override string ToString() => As.Expression(() => $"{User} - {Domain} - {Role}");
+    public override string ToString() => As.Expression(() => $"{User}");
 }
 
 [AutoInit]
@@ -203,7 +211,7 @@ public class ExternalMemberEntity : Entity, IDomainMember
 
     public Lite<CompanyEntity> Company { get; set; }
 
-    public Lite<ProjectPositionEntity> Position { get; set; }
+    public Lite<MemberPositionEntity> Position { get; set; }
 
     public bool ImplicitlyAddedAsParticipant { get; set; }
 
@@ -302,22 +310,23 @@ public class StakeholderEmailRecipientsModel : ModelEntity
 }
 
 [EntityKind(EntityKind.String, EntityData.Master)]
-public class ProjectPositionEntity : Entity
+public class MemberPositionEntity : Entity
 {
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
 
+    public DomainLevel? Level { get; set; }
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);
 }
 
 [AutoInit]
-public static class ProjectPositionOperation
+public static class MemberPositionOperation
 {
-    public static readonly ExecuteSymbol<ProjectPositionEntity> Save;
-    public static readonly DeleteSymbol<ProjectPositionEntity> Delete;
+    public static readonly ExecuteSymbol<MemberPositionEntity> Save;
+    public static readonly DeleteSymbol<MemberPositionEntity> Delete;
 }
 
 [EntityKind(EntityKind.Shared, EntityData.Master)]
@@ -326,7 +335,6 @@ public class CompanyEntity : Entity
     [UniqueIndex]
     [StringLengthValidator(Max = 100)]
     public string Name { get; set; }
-
 
     [AutoExpressionField]
     public override string ToString() => As.Expression(() => Name);

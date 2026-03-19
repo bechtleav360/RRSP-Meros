@@ -8,10 +8,6 @@ import Task from './Task';
 export default function Board(p: { ctx: TypeContext<BoardEntity> }): React.JSX.Element {
 
   var ctx = p.ctx;
-  const validTaskStates = TaskState.values().filter(state =>
-    state !== "ArchivedDone" && state !== "Rejected"
-  );
-
   return (
     <div>
       <AutoLine ctx={ctx.subCtx(b => b.name)} />
@@ -25,7 +21,7 @@ export default function Board(p: { ctx: TypeContext<BoardEntity> }): React.JSX.E
         },
         {
           property: c => c.taskState,
-          template: (ctx) => <EnumLine ctx={ctx.subCtx(c => c.taskState)} optionItems={validTaskStates} />,
+          template: (ctx) => <EnumLine ctx={ctx.subCtx(c => c.taskState)} optionItems={TaskState.values().filter(state => state !== "ArchivedDone" && state !== "Rejected")} />,
           headerHtmlAttributes: { style: { width: '20%' } }
 
         },

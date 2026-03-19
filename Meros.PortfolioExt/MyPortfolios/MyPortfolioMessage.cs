@@ -12,5 +12,6 @@ public enum MyPortfoliosMessage
     Progress,
     YourPortfolios,
     ViewDetail,
+    ExportToExcel,
 }
 

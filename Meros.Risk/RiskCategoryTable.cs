@@ -1,10 +1,9 @@
-
 namespace Meros.Risk;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
 public class RiskCategoryTableEntity : Entity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [PreserveOrder, NoRepeatValidator]
@@ -114,7 +113,7 @@ public static class RiskCategoryTableOperation
 
 public class RiskRangeEmbedded : EmbeddedEntity
 {
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string? Name { get; set; }
 
     [NumberBetweenValidator(0, 1), Format("p0")]
@@ -142,7 +141,7 @@ public class RiskCategoryEntity : Entity, ICanBeOrdered
     [NotNullValidator(Disabled = true)]
     public Lite<RiskCategoryTableEntity> Table { get; set; }
 
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [StringLengthValidator(Max = 20)]

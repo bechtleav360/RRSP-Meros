@@ -33,8 +33,10 @@
     <Member Name="Name" Description="Name" />
   </Type>
   <Type Name="DomainLabelMessage">
+    <Member Name="AllLabels" Description="Alle Labels" />
     <Member Name="Labels" Description="Labels" />
     <Member Name="LabelsByParents" Description="Labels nach Eltern" />
+    <Member Name="LabelsToolTip" Description="Labels-Tooltip" />
     <Member Name="NoAssignedLabels" Description="Keine zugewiesenen Labels" />
     <Member Name="NoAssignedParentLabels" Description="Keine zugewiesenen Elternlabels" />
     <Member Name="ParentDomainIsNotSet" Description="Übergeordnete Domäne ist nicht festgelegt" />
@@ -88,7 +90,7 @@
     <Member Name="OnlyActivateIfProjectStatusReportsAreToBePublished" Description="Nur aktivieren, wenn die Projektstatusberichte veröffentlicht werden sollen" />
     <Member Name="Optional" Description="Optional" />
     <Member Name="ParentIsNotSet" Description="Elternteil ist nicht festgelegt" />
-    <Member Name="PMFlex0OrganizationalChart" Description="PMFlex {0} Organigramm" />
+    <Member Name="PMFlex0OrganizationalChart" Description="PMflex {0} Organigramm" />
     <Member Name="RemoveMemberFromRole" Description="Mitglied aus der Rolle entfernen" />
     <Member Name="RemoveParent" Description="Elternteil entfernen" />
     <Member Name="SelectTheGroupThatThisMemberBelongsTo" Description="Wählen Sie die Gruppe aus, zu der dieses Mitglied gehört" />
@@ -107,9 +109,11 @@
   </Type>
   <Type Name="InitiationMessage">
     <Member Name="_0Basics" Description="Grundlagen des {0}" />
+    <Member Name="_0Composition" Description="{0} Zusammensetzung" />
     <Member Name="_0OwnerPlaceholder" Description="Die Organisation, die das {0} finanziert und der Hauptnutzenträger der Ergebnisse des {0} ist, benennt in der Regel eine Person als Eigentümerin bzw. Eigentümer des {0}, die {0}eignerin bzw. den {0}eigner (PO)." />
     <Member Name="_0TitleLabel" Description="{0}titel" />
     <Member Name="_0TitlePlaceholder" Description="Vorschlag für einen Titel des {0}" />
+    <Member Name="ApprovedInitiationRequest" Description="Genehmigter Initiationsantrag" />
     <Member Name="ApprovingAuthorityPlaceholder" Description="Der zuständige Entscheidungsträger, wie durch die Führungsstruktur vorgegeben." />
     <Member Name="AssumptionsPlaceholder" Description="In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;In diesem Abschnitt sollten alle Projektannahmen in Bezug auf Geschäft, Technologie, Ressourcen, organisatorisches Umfeld, Umfang, Erwartungen oder Zeitpläne beschrieben werden.&#xA;In diesem Stadium werden die Annahmen als (wahre) Fakten betrachtet; sie müssen jedoch validiert werden, um sicherzustellen, dass sie tatsächlich Fakten sind. Beachten Sie, dass nicht validierte Annahmen zu Risiken werden können.&#xA;" />
     <Member Name="Back" Description="Zurück" />
@@ -127,6 +131,7 @@
     <Member Name="DefineTheFinancialAndHumanResourcesForThe0" Description="Definieren Sie die finanziellen und personellen Ressourcen für das {0}." />
     <Member Name="DeliveryDate" Description="Liefertermin" />
     <Member Name="DescribeThe0SpecificContextAndFrameworkConditions" Description="Beschreiben Sie den {0}spezifischen Kontext und die Rahmenbedingungen." />
+    <Member Name="DetachFrom0" Description="Vom {0} trennen" />
     <Member Name="Effort" Description="Aufwand" />
     <Member Name="EnterTheBasic0InformationAccordingToThePMFlexMethodology" Description="Geben Sie die grundlegenden {0} Informationen gemäß der PMFlex-Methodik ein." />
     <Member Name="EstimatedEffortPlaceholder" Description="Grobe Schätzungen in Personentagen. Falls bekannt, sollten alle anderen Kosten angegeben werden." />
@@ -159,12 +164,14 @@
     <Member Name="TheParent01DefinesNoCustomProperties_G" Description="[m:Der|f:Die|n:Das] übergeordnete {0} {1} definiert keine benutzerdefinierten Eigenschaften." />
     <Member Name="Title" Description="Titel" />
     <Member Name="Type" Description="Typ" />
+    <Member Name="YouAreAboutToRemove01FromThis2DoYouWantToContinue" Description="Sie sind in Begriff {0} {1} aus diesem {2} zu entfernen. Wollen Sie fortfahren?" />
   </Type>
   <Type Name="InitiationRequestCustomPropertyEmbedded" Description="Benutzerdefinierte Eigenschaft der Initiierungsanforderung">
     <Member Name="Property" Description="Eigenschaft" />
     <Member Name="Value" Description="Wert" />
   </Type>
   <Type Name="InitiationRequestEntity" Description="Initiierungsantrag" PluralDescription="Initiierungsanträge" Gender="m">
+    <Member Name="ApprovedOn" Description="Genehmigt am" />
     <Member Name="ApprovingAuthority" Description="Genehmigungsbehörde" />
     <Member Name="Assumptions" Description="Annahmen" />
     <Member Name="AverageDailyRate" Description="Durchschnittlicher Tagessatz" />
@@ -226,10 +233,10 @@
     <Member Name="Decline" Description="Ablehnen" />
     <Member Name="Delete" Description="Löschen" />
     <Member Name="FinishEvaluation" Description="Bewertung beenden" />
-    <Member Name="ReopenEvaluation" Description="Bewertung wieder aufnehmen" />
+    <Member Name="ReopenEvaluation" Description="Bewertung starten" />
     <Member Name="Request" Description="Anfragen" />
     <Member Name="Retry" Description="Nochmals versuchen" />
-    <Member Name="Rollback" Description="Zurücknehmen" />
+    <Member Name="Rollback" Description="Zurück zum Antragsteller" />
     <Member Name="Save" Description="Speichern" />
     <Member Name="StartEvaluation" Description="Evaluierung starten" />
     <Member Name="Suspend" Description="Aussetzen" />
@@ -265,6 +272,10 @@
     <Member Name="InEvaluation" Description="In der Bewertung" />
     <Member Name="Requested" Description="Angefordert" />
     <Member Name="Suspended" Description="Ausgesetzt" />
+  </Type>
+  <Type Name="InitRequestLiteModel" Description="Init Request Lite">
+    <Member Name="ApprovedOn" Description="Genehmigt am" />
+    <Member Name="Title" Description="Titel" />
   </Type>
   <Type Name="InitRequestPropertyOptionEmbedded" Description="Initiierungsantrag-Eigenschaftsoption">
     <Member Name="DisplayName" Description="Anzeigename" />
@@ -309,6 +320,7 @@
   </Type>
   <Type Name="MyPortfoliosMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="Items" Description="Artikel" />
     <Member Name="NeedsAttention0" Description="Benötigt Aufmerksamkeit: {0} Element(e)" />
     <Member Name="PortfolioDashboardNotFound" Description="Portfolio-Dashboard nicht gefunden" />
@@ -320,6 +332,7 @@
   </Type>
   <Type Name="MyProgramsMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="Items" Description="Artikel" />
     <Member Name="NeedsAttention0" Description="Benötigt Aufmerksamkeit: {0} Element(e)" />
     <Member Name="ProgramDashboardNotFound" Description="Programm-Dashboard nicht gefunden" />
@@ -331,13 +344,18 @@
   </Type>
   <Type Name="MyProjectsMessage">
     <Member Name="DashboardNotFound" Description="Dashboard nicht gefunden" />
+    <Member Name="ExportToExcel" Description="Als Excel exportieren" />
     <Member Name="GoodAfternoon0" Description="Guten Tag, {0}!" />
     <Member Name="GoodMorning0" Description="Guten Morgen, {0}!" />
     <Member Name="HeresYourWorkOverviewForToday" Description="Hier ist Ihr Arbeitsüberblick für heute" />
     <Member Name="Items" Description="Artikel" />
     <Member Name="NeedsAttention0" Description="Benötigt Aufmerksamkeit: {0} Element(e)" />
+    <Member Name="NoMilestonesFound" Description="Keine Meilensteine gefunden" />
+    <Member Name="PortfolioMilestones" Description="Portfolio-Meilensteine" />
+    <Member Name="ProgramMilestones" Description="Programm-Meilensteine" />
     <Member Name="Progress" Description="Fortschritt" />
     <Member Name="ProjectDashboardNotFound" Description="Projekt-Dashboard nicht gefunden" />
+    <Member Name="ProjectMilestones" Description="Projekt-Meilensteine" />
     <Member Name="ShowDashboard" Description="Dashboard anzeigen" />
     <Member Name="ViewDetail" Description="Details anzeigen" />
     <Member Name="YourProjects" Description="Ihre Projekte" />

@@ -1,4 +1,3 @@
-
 namespace Meros.Project;
 
 [EntityKind(EntityKind.Main, EntityData.Master)]
@@ -7,10 +6,10 @@ public class ProjectClassificationItemEntity : Entity
     [UniqueIndex, NumberIsValidator(ComparisonType.GreaterThan, 0)]
     public int Number { get; set; }
 
-    [StringLengthValidator(Max = 100), Translatable]
+    [StringLengthValidator(Max = 100), Translatable, XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true), Translatable]
+    [StringLengthValidator(MultiLine = true), Translatable, XmlStringValidator]
     public string Description { get; set; }
 
     [Ignore, QueryableProperty]
@@ -38,10 +37,10 @@ public class ProjectClassificationAnswerEntity : Entity, ICanBeOrdered
 
     public int Order { get; set; }
 
-    [StringLengthValidator(Max = 100), Translatable]
+    [StringLengthValidator(Max = 100), Translatable, XmlStringValidator]
     public string Title { get; set; }
 
-    [StringLengthValidator(MultiLine = true), Translatable]
+    [StringLengthValidator(MultiLine = true), Translatable, XmlStringValidator]
     public string Description { get; set; }
 }
 

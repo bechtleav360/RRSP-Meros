@@ -12,6 +12,7 @@
     { "path": "../../Framework/Extensions/Signum.Authorization" },
     { "path": "../../Framework/Extensions/Signum.Word" },
     { "path": "../Meros.Project" },
+    { "path": "../Meros.StatusReport" },
     { "path": "../Meros.Protocol" }
   ]
 }

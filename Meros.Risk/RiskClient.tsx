@@ -3,20 +3,26 @@ import { RouteObject } from 'react-router'
 import { Navigator, EntitySettings } from '@framework/Navigator'
 import { Constructor } from '@framework/Constructor'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
-import { Lite } from '@framework/Signum.Entities'
-import { EntityTableColumn, AutoLine, CheckboxLine } from '@framework/Lines';
+import { Lite, newMListElement } from '@framework/Signum.Entities'
+import { EntityTableColumn, AutoLine, CheckboxLine, FontAwesomeIcon } from '@framework/Lines';
 import { ajaxGet, ajaxPost } from '@framework/Services'
 import { ImportComponent } from '@framework/ImportComponent'
 import { MilestoneRiskMixin, RiskEntity, RiskMeasureEmbedded, RiskOperation, RiskTemplateEntity, ProtocolRiskMixin, RiskCategoryEntity, RiskCategoryTableEntity, RiskLibraryEntity, RiskType, RiskManagementEmbedded } from './Meros.Risk'
 import { MeetingProtocolEntity, MilestoneEntity, ProtocolPointEntity } from '../Meros.Protocol/Meros.Protocol'
 import { ProjectClient } from '../Meros.Project/ProjectClient'
-import { MissingMembersModel, PortfolioEntity, ProgramEntity, ProjectEntity } from '../Meros.Project/Meros.Project'
+import { MissingMembersModel, ProjectEntity } from '../Meros.Project/Meros.Project'
 import { WordTemplateEntity } from '@extensions/Signum.Word/Signum.Word'
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient'
 import { ProtocolPointTable } from '../Meros.Protocol/Templates/ProtocolPointTable'
 import { DashboardClient } from '@extensions/Signum.Dashboard/DashboardClient'
 import RisksCustomMessage, { ActiveRisksCounter } from './Templates/RisksCustomMessage'
 import { BigValueClient } from '../../Framework/Extensions/Signum.UserQueries/BigValueClient'
+import { PortfolioEntity } from '../Meros.Project/Portfolio/Meros.Project.Portfolio'
+import { ProgramEntity } from '../Meros.Project/Program/Meros.Project.Program'
+import { StatusReportClient } from '../Meros.StatusReport/StatusReportClient'
+import { RiskOrIssueEmbedded, StatusReportMessage } from '../Meros.StatusReport/Meros.StatusReport'
+import { Finder } from '../../Framework/Signum/React/Finder'
+import { LinkButton } from '../../Framework/Signum/React/Basics/LinkButton'
 
 export namespace RiskClient {
   
@@ -135,6 +141,50 @@ export namespace RiskClient {
       customValue: p => <ActiveRisksCounter project={p.entity!} />,
       customMessage: p => <RisksCustomMessage project={p.entity!} />
     });
+
+    StatusReportClient.Options.RiskLink = ctx => ctx.readOnly ? null : <LinkButton className="ms-2" href="#"
+      title={StatusReportMessage.ImportFromRisks.niceToString()}
+      onClick={async e => {
+        e.preventDefault();
+        var riskLites = await Finder.findMany({
+          queryName: RiskEntity,
+          filterOptions: [
+            { token: RiskEntity.token(pr => pr.domain), value: ctx.value.domain, frozen: true },
+            { token: RiskEntity.token(pr => pr.type), operation: 'DistinctTo', value: RiskType.value('Chance'), frozen: true },
+          ]
+        });
+        if (riskLites == null)
+          return;
+
+        var risks = await Finder.getResultTable({
+          queryName: RiskEntity,
+          filterOptions: [{ token: RiskEntity.token(pr => pr.entity), operation: 'IsIn', value: riskLites }],
+          columnOptionsMode: "ReplaceAll",
+          columnOptions: [
+            { token: RiskEntity.token(pr => pr.entity.riskDescription) },
+            { token: RiskEntity.token(pr => pr.entity).expression("MeasureDescription") },
+            { token: RiskEntity.token(pr => pr.entity.probability)},
+            { token: RiskEntity.token(pr => pr.entity.impact) },
+            { token: RiskEntity.token(pr => pr.entity.type) },
+          ],
+        });
+
+        if (risks == null)
+          return;
+
+        risks.rows.map(r => ctx.value.topRisksAndIssues.push(newMListElement(RiskOrIssueEmbedded.New({
+          riskOrIssue: (r.columns[0] as string)?.etc(150),
+          mitigationMeasure: r.columns[1] ? (r.columns[1] as string)?.etc(150) : null!,
+          probability: r.columns[2],
+          impact: r.columns[3],
+          type: r.columns[4] == RiskType.value('Risk') ? 'Risk' : 'Issue',
+        }))));
+
+        ctx.frame!.frameComponent.forceUpdate();
+      }}
+      style={{ color: "gray" }}>
+      <FontAwesomeIcon icon="magnifying-glass" />
+    </LinkButton>;
   }
   
   export namespace API {

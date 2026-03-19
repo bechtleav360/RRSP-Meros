@@ -10,11 +10,14 @@ import {
 import { Finder } from '@framework/Finder';
 import { DomainAssignedLabelOperation,
   DomainLabelEntity, 
+  DomainLabelLiteModel, 
   DomainLabelMessage } from '../Meros.PortfolioExt.DomainLabel';
 import { IDomainEntity, ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import { Navigator } from '../../../../Framework/Signum/React/Navigator';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { EntityOperationContext } from '@framework/Operations';
+import { ProtocolModel } from '../../../Meros.Protocol/Meros.Protocol';
+import { getContrastingTextColor } from '../../../Meros.Tasks/Templates/TaskLabel';
 
 export default function DomainLabel(p: { ctx: TypeContext<DomainLabelEntity> }): React.JSX.Element {
   var ctx = p.ctx.subCtx({ formGroupStyle: "Basic" });
@@ -56,16 +59,44 @@ export function DomainLabelsEditor(p: { ctx: TypeContext<IDomainEntity> }): Reac
     <FormGroup label={DomainLabelEntity.nicePluralName()} ctx={p.ctx}>
     {id => 
         <div id={id}>
-          {labels && labels.map(l => <span key={l.id} className='me-2'>{Navigator.renderLite(l)}
-            {
-              removeEoc != null && removeEoc.canExecute == null && <LinkButton className="sf-line-button sf-remove" title={EntityControlMessage.Remove.niceToString()} onClick={async () => {
-                await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.RemoveLabel, l);
-                Operations.notifySuccess();
-                updateVersion();
-              }}>{EntityBaseController.getRemoveIcon()}</LinkButton>
-            }
-          </span>)
-          }
+          {labels && labels.map(l => {
+            const bgColor = (l.model as DomainLabelLiteModel)?.color ?? '#808080';
+            const textColor = getContrastingTextColor(bgColor);
+            const borderColor = getContrastingTextColor(bgColor);
+            return (
+              <span key={l.id} className='me-2 d-inline-flex align-items-center' style={{ backgroundColor: bgColor, maxWidth: '100%'}} >
+                <span
+                  style={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    minWidth: 0,
+                    flex: 1
+                  }}
+                >
+                  {Navigator.renderLite(l)}
+                </span>
+
+               {/*removeEoc != null && removeEoc.canExecute == null && (*/}
+                  <>
+                    <LinkButton 
+                    style={{
+                      paddingLeft: '2px', color: textColor, borderLeft: `1px solid ${borderColor}`}} 
+                      className="sf-line-button sf-remove" 
+                      title={EntityControlMessage.Remove.niceToString()} 
+                      onClick={async () => {
+                        await Operations.API.executeLite(toLite(p.ctx.value), DomainAssignedLabelOperation.RemoveLabel, l);
+                        Operations.notifySuccess();
+                        updateVersion();
+                      }}
+                    >
+                      {EntityBaseController.getRemoveIcon()}
+                    </LinkButton>
+                  </>
+                {/*)}*/}
+              </span>
+            );
+          })}
           {labels && assignEoc != null && assignEoc.canExecute == null && <LinkButton className="sf-line-button sf-find" title={EntityControlMessage.Find.niceToString()} onClick={async () => {
             const label = await Finder.find({
               queryName: DomainLabelEntity,

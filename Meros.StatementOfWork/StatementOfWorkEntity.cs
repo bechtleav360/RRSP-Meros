@@ -10,7 +10,7 @@ public class StatementOfWorkEntity : Entity
 {
     public Lite<Entity> Customer { get; set; }
 
-    [StringLengthValidator(Max = 200)]
+    [StringLengthValidator(Max = 200), XmlStringValidator]
     public string Name { get; set; }
 
     [Unit("Year")]
@@ -53,7 +53,7 @@ public static class StatementOfWorkOperation
 
 public class StatementOfWorkModel : ModelEntity
 {
-    [StringLengthValidator(Min = 3, Max = 100)]
+    [StringLengthValidator(Min = 3, Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public Lite<Entity> Customer { get; set; }
@@ -123,10 +123,10 @@ public static class StatementOfWorkServiceOperation
 [EntityKind(EntityKind.Main, EntityData.Transactional)]
 public class StatementOfWorkServiceTemplateEntity : Entity
 {
-    [UniqueIndex, StringLengthValidator(Max = 20)]
+    [UniqueIndex, StringLengthValidator(Max = 20), XmlStringValidator]
     public string? Code{ get; set; }
 
-    [UniqueIndex, StringLengthValidator(Max = 100)]
+    [UniqueIndex, StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     public TextBlockEntity? InitialSituation { get; set; }   

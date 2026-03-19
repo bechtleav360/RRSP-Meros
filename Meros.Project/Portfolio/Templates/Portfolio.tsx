@@ -4,8 +4,10 @@ import { Tabs, Tab } from 'react-bootstrap';
 import { addAdditionalTabs } from "@framework/Frames/WidgetEmbedded";
 import { SearchControl, SearchValue } from "@framework/Search";
 import { useForceUpdate } from "@framework/Hooks";
-import { PortfolioEntity, PortfolioMessage, PortfolioType } from "../Meros.Project";
-import { DomainManager } from "./Project";
+import { PortfolioEntity, PortfolioMessage, PortfolioType } from "../Meros.Project.Portfolio";
+import { DomainManager } from "../../Templates/Project";
+import { DashboardEntity } from "../../../../Framework/Extensions/Signum.Dashboard/Signum.Dashboard";
+
 
 export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): React.JSX.Element {
   const forceUpdate = useForceUpdate();
@@ -55,13 +57,25 @@ export default function Portfolio(p: { ctx: TypeContext<PortfolioEntity> }): Rea
           <div className="row">
             <div className="col-sm-6">
               <AutoLine ctx={ctx.subCtx(a => a.purpose)} />
-              <AutoLine ctx={ctx.subCtx(a => a.strategicAlignment)} />
             </div>
             <div className="col-sm-6">
               <AutoLine ctx={ctx.subCtx(a => a.includedInScope)} />
+            </div>
+          </div>
+
+          <div className="row">
+            <div className="col-sm-6">
+              <AutoLine ctx={ctx.subCtx(a => a.strategicAlignment)} />
+            </div>
+            <div className="col-sm-6">
               <AutoLine ctx={ctx.subCtx(a => a.excludedFromScope)} />
             </div>
           </div>
+          <EntityLine ctx={ctx.subCtx(p => p.defaultDashboard)} findOptions={{
+            queryName: DashboardEntity,
+            filterOptions: [{ token: DashboardEntity.token(d => d.entityType!.entity!.cleanName), value: ctx.value.Type }]
+          }} />
+
         </Tab>
 
         <Tab eventKey="governance" title={PortfolioMessage.GovernanceStructure.niceToString()} >

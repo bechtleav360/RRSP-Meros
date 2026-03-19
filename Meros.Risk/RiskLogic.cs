@@ -1,4 +1,6 @@
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Meros.Protocol;
 using Signum.Authorization;
 using Signum.Entities;
@@ -180,6 +182,7 @@ public static class RiskLogic
                     e.Date,
                     e.Title,
                     e.Status,
+                    e.Customer,
                     e.RiskOwner,
                     e.Probability,
                     e.Impact,
@@ -189,26 +192,6 @@ public static class RiskLogic
 
 
         QueryLogic.Expressions.Register((RiskEntity r) => r.EscallatedOwners());
-
-        sb.Schema.WhenIncluded<ProgramEntity>(() =>
-        {
-            OperationLogic.FindConstruct(ProgramOperation.Create).OverrideConstruct(oldCostruct => (arg) =>
-            {
-                var program = oldCostruct([]) ?? new ProgramEntity();
-                program.Mixin<DomainRiskMixin>().RiskManagement = new RiskManagementEmbedded();
-                return program;
-            });
-        });
-      
-        sb.Schema.WhenIncluded<PortfolioEntity>(() =>
-        {
-            OperationLogic.FindConstruct(PortfolioOperation.Create).OverrideConstruct(oldCostruct => (arg) =>
-            {
-                var portfolio = oldCostruct([]) ?? new PortfolioEntity();
-                portfolio.Mixin<DomainRiskMixin>().RiskManagement = new RiskManagementEmbedded();
-                return portfolio;
-            });
-        });
 
         MilestoneLogic.CreateRisk = e => 
         {

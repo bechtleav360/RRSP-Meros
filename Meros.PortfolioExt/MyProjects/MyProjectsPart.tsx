@@ -26,7 +26,7 @@ interface TaskInfo {
   task: Lite<TaskEntity>;
   projectId: string | number;
   dueDate: string | null;
-  priority: string;
+  priority?: string;
   needsAttention: boolean;
 }
 
@@ -55,15 +55,6 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
   Navigator.useEntityChanged(ProjectWorkPackageEntity, () => updateVersion(), []);
   Navigator.useEntityChanged(MemberEntity, () => updateVersion(), []);
 
-  React.useEffect(() => {
-    p.dashboardController.registerInvalidations(p.partEmbedded, () => updateVersion());
-  }, [p.partEmbedded]);
-
-  const projectDashboard = Finder.useFetchLites({
-    queryName: DashboardEntity,
-    filterOptions: [{ token: DashboardEntity.token(d => d.entity.entityType?.entity?.cleanName), value: ProjectEntity.typeName }]
-  })?.firstOrNull();
-
   const projects = useAPI(() => user && Finder.getResultTableTyped({
     queryName: ProjectEntity,
     filterOptions: [
@@ -75,7 +66,8 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
     name: ProjectEntity.token(p => p.name),
     phase: ProjectEntity.token(p => p.entity.phase),
     progress: ProjectEntity.token(p => p.entity).expression<number>("Progress"),
-    role: ProjectEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role)
+    role: ProjectEntity.token(p => p.entity).expression<MemberEntity>("MyMember").append(r => r.role),
+    dashboard: ProjectEntity.token(p => p.entity).expression<DashboardEntity>("Dashboard")
   }), [user, version]);
 
   const tasks = useAPI(() => user && projects && Finder.getResultTableTyped({
@@ -97,7 +89,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
     task: t.task,
     projectId: t.project.id!,
     dueDate: t.dueDate,
-    priority: TaskPriority.niceToString(t.priority ?? 'Medium'),
+    priority: t.priority ? TaskPriority.niceToString(t.priority) : undefined,
     needsAttention: t.dueDate != null && t.dueDate < DateTime.now().toISO()
   }))), [user, projects, version]);
 
@@ -144,7 +136,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
   if (p.dashboardController.isLoading)
     return <span>{JavascriptMessage.loading.niceToString()}...</span>;
 
-  if (projects === undefined || tasks === undefined || protocolPoints === undefined || workPackages === undefined || projectDashboard === undefined)
+  if (projects === undefined || tasks === undefined || protocolPoints === undefined || workPackages === undefined)
     return JavascriptMessage.loading.niceToString();
 
   return (
@@ -152,7 +144,7 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
       <h2 className='mt-3'>{MyProjectsMessage.YourProjects.niceToString()}</h2>
       <div className="pd-4" >
         <Accordion >
-          {projects?.orderBy(p => p.name).map(prj => {
+          {projects?.orderBy(p => p.name.toLowerCase()).map(prj => {
             let projectTasks = tasks.filter(t => t.projectId == prj.project.id);
             let taskColor = projectTasks.some(t => t.needsAttention) ? 'var(--bs-danger)' : undefined;
             let projectProtocolPoints = protocolPoints.filter(pp => pp.projectId == prj.project.id);
@@ -174,23 +166,23 @@ export default function MyProjectsPart(p: CustomPartProps<Entity>): React.JSX.El
                       <FontAwesomeIcon icon="leaf" />
                     </div>
                     <div><LinkButton title={MyProjectsMessage.ShowDashboard.niceToString()} onClick={e => {
-                      if (!projectDashboard) {
+                      if (!prj.dashboard) {
                         MessageModal.show({
                           title: MyProjectsMessage.DashboardNotFound.niceToString(),
                           message: MyProjectsMessage.ProjectDashboardNotFound.niceToString(),
                           buttons: 'ok'
                         });
                       } else {
-                        AppContext.navigate(`/dashboard/${projectDashboard.id}?entity=${liteKey(prj.project)}`);
+                        AppContext.navigate(`/defaultDashboard/${liteKey(prj.project)}`);
                       }
                     }}>
                       <strong>{prj.name}</strong>
                     </LinkButton>
-                      <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase && ProjectPhase.niceToString(prj.phase)}</span>
                       <DomainLabels domain={prj.project} />
                       <div>
                         <div style={{ fontSize: '0.8rem' }}>
                           <span className='text-secondary'>{MyProjectsMessage.YourRole.niceToString()}: </span><strong>{getToString(prj.role)}</strong>
+                          <span className='badge rounded-pill text-bg-primary ms-2'>{prj.phase && ProjectPhase.niceToString(prj.phase)}</span>
                           <span className='mx-5' >•</span>
                           <span className='text-secondary'>{items} {MyProjectsMessage.Items.niceToString()}</span>
                           {needAttentions > 0 && <>
@@ -243,13 +235,21 @@ function TaskItem(p: { title: string, dueDate: string | null, priority?: string,
     <div className="card mt-2" style={{ color: needsAttention ? 'var(--bs-danger)' : undefined, fontSize: '1rem' }}>
       <div className="d-flex p-2 justify-content-between align-items-center ">
         <strong className="">{p.title}</strong>
-        {p.dueDate && <div className="d-flex ">
-          <FontAwesomeIcon icon='calendar' />
-          <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
-        </div>}
-        <LinkButton title={undefined} onClick={e => {
-          Navigator.view(p.lite);
-        }}>{MyProjectsMessage.ViewDetail.niceToString()}</LinkButton>
+        <div className="d-flex align-items-center gap-5">
+          {p.priority && <div className="d-flex align-items-center">
+            <span className="text-secondary me-2">{TaskEntity.nicePropertyName(t => t.priority)}:</span>
+            <span className={classes("badge rounded-pill", needsAttention ? "text-bg-danger" : "text-bg-secondary")}>
+              <small>{p.priority}</small>
+            </span>
+          </div>}
+          {p.dueDate && <div className="d-flex ">
+            <FontAwesomeIcon icon='calendar' />
+            <span className="ms-2">{DateTime.fromISO(p.dueDate).toRelative()}</span>
+          </div>}
+          <LinkButton title={undefined} onClick={e => {
+            Navigator.view(p.lite);
+          }}>{MyProjectsMessage.ViewDetail.niceToString()}</LinkButton>
+        </div>
       </div>
     </div>);
 }

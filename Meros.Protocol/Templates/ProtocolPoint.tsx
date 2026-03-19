@@ -120,6 +120,7 @@ export default function ProtocolPoint(p: { ctx: TypeContext<ProtocolPointEntity>
       <div className="row mb-4">
         <div className="col-sm-12">
           <EntityCombo ctx={ctx4.subCtx(w => w.type)} onChange={() => forceUpdate()} />
+          {ProtocolClient.Options.protocolPointTypeExtension?.(ctx.value)}
         </div>
       </div>
 

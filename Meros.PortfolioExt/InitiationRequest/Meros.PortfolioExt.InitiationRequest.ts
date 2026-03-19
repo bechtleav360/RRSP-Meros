@@ -6,6 +6,8 @@ import { MessageKey, QueryKey, Type, EnumType, registerSymbol } from '../../../F
 import * as Entities from '../../../Framework/Signum/React/Signum.Entities'
 import * as Operations from '../../../Framework/Signum/React/Signum.Operations'
 import * as Project from '../../Meros.Project/Meros.Project'
+import * as Portfolio from '../../Meros.Project/Portfolio/Meros.Project.Portfolio'
+import * as Program from '../../Meros.Project/Program/Meros.Project.Program'
 import * as Authorization from '../../../Framework/Extensions/Signum.Authorization/Signum.Authorization'
 
 
@@ -77,6 +79,10 @@ export namespace InitiationMessage {
   export const PleaseSelectTheParentDomainToRevealTheCustomProperties: MessageKey = new MessageKey("InitiationMessage", "PleaseSelectTheParentDomainToRevealTheCustomProperties");
   export const IsThereAnyInformationYouWouldLikeToShareWithTheRequester: MessageKey = new MessageKey("InitiationMessage", "IsThereAnyInformationYouWouldLikeToShareWithTheRequester");
   export const _0TitleLabel: MessageKey = new MessageKey("InitiationMessage", "_0TitleLabel");
+  export const _0Composition: MessageKey = new MessageKey("InitiationMessage", "_0Composition");
+  export const DetachFrom0: MessageKey = new MessageKey("InitiationMessage", "DetachFrom0");
+  export const ApprovedInitiationRequest: MessageKey = new MessageKey("InitiationMessage", "ApprovedInitiationRequest");
+  export const YouAreAboutToRemove01FromThis2DoYouWantToContinue: MessageKey = new MessageKey("InitiationMessage", "YouAreAboutToRemove01FromThis2DoYouWantToContinue");
 }
 
 export const InitiationRequestCustomPropertyEmbedded: Type<InitiationRequestCustomPropertyEmbedded> = new Type<InitiationRequestCustomPropertyEmbedded>("InitiationRequestCustomPropertyEmbedded");
@@ -101,6 +107,7 @@ export interface InitiationRequestEntity extends Entities.Entity {
   organizationUnit: string | null;
   owner: string | null;
   dateOfRequest: string /*DateOnly*/ | null;
+  approvedOn: string /*DateTime*/ | null;
   solutionProvider: string | null;
   approvingAuthority: string | null;
   estimatedEffort: number | null;
@@ -148,7 +155,7 @@ export namespace InitiationRequestMessage {
 
 export namespace InitiationRequestOperation {
   export const CreateInitiationRequestFromProject : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProjectEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProject");
-  export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Project.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
+  export const CreateInitiationRequestFromProgram : Operations.ConstructSymbol_From<InitiationRequestEntity, Program.ProgramEntity> = registerSymbol("Operation", "InitiationRequestOperation.CreateInitiationRequestFromProgram");
   export const Save : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Save");
   export const Request : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.Request");
   export const BackToRequester : Operations.ExecuteSymbol<InitiationRequestEntity> = registerSymbol("Operation", "InitiationRequestOperation.BackToRequester");
@@ -201,6 +208,13 @@ export type InitiationRequestState =
   "Suspended" |
   "Approved" |
   "Declined";
+
+export const InitRequestLiteModel: Type<InitRequestLiteModel> = new Type<InitRequestLiteModel>("InitRequestLiteModel");
+export interface InitRequestLiteModel extends Entities.ModelEntity {
+  Type: "InitRequestLiteModel";
+  title: string;
+  approvedOn: string /*DateTime*/ | null;
+}
 
 export const InitRequestPropertyOptionEmbedded: Type<InitRequestPropertyOptionEmbedded> = new Type<InitRequestPropertyOptionEmbedded>("InitRequestPropertyOptionEmbedded");
 export interface InitRequestPropertyOptionEmbedded extends Entities.EmbeddedEntity {
@@ -271,7 +285,7 @@ export type ProjectDeliveryType =
 export const ProjectPrioritizationEntity: Type<ProjectPrioritizationEntity> = new Type<ProjectPrioritizationEntity>("ProjectPrioritization");
 export interface ProjectPrioritizationEntity extends Entities.Entity {
   Type: "ProjectPrioritization";
-  portfolio: Entities.Lite<Project.PortfolioEntity>;
+  portfolio: Entities.Lite<Portfolio.PortfolioEntity>;
   state: PrioritizationState;
   projects: Entities.MList<Entities.Lite<InitiationRequestEntity>>;
   comment: string | null;

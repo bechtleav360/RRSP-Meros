@@ -210,7 +210,7 @@ public static class InlineImagesLogic
                 entity.Save();
                 newAttachments.SaveList();
 
-                var hashToAttachmentId = newAttachments.ToDictionary(a => a.File.Hash!, a => a.Id);
+                var hashToAttachmentId = newAttachments.ToLookup(a => a.File.Hash!);
 
                 entity.TextWithImages = ImgRegex.Replace(entity.TextWithImages ?? "", m =>
                 {
@@ -218,7 +218,11 @@ public static class InlineImagesLogic
                     if(atts.TryGetValue("data-hash", out var hash))
                     {
                         atts.Remove("date-hash");
-                        atts.Add("data-attachment-id", hashToAttachmentId.GetOrThrow(hash).ToString());
+                        var attachment = hashToAttachmentId[hash].FirstOrDefault();
+                        if (attachment != null)
+                        {
+                            atts.Add("data-attachment-id", attachment.Id.ToString());
+                        }
                     }
 
                     return $"<img {atts.ToString(a=> $"{a.Key}=\"{a.Value}\"", " ")}/>";

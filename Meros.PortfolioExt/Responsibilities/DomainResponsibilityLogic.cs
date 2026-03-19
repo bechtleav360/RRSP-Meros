@@ -1,5 +1,7 @@
 using Meros.PortfolioExt.LessonsLearned;
 using Meros.Project;
+using Meros.Project.Portfolio;
+using Meros.Project.Program;
 using Signum.Authorization.Rules;
 using Signum.Utilities.ExpressionTrees;
 using System;

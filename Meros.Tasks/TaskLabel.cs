@@ -6,7 +6,7 @@ namespace Meros.Tasks;
 [EntityKind(EntityKind.Shared, EntityData.Master)]
 public class TaskLabelEntity : Entity
 {
-    [StringLengthValidator(Min = 1, Max = 300)]
+    [StringLengthValidator(Min = 1, Max = 300), XmlStringValidator]
     public string Name { get; set; }
 
     [UniqueIndex]
@@ -36,6 +36,7 @@ public class TaskLabelEntity : Entity
 
 public class TaskLabelLiteModel : ModelEntity
 {
+    [XmlStringValidator]
     public string Name { get; set; }
 
     public string? Color { get; set; }
@@ -77,7 +78,7 @@ public enum TaskLabelState
 public class TaskLabelTypeEntity : Entity
 {
     [UniqueIndex]
-    [StringLengthValidator(Max = 100)]
+    [StringLengthValidator(Max = 100), XmlStringValidator]
     public string Name { get; set; }
 
     [UniqueIndex]
