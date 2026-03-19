@@ -10,7 +10,7 @@ import { AssumptionEntity, ConstraintEntity, DeliverableEntity, GoalEntity, Requ
 import { getToString, JavascriptMessage, toLite } from '@framework/Signum.Entities';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
-import MarkdownLine from '../../Base/Templates/MarkdownLine';
+import { MarkdownLine } from '../../../Meros.Project/Base/MarkdownLine';
 import { Tabs, Tab } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
 import { OrderPositionEntity } from '../../../Meros.Project/Orders/Meros.Project.Orders';

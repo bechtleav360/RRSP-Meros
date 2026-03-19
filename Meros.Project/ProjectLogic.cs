@@ -53,7 +53,6 @@ public static class ProjectLogic
         return list;
     }
 
-    public static event Action<ProjectEntity> OnSave = null!;
 
     public static event Action<ProjectEntity, Lite<ProjectEntity>> OnDeleteWithAlternative = null!;
 
@@ -199,8 +198,7 @@ public static class ProjectLogic
                 CanBeNew = true,
                 CanBeModified = true,
                 Execute = (proj, _) => 
-                { 
-                    OnSave?.Invoke(proj);                    
+                {              
                 },
             }.Register();
 

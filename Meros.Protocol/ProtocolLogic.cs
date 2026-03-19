@@ -28,8 +28,6 @@ namespace Meros.Protocol;
 
 public static class ProtocolLogic
 {
-    public static Action<ProtocolPointEntity> CreateRisk = null!;
-
     static Func<Lite<WordTemplateEntity>?> getMeetingProtocolReportTemplate = null!;
     public static Lite<WordTemplateEntity>? MeetingProtocolReportTemplate
     {
@@ -395,9 +393,6 @@ public static class ProtocolLogic
                                 recipient: user, groupTarget: (Lite<Signum.Entities.Entity>)e.Domain));
                         }
                     }
-
-                    CreateRisk?.Invoke(e);
-
                 },
             }.Register();
 

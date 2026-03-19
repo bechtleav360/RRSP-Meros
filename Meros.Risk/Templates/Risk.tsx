@@ -13,6 +13,7 @@ import HtmlEditorLine from '@extensions/Signum.HtmlEditor/HtmlEditorLine';
 import RiskMeasure, { ReadOnlyNumber } from './RiskMeasure';
 import { RiskEntity, RiskMeasureEmbedded, DomainRiskMixin, RiskLibraryEntity, RiskMessage } from '../Meros.Risk';
 import { ProjectEntity, MemberEntity } from '../../Meros.Project/Meros.Project';
+import { MarkdownLine } from '../../Meros.Project/Base/MarkdownLine';
 import MemberLine from '../../Meros.Project/Templates/MemberLine';
 import { RiskClient } from '../RiskClient';
 import { MilestoneEntity } from '../../Meros.Protocol/Meros.Protocol';
@@ -161,17 +162,17 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
           <div className="row">
             <div className="col-sm-6">
               <MemberLine ctx={ctx.subCtx(b => b.riskReporter)} project={ctx.value.domain} />
+              <MemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.domain} />
+              <AutoLine ctx={ctx.subCtx(b => b.status)} />
               <AutoLine ctx={ctx.subCtx(b => b.pESTELCategory)} />
               <AutoLine ctx={ctx.subCtx(b => b.impactOnTime)} />
               <AutoLine ctx={ctx.subCtx(b => b.impactOnBudget)} />
               <AutoLine ctx={ctx.subCtx(b => b.impactOnQuality)} />
-              <AutoLine ctx={ctx.subCtx(b => b.status)} />
             </div>
             <div className="col-sm-6">
-              <MemberLine ctx={ctx.subCtx(b => b.riskOwner)} project={ctx.value.domain} />
-              <AutoLine ctx={ctx.subCtx(b => b.riskDescription)} mandatory={"warning"} />
-              <AutoLine ctx={ctx.subCtx(b => b.causeDescription)} mandatory={"warning"} />
-              <AutoLine ctx={ctx.subCtx(b => b.impactDescription)} mandatory={"warning"} />
+              <MarkdownLine ctx={ctx.subCtx(b => b.riskDescription)} mandatory={"warning"} />
+              <MarkdownLine ctx={ctx.subCtx(b => b.causeDescription)} mandatory={"warning"} />
+              <MarkdownLine ctx={ctx.subCtx(b => b.impactDescription)} mandatory={"warning"} />
             </div>
           </div>
         </Tab>
@@ -285,7 +286,7 @@ export default function Risk(p: { ctx: TypeContext<RiskEntity> }): React.JSX.Ele
             </div>
           </div>
         </Tab>}
-        {!ctx.value.isNew && < Tab eventKey="assessment" title={RiskEntity.nicePropertyName(pr => pr.assessmentHistory)}>
+        {!ctx.value.isNew && <Tab eventKey="assessmentHistory" title={RiskEntity.nicePropertyName(pr => pr.assessmentHistory)}>
           <EntityTable ctx={ctx.subCtx(pr => pr.assessmentHistory)} readOnly />
 
         </Tab>}

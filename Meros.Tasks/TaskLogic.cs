@@ -285,7 +285,8 @@ public static class TaskLogic
 
         QueryLogic.Expressions.Register((TaskState ts) => ts.IsActive(), TaskMessage.IsActive);
 
-        ProjectLogic.OnSave += proj => {
+        Schema.Current.EntityEvents<ProjectEntity>().Saved += (proj, args) =>
+        {
             if (proj.IsNew)
                 return;
             if (proj.InDB(a => a.Mixin<DomainTaskMixin>().Prefix) != proj.Mixin<DomainTaskMixin>().Prefix)

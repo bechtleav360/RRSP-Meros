@@ -6,7 +6,7 @@ import { useForceUpdate } from '@framework/Hooks';
 import { GoalEntity } from '../../PSC/Meros.PlanningProject.PSC';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { RiskEntity } from '../../../Meros.Risk/Meros.Risk';
-import MarkdownLine from '../../Base/Templates/MarkdownLine';
+import { MarkdownLine } from '../../../Meros.Project/Base/MarkdownLine';
 import { Tabs, Tab } from 'react-bootstrap';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
 import { NavDropdown } from 'react-bootstrap';

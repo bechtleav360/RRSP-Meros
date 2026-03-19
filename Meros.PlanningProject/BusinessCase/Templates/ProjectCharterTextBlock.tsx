@@ -10,7 +10,7 @@ import { SearchValueLine } from '@framework/Search';
 import { ValueBaseProps } from '@framework/Lines/ValueBase';
 import { CharterEntity, ProjectCharterMessage, CharterTextBlockEntity } from '../Meros.PlanningProject.BusinessCase';
 import { ProjectClient } from '../../../Meros.Project/ProjectClient';
-import MarkdownLine from '../../Base/Templates/MarkdownLine';
+import { MarkdownLine } from '../../../Meros.Project/Base/MarkdownLine';
 import { BusinessCaseClient } from '../BusinessCaseClient';
 
 export default function CharterTextBlock(p: { ctx: TypeContext<CharterTextBlockEntity> }): React.JSX.Element | string{

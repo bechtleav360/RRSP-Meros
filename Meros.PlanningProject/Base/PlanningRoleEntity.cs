@@ -83,11 +83,6 @@ public enum PlanningRoleMessage
     RequiresAtLeast0Persons,
     AllocatedCapacityOverwritesCapacityPerWeek,
 
-    //MarkdownLine
-    [Description("{0} is currently editable")]
-    _0IsCurrentlyEditable,
-    [Description("{0} is currently viewable only")]
-    _0IsCurrentlyViewableOnly,
     ProjectPlanning,
     AllocatedCapacityCanNotBeMoreThanCapacityPerWeek,
 }

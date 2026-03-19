@@ -1,4 +1,4 @@
-import { Lite, is, toLite, EntityControlMessage, JavascriptMessage, OperationMessage, getToString, SearchMessage } from '@framework/Signum.Entities';
+import { Lite, is, toLite, EntityControlMessage, JavascriptMessage, OperationMessage, getToString } from '@framework/Signum.Entities';
 import { TypeContext } from '@framework/TypeContext';
 import * as React from 'react';
 import { useEffect } from 'react';
@@ -7,11 +7,11 @@ import { KeyNames } from '@framework/Components';
 import { AutoFocus } from '@framework/Components/AutoFocus';
 import { classes, DomUtils } from '@framework/Globals';
 import { useForceUpdate } from '@framework/Hooks';
-import { FontAwesomeIcon, AutoLine, EntityCombo, DateTimeLine, EntityStrip } from '@framework/Lines';
+import { FontAwesomeIcon, AutoLine, EntityCombo, EntityStrip } from '@framework/Lines';
 import { Navigator } from '@framework/Navigator';
 import { Operations } from '@framework/Operations';
 import { PSCMoveTo, PSCMessage } from '../../PSC/Meros.PlanningProject.PSC';
-import { PSCClient, isLockedByUser, isReadOnly, errorMsg } from '../../PSC/PSCClient';
+import { PSCClient, isLockedByUser, isReadOnly } from '../../PSC/PSCClient';
 import { ProjectWorkPackageEntity, PlannerView, WPMoveModel, ProjectWorkPackageOperation, WorkPackageMessage } from '../Meros.PlanningProject.WorkPackage';
 import { NodeInfo, WPInfo, ManualDateError, roundUpToNearestHalf } from './ProjectPlannerPage';
 import { DateTime } from 'luxon'
@@ -22,11 +22,10 @@ import { PlanningRoleEntity } from '../../Base/Meros.PlanningProject.Base';
 import { ProjectEntity } from '../../../Meros.Project/Meros.Project';
 import './ProjectPlanner.css';
 import { ValidationMessage } from '@framework/Signum.Entities.Validation';
-import { filterOperations } from '@framework/FindOptions';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { Constructor } from '@framework/Constructor';
-import Milestone from '../../../Meros.Protocol/Templates/Milestone';
 import { MilestoneEntity } from '../../../Meros.Protocol/Meros.Protocol';
+import { ErrorToString } from '../../../Meros.Project/ProjectClient';
 
 type DraggedPosition = "Top" | "Bottom" | "Center";
 type DraggedError = "Error" | "Ok";
@@ -370,9 +369,7 @@ export function ProjectPlannerRow(p: {
                     color:node.error ? "red" : node.startDate && node.startDate == node.endDate ? 'orange' : 'green',
                   }}><FontAwesomeIcon
                     icon={node.error ? "exclamation-triangle" : node.startDate && node.startDate == node.endDate ? 'route' : 'layer-group'}
-                    title={node.error ? Object.entries(node.error)
-                      .map(([key, value]) => `${key}: ${value}`)
-                      .join("\n") : node.startDate && node.startDate == node.endDate ? MilestoneEntity.niceName() : ProjectWorkPackageEntity.niceName() }
+                    title={node.error ? ErrorToString(node.error) : node.startDate && node.startDate == node.endDate ? MilestoneEntity.niceName() : ProjectWorkPackageEntity.niceName() }
                   /></span>}
                   readOnly={node.milestone ? true : undefined}
                   onChange={forceUpdate}

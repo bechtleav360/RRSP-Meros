@@ -38,8 +38,6 @@ export interface PlanningRoleEntity extends Entities.Entity {
 export namespace PlanningRoleMessage {
   export const RequiresAtLeast0Persons: MessageKey = new MessageKey("PlanningRoleMessage", "RequiresAtLeast0Persons");
   export const AllocatedCapacityOverwritesCapacityPerWeek: MessageKey = new MessageKey("PlanningRoleMessage", "AllocatedCapacityOverwritesCapacityPerWeek");
-  export const _0IsCurrentlyEditable: MessageKey = new MessageKey("PlanningRoleMessage", "_0IsCurrentlyEditable");
-  export const _0IsCurrentlyViewableOnly: MessageKey = new MessageKey("PlanningRoleMessage", "_0IsCurrentlyViewableOnly");
   export const ProjectPlanning: MessageKey = new MessageKey("PlanningRoleMessage", "ProjectPlanning");
   export const AllocatedCapacityCanNotBeMoreThanCapacityPerWeek: MessageKey = new MessageKey("PlanningRoleMessage", "AllocatedCapacityCanNotBeMoreThanCapacityPerWeek");
 }

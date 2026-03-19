@@ -452,6 +452,8 @@ export namespace ProjectMessage {
   export const _0Role: MessageKey = new MessageKey("ProjectMessage", "_0Role");
   export const NeutralRole: MessageKey = new MessageKey("ProjectMessage", "NeutralRole");
   export const NeutralElement: MessageKey = new MessageKey("ProjectMessage", "NeutralElement");
+  export const _0IsCurrentlyEditable: MessageKey = new MessageKey("ProjectMessage", "_0IsCurrentlyEditable");
+  export const _0IsCurrentlyViewableOnly: MessageKey = new MessageKey("ProjectMessage", "_0IsCurrentlyViewableOnly");
 }
 
 export namespace ProjectOperation {

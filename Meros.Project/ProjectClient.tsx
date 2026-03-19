@@ -2,7 +2,7 @@ import * as React from 'react'
 import { RouteObject } from 'react-router'
 import { ajaxGet, ajaxPost } from '@framework/Services';
 import { Navigator, EntitySettings } from '@framework/Navigator'
-import { typeInDomain } from '@framework/Reflection'
+import { tryGetTypeInfos, typeInDomain, typeAllowedInDomain } from '@framework/Reflection'
 import { Finder } from '@framework/Finder'
 import { Operations, EntityOperationSettings } from '@framework/Operations'
 import { Lite, toLite, getToString, SearchMessage, Entity, liteKey, isLite } from '@framework/Signum.Entities';
@@ -27,8 +27,8 @@ import { CustomersClient } from './Customers/CustomersClient';
 import { OrdersClient } from './Orders/OrdersClient';
 import { ChangeLogClient } from '@framework/Basics/ChangeLogClient';
 import { UserAssetClient } from '@extensions/Signum.UserAssets/UserAssetClient';
-import { FindOptionsAutocompleteConfig, PropertyRoute, TypeContext } from '@framework/Lines';
-import { SearchControl } from '@framework/Search';
+import { EntityBaseController, FindOptionsAutocompleteConfig, PropertyRoute, TypeContext } from '@framework/Lines';
+import { EntityLink, SearchControl } from '@framework/Search';
 import { Dic, classes } from '@framework/Globals';
 import * as AppContext from "@framework/AppContext"
 import { FileImage, FileImageLine } from '@extensions/Signum.Files/Files';
@@ -37,7 +37,7 @@ import { QueryString } from '@framework/QueryString';
 import { PropertyRouteEntity, TypeEntity } from '@framework/Signum.Basics';
 import { isPermissionAuthorized } from '@framework/AppContext';
 import { JSX } from 'react/jsx-runtime';
-import { getTypeInfos, typeAllowedInDomain } from '@framework/Reflection';
+import { getTypeInfos } from '@framework/Reflection';
 import { LinkButton } from '@framework/Basics/LinkButton';
 import { TypeBadge } from '@framework/Lines/AutoCompleteConfig';
 import { PortfolioEntity } from './Portfolio/Meros.Project.Portfolio';
@@ -151,11 +151,8 @@ export namespace ProjectClient {
     Finder.formatRules.push({
       name: "DomainEntities",
       isApplicable: qt => {
-        const typeName = qt.type.name;
-        return typeName == ProjectEntity.typeName || 
-          typeName == ProgramEntity.typeName || 
-          typeName == PortfolioEntity.typeName ||
-          typeName.split(',').includes(ProjectEntity.typeName) || typeName.split(',').includes(ProgramEntity.typeName) || typeName.split(',').includes(PortfolioEntity.typeName);
+        const tis = tryGetTypeInfos(qt.type);
+        return tis.some(t => t && (t.name == ProjectEntity.typeName || t.name == ProgramEntity.typeName || t.name == PortfolioEntity.typeName));
       },
       formatter: qt => {
         return new Finder.CellFormatter((cell, ctx) => {
@@ -163,10 +160,49 @@ export namespace ProjectClient {
             return undefined;
 
           const lite = cell as Lite<Entity>;
-          
-          return <DomainEntityLink lite={lite} />;
+
+          if (ProjectEntity.isLite(lite) || ProgramEntity.isLite(lite) || PortfolioEntity.isLite(lite))
+            return <DomainEntityLink lite={lite} />;
+
+          return <EntityLink lite={lite} />;
         }, false);
       }
+    });
+
+    Finder.entityFormatRules.push({
+      name: "DomainEntities",
+      isApplicable: sc => {
+        if (!sc)
+          return false;
+        const tis = tryGetTypeInfos(sc?.entityColumn().type);
+        return tis.some(t => t && (t.name == ProjectEntity.typeName || t.name == ProgramEntity.typeName || t.name == PortfolioEntity.typeName));
+      },
+      formatter: new Finder.EntityFormatter(({ row, columns, searchControl: sc }) => {
+        if (!row.entity || !Navigator.isViewable(row.entity.EntityType, { isSearch: "main" }))
+          return undefined;
+
+        const lite = row.entity as Lite<Entity>;
+
+        if (ProjectEntity.isLite(lite) || ProgramEntity.isLite(lite) || PortfolioEntity.isLite(lite))
+          return <DomainEntityLink lite={lite}>
+            {sc?.state.isMobile == true && sc?.state.viewMode == "Mobile" ? undefined :
+              <span title={SearchMessage.View.niceToString()}>
+                {EntityBaseController.getViewIcon()}
+              </span>}
+          </DomainEntityLink>;
+
+        return <EntityLink lite={row.entity}
+          inSearch="main"
+          hideIfNotViable
+          onNavigated={sc?.handleOnNavigated}
+          getViewPromise={sc && (sc.props.getViewPromise ?? sc.props.querySettings?.getViewPromise)}
+          inPlaceNavigation={sc?.props.view == "InPlace"} className="sf-line-button sf-view">
+          {sc?.state.isMobile == true && sc?.state.viewMode == "Mobile" ? undefined :
+            <span title={SearchMessage.View.niceToString()}>
+              {EntityBaseController.getViewIcon()}
+            </span>}
+        </EntityLink>;
+      })
     });
 
     AlertToast.icons[ProjectAlert.AddedAsMemberOfProject.key!] = <FontAwesomeIcon aria-hidden={true} icon="users" color={green} />
@@ -593,4 +629,10 @@ function domainLevels(pr: PropertyRoute): DomainLevel[] {
 
 export function DomainToLevel(domain: Lite<IDomainEntity>): DomainLevel {
   return ProjectEntity.isLite(domain) ? DomainLevel.value('Project') : ProgramEntity.isLite(domain) ? DomainLevel.value('Program') : DomainLevel.value('Portfolio');
+}
+
+export function ErrorToString(error: { [member: string]: string }) : string {
+  return Object.entries(error)
+    .map(([key, value]) => `${key}: ${value}`)
+    .join("\n")
 }

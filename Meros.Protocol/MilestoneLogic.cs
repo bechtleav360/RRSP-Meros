@@ -6,9 +6,6 @@ namespace Meros.Protocol;
 
 public static class MilestoneLogic
 {
-    public static Action<MilestoneEntity> CreateRisk = null!;
-
-
     [AutoExpressionField]
     public static IQueryable<MilestoneEntity> Milestones(this UserEntity e) =>
             As.Expression(() => Database.Query<MilestoneEntity>().Where(a => a.Domain.Entity.Members().Any(m => m.User.Is(e))));
@@ -76,7 +73,6 @@ public static class MilestoneLogic
                 CanBeModified = true,
                 Execute = (e, _) => 
                 {
-                    CreateRisk?.Invoke(e);
                 },
             }.Register();
 

@@ -224,6 +224,11 @@ public enum ProjectMessage
     _0Role,
     NeutralRole,
     NeutralElement,
+    [Description("{0} is currently editable")]
+    _0IsCurrentlyEditable,
+    [Description("{0} is currently viewable only")]
+    _0IsCurrentlyViewableOnly,
+
 }
 
 [InTypeScript(true), DescriptionOptions(DescriptionOptions.Members)]

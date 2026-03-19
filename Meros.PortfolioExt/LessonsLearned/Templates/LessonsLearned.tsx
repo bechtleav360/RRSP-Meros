@@ -2,7 +2,7 @@ import * as React from 'react'
 import { TypeContext, AutoLine } from '@framework/Lines'
 import { LessonsLearnedEntity } from '../Meros.PortfolioExt.LessonsLearned';
 import { useForceUpdate } from '@framework/Hooks';
-import MarkdownLine from '../../../Meros.PlanningProject/Base/Templates/MarkdownLine';
+import { MarkdownLine } from '../../../Meros.Project/Base/MarkdownLine';
 
 export default function LessonsLearned(p: { ctx: TypeContext<LessonsLearnedEntity> }): React.JSX.Element | string {
   const forceUpdate = useForceUpdate();
