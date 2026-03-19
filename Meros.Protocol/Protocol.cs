@@ -214,7 +214,7 @@ public enum ProtocolMessage
     Import,
     DownloadTemplate,
     ExcelTemplateIsNotDefined,
-    ProtocolPointRisk,
+    Risk,
     [Description("Autosaved successfully {0}")]
     AutosavedSuccessfully0,
     [Description("Autosaved with errors {0}. Please Save manually to discover errors.")]

@@ -32,15 +32,20 @@ public static class RiskLogic
         As.Expression(() => e.EscalationHistory.Count > 0 ? e.EscalationHistory.OrderBy(a => a.DoneAt).First().From : null);
 
     [AutoExpressionField]
-    public static bool Escalated(this RiskEntity e) => 
-        As.Expression(() => e.EscalationHistory.Count > 0 && e.CurrentEscalationLevel > e.MListElements(a=>a.EscalationHistory).SingleOrDefault(a=>a.RowOrder == 0)!.Element.FromEscalationLevel);
+    public static bool Escalated(this RiskEntity e) =>
+        As.Expression(() => e.EscalationHistory.Count > 0 && e.CurrentEscalationLevel > e.MListElements(a => a.EscalationHistory).SingleOrDefault(a => a.RowOrder == 0)!.Element.FromEscalationLevel);
 
     [AutoExpressionField]
     public static RiskEntity? MilestoneRisk(this MilestoneEntity e) =>
         As.Expression(() => Database.Query<RiskEntity>().Where(pr => pr.Milestone.Is(e)).FirstOrDefault());
 
     [AutoExpressionField]
-    public static RiskEntity? ProtocolPointRisk(this ProtocolPointEntity e) => As.Expression(() =>
+    public static RiskEntity? ChainRisk(this ProtocolPointEntity e) =>
+        As.Expression(() => Database.Query<ProtocolPointEntity>().Where(pp => pp.ChainId.Equals(e.ChainId) && pp.Risk() != null)
+            .Select(pp => pp.Risk()).SingleOrDefault());
+
+    [AutoExpressionField]
+    public static RiskEntity? Risk(this ProtocolPointEntity e) => As.Expression(() =>
         Database.Query<RiskEntity>().FirstOrDefault(p => p.ProtocolPoint.Is(e)));
 
     [AutoExpressionField]
@@ -148,7 +153,7 @@ public static class RiskLogic
         .OrderByDescending(pt => pt.Customer)
         .FirstOrDefault());
 
-    public static void Start(SchemaBuilder sb, 
+    public static void Start(SchemaBuilder sb,
         Func<Lite<WordTemplateEntity>?> getRiskManagementPercentReportTemplateConfig,
         Func<Lite<WordTemplateEntity>?> getRiskManagementReportTemplateConfig)
     {
@@ -193,7 +198,7 @@ public static class RiskLogic
 
         QueryLogic.Expressions.Register((RiskEntity r) => r.EscallatedOwners());
 
-        MilestoneLogic.CreateRisk = e => 
+        Schema.Current.EntityEvents<MilestoneEntity>().Saved += (e, args) =>
         {
             if (e.Mixin<MilestoneRiskMixin>().AddToRisk && (e.IsNew || e.MilestoneRisk() == null))
             {
@@ -202,15 +207,16 @@ public static class RiskLogic
             }
         };
 
-        ProtocolLogic.CreateRisk = e => {
-            if (e.Mixin<ProtocolRiskMixin>().Risk && (e.IsNew || e.ProtocolPointRisk() == null))
+        Schema.Current.EntityEvents<ProtocolPointEntity>().Saved += (e, args) =>
+        {
+            if (e.Mixin<ProtocolRiskMixin>().Risk && (e.IsNew || e.ChainRisk() == null))
             {
                 e.Save();
                 e.ConstructFrom(RiskOperation.CreateRiskFromProtocolPoint);
             }
         };
 
-        ProjectLogic.OnSave += proj =>
+        Schema.Current.EntityEvents<ProjectEntity>().Saved += (proj, args) =>
         {
             if (proj.IsNew)
                 return;
@@ -263,7 +269,7 @@ public static class RiskLogic
         QueryLogic.Expressions.Register((IDomainEntity e) => e.ActiveChances(), RiskMessage.ActiveChances);
         QueryLogic.Expressions.Register((IDomainEntity e) => e.RisksAndChances(), RiskMessage.RisksAndChances);
 
-        QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.ProtocolPointRisk(), ProtocolMessage.ProtocolPointRisk);
+        QueryLogic.Expressions.Register((ProtocolPointEntity pp) => pp.Risk(), ProtocolMessage.Risk);
 
         QueryLogic.Expressions.Register((RiskEntity e) => e.ReportTemplate(), ProjectMessage.ReportTemplate);
 
@@ -424,7 +430,7 @@ public static class RiskLogic
 
                     if (e.Probability.HasValue && e.Impact.HasValue)
                     {
-                        if(e.Domain is Lite<ProjectEntity> pr)
+                        if (e.Domain is Lite<ProjectEntity> pr)
                         {
                             var rm = pr.RetrieveFromCache().Mixin<DomainRiskMixin>().RiskManagement;
                             if (rm != null && rm.RiskCategoryTable != null)

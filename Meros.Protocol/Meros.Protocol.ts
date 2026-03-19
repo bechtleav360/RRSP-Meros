@@ -222,7 +222,7 @@ export namespace ProtocolMessage {
   export const Import: MessageKey = new MessageKey("ProtocolMessage", "Import");
   export const DownloadTemplate: MessageKey = new MessageKey("ProtocolMessage", "DownloadTemplate");
   export const ExcelTemplateIsNotDefined: MessageKey = new MessageKey("ProtocolMessage", "ExcelTemplateIsNotDefined");
-  export const ProtocolPointRisk: MessageKey = new MessageKey("ProtocolMessage", "ProtocolPointRisk");
+  export const Risk: MessageKey = new MessageKey("ProtocolMessage", "Risk");
   export const AutosavedSuccessfully0: MessageKey = new MessageKey("ProtocolMessage", "AutosavedSuccessfully0");
   export const AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors: MessageKey = new MessageKey("ProtocolMessage", "AutosavedWithErrors0PleaseSaveManuallyToDiscoverErrors");
   export const ErrorWhenAutosaving0PleaseSaveManually: MessageKey = new MessageKey("ProtocolMessage", "ErrorWhenAutosaving0PleaseSaveManually");
